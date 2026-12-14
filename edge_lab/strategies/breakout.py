@@ -5,7 +5,7 @@ Regla (la misma del backtest de research/breakout.py, fijada el 14-12-2026):
 - Cada día UTC se calcula un nivel: apertura de hoy + 0,6 × (máximo − mínimo de ayer).
 - Solo se opera si el cierre de ayer está por encima de su media de 20 días (filtro de tendencia).
 - Si el precio alcanza el nivel, se compra a mercado (al ask, comisión de taker).
-- La posición se cierra a mercado al acabar el día UTC (00:00 UTC = 01:00 en España en invierno).
+- La posición se cierra a mercado al acabar el día UTC (00:00 UTC = 01:00 en la península y 00:00 en Canarias en invierno; una hora más en verano).
 - Como mucho una entrada por día y moneda. Capital repartido a partes iguales, sin apalancamiento.
 
 Además del resultado neto se mide el deslizamiento real de la entrada (precio pagado frente al nivel), que es
