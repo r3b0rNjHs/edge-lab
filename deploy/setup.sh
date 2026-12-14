@@ -110,7 +110,7 @@ CRON="40 3 * * * sqlite3 $APP_DIR/data/ledger.sqlite \".backup '$APP_DIR/data/ba
 sudo -u "$DEPLOY_USER" bash -c "mkdir -p $APP_DIR/data/backups; (crontab -l 2>/dev/null | grep -v 'ledger.sqlite'; echo \"$CRON\") | crontab -"
 
 IP=$(curl -4 -s --max-time 10 ifconfig.me || echo "<IPv4_DEL_VPS>")
-RESOLVED=$(getent ahostsv4 "$DOMAIN" 2>/dev/null | awk 'NR==1{print $1}')
+RESOLVED=$(getent ahostsv4 "$DOMAIN" 2>/dev/null | awk 'NR==1{print $1}' || true)
 if [ "$RESOLVED" = "$IP" ]; then
   DNS_STEP="1. DNS: $DOMAIN ya apunta a $IP."
 else
