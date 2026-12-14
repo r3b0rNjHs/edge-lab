@@ -16,6 +16,8 @@ Pendiente y fechas de revisión: [ROADMAP.md](ROADMAP.md).
 | 📈 **Tendencia multi-activo** | 14 monedas al contado, peso por tendencia y volatilidad, filtro de mercado bajista con BTC. Calcula cada día a las 00:15 UTC y rebalancea los lunes |
 | ⚡ **Ruptura de volatilidad** | BTC y ETH (perpetuos): compra a mercado si el precio supera apertura + 0,6 × rango de ayer (solo si el cierre de ayer está sobre su media de 20 días) y cierra a las 00:00 UTC. Incluye funding y mide el deslizamiento real |
 | 🌃 **Deriva nocturna (CME)** | Micro futuros de Nasdaq-100 (MNQ), Russell 2000 (M2K) y oro (MGC) a partes iguales: comprado de 16:00 a 9:30 de Nueva York cada día de bolsa. Precios de Yahoo (~15 min de retraso), anotados al precio exacto de esas horas; coste de Interactive Brokers (0,0075 % por operación) |
+| 🌏 **Deriva nocturna internacional** | DAX, IBEX 35, Nikkei 225 y Hang Seng, una cuarta parte del capital en cada uno: comprado del cierre oficial a la apertura siguiente, cada mercado a su hora local. Velas diarias de Yahoo; coste de micro futuros (0,006 % por noche). Salió del escáner universal (RESULTS §20) |
+| 📉 **RSI(2) S&P 500** | Compra al cierre cuando el RSI de 2 días baja de 10 con el S&P 500 sobre su media de 200 días; vende al cierre en que supera 70. Invertido ~20 % del tiempo. Escáner universal (RESULTS §20) |
 | 🔁 **Microtransacciones v2** | *Market making* solo donde el spread deja margen: un escáner revisa cada minuto todos los perpetuos de OKX y elige las 3 de más volumen con spread ≥ 0,12 % (dejando un tick a cada lado) y ≥ 5 M$/día. Cotiza un tick por dentro del spread (primeros de la cola), cierre fijo con beneficio, salida a mercado a los 10 min o con −1 %, pausa de 5 min tras perder |
 | 🔁 Microtransacciones v1 (parada) | Detenida por el freno (−20 %) el 14-12-2026; se queda como referencia. *Market making* en ADA, WLD y PI (perpetuos con spread ancho): orden de compra en el bid y de venta en el ask para ganar el spread. Modelo de cola pesimista, inventario máximo de un lote, cierre a mercado a los 3 min o con −0,3 % |
 | 💧 **Proveedor de liquidez** | Uniswap v3 WETH/USDC 0,05 % en Base, simulado con los datos reales del fondo leídos de la blockchain cada 30 s. Dos variantes: rango ±20 % sin cubrir, y ±10 % con un corto en OKX que quita el riesgo de precio |
@@ -70,6 +72,14 @@ pocas semanas de datos: la evidencia son 20-25 años de backtest (`research/indi
 ejecución. Pasa a dinero real si, tras al menos **60 noches**: la diferencia media con el backtest de esas mismas
 noches es **≤ 0,02 %** y la peor caída no supera el **−25 %**. Para operarla en real hace falta una cuenta de
 Interactive Brokers con ~3.000-5.000 $ por micro futuro sin apalancarse en exceso (un MNQ mueve ~53.000 $).
+
+**Deriva nocturna internacional** (fijada el 14-12-2026, antes de arrancarla) — pasa a dinero real (micro
+futuros) si, tras al menos **60 noches por mercado**: gana después de costes (media por noche > 0) y su peor
+caída es mejor que **−30 %** (histórica: −17 % a −34 %). Antes de dinero real, validar con datos de futuros
+(Interactive Brokers) que la ejecución se parece al índice.
+
+**RSI(2) S&P 500** (fijada el 14-12-2026, antes de arrancarla) — pasa a dinero real si, tras al menos
+**10 operaciones completas** (~9-12 meses): gana después de costes y su peor caída es mejor que **−15 %**.
 
 **Proveedor de liquidez** (añadido el 14-12-2026) — pasa a dinero real si, tras al menos **60 días**:
 1. gana **después de todos los costes** (red, cambios, y en la cubierta también comisiones del corto y funding), y

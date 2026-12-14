@@ -30,6 +30,8 @@ from .strategies.liquidity import VARIANTS, LiquidityStrategy
 from .strategies.market_maker import MarketMakerStrategy
 from .strategies.market_maker_v2 import MarketMakerV2, SpreadScanner
 from .strategies.overnight import OvernightStrategy
+from .strategies.rsi2 import Rsi2Strategy
+from .strategies.world_overnight import WorldOvernightStrategy
 from .yahoo import YahooClient
 from .strategies.night_hour import NightHourStrategy
 from .strategies.trend import TrendStrategy
@@ -92,6 +94,8 @@ class App:
         )
         self.yahoo = YahooClient()
         self.overnight = OvernightStrategy(self.ledger, self.yahoo, settings.paper_capital, notify=self.notifier)
+        self.world = WorldOvernightStrategy(self.ledger, self.yahoo, settings.paper_capital, notify=self.notifier)
+        self.rsi2 = Rsi2Strategy(self.ledger, self.yahoo, settings.paper_capital, notify=self.notifier)
         self.pool = UniV3PoolReader(settings.lp_rpc_url, settings.lp_pool)
         self.lps = [
             LiquidityStrategy(self.ledger, self.market, settings.paper_capital,
@@ -111,7 +115,8 @@ class App:
         )
         self.strategies = {"night_hour": self.night, "trend": self.trend, "breakout": self.breakout,
                            "market_maker": self.mm, "market_maker_v2": self.mm2, **{lp.name: lp for lp in self.lps}, "grid": self.grid,
-                           "arbitrage": self.arb, "overnight": self.overnight}
+                           "arbitrage": self.arb, "overnight": self.overnight,
+                           "world_overnight": self.world, "rsi2": self.rsi2}
         self.ticking = (self.night, self.breakout, self.mm, self.mm2, self.grid, self.arb)
 
     # --- bucles ----------------------------------------------------------
@@ -122,12 +127,13 @@ class App:
             await run_ws(self.market, self.s.live_instruments, self.funding_insts, extra=self.mm2.wanted)
 
     async def overnight_loop(self) -> None:
-        """Deriva nocturna (CME): cada 5 min mira si ya se publicó la vela del cierre o de la apertura de NY."""
+        """Estrategias con datos de Yahoo (derivas nocturnas y RSI(2)): cada 5 min miran si ya hay vela publicada."""
         while True:
-            try:
-                await self.overnight.step(time.time())
-            except Exception:  # noqa: BLE001
-                log.exception("error en la deriva nocturna")
+            for strat in (self.overnight, self.world, self.rsi2):
+                try:
+                    await strat.step(time.time())
+                except Exception:  # noqa: BLE001
+                    log.exception("error en %s", strat.account.strategy)
             await asyncio.sleep(300)
 
     async def scanner_loop(self) -> None:

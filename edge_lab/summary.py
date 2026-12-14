@@ -14,6 +14,8 @@ LABELS = {
     "market_maker": "🔁 Microtransacciones v1",
     "market_maker_v2": "🔁 Microtransacciones v2",
     "overnight": "🌃 Deriva nocturna (CME)",
+    "world_overnight": "🌏 Deriva nocturna internacional",
+    "rsi2": "📉 RSI(2) S&P 500",
     "lp_wide": "💧 Liquidez ±20 %",
     "lp_hedged": "💧 Liquidez cubierta",
     "grid": "📊 Rejilla",

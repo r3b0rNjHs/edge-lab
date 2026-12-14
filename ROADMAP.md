@@ -15,6 +15,8 @@ Se actualiza en cada cambio. Las reglas de éxito de cada estrategia están en e
 | 🔀 Arbitraje entre exchanges (medición) | 14-12-2026 | ~12-02-2027 |
 | 🔁 Microtransacciones v2 + escáner | 14-12-2026 | ~13-01-2027 (30 días) |
 | 🌃 Deriva nocturna (micro futuros CME) | 14-12-2026 | ~marzo 2027 (60 noches) |
+| 🌏 Deriva nocturna internacional (DAX, IBEX, Nikkei, Hang Seng) | 14-12-2026 | ~marzo 2027 (60 noches por mercado) |
+| 📉 RSI(2) S&P 500 | 14-12-2026 | ~finales de 2027 (10 operaciones) |
 | 🔁 Microtransacciones v1 | — | Cerrada: −20 % en 3 h (diagnóstico en RESULTS §6 y `research/mm_diagnose.py`) |
 
 ## Grabando datos para analizar
@@ -28,8 +30,7 @@ Se actualiza en cada cambio. Las reglas de éxito de cada estrategia están en e
 
 ## Pendiente de construir (en orden)
 
-1. **Candidatos del escáner universal a papel** (RESULTS §20): deriva nocturna en DAX, IBEX, Nikkei y Hang
-   Seng (micro futuros), y RSI(2) en el S&P 500. Después, el "director" que reparte el capital.
+1. **"Director"**: reparte el capital entre las estrategias que cumplen sus reglas.
 2. **Escáner universal: ampliarlo**: cada estrategia probada en cada mercado (OKX, Hyperliquid, CME);
    aprobación **por mercado** (backtest + datos no usados al diseñar + papel; papel más largo cuantas más
    combinaciones se prueben). Lo que no pasa se sigue vigilando.
