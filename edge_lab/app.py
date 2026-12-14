@@ -26,6 +26,8 @@ from .chain import ChainError, UniV3PoolReader
 from .strategies.liquidity import VARIANTS, LiquidityStrategy
 from .strategies.market_maker import MarketMakerStrategy
 from .strategies.market_maker_v2 import MarketMakerV2, SpreadScanner
+from .strategies.overnight import OvernightStrategy
+from .yahoo import YahooClient
 from .strategies.night_hour import NightHourStrategy
 from .strategies.trend import TrendStrategy
 
@@ -80,6 +82,8 @@ class App:
             self.ledger, self.market, self.scanner, settings.paper_capital,
             settings.perp_maker_fee, settings.perp_taker_fee, notify=self.notifier,
         )
+        self.yahoo = YahooClient()
+        self.overnight = OvernightStrategy(self.ledger, self.yahoo, settings.paper_capital, notify=self.notifier)
         self.pool = UniV3PoolReader(settings.lp_rpc_url, settings.lp_pool)
         self.lps = [
             LiquidityStrategy(self.ledger, self.market, settings.paper_capital,
@@ -99,7 +103,7 @@ class App:
         )
         self.strategies = {"night_hour": self.night, "trend": self.trend, "breakout": self.breakout,
                            "market_maker": self.mm, "market_maker_v2": self.mm2, **{lp.name: lp for lp in self.lps}, "grid": self.grid,
-                           "arbitrage": self.arb}
+                           "arbitrage": self.arb, "overnight": self.overnight}
         self.ticking = (self.night, self.breakout, self.mm, self.mm2, self.grid, self.arb)
 
     # --- bucles ----------------------------------------------------------
@@ -108,6 +112,15 @@ class App:
             await run_rest(self.market, self.rest, self.s.live_instruments, self.funding_insts, extra=self.mm2.wanted)
         else:
             await run_ws(self.market, self.s.live_instruments, self.funding_insts, extra=self.mm2.wanted)
+
+    async def overnight_loop(self) -> None:
+        """Deriva nocturna (CME): cada 5 min mira si ya se publicó la vela del cierre o de la apertura de NY."""
+        while True:
+            try:
+                await self.overnight.step(time.time())
+            except Exception:  # noqa: BLE001
+                log.exception("error en la deriva nocturna")
+            await asyncio.sleep(300)
 
     async def scanner_loop(self) -> None:
         """Cada minuto: qué perpetuos cumplen la regla de la v2 (spread ≥ 0,12 % y volumen ≥ 5 M$)."""
@@ -284,7 +297,7 @@ class App:
         tasks = [
             asyncio.create_task(c())
             for c in (self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
-                      self.breakout_loop, self.contract_values_loop, self.scanner_loop, self.pool_loop,
+                      self.breakout_loop, self.contract_values_loop, self.scanner_loop, self.overnight_loop, self.pool_loop,
                       self.venues_loop,
                       self.dashboard_loop, self.maintenance_loop, self.summary_loop, self.notifier.run)
         ]
@@ -305,6 +318,7 @@ class App:
         write_state(self.s.public_dir / "state.json",
                     build_state(self.ledger, self.market, self.recorder, self.strategies, self.s.feed_mode, self.started))
         await self.rest.close()
+        await self.yahoo.close()
         await self.pool.close()
         self.ledger.close()
         log.info("laboratorio detenido")

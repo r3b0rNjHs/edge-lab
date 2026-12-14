@@ -13,6 +13,7 @@ LABELS = {
     "breakout": "⚡ Ruptura",
     "market_maker": "🔁 Microtransacciones v1",
     "market_maker_v2": "🔁 Microtransacciones v2",
+    "overnight": "🌃 Deriva nocturna (CME)",
     "lp_wide": "💧 Liquidez ±20 %",
     "lp_hedged": "💧 Liquidez cubierta",
     "grid": "📊 Rejilla",

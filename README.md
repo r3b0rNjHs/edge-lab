@@ -13,6 +13,7 @@ descargar después y muestra todo en un panel para el móvil.
 | 🌙 **Hora mágica** | Largo en BTC y ETH (perpetuos) de 21:00 a 23:00 UTC con órdenes límite. Simulación conservadora: una orden solo se ejecuta si el precio la **atraviesa**. Mide la tasa de ejecución y compara con la versión ideal |
 | 📈 **Tendencia multi-activo** | 14 monedas al contado, peso por tendencia y volatilidad, filtro de mercado bajista con BTC. Calcula cada día a las 00:15 UTC y rebalancea los lunes |
 | ⚡ **Ruptura de volatilidad** | BTC y ETH (perpetuos): compra a mercado si el precio supera apertura + 0,6 × rango de ayer (solo si el cierre de ayer está sobre su media de 20 días) y cierra a las 00:00 UTC. Incluye funding y mide el deslizamiento real |
+| 🌃 **Deriva nocturna (CME)** | Micro futuros de Nasdaq-100 (MNQ), Russell 2000 (M2K) y oro (MGC) a partes iguales: comprado de 16:00 a 9:30 de Nueva York cada día de bolsa. Precios de Yahoo (~15 min de retraso), anotados al precio exacto de esas horas; coste de Interactive Brokers (0,0075 % por operación) |
 | 🔁 **Microtransacciones v2** | *Market making* solo donde el spread deja margen: un escáner revisa cada minuto todos los perpetuos de OKX y elige las 3 de más volumen con spread ≥ 0,12 % (dejando un tick a cada lado) y ≥ 5 M$/día. Cotiza un tick por dentro del spread (primeros de la cola), cierre fijo con beneficio, salida a mercado a los 10 min o con −1 %, pausa de 5 min tras perder |
 | 🔁 Microtransacciones v1 (parada) | Detenida por el freno (−20 %) el 14-12-2026; se queda como referencia. *Market making* en ADA, WLD y PI (perpetuos con spread ancho): orden de compra en el bid y de venta en el ask para ganar el spread. Modelo de cola pesimista, inventario máximo de un lote, cierre a mercado a los 3 min o con −0,3 % |
 | 💧 **Proveedor de liquidez** | Uniswap v3 WETH/USDC 0,05 % en Base, simulado con los datos reales del fondo leídos de la blockchain cada 30 s. Dos variantes: rango ±20 % sin cubrir, y ±10 % con un corto en OKX que quita el riesgo de precio |
@@ -59,6 +60,12 @@ nueva de 100 $. Pasa a dinero real si, tras al menos **30 días** y **200 operac
 **después de comisiones**, con la misma comprobación previa con órdenes reales mínimas. El escáner registra además
 qué porcentaje del tiempo hay alguna moneda que cumpla la regla: si es casi nunca, la conclusión es que esta vía
 no está disponible para un particular con estas comisiones.
+
+**Deriva nocturna (CME)** (fijada el 14-12-2026) — la ventaja (~0,035 % por noche) no se puede confirmar con
+pocas semanas de datos: la evidencia son 20-25 años de backtest (`research/indices.py`). El papel valida la
+ejecución. Pasa a dinero real si, tras al menos **60 noches**: la diferencia media con el backtest de esas mismas
+noches es **≤ 0,02 %** y la peor caída no supera el **−25 %**. Para operarla en real hace falta una cuenta de
+Interactive Brokers con ~3.000-5.000 $ por micro futuro sin apalancarse en exceso (un MNQ mueve ~53.000 $).
 
 **Proveedor de liquidez** (añadido el 14-12-2026) — pasa a dinero real si, tras al menos **60 días**:
 1. gana **después de todos los costes** (red, cambios, y en la cubierta también comisiones del corto y funding), y

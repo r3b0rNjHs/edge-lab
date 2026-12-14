@@ -178,3 +178,19 @@ temporalidad mayor y killzones. Simulación conservadora (límite solo si se atr
   patrón en el oro de Binance (12 meses) da −0,09 R.
 
 Conclusión: las reglas ICT no tienen ventaja medible antes de costes en ningún mercado ni escala probados.
+
+## 12. Índices de EE. UU. y oro con micro futuros del CME (14-12-2026) — `research/indices.py`
+
+Coste de un micro futuro en Interactive Brokers ≈ 0,0075 % por operación completa (20 veces menos que en cripto).
+Se descuenta además la financiación implícita del futuro (tipo a corto − dividendo) por día natural.
+
+| Estrategia | Resultado |
+|---|---|
+| **Deriva nocturna** (16:00 → 9:30 NY) | QQQ +10,5 %/año neto (t = 4,0) frente a +10,3 % comprando y manteniendo, con peor caída −36 % frente a −83 %. IWM +9,7 % (t = 3,9), GLD +8,2 % (t = 3,1), SPY +5,4 % (t = 3,2). La sesión de día, neta, pierde en los cuatro |
+| Cartera nocturna QQQ+IWM+GLD (2005-2026) | **+8,8 %/año, Sharpe 0,90, peor caída −20 %** (mantener: +11,9 %, Sharpe 0,77, −39 %). Por periodos: 2005-12 +8,9 %, 2013-19 +6,1 %, 2020-26 +11,6 %. Año malo: 2022 |
+| Cambio de mes (últ. día → 3.er día) | SPY +4,0 %/año invertido solo el 14 % del tiempo (t = 3,5), pero por subperiodos t = 1,4 y 2,0: débil |
+| Momentum intradía (Gao et al. 2018), 2024-26 | Pierde: SPY −4 %/año, QQQ −3,8 %, aciertos 48 % |
+
+La deriva nocturna es la ventaja mejor documentada encontrada en todo el proyecto (25 años, cuatro mercados,
+estable por décadas). No es una máquina de hacer dinero: rinde algo menos que mantener, pero con la mitad de
+caída; con apalancamiento moderado (los futuros lo permiten) el riesgo se puede subir de forma controlada.

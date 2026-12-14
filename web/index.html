@@ -167,6 +167,22 @@ function breakoutCard(s) {
   </section>`;
 }
 
+function overnightCard(s) {
+  const t = s.trades || {};
+  const byInst = Object.entries(s.by_inst || {}).map(([c, v]) => `<tr><td>${esc(c)}</td><td>${v.n}</td><td class="${cls(v.avg)}">${fmtPct(v.avg, 3)}</td></tr>`).join("");
+  return `<section>${header(s, esc(s.title), esc(s.subtitle))}
+    <div class="kpis">${tradeKpis(t)}
+      <div class="kpi"><b>${s.nights ?? 0}</b><span>noches</span></div>
+      <div class="kpi"><b>${s.tracking == null ? "—" : fmtPct(s.tracking, 3)}</b><span>diferencia con el backtest</span></div>
+      <div class="kpi"><b>${s.holding ? "comprado" : "fuera"}</b><span>${s.holding ? "desde el cierre del " + esc(s.holding) : "hasta el cierre de NY"}</span></div>
+    </div>
+    <div class="sub">Precios de Yahoo con ~15 min de retraso: las operaciones se anotan al precio exacto de las 16:00 y las 9:30 de Nueva York (22:00 y 15:30 en la península, 21:00 y 14:30 en Canarias en invierno) cuando se publican.</div>
+    ${byInst ? `<table><tr><th>futuro</th><th>noches</th><th>media neta</th></tr>${byInst}</table>` : ""}
+    ${criteria(s.criteria)}
+    ${s.round_trips && s.round_trips.length ? `<div class="scroll"><table><tr><th>cierre</th><th>par</th><th>bruto</th><th>neto</th><th></th></tr>${tripRows(s.round_trips)}</table></div>` : ""}
+  </section>`;
+}
+
 function scannerBlock(sc) {
   if (!sc) return "";
   const pct = sc.share_with_any == null ? "—" : (sc.share_with_any * 100).toFixed(1) + "%";
@@ -253,7 +269,7 @@ function arbCard(s) {
   </section>`;
 }
 
-const NAMES = { night_hour: "🌙 Hora mágica", trend: "📈 Tendencia", breakout: "⚡ Ruptura", market_maker: "🔁 Microtransacciones v1", market_maker_v2: "🔁 Microtransacciones v2",
+const NAMES = { night_hour: "🌙 Hora mágica", trend: "📈 Tendencia", breakout: "⚡ Ruptura", market_maker: "🔁 Microtransacciones v1", market_maker_v2: "🔁 Microtransacciones v2", overnight: "🌃 Deriva nocturna (CME)",
   lp_wide: "💧 Liquidez ±20 %", lp_hedged: "💧 Liquidez cubierta",
   grid: "📊 Rejilla", arbitrage: "🔀 Arbitraje" };
 
@@ -286,7 +302,7 @@ function render(st) {
   document.getElementById("main").innerHTML =
     overview(S) +
     (S.night_hour ? nightCard(S.night_hour) : "") + (S.trend ? trendCard(S.trend) : "") +
-    (S.breakout ? breakoutCard(S.breakout) : "") + (S.market_maker_v2 ? mmCard(S.market_maker_v2) : "") + (S.market_maker ? mmCard(S.market_maker) : "") +
+    (S.breakout ? breakoutCard(S.breakout) : "") + (S.overnight ? overnightCard(S.overnight) : "") + (S.market_maker_v2 ? mmCard(S.market_maker_v2) : "") + (S.market_maker ? mmCard(S.market_maker) : "") +
     Object.keys(S).filter(k => k.startsWith("lp_")).map(k => lpCard(S[k])).join("") +
     (S.grid ? gridCard(S.grid) : "") + (S.arbitrage ? arbCard(S.arbitrage) : "") +
     `<section class="wide"><h2>Registro</h2><div class="sub">Precios: ${quotes || "—"} · en marcha desde ${time(st.started_ts)}</div>
