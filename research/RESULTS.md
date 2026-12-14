@@ -287,3 +287,43 @@ Idea: hacer la deriva nocturna (sección 12) con 100 € en vez de los 3.000-5.0
 El perpetuo sigue bien al ETF (correlación 0,90-0,96) pero **no recoge la deriva**: como cotiza 24/7, el
 precio ya se mueve de noche y la diferencia de apertura no existe igual. Además, las comisiones de ida y
 vuelta (~18 pb) son 25 veces las del CME. **Descartado**: la deriva nocturna solo vale con futuros del CME.
+
+## 20. Escáner universal (14-12-2026) — `research/scanner/` (`data.py`, `strategies.py`, `run.py`)
+
+95 mercados (36 de Yahoo: índices de EE. UU., Europa y Asia, sectores, bonos, materias primas y divisas;
+14 cripto de Binance; 45 de Hyperliquid) × 7 familias de estrategias diarias (media móvil, momentum
+temporal, ruptura Donchian, RSI(2), reversión de 1 día, cambio de mes, deriva nocturna).
+
+Protocolo fijado antes de ver resultados:
+- Cada mercado se parte en diseño (60 % inicial) y validación (40 % final).
+- Por par (mercado, familia) se elige una sola variante en diseño y solo esa se mide en validación (t de las
+  rentabilidades mensuales netas).
+- Corrección por pruebas múltiples con Benjamini-Hochberg al 10 %, sobre los pares con ≥ 3 años de
+  validación. Hyperliquid (~1 año) queda como exploratorio: no tiene potencia estadística.
+- Aprobado = significativo tras la corrección + diseño > 0 + Sharpe de validación mayor que mantener.
+
+Costes por lado: micro futuros de índices 0,003 %, ETFs 0,01 %, micro futuros de materias primas 0,015 %,
+divisas 0,01 %, cripto 0,10 %, Hyperliquid 0,09 %.
+
+Primera pasada con costes de ETF para todo (0,02 %/lado) y Hyperliquid en la prueba: 0 aprobados; 32 p<0,05
+de 593 (30 esperados por azar). Con los costes del instrumento real y la prueba restringida a los mercados
+con potencia (299 pares, 46 mercados): 44 con p<0,05 (15 esperados por azar), 12 significativos, **7 aprobados**:
+
+| Mercado | Estrategia | Sharpe diseño | Sharpe validación | Anual validación | Caída | Mantener (Sharpe) |
+|---|---|---|---|---|---|---|
+| Nikkei 225 | deriva nocturna | 0,82 | 0,83 | +9,7 % | −34 % | 0,43 |
+| IBEX 35 | deriva nocturna | 0,36 | 0,87 | +9,3 % | −17 % | 0,40 |
+| Hang Seng | deriva nocturna | 0,48 | 0,85 | +11,3 % | −29 % | 0,09 |
+| DAX | deriva nocturna | 0,88 | 0,67 | +7,7 % | −20 % | 0,51 |
+| Russell 2000 (IWM) | deriva nocturna | 0,69 | 0,97 | +13,6 % | −29 % | 0,47 |
+| S&P 500 (SPY) | RSI(2) < 10 con filtro de media de 200 | 0,90 | 0,72 | +4,9 % (19 % del tiempo) | −10 % | 0,71 |
+| Bonos high yield (HYG) | RSI(2) < 10 con filtro | 0,22 | 0,80 | +1,6 % (14 % del tiempo) | −4 % | −0,10 |
+
+- La deriva nocturna de los índices no estadounidenses es positiva en los tres subperiodos (antes de 2010,
+  2010-17 y 2018+): DAX +4,5/+4,8/+3,7 pb por noche, Nikkei +4,2/+6,0/+4,5, Hang Seng +3,9/+7,7/+3,3,
+  IBEX +1,8/+4,9/+3,3. El Euro Stoxx 50 solo +1 pb.
+- El FTSE de Yahoo tiene la apertura igual al cierre previo casi siempre (dato roto): no es fiable.
+- Por familia: lo más consistente fuera de muestra es RSI(2) (positivo en el 85 % de los mercados) y las
+  tendencias (70 %). Pero rara vez superan a mantener el activo ajustado por riesgo. Cripto: ningún par pasa.
+- **Pendiente antes de dinero real:** los índices de Yahoo no son operables a su precio de apertura. Se
+  operaría con micro futuros (Eurex FDXS/FSXE, OSE/CME Nikkei, HKEX), cuya ejecución se valida en papel.

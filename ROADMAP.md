@@ -28,18 +28,22 @@ Se actualiza en cada cambio. Las reglas de éxito de cada estrategia están en e
 
 ## Pendiente de construir (en orden)
 
-1. **Escáner universal y "director"**: cada estrategia probada en cada mercado (OKX, Hyperliquid, CME);
+1. **Candidatos del escáner universal a papel** (RESULTS §20): deriva nocturna en DAX, IBEX, Nikkei y Hang
+   Seng (micro futuros), y RSI(2) en el S&P 500. Después, el "director" que reparte el capital.
+2. **Escáner universal: ampliarlo**: cada estrategia probada en cada mercado (OKX, Hyperliquid, CME);
    aprobación **por mercado** (backtest + datos no usados al diseñar + papel; papel más largo cuantas más
    combinaciones se prueben). Lo que no pasa se sigue vigilando.
-2. **Análisis de noticias** (estudio de eventos) y clasificación de sentimiento sin coste (FinBERT, fuera del VPS).
-3. **Interactive Brokers** (cuenta de papel gratuita): datos del CME en tiempo real y, más adelante, dinero real.
-4. **Informe fiscal** cuando haya dinero real.
+3. **Análisis de noticias** (estudio de eventos) y clasificación de sentimiento sin coste (FinBERT, fuera del VPS).
+4. **Interactive Brokers** (cuenta de papel gratuita): datos del CME en tiempo real y, más adelante, dinero real.
+5. **Informe fiscal** cuando haya dinero real.
 
 ## Hecho recientemente
 
 - 14-12-2026: aviso de disco (Telegram si quedan < 5 GB; borra los días grabados más antiguos, nunca los
   últimos 30). Disco del VPS: 72 GB, 53 GB libres; la grabadora ocupa ~150-250 MB/día.
 
+- 14-12-2026: escáner universal (95 mercados × 7 familias, corrección por pruebas múltiples): 7 pares
+  aprobados (RESULTS §20). Se repite con más mercados y más datos.
 - 14-12-2026: copia de seguridad diaria del registro y las noticias en el repositorio privado
   edge-lab-backup (texto, un .sql por tabla). La grabadora no se copia.
 
