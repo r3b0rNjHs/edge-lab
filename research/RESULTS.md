@@ -380,3 +380,34 @@ Lectura:
 - Por familia (validación, media de 77 mercados): volatilidad objetivo 0,34, media móvil 0,25, momentum
   0,23, RSI(2) 0,22. La sesión de día (−0,37) y el hueco en contra (−0,90) pierden casi siempre: confirma que
   la ganancia de la bolsa está de noche.
+
+## 22. IBS y RSI(2) con los perpetuos de Hyperliquid (14-12-2026) — `research/hl_ibs.py`
+
+Pregunta: ¿se pueden operar con 100 € las estrategias de índices de EE. UU. aprobadas (que requieren ETFs no
+comprables desde España o futuros de miles de euros) usando los perpetuos xyz:XYZ100 (Nasdaq-100) y xyz:SP500?
+Señal calculada con el índice (Yahoo) y ejecución en el perpetuo al cierre de Nueva York (vela horaria de las
+16:00), con el funding horario real. 142 días de bolsa (21-05 a 11-12-2026).
+
+Primera pasada errónea, corregida: el perpetuo cotiza 24/7 y su serie incluía fines de semana; el lunes se
+comparaba domingo→lunes con viernes→lunes (correlación 0,98, −6,6 pb/día). Alineando solo cierres de días de
+bolsa: **correlación 0,999 (XYZ100) y 0,998 (SP500), error de seguimiento 6-8 pb/día, diferencia media
+−0,1 a −0,2 pb/día**. El perpetuo replica el rendimiento de cierre a cierre.
+
+Costes: funding medio +7,1 % anual en XYZ100 y +2,0 % en SP500 (solo se paga los días comprado). Comisiones de
+xyz: 0,09 %/lado en modo normal; con el "modo crecimiento", activo en ambos mercados según la API (−90 %),
+≤ 0,009 %. Diferencial medido: ~0,4 pb.
+
+| | Índice (coste ETF) | Perpetuo, modo normal (0,09 %) | Perpetuo, actual (0,011 % con diferencial) |
+|---|---|---|---|
+| IBS Nasdaq-100, validación histórica | +17,0 %, Sharpe 1,24, caída −15 % | +6,5 %, Sharpe 0,54, −21 % | **+15,3 %, Sharpe 1,14, −16 %** |
+| IBS, en el periodo con perpetuo (bruto índice +20,1 %) | — | +12,8 % | +17,6 % |
+| RSI(2) S&P 500, validación histórica | +4,8 %, Sharpe 0,70 | +3,1 %, Sharpe 0,47 | +4,5 %, Sharpe 0,66 |
+
+Lectura:
+- **Con las comisiones actuales, el IBS del Nasdaq-100 conserva casi toda su ventaja en el perpetuo y es
+  operable con 100 €.** El RSI(2) también, pero rinde poco (invertido el 16 % del tiempo).
+- El IBS cambia de posición ~100 veces al año: es muy sensible a la comisión. Si xyz desactiva el modo
+  crecimiento, la ventaja cae a la mitad. Es un riesgo a vigilar (el cambio se ve en la API).
+- El funding del XYZ100 (+7 % anual) es el mayor coste; varía con el mercado y se mide en vivo.
+- Semiconductores (SMH) no tiene perpetuo equivalente en xyz (solo SOXL/SOXS, apalancados ×3).
+- Pendiente: validar en papel la ejecución real al cierre (diferencial y precio del perpetuo a las 16:00).
