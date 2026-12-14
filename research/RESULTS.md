@@ -235,3 +235,19 @@ BTC +6,2 %/año de media neta (0 trimestres negativos de 23), ETH +5,8 % (2 nega
 +16 a +23 % anualizado en los trimestres de euforia (2021 T2, 2024 T1-T2), +1-4 % en 2025-2026, por debajo de
 las Letras del Tesoro. Útil solo de forma oportunista (entrar cuando el basis anualizado supere claramente a las
 Letras) y con riesgo de contraparte del exchange.
+
+## 17. Sentimiento: índice de miedo y codicia (alternative.me) — `research/sentiment_fng.py`
+
+Rentabilidad media de BTC a 30 días según el índice del día:
+
+| Tramo | 2018-2022 | 2023-2026 |
+|---|---|---|
+| Miedo extremo (< 20) | +5,4 % | +2,9 % |
+| Miedo (20-40) | −0,9 % | +2,3 % |
+| Neutral | +2,9 % | +4,5 % |
+| Codicia (60-80) | +5,2 % | +4,1 % |
+| Codicia extrema (> 80) | +27,5 % | +0,9 % |
+| Todos los días | +3,8 % | +3,6 % |
+
+Ningún tramo se repite de un periodo al otro. "Comprar con miedo" (< 25, mantener 30 días): −21 %/año y −9 %/año
+frente a BTC +13 % y +39 %. El sentimiento diario agregado ya está en el precio.

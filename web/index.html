@@ -294,7 +294,9 @@ function render(st) {
   ageEl.textContent = `actualizado hace ${ago(age)}`;
   ageEl.className = "chip " + (age < 60 ? "ok" : "bad");
   const r = st.recorder || {};
-  document.getElementById("rec").textContent = `grabadora: ${r.rows_per_min ?? 0} filas/min · ${r.days_stored ?? 0} días · ${r.disk_mb ?? 0} MB`;
+  const lat = f.latency_ms;
+  document.getElementById("rec").textContent = `grabadora: ${r.rows_per_min ?? 0} filas/min · ${r.days_stored ?? 0} días · ${r.disk_mb ?? 0} MB` +
+    (lat ? ` · retraso OKX→VPS: ${lat.p50} ms (p95 ${lat.p95} ms)` : "");
   const S = st.strategies || {};
   const quotes = Object.entries(f.quotes || {}).map(([i, q]) => `<span class="chip">${esc(i.replace("-USDT-SWAP", ""))} ${((q.bid + q.ask) / 2).toLocaleString("es-ES")}</span>`).join(" ");
   const events = (st.events || []).map(e => `<div><span class="t">${time(e.ts)}</span><span class="tag">${esc(e.strategy)}</span>

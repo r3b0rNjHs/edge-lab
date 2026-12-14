@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from collections import deque
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -56,6 +57,8 @@ class MarketState:
     last_message_ts: float = 0.0
     messages: int = 0
     connected: bool = False
+    # retraso entre la hora de la operación en el exchange y su llegada aquí (segundos), últimas 5.000
+    trade_lags: deque = field(default_factory=lambda: deque(maxlen=5000))
     _trade_listeners: list[Callable[[Trade], None]] = field(default_factory=list)
     _quote_listeners: list[Callable[[Quote], None]] = field(default_factory=list)
     _liq_listeners: list[Callable[[Liquidation], None]] = field(default_factory=list)
@@ -85,6 +88,9 @@ class MarketState:
 
     def on_trade(self, t: Trade) -> None:
         self._touch()
+        lag = self.last_message_ts - t.ts
+        if -1 < lag < 60:
+            self.trade_lags.append(lag)
         for fn in self._trade_listeners:
             fn(t)
 

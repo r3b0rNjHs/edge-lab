@@ -91,6 +91,9 @@ def build_summary(state: dict, ledger: Ledger, now: float, weekly: bool = False,
     errors = [e for e in ledger.events(500) if e["level"] == "error" and e["ts"] >= since]
     lines.append(f"Datos: {'en vivo ✅' if live else 'SIN CONEXIÓN ⚠️'} · grabadora {rec.get('days_stored', 0)} días, "
                  f"{rec.get('disk_mb', 0)} MB")
+    lat = feed.get("latency_ms")
+    if lat:
+        lines.append(f"Retraso de los datos de OKX hasta el VPS: {lat['p50']} ms de mediana, {lat['p95']} ms en el 5 % peor")
     if errors:
         lines.append(f"⚠️ {len(errors)} errores en el periodo. Último: {errors[0]['message'][:150]}")
     else:

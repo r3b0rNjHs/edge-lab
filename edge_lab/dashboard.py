@@ -11,6 +11,15 @@ from . import __version__
 from .ledger import Ledger
 from .market import MarketState
 from .metrics import max_drawdown, trade_stats
+
+
+def latency(lags) -> dict | None:
+    """Retraso de los datos de OKX hasta el VPS (ms): mediana, p95 y p99 de las últimas operaciones."""
+    if len(lags) < 20:
+        return None
+    xs = sorted(lags)
+    pick = lambda q: round(xs[min(len(xs) - 1, int(q * len(xs)))] * 1000)  # noqa: E731
+    return {"p50": pick(0.5), "p95": pick(0.95), "p99": pick(0.99), "n": len(xs)}
 from .recorder import MarketRecorder
 
 # Reglas de éxito fijadas ANTES de ver resultados (ver README). No cambiarlas a la vista de los datos.
@@ -49,6 +58,7 @@ def build_state(ledger: Ledger, market: MarketState, recorder: MarketRecorder | 
             "mode": feed_mode,
             "connected": market.connected,
             "last_message_age": round(now - market.last_message_ts, 1) if market.last_message_ts else None,
+            "latency_ms": latency(market.trade_lags),
             "messages": market.messages,
             "quotes": {i: {"bid": q.bid, "ask": q.ask, "age": round(now - q.ts, 1)} for i, q in market.quotes.items()},
         },
