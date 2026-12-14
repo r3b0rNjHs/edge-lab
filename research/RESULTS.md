@@ -411,3 +411,26 @@ Lectura:
 - El funding del XYZ100 (+7 % anual) es el mayor coste; varía con el mercado y se mide en vivo.
 - Semiconductores (SMH) no tiene perpetuo equivalente en xyz (solo SOXL/SOXS, apalancados ×3).
 - Pendiente: validar en papel la ejecución real al cierre (diferencial y precio del perpetuo a las 16:00).
+
+## 23. Qué más de lo aprobado se puede operar con perpetuos de Hyperliquid (14-12-2026) — `research/hl_ibs.py`
+
+Cruce de los 19 pares aprobados (§21) con los perpetuos de xyz:
+- Sin perpetuo equivalente: deriva nocturna (y en todo caso no funciona en perpetuos 24/7, §19), SMH (solo
+  SOXL/SOXS ×3), GDX, XLY, XLK, HYG, cacao.
+- Bovespa IBS: el perpetuo xyz:EWZ sigue al ETF EWZ, no al índice, y el IBS de EWZ no está aprobado (Sharpe
+  0,52, p 0,054). No se usa.
+- KR200 (KOSPI 200): 1 M$ de volumen diario y 7 pb de diferencial: poco líquido. Y el IBS del índice coreano
+  no está aprobado (0,35); el que sí lo está es el del ETF EWY, que cotiza en Nueva York.
+- **Corea (EWY) IBS < 0,3 → xyz:EWY**: 240 M$ de volumen diario, diferencial 0,8 pb, modo crecimiento activo.
+
+Resultado EWY (142 días, 21-05 a 11-12-2026): correlación diaria 0,999, error de seguimiento 16,8 pb/día,
+diferencia media −0,4 pb/día, funding medio +8,2 % anual. En el periodo: índice +50,1 %, perpetuo con costes
+actuales +46,3 %. Validación histórica con costes del perpetuo: **+15,5 % anual, Sharpe 0,91, caída −21 %**
+(índice: +17,9 %, 1,02, −19 %); con la comisión normal (0,09 %) solo +6,2 %.
+
+Diversificación con el IBS del Nasdaq-100 (2016-2026, coste 0,011 %/lado): correlación diaria 0,48; mitad y
+mitad: Sharpe 1,29, +17,7 % anual, caída −12 % (cada uno por separado: 1,24 / −15 % y 1,01 / −19 %).
+
+Aviso: el 14-12-2026 el perpetuo xyz:EWY cotizaba un 5 % por debajo de su oráculo (funding −0,31 %/hora), un
+episodio extremo ligado a la caída de la bolsa coreana. Puede pasar; el freno de precio del módulo de dinero
+real (desvío > 1 % frente al oráculo) impide operar en esos momentos.

@@ -46,9 +46,14 @@ def perp_at_ny_close(path: str) -> tuple[pd.Series, pd.Series]:
 def main() -> None:
     hl = sys.argv[1]
     yf = sys.argv[2] if len(sys.argv) > 2 else "research/work/scanner"
+    only = set(sys.argv[3].split(",")) if len(sys.argv) > 3 else None
     cases = [("Nasdaq-100 IBS < 0,3", "QQQ", "xyz_XYZ100", lambda df: ibs(df, 0.3, False)),
-             ("S&P 500 RSI(2) < 10 con filtro", "SPY", "xyz_SP500", lambda df: rsi2(df, 10, True))]
+             ("S&P 500 RSI(2) < 10 con filtro", "SPY", "xyz_SP500", lambda df: rsi2(df, 10, True)),
+             # único otro par aprobado en el escáner con perpetuo equivalente en xyz (RESULTS §23)
+             ("Corea (EWY) IBS < 0,3", "EWY", "xyz_EWY", lambda df: ibs(df, 0.3, False))]
     for name, sym, perp, sig in cases:
+        if only and sym not in only:
+            continue
         df = pd.read_csv(f"{yf}/{sym}.csv", index_col=0, parse_dates=True).sort_index()
         pos = sig(df).fillna(0)
         held = pos.shift(1).fillna(0)
