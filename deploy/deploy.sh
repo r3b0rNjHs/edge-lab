@@ -8,6 +8,8 @@ cd "$APP_DIR"
 if [ "${1:-}" != "--no-pull" ]; then
   git fetch -q origin main
   git reset -q --hard origin/main
+  # bash sigue leyendo la copia del script que abrió antes de actualizarse: se relanza con la versión nueva
+  exec bash "$APP_DIR/deploy/deploy.sh" --no-pull
 fi
 
 .venv/bin/pip install -q -e ".[dev]"

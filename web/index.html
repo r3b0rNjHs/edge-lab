@@ -279,7 +279,10 @@ const time = ts => ts ? new Date(ts * 1000).toLocaleString("es-ES", { day: "2-di
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const strip = s => String(s ?? "").replace(/^[\p{Extended_Pictographic}️‍\s]+/u, "");
 const short = i => String(i ?? "").replace("-USDT-SWAP", "").replace("HL:", "").replace("xyz:", "");
-const icon = (n, c = "") => `<svg class="i ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ""}</svg>`;
+// Si falta algún archivo de vendor/, el panel sigue funcionando (sin iconos o sin gráficos)
+const ICON_SET = typeof ICONS !== "undefined" ? ICONS : {};
+const HAS_CHARTS = typeof LightweightCharts !== "undefined";
+const icon = (n, c = "") => `<svg class="i ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_SET[n] || ""}</svg>`;
 
 /* ---------- catálogo de estrategias ---------- */
 const GROUPS = { bolsa: "Bolsa e índices", cripto: "Cripto", defi: "Liquidez DeFi" };
@@ -477,9 +480,9 @@ function seriesData(points) {
 function mountChart(host, key, s) {
   const data = seriesData(s.equity_series), start = s.start_capital ?? 100;
   let c = charts.get(key);
-  if (data.length < 2) {
+  if (data.length < 2 || !HAS_CHARTS) {
     if (c) { c.chart.remove(); charts.delete(key); }
-    if (!host.querySelector(".empty")) host.innerHTML = `<div class="empty">La curva aparecerá con los primeros datos</div>`;
+    if (!host.querySelector(".empty")) host.innerHTML = `<div class="empty">${HAS_CHARTS ? "La curva aparecerá con los primeros datos" : "Gráfico no disponible (falta web/vendor en el servidor)"}</div>`;
     return;
   }
   if (!c || c.el !== host) {
