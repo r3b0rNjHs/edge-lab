@@ -6,6 +6,7 @@ import asyncio
 import logging
 import signal
 import time
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 from .config import Settings
@@ -17,6 +18,8 @@ from .notify import Notifier
 from .okx import OkxError, OkxRest
 from .recorder import MarketRecorder
 from .strategies.breakout import BreakoutStrategy
+from .chain import ChainError, UniV3PoolReader
+from .strategies.liquidity import VARIANTS, LiquidityStrategy
 from .strategies.market_maker import MarketMakerStrategy
 from .strategies.night_hour import NightHourStrategy
 from .strategies.trend import TrendStrategy
@@ -64,8 +67,14 @@ class App:
             self.ledger, self.market, settings.mm_instruments, settings.paper_capital,
             settings.perp_maker_fee, settings.perp_taker_fee, notify=self.notifier,
         )
+        self.pool = UniV3PoolReader(settings.lp_rpc_url, settings.lp_pool)
+        self.lps = [
+            LiquidityStrategy(self.ledger, self.market, settings.paper_capital,
+                              replace(cfg, gas_usd=settings.lp_gas_usd), settings.perp_taker_fee, notify=self.notifier)
+            for cfg in VARIANTS
+        ]
         self.strategies = {"night_hour": self.night, "trend": self.trend, "breakout": self.breakout,
-                           "market_maker": self.mm}
+                           "market_maker": self.mm, **{lp.name: lp for lp in self.lps}}
         self.ticking = (self.night, self.breakout, self.mm)
 
     # --- bucles ----------------------------------------------------------
@@ -100,9 +109,8 @@ class App:
             prices = strat.prices()
             if strat.account.positions and not prices:
                 continue
-            self.ledger.record_equity(
-                name, now, strat.account.equity(prices), strat.account.cash, strat.account.exposure(prices)
-            )
+            equity = strat.total_equity() if hasattr(strat, "total_equity") else strat.account.equity(prices)
+            self.ledger.record_equity(name, now, equity, strat.account.cash, strat.account.exposure(prices))
 
     async def trend_loop(self) -> None:
         if self.ledger.kv_get("trend.last_run") is None:
@@ -136,6 +144,27 @@ class App:
                     await asyncio.sleep(60)
                     continue
             await asyncio.sleep(seconds_until(*BREAKOUT_PLAN_UTC, time.time()))
+
+    async def pool_loop(self) -> None:
+        """Lee el fondo de Uniswap cada 30 s y actualiza las posiciones de liquidez simuladas."""
+        failing_since = None
+        while True:
+            try:
+                ps = await self.pool.read()
+                failing_since = None
+                for lp in self.lps:
+                    try:
+                        lp.on_pool(ps, time.time())
+                    except Exception:  # noqa: BLE001
+                        log.exception("error en %s", lp.name)
+            except ChainError as e:
+                log.warning("fondo de liquidez: %s", e)
+                if failing_since is None:
+                    failing_since = time.time()
+                elif time.time() - failing_since > 600:
+                    self.ledger.event("error", "liquidez", f"sin datos del fondo desde hace 10 min: {e}")
+                    failing_since = time.time()
+            await asyncio.sleep(30)
 
     async def contract_values_loop(self) -> None:
         """Tamaño de contrato de los perpetuos (lo necesita el modelo de cola del market making)."""
@@ -187,7 +216,7 @@ class App:
         tasks = [
             asyncio.create_task(c())
             for c in (self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
-                      self.breakout_loop, self.contract_values_loop,
+                      self.breakout_loop, self.contract_values_loop, self.pool_loop,
                       self.dashboard_loop, self.maintenance_loop, self.notifier.run)
         ]
         stop = asyncio.Event()
@@ -207,5 +236,6 @@ class App:
         write_state(self.s.public_dir / "state.json",
                     build_state(self.ledger, self.market, self.recorder, self.strategies, self.s.feed_mode, self.started))
         await self.rest.close()
+        await self.pool.close()
         self.ledger.close()
         log.info("laboratorio detenido")

@@ -89,7 +89,26 @@ es mayor: en BTC y ETH es de 0,0002-0,0007% (imposible competir), pero en moneda
 WLD 0,048%). El riesgo es la selección adversa: te ejecutan justo cuando el precio va en tu contra. El
 laboratorio mide exactamente eso: spread al entrar frente a lo ganado de verdad.
 
-## 7. Ideas descartadas en la segunda ronda — `research/other_ideas.py`
+## 7. Proveedor de liquidez en Uniswap v3 (base de `edge_lab/strategies/liquidity.py`)
+
+En vez de pagar comisiones, cobrarlas: depositar ETH y USDC en un fondo y llevarse parte de la comisión de cada
+compraventa. El riesgo es la pérdida impermanente: el fondo te vende lo que sube y te compra lo que baja.
+
+- Estudio de Topaze Blue y Bancor (2021, 17 fondos, 43 % del dinero de Uniswap v3): el **49,5 %** de los
+  proveedores perdía frente a simplemente guardar sus monedas, y en el 80 % de los fondos la pérdida impermanente
+  superaba las comisiones.
+- Análisis académico (arXiv 2205.08904): cuanto más estrecho el rango, más rápido crece la pérdida impermanente.
+- La variante cubierta (corto en perpetuos del mismo tamaño que el ETH de la posición) es una idea conocida,
+  pero no hay estudios publicados con sus resultados: por eso se prueba.
+
+**Medición propia del 14-12-2026 (5 minutos, en directo):** el WETH/USDC 0,3 % de Uniswap en Base, que DefiLlama
+daba con 73 M$ depositados, 32 M$ de volumen diario y un 40 % anual, **no tuvo ni una compraventa** (precio y
+comisiones acumuladas sin cambios). Los fondos al 0,05 % (Uniswap y PancakeSwap) sí: su ritmo de comisiones
+equivalía a un 50 % anual con rango ±20 % y a un 95 % con ±10 %, en una ventana de 5 minutos con movimiento de
+precio (muy ruidoso, y sin restar la pérdida impermanente). Lección: no fiarse de las rentabilidades que publican
+las webs de estadísticas; el laboratorio mide sobre el fondo real.
+
+## 8. Ideas descartadas en la segunda ronda — `research/other_ideas.py`
 
 | Idea | Resultado |
 |---|---|
@@ -100,7 +119,7 @@ laboratorio mide exactamente eso: spread al entrar frente a lo ganado de verdad.
 | Carry de funding en altcoins (cubierto) | ~2% anual: menos que una Letra del Tesoro |
 | Funding extremo como señal contraria | Al revés: tras funding alto el precio sigue subiendo (momentum), no da señal contraria útil |
 
-## 8. Otras ideas revisadas
+## 9. Otras ideas revisadas
 
 | Idea | Conclusión |
 |---|---|

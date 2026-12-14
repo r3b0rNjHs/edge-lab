@@ -43,6 +43,9 @@ class Settings:
     trend_universe: tuple[str, ...]
     breakout_instruments: tuple[str, ...]
     mm_instruments: tuple[str, ...]
+    lp_rpc_url: str
+    lp_pool: str
+    lp_gas_usd: float
     retention_days: int
 
     @classmethod
@@ -70,10 +73,14 @@ class Settings:
             ),
             breakout_instruments=_csv(env("EDGE_BREAKOUT_INSTRUMENTS", "BTC-USDT-SWAP,ETH-USDT-SWAP")),
             mm_instruments=_csv(env("EDGE_MM_INSTRUMENTS", "ADA-USDT-SWAP,WLD-USDT-SWAP,PI-USDT-SWAP")),
+            lp_rpc_url=env("EDGE_LP_RPC_URL", "https://mainnet.base.org,https://base-rpc.publicnode.com,https://base.drpc.org"),
+            lp_pool=env("EDGE_LP_POOL", "0xd0b53d9277642d899df5c87a3966a349a798f224"),  # WETH/USDC 0,05 % (Base)
+            lp_gas_usd=float(env("EDGE_LP_GAS_USD", "0.10")),
             retention_days=int(env("EDGE_RETENTION_DAYS", "120")),
         )
 
     @property
     def live_instruments(self) -> tuple[str, ...]:
         """Contratos de los que se necesitan precios y operaciones en vivo (sin repetir)."""
-        return tuple(dict.fromkeys(self.night_instruments + self.breakout_instruments + self.mm_instruments))
+        return tuple(dict.fromkeys(self.night_instruments + self.breakout_instruments + self.mm_instruments
+                                   + ("ETH-USDT-SWAP",)))  # cobertura de la liquidez

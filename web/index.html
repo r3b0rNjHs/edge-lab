@@ -189,7 +189,31 @@ function mmCard(s) {
   </section>`;
 }
 
-const NAMES = { night_hour: "🌙 Hora mágica", trend: "📈 Tendencia", breakout: "⚡ Ruptura", market_maker: "🔁 Microtransacciones" };
+function lpCard(s) {
+  const c = s.costs || {}, r = s.range;
+  const rows = (s.round_trips || []).map(t => `<tr><td>${time(t.exit_ts)}</td><td>${esc(t.note || "")}</td>
+    <td class="${cls(t.gross_ret)}">${fmtPct(t.gross_ret)}</td><td class="up">${fmtPct(t.ideal_ret)}</td>
+    <td class="${cls(t.net_ret)}">${fmtPct(t.net_ret)}</td></tr>`).join("");
+  return `<section>${header(s, esc(s.title), esc(s.subtitle))}
+    <div class="kpis">
+      <div class="kpi"><b class="up">${s.fees_earned == null ? "—" : s.fees_earned.toFixed(s.fees_earned < 1 ? 4 : 2) + " $"}</b><span>comisiones cobradas</span></div>
+      <div class="kpi"><b>${s.fee_apr == null ? "—" : fmtPct(s.fee_apr, 0)}</b><span>ritmo anual de comisiones</span></div>
+      <div class="kpi"><b>${s.time_in_range == null ? "—" : Math.round(s.time_in_range * 100) + "%"}</b><span>tiempo en rango</span></div>
+      <div class="kpi"><b>${fmtUsd((c.gas || 0) + (c.swaps || 0) + (c.hedge || 0))}</b><span>costes (red, cambios${c.hedge ? ", corto" : ""})</span></div>
+      <div class="kpi"><b>${s.rebalances ?? 0}</b><span>recolocaciones</span></div>
+      <div class="kpi"><b class="${s.vs_hodl == null ? "muted" : cls(s.vs_hodl)}">${s.vs_hodl == null ? "—" : (s.vs_hodl >= 0 ? "+" : "") + s.vs_hodl.toFixed(2) + " $"}</b><span>frente a guardar ETH/USDC</span></div>
+    </div>
+    <div class="leg"><span>Precio ${s.price ? Math.round(s.price).toLocaleString("es-ES") : "—"}</span>
+      <span>rango ${r ? Math.round(r[0]).toLocaleString("es-ES") + "–" + Math.round(r[1]).toLocaleString("es-ES") : "—"}</span>
+      <span class="tag ${s.in_range ? "up" : "warn"}">${s.in_range ? "dentro" : "fuera"}</span></div>
+    <div class="sub" style="margin-top:8px">Exposición neta a ETH: ${s.eth_exposure == null ? "—" : s.eth_exposure.toFixed(4)} ETH</div>
+    ${criteria(s.criteria)}
+    ${rows ? `<div class="scroll"><table><tr><th>recolocada</th><th>rango</th><th>precio</th><th>comisiones</th><th>neto</th></tr>${rows}</table></div>` : ""}
+  </section>`;
+}
+
+const NAMES = { night_hour: "🌙 Hora mágica", trend: "📈 Tendencia", breakout: "⚡ Ruptura", market_maker: "🔁 Microtransacciones",
+  lp_wide: "💧 Liquidez ±20 %", lp_hedged: "💧 Liquidez cubierta" };
 
 function overview(S) {
   const rows = Object.entries(S).map(([k, s]) => {
@@ -221,6 +245,7 @@ function render(st) {
     overview(S) +
     (S.night_hour ? nightCard(S.night_hour) : "") + (S.trend ? trendCard(S.trend) : "") +
     (S.breakout ? breakoutCard(S.breakout) : "") + (S.market_maker ? mmCard(S.market_maker) : "") +
+    Object.keys(S).filter(k => k.startsWith("lp_")).map(k => lpCard(S[k])).join("") +
     `<section class="wide"><h2>Registro</h2><div class="sub">Precios: ${quotes || "—"} · en marcha desde ${time(st.started_ts)}</div>
      <div class="log">${events || "<div class='muted'>Sin eventos todavía.</div>"}</div></section>`;
 }

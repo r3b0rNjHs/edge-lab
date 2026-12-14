@@ -14,6 +14,7 @@ descargar después y muestra todo en un panel para el móvil.
 | 📈 **Tendencia multi-activo** | 14 monedas al contado, peso por tendencia y volatilidad, filtro de mercado bajista con BTC. Calcula cada día a las 00:15 UTC y rebalancea los lunes |
 | ⚡ **Ruptura de volatilidad** | BTC y ETH (perpetuos): compra a mercado si el precio supera apertura + 0,6 × rango de ayer (solo si el cierre de ayer está sobre su media de 20 días) y cierra a las 00:00 UTC. Incluye funding y mide el deslizamiento real |
 | 🔁 **Microtransacciones** | *Market making* en ADA, WLD y PI (perpetuos con spread ancho): orden de compra en el bid y de venta en el ask para ganar el spread. Modelo de cola pesimista, inventario máximo de un lote, cierre a mercado a los 3 min o con −0,3 % |
+| 💧 **Proveedor de liquidez** | Uniswap v3 WETH/USDC 0,05 % en Base, simulado con los datos reales del fondo leídos de la blockchain cada 30 s. Dos variantes: rango ±20 % sin cubrir, y ±10 % con un corto en OKX que quita el riesgo de precio |
 | 🎙️ **Grabadora** | Mejor precio cada segundo, operaciones agregadas por segundo, liquidaciones y funding. Un SQLite por día, 120 días de retención |
 | 📱 **Panel** | `https://edge.yoqze.com` (con contraseña): equity, ganado/perdido, peor caída, reglas de éxito y registro |
 | 🔔 **Avisos** | Telegram (opcional): cada compra, venta, rebalanceo y alerta |
@@ -48,6 +49,11 @@ Freno en cualquier fase: si una estrategia pierde más de lo que su historial co
 **30 días** y **200 operaciones completas**, la cuenta gana **después de comisiones**. Si la simulación
 gana, antes de arriesgar dinero se comprobará con órdenes reales mínimas, porque el modelo de cola es la
 parte más incierta de toda la simulación.
+
+**Proveedor de liquidez** (añadido el 14-12-2026) — pasa a dinero real si, tras al menos **60 días**:
+1. gana **después de todos los costes** (red, cambios, y en la cubierta también comisiones del corto y funding), y
+2. sin cubrir: gana **más que guardar la misma mezcla de ETH y USDC** (las comisiones superan la pérdida
+   impermanente); cubierta: su peor caída no pasa del **−10 %**.
 
 **Grabadora** — una idea nueva solo se prueba si gana con datos grabados **posteriores** a formularla.
 
