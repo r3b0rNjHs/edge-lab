@@ -13,7 +13,7 @@ fi
 .venv/bin/pip install -q -e ".[dev]"
 .venv/bin/python -m pytest -q   # no se despliega nada que no pase los tests
 mkdir -p logs data
-cp web/index.html "$WEB_ROOT/index.html"
+cp -r web/. "$WEB_ROOT/"   # panel + vendor/ (gráficos, fuentes e iconos sin depender de CDN)
 
 if pm2 describe edge-lab >/dev/null 2>&1; then
   pm2 restart edge-lab --update-env

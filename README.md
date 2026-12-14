@@ -200,7 +200,7 @@ edge_lab/
   metrics.py        peor caída, ganado/perdido, tasa de acierto…
   dashboard.py      genera state.json para el panel + reglas de éxito
   strategies/       night_hour.py, trend.py
-web/index.html      panel (lee state.json)
+web/index.html      panel (lee state.json); web/vendor/ gráficos, fuentes e iconos
 deploy/             setup.sh, deploy.sh, PM2, Caddy
 research/           backtests reproducibles y RESULTS.md
 ```
