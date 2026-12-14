@@ -38,6 +38,7 @@ FEE_GROWTH, FEE_NORMAL = 0.00009, 0.0009
 MIN_TRADES = 30
 MAX_DD = -0.25
 MIN_AGREEMENT = 0.9
+MAX_ORACLE_DEV = 0.01  # igual que el freno de precio del módulo de dinero real
 INFO = "https://api.hyperliquid.xyz/info"
 
 
@@ -68,6 +69,13 @@ def session_ibs(bars: list, now: float) -> tuple[str, float] | None:
 
 
 class IbsHlStrategy:
+    NAME = NAME
+    COIN = COIN
+    INST = INST
+    SIGNAL_SYM = SIGNAL_SYM
+    LABEL = "Nasdaq-100 (perpetuo)"
+    TITLE = "📊 IBS Nasdaq-100 en Hyperliquid"
+
     def __init__(self, ledger: Ledger, market, yahoo, http, capital: float,
                  notify: Callable[[str], None] | None = None, executor=None):
         self.ledger = ledger
@@ -76,8 +84,8 @@ class IbsHlStrategy:
         self.yahoo = yahoo
         self.http = http
         self.notify = notify or (lambda msg: None)
-        self.account = ledger.account(NAME, capital)
-        self.st: dict = ledger.kv_get(f"{NAME}.state", {}) or {}
+        self.account = ledger.account(self.NAME, capital)
+        self.st: dict = ledger.kv_get(f"{self.NAME}.state", {}) or {}
         self.st.setdefault("open", None)  # {"day", "px", "qty", "ts", "fee"}
         self.st.setdefault("signals", {})  # día -> IBS a las 15:58
         self.st.setdefault("checked", {})  # día -> IBS oficial al cierre
@@ -86,17 +94,17 @@ class IbsHlStrategy:
         self.st.setdefault("funding_paid", 0.0)
 
     def _save(self) -> None:
-        self.ledger.kv_set(f"{NAME}.state", self.st)
+        self.ledger.kv_set(f"{self.NAME}.state", self.st)
         self.ledger.save_account(self.account)
 
     def _event(self, msg: str, ts: float) -> None:
-        log.info("[%s] %s", NAME, msg)
-        self.ledger.event("info", NAME, msg, ts)
+        log.info("[%s] %s", self.NAME, msg)
+        self.ledger.event("info", self.NAME, msg, ts)
         self.notify(f"📊 {msg}")
 
     def prices(self) -> dict[str, float]:
-        q = self.market.quote(INST)
-        return {INST: q.mid} if q and INST in self.account.positions else {}
+        q = self.market.quote(self.INST)
+        return {self.INST: q.mid} if q and self.INST in self.account.positions else {}
 
     # --- datos ---
     async def _post(self, body: dict):
@@ -108,25 +116,35 @@ class IbsHlStrategy:
         try:
             meta = await self._post({"type": "meta", "dex": "xyz"})
             for a in meta["universe"]:
-                if a["name"] == COIN:
+                if a["name"] == self.COIN:
                     return a.get("growthMode") == "enabled"
         except Exception as e:  # noqa: BLE001
-            log.warning("[%s] modo crecimiento: %s", NAME, e)
+            log.warning("[%s] modo crecimiento: %s", self.NAME, e)
         return None
 
     async def book(self, now: float) -> tuple[float, float] | None:
-        q = self.market.quote(INST, max_age=30, now=now)
+        q = self.market.quote(self.INST, max_age=30, now=now)
         if q:
             return q.bid, q.ask
         try:
-            d = await self._post({"type": "l2Book", "coin": COIN})
+            d = await self._post({"type": "l2Book", "coin": self.COIN})
             return float(d["levels"][0][0]["px"]), float(d["levels"][1][0]["px"])
         except Exception as e:  # noqa: BLE001
-            log.warning("[%s] libro: %s", NAME, e)
+            log.warning("[%s] libro: %s", self.NAME, e)
             return None
 
+    async def oracle(self) -> float | None:
+        try:
+            meta, ctxs = await self._post({"type": "metaAndAssetCtxs", "dex": "xyz"})
+            for a, c in zip(meta["universe"], ctxs):
+                if a["name"] == self.COIN:
+                    return float(c["oraclePx"])
+        except Exception as e:  # noqa: BLE001
+            log.warning("[%s] oráculo: %s", self.NAME, e)
+        return None
+
     async def funding_rate_sum(self, since: float) -> float:
-        rows = await self._post({"type": "fundingHistory", "coin": COIN, "startTime": int(since * 1000)})
+        rows = await self._post({"type": "fundingHistory", "coin": self.COIN, "startTime": int(since * 1000)})
         return sum(float(r["fundingRate"]) for r in rows)
 
     # --- bucle ---
@@ -137,29 +155,37 @@ class IbsHlStrategy:
             try:
                 await self.decide(time.time())
             except Exception:  # noqa: BLE001
-                log.exception("[%s] error en la decisión", NAME)
+                log.exception("[%s] error en la decisión", self.NAME)
 
     async def decide(self, now: float) -> None:
         await self.check_official()
         g = await self.growth_mode()
         if g is not None and g != self.st["growth"]:
             if self.st["growth"] is not None:
-                self._event(f"modo crecimiento de {COIN}: {'activado' if g else 'DESACTIVADO (comisión ×10)'}", now)
+                self._event(f"modo crecimiento de {self.COIN}: {'activado' if g else 'DESACTIVADO (comisión ×10)'}", now)
             self.st["growth"] = g
         fee = FEE_GROWTH if self.st["growth"] is not False else FEE_NORMAL
-        sig = session_ibs(await self.yahoo.bars(SIGNAL_SYM, interval="1m", rng="1d"), now)
+        sig = session_ibs(await self.yahoo.bars(self.SIGNAL_SYM, interval="1m", rng="1d"), now)
         if sig is None:
-            log.info("[%s] sin sesión de Nueva York hoy (festivo o datos sin actualizar)", NAME)
+            log.info("[%s] sin sesión de Nueva York hoy (festivo o datos sin actualizar)", self.NAME)
             return
         bk = await self.book(now)
         if bk is None:
+            return
+        orc = await self.oracle()
+        if orc and abs((bk[0] + bk[1]) / 2 / orc - 1) > MAX_ORACLE_DEV:
+            # mismo freno que el dinero real: con el perpetuo descolgado de su referencia no se opera
+            self.st["skipped"] = self.st.get("skipped", 0) + 1
+            self._event(f"{self.LABEL}: sin operar hoy: el perpetuo ({(bk[0] + bk[1]) / 2:,.2f}) está a "
+                        f"{(bk[0] + bk[1]) / 2 / orc - 1:+.1%} de su referencia ({orc:,.2f})", now)
+            self._save()
             return
         funding = None
         if self.st["open"] and sig[1] >= THR:
             funding = await self.funding_rate_sum(self.st["open"]["ts"])
         act = self.apply(sig[0], sig[1], bk[0], bk[1], fee, now, funding)
         if act and self.executor is not None:
-            await self.executor.order(NAME, COIN, act == "buy", bk[0], bk[1],
+            await self.executor.order(self.NAME, self.COIN, act == "buy", bk[0], bk[1],
                                       paper_px=bk[1] if act == "buy" else bk[0], close=act == "sell")
 
     def apply(self, day: str, x: float, bid: float, ask: float, fee: float, now: float,
@@ -171,14 +197,14 @@ class IbsHlStrategy:
         op = self.st["open"]
         if op is None and x < THR:
             qty = self.account.cash / ask / (1 + fee)
-            paid = self.account.apply_fill("buy", INST, qty, ask, fee)
-            self.ledger.record_fill(NAME, INST, "buy", qty, ask, paid, "taker", now, note="15:58 NY")
+            paid = self.account.apply_fill("buy", self.INST, qty, ask, fee)
+            self.ledger.record_fill(self.NAME, self.INST, "buy", qty, ask, paid, "taker", now, note="15:58 NY")
             self.st["open"] = {"day": day, "px": ask, "qty": qty, "ts": now, "fee": fee}
-            self._event(f"Nasdaq-100 (perpetuo): compra a {ask:,.1f}; IBS {x:.2f} a las 15:58", now)
+            self._event(f"{self.LABEL}: compra a {ask:,.1f}; IBS {x:.2f} a las 15:58", now)
             act = "buy"
         elif op is not None and x >= THR:
-            paid = self.account.apply_fill("sell", INST, op["qty"], bid, fee)
-            self.ledger.record_fill(NAME, INST, "sell", op["qty"], bid, paid, "taker", now, note="15:58 NY")
+            paid = self.account.apply_fill("sell", self.INST, op["qty"], bid, fee)
+            self.ledger.record_fill(self.NAME, self.INST, "sell", op["qty"], bid, paid, "taker", now, note="15:58 NY")
             fr = funding_rate or 0.0
             fund_cost = fr * op["qty"] * (op["px"] + bid) / 2
             self.account.charge(fund_cost)
@@ -186,12 +212,12 @@ class IbsHlStrategy:
             gross = bid / op["px"] - 1
             net = gross - op["fee"] - fee - fr
             self.ledger.record_round_trip(
-                strategy=NAME, inst="Nasdaq-100 (perpetuo)", day=op["day"], status="closed", entry_ts=op["ts"],
+                strategy=self.NAME, inst=self.LABEL, day=op["day"], status="closed", entry_ts=op["ts"],
                 exit_ts=now, entry_px=op["px"], exit_px=bid, qty=op["qty"], gross_ret=gross, net_ret=net,
                 fees=(op["fee"] + fee) * op["qty"] * op["px"], ideal_ret=gross,
                 note=f"IBS {x:.2f} · funding {fr:+.3%}")
             self.st["open"] = None
-            self._event(f"Nasdaq-100 (perpetuo): venta a {bid:,.1f} ({net:+.2%}, funding {fr:+.3%}); IBS {x:.2f}", now)
+            self._event(f"{self.LABEL}: venta a {bid:,.1f} ({net:+.2%}, funding {fr:+.3%}); IBS {x:.2f}", now)
             act = "sell"
         self._save()
         return act
@@ -202,9 +228,9 @@ class IbsHlStrategy:
         if not pending:
             return
         try:
-            bars = await self.yahoo.bars(SIGNAL_SYM, interval="1d", rng="1mo")
+            bars = await self.yahoo.bars(self.SIGNAL_SYM, interval="1d", rng="1mo")
         except Exception as e:  # noqa: BLE001
-            log.warning("[%s] velas diarias: %s", NAME, e)
+            log.warning("[%s] velas diarias: %s", self.NAME, e)
             return
         self.record_official(bars)
 
@@ -223,9 +249,9 @@ class IbsHlStrategy:
         return len(both), same / len(both)
 
     def summary(self, now: float) -> dict:
-        trips = self.ledger.round_trips(NAME)
+        trips = self.ledger.round_trips(self.NAME)
         stats = trade_stats([t["net_ret"] for t in reversed(trips)])
-        eq = self.ledger.equity_series(NAME)
+        eq = self.ledger.equity_series(self.NAME)
         peak, dd = 0.0, 0.0
         for _, v in eq:
             peak = max(peak, v)
@@ -234,11 +260,11 @@ class IbsHlStrategy:
         last = self.st["last"] or {}
         g = self.st["growth"]
         return {
-            "title": "📊 IBS Nasdaq-100 en Hyperliquid",
-            "subtitle": "Señal a las 15:58 de Nueva York; ejecución en el perpetuo xyz:XYZ100 al precio real del libro, "
+            "title": self.TITLE,
+            "subtitle": f"Señal a las 15:58 de Nueva York ({self.SIGNAL_SYM}); ejecución en el perpetuo {self.COIN} al precio real del libro, "
                         f"con funding real · comisión: {'modo crecimiento (0,009 %)' if g is not False else 'normal (0,09 %)'}",
             "trades": stats,
-            "holding": ["Nasdaq-100 (perpetuo)"] if self.st["open"] else [],
+            "holding": [self.LABEL] if self.st["open"] else [],
             "signal": {"15:58": {"day": last.get("day"), "ibs": last.get("ibs")}} if last else {},
             "funding_paid": self.st["funding_paid"],
             "round_trips": trips[:15],
@@ -252,3 +278,13 @@ class IbsHlStrategy:
                  "ok": agree is not None and n_chk >= 20 and agree >= MIN_AGREEMENT, "value": agree},
             ],
         }
+
+
+class IbsHlKoreaStrategy(IbsHlStrategy):
+    """IBS de Corea: señal con el ETF EWY (Nueva York) y ejecución en el perpetuo xyz:EWY (RESULTS §23)."""
+    NAME = "ibs_hl_ewy"
+    COIN = "xyz:EWY"
+    INST = "HL:xyz:EWY"
+    SIGNAL_SYM = "EWY"
+    LABEL = "Corea EWY (perpetuo)"
+    TITLE = "📊 IBS Corea en Hyperliquid"

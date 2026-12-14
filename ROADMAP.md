@@ -20,6 +20,7 @@ Se actualiza en cada cambio. Las reglas de éxito de cada estrategia están en e
 | 🌏 Deriva nocturna de Asia (KOSPI, Nifty 50) | 14-12-2026 | ~marzo 2027 (60 noches por mercado) |
 | 📊 IBS EE. UU. (Nasdaq-100, semiconductores) | 14-12-2026 | ~abril 2027 (30 operaciones) |
 | 📊 IBS Nasdaq-100 en Hyperliquid (candidata a 100 € reales) | 14-12-2026 | ~abril 2027 (30 operaciones) |
+| 📊 IBS Corea en Hyperliquid (candidata a 100 € reales) | 14-12-2026 | ~abril 2027 (30 operaciones) |
 | 🔁 Microtransacciones v1 | — | Cerrada: −20 % en 3 h (diagnóstico en RESULTS §6 y `research/mm_diagnose.py`) |
 
 ## Grabando datos para analizar

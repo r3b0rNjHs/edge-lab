@@ -39,3 +39,13 @@ def test_apply_buys_at_ask_sells_at_bid_with_fees_and_funding(tmp_path):
     s.record_official([(t("2026-12-14", 0, 0), 100, 110, 90, 91), (t("2026-12-15", 0, 0), 100, 110, 90, 108)], today="2026-12-17")
     n, agree = s.agreement()
     assert n == 2 and agree == 0.5
+
+
+def test_korea_variant_has_own_account_and_market(tmp_path):
+    led = Ledger(tmp_path / "l.sqlite")
+    ndx = H.IbsHlStrategy(led, MarketState(), None, None, 100.0)
+    kor = H.IbsHlKoreaStrategy(led, MarketState(), None, None, 100.0)
+    assert kor.apply("2026-12-14", 0.1, 132.9, 133.0, H.FEE_GROWTH, t("2026-12-14", 15, 58, 30)) == "buy"
+    assert ndx.st["open"] is None and kor.st["open"]["px"] == 133.0
+    assert "HL:xyz:EWY" in kor.account.positions and not ndx.account.positions
+    assert kor.summary(0)["title"] == "📊 IBS Corea en Hyperliquid"
