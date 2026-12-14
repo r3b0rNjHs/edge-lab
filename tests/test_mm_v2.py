@@ -1,0 +1,148 @@
+import asyncio
+
+import pytest
+
+from edge_lab.ledger import Ledger
+from edge_lab.market import MarketState, Quote, Trade
+from edge_lab.strategies.market_maker_v2 import MarketMakerV2, SpreadScanner, inner_spread_bp
+
+X = "XYZ-USDT-SWAP"
+T0 = 1_797_000_000.0
+FEE_M, FEE_T = 0.0002, 0.0005
+
+
+class FakeRest:
+    def __init__(self, tickers, specs):
+        self.tickers, self.specs = tickers, specs
+
+    async def swap_specs(self):
+        return self.specs
+
+    async def swap_tickers(self):
+        return self.tickers
+
+
+def setup(tmp_path, bid=100.0, ask=100.5, vol=10e6):
+    ledger = Ledger(tmp_path / "l.sqlite")
+    market = MarketState()
+    scanner = SpreadScanner(ledger)
+    rest = FakeRest([{"inst": X, "bid": bid, "ask": ask, "vol_usd": vol},
+                     {"inst": "TIGHT-USDT-SWAP", "bid": 10.0, "ask": 10.001, "vol_usd": 1e9}],
+                    {X: {"ct": 1.0, "tick": 0.01}, "TIGHT-USDT-SWAP": {"ct": 1.0, "tick": 0.001}})
+    asyncio.run(scanner.scan(rest, T0))
+    mm = MarketMakerV2(ledger, market, scanner, 100.0, FEE_M, FEE_T)
+    return ledger, market, scanner, mm
+
+
+def q(market, bid, ask, ts):
+    market.on_quote(Quote(X, bid, ask, 1.0, 1.0, ts))
+
+
+def test_inner_spread():
+    assert inner_spread_bp(100.0, 100.5, 0.01) == pytest.approx(0.48 / 100.25 * 1e4)
+
+
+def test_scanner_selects_by_rule_and_counts(tmp_path):
+    ledger, _, scanner, _ = setup(tmp_path)
+    assert scanner.selected == [X]  # la estrecha no pasa aunque tenga más volumen
+    s = scanner.summary()
+    assert s["scans"] == 1 and s["share_with_any"] == 1.0 and s["top"][0]["inst"] == X
+    # poco volumen: no pasa
+    _, _, sc2, _ = setup(tmp_path / "b", vol=1e6)
+    assert sc2.selected == []
+
+
+def test_quotes_one_tick_inside_and_takes_profit(tmp_path):
+    ledger, market, scanner, mm = setup(tmp_path)
+    q(market, 100.0, 100.5, T0)
+    mm.tick(T0)
+    o = mm.orders[X]
+    assert o["buy"].px == pytest.approx(100.01) and o["sell"].px == pytest.approx(100.49)
+    # alguien vende a 100.01: nos ejecuta (somos los primeros a ese precio)
+    market.on_trade(Trade(X, 100.01, 1.0, "sell", T0 + 1))
+    assert mm.account.positions[X] > 0
+    assert mm.inv[X]["target"] == pytest.approx(100.49)
+    # el precio cae un poco: la orden de cierre NO se mueve
+    q(market, 99.9, 100.3, T0 + 2)
+    mm.tick(T0 + 2)
+    assert mm.orders[X]["sell"].px == pytest.approx(100.49)
+    assert "buy" not in mm.orders[X]
+    # una compra a 100.49 cierra con beneficio
+    market.on_trade(Trade(X, 100.49, 1.0, "buy", T0 + 3))
+    trip = ledger.round_trips("market_maker_v2")[0]
+    assert trip["note"] == "long maker" and trip["net_ret"] > 0
+
+
+def test_no_scratch_close(tmp_path):
+    """Nunca se pone una orden de cierre que no cubra las comisiones (la v1 cerraba a cero y perdía)."""
+    ledger, market, scanner, mm = setup(tmp_path)
+    q(market, 100.0, 100.5, T0)
+    mm.tick(T0)
+    mm.orders[X]["sell"].px = 100.011  # forzamos una otra orden casi pegada
+    market.on_trade(Trade(X, 100.01, 1.0, "sell", T0 + 1))
+    assert mm.inv[X]["target"] >= 100.01 * (1 + 2 * FEE_M)
+
+
+def test_no_quotes_when_spread_too_tight(tmp_path):
+    ledger, market, scanner, mm = setup(tmp_path)
+    q(market, 100.0, 100.05, T0)  # 5 pb: no deja margen
+    mm.tick(T0)
+    assert not mm.orders[X]
+
+
+def test_requotes_when_outbid_and_keeps_when_joined(tmp_path):
+    ledger, market, scanner, mm = setup(tmp_path)
+    q(market, 100.0, 100.5, T0)
+    mm.tick(T0)
+    placed = mm.orders[X]["buy"].placed_ts
+    q(market, 100.01, 100.5, T0 + 1)  # otros se suman a nuestro precio: seguimos primeros
+    mm.tick(T0 + 1)
+    assert mm.orders[X]["buy"].placed_ts == placed
+    q(market, 100.05, 100.5, T0 + 2)  # nos superan: recolocamos un tick por delante
+    mm.tick(T0 + 2)
+    assert mm.orders[X]["buy"].px == pytest.approx(100.06)
+
+
+def test_stop_and_cooldown(tmp_path):
+    ledger, market, scanner, mm = setup(tmp_path)
+    q(market, 100.0, 100.5, T0)
+    mm.tick(T0)
+    market.on_trade(Trade(X, 100.01, 1.0, "sell", T0 + 1))
+    q(market, 98.5, 99.0, T0 + 2)  # −1,5 %: salta el stop del 1 %
+    mm.tick(T0 + 2)
+    trip = ledger.round_trips("market_maker_v2")[0]
+    assert trip["note"] == "long taker-stop" and trip["net_ret"] < 0
+    assert not mm.account.positions
+    q(market, 98.5, 99.0, T0 + 10)
+    mm.tick(T0 + 10)
+    assert not mm.orders[X]  # pausa de 5 min tras perder
+    q(market, 98.5, 99.0, T0 + 400)
+    mm.tick(T0 + 400)
+    assert "buy" in mm.orders[X]
+
+
+def test_timeout_exit(tmp_path):
+    ledger, market, scanner, mm = setup(tmp_path)
+    q(market, 100.0, 100.5, T0)
+    mm.tick(T0)
+    market.on_trade(Trade(X, 100.49, 1.0, "buy", T0 + 1))  # vendemos (corto)
+    assert mm.account.positions[X] < 0
+    q(market, 100.0, 100.5, T0 + 700)
+    mm.tick(T0 + 700)
+    assert ledger.round_trips("market_maker_v2")[0]["note"] == "short taker-timeout"
+
+
+def test_wanted_keeps_instruments_with_position(tmp_path):
+    ledger, market, scanner, mm = setup(tmp_path)
+    q(market, 100.0, 100.5, T0)
+    mm.tick(T0)
+    market.on_trade(Trade(X, 100.01, 1.0, "sell", T0 + 1))
+    scanner.selected = []  # deja de cumplir la regla
+    assert X in mm.wanted()  # pero seguimos necesitando sus datos para cerrar
+
+
+def test_kill_switch_ignores_missing_prices(tmp_path):
+    ledger, market, scanner, mm = setup(tmp_path)
+    mm.account.positions["OTHER-USDT-SWAP"] = 1000.0
+    mm.tick(T0)
+    assert not mm.halted

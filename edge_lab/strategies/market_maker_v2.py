@@ -1,0 +1,351 @@
+"""Microtransacciones v2: market making solo donde el spread deja margen, y en primera posición de la cola.
+
+Diagnóstico de la v1 (14-12-2026, research/mm_diagnose.py, 708 operaciones, −20 %):
+
+- Un segundo después de cada ejecución el precio ya se había movido en contra todo el spread: al llegar los
+  últimos a la cola solo nos ejecutaban cuando el nivel se agotaba, justo antes de moverse el precio.
+- Las comisiones (0,04 % ida y vuelta) eran tan grandes como el spread (0,05-0,08 %).
+- Muchas operaciones cerraban al mismo precio de entrada (bruto 0) porque la orden de cierre perseguía al precio:
+  la comisión las convertía en pérdida.
+
+Cambios de la v2 (fijados antes de probarla):
+
+1. **Escáner**: cada minuto revisa todos los perpetuos en USDT de OKX. Una moneda vale si, dejando un salto de
+   precio (tick) a cada lado, el spread sigue siendo ≥ 0,12 % (el triple de las comisiones) y mueve ≥ 5 M$ al día.
+   Se cotiza en las 3 de más volumen que cumplan (regla fija, no elegidas a mano).
+2. **Primeros de la cola**: se cotiza un tick por dentro del spread (mejor precio que nadie), así que somos los
+   primeros a ese precio.
+3. **Cierre fijo con beneficio**: la orden de cierre se queda en el otro lado del spread de entrada y nunca se
+   mueve a un precio que no cubra las dos comisiones. No hay cierres "a cero".
+4. **Salidas de emergencia**: a mercado si no se cierra en 10 min o si el precio va un 1 % en contra.
+5. **Pausa de 5 min** en una moneda tras una operación con pérdida. Freno general si la cuenta cae un 20 %.
+"""
+
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass
+from typing import Callable
+
+from ..ledger import Ledger
+from ..market import MarketState, Trade
+from ..metrics import trade_stats
+from .common import FundingSettler, utc_day
+from .market_maker import MMOrder
+
+log = logging.getLogger(__name__)
+
+NAME = "market_maker_v2"
+MIN_DAYS = 30
+MIN_TRIPS = 200
+
+
+@dataclass(frozen=True)
+class MMv2Config:
+    min_inner_bp: float = 12.0
+    min_volume_usd: float = 5e6
+    max_instruments: int = 3
+    max_hold_secs: float = 600.0
+    stop_bp: float = 100.0
+    cooldown_secs: float = 300.0
+    lot_fraction: float = 0.9
+    max_quote_age: float = 5.0
+    kill_drawdown: float = 0.20
+
+
+def inner_spread_bp(bid: float, ask: float, tick: float) -> float:
+    """Spread que queda si nos ponemos un tick por dentro a cada lado."""
+    mid = (bid + ask) / 2
+    return (ask - bid - 2 * tick) / mid * 1e4 if mid > 0 else 0.0
+
+
+class SpreadScanner:
+    """Revisa todos los perpetuos y apunta cuántos cumplen la regla y durante cuánto tiempo."""
+
+    def __init__(self, ledger: Ledger, cfg: MMv2Config = MMv2Config()):
+        self.ledger = ledger
+        self.cfg = cfg
+        self.specs: dict[str, dict] = {}
+        self.specs_ts = 0.0
+        self.selected: list[str] = []
+        self.stats: dict = ledger.kv_get(f"{NAME}.scanner", {}) or {}
+        self.stats.setdefault("scans", 0)
+        self.stats.setdefault("scans_with_any", 0)
+        self.stats.setdefault("qualifying_total", 0)
+        self.stats.setdefault("minutes_by_inst", {})
+        self.stats.setdefault("hourly", {})  # hora UTC -> escaneos con alguna moneda válida
+        self.last: list[dict] = []
+
+    def evaluate(self, tickers: list[dict], now: float) -> list[str]:
+        ok = []
+        for t in tickers:
+            spec = self.specs.get(t["inst"])
+            if spec is None or t["bid"] <= 0 or t["ask"] <= t["bid"]:
+                continue
+            inner = inner_spread_bp(t["bid"], t["ask"], spec["tick"])
+            if inner >= self.cfg.min_inner_bp and t["vol_usd"] >= self.cfg.min_volume_usd:
+                ok.append({"inst": t["inst"], "inner_bp": round(inner, 1), "vol_musd": round(t["vol_usd"] / 1e6, 1)})
+        ok.sort(key=lambda r: -r["vol_musd"])
+        st = self.stats
+        st["scans"] += 1
+        st["qualifying_total"] += len(ok)
+        if ok:
+            st["scans_with_any"] += 1
+            hour = str(int(now // 3600 % 24))
+            st["hourly"][hour] = st["hourly"].get(hour, 0) + 1
+        for r in ok:
+            st["minutes_by_inst"][r["inst"]] = st["minutes_by_inst"].get(r["inst"], 0) + 1
+        self.last = ok
+        self.selected = [r["inst"] for r in ok[: self.cfg.max_instruments]]
+        self.ledger.kv_set(f"{NAME}.scanner", st)
+        return self.selected
+
+    async def scan(self, rest, now: float) -> list[str]:
+        if now - self.specs_ts > 3600 or not self.specs:
+            self.specs = await rest.swap_specs()
+            self.specs_ts = now
+        return self.evaluate(await rest.swap_tickers(), now)
+
+    def summary(self) -> dict:
+        st = self.stats
+        top = sorted(st["minutes_by_inst"].items(), key=lambda kv: -kv[1])[:8]
+        return {
+            "scans": st["scans"],
+            "share_with_any": st["scans_with_any"] / st["scans"] if st["scans"] else None,
+            "avg_qualifying": st["qualifying_total"] / st["scans"] if st["scans"] else None,
+            "top": [{"inst": i, "minutes": m} for i, m in top],
+            "now": self.last[:5],
+            "selected": self.selected,
+        }
+
+
+class MarketMakerV2:
+    def __init__(self, ledger: Ledger, state: MarketState, scanner: SpreadScanner, capital: float,
+                 maker_fee: float, taker_fee: float, cfg: MMv2Config = MMv2Config(),
+                 notify: Callable[[str], None] | None = None):
+        self.ledger = ledger
+        self.state = state
+        self.scanner = scanner
+        self.cfg = cfg
+        self.maker_fee = maker_fee
+        self.taker_fee = taker_fee
+        self.notify = notify or (lambda msg: None)
+        self.account = ledger.account(NAME, capital)
+        self.account.allow_short = True
+        self.funding = FundingSettler(ledger, state, self.account, NAME)
+        self.orders: dict[str, dict[str, MMOrder]] = {}
+        self.inv: dict = ledger.kv_get(f"{NAME}.inv", {}) or {}
+        self.counters: dict = ledger.kv_get(f"{NAME}.counters", {}) or {}
+        self.cooldown: dict[str, float] = {}
+        self.halted = bool(ledger.kv_get(f"{NAME}.halted", False))
+        self.last_prices: dict[str, float] = {}
+        self._dirty = False
+        state.subscribe_trades(self.on_trade)
+
+    # --- utilidades ------------------------------------------------------------
+    def wanted(self) -> set[str]:
+        """Instrumentos que necesitan datos en vivo: los elegidos y los que tienen posición u órdenes."""
+        return set(self.scanner.selected) | set(self.account.positions) | {i for i, o in self.orders.items() if o}
+
+    def _spec(self, inst: str) -> dict:
+        return self.scanner.specs.get(inst, {"tick": 0.0, "ct": 1.0})
+
+    def _save(self) -> None:
+        self.ledger.kv_set(f"{NAME}.inv", self.inv)
+        self.ledger.kv_set(f"{NAME}.counters", self.counters)
+        self.ledger.save_account(self.account)
+        self._dirty = False
+
+    def _event(self, msg: str, ts: float, notify: bool = False, level: str = "info") -> None:
+        log.info("[%s] %s", NAME, msg)
+        self.ledger.event(level, NAME, msg, ts)
+        if notify:
+            self.notify(f"🔁 v2: {msg}")
+
+    def _count(self, key: str, n: float = 1) -> None:
+        self.counters[key] = self.counters.get(key, 0) + n
+
+    def prices(self) -> dict[str, float]:
+        out = {}
+        for inst in self.account.positions:
+            q = self.state.quote(inst)
+            if q is not None:
+                out[inst] = q.mid
+            elif inst in self.last_prices:
+                out[inst] = self.last_prices[inst]
+        return out
+
+    # --- bucle de 1 s ------------------------------------------------------------
+    def tick(self, now: float) -> None:
+        self.funding.check(now)
+        if not self.halted:
+            self._check_kill(now)
+        for inst in sorted(self.wanted()):
+            q = self.state.quote(inst, max_age=self.cfg.max_quote_age, now=now)
+            orders = self.orders.setdefault(inst, {})
+            if q is None or q.bid <= 0 or q.ask <= q.bid:
+                if not self.account.positions.get(inst):
+                    orders.clear()
+                continue
+            self.last_prices[inst] = q.mid
+            pos = self.account.positions.get(inst, 0.0)
+            if pos == 0:
+                self._quote_flat(inst, q, orders, now)
+            else:
+                self._manage_inventory(inst, q, pos, orders, now)
+        if self._dirty or int(now) % 60 == 0:
+            self._save()
+
+    def _quote_flat(self, inst: str, q, orders: dict, now: float) -> None:
+        tick = self._spec(inst)["tick"]
+        ok = (not self.halted and inst in self.scanner.selected and tick > 0
+              and now >= self.cooldown.get(inst, 0)
+              and inner_spread_bp(q.bid, q.ask, tick) >= self.cfg.min_inner_bp)
+        if not ok:
+            orders.clear()
+            return
+        self._count(f"quoted_secs.{inst}")
+        lot = self.account.start_capital / self.cfg.max_instruments * self.cfg.lot_fraction / q.mid
+        for side, px in (("buy", q.bid + tick), ("sell", q.ask - tick)):
+            o = orders.get(side)
+            # Se mantiene si sigue siendo el mejor precio: un tick por delante, o el mismo precio si otros se han
+            # sumado después (seguimos primeros). Si nos superan o el mercado se aleja, se recoloca.
+            keep = o is not None and (abs(o.px - px) < 1e-12 or abs(o.px - (q.bid if side == "buy" else q.ask)) < 1e-12)
+            if keep:
+                o.qty = lot
+            else:
+                orders[side] = MMOrder(side, px, lot, now, queue=0.0)
+
+    def _manage_inventory(self, inst: str, q, pos: float, orders: dict, now: float) -> None:
+        inv = self.inv.get(inst)
+        orders.pop("buy" if pos > 0 else "sell", None)  # con inventario no se abre más
+        if inv is None:  # no debería pasar: cerrar a mercado
+            self._taker_close(inst, q, now, "sin-datos")
+            return
+        held = now - inv["entry_ts"]
+        adverse = (q.bid < inv["entry_px"] * (1 - self.cfg.stop_bp / 1e4) if pos > 0
+                   else q.ask > inv["entry_px"] * (1 + self.cfg.stop_bp / 1e4))
+        if held > self.cfg.max_hold_secs or adverse or self.halted:
+            self._taker_close(inst, q, now, "stop" if adverse else ("halt" if self.halted else "timeout"))
+            return
+        side = "sell" if pos > 0 else "buy"
+        if side not in orders:
+            orders[side] = MMOrder(side, inv["target"], abs(pos), now, queue=0.0)
+        orders[side].qty = abs(pos)  # el precio de cierre no se mueve nunca
+
+    # --- ejecuciones -------------------------------------------------------------
+    def on_trade(self, t: Trade) -> None:
+        orders = self.orders.get(t.inst)
+        if not orders:
+            return
+        for side, o in list(orders.items()):
+            if t.ts < o.placed_ts:
+                continue
+            # Somos los primeros a nuestro precio: nos ejecuta cualquier operación del lado contrario a ese precio
+            # o peor (si alguien vendió por debajo de nuestra compra, antes nos habría vendido a nosotros).
+            if side == "buy":
+                hit = t.px < o.px - 1e-12 or (abs(t.px - o.px) <= 1e-12 and t.side == "sell")
+            else:
+                hit = t.px > o.px + 1e-12 or (abs(t.px - o.px) <= 1e-12 and t.side == "buy")
+            if hit:
+                orders.pop(side)
+                self._fill(t.inst, o, t.ts)
+                return
+
+    def _fill(self, inst: str, o: MMOrder, ts: float) -> None:
+        pos = self.account.positions.get(inst, 0.0)
+        fee = self.account.apply_fill(o.side, inst, o.qty, o.px, self.maker_fee)
+        self.ledger.record_fill(NAME, inst, o.side, o.qty, o.px, fee, "maker", ts)
+        if pos == 0:
+            other = self.orders[inst].get("sell" if o.side == "buy" else "buy")
+            # objetivo de cierre: la otra orden (lado opuesto del spread), y nunca peor que cubrir las comisiones
+            min_gap = 2.5 * self.maker_fee
+            if o.side == "buy":
+                floor = o.px * (1 + min_gap)
+                target = max(other.px, floor) if other else floor
+            else:
+                cap = o.px * (1 - min_gap)
+                target = min(other.px, cap) if other else cap
+            self.inv[inst] = {"side": "long" if o.side == "buy" else "short", "qty": o.qty, "entry_px": o.px,
+                              "entry_ts": ts, "fee": fee, "target": target,
+                              "spread": abs(target / o.px - 1)}
+            self.orders[inst].pop("sell" if o.side == "buy" else "buy", None)
+            self._count("opens")
+        else:
+            self._close_trip(inst, o.px, ts, fee, "maker")
+        self._dirty = True
+
+    def _taker_close(self, inst: str, q, now: float, reason: str) -> None:
+        pos = self.account.positions.get(inst, 0.0)
+        side, px = ("sell", q.bid) if pos > 0 else ("buy", q.ask)
+        self.orders.get(inst, {}).clear()
+        fee = self.account.apply_fill(side, inst, abs(pos), px, self.taker_fee)
+        self.ledger.record_fill(NAME, inst, side, abs(pos), px, fee, "taker", now, note=reason)
+        self._close_trip(inst, px, now, fee, f"taker-{reason}")
+        self._count(f"taker.{reason}")
+        self._dirty = True
+
+    def _close_trip(self, inst: str, px: float, ts: float, fee: float, how: str) -> None:
+        inv = self.inv.pop(inst, None)
+        if inv is None:
+            return
+        sign = 1 if inv["side"] == "long" else -1
+        notional = inv["qty"] * inv["entry_px"]
+        gross = sign * (px / inv["entry_px"] - 1)
+        net = (sign * inv["qty"] * (px - inv["entry_px"]) - inv["fee"] - fee) / notional
+        self.ledger.record_round_trip(
+            strategy=NAME, inst=inst, day=utc_day(ts), status="closed", entry_ts=inv["entry_ts"],
+            entry_px=inv["entry_px"], exit_ts=ts, exit_px=px, qty=inv["qty"], gross_ret=gross, net_ret=net,
+            fees=inv["fee"] + fee, ideal_ret=inv.get("spread"), note=f"{inv['side']} {how}",
+        )
+        if net < 0:
+            self.cooldown[inst] = ts + self.cfg.cooldown_secs
+        self._count("trips")
+
+    def _check_kill(self, now: float) -> None:
+        prices = self.prices()
+        if any(inst not in prices for inst in self.account.positions):
+            return
+        eq = self.account.equity(prices)
+        if eq < self.account.start_capital * (1 - self.cfg.kill_drawdown):
+            self.halted = True
+            self.ledger.kv_set(f"{NAME}.halted", True)
+            self._event(f"detenido: la cuenta ha caído un {1 - eq / self.account.start_capital:.0%}", now,
+                        notify=True, level="error")
+
+    # --- panel -------------------------------------------------------------------
+    def summary(self, now: float) -> dict:
+        trips = self.ledger.round_trips(NAME)
+        stats = trade_stats([t["net_ret"] for t in reversed(trips)])
+        created = self.ledger.conn.execute("SELECT created_ts FROM accounts WHERE strategy=?", (NAME,)).fetchone()
+        days = (now - float(created["created_ts"])) / 86400 if created else 0.0
+        prices = self.prices()
+        complete = all(i in prices for i in self.account.positions)
+        account_ret = self.account.equity(prices) / self.account.start_capital - 1 if complete else None
+        maker = sum(1 for t in trips if (t.get("note") or "").endswith("maker"))
+        by_inst: dict = {}
+        for t in trips:
+            b = by_inst.setdefault(t["inst"].split("-")[0], {"n": 0, "sum": 0.0})
+            b["n"] += 1
+            b["sum"] += t["net_ret"] or 0
+        spreads = [t["ideal_ret"] for t in trips if t.get("ideal_ret") is not None]
+        grosses = [t["gross_ret"] for t in trips if t.get("gross_ret") is not None]
+        return {
+            "avg_spread": sum(spreads) / len(spreads) if spreads else None,
+            "avg_gross": sum(grosses) / len(grosses) if grosses else None,
+            "title": "🔁 Microtransacciones v2",
+            "subtitle": "Solo donde el spread deja ≥ 0,12 % · un tick por delante de la cola · cierre fijo con beneficio",
+            "trades": stats,
+            "maker_exit_rate": maker / len(trips) if trips else None,
+            "by_inst": {k: {"n": v["n"], "avg": v["sum"] / v["n"]} for k, v in by_inst.items()},
+            "inventory": self.inv,
+            "halted": self.halted,
+            "scanner": self.scanner.summary(),
+            "round_trips": trips[:20],
+            "criteria": [
+                {"label": f"≥ {MIN_DAYS} días funcionando", "ok": days >= MIN_DAYS, "value": round(days, 1)},
+                {"label": f"≥ {MIN_TRIPS} operaciones completas", "ok": len(trips) >= MIN_TRIPS, "value": len(trips)},
+                {"label": "Gana después de comisiones", "ok": bool(trips) and (account_ret or 0) > 0,
+                 "value": account_ret},
+            ],
+        }

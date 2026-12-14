@@ -25,6 +25,7 @@ from .strategies.grid import GridStrategy
 from .chain import ChainError, UniV3PoolReader
 from .strategies.liquidity import VARIANTS, LiquidityStrategy
 from .strategies.market_maker import MarketMakerStrategy
+from .strategies.market_maker_v2 import MarketMakerV2, SpreadScanner
 from .strategies.night_hour import NightHourStrategy
 from .strategies.trend import TrendStrategy
 
@@ -74,6 +75,11 @@ class App:
             self.ledger, self.market, settings.mm_instruments, settings.paper_capital,
             settings.perp_maker_fee, settings.perp_taker_fee, notify=self.notifier,
         )
+        self.scanner = SpreadScanner(self.ledger)
+        self.mm2 = MarketMakerV2(
+            self.ledger, self.market, self.scanner, settings.paper_capital,
+            settings.perp_maker_fee, settings.perp_taker_fee, notify=self.notifier,
+        )
         self.pool = UniV3PoolReader(settings.lp_rpc_url, settings.lp_pool)
         self.lps = [
             LiquidityStrategy(self.ledger, self.market, settings.paper_capital,
@@ -92,16 +98,29 @@ class App:
             settings.paper_capital, notify=self.notifier,
         )
         self.strategies = {"night_hour": self.night, "trend": self.trend, "breakout": self.breakout,
-                           "market_maker": self.mm, **{lp.name: lp for lp in self.lps}, "grid": self.grid,
+                           "market_maker": self.mm, "market_maker_v2": self.mm2, **{lp.name: lp for lp in self.lps}, "grid": self.grid,
                            "arbitrage": self.arb}
-        self.ticking = (self.night, self.breakout, self.mm, self.grid, self.arb)
+        self.ticking = (self.night, self.breakout, self.mm, self.mm2, self.grid, self.arb)
 
     # --- bucles ----------------------------------------------------------
     async def feed_loop(self) -> None:
         if self.s.feed_mode == "rest":
-            await run_rest(self.market, self.rest, self.s.live_instruments, self.funding_insts)
+            await run_rest(self.market, self.rest, self.s.live_instruments, self.funding_insts, extra=self.mm2.wanted)
         else:
-            await run_ws(self.market, self.s.live_instruments, self.funding_insts)
+            await run_ws(self.market, self.s.live_instruments, self.funding_insts, extra=self.mm2.wanted)
+
+    async def scanner_loop(self) -> None:
+        """Cada minuto: qué perpetuos cumplen la regla de la v2 (spread ≥ 0,12 % y volumen ≥ 5 M$)."""
+        last = None
+        while True:
+            try:
+                sel = await self.scanner.scan(self.rest, time.time())
+                if sel != last:
+                    log.info("[market_maker_v2] escáner: %s", ", ".join(sel) if sel else "ninguna moneda cumple la regla")
+                    last = sel
+            except Exception:  # noqa: BLE001
+                log.exception("error en el escáner de spreads")
+            await asyncio.sleep(60)
 
     async def second_loop(self) -> None:
         n = 0
@@ -265,7 +284,7 @@ class App:
         tasks = [
             asyncio.create_task(c())
             for c in (self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
-                      self.breakout_loop, self.contract_values_loop, self.pool_loop,
+                      self.breakout_loop, self.contract_values_loop, self.scanner_loop, self.pool_loop,
                       self.venues_loop,
                       self.dashboard_loop, self.maintenance_loop, self.summary_loop, self.notifier.run)
         ]

@@ -89,6 +89,23 @@ es mayor: en BTC y ETH es de 0,0002-0,0007% (imposible competir), pero en moneda
 WLD 0,048%). El riesgo es la selección adversa: te ejecutan justo cuando el precio va en tu contra. El
 laboratorio mide exactamente eso: spread al entrar frente a lo ganado de verdad.
 
+### 6b. Diagnóstico de la v1 y diseño de la v2 (14-12-2026) — `research/mm_diagnose.py`
+
+La v1 se detuvo por el freno (−20,06 $ en 2,9 h, 708 operaciones; PI −17,1 $). Resultados en el VPS:
+
+- **Selección adversa inmediata:** 1 s después de cada entrada el precio estaba −0,02/−0,03 % en contra, frente a
+  un medio spread esperado de +0,024/+0,042 %. Al estar al final de la cola solo nos ejecutaban cuando el nivel se
+  agotaba, justo antes de moverse el precio.
+- **Ningún filtro lo arreglaba:** por terciles de spread, flujo de 10 s o volatilidad de 60 s, todos −0,08/−0,10 %.
+- **No perseguir el precio ayudaba pero no bastaba:** cierre fijo esperando 10 min, ADA −0,036 %, WLD −0,055 %.
+- **Comisiones 4,64 $ y stops 6,8 $ (PI).** Muchas operaciones cerraron con bruto 0 (la orden de cierre perseguía
+  el precio hasta la entrada) y la comisión las convertía en pérdida.
+
+v2: un tick por dentro del spread (primeros de la cola), solo con spread interior ≥ 12 pb (3× comisiones) y
+≥ 5 M$/día, elegidas por regla fija; cierre fijo nunca por debajo de entrada + comisiones; salida a mercado a los
+10 min o con −1 %; pausa de 5 min tras perder. En el momento de diseñarla, **ningún perpetuo cumplía la regla**;
+el escáner mide cuánto tiempo hay oportunidades.
+
 ## 7. Proveedor de liquidez en Uniswap v3 (base de `edge_lab/strategies/liquidity.py`)
 
 En vez de pagar comisiones, cobrarlas: depositar ETH y USDC en un fondo y llevarse parte de la comisión de cada

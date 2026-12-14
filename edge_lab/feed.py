@@ -6,6 +6,7 @@ import asyncio
 import json
 import logging
 import time
+from typing import Callable
 
 from .market import Funding, Liquidation, MarketState, Quote, Trade
 from .okx import OkxError, OkxRest
@@ -56,13 +57,22 @@ def parse_ws_message(msg: dict, state: MarketState) -> None:
             )
 
 
-async def run_ws(state: MarketState, instruments: tuple[str, ...], funding_insts: tuple[str, ...]) -> None:
+def _inst_args(insts) -> list[dict]:
+    return ([{"channel": "bbo-tbt", "instId": i} for i in insts] + [{"channel": "trades", "instId": i} for i in insts]
+            + [{"channel": "funding-rate", "instId": i} for i in insts if i.endswith("-SWAP")])
+
+
+async def run_ws(state: MarketState, instruments: tuple[str, ...], funding_insts: tuple[str, ...],
+                 extra: Callable[[], set[str]] | None = None) -> None:
+    """WebSocket público de OKX. `extra` devuelve instrumentos que cambian con el tiempo (p. ej. los que elige el
+    escáner del market making v2): se suscriben y desuscriben sobre la marcha."""
     import websockets
 
     args = [{"channel": "bbo-tbt", "instId": i} for i in instruments]
     args += [{"channel": "trades", "instId": i} for i in instruments]
     args += [{"channel": "funding-rate", "instId": i} for i in funding_insts]
     args.append({"channel": "liquidation-orders", "instType": "SWAP"})
+    fixed = set(instruments)
     backoff = 1.0
     while True:
         try:
@@ -71,12 +81,30 @@ async def run_ws(state: MarketState, instruments: tuple[str, ...], funding_insts
                 state.connected = True
                 backoff = 1.0
                 log.info("WebSocket conectado (%d canales)", len(args))
+                dynamic: set[str] = set()
+                last_rx = last_check = time.time()
                 while True:
+                    now = time.time()
+                    if extra is not None and now - last_check >= 5:
+                        last_check = now
+                        want = set(extra()) - fixed
+                        add, drop = want - dynamic, dynamic - want
+                        if add:
+                            await ws.send(json.dumps({"op": "subscribe", "args": _inst_args(sorted(add))}))
+                            log.info("suscrito a %s", ", ".join(sorted(add)))
+                        if drop:
+                            await ws.send(json.dumps({"op": "unsubscribe", "args": _inst_args(sorted(drop))}))
+                            for i in drop:
+                                state.quotes.pop(i, None)
+                        dynamic = want
                     try:
-                        raw = await asyncio.wait_for(ws.recv(), timeout=25)
+                        raw = await asyncio.wait_for(ws.recv(), timeout=5)
                     except asyncio.TimeoutError:
-                        await ws.send("ping")  # OKX cierra la conexión tras 30 s sin tráfico
+                        if time.time() - last_rx > 25:
+                            await ws.send("ping")  # OKX cierra la conexión tras 30 s sin tráfico
+                            last_rx = time.time()
                         continue
+                    last_rx = time.time()
                     if raw == "pong":
                         continue
                     msg = json.loads(raw)
@@ -94,7 +122,8 @@ async def run_ws(state: MarketState, instruments: tuple[str, ...], funding_insts
 
 
 async def run_rest(
-    state: MarketState, rest: OkxRest, instruments: tuple[str, ...], funding_insts: tuple[str, ...], interval: float = 1.0
+    state: MarketState, rest: OkxRest, instruments: tuple[str, ...], funding_insts: tuple[str, ...], interval: float = 1.0,
+    extra: Callable[[], set[str]] | None = None,
 ) -> None:
     """Sondeo REST: menos completo que el WebSocket (puede perder operaciones en ráfagas)."""
     last_trade: dict[str, int] = {}
@@ -103,7 +132,8 @@ async def run_rest(
     while True:
         started = time.time()
         try:
-            for inst in instruments:
+            current = tuple(dict.fromkeys(instruments + tuple(sorted(extra() if extra else ()))))
+            for inst in current:
                 q = await rest.quote(inst)
                 state.on_quote(Quote(q.inst, q.bid, q.ask, q.bid_sz, q.ask_sz, time.time()))
                 trades = await rest.trades(inst)

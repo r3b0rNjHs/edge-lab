@@ -95,6 +95,24 @@ class OkxRest:
         data = await self.get("/api/v5/market/candles", {"instId": inst, "bar": "1Dutc", "limit": str(min(n, 300))})
         return sorted((int(c[0]), float(c[1]), float(c[2]), float(c[3]), float(c[4]), c[8] == "1") for c in data)
 
+    async def swap_specs(self) -> dict[str, dict]:
+        """Perpetuos en USDT activos: tamaño de contrato y salto mínimo de precio."""
+        data = await self.get("/api/v5/public/instruments", {"instType": "SWAP"})
+        return {d["instId"]: {"ct": float(d["ctVal"]), "tick": float(d["tickSz"])} for d in data
+                if d.get("state") == "live" and d["instId"].endswith("-USDT-SWAP") and d.get("ctVal")}
+
+    async def swap_tickers(self) -> list[dict]:
+        """Mejor compra/venta y volumen de 24 h (en USDT) de todos los perpetuos."""
+        data = await self.get("/api/v5/market/tickers", {"instType": "SWAP"})
+        out = []
+        for d in data:
+            try:
+                out.append({"inst": d["instId"], "bid": float(d["bidPx"]), "ask": float(d["askPx"]),
+                            "vol_usd": float(d["volCcy24h"]) * float(d["last"])})
+            except (KeyError, TypeError, ValueError):
+                continue
+        return out
+
     async def contract_values(self, inst_type: str = "SWAP") -> dict[str, float]:
         """Tamaño de cada contrato en unidades de la moneda (p. ej. ADA-USDT-SWAP: 100 ADA)."""
         data = await self.get("/api/v5/public/instruments", {"instType": inst_type})
