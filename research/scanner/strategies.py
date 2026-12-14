@@ -101,6 +101,55 @@ def overnight(df):
     return df.open / df.close.shift(1) - 1
 
 
+def ibs(df, thr, filtro):
+    """Cierre cerca del mínimo del día (IBS = (c−l)/(h−l) < thr) -> comprado al día siguiente."""
+    rng = (df.high - df.low).replace(0, np.nan)
+    x = (df.close - df.low) / rng
+    ok = df.close > df.close.rolling(200).mean() if filtro else True
+    return ((x < thr) & ok).astype(float)
+
+
+def bollinger(df, n, z):
+    """Compra cuando el cierre cae z desviaciones bajo su media de n días; vende al volver a la media."""
+    m, sd = df.close.rolling(n).mean(), df.close.rolling(n).std()
+    zz = (df.close - m) / sd
+    pos = np.zeros(len(df))
+    p = 0.0
+    for i in range(len(df)):
+        if p == 0 and zz.iloc[i] < -z:
+            p = 1.0
+        elif p > 0 and zz.iloc[i] > 0:
+            p = 0.0
+        pos[i] = p
+    return pd.Series(pos, index=df.index)
+
+
+def vol_target(df, window, target):
+    """Comprado con tamaño = volatilidad objetivo / volatilidad reciente (máximo 1: sin apalancamiento)."""
+    vol = df.close.pct_change().rolling(window).std() * np.sqrt(252)
+    return (target / vol).clip(upper=1.0)
+
+
+def day_session(df, mode):
+    """Rentabilidad de la sesión de día (apertura -> cierre), comprado o vendido (la devuelve directamente)."""
+    r = df.close / df.open - 1
+    return r if mode == "largo" else -r
+
+
+def gap_fade(df, k):
+    """Si la apertura salta más de k desviaciones respecto al cierre previo, ir en contra hasta el cierre."""
+    gap = df.open / df.close.shift(1) - 1
+    sd = gap.rolling(60).std().shift(1)
+    side = -np.sign(gap).where(gap.abs() > k * sd, 0.0)
+    return side * (df.close / df.open - 1)
+
+
+def weekday(df, dow):
+    """Comprado solo el día de la semana `dow` (0 = lunes), de cierre a cierre."""
+    nxt = pd.Series(df.index, index=df.index).shift(-1)
+    return (nxt.dt.dayofweek == dow).astype(float)
+
+
 # familia -> (función, lista de parámetros, tipo)
 FAMILIES = {
     "media móvil": (sma, [dict(n=n, mode=m) for n in (20, 50, 100, 200) for m in ("largo", "largo/corto")], "pos"),
@@ -110,4 +159,14 @@ FAMILIES = {
     "reversión 1 día": (reversal, [dict(k=k, mode=m) for k in (1.0, 1.5, 2.0) for m in ("largo", "largo/corto")], "pos"),
     "cambio de mes": (turn_of_month, [dict(before=b, after=a) for b, a in ((1, 3), (2, 4), (1, 1))], "pos"),
     "deriva nocturna": (overnight, [dict()], "ret"),
+    # ronda 2 (14-12-2026)
+    "IBS (cierre en mínimos)": (ibs, [dict(thr=t, filtro=f) for t in (0.1, 0.2, 0.3) for f in (True, False)], "pos"),
+    "Bollinger reversión": (bollinger, [dict(n=n, z=z) for n in (10, 20) for z in (1.5, 2.0)], "pos"),
+    "volatilidad objetivo": (vol_target, [dict(window=w, target=t) for w in (20, 60) for t in (0.10, 0.15)], "pos"),
+    "sesión de día": (day_session, [dict(mode=m) for m in ("largo", "corto")], "ret"),
+    "hueco de apertura en contra": (gap_fade, [dict(k=k) for k in (0.5, 1.0, 2.0)], "ret"),
+    "día de la semana": (weekday, [dict(dow=d) for d in range(5)], "pos"),
 }
+OPEN_BASED = {"deriva nocturna", "sesión de día", "hueco de apertura en contra"}  # necesitan apertura fiable
+ROUND2 = {"IBS (cierre en mínimos)", "Bollinger reversión", "volatilidad objetivo", "sesión de día",
+          "hueco de apertura en contra", "día de la semana"}

@@ -327,3 +327,56 @@ con potencia (299 pares, 46 mercados): 44 con p<0,05 (15 esperados por azar), 12
   tendencias (70 %). Pero rara vez superan a mantener el activo ajustado por riesgo. Cripto: ningún par pasa.
 - **Pendiente antes de dinero real:** los índices de Yahoo no son operables a su precio de apertura. Se
   operaría con micro futuros (Eurex FDXS/FSXE, OSE/CME Nikkei, HKEX), cuya ejecución se valida en papel.
+
+## 21. Escáner universal, ronda 2 (14-12-2026) — mismos scripts
+
+Ampliación: +13 índices (CAC, AEX, SMI, FTSE MIB, OMX, KOSPI, Taiwán, ASX, Nifty, Bovespa, IPC, TSX,
+Singapur), +8 sectores (XLI, XLP, XLY, XLB, SMH, IBB, KRE, GDX), +4 bonos (LQD, EMB, SHY, ZN), +11 materias
+primas y +5 divisas; +6 familias (IBS, Bollinger, volatilidad objetivo, sesión de día, hueco de apertura en
+contra, día de la semana). Índices nuevos con coste de 0,01 %/lado.
+
+**La corrección por pruebas múltiples se hace sobre TODO (ronda 1 + 2)**, no solo sobre lo nuevo: cuantas
+más pruebas, más exigente es. 867 pares confirmatorios (77 mercados × 13 familias): 150 con p<0,05 (43
+esperados por azar), 33 significativos, **19 aprobados**. De la ronda 1 se cae uno: la deriva nocturna del
+IBEX deja de pasar con la corrección más estricta (sigue en papel: sus reglas se fijaron antes).
+
+**Trampa de datos descubierta y corregida:** la primera pasada daba IBS en todas las divisas con Sharpe 5-7
+(+23-51 % anual con caídas del −1 %). Todo el efecto estaba en el hueco entre el "cierre" de Yahoo y la
+apertura siguiente (EUR/USD: +30 pb de hueco tras IBS < 0,3, +0,4 pb en la sesión siguiente). En un mercado
+de 24 h ese hueco debería ser ~0, y en Yahoo es de 10-30 pb de mediana: el cierre es una foto desfasada.
+Regla añadida: se excluye un mercado de 24 h si el hueco mediano supera 5 pb (todas las divisas). Y el IBS
+no se prueba en materias primas (el cierre de Yahoo es la liquidación, horas antes del fin de sesión).
+
+Aprobados nuevos (tercios = Sharpe en tres subperiodos de toda la historia; coste ×3 = Sharpe de
+validación triplicando costes):
+
+| Mercado | Estrategia | Sharpe validación | Anual | Caída | Mantener | Tercios | Coste ×3 |
+|---|---|---|---|---|---|---|---|
+| Semiconductores (SMH) | IBS < 0,3 | 1,33 | +29 % (49 % del tiempo) | −20 % | 0,94 | 0,41 / 0,77 / 1,31 | 1,23 |
+| Nasdaq-100 (QQQ) | IBS < 0,3 | 1,30 | +18 % (46 %) | −15 % | 0,80 | 0,85 / 0,95 / 1,26 | 1,25 |
+| Mineras de oro (GDX) | IBS < 0,2 con filtro | 1,12 | +15 % (23 %) | −12 % | 0,63 | 0,48 / 0,92 / 1,13 | 1,04 |
+| Corea (EWY) | IBS < 0,3 | 1,02 | +18 % | −19 % | 0,45 | 1,52 / 0,62 / 1,02 | 0,90 |
+| Bovespa | IBS < 0,2 | 0,85 | +8 % | −21 % | 0,53 | −0,22 / 0,65 / 0,99 | 0,67 |
+| KOSPI | deriva nocturna | 1,22 | +18 % | −21 % | 0,46 | 0,74 / 0,95 / 1,22 | 0,53 |
+| Nifty 50 | deriva nocturna | 1,80 | +21 % | −27 % | 0,68 | 1,24 / 2,45 / 2,11 | 0,91 |
+| Taiwán | deriva nocturna | 1,14 | +10 % | −14 % | 0,71 | 2,43 / 1,57 / 1,22 | **0,02** |
+| Consumo discrecional (XLY) | RSI(2) < 10 con filtro | 0,91 | +7,5 % (19 %) | −14 % | 0,57 | 0,69 / 1,00 / 0,81 | 0,87 |
+| SMH | volatilidad objetivo 10 % | 1,04 | +11 % | −15 % | 0,94 | −0,24 / 0,93 / 0,89 | 1,03 |
+| XLK | volatilidad objetivo 10 % | 1,02 | +11 % | −12 % | 0,86 | 0,13 / 0,75 / 0,96 | 1,01 |
+| SMH | media de 200 | 1,01 | +26 % | −33 % | 0,94 | −0,14 / 0,68 / 0,91 | 1,01 |
+| Cacao | reversión 1 día | 0,69 | +7,5 % (12 %) | −14 % | 0,33 | 0,37 / 0,43 / 0,63 | 0,61 |
+
+Lectura:
+- **Lo más sólido es el IBS en índices y ETFs de EE. UU. (QQQ, SMH)**: anomalía publicada (Pagonidis,
+  2013), positiva en los tres tercios y aguanta triplicar costes. El efecto está en la sesión siguiente, no
+  en un hueco de datos (QQQ tras IBS < 0,3: +9,5 pb de hueco y +13,5 pb de sesión). Es de la misma familia
+  que el RSI(2): reversión a corto en bolsa de EE. UU.; no suman diversificación entre ellos.
+- **Deriva nocturna asiática (KOSPI, Nifty)**: refuerza que la deriva nocturna es global. Taiwán desaparece
+  con costes ×3: frágil. Nifty tiene un Sharpe de diseño 2,2, sospechosamente alto (aperturas de Yahoo).
+- **Volatilidad objetivo y media de 200 en semiconductores**: negativas en el primer tercio (2000-08); es
+  sobre todo la gran racha alcista de los semiconductores. Más débil de lo que parece.
+- Cacao: poco capital y mercado de futuros caro; exploratorio.
+- **Sin aprobados en cripto, bonos (salvo HYG de la ronda 1) ni divisas (excluidas por datos).**
+- Por familia (validación, media de 77 mercados): volatilidad objetivo 0,34, media móvil 0,25, momentum
+  0,23, RSI(2) 0,22. La sesión de día (−0,37) y el hueco en contra (−0,90) pierden casi siempre: confirma que
+  la ganancia de la bolsa está de noche.

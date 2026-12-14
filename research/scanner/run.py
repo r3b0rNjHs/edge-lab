@@ -28,16 +28,40 @@ import warnings
 import numpy as np
 import pandas as pd
 
-from .strategies import FAMILIES
+from .strategies import FAMILIES, OPEN_BASED, ROUND2
 
 warnings.filterwarnings("ignore")
 D = os.path.join(os.path.dirname(__file__), "..", "work", "scanner")
 # coste por lado según el instrumento con el que se operaría (comisión + medio spread):
 # índices con micro futuros CME/Eurex 0,003 %; ETFs (sectores, bonos, países) 0,01 %; materias primas con
 # micro futuros 0,015 %; divisas con micro futuros 0,01 %; cripto en OKX 0,10 %; Hyperliquid 0,09 %.
-COST = {"indice": 0.00003, "sector": 0.0001, "bonos": 0.0001, "materia": 0.00015, "divisa": 0.0001,
+COST = {"indice": 0.00003, "sector": 0.0001, "bonos": 0.0001, "materia": 0.00015, "materia_fin": 0.00003, "divisa": 0.0001,
         "cripto": 0.0010, "hyperliquid": 0.0009}
 ETF_INDEX = {"EEM", "EWZ", "FXI", "EWY"}  # índices de países que solo se operan con ETF
+# ronda 1: mercados y familias del primer escáner; lo demás es ronda 2. Índices nuevos de la ronda 2 con coste
+# de 0,01 % por lado (futuros menos líquidos que los de la ronda 1)
+ROUND1_MARKETS = {"SPY", "QQQ", "IWM", "DIA", "XLE", "XLF", "XLK", "XLV", "XLU", "VNQ", "^GDAXI", "^STOXX50E",
+                  "^IBEX", "^FTSE", "^N225", "^HSI", "EEM", "EWZ", "FXI", "EWY", "TLT", "IEF", "HYG", "GC=F", "SI=F",
+                  "CL=F", "NG=F", "HG=F", "ZC=F", "ZW=F", "ZS=F", "EURUSD=X", "GBPUSD=X", "USDJPY=X", "AUDUSD=X",
+                  "USDCHF=X"}
+
+
+def open_ok(df: pd.DataFrame) -> bool:
+    """La apertura de Yahoo es fiable si casi nunca es igual al cierre previo (el FTSE, por ejemplo, no lo es)."""
+    same = (df.open == df.close.shift(1)).mean()
+    return bool(same < 0.05)
+def close_ok(df: pd.DataFrame, cls: str) -> bool:
+    """En un mercado de 24 h la apertura siguiente debe ser casi igual al cierre. En las divisas de Yahoo el
+    hueco mediano es de 10-30 pb: el "cierre" es una foto desfasada y crea una reversión a la media falsa
+    (descubierto en la ronda 2: IBS en divisas con Sharpe 5-7, todo dentro de ese hueco)."""
+    if cls != "divisa":
+        return True
+    return bool((df.open / df.close.shift(1) - 1).abs().median() < 0.0005)
+
+
+# familias que usan máximo y mínimo del día: en futuros de materias primas el cierre de Yahoo es la
+# liquidación (horas antes del fin de sesión), así que el máximo/mínimo no corresponden al mismo periodo
+HIGH_LOW_BASED = {"IBS (cierre en mínimos)"}
 OVERNIGHT_CLASSES = {"indice", "sector", "bonos"}  # sesión con apertura y cierre reales (no 24 h)
 DESIGN_FRAC = 0.6
 FDR_Q = 0.10
@@ -96,7 +120,7 @@ def benjamini_hochberg(p: np.ndarray, q: float) -> np.ndarray:
 
 def main() -> None:
     meta = json.load(open(os.path.join(D, "meta.json")))
-    rows = []
+    rows, excluded = [], []
     for sym, m in meta.items():
         df = pd.read_csv(os.path.join(D, m["file"]), index_col=0, parse_dates=True).sort_index()
         df = df[~df.index.duplicated()]
@@ -105,9 +129,17 @@ def main() -> None:
         ppy = periods_per_year(df.index)
         split = df.index[int(len(df) * DESIGN_FRAC)]
         cost = COST["sector"] if sym in ETF_INDEX else COST[m["class"]]
+        if m["class"] == "indice" and m["source"] == "yahoo" and sym not in ROUND1_MARKETS:
+            cost = 0.0001
+        if not close_ok(df, m["class"]):
+            excluded.append(sym)
+            continue
+        good_open = open_ok(df)
         bh = df.close.pct_change()
         for fam, (fn, grid, kind) in FAMILIES.items():
-            if fam == "deriva nocturna" and m["class"] not in OVERNIGHT_CLASSES:
+            if fam in OPEN_BASED and (m["class"] not in OVERNIGHT_CLASSES or not good_open):
+                continue
+            if fam in HIGH_LOW_BASED and m["class"] in ("materia", "materia_fin"):
                 continue
             best, best_sh = None, -np.inf
             for params in grid:
@@ -128,8 +160,10 @@ def main() -> None:
                 "anual_mantener_valid": round(ann(bh[split:], ppy), 4), "t_valid": round(t, 2), "p_valid": p,
                 "exposicion": round(float((best_r[split:] != 0).mean()), 2),
                 "valid_años": round((df.index[-1] - split).days / 365.25, 1),
+                "ronda": 1 if (sym in ROUND1_MARKETS or m["source"] != "yahoo") and fam not in ROUND2 else 2,
             })
     res = pd.DataFrame(rows)
+    print("Excluidos por datos no fiables (cierre desfasado):", ", ".join(excluded) or "ninguno")
     res["confirmatorio"] = res.valid_años >= 3
     res["fdr_ok"] = False
     conf = res.confirmatorio
@@ -137,6 +171,10 @@ def main() -> None:
     res["aprobado"] = res.fdr_ok & (res.sharpe_diseño > 0) & (res.sharpe_valid > res.sharpe_mantener_valid.clip(lower=0))
     res = res.sort_values(["aprobado", "fdr_ok", "t_valid"], ascending=False)
     res.to_csv(os.path.join(D, "resultados.csv"), index=False)
+    for rnd in (1, 2):
+        sub = res[res.ronda == rnd]
+        print(f"Ronda {rnd}: {len(sub)} pares, {int(sub.fdr_ok.sum())} significativos y {int(sub.aprobado.sum())} aprobados "
+              "con la corrección sobre TODO (ronda 1 + 2)")
     print("10 menores p de validación:", ", ".join(f"{r.mercado}/{r.familia} p={r.p_valid:.4f}"
                                                for r in res[res.confirmatorio].nsmallest(10, "p_valid").itertuples()))
 
