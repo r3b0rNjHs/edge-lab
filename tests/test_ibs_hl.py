@@ -49,3 +49,48 @@ def test_korea_variant_has_own_account_and_market(tmp_path):
     assert ndx.st["open"] is None and kor.st["open"]["px"] == 133.0
     assert "HL:xyz:EWY" in kor.account.positions and not ndx.account.positions
     assert kor.summary(0)["title"] == "📊 IBS Corea en Hyperliquid"
+
+
+def test_intel_variant_uses_its_own_threshold(tmp_path):
+    led = Ledger(tmp_path / "l.sqlite")
+    s = H.IbsHlIntelStrategy(led, MarketState(), None, None, 100.0)
+    assert s.apply("2026-12-14", 0.15, 19.9, 20.0, H.FEE_GROWTH, t("2026-12-14", 15, 58, 30)) is None
+    assert s.apply("2026-12-15", 0.05, 19.9, 20.0, H.FEE_GROWTH, t("2026-12-15", 15, 58, 30)) == "buy"
+    assert s.apply("2026-12-16", 0.12, 20.4, 20.5, H.FEE_GROWTH, t("2026-12-16", 15, 58, 30)) == "sell"
+    assert "HL:xyz:INTC" not in s.account.positions and led.round_trips("ibs_hl_intc")
+
+
+def test_reversal_z_matches_scanner_rule():
+    import numpy as np
+    import pandas as pd
+    from research.scanner.strategies import reversal
+    rng = np.random.default_rng(1)
+    closes = list(100 * np.cumprod(1 + rng.normal(0, 0.02, 60)))
+    df = pd.DataFrame({"close": closes}, index=pd.date_range("2026-01-01", periods=60))
+    r = df.close.pct_change()
+    z_pd = (r / r.rolling(20).std()).iloc[-1]
+    assert abs(H.reversal_z(closes[:-1], closes[-1]) - z_pd) < 1e-9
+    assert (z_pd < -1.5) == bool(reversal(df, 1.5, "largo").iloc[-1])
+    assert H.reversal_z(closes[:5], closes[5]) is None  # sin 20 sesiones previas
+
+
+class FakeYahoo:
+    def __init__(self, minute, daily):
+        self.minute, self.daily = minute, daily
+
+    async def bars(self, sym, interval, rng):
+        return self.minute if interval == "1m" else self.daily
+
+
+def test_tesla_live_signal_buys_after_big_drop(tmp_path):
+    import asyncio
+    days = [d for d in (f"2026-11-{k:02d}" for k in range(1, 31)) if datetime.strptime(d, "%Y-%m-%d").weekday() < 5]
+    daily = [(t(d, 9, 30), 0, 0, 0, 400 + (i % 2)) for i, d in enumerate(days[-21:])]  # oscila ±0,25 %
+    now = t("2026-12-14", 15, 58, 30)
+    minute = [(t("2026-12-14", 9, 30), 400, 401, 380, 381), (t("2026-12-14", 15, 57), 381, 381, 380, 380.5)]
+    led = Ledger(tmp_path / "l.sqlite")
+    s = H.ReversalHlTeslaStrategy(led, MarketState(), FakeYahoo(minute, daily), None, 100.0)
+    day, z = asyncio.run(s.live_signal(now))
+    assert day == "2026-12-14" and z < -1.5 and s.wants(z)
+    assert s.apply(day, z, 380.4, 380.6, H.FEE_GROWTH, now) == "buy"
+    assert s.summary(0)["signal"]["15:58"]["name"] == "caída en σ"

@@ -75,6 +75,28 @@ class IbsHlStrategy:
     SIGNAL_SYM = SIGNAL_SYM
     LABEL = "Nasdaq-100 (perpetuo)"
     TITLE = "📊 IBS Nasdaq-100 en Hyperliquid"
+    THR = THR
+    SIG = "IBS"
+    MIN_TRADES = MIN_TRADES
+    MAX_DD = MAX_DD
+    DD_HIST = "−16 %"
+    TRADES_HINT = "~4 meses"
+
+    # --- señal (se redefine en las variantes) ---
+    def wants(self, x: float) -> bool:
+        """¿La señal x pide estar comprado?"""
+        return x < self.THR
+
+    async def live_signal(self, now: float) -> tuple[str, float] | None:
+        return session_ibs(await self.yahoo.bars(self.SIGNAL_SYM, interval="1m", rng="1d"), now)
+
+    def official_signals(self, bars: list) -> dict[str, float]:
+        """Señal oficial por día con las velas diarias (cierre real)."""
+        out = {}
+        for ts, _o, h, l, c in bars:
+            if h > l:
+                out[datetime.fromtimestamp(ts, NY).date().isoformat()] = (c - l) / (h - l)
+        return out
 
     def __init__(self, ledger: Ledger, market, yahoo, http, capital: float,
                  notify: Callable[[str], None] | None = None, executor=None):
@@ -165,7 +187,7 @@ class IbsHlStrategy:
                 self._event(f"modo crecimiento de {self.COIN}: {'activado' if g else 'DESACTIVADO (comisión ×10)'}", now)
             self.st["growth"] = g
         fee = FEE_GROWTH if self.st["growth"] is not False else FEE_NORMAL
-        sig = session_ibs(await self.yahoo.bars(self.SIGNAL_SYM, interval="1m", rng="1d"), now)
+        sig = await self.live_signal(now)
         if sig is None:
             log.info("[%s] sin sesión de Nueva York hoy (festivo o datos sin actualizar)", self.NAME)
             return
@@ -181,7 +203,7 @@ class IbsHlStrategy:
             self._save()
             return
         funding = None
-        if self.st["open"] and sig[1] >= THR:
+        if self.st["open"] and not self.wants(sig[1]):
             funding = await self.funding_rate_sum(self.st["open"]["ts"])
         act = self.apply(sig[0], sig[1], bk[0], bk[1], fee, now, funding)
         if act and self.executor is not None:
@@ -195,14 +217,14 @@ class IbsHlStrategy:
         self.st["signals"][day] = x
         self.st["last"] = {"day": day, "ibs": x, "bid": bid, "ask": ask, "fee": fee}
         op = self.st["open"]
-        if op is None and x < THR:
+        if op is None and self.wants(x):
             qty = self.account.cash / ask / (1 + fee)
             paid = self.account.apply_fill("buy", self.INST, qty, ask, fee)
             self.ledger.record_fill(self.NAME, self.INST, "buy", qty, ask, paid, "taker", now, note="15:58 NY")
             self.st["open"] = {"day": day, "px": ask, "qty": qty, "ts": now, "fee": fee}
-            self._event(f"{self.LABEL}: compra a {ask:,.1f}; IBS {x:.2f} a las 15:58", now)
+            self._event(f"{self.LABEL}: compra a {ask:,.2f}; {self.SIG} {x:.2f} a las 15:58", now)
             act = "buy"
-        elif op is not None and x >= THR:
+        elif op is not None and not self.wants(x):
             paid = self.account.apply_fill("sell", self.INST, op["qty"], bid, fee)
             self.ledger.record_fill(self.NAME, self.INST, "sell", op["qty"], bid, paid, "taker", now, note="15:58 NY")
             fr = funding_rate or 0.0
@@ -215,20 +237,20 @@ class IbsHlStrategy:
                 strategy=self.NAME, inst=self.LABEL, day=op["day"], status="closed", entry_ts=op["ts"],
                 exit_ts=now, entry_px=op["px"], exit_px=bid, qty=op["qty"], gross_ret=gross, net_ret=net,
                 fees=(op["fee"] + fee) * op["qty"] * op["px"], ideal_ret=gross,
-                note=f"IBS {x:.2f} · funding {fr:+.3%}")
+                note=f"{self.SIG} {x:.2f} · funding {fr:+.3%}")
             self.st["open"] = None
-            self._event(f"{self.LABEL}: venta a {bid:,.1f} ({net:+.2%}, funding {fr:+.3%}); IBS {x:.2f}", now)
+            self._event(f"{self.LABEL}: venta a {bid:,.2f} ({net:+.2%}, funding {fr:+.3%}); {self.SIG} {x:.2f}", now)
             act = "sell"
         self._save()
         return act
 
     async def check_official(self) -> None:
-        """IBS oficial (vela diaria de QQQ) de los días ya decididos, para medir si la señal de las 15:58 acierta."""
+        """Señal oficial (velas diarias) de los días ya decididos, para medir si la señal de las 15:58 acierta."""
         pending = [d for d in self.st["signals"] if d not in self.st["checked"]]
         if not pending:
             return
         try:
-            bars = await self.yahoo.bars(self.SIGNAL_SYM, interval="1d", rng="1mo")
+            bars = await self.yahoo.bars(self.SIGNAL_SYM, interval="1d", rng="3mo")
         except Exception as e:  # noqa: BLE001
             log.warning("[%s] velas diarias: %s", self.NAME, e)
             return
@@ -236,16 +258,15 @@ class IbsHlStrategy:
 
     def record_official(self, bars: list, today: str | None = None) -> None:
         today = today or datetime.now(NY).date().isoformat()
-        for ts, _o, h, l, c in bars:
-            d = datetime.fromtimestamp(ts, NY).date().isoformat()
-            if d in self.st["signals"] and d < today and h > l:
-                self.st["checked"][d] = (c - l) / (h - l)
+        for d, x in self.official_signals(bars).items():
+            if d in self.st["signals"] and d < today:
+                self.st["checked"][d] = x
 
     def agreement(self) -> tuple[int, float | None]:
         both = [d for d in self.st["checked"] if d in self.st["signals"]]
         if not both:
             return 0, None
-        same = sum((self.st["signals"][d] < THR) == (self.st["checked"][d] < THR) for d in both)
+        same = sum(self.wants(self.st["signals"][d]) == self.wants(self.st["checked"][d]) for d in both)
         return len(both), same / len(both)
 
     def summary(self, now: float) -> dict:
@@ -265,15 +286,17 @@ class IbsHlStrategy:
                         f"con funding real · comisión: {'modo crecimiento (0,009 %)' if g is not False else 'normal (0,09 %)'}",
             "trades": stats,
             "holding": [self.LABEL] if self.st["open"] else [],
-            "signal": {"15:58": {"day": last.get("day"), "ibs": last.get("ibs")}} if last else {},
+            "signal": {"15:58": {"day": last.get("day"), "ibs": last.get("ibs"), "name": self.SIG,
+                                 "thr": self.THR}} if last else {},
             "funding_paid": self.st["funding_paid"],
             "round_trips": trips[:15],
             "criteria": [
-                {"label": f"≥ {MIN_TRADES} operaciones completas (~4 meses)", "ok": stats["n"] >= MIN_TRADES,
+                {"label": f"≥ {self.MIN_TRADES} operaciones completas ({self.TRADES_HINT})", "ok": stats["n"] >= self.MIN_TRADES,
                  "value": stats["n"], "fmt": "num"},
                 {"label": "Gana después de comisiones y funding (media por operación > 0)",
                  "ok": stats["expectancy"] is not None and stats["expectancy"] > 0, "value": stats["expectancy"]},
-                {"label": "Peor caída mejor que −25 % (histórica −16 %)", "ok": dd > MAX_DD, "value": dd},
+                {"label": f"Peor caída mejor que {self.MAX_DD:.0%} (histórica {self.DD_HIST})".replace("-", "−"),
+                 "ok": dd > self.MAX_DD, "value": dd},
                 {"label": f"Señal de las 15:58 igual a la del cierre ≥ 90 % ({n_chk} días comprobados)",
                  "ok": agree is not None and n_chk >= 20 and agree >= MIN_AGREEMENT, "value": agree},
             ],
@@ -288,3 +311,70 @@ class IbsHlKoreaStrategy(IbsHlStrategy):
     SIGNAL_SYM = "EWY"
     LABEL = "Corea EWY (perpetuo)"
     TITLE = "📊 IBS Corea en Hyperliquid"
+
+
+def reversal_z(closes: list[float], last: float, window: int = 20) -> float | None:
+    """Rentabilidad de hoy (último precio frente al cierre de ayer) en desviaciones de las últimas `window`
+    rentabilidades diarias, hoy incluida (igual que `reversal` en research/scanner/strategies.py)."""
+    px = list(closes[-window:]) + [last]
+    if len(px) < window + 1:
+        return None
+    r = [px[i] / px[i - 1] - 1 for i in range(1, len(px))]
+    m = sum(r) / len(r)
+    sd = (sum((v - m) ** 2 for v in r) / (len(r) - 1)) ** 0.5
+    return r[-1] / sd if sd > 0 else None
+
+
+class IbsHlIntelStrategy(IbsHlStrategy):
+    """IBS < 0,1 en Intel: señal con la acción INTC y ejecución en el perpetuo xyz:INTC (RESULTS §24)."""
+    NAME = "ibs_hl_intc"
+    COIN = "xyz:INTC"
+    INST = "HL:xyz:INTC"
+    SIGNAL_SYM = "INTC"
+    LABEL = "Intel (perpetuo)"
+    TITLE = "📊 IBS Intel en Hyperliquid"
+    THR = 0.1
+    MIN_TRADES = 20
+    MAX_DD = -0.45
+    DD_HIST = "−37 %"
+    TRADES_HINT = "~9 meses; unas 27 al año"
+
+
+class ReversalHlTeslaStrategy(IbsHlStrategy):
+    """Reversión de 1 día en Tesla: compra si hoy cae más de 1,5 desviaciones (de las últimas 20 sesiones) y
+    vende al cierre siguiente salvo que vuelva a cumplirse. Señal con TSLA y ejecución en xyz:TSLA (RESULTS §24)."""
+    NAME = "rev_hl_tsla"
+    COIN = "xyz:TSLA"
+    INST = "HL:xyz:TSLA"
+    SIGNAL_SYM = "TSLA"
+    LABEL = "Tesla (perpetuo)"
+    TITLE = "↩️ Reversión Tesla en Hyperliquid"
+    THR = -1.5
+    SIG = "caída en σ"
+    MIN_TRADES = 12
+    MAX_DD = -0.25
+    DD_HIST = "−14 %"
+    TRADES_HINT = "~10 meses; unas 14 al año"
+
+    def wants(self, x: float) -> bool:
+        return x < self.THR
+
+    async def live_signal(self, now: float) -> tuple[str, float] | None:
+        day = datetime.fromtimestamp(now, NY).date()
+        minute = await self.yahoo.bars(self.SIGNAL_SYM, interval="1m", rng="1d")
+        if session_ibs(minute, now) is None:  # sin sesión hoy o datos viejos
+            return None
+        last = minute[-1][4]
+        daily = await self.yahoo.bars(self.SIGNAL_SYM, interval="1d", rng="3mo")
+        closes = [b[4] for b in daily if datetime.fromtimestamp(b[0], NY).date() < day]
+        z = reversal_z(closes, last)
+        return (day.isoformat(), z) if z is not None else None
+
+    def official_signals(self, bars: list) -> dict[str, float]:
+        out, closes = {}, []
+        for ts, _o, _h, _l, c in bars:
+            z = reversal_z(closes, c)
+            if z is not None:
+                out[datetime.fromtimestamp(ts, NY).date().isoformat()] = z
+            closes.append(c)
+        return out

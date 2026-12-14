@@ -20,6 +20,8 @@ LABELS = {
     "ibs": "📊 IBS EE. UU.",
     "ibs_hl": "📊 IBS Nasdaq-100 en Hyperliquid",
     "ibs_hl_ewy": "📊 IBS Corea en Hyperliquid",
+    "ibs_hl_intc": "📊 IBS Intel en Hyperliquid",
+    "rev_hl_tsla": "↩️ Reversión Tesla en Hyperliquid",
     "lp_wide": "💧 Liquidez ±20 %",
     "lp_hedged": "💧 Liquidez cubierta",
     "grid": "📊 Rejilla",

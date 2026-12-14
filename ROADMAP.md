@@ -21,6 +21,8 @@ Se actualiza en cada cambio. Las reglas de éxito de cada estrategia están en e
 | 📊 IBS EE. UU. (Nasdaq-100, semiconductores) | 14-12-2026 | ~abril 2027 (30 operaciones) |
 | 📊 IBS Nasdaq-100 en Hyperliquid (candidata a 100 € reales) | 14-12-2026 | ~abril 2027 (30 operaciones) |
 | 📊 IBS Corea en Hyperliquid (candidata a 100 € reales) | 14-12-2026 | ~abril 2027 (30 operaciones) |
+| 📊 IBS Intel en Hyperliquid (candidata a 100 € reales) | 14-12-2026 | ~septiembre 2027 (20 operaciones) |
+| ↩️ Reversión Tesla en Hyperliquid (candidata a 100 € reales) | 14-12-2026 | ~octubre 2027 (12 operaciones; poca potencia, se valida sobre todo la ejecución) |
 | 🔁 Microtransacciones v1 | — | Cerrada: −20 % en 3 h (diagnóstico en RESULTS §6 y `research/mm_diagnose.py`) |
 
 ## Grabando datos para analizar
@@ -61,6 +63,7 @@ Se actualiza en cada cambio. Las reglas de éxito de cada estrategia están en e
   56 aprobados, de los que 19 pasan las pruebas de robustez fijadas antes (momento frente a la subida general,
   costes ×3, tercios). Operables con 100 € y nuevas: reversión 1 día en TSLA e IBS en INTC (RESULTS §24).
   La deriva nocturna del DAX no aguanta costes ×3: tenerlo en cuenta en su revisión.
+  En papel desde el mismo día: IBS Intel y reversión Tesla, ambas en perpetuos de Hyperliquid con orden firmada en ensayo.
 - 14-12-2026: escáner universal, ronda 2 (77 mercados × 13 familias, divisas excluidas por datos de Yahoo desfasados): 19 aprobados; nuevos IBS en QQQ/SMH/GDX/EWY, deriva nocturna KOSPI/Nifty, RSI(2) XLY (RESULTS §21). En papel desde el mismo día: IBS EE. UU. (QQQ, SMH) y deriva nocturna de Asia (KOSPI, Nifty).
 - 14-12-2026: escáner universal (95 mercados × 7 familias, corrección por pruebas múltiples): 7 pares
   aprobados (RESULTS §20). Se repite con más mercados y más datos.

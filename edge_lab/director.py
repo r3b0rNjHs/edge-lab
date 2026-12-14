@@ -34,6 +34,8 @@ META = {
     "asia_overnight": ("Interactive Brokers: futuros mini KOSPI 200 / GIFT Nifty", 10000, "19-30 años (RESULTS §21)"),
     "ibs_hl": ("Hyperliquid: perpetuo xyz:XYZ100", 50, "26 años del índice + réplica del perpetuo (RESULTS §21-22)"),
     "ibs_hl_ewy": ("Hyperliquid: perpetuo xyz:EWY", 50, "26 años del ETF + réplica del perpetuo (RESULTS §21, §23)"),
+    "ibs_hl_intc": ("Hyperliquid: perpetuo xyz:INTC", 50, "45 años de la acción, robustez (RESULTS §24)"),
+    "rev_hl_tsla": ("Hyperliquid: perpetuo xyz:TSLA", 50, "16 años de la acción, robustez (RESULTS §24)"),
     "ibs": ("Interactive Brokers: micro futuro MNQ (+ CFD/UCITS para SMH)", 3000, "26 años (RESULTS §21)"),
 }
 NOT_ALLOCATABLE = {"arbitrage"}  # mediciones, no estrategias

@@ -35,7 +35,7 @@ from .strategies.rsi2 import Rsi2Strategy
 from .strategies.world_overnight import WorldOvernightStrategy
 from .strategies.asia_overnight import AsiaOvernightStrategy
 from .strategies.ibs import IbsStrategy
-from .strategies.ibs_hl import IbsHlKoreaStrategy, IbsHlStrategy
+from .strategies.ibs_hl import IbsHlIntelStrategy, IbsHlKoreaStrategy, IbsHlStrategy, ReversalHlTeslaStrategy
 from .execution import HlExecutor
 from .yahoo import YahooClient
 from .strategies.night_hour import NightHourStrategy
@@ -114,6 +114,10 @@ class App:
                                     notify=self.notifier, executor=self.executor)
         self.ibs_hl_ewy = IbsHlKoreaStrategy(self.ledger, self.market, self.yahoo, self.http, settings.paper_capital,
                                              notify=self.notifier, executor=self.executor)
+        self.ibs_hl_intc = IbsHlIntelStrategy(self.ledger, self.market, self.yahoo, self.http, settings.paper_capital,
+                                              notify=self.notifier, executor=self.executor)
+        self.rev_hl_tsla = ReversalHlTeslaStrategy(self.ledger, self.market, self.yahoo, self.http,
+                                                   settings.paper_capital, notify=self.notifier, executor=self.executor)
         self.pool = UniV3PoolReader(settings.lp_rpc_url, settings.lp_pool)
         self.lps = [
             LiquidityStrategy(self.ledger, self.market, settings.paper_capital,
@@ -136,7 +140,8 @@ class App:
                            "arbitrage": self.arb, "overnight": self.overnight,
                            "world_overnight": self.world, "rsi2": self.rsi2,
                            "asia_overnight": self.asia, "ibs": self.ibs, "ibs_hl": self.ibs_hl,
-                           "ibs_hl_ewy": self.ibs_hl_ewy}
+                           "ibs_hl_ewy": self.ibs_hl_ewy,
+                           "ibs_hl_intc": self.ibs_hl_intc, "rev_hl_tsla": self.rev_hl_tsla}
         self.ticking = (self.night, self.breakout, self.mm, self.mm2, self.grid, self.arb)
 
     # --- bucles ----------------------------------------------------------
@@ -408,7 +413,7 @@ class App:
             asyncio.create_task(c())
             for c in (self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
                       self.breakout_loop, self.contract_values_loop, self.scanner_loop, self.overnight_loop, self.pool_loop,
-                      self.venues_loop, self.hl_loop, self.hl_radar_loop, self.news_loop, self.ibs_hl.run, self.ibs_hl_ewy.run, self.executor.run,
+                      self.venues_loop, self.hl_loop, self.hl_radar_loop, self.news_loop, self.ibs_hl.run, self.ibs_hl_ewy.run, self.ibs_hl_intc.run, self.rev_hl_tsla.run, self.executor.run,
                       self.dashboard_loop, self.maintenance_loop, self.summary_loop, self.notifier.run)
         ]
         stop = asyncio.Event()

@@ -103,7 +103,7 @@ class Settings:
             summary_hour=int(env("EDGE_SUMMARY_HOUR", "9")),
             weekly_day=int(env("EDGE_WEEKLY_DAY", "6")),
             hl_live=_csv(env("EDGE_HL_LIVE", "BTC,ETH,SOL,HYPE,xyz:XYZ100,xyz:SP500,xyz:GOLD,xyz:SILVER,xyz:CL,"
-                                             "xyz:JP225,xyz:NVDA,xyz:TSLA,xyz:EWY")),
+                                             "xyz:JP225,xyz:NVDA,xyz:TSLA,xyz:EWY,xyz:INTC")),
             hl_radar_min_volume=float(env("EDGE_HL_RADAR_MIN_VOLUME", "500000")),
             news_enabled=env("EDGE_NEWS", "1") not in ("0", "false", "no"),
             disk_min_free_gb=float(env("EDGE_DISK_MIN_FREE_GB", "5")),
@@ -113,7 +113,7 @@ class Settings:
             hl_account=env("EDGE_HL_ACCOUNT") or None,
             exec_max_usd=float(env("EDGE_EXEC_MAX_USD", "100")),
             exec_max_daily_loss=float(env("EDGE_EXEC_MAX_DAILY_LOSS", "0.05")),
-            exec_allowed=tuple(x.strip() for x in env("EDGE_EXEC_ALLOWED", "xyz:XYZ100,xyz:EWY").split(",") if x.strip()),
+            exec_allowed=tuple(x.strip() for x in env("EDGE_EXEC_ALLOWED", "xyz:XYZ100,xyz:EWY,xyz:INTC,xyz:TSLA").split(",") if x.strip()),
         )
 
     @property
