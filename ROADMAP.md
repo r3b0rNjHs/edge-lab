@@ -22,20 +22,18 @@ Se actualiza en cada cambio. Las reglas de éxito de cada estrategia están en e
 | Qué | Desde | Análisis |
 |---|---|---|
 | 💥 Liquidaciones (OKX) | 14-12-2026 | 15-01-2027: `python -m edge_lab liquidations` (método fijado en RESULTS) |
-| 🌐 Radar de Hyperliquid (~160 mercados/min + 12 en vivo) | 14-12-2026 | Desde ya con el histórico de la API; con lo grabado a partir de ~2 semanas |
+| 🌐 Radar de Hyperliquid (~160 mercados/min + 12 en vivo) | 14-12-2026 | Funding ya probado con el histórico (RESULTS §18: descartado por ahora); repetir hacia marzo con más meses |
 | 📰 Noticias, anuncios y calendario macro | 14-12-2026 | ~mediados de enero: ¿algún tipo de noticia anticipa el precio? |
 | ⏱️ Retraso de los datos por exchange | 14-12-2026 | Revisión semanal |
 
 ## Pendiente de construir (en orden)
 
-1. **Funding en Hyperliquid**: acciones tokenizadas e índices con funding extremo (p. ej. EWY −27 % anual el 14-12).
-   Backtest con el histórico de funding de la API, después a papel si sobrevive.
-2. **Escáner universal y "director"**: cada estrategia probada en cada mercado (OKX, Hyperliquid, CME);
+1. **Escáner universal y "director"**: cada estrategia probada en cada mercado (OKX, Hyperliquid, CME);
    aprobación **por mercado** (backtest + datos no usados al diseñar + papel; papel más largo cuantas más
    combinaciones se prueben). Lo que no pasa se sigue vigilando.
-3. **Análisis de noticias** (estudio de eventos) y clasificación de sentimiento sin coste (FinBERT, fuera del VPS).
-4. **Interactive Brokers** (cuenta de papel gratuita): datos del CME en tiempo real y, más adelante, dinero real.
-5. **Informe fiscal** cuando haya dinero real.
+2. **Análisis de noticias** (estudio de eventos) y clasificación de sentimiento sin coste (FinBERT, fuera del VPS).
+3. **Interactive Brokers** (cuenta de papel gratuita): datos del CME en tiempo real y, más adelante, dinero real.
+4. **Informe fiscal** cuando haya dinero real.
 
 ## Hecho recientemente
 
@@ -55,4 +53,5 @@ Se actualiza en cada cambio. Las reglas de éxito de cada estrategia están en e
 Arbitraje de funding BTC/ETH hoy (rinde menos que una Letra), reglas ICT (~550 variantes = azar), momentum
 intradía, estacionalidad semanal, rotación entre criptomonedas, vender opciones del S&P (peor que el índice
 ajustado por riesgo), sentimiento Fear & Greed, rejillas finas, *matched betting* (decisión del usuario),
-Polymarket/Kalshi (bloqueados en España).
+Polymarket/Kalshi (bloqueados en España), carry de funding direccional en Hyperliquid (§18, repetir con
+más datos), deriva nocturna con perpetuos de Hyperliquid (§19).

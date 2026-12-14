@@ -251,3 +251,39 @@ Rentabilidad media de BTC a 30 días según el índice del día:
 
 Ningún tramo se repite de un periodo al otro. "Comprar con miedo" (< 25, mantener 30 días): −21 %/año y −9 %/año
 frente a BTC +13 % y +39 %. El sentimiento diario agregado ya está en el precio.
+
+## 18. Funding en Hyperliquid (14-12-2026) — `research/hl_fetch.py`, `hl_funding.py`, `hl_funding_long.py`
+
+Datos: 112 mercados de Hyperliquid (86 del dex xyz: acciones, índices, materias primas; 20 cripto), funding
+horario desde 2025-07 (xyz desde su lanzamiento, oct-2025) y velas diarias. Diseño hasta 2026-06-30,
+validación desde 2026-07-01. Costes: 0,09-0,10 % por lado en xyz y 0,045-0,06 % en cripto.
+
+- El funding es grande y bastante persistente (correlación día a día ~0,3 en xyz, ~0,7 en cripto): hay
+  mercados con −45 % a −70 % anual (INIT, xyz:UNITREE) o +40-80 %.
+- **Carry direccional** (ponerse cada día del lado que cobra en los mercados más extremos, sin cubrir):
+  con el universo de HOY (mercados que hoy tienen volumen) salían cifras enormes (+100-800 %/año en
+  validación), pero eso es **sesgo de supervivencia**. Con el filtro de liquidez del propio día y costes
+  realistas (`hl_funding_long.py`):
+  - todo el universo: diseño +49 %/año, validación −4 % (umbral 50 %, ≥ 1 M$);
+  - cripto: positivo en diseño, −60 a −96 % en validación;
+  - xyz: débil en diseño, muy positivo en validación (los listados nuevos de julio-diciembre de 2026);
+  - **depende de 3 mercados** (VVV, ZEC, PURRDAT): sin ellos, −45 % y −35 %.
+- El precio de las 24 h siguientes sube algo tras funding muy negativo (decil inferior +34/+51 pb en diseño
+  y validación), pero lo explican los mismos pocos mercados.
+- **Veredicto: descartado por ahora.** El signo cambia entre periodos y depende de unos pocos mercados.
+  El radar sigue grabando: con más meses de datos se repite el análisis (ROADMAP).
+
+## 19. Deriva nocturna con los perpetuos de Hyperliquid (14-12-2026) — `research/hl_overnight.py`
+
+Idea: hacer la deriva nocturna (sección 12) con 100 € en vez de los 3.000-5.000 $ de los micro futuros.
+143 noches (may-dic 2026), perpetuo comparado con el ETF noche a noche:
+
+| Perpetuo | ETF (media/noche) | Perpetuo | Funding pagado | Neto tras comisiones |
+|---|---|---|---|---|
+| xyz:XYZ100 vs QQQ | +5,7 pb | −2,4 pb | 1,0 pb | −21 pb |
+| xyz:SP500 vs SPY | +7,2 pb | +3,4 pb | 0,0 pb | −15 pb |
+| xyz:GOLD vs GLD | −3,3 pb | −3,5 pb | 1,7 pb | −23 pb |
+
+El perpetuo sigue bien al ETF (correlación 0,90-0,96) pero **no recoge la deriva**: como cotiza 24/7, el
+precio ya se mueve de noche y la diferencia de apertura no existe igual. Además, las comisiones de ida y
+vuelta (~18 pb) son 25 veces las del CME. **Descartado**: la deriva nocturna solo vale con futuros del CME.
