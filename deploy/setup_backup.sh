@@ -37,7 +37,7 @@ if ! sudo test -d "$BK_DIR/.git"; then
 fi
 
 say "[3/4] Primera copia"
-sudo -u "$DEPLOY_USER" bash "$HOME_DIR/edge-lab/deploy/backup.sh"
+sudo -H -u "$DEPLOY_USER" bash "$HOME_DIR/edge-lab/deploy/backup.sh"
 
 say "[4/4] Copia diaria (cron, ${HOUR_UTC}:20 UTC)"
 LINE="20 $HOUR_UTC * * * bash $HOME_DIR/edge-lab/deploy/backup.sh >> $HOME_DIR/edge-lab/logs/backup.log 2>&1"
