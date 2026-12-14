@@ -21,3 +21,4 @@ textos, logs y documentación en español).
 - `edge_lab/app.py` orquesta los bucles; `strategies/` contiene la lógica de cada estrategia.
 - `edge_lab/dashboard.py` define las reglas de éxito que muestra el panel.
 - `research/` contiene los backtests que justifican cada estrategia (`RESULTS.md`).
+- `ROADMAP.md`: lo pendiente y las fechas de revisión. Actualizarlo en cada cambio.

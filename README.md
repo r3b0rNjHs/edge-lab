@@ -6,6 +6,8 @@ descargar después y muestra todo en un panel para el móvil.
 
 > Ningún backtest garantiza nada. Aquí deciden los datos en vivo, con reglas fijadas antes de ver resultados.
 
+Pendiente y fechas de revisión: [ROADMAP.md](ROADMAP.md).
+
 ## Qué hace
 
 | Componente | Qué es |
