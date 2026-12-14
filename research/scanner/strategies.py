@@ -150,6 +150,59 @@ def weekday(df, dow):
     return (nxt.dt.dayofweek == dow).astype(float)
 
 
+# ---- ronda 3 (14-12-2026), fijada antes de ver resultados ----
+
+def down_streak(df, n, filtro):
+    """Compra tras n cierres seguidos a la baja; vende en el primer cierre al alza (Connors)."""
+    down = (df.close.diff() < 0).astype(int)
+    streak = down.groupby((down == 0).cumsum()).cumsum()
+    ok = df.close > df.close.rolling(200).mean() if filtro else True
+    return ((streak >= n) & ok).astype(float)
+
+
+def low_breach(df, n):
+    """Compra si el cierre queda bajo el mínimo de los n días anteriores; vende al cerrar sobre el máximo de ayer."""
+    lo = df.low.rolling(n).min().shift(1)
+    pos, p = np.zeros(len(df)), 0.0
+    c, h1, l = df.close.to_numpy(), df.high.shift(1).to_numpy(), lo.to_numpy()
+    for i in range(len(df)):
+        if p == 0 and c[i] < l[i]:
+            p = 1.0
+        elif p > 0 and c[i] > h1[i]:
+            p = 0.0
+        pos[i] = p
+    return pd.Series(pos, index=df.index)
+
+
+def pre_holiday(df, days):
+    """Comprado los `days` días hábiles antes de un festivo de entre semana (calendario conocido de antemano)."""
+    idx = pd.Series(df.index, index=df.index)
+    gap = (idx.shift(-1) - idx).dt.days
+    wd = idx.dt.dayofweek
+    hol = ((gap > 1) & ~((wd == 4) & (gap == 3))).astype(int)   # hueco que no es un fin de semana normal
+    sig = hol.copy()
+    for k in range(1, days):
+        sig = sig | hol.shift(-k).fillna(0).astype(int)
+    # la posición decidida al cierre de t se aplica en t+1: se adelanta un día
+    return sig.shift(-1).fillna(0).astype(float)
+
+
+def near_high(df, x):
+    """Comprado mientras el cierre esté a menos de x del máximo de 52 semanas (George y Hwang, 2004)."""
+    return (df.close >= (1 - x) * df.close.rolling(252).max()).astype(float)
+
+
+VIX: pd.Series | None = None   # lo carga run.py
+
+
+def vix_spike(df, k):
+    """Comprado mientras el VIX cierre más de k por encima de su media de 10 días (miedo que suele revertir)."""
+    if VIX is None:
+        return pd.Series(0.0, index=df.index)
+    v = VIX.reindex(df.index).ffill()
+    return (v > (1 + k) * v.rolling(10).mean()).astype(float)
+
+
 # familia -> (función, lista de parámetros, tipo)
 FAMILIES = {
     "media móvil": (sma, [dict(n=n, mode=m) for n in (20, 50, 100, 200) for m in ("largo", "largo/corto")], "pos"),
@@ -166,7 +219,17 @@ FAMILIES = {
     "sesión de día": (day_session, [dict(mode=m) for m in ("largo", "corto")], "ret"),
     "hueco de apertura en contra": (gap_fade, [dict(k=k) for k in (0.5, 1.0, 2.0)], "ret"),
     "día de la semana": (weekday, [dict(dow=d) for d in range(5)], "pos"),
+    # ronda 3 (14-12-2026)
+    "días bajistas seguidos": (down_streak, [dict(n=n, filtro=f) for n in (2, 3, 4) for f in (True, False)], "pos"),
+    "cierre bajo mínimos de n días": (low_breach, [dict(n=n) for n in (5, 10)], "pos"),
+    "víspera de festivo": (pre_holiday, [dict(days=d) for d in (1, 2)], "pos"),
+    "cerca de máximos anuales": (near_high, [dict(x=x) for x in (0.02, 0.05, 0.10)], "pos"),
+    "VIX alto": (vix_spike, [dict(k=k) for k in (0.05, 0.10, 0.20)], "pos"),
 }
 OPEN_BASED = {"deriva nocturna", "sesión de día", "hueco de apertura en contra"}  # necesitan apertura fiable
+ROUND3 = {"días bajistas seguidos", "cierre bajo mínimos de n días", "víspera de festivo", "cerca de máximos anuales",
+          "VIX alto"}
+US_ONLY = {"VIX alto"}             # el VIX mide la bolsa de EE. UU.
+SESSION_ONLY = {"víspera de festivo"}  # solo mercados con calendario de sesiones (no 24 h)
 ROUND2 = {"IBS (cierre en mínimos)", "Bollinger reversión", "volatilidad objetivo", "sesión de día",
           "hueco de apertura en contra", "día de la semana"}

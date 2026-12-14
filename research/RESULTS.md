@@ -434,3 +434,57 @@ mitad: Sharpe 1,29, +17,7 % anual, caída −12 % (cada uno por separado: 1,24 /
 Aviso: el 14-12-2026 el perpetuo xyz:EWY cotizaba un 5 % por debajo de su oráculo (funding −0,31 %/hora), un
 episodio extremo ligado a la caída de la bolsa coreana. Puede pasar; el freno de precio del módulo de dinero
 real (desvío > 1 % frente al oráculo) impide operar en esos momentos.
+
+## 24. Escáner universal, ronda 3 (14-12-2026) — `research/scanner/` + `robust.py`
+
+**Qué se añadió:** 20 acciones de EE. UU. que tienen perpetuo en Hyperliquid (NVDA, MU, GOOGL, META, TSLA, AAPL,
+INTC, ORCL, AMD, MSFT, AMZN, MSTR, MRVL, TSM, AVGO, COIN, PLTR, HOOD, DELL, NET; coste 0,04 % por lado, MSTR 0,10 %)
+y 5 familias nuevas: días bajistas seguidos, cierre bajo mínimos de n días, víspera de festivo, cerca de máximos
+anuales y VIX alto (solo EE. UU.). Mismo protocolo: 60 % diseño / 40 % validación, Benjamini-Hochberg al 10 %
+sobre todos los pares confirmatorios.
+
+**Resultado bruto:** 1.410 pares confirmatorios; 330 con p < 0,05 (unos 70 esperables por azar); 129 superan la
+corrección; **56 aprobados** (7 de la ronda 1, 21 de la 2, 28 de la 3).
+
+**Por qué no basta:** las acciones añadidas son las que hoy cotizan en Hyperliquid, es decir, las ganadoras de
+los últimos años (sesgo de supervivencia). Cualquier regla que esté comprada mucho tiempo parece buena en ellas.
+Por eso, antes de mirar los resultados, se fijaron tres pruebas extra (`robust.py`):
+
+1. **Momento, no solo estar dentro:** en validación, la rentabilidad media del activo los días en que la
+   estrategia está comprada debe superar a la media de todos los días (t de Welch > 2). Descuenta la subida
+   general. La volatilidad objetivo (siempre comprada, solo cambia el tamaño) se marca como «tamaño, no
+   momento»: es gestión de riesgo, no ventaja, y no se lleva al laboratorio.
+2. **Costes ×3:** el Sharpe de validación sigue por encima de mantener y de 0.
+3. **Estable:** Sharpe > 0 en cada tercio de toda la historia.
+
+**Resultado: 19 de 56 son robustos.**
+
+| Mercado | Estrategia | Sharpe valid. (mantener) | t momento | Costes ×3 | ¿Operable con 100 €? |
+|---|---|---|---|---|---|
+| Nifty 50 | deriva nocturna | 1,81 (0,68) | — | 0,91 | No (ya en papel con índice) |
+| SMH | IBS < 0,3 | 1,33 (0,93) | 2,84 | 1,23 | No hay perpetuo (ya en papel con ETF) |
+| QQQ | IBS < 0,3 | 1,30 (0,80) | 2,99 | 1,25 | **Sí, xyz:XYZ100 (ya en papel)** |
+| KOSPI | deriva nocturna | 1,22 (0,46) | — | 0,53 | No (ya en papel) |
+| GDX | IBS < 0,2 con filtro | 1,12 (0,63) | 2,51 | 1,04 | No hay perpetuo |
+| **TSLA** | **reversión 1 día (caída > 1,5 σ)** | 1,05 (0,78) | 2,37 | 0,88 | **Sí, xyz:TSLA** |
+| VNQ | víspera de festivo (2 días) | 1,04 (0,20) | 2,95 | 0,97 | No |
+| EWY | IBS < 0,3 | 1,02 (0,45) | 2,53 | 0,90 | **Sí, xyz:EWY (ya en papel)** |
+| IWM | deriva nocturna | 0,97 (0,46) | — | 0,76 | No (ya en papel) |
+| GDX | víspera de festivo | 0,93 (0,63) | 2,06 | 0,89 | No |
+| SMI | 4 días bajistas con filtro | 0,91 (0,51) | 3,61 | 0,84 | No (exposición 3 %) |
+| XLY | RSI(2) < 10 con filtro | 0,91 (0,57) | 2,22 | 0,87 | No |
+| QQQ | 3 días bajistas | 0,90 (0,80) | 2,36 | 0,88 | Sí, pero es la misma idea que el IBS de QQQ |
+| **INTC** | **IBS < 0,1** | 0,86 (0,32) | 3,78 | 0,60 | **Sí, xyz:INTC** |
+| Hang Seng, Nikkei | deriva nocturna | 0,85 / 0,83 | — | 0,63 / 0,59 | No (ya en papel) |
+| HYG | RSI(2) < 10 con filtro | 0,80 (−0,10) | 2,30 | 0,68 | No |
+| Algodón, cacao | días bajistas / reversión | 0,77 / 0,69 | 2,41 / 2,13 | 0,70 / 0,61 | No |
+
+**Caen en las pruebas extra (lo más relevante):** las 14 de volatilidad objetivo (NVDA, AAPL, MSFT, AVGO…:
+tamaño, no ventaja); medias móviles, Donchian y momentum en acciones (t de momento < 1: su ganancia es la subida de
+la acción); IBS de AVGO y TSM y deriva nocturna de Taiwán y del DAX (no aguantan costes ×3; **la del DAX ya está
+en papel**: su revisión de marzo debe tener esto en cuenta); IBS de MRVL y Bovespa (momento débil o un tercio
+negativo).
+
+**Notas:** INTC es una perdedora de los últimos años, así que su resultado no viene del sesgo de supervivencia.
+TSLA sí es ganadora, pero la prueba de momento (t 2,37) descuenta su subida. La reversión de TSLA está comprada
+solo un 11 % de los días; el IBS de INTC, un 22 %.

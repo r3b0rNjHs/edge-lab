@@ -62,6 +62,13 @@ YAHOO = {
     "CT=F": ("Algodón", "materia", "ICE CT"), "LE=F": ("Ganado vivo", "materia", "CME LE"),
     "HE=F": ("Cerdo", "materia", "CME HE"), "RB=F": ("Gasolina", "materia", "NYMEX RB"),
     "HO=F": ("Gasóleo", "materia", "NYMEX HO"), "BZ=F": ("Brent", "materia", "ICE Brent"),
+    # ronda 3 (14-12-2026): acciones de EE. UU. con perpetuo líquido en Hyperliquid (xyz, >= 4 M$/día),
+    # operables con 100 € igual que el IBS del Nasdaq-100
+    **{t: (t, "accion", "Hyperliquid xyz:" + t) for t in (
+        "NVDA", "MU", "GOOGL", "META", "TSLA", "AAPL", "INTC", "ORCL", "AMD", "MSFT", "AMZN", "MSTR", "MRVL",
+        "TSM", "AVGO", "COIN", "PLTR", "HOOD", "DELL", "NET")},
+    # índice de volatilidad: solo como señal para la familia «VIX alto» (no se opera)
+    "^VIX": ("VIX", "señal", "—"),
     # divisas
     "EURUSD=X": ("EUR/USD", "divisa", "CME M6E"), "GBPUSD=X": ("GBP/USD", "divisa", "CME M6B"),
     "USDJPY=X": ("USD/JPY", "divisa", "CME MJY"), "AUDUSD=X": ("AUD/USD", "divisa", "CME M6A"),
