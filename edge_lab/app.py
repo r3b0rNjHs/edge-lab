@@ -6,6 +6,8 @@ import asyncio
 import logging
 import signal
 import time
+
+import httpx
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
@@ -18,7 +20,8 @@ from .notify import Notifier
 from .okx import OkxError, OkxRest
 from .recorder import MarketRecorder
 from .summary import build_summary, next_run
-from . import venues
+from . import hyperliquid as hl, venues
+from .news import NewsRecorder
 from .strategies.arbitrage import ArbitrageMonitor
 from .strategies.breakout import BreakoutStrategy
 from .strategies.grid import GridStrategy
@@ -56,9 +59,14 @@ class App:
         self.notifier = Notifier(settings.telegram_token, settings.telegram_chat_id)
         external = tuple(f"KRAKEN:{p}" for p in settings.arb_pairs) + tuple(
             f"BITVAVO:{p}" for p in settings.arb_pairs if p.endswith("-EUR"))
+        self.hl_coins = settings.hl_live
+        external += tuple(hl.PREFIX + c for c in self.hl_coins)
         self.recorder = MarketRecorder(
             self.market, settings.data_dir / "market", settings.live_instruments + external, settings.retention_days
         )
+        self.hl_radar: dict | None = None
+        self.http = httpx.AsyncClient(timeout=20)
+        self.news = NewsRecorder(settings.data_dir / "news.sqlite") if settings.news_enabled else None
         self.funding_insts = tuple(dict.fromkeys(FUNDING_INSTS + tuple(
             i for i in settings.live_instruments if i.endswith("-SWAP"))))  # el contado no tiene funding
         self.night = NightHourStrategy(
@@ -247,12 +255,72 @@ class App:
             except OkxError as e:
                 log.warning("precios de tendencia: %s", e)
 
+    def _state(self) -> dict:
+        now = time.time()
+        extra: dict = {"hyperliquid": None, "news": None}
+        if self.hl_radar is not None or self.hl_coins:
+            live = {}
+            for c in self.hl_coins:
+                q = self.market.quote(hl.PREFIX + c, max_age=120, now=now)
+                if q:
+                    live[c] = {"mid": q.mid, "spread_bp": (q.ask - q.bid) / q.mid * 1e4, "age": round(now - q.ts, 1)}
+            extra["hyperliquid"] = {"live": live, "radar": self.hl_radar}
+        if self.news is not None:
+            try:
+                extra["news"] = {**self.news.stats(now), "latest": self.news.latest(12),
+                                 "upcoming": self.news.upcoming(now, hours=36)}
+            except Exception:  # noqa: BLE001
+                log.exception("error leyendo noticias")
+        return build_state(self.ledger, self.market, self.recorder, self.strategies, self.s.feed_mode, self.started,
+                           extra=extra)
+
+    async def hl_loop(self) -> None:
+        """Hyperliquid en vivo: mejor compra/venta y operaciones de la lista corta (EDGE_HL_LIVE)."""
+        if not self.hl_coins:
+            return
+        if self.s.feed_mode == "rest":
+            await hl.run_rest(self.market, self.hl_coins, self.http)
+        else:
+            await hl.run_ws(self.market, self.hl_coins)
+
+    async def hl_radar_loop(self) -> None:
+        """Radar de Hyperliquid: foto de todos los mercados cada minuto; graba los que tienen volumen."""
+        while True:
+            t0 = time.time()
+            try:
+                rows = []
+                for dex in hl.DEXES:
+                    rows += await hl.contexts(self.http, dex)
+                ts = int(t0)
+                self.recorder.add_rows("hl_ctx_1m", [
+                    (ts, r["coin"], r["mark"], r["mid"], r["oracle"], r["funding"], r["oi"], r["vlm"], r["ib"], r["ia"])
+                    for r in rows if r["vlm"] >= self.s.hl_radar_min_volume])
+                self.hl_radar = {**hl.radar_summary(rows, self.s.hl_radar_min_volume), "ts": t0}
+            except Exception as e:  # noqa: BLE001
+                log.warning("radar de Hyperliquid: %s", e)
+            await asyncio.sleep(max(5.0, 60 - (time.time() - t0)))
+
+    async def news_loop(self) -> None:
+        """Noticias, anuncios de exchanges y calendario económico, cada 2 minutos."""
+        if self.news is None:
+            return
+        first = True
+        while True:
+            try:
+                new = await self.news.poll()
+                if first:
+                    log.info("noticias: %d titulares guardados (fuentes con error: %s)", new,
+                             ", ".join(self.news.errors) or "ninguna")
+                    first = False
+            except Exception:  # noqa: BLE001
+                log.exception("error en el registro de noticias")
+            await asyncio.sleep(120)
+
     async def dashboard_loop(self) -> None:
         path = self.s.public_dir / "state.json"
         while True:
             try:
-                write_state(path, build_state(self.ledger, self.market, self.recorder, self.strategies,
-                                              self.s.feed_mode, self.started))
+                write_state(path, self._state())
             except Exception:  # noqa: BLE001
                 log.exception("error generando el panel")
             await asyncio.sleep(15)
@@ -270,8 +338,7 @@ class App:
             if self.ledger.kv_get("summary.last_day") == day.strftime("%Y-%m-%d"):
                 continue  # ya enviado (p. ej. tras reiniciar)
             try:
-                state = build_state(self.ledger, self.market, self.recorder, self.strategies, self.s.feed_mode,
-                                    self.started)
+                state = self._state()
                 self.notifier(build_summary(state, self.ledger, now, tz=self.s.timezone))
                 if day.weekday() == self.s.weekly_day:
                     self.notifier(build_summary(state, self.ledger, now, weekly=True, tz=self.s.timezone))
@@ -298,7 +365,7 @@ class App:
             asyncio.create_task(c())
             for c in (self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
                       self.breakout_loop, self.contract_values_loop, self.scanner_loop, self.overnight_loop, self.pool_loop,
-                      self.venues_loop,
+                      self.venues_loop, self.hl_loop, self.hl_radar_loop, self.news_loop,
                       self.dashboard_loop, self.maintenance_loop, self.summary_loop, self.notifier.run)
         ]
         stop = asyncio.Event()
@@ -316,9 +383,12 @@ class App:
         await asyncio.gather(*tasks, return_exceptions=True)
         self.recorder.close()
         write_state(self.s.public_dir / "state.json",
-                    build_state(self.ledger, self.market, self.recorder, self.strategies, self.s.feed_mode, self.started))
+                    self._state())
         await self.rest.close()
         await self.yahoo.close()
         await self.pool.close()
+        await self.http.aclose()
+        if self.news is not None:
+            await self.news.close()
         self.ledger.close()
         log.info("laboratorio detenido")

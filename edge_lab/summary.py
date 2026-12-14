@@ -98,6 +98,15 @@ def build_summary(state: dict, ledger: Ledger, now: float, weekly: bool = False,
         lines.append(f"⚠️ {len(errors)} errores en el periodo. Último: {errors[0]['message'][:150]}")
     else:
         lines.append("Sin errores en el periodo.")
+    news = state.get("news") or {}
+    events = [e for e in news.get("upcoming", []) if now - 3600 <= e["event_ts"] <= now + 86400]
+    if events:
+        lines += ["", "📰 Datos macro de impacto alto en las próximas 24 h (hora local):"]
+        for e in events[:8]:
+            when = datetime.fromtimestamp(e["event_ts"], ZoneInfo(tz))
+            lines.append(f"  {when:%d/%m %H:%M} · {e['country']} · {e['title']}")
+    if news:
+        lines.append(f"Noticias grabadas: {news.get('last_24h', 0)} en 24 h ({news.get('total', 0)} en total)")
     if weekly:
         lines += ["", "Recuerda: con tan pocos días los resultados son sobre todo azar. Las reglas de éxito "
                       "deciden (40-60 días)."]

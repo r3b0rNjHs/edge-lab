@@ -28,6 +28,7 @@
             min-width: 0; }
   section.wide { grid-column: 1 / -1; }
   h2 { font-size: 15px; margin: 0 0 2px; }
+  h3 { font-size: 13px; margin: 10px 0 2px; color: var(--muted, #888); }
   .sub { color: var(--muted); font-size: 12.5px; margin-bottom: 12px; }
   .big { font: 600 30px var(--mono); letter-spacing: -.5px; }
   .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
@@ -273,6 +274,32 @@ const NAMES = { night_hour: "🌙 Hora mágica", trend: "📈 Tendencia", breako
   lp_wide: "💧 Liquidez ±20 %", lp_hedged: "💧 Liquidez cubierta",
   grid: "📊 Rejilla", arbitrage: "🔀 Arbitraje" };
 
+function hlCard(h) {
+  if (!h) return "";
+  const live = Object.entries(h.live || {}).map(([c, q]) => `<tr><td>${esc(c.replace("xyz:", ""))}</td>
+    <td>${q.mid.toLocaleString("es-ES", { maximumSignificantDigits: 6 })}</td><td>${q.spread_bp.toFixed(1)} pb</td></tr>`).join("");
+  const r = h.radar;
+  const list = (xs, key, f) => (xs || []).map(x => `<span class="chip">${esc(x.coin.replace("xyz:", ""))} ${f(x[key])}</span>`).join(" ");
+  return `<section><h2>🌐 Hyperliquid (radar)</h2>
+    <div class="sub">Cripto, acciones, índices, materias primas y divisas 24/7. Solo se graban datos: aún no opera.</div>
+    ${r ? `<div class="sub">${r.liquid} mercados con volumen de ${r.markets} · foto ${time(r.ts)}</div>
+    <div class="sub">Funding anual más extremo: ${list(r.funding, "fund_y", v => fmtPct(v, 0))}</div>
+    <div class="sub">Mayores movimientos 24 h: ${list(r.movers, "chg", v => fmtPct(v, 1))}</div>` : "<div class='muted'>Esperando la primera foto…</div>"}
+    <table><tr><th>En vivo</th><th>Precio</th><th>Spread</th></tr>${live || "<tr><td colspan=3 class='muted'>Sin datos todavía</td></tr>"}</table></section>`;
+}
+
+function newsCard(n) {
+  if (!n) return "";
+  const up = (n.upcoming || []).map(e => `<div><span class="t">${time(e.event_ts)}</span><span class="tag">${esc(e.country)}</span> ${esc(e.title)}</div>`).join("");
+  const latest = (n.latest || []).map(x => `<div><span class="t">${time(x.pub_ts || x.seen_ts)}</span><span class="tag">${esc(x.source)}</span>
+    <a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a>${x.tags ? ` <span class="muted">#${esc(x.tags.replaceAll(",", " #"))}</span>` : ""}</div>`).join("");
+  const errs = Object.keys(n.errors || {});
+  return `<section class="wide"><h2>📰 Noticias y calendario</h2>
+    <div class="sub">${n.last_24h} titulares en 24 h · ${n.total} grabados${errs.length ? ` · <span class="warn">fuentes con error: ${esc(errs.join(", "))}</span>` : ""}</div>
+    <h3>Datos macro de impacto alto (36 h)</h3><div class="log">${up || "<div class='muted'>Ninguno próximo.</div>"}</div>
+    <h3>Últimos titulares</h3><div class="log">${latest || "<div class='muted'>Todavía nada.</div>"}</div></section>`;
+}
+
 function overview(S) {
   const rows = Object.entries(S).map(([k, s]) => {
     const c = s.criteria || [], ok = c.filter(x => x.ok).length;
@@ -296,9 +323,10 @@ function render(st) {
   const r = st.recorder || {};
   const lat = f.latency_ms;
   document.getElementById("rec").textContent = `grabadora: ${r.rows_per_min ?? 0} filas/min · ${r.days_stored ?? 0} días · ${r.disk_mb ?? 0} MB` +
-    (lat ? ` · retraso OKX→VPS: ${lat.p50} ms (p95 ${lat.p95} ms)` : "");
+    (lat ? ` · retraso OKX→VPS: ${lat.p50} ms (p95 ${lat.p95} ms)` : "") +
+    Object.entries(f.latency_by_venue || {}).filter(([v]) => v !== "OKX").map(([v, l]) => ` · ${esc(v)}: ${l.p50} ms`).join("");
   const S = st.strategies || {};
-  const quotes = Object.entries(f.quotes || {}).map(([i, q]) => `<span class="chip">${esc(i.replace("-USDT-SWAP", ""))} ${((q.bid + q.ask) / 2).toLocaleString("es-ES")}</span>`).join(" ");
+  const quotes = Object.entries(f.quotes || {}).filter(([i]) => !i.startsWith("HL:")).map(([i, q]) => `<span class="chip">${esc(i.replace("-USDT-SWAP", ""))} ${((q.bid + q.ask) / 2).toLocaleString("es-ES")}</span>`).join(" ");
   const events = (st.events || []).map(e => `<div><span class="t">${time(e.ts)}</span><span class="tag">${esc(e.strategy)}</span>
     <span class="${e.level === "error" ? "down" : e.level === "warn" ? "warn" : ""}"> ${esc(e.message)}</span></div>`).join("");
   document.getElementById("main").innerHTML =
@@ -307,6 +335,7 @@ function render(st) {
     (S.breakout ? breakoutCard(S.breakout) : "") + (S.overnight ? overnightCard(S.overnight) : "") + (S.market_maker_v2 ? mmCard(S.market_maker_v2) : "") + (S.market_maker ? mmCard(S.market_maker) : "") +
     Object.keys(S).filter(k => k.startsWith("lp_")).map(k => lpCard(S[k])).join("") +
     (S.grid ? gridCard(S.grid) : "") + (S.arbitrage ? arbCard(S.arbitrage) : "") +
+    hlCard(st.hyperliquid) + newsCard(st.news) +
     `<section class="wide"><h2>Registro</h2><div class="sub">Precios: ${quotes || "—"} · en marcha desde ${time(st.started_ts)}</div>
      <div class="log">${events || "<div class='muted'>Sin eventos todavía.</div>"}</div></section>`;
 }

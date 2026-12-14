@@ -48,7 +48,7 @@ def _clean(x):
 
 
 def build_state(ledger: Ledger, market: MarketState, recorder: MarketRecorder | None, strategies: dict,
-                feed_mode: str, started_ts: float) -> dict:
+                feed_mode: str, started_ts: float, extra: dict | None = None) -> dict:
     now = time.time()
     out: dict = {
         "version": __version__,
@@ -59,6 +59,7 @@ def build_state(ledger: Ledger, market: MarketState, recorder: MarketRecorder | 
             "connected": market.connected,
             "last_message_age": round(now - market.last_message_ts, 1) if market.last_message_ts else None,
             "latency_ms": latency(market.trade_lags),
+            "latency_by_venue": {v: latency(l) for v, l in market.venue_lags.items() if latency(l)},
             "messages": market.messages,
             "quotes": {i: {"bid": q.bid, "ask": q.ask, "age": round(now - q.ts, 1)} for i, q in market.quotes.items()},
         },
@@ -66,6 +67,7 @@ def build_state(ledger: Ledger, market: MarketState, recorder: MarketRecorder | 
         "strategies": {},
         "events": ledger.events(60),
     }
+    out.update(extra or {})
     for name, strat in strategies.items():
         acc = strat.account
         prices = strat.prices()

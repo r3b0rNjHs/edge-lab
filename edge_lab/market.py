@@ -58,7 +58,8 @@ class MarketState:
     messages: int = 0
     connected: bool = False
     # retraso entre la hora de la operación en el exchange y su llegada aquí (segundos), últimas 5.000
-    trade_lags: deque = field(default_factory=lambda: deque(maxlen=5000))
+    trade_lags: deque = field(default_factory=lambda: deque(maxlen=5000))  # solo OKX
+    venue_lags: dict = field(default_factory=dict)  # lo mismo, por exchange ("OKX", "HL", "KRAKEN"…)
     _trade_listeners: list[Callable[[Trade], None]] = field(default_factory=list)
     _quote_listeners: list[Callable[[Quote], None]] = field(default_factory=list)
     _liq_listeners: list[Callable[[Liquidation], None]] = field(default_factory=list)
@@ -90,7 +91,10 @@ class MarketState:
         self._touch()
         lag = self.last_message_ts - t.ts
         if -1 < lag < 60:
-            self.trade_lags.append(lag)
+            venue = t.inst.split(":", 1)[0] if ":" in t.inst else "OKX"
+            if venue == "OKX":
+                self.trade_lags.append(lag)
+            self.venue_lags.setdefault(venue, deque(maxlen=2000)).append(lag)
         for fn in self._trade_listeners:
             fn(t)
 

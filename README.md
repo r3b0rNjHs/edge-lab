@@ -22,6 +22,8 @@ descargar después y muestra todo en un panel para el móvil.
 | 💥 **Cascadas de liquidaciones** | Análisis (no opera) sobre las liquidaciones grabadas: `python -m edge_lab liquidations` |
 | 🎙️ **Grabadora** | Mejor precio cada segundo, operaciones agregadas por segundo, liquidaciones y funding. Un SQLite por día, 120 días de retención |
 | 📱 **Panel** | `https://edge.yoqze.com` (con contraseña): equity, ganado/perdido, peor caída, reglas de éxito y registro |
+| 🌐 **Radar de Hyperliquid** | Solo datos (no opera): cada minuto, una foto de los ~160 mercados con volumen de Hyperliquid (cripto, acciones, índices, oro, petróleo, divisas, 24/7) con precio, funding, interés abierto y volumen; además precios y operaciones en vivo de una lista corta (`EDGE_HL_LIVE`). Sirve para buscar en qué mercado funciona cada estrategia |
+| 📰 **Noticias** | Solo datos: titulares (Cointelegraph, Decrypt, The Block, MarketWatch), anuncios de listados y retiradas de OKX y Binance, y calendario macro, con la hora exacta en que se vieron y etiquetas automáticas. Gratis (sin API de pago). Se analizará más adelante si algún tipo de noticia anticipa el precio; los datos macro de impacto alto salen en el resumen diario |
 | 🔔 **Avisos** | Telegram (opcional): cada compra, venta, rebalanceo y alerta; **resumen diario a las 9:00 (hora canaria)** y **semanal los domingos**. Prueba: `python -m edge_lab summary --send` |
 
 El porqué de cada estrategia, con datos y fuentes: [research/RESULTS.md](research/RESULTS.md).

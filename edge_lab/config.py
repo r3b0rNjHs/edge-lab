@@ -54,6 +54,9 @@ class Settings:
     timezone: str
     summary_hour: int
     weekly_day: int  # 0 = lunes … 6 = domingo
+    hl_live: tuple[str, ...]  # mercados de Hyperliquid en vivo (WebSocket)
+    hl_radar_min_volume: float  # el radar graba los mercados con al menos este volumen diario (USD)
+    news_enabled: bool
 
     @classmethod
     def from_env(cls, root: Path | None = None) -> "Settings":
@@ -91,6 +94,10 @@ class Settings:
             timezone=env("EDGE_TIMEZONE", "Atlantic/Canary"),
             summary_hour=int(env("EDGE_SUMMARY_HOUR", "9")),
             weekly_day=int(env("EDGE_WEEKLY_DAY", "6")),
+            hl_live=_csv(env("EDGE_HL_LIVE", "BTC,ETH,SOL,HYPE,xyz:XYZ100,xyz:SP500,xyz:GOLD,xyz:SILVER,xyz:CL,"
+                                             "xyz:JP225,xyz:NVDA,xyz:TSLA")),
+            hl_radar_min_volume=float(env("EDGE_HL_RADAR_MIN_VOLUME", "500000")),
+            news_enabled=env("EDGE_NEWS", "1") not in ("0", "false", "no"),
         )
 
     @property

@@ -26,6 +26,8 @@ CREATE TABLE IF NOT EXISTS trades_1s (ts INTEGER, inst TEXT, buy_vol REAL, sell_
                                       vwap REAL, hi REAL, lo REAL);
 CREATE TABLE IF NOT EXISTS liquidations (ts REAL, inst TEXT, side TEXT, pos_side TEXT, px REAL, sz REAL);
 CREATE TABLE IF NOT EXISTS funding (ts REAL, inst TEXT, rate REAL, next_ts REAL);
+CREATE TABLE IF NOT EXISTS hl_ctx_1m (ts INTEGER, coin TEXT, mark REAL, mid REAL, oracle REAL, funding REAL,
+                                      oi REAL, day_vlm REAL, impact_bid REAL, impact_ask REAL);
 """
 
 
@@ -88,6 +90,10 @@ class MarketRecorder:
             q = self.state.quote(inst, max_age=5, now=now)
             if q:
                 self._pending["bbo_1s"].append((int(now), inst, q.bid, q.ask, q.bid_sz, q.ask_sz))
+
+    def add_rows(self, table: str, rows: list[tuple]) -> None:
+        """Filas ya formadas (la primera columna es el ts) que se escriben en el próximo flush."""
+        self._pending[table].extend(rows)
 
     # --- escritura ---------------------------------------------------------
     def _connection(self, day: str) -> sqlite3.Connection:
