@@ -36,6 +36,7 @@ from .strategies.world_overnight import WorldOvernightStrategy
 from .strategies.asia_overnight import AsiaOvernightStrategy
 from .strategies.ibs import IbsStrategy
 from .strategies.ibs_hl import IbsHlStrategy
+from .execution import HlExecutor
 from .yahoo import YahooClient
 from .strategies.night_hour import NightHourStrategy
 from .strategies.trend import TrendStrategy
@@ -104,8 +105,13 @@ class App:
         self.rsi2 = Rsi2Strategy(self.ledger, self.yahoo, settings.paper_capital, notify=self.notifier)
         self.asia = AsiaOvernightStrategy(self.ledger, self.yahoo, settings.paper_capital, notify=self.notifier)
         self.ibs = IbsStrategy(self.ledger, self.yahoo, settings.paper_capital, notify=self.notifier)
+        self.executor = HlExecutor(
+            self.ledger, self.http, settings.data_dir, mode=settings.exec_mode, key=settings.hl_api_key,
+            account=settings.hl_account, max_usd=settings.exec_max_usd, max_daily_loss=settings.exec_max_daily_loss,
+            allowed=settings.exec_allowed, notify=self.notifier,
+            telegram=(settings.telegram_token, settings.telegram_chat_id))
         self.ibs_hl = IbsHlStrategy(self.ledger, self.market, self.yahoo, self.http, settings.paper_capital,
-                                    notify=self.notifier)
+                                    notify=self.notifier, executor=self.executor)
         self.pool = UniV3PoolReader(settings.lp_rpc_url, settings.lp_pool)
         self.lps = [
             LiquidityStrategy(self.ledger, self.market, settings.paper_capital,
@@ -289,6 +295,7 @@ class App:
             except Exception:  # noqa: BLE001
                 log.exception("error leyendo noticias")
         extra["director"] = self.director_view
+        extra["execution"] = self.executor.summary()
         return build_state(self.ledger, self.market, self.recorder, self.strategies, self.s.feed_mode, self.started,
                            extra=extra)
 
@@ -398,7 +405,7 @@ class App:
             asyncio.create_task(c())
             for c in (self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
                       self.breakout_loop, self.contract_values_loop, self.scanner_loop, self.overnight_loop, self.pool_loop,
-                      self.venues_loop, self.hl_loop, self.hl_radar_loop, self.news_loop, self.ibs_hl.run,
+                      self.venues_loop, self.hl_loop, self.hl_radar_loop, self.news_loop, self.ibs_hl.run, self.executor.run,
                       self.dashboard_loop, self.maintenance_loop, self.summary_loop, self.notifier.run)
         ]
         stop = asyncio.Event()

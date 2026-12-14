@@ -226,6 +226,22 @@ function ibsCard(s) {
   </section>`;
 }
 
+function execCard(e) {
+  if (!e || e.mode === "papel") return "";
+  const modeTxt = {ensayo: "🧪 ENSAYO: firma las órdenes, no las envía", real: "💶 REAL: envía órdenes"}[e.mode] || e.mode;
+  const rows = (e.orders || []).map(o => `<tr><td>${new Date(o.ts * 1000).toLocaleString("es-ES", {dateStyle: "short", timeStyle: "short"})}</td>
+    <td>${esc(o.strategy)}</td><td>${esc(o.side || "")} ${o.sz ?? ""} ${esc(o.coin)}</td>
+    <td>${o.limit ? Number(o.limit).toLocaleString("es-ES") : ""}</td><td>${o.paper_px ? Number(o.paper_px).toLocaleString("es-ES") : ""}</td>
+    <td>${esc(o.status)}${o.why ? ": " + esc(o.why) : ""}${o.slip != null ? " (" + fmtPct(o.slip, 3) + ")" : ""}</td></tr>`).join("");
+  return `<section><h2>💶 Dinero real</h2>
+    <div class="sub"><b>${esc(modeTxt)}</b>${e.halted ? ` · <span class="down">⛔ PARADA DE EMERGENCIA ACTIVA</span>` : ""}<br>
+    Mercados autorizados: ${esc((e.allowed || []).join(", "))} · tope por orden ${e.max_usd} $ · pérdida diaria máxima ${(e.max_daily_loss * 100).toFixed(0)} % · órdenes bloqueadas ${e.blocked}<br>
+    Firma: ${esc(e.signer)}${e.mode === "ensayo" && !e.account ? " (clave desechable de ensayo)" : ""}
+    ${e.avg_slip != null ? `<br>Diferencia media real frente a papel: <b>${fmtPct(e.avg_slip, 3)}</b>` : ""}</div>
+    ${rows ? `<div class="scroll"><table><tr><th>hora</th><th>estrategia</th><th>orden</th><th>límite</th><th>papel</th><th>estado</th></tr>${rows}</table></div>` : `<div class="sub">Sin órdenes todavía.</div>`}
+  </section>`;
+}
+
 function scannerBlock(sc) {
   if (!sc) return "";
   const pct = sc.share_with_any == null ? "—" : (sc.share_with_any * 100).toFixed(1) + "%";
@@ -384,7 +400,7 @@ function render(st) {
   const events = (st.events || []).map(e => `<div><span class="t">${time(e.ts)}</span><span class="tag">${esc(e.strategy)}</span>
     <span class="${e.level === "error" ? "down" : e.level === "warn" ? "warn" : ""}"> ${esc(e.message)}</span></div>`).join("");
   document.getElementById("main").innerHTML =
-    directorCard(st.director) + overview(S) +
+    directorCard(st.director) + execCard(st.execution) + overview(S) +
     (S.night_hour ? nightCard(S.night_hour) : "") + (S.trend ? trendCard(S.trend) : "") +
     (S.breakout ? breakoutCard(S.breakout) : "") + (S.overnight ? overnightCard(S.overnight) : "") + (S.world_overnight ? worldCard(S.world_overnight) : "") + (S.rsi2 ? rsi2Card(S.rsi2) : "") + (S.asia_overnight ? worldCard(S.asia_overnight) : "") + (S.ibs ? ibsCard(S.ibs) : "") + (S.ibs_hl ? ibsCard(S.ibs_hl) : "") + (S.market_maker_v2 ? mmCard(S.market_maker_v2) : "") + (S.market_maker ? mmCard(S.market_maker) : "") +
     Object.keys(S).filter(k => k.startsWith("lp_")).map(k => lpCard(S[k])).join("") +

@@ -33,11 +33,24 @@ def main() -> None:
     sm = sub.add_parser("summary")
     sm.add_argument("--weekly", action="store_true")
     sm.add_argument("--send", action="store_true", help="enviarlo también por Telegram")
+    sub.add_parser("parar", help="parada de emergencia de las órdenes reales (cierra posiciones en modo real)")
+    sub.add_parser("reanudar", help="quita la parada de emergencia")
     args = p.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
     settings = Settings.from_env(Path.cwd())
+
+    if args.cmd in ("parar", "reanudar"):
+        stop = settings.data_dir / "PARAR"
+        if args.cmd == "parar":
+            stop.write_text("parada pedida desde la línea de comandos\n")
+            print("Parada activada: no saldrá ninguna orden; en modo real, el laboratorio cierra las posiciones "
+                  "en menos de 15 s.")
+        else:
+            stop.unlink(missing_ok=True)
+            print("Parada quitada: las órdenes vuelven a funcionar.")
+        return
 
     if args.cmd == "backup":
         from .backup import run as backup_run

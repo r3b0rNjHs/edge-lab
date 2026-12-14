@@ -69,8 +69,9 @@ def session_ibs(bars: list, now: float) -> tuple[str, float] | None:
 
 class IbsHlStrategy:
     def __init__(self, ledger: Ledger, market, yahoo, http, capital: float,
-                 notify: Callable[[str], None] | None = None):
+                 notify: Callable[[str], None] | None = None, executor=None):
         self.ledger = ledger
+        self.executor = executor  # módulo de dinero real (ensayo o real); None = solo papel
         self.market = market
         self.yahoo = yahoo
         self.http = http
@@ -156,10 +157,15 @@ class IbsHlStrategy:
         funding = None
         if self.st["open"] and sig[1] >= THR:
             funding = await self.funding_rate_sum(self.st["open"]["ts"])
-        self.apply(sig[0], sig[1], bk[0], bk[1], fee, now, funding)
+        act = self.apply(sig[0], sig[1], bk[0], bk[1], fee, now, funding)
+        if act and self.executor is not None:
+            await self.executor.order(NAME, COIN, act == "buy", bk[0], bk[1],
+                                      paper_px=bk[1] if act == "buy" else bk[0], close=act == "sell")
 
     def apply(self, day: str, x: float, bid: float, ask: float, fee: float, now: float,
-              funding_rate: float | None = None) -> None:
+              funding_rate: float | None = None) -> str | None:
+        """Decisión de papel. Devuelve "buy", "sell" o None."""
+        act = None
         self.st["signals"][day] = x
         self.st["last"] = {"day": day, "ibs": x, "bid": bid, "ask": ask, "fee": fee}
         op = self.st["open"]
@@ -169,6 +175,7 @@ class IbsHlStrategy:
             self.ledger.record_fill(NAME, INST, "buy", qty, ask, paid, "taker", now, note="15:58 NY")
             self.st["open"] = {"day": day, "px": ask, "qty": qty, "ts": now, "fee": fee}
             self._event(f"Nasdaq-100 (perpetuo): compra a {ask:,.1f}; IBS {x:.2f} a las 15:58", now)
+            act = "buy"
         elif op is not None and x >= THR:
             paid = self.account.apply_fill("sell", INST, op["qty"], bid, fee)
             self.ledger.record_fill(NAME, INST, "sell", op["qty"], bid, paid, "taker", now, note="15:58 NY")
@@ -185,7 +192,9 @@ class IbsHlStrategy:
                 note=f"IBS {x:.2f} · funding {fr:+.3%}")
             self.st["open"] = None
             self._event(f"Nasdaq-100 (perpetuo): venta a {bid:,.1f} ({net:+.2%}, funding {fr:+.3%}); IBS {x:.2f}", now)
+            act = "sell"
         self._save()
+        return act
 
     async def check_official(self) -> None:
         """IBS oficial (vela diaria de QQQ) de los días ya decididos, para medir si la señal de las 15:58 acierta."""

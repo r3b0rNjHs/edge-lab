@@ -59,6 +59,12 @@ class Settings:
     news_enabled: bool
     disk_min_free_gb: float
     real_capital: float  # capital real que repartiría el director (€)
+    exec_mode: str  # papel | ensayo | real
+    hl_api_key: str | None  # clave de la cartera de API de Hyperliquid (solo opera, no retira)
+    hl_account: str | None  # dirección de la cuenta principal de Hyperliquid
+    exec_max_usd: float  # tope por orden real
+    exec_max_daily_loss: float  # pérdida diaria máxima de la cuenta real antes de parar (fracción)
+    exec_allowed: tuple[str, ...]  # mercados autorizados para órdenes reales
 
     @classmethod
     def from_env(cls, root: Path | None = None) -> "Settings":
@@ -102,6 +108,12 @@ class Settings:
             news_enabled=env("EDGE_NEWS", "1") not in ("0", "false", "no"),
             disk_min_free_gb=float(env("EDGE_DISK_MIN_FREE_GB", "5")),
             real_capital=float(env("EDGE_REAL_CAPITAL", "100")),
+            exec_mode=env("EDGE_EXEC_MODE", "ensayo").strip().lower(),
+            hl_api_key=env("EDGE_HL_API_KEY") or None,
+            hl_account=env("EDGE_HL_ACCOUNT") or None,
+            exec_max_usd=float(env("EDGE_EXEC_MAX_USD", "100")),
+            exec_max_daily_loss=float(env("EDGE_EXEC_MAX_DAILY_LOSS", "0.05")),
+            exec_allowed=tuple(x.strip() for x in env("EDGE_EXEC_ALLOWED", "xyz:XYZ100").split(",") if x.strip()),
         )
 
     @property

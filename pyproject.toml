@@ -12,6 +12,8 @@ dependencies = [
   "websockets>=12",
   "pandas>=2.1",
   "numpy>=1.26",
+  "eth-account>=0.13",  # firma de órdenes de Hyperliquid (módulo de dinero real)
+  "msgpack>=1.0",
 ]
 
 [project.optional-dependencies]

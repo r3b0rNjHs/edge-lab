@@ -1,0 +1,83 @@
+import asyncio
+
+from edge_lab import hl_sign
+from edge_lab.execution import HlExecutor, round_px, round_sz
+from edge_lab.ledger import Ledger
+
+
+class FakeResp:
+    def __init__(self, data):
+        self.data = data
+
+    def raise_for_status(self):
+        pass
+
+    def json(self):
+        return self.data
+
+
+class FakeHttp:
+    """Responde a /info como Hyperliquid; cualquier POST a /exchange hace fallar el test (ensayo = no enviar)."""
+
+    def __init__(self, oracle=26100.0):
+        self.oracle = oracle
+        self.sent = []
+
+    async def post(self, url, json=None, timeout=None):
+        if url.endswith("/exchange"):
+            self.sent.append(json)
+            raise AssertionError("en ensayo no se envía nada")
+        t = json["type"]
+        if t == "meta":
+            return FakeResp({"universe": [{"name": "xyz:AAPL", "szDecimals": 3}, {"name": "xyz:XYZ100", "szDecimals": 4}]})
+        if t == "perpDexs":
+            return FakeResp([None, {"name": "xyz"}])
+        if t == "metaAndAssetCtxs":
+            return FakeResp([{"universe": [{"name": "xyz:XYZ100"}]}, [{"oraclePx": str(self.oracle)}]])
+        raise AssertionError(t)
+
+
+def make(tmp_path, http, **kw):
+    return HlExecutor(Ledger(tmp_path / "l.sqlite"), http, tmp_path, mode="ensayo", **kw)
+
+
+def test_rounding_rules():
+    assert round_px(26105.37, 4) == 26105.0  # 5 cifras significativas
+    assert round_px(1.234567, 0) == 1.2346
+    assert round_sz(0.003839, 4) == 0.0038
+    assert hl_sign.float_to_wire(26131.0) == "26131" and hl_sign.float_to_wire(0.0038) == "0.0038"
+
+
+def test_rehearsal_signs_but_never_sends(tmp_path):
+    http = FakeHttp()
+    ex = make(tmp_path, http, max_usd=100)
+    row = asyncio.run(ex.order("ibs_hl", "xyz:XYZ100", True, 26105.0, 26106.0, paper_px=26106.0))
+    assert row["status"] == "firmada (no enviada)" and row["asset"] == 110001
+    assert row["sz"] == round_sz(100 / 26106.0, 4) and row["limit"] == round_px(26106.0 * 1.001, 4)
+    assert not http.sent and ex.st["sim_pos"]["xyz:XYZ100"] == row["sz"]
+    # la clave desechable firma de verdad y la firma se puede verificar
+    a = hl_sign.order_action(110001, True, "26132", "0.0038")
+    sig = hl_sign.sign_action(ex.key, a, 1)
+    assert hl_sign.recover_signer(a, 1, sig) == ex.signer
+    out = asyncio.run(ex.order("ibs_hl", "xyz:XYZ100", False, 26200.0, 26201.0, paper_px=26200.0, close=True))
+    assert out["sz"] == row["sz"] and ex.st["sim_pos"]["xyz:XYZ100"] == 0.0
+
+
+def test_brakes(tmp_path):
+    http = FakeHttp(oracle=20000.0)  # libro un 30 % lejos del oráculo
+    ex = make(tmp_path, http)
+    assert asyncio.run(ex.order("ibs_hl", "xyz:XYZ100", True, 26105.0, 26106.0, paper_px=26106.0)) is None
+    assert asyncio.run(ex.order("ibs_hl", "xyz:TSLA", True, 1.0, 1.0, paper_px=1.0)) is None  # no autorizado
+    http.oracle = 26100.0
+    assert asyncio.run(make(tmp_path / "b", http, max_usd=5).order(
+        "ibs_hl", "xyz:XYZ100", True, 26105.0, 26106.0, paper_px=26106.0)) is None  # < 10 $
+    ex.halt("prueba")
+    assert asyncio.run(ex.order("ibs_hl", "xyz:XYZ100", True, 26105.0, 26106.0, paper_px=26106.0)) is None
+    ex.resume()
+    assert asyncio.run(ex.order("ibs_hl", "xyz:XYZ100", True, 26105.0, 26106.0, paper_px=26106.0))["status"].startswith("firmada")
+    assert ex.st["blocked"] == 3 and not http.sent  # el de < 10 $ fue en otro ejecutor
+
+
+def test_real_without_key_falls_back_to_rehearsal(tmp_path):
+    ex = HlExecutor(Ledger(tmp_path / "l.sqlite"), FakeHttp(), tmp_path, mode="real")
+    assert ex.mode == "ensayo"

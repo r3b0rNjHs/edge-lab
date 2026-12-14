@@ -31,6 +31,7 @@ Pendiente y fechas de revisión: [ROADMAP.md](ROADMAP.md).
 | 📱 **Panel** | `https://edge.yoqze.com` (con contraseña): equity, ganado/perdido, peor caída, reglas de éxito y registro |
 | 🌐 **Radar de Hyperliquid** | Solo datos (no opera): cada minuto, una foto de los ~160 mercados con volumen de Hyperliquid (cripto, acciones, índices, oro, petróleo, divisas, 24/7) con precio, funding, interés abierto y volumen; además precios y operaciones en vivo de una lista corta (`EDGE_HL_LIVE`). Sirve para buscar en qué mercado funciona cada estrategia |
 | 📰 **Noticias** | Solo datos: titulares (Cointelegraph, Decrypt, The Block, MarketWatch), anuncios de listados y retiradas de OKX y Binance, y calendario macro, con la hora exacta en que se vieron y etiquetas automáticas. Gratis (sin API de pago). Se analizará más adelante si algún tipo de noticia anticipa el precio; los datos macro de impacto alto salen en el resumen diario |
+| 💶 **Dinero real** (`edge_lab/execution.py`) | Convierte las decisiones de una estrategia en órdenes de Hyperliquid. Modo **ensayo** (por defecto): firma la orden real y pasa todos los frenos, pero no la envía. Modo **real**: la envía y comprueba lo ejecutado. Frenos: parada de emergencia, solo mercados autorizados y estrategias aprobadas por el director, tope por orden y sin apalancamiento, pérdida diaria máxima, precio razonable frente al oráculo. Conectado al IBS en Hyperliquid |
 | 🧭 **Director** | No opera: con reglas fijas propone cuánto capital real (`EDGE_REAL_CAPITAL`, 100 € por defecto) recibiría cada estrategia. Solo las que cumplen **todas** sus reglas y se pueden operar con ese capital; peso inverso a su volatilidad, máximo 50 % cada una; el resto en efectivo. Avisa por Telegram cuando una estrategia pasa a aprobada, a revisar o se detiene |
 | 🔔 **Avisos** | Telegram (opcional): cada compra, venta, rebalanceo y alerta; **resumen diario a las 9:00 (hora canaria)** y **semanal los domingos**. Prueba: `python -m edge_lab summary --send` |
 
@@ -152,6 +153,14 @@ Despliegue automático en cada push a `main`: los mismos secretos que Hanyo (`VP
 2. Escribe cualquier cosa a tu bot nuevo.
 3. Abre `https://api.telegram.org/bot<TOKEN>/getUpdates` y copia `chat.id`.
 4. Pon ambos en `~/edge-lab/.env` (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) y reinicia: `pm2 restart edge-lab`.
+
+## Dinero real: parada de emergencia
+
+- Desde el VPS: `sudo -u deploy bash -lc 'cd ~/edge-lab && .venv/bin/python -m edge_lab parar'` (y `reanudar`).
+- Desde Telegram, escribiendo a tu bot: `/parar`, `/reanudar` o `/estado` (solo atiende a tu chat).
+- Con la parada activa no sale ninguna orden y, en modo real, se cierran las posiciones en menos de 15 s.
+- El paso a modo real lo hace la persona, no el bot: `EDGE_EXEC_MODE=real` en `.env` con la clave de una cartera
+  de API sin permiso de retiro. Aun así, solo opera estrategias que el director tenga aprobadas.
 
 ## Copia de seguridad
 
