@@ -45,16 +45,15 @@ No se cambian las reglas a la vista de los datos.
 ## Instalación en el VPS
 
 Requisitos: el VPS de yoqze (Ubuntu 24.04 con usuario `deploy`, PM2 y Caddy, igual que Hanyo).
+Entra por SSH como `ubuntu` y ejecuta (igual que Hanyo; requiere que el repositorio sea público):
 
 ```bash
-scp deploy/setup.sh ubuntu@<IP_DEL_VPS>:~/   # el repositorio es privado
-ssh ubuntu@<IP_DEL_VPS>
-bash setup.sh
+curl -fsSL https://raw.githubusercontent.com/r3b0rNjHs/edge-lab/main/deploy/setup.sh -o setup.sh && bash setup.sh
 ```
 
-El script instala Python, te muestra una **Deploy Key** para añadir en GitHub (solo lectura), pide los datos
-de Telegram (opcional) y la contraseña del panel, y lo deja corriendo en PM2. Después, añade en IONOS el
-registro DNS `A  edge → IP del VPS`.
+El script instala Python, clona el repositorio (si es privado, te muestra una **Deploy Key** de solo lectura
+para añadir en GitHub), pide los datos de Telegram (opcional) y la contraseña del panel, y lo deja corriendo
+en PM2. Después, añade en IONOS el registro DNS `A  edge → IP del VPS`.
 
 Comandos útiles en el VPS:
 

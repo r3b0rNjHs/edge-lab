@@ -1,21 +1,20 @@
 #!/usr/bin/env bash
 # Instalación de edge-lab en el VPS de yoqze (Ubuntu 24.04), junto a Hanyo y el resto de servicios.
 # Ejecutar como `ubuntu` (con sudo). Requiere lo que ya dejó yoqze-agents/scripts/vps-setup.sh:
-# usuario `deploy`, PM2 y Caddy.
+# usuario `deploy`, PM2 y Caddy. Igual que Hanyo:
 #
-#   curl -fsSL -H "Authorization: token <TOKEN>" \
-#     https://raw.githubusercontent.com/r3b0rNjHs/edge-lab/main/deploy/setup.sh -o setup.sh
-#   bash setup.sh
+#   curl -fsSL https://raw.githubusercontent.com/r3b0rNjHs/edge-lab/main/deploy/setup.sh -o setup.sh && bash setup.sh
 #
-# (o copia este archivo al VPS con scp: el repositorio es privado)
+# Repositorio público: se clona por HTTPS sin credenciales. Si es privado, el script lo detecta y pide
+# añadir una Deploy Key de solo lectura.
 set -euo pipefail
 
 DEPLOY_USER="deploy"
 APP_DIR="/home/$DEPLOY_USER/edge-lab"
 WEB_ROOT="/var/www/edge-lab"
 DOMAIN="${EDGE_DOMAIN:-edge.yoqze.com}"
-# Repositorio privado: se clona por SSH con una Deploy Key de solo lectura propia de edge-lab.
-REPO="${EDGE_REPO:-git@github-edge-lab:r3b0rNjHs/edge-lab.git}"
+REPO="${EDGE_REPO:-https://github.com/r3b0rNjHs/edge-lab.git}"
+SSH_REPO="git@github-edge-lab:r3b0rNjHs/edge-lab.git"
 KEY="/home/$DEPLOY_USER/.ssh/edge_lab_ed25519"
 
 say() { printf '\n\033[1;33m==> %s\033[0m\n' "$*"; }
@@ -32,25 +31,26 @@ sudo apt-get update -y >/dev/null
 sudo apt-get install -y python3 python3-venv sqlite3 >/dev/null
 python3 --version
 
-say "[3/8] Clave de despliegue (Deploy Key) para el repositorio privado"
-if ! sudo test -f "$KEY"; then
-  sudo -u "$DEPLOY_USER" ssh-keygen -t ed25519 -N "" -C "edge-lab@$(hostname)" -f "$KEY" >/dev/null
-fi
-sudo -u "$DEPLOY_USER" bash -c "mkdir -p ~/.ssh && touch ~/.ssh/config && chmod 600 ~/.ssh/config
+say "[3/8] Clonando el repositorio"
+if ! sudo test -d "$APP_DIR/.git"; then
+  if ! GIT_TERMINAL_PROMPT=0 sudo -u "$DEPLOY_USER" git clone -q "$REPO" "$APP_DIR" 2>/dev/null; then
+    say "[4/8] El repositorio es privado: clave de despliegue (Deploy Key)"
+    if ! sudo test -f "$KEY"; then
+      sudo -u "$DEPLOY_USER" ssh-keygen -t ed25519 -N "" -C "edge-lab@$(hostname)" -f "$KEY" >/dev/null
+    fi
+    sudo -u "$DEPLOY_USER" bash -c "mkdir -p ~/.ssh && touch ~/.ssh/config && chmod 600 ~/.ssh/config
 grep -q 'Host github-edge-lab' ~/.ssh/config || printf '\nHost github-edge-lab\n  HostName github.com\n  User git\n  IdentityFile $KEY\n  IdentitiesOnly yes\n' >> ~/.ssh/config
 ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null; sort -u -o ~/.ssh/known_hosts ~/.ssh/known_hosts"
-
-say "[4/8] Clonando el repositorio"
-if ! sudo test -d "$APP_DIR/.git"; then
-  until sudo -u "$DEPLOY_USER" git clone -q "$REPO" "$APP_DIR" 2>/dev/null; do
-    echo
-    echo "Añade esta clave en GitHub → r3b0rNjHs/edge-lab → Settings → Deploy keys → Add deploy key"
-    echo "(título: vps, SIN marcar 'Allow write access'):"
-    echo
-    sudo cat "$KEY.pub"
-    echo
-    read -r -p "Pulsa Enter cuando la hayas añadido… " _
-  done
+    until sudo -u "$DEPLOY_USER" git clone -q "$SSH_REPO" "$APP_DIR" 2>/dev/null; do
+      echo
+      echo "Añade esta clave en GitHub → r3b0rNjHs/edge-lab → Settings → Deploy keys → Add deploy key"
+      echo "(título: vps, SIN marcar 'Allow write access'):"
+      echo
+      sudo cat "$KEY.pub"
+      echo
+      read -r -p "Pulsa Enter cuando la hayas añadido… " _
+    done
+  fi
 fi
 
 say "[5/8] Entorno virtual y dependencias"
