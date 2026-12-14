@@ -114,7 +114,25 @@ def build_state(ledger: Ledger, market: MarketState, recorder: MarketRecorder | 
             )
         elif hasattr(strat, "summary"):
             block.update(strat.summary(now))
+        for c in block.get("criteria", []):
+            if "día" in c["label"] or "operaciones" in c["label"]:
+                c.setdefault("fmt", "num")  # recuentos, no porcentajes
         out["strategies"][name] = block
+    # Reglas que comparan dos estrategias (p. ej. la rejilla frente a la liquidez)
+    # en el mismo periodo: la otra se mide desde que arrancó esta
+    for name, block in out["strategies"].items():
+        for c in block.get("criteria", []):
+            other_name = c.get("compare", "")
+            other = out["strategies"].get(other_name)
+            if other is None:
+                continue
+            since = acc_created(ledger, name)
+            base = ledger.equity_series(other_name, since=since)
+            if not base:
+                continue
+            other_ret = other["equity"] / base[0][1] - 1
+            c["value"] = block["return"] - other_ret
+            c["ok"] = c["value"] > 0
     return _clean(out)
 
 

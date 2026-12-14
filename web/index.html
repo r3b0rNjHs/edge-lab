@@ -86,7 +86,7 @@ function spark(points, start) {
 
 function criteria(list) {
   return `<ul class="crit">${(list || []).map(c => `<li><i>${c.ok ? "✅" : "⏳"}</i><span>${esc(c.label)}
-    <span class="muted">· ${typeof c.value === "number" && Math.abs(c.value) < 5 && !Number.isInteger(c.value) ? fmtPct(c.value, 1) : esc(c.value ?? "—")}</span></span></li>`).join("")}</ul>`;
+    <span class="muted">· ${c.fmt !== "num" && typeof c.value === "number" && Math.abs(c.value) < 5 && !Number.isInteger(c.value) ? fmtPct(c.value, c.value !== 0 && Math.abs(c.value) < 0.001 ? 3 : 1) : esc(c.value ?? "—")}</span></span></li>`).join("")}</ul>`;
 }
 
 function header(s, title, subtitle) {
@@ -212,8 +212,40 @@ function lpCard(s) {
   </section>`;
 }
 
+function gridCard(s) {
+  const t = s.trades || {}, r = s.range;
+  return `<section>${header(s, esc(s.title), esc(s.subtitle))}
+    <div class="kpis">${tradeKpis(t)}
+      <div class="kpi"><b class="${cls(t.expectancy)}">${fmtPct(t.expectancy, 3)}</b><span>media por ciclo</span></div>
+      <div class="kpi"><b>${s.open_buys ?? 0} / ${s.open_sells ?? 0}</b><span>compras / ventas puestas</span></div>
+      <div class="kpi"><b>${s.rebuilds ?? 0}</b><span>recolocaciones</span></div>
+    </div>
+    <div class="leg"><span>Precio ${s.price ? Math.round(s.price).toLocaleString("es-ES") : "—"}</span>
+      <span>rango ${r ? Math.round(r[0]).toLocaleString("es-ES") + "–" + Math.round(r[1]).toLocaleString("es-ES") : "—"}</span></div>
+    ${criteria(s.criteria)}
+    ${s.round_trips && s.round_trips.length ? `<div class="scroll"><table><tr><th>cierre</th><th>par</th><th>bruto</th><th>neto</th><th></th></tr>${tripRows(s.round_trips.slice(0, 12))}</table></div>` : ""}
+  </section>`;
+}
+
+function arbCard(s) {
+  const f = s.fees || {};
+  const rows = (s.routes || []).map(r => `<tr><td>${esc(r.route)}</td><td>${r.hours} h</td>
+    <td class="${cls(r.avg_gap)}">${fmtPct(r.avg_gap, 3)}</td><td class="${cls(r.best)}">${fmtPct(r.best, 3)}</td>
+    <td>${r.opps}</td><td>${r.opps_2s}</td></tr>`).join("");
+  return `<section class="wide"><h2>${esc(s.title)}</h2><div class="sub">${esc(s.subtitle)}. Comisiones de taker:
+    ${Object.entries(f).map(([k, v]) => `${esc(k)} ${(v * 100).toFixed(2)}%`).join(" · ")}. Mide oportunidades con dinero ficticio; no opera.</div>
+    <div class="kpis"><div class="kpi"><b class="${cls(s.return)}">${fmtPct(s.return, 3)}</b><span>beneficio simulado</span></div>
+      <div class="kpi"><b>${(s.routes || []).reduce((a, r) => a + r.opps, 0)}</b><span>oportunidades</span></div>
+      <div class="kpi"><b>${(s.routes || []).reduce((a, r) => a + r.opps_2s, 0)}</b><span>que duran ≥ 2 s</span></div></div>
+    ${rows ? `<div class="scroll"><table><tr><th>ruta (compra→vende)</th><th>medido</th><th>diferencia media</th><th>mejor neto</th><th>oport.</th><th>≥ 2 s</th></tr>${rows}</table></div>`
+           : `<div class="sub">Esperando precios de los tres exchanges…</div>`}
+    ${criteria(s.criteria)}
+  </section>`;
+}
+
 const NAMES = { night_hour: "🌙 Hora mágica", trend: "📈 Tendencia", breakout: "⚡ Ruptura", market_maker: "🔁 Microtransacciones",
-  lp_wide: "💧 Liquidez ±20 %", lp_hedged: "💧 Liquidez cubierta" };
+  lp_wide: "💧 Liquidez ±20 %", lp_hedged: "💧 Liquidez cubierta",
+  grid: "📊 Rejilla", arbitrage: "🔀 Arbitraje" };
 
 function overview(S) {
   const rows = Object.entries(S).map(([k, s]) => {
@@ -246,6 +278,7 @@ function render(st) {
     (S.night_hour ? nightCard(S.night_hour) : "") + (S.trend ? trendCard(S.trend) : "") +
     (S.breakout ? breakoutCard(S.breakout) : "") + (S.market_maker ? mmCard(S.market_maker) : "") +
     Object.keys(S).filter(k => k.startsWith("lp_")).map(k => lpCard(S[k])).join("") +
+    (S.grid ? gridCard(S.grid) : "") + (S.arbitrage ? arbCard(S.arbitrage) : "") +
     `<section class="wide"><h2>Registro</h2><div class="sub">Precios: ${quotes || "—"} · en marcha desde ${time(st.started_ts)}</div>
      <div class="log">${events || "<div class='muted'>Sin eventos todavía.</div>"}</div></section>`;
 }

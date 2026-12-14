@@ -15,6 +15,9 @@ descargar después y muestra todo en un panel para el móvil.
 | ⚡ **Ruptura de volatilidad** | BTC y ETH (perpetuos): compra a mercado si el precio supera apertura + 0,6 × rango de ayer (solo si el cierre de ayer está sobre su media de 20 días) y cierra a las 00:00 UTC. Incluye funding y mide el deslizamiento real |
 | 🔁 **Microtransacciones** | *Market making* en ADA, WLD y PI (perpetuos con spread ancho): orden de compra en el bid y de venta en el ask para ganar el spread. Modelo de cola pesimista, inventario máximo de un lote, cierre a mercado a los 3 min o con −0,3 % |
 | 💧 **Proveedor de liquidez** | Uniswap v3 WETH/USDC 0,05 % en Base, simulado con los datos reales del fondo leídos de la blockchain cada 30 s. Dos variantes: rango ±20 % sin cubrir, y ±10 % con un corto en OKX que quita el riesgo de precio |
+| 📊 **Rejilla (grid)** | ETH-USDT al contado en OKX: 20 escalones en ±20 % con órdenes límite. Mismo rango y regla de recolocación que la liquidez ±20 %, para compararlas |
+| 🔀 **Arbitraje entre exchanges** | Medición: compara cada segundo OKX, Kraken y Bitvavo (BTC y ETH en euros y en USDT) y cuenta las veces que comprar en uno y vender en otro gana después de las dos comisiones |
+| 💥 **Cascadas de liquidaciones** | Análisis (no opera) sobre las liquidaciones grabadas: `python -m edge_lab liquidations` |
 | 🎙️ **Grabadora** | Mejor precio cada segundo, operaciones agregadas por segundo, liquidaciones y funding. Un SQLite por día, 120 días de retención |
 | 📱 **Panel** | `https://edge.yoqze.com` (con contraseña): equity, ganado/perdido, peor caída, reglas de éxito y registro |
 | 🔔 **Avisos** | Telegram (opcional): cada compra, venta, rebalanceo y alerta |
@@ -54,6 +57,18 @@ parte más incierta de toda la simulación.
 1. gana **después de todos los costes** (red, cambios, y en la cubierta también comisiones del corto y funding), y
 2. sin cubrir: gana **más que guardar la misma mezcla de ETH y USDC** (las comisiones superan la pérdida
    impermanente); cubierta: su peor caída no pasa del **−10 %**.
+
+**Rejilla** (añadida el 14-12-2026) — pasa a dinero real si, tras al menos **60 días**, gana después de
+comisiones **y** gana más que la liquidez ±20 % en el mismo periodo (si no, la liquidez es la mejor versión de
+la misma idea).
+
+**Arbitraje entre exchanges** (añadido el 14-12-2026) — es una medición. Merece una versión real solo si, tras
+**30 días**, hay de media **≥ 1 oportunidad al día que dure ≥ 2 s con margen neto ≥ 0,05 %** y el beneficio
+simulado es positivo. Aun así, antes habría que contar el coste de tener dinero en dos exchanges.
+
+**Cascadas de liquidaciones** (hipótesis fijada el 14-12-2026) — se analiza a partir del **15-01-2027** con
+≥ 30 días grabados. El umbral se calcula con la primera mitad y el resultado se mide en la segunda; pasa a
+estrategia en papel si hay ≥ 20 casos y la rentabilidad neta media a 1 h es positiva con t ≥ 2.
 
 **Grabadora** — una idea nueva solo se prueba si gana con datos grabados **posteriores** a formularla.
 

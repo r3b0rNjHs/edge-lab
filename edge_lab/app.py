@@ -17,7 +17,10 @@ from .market import MarketState
 from .notify import Notifier
 from .okx import OkxError, OkxRest
 from .recorder import MarketRecorder
+from . import venues
+from .strategies.arbitrage import ArbitrageMonitor
 from .strategies.breakout import BreakoutStrategy
+from .strategies.grid import GridStrategy
 from .chain import ChainError, UniV3PoolReader
 from .strategies.liquidity import VARIANTS, LiquidityStrategy
 from .strategies.market_maker import MarketMakerStrategy
@@ -47,10 +50,13 @@ class App:
         self.ledger = Ledger(settings.data_dir / "ledger.sqlite")
         self.rest = OkxRest()
         self.notifier = Notifier(settings.telegram_token, settings.telegram_chat_id)
+        external = tuple(f"KRAKEN:{p}" for p in settings.arb_pairs) + tuple(
+            f"BITVAVO:{p}" for p in settings.arb_pairs if p.endswith("-EUR"))
         self.recorder = MarketRecorder(
-            self.market, settings.data_dir / "market", settings.live_instruments, settings.retention_days
+            self.market, settings.data_dir / "market", settings.live_instruments + external, settings.retention_days
         )
-        self.funding_insts = tuple(dict.fromkeys(FUNDING_INSTS + settings.live_instruments))
+        self.funding_insts = tuple(dict.fromkeys(FUNDING_INSTS + tuple(
+            i for i in settings.live_instruments if i.endswith("-SWAP"))))  # el contado no tiene funding
         self.night = NightHourStrategy(
             self.ledger, self.market, settings.night_instruments, settings.paper_capital,
             settings.perp_maker_fee, settings.perp_taker_fee, notify=self.notifier,
@@ -73,9 +79,21 @@ class App:
                               replace(cfg, gas_usd=settings.lp_gas_usd), settings.perp_taker_fee, notify=self.notifier)
             for cfg in VARIANTS
         ]
+        self.grid = GridStrategy(self.ledger, self.market, settings.paper_capital, settings.spot_maker_fee,
+                                 settings.spot_fee, notify=self.notifier)
+        eur = tuple(p for p in settings.arb_pairs if p.endswith("-EUR"))
+        self.kraken_pairs = settings.arb_pairs
+        self.bitvavo_markets = eur  # Bitvavo solo cotiza en euros
+        self.arb = ArbitrageMonitor(
+            self.ledger, self.market,
+            {p: ("OKX", "KRAKEN", "BITVAVO") if p in eur else ("OKX", "KRAKEN") for p in settings.arb_pairs},
+            {"OKX": settings.spot_fee, "KRAKEN": settings.kraken_taker_fee, "BITVAVO": settings.bitvavo_taker_fee},
+            settings.paper_capital, notify=self.notifier,
+        )
         self.strategies = {"night_hour": self.night, "trend": self.trend, "breakout": self.breakout,
-                           "market_maker": self.mm, **{lp.name: lp for lp in self.lps}}
-        self.ticking = (self.night, self.breakout, self.mm)
+                           "market_maker": self.mm, **{lp.name: lp for lp in self.lps}, "grid": self.grid,
+                           "arbitrage": self.arb}
+        self.ticking = (self.night, self.breakout, self.mm, self.grid, self.arb)
 
     # --- bucles ----------------------------------------------------------
     async def feed_loop(self) -> None:
@@ -144,6 +162,14 @@ class App:
                     await asyncio.sleep(60)
                     continue
             await asyncio.sleep(seconds_until(*BREAKOUT_PLAN_UTC, time.time()))
+
+    async def venues_loop(self) -> None:
+        """Precios de Kraken y Bitvavo (arbitraje)."""
+        if self.s.feed_mode == "rest":
+            await venues.run_rest(self.market, self.kraken_pairs, self.bitvavo_markets)
+        else:
+            await asyncio.gather(venues.run_kraken_ws(self.market, self.kraken_pairs),
+                                 venues.run_bitvavo_ws(self.market, self.bitvavo_markets))
 
     async def pool_loop(self) -> None:
         """Lee el fondo de Uniswap cada 30 s y actualiza las posiciones de liquidez simuladas."""
@@ -217,6 +243,7 @@ class App:
             asyncio.create_task(c())
             for c in (self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
                       self.breakout_loop, self.contract_values_loop, self.pool_loop,
+                      self.venues_loop,
                       self.dashboard_loop, self.maintenance_loop, self.notifier.run)
         ]
         stop = asyncio.Event()

@@ -2,6 +2,7 @@
   python -m edge_lab run [--feed ws|rest] [--seconds N]   arrancar el laboratorio 24/7
   python -m edge_lab trend-preview                        pesos objetivo de hoy (sin operar)
   python -m edge_lab report                               resumen en texto de las estrategias
+  python -m edge_lab liquidations                         análisis de cascadas de liquidaciones (datos grabados)
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ def main() -> None:
     r.add_argument("--seconds", type=float, help="parar tras N segundos (pruebas)")
     sub.add_parser("trend-preview")
     sub.add_parser("report")
+    sub.add_parser("liquidations")
     args = p.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -61,6 +63,18 @@ def main() -> None:
             print(f"  efectivo {1 - w.sum():7.2%}")
 
         asyncio.run(preview())
+    elif args.cmd == "liquidations":
+        from .liquidations import main as liq_main
+        from .okx import OkxRest
+
+        async def ct() -> dict[str, float]:
+            rest = OkxRest()
+            try:
+                return await rest.contract_values()
+            finally:
+                await rest.close()
+
+        liq_main(settings.data_dir, asyncio.run(ct()))
     elif args.cmd == "report":
         state_file = settings.public_dir / "state.json"
         if not state_file.exists():

@@ -118,7 +118,7 @@ async def run_rest(
             if tick % 60 == 0:
                 for inst in funding_insts:
                     state.on_funding(await rest.funding(inst))
-                for inst in instruments:
+                for inst in (i for i in instruments if i.endswith("-SWAP")):
                     family = inst.removesuffix("-SWAP")
                     for liq in await rest.liquidations(family):
                         key = (liq.inst, liq.ts, liq.px, liq.sz)

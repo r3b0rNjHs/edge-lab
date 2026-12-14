@@ -108,7 +108,17 @@ equivalía a un 50 % anual con rango ±20 % y a un 95 % con ±10 %, en una venta
 precio (muy ruidoso, y sin restar la pérdida impermanente). Lección: no fiarse de las rentabilidades que publican
 las webs de estadísticas; el laboratorio mide sobre el fondo real.
 
-## 8. Ideas descartadas en la segunda ronda — `research/other_ideas.py`
+## 8. Tercera ronda (14-12-2026): rejilla, arbitraje entre exchanges y liquidaciones
+
+- **Rejilla:** en el fondo es lo mismo que ser proveedor de liquidez (vende al subir, compra al bajar): gana en
+  mercados laterales y pierde en tendencias. Se prueba junto a la liquidez ±20 % con el mismo rango.
+- **Arbitraje entre exchanges:** primera medición (2 min por REST): la diferencia media entre OKX, Kraken y
+  Bitvavo es de ±0,01 %, mientras que las dos comisiones de taker suman 0,35-0,65 %. El mejor margen neto visto
+  fue −0,33 %. Se deja midiendo 30 días por WebSocket para ver si aparecen huecos puntuales (p. ej. en caídas
+  bruscas). Comisiones de nivel base: OKX 0,10 %, Kraken 0,40 %, Bitvavo 0,25 %.
+- **Cascadas de liquidaciones:** hipótesis y método fijados en `edge_lab/liquidations.py` antes de tener datos.
+
+## 9. Ideas descartadas en la segunda ronda — `research/other_ideas.py`
 
 | Idea | Resultado |
 |---|---|
@@ -119,7 +129,7 @@ las webs de estadísticas; el laboratorio mide sobre el fondo real.
 | Carry de funding en altcoins (cubierto) | ~2% anual: menos que una Letra del Tesoro |
 | Funding extremo como señal contraria | Al revés: tras funding alto el precio sigue subiendo (momentum), no da señal contraria útil |
 
-## 9. Otras ideas revisadas
+## 10. Otras ideas revisadas
 
 | Idea | Conclusión |
 |---|---|
