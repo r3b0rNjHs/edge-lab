@@ -57,3 +57,14 @@ def test_radar_summary_and_recorder(tmp_path):
     rec = MarketRecorder(MarketState(), tmp_path, ())
     rec.add_rows("hl_ctx_1m", [(int(time.time()), "A", 110, 110, 110, 0.0001, 5, 1e6, 109.9, 110.1)])
     assert rec.flush() == 1
+
+
+def test_purge_for_space_keeps_recent(tmp_path, monkeypatch):
+    rec = MarketRecorder(MarketState(), tmp_path, ())
+    for d in range(1, 41):
+        (tmp_path / f"2026-01-{d:02d}.sqlite" if d <= 31 else tmp_path / f"2026-02-{d - 31:02d}.sqlite").write_text("x")
+    free = iter([1.0] * 100)
+    monkeypatch.setattr(rec, "free_gb", lambda: next(free))
+    removed = rec.purge_for_space(8, keep_days=30)
+    assert len(removed) == 10 and removed[0] == "2026-01-01.sqlite"
+    assert len(list(tmp_path.glob("*.sqlite"))) == 30

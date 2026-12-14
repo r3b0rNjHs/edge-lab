@@ -351,6 +351,15 @@ class App:
             removed = self.recorder.purge_old()
             if removed:
                 log.info("retención: borrados %s", removed)
+            free = self.recorder.free_gb()
+            if free < self.s.disk_min_free_gb:
+                freed = self.recorder.purge_for_space(self.s.disk_min_free_gb + 3)
+                msg = (f"poco disco libre ({free:.1f} GB)" +
+                       (f": borrados {len(freed)} días antiguos de la grabadora" if freed else ": revisa el VPS"))
+                self.ledger.event("error", "disco", msg)
+                if self.ledger.kv_get("disk.alert_day") != time.strftime("%Y-%m-%d"):
+                    self.notifier(f"⚠️ {msg}")
+                    self.ledger.kv_set("disk.alert_day", time.strftime("%Y-%m-%d"))
             age = time.time() - self.market.last_message_ts if self.market.last_message_ts else None
             if age is not None and age > 300:
                 msg = f"sin datos de mercado desde hace {age / 60:.0f} min"

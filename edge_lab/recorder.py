@@ -142,9 +142,24 @@ class MarketRecorder:
                 removed.append(f.name)
         return removed
 
+    def free_gb(self) -> float:
+        import shutil
+        return shutil.disk_usage(self.dir).free / 1e9
+
+    def purge_for_space(self, min_free_gb: float, keep_days: int = 30) -> list[str]:
+        """Si queda poco disco, borra los días grabados más antiguos (nunca los últimos `keep_days`)."""
+        removed = []
+        files = sorted(self.dir.glob("*.sqlite"))
+        while self.free_gb() < min_free_gb and len(files) > keep_days:
+            f = files.pop(0)
+            f.unlink()
+            removed.append(f.name)
+        return removed
+
     def stats(self) -> dict:
         files = sorted(self.dir.glob("*.sqlite"))
         return {
+            "disk_free_gb": round(self.free_gb(), 1),
             "rows_total": self.rows_written,
             "rows_per_min": sum(n for _, n in self.rows_last_minute),
             "days_stored": len(files),

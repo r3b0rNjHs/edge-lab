@@ -57,6 +57,7 @@ class Settings:
     hl_live: tuple[str, ...]  # mercados de Hyperliquid en vivo (WebSocket)
     hl_radar_min_volume: float  # el radar graba los mercados con al menos este volumen diario (USD)
     news_enabled: bool
+    disk_min_free_gb: float
 
     @classmethod
     def from_env(cls, root: Path | None = None) -> "Settings":
@@ -98,6 +99,7 @@ class Settings:
                                              "xyz:JP225,xyz:NVDA,xyz:TSLA")),
             hl_radar_min_volume=float(env("EDGE_HL_RADAR_MIN_VOLUME", "500000")),
             news_enabled=env("EDGE_NEWS", "1") not in ("0", "false", "no"),
+            disk_min_free_gb=float(env("EDGE_DISK_MIN_FREE_GB", "5")),
         )
 
     @property
