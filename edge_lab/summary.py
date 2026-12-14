@@ -18,6 +18,7 @@ LABELS = {
     "rsi2": "📉 RSI(2) S&P 500",
     "asia_overnight": "🌏 Deriva nocturna de Asia",
     "ibs": "📊 IBS EE. UU.",
+    "ibs_hl": "📊 IBS Nasdaq-100 en Hyperliquid",
     "lp_wide": "💧 Liquidez ±20 %",
     "lp_hedged": "💧 Liquidez cubierta",
     "grid": "📊 Rejilla",

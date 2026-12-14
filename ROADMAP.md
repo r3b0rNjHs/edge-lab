@@ -19,6 +19,7 @@ Se actualiza en cada cambio. Las reglas de éxito de cada estrategia están en e
 | 📉 RSI(2) S&P 500 | 14-12-2026 | ~finales de 2027 (10 operaciones) |
 | 🌏 Deriva nocturna de Asia (KOSPI, Nifty 50) | 14-12-2026 | ~marzo 2027 (60 noches por mercado) |
 | 📊 IBS EE. UU. (Nasdaq-100, semiconductores) | 14-12-2026 | ~abril 2027 (30 operaciones) |
+| 📊 IBS Nasdaq-100 en Hyperliquid (candidata a 100 € reales) | 14-12-2026 | ~abril 2027 (30 operaciones) |
 | 🔁 Microtransacciones v1 | — | Cerrada: −20 % en 3 h (diagnóstico en RESULTS §6 y `research/mm_diagnose.py`) |
 
 ## Grabando datos para analizar
@@ -47,7 +48,7 @@ Se actualiza en cada cambio. Las reglas de éxito de cada estrategia están en e
 - 14-12-2026: director (propone el reparto del capital real entre las estrategias aprobadas; panel y
   resumen diario). Hoy: ninguna aprobada, todo en efectivo.
 - 14-12-2026: deriva nocturna internacional y RSI(2) del S&P 500 en papel.
-- 14-12-2026: IBS y RSI(2) con perpetuos de Hyperliquid (RESULTS §22): el perpetuo replica el índice (correlación 0,999); con el modo crecimiento de xyz el IBS del Nasdaq-100 conserva +15 % anual y es operable con 100 €. Pendiente: papel con ejecución en el perpetuo.
+- 14-12-2026: IBS y RSI(2) con perpetuos de Hyperliquid (RESULTS §22): el perpetuo replica el índice (correlación 0,999); con el modo crecimiento de xyz el IBS del Nasdaq-100 conserva +15 % anual y es operable con 100 €. En papel desde el mismo día con ejecución real en el perpetuo (ibs_hl).
 - 14-12-2026: escáner universal, ronda 2 (77 mercados × 13 familias, divisas excluidas por datos de Yahoo desfasados): 19 aprobados; nuevos IBS en QQQ/SMH/GDX/EWY, deriva nocturna KOSPI/Nifty, RSI(2) XLY (RESULTS §21). En papel desde el mismo día: IBS EE. UU. (QQQ, SMH) y deriva nocturna de Asia (KOSPI, Nifty).
 - 14-12-2026: escáner universal (95 mercados × 7 familias, corrección por pruebas múltiples): 7 pares
   aprobados (RESULTS §20). Se repite con más mercados y más datos.

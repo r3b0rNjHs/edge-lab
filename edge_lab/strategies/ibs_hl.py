@@ -1,0 +1,245 @@
+"""IBS del Nasdaq-100 ejecutado en el perpetuo xyz:XYZ100 de Hyperliquid (operable con 100 €).
+
+Base: RESULTS §21 (IBS en QQQ, aprobado en el escáner) y §22 (el perpetuo replica el índice de cierre a cierre
+con correlación 0,999; con las comisiones del "modo crecimiento" conserva +15 % anual de los +17 %).
+
+Es la versión que se operaría con dinero real, así que se simula como se haría en vivo:
+- A las 15:58:30 de Nueva York se calcula el IBS de la sesión con las velas de 1 minuto de QQQ (máximo, mínimo y
+  último precio): el cierre oficial aún no existe.
+- Se ejecuta en el perpetuo contra el mejor precio real del libro en ese momento (se compra al precio de venta y
+  se vende al de compra), con la comisión vigente: 0,009 % si el modo crecimiento sigue activo según la API, 0,09 %
+  si no (se avisa si cambia).
+- Al cerrar cada operación se cobra el funding real pagado durante la posición (historial de Hyperliquid).
+- Se comprueba, con el cierre oficial, si la señal de las 15:58 coincidió con la del cierre (la de la §21).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import time
+from datetime import datetime, timedelta, time as dtime
+from typing import Callable
+from zoneinfo import ZoneInfo
+
+from ..ledger import Ledger
+from ..metrics import trade_stats
+
+log = logging.getLogger(__name__)
+
+NAME = "ibs_hl"
+COIN = "xyz:XYZ100"
+INST = "HL:" + COIN
+SIGNAL_SYM = "QQQ"
+NY = ZoneInfo("America/New_York")
+THR = 0.3
+DECIDE_AT = dtime(15, 58, 30)
+FEE_GROWTH, FEE_NORMAL = 0.00009, 0.0009
+MIN_TRADES = 30
+MAX_DD = -0.25
+MIN_AGREEMENT = 0.9
+INFO = "https://api.hyperliquid.xyz/info"
+
+
+def next_decision(now: float) -> float:
+    """Próximo día laborable a las 15:58:30 de Nueva York posterior a `now`."""
+    d = datetime.fromtimestamp(now, NY).date()
+    for k in range(8):
+        day = d + timedelta(days=k)
+        if day.weekday() < 5:
+            t = datetime.combine(day, DECIDE_AT, NY).timestamp()
+            if t > now:
+                return t
+    raise RuntimeError("sin día laborable")
+
+
+def session_ibs(bars: list, now: float) -> tuple[str, float] | None:
+    """IBS de la sesión en curso con velas de 1 minuto; None si no hay sesión hoy o los datos no son recientes."""
+    day = datetime.fromtimestamp(now, NY).date()
+    start = datetime.combine(day, dtime(9, 30), NY).timestamp()
+    s = [b for b in bars if start <= b[0] <= now]
+    if not s or now - s[-1][0] > 5 * 60:
+        return None
+    h = max(b[2] for b in s)
+    l = min(b[3] for b in s)
+    if h <= l:
+        return None
+    return day.isoformat(), (s[-1][4] - l) / (h - l)
+
+
+class IbsHlStrategy:
+    def __init__(self, ledger: Ledger, market, yahoo, http, capital: float,
+                 notify: Callable[[str], None] | None = None):
+        self.ledger = ledger
+        self.market = market
+        self.yahoo = yahoo
+        self.http = http
+        self.notify = notify or (lambda msg: None)
+        self.account = ledger.account(NAME, capital)
+        self.st: dict = ledger.kv_get(f"{NAME}.state", {}) or {}
+        self.st.setdefault("open", None)  # {"day", "px", "qty", "ts", "fee"}
+        self.st.setdefault("signals", {})  # día -> IBS a las 15:58
+        self.st.setdefault("checked", {})  # día -> IBS oficial al cierre
+        self.st.setdefault("growth", None)
+        self.st.setdefault("last", None)
+        self.st.setdefault("funding_paid", 0.0)
+
+    def _save(self) -> None:
+        self.ledger.kv_set(f"{NAME}.state", self.st)
+        self.ledger.save_account(self.account)
+
+    def _event(self, msg: str, ts: float) -> None:
+        log.info("[%s] %s", NAME, msg)
+        self.ledger.event("info", NAME, msg, ts)
+        self.notify(f"📊 {msg}")
+
+    def prices(self) -> dict[str, float]:
+        q = self.market.quote(INST)
+        return {INST: q.mid} if q and INST in self.account.positions else {}
+
+    # --- datos ---
+    async def _post(self, body: dict):
+        r = await self.http.post(INFO, json=body, timeout=20)
+        r.raise_for_status()
+        return r.json()
+
+    async def growth_mode(self) -> bool | None:
+        try:
+            meta = await self._post({"type": "meta", "dex": "xyz"})
+            for a in meta["universe"]:
+                if a["name"] == COIN:
+                    return a.get("growthMode") == "enabled"
+        except Exception as e:  # noqa: BLE001
+            log.warning("[%s] modo crecimiento: %s", NAME, e)
+        return None
+
+    async def book(self, now: float) -> tuple[float, float] | None:
+        q = self.market.quote(INST, max_age=30, now=now)
+        if q:
+            return q.bid, q.ask
+        try:
+            d = await self._post({"type": "l2Book", "coin": COIN})
+            return float(d["levels"][0][0]["px"]), float(d["levels"][1][0]["px"])
+        except Exception as e:  # noqa: BLE001
+            log.warning("[%s] libro: %s", NAME, e)
+            return None
+
+    async def funding_rate_sum(self, since: float) -> float:
+        rows = await self._post({"type": "fundingHistory", "coin": COIN, "startTime": int(since * 1000)})
+        return sum(float(r["fundingRate"]) for r in rows)
+
+    # --- bucle ---
+    async def run(self) -> None:
+        while True:
+            t = next_decision(time.time())
+            await asyncio.sleep(max(0.0, t - time.time()))
+            try:
+                await self.decide(time.time())
+            except Exception:  # noqa: BLE001
+                log.exception("[%s] error en la decisión", NAME)
+
+    async def decide(self, now: float) -> None:
+        await self.check_official()
+        g = await self.growth_mode()
+        if g is not None and g != self.st["growth"]:
+            if self.st["growth"] is not None:
+                self._event(f"modo crecimiento de {COIN}: {'activado' if g else 'DESACTIVADO (comisión ×10)'}", now)
+            self.st["growth"] = g
+        fee = FEE_GROWTH if self.st["growth"] is not False else FEE_NORMAL
+        sig = session_ibs(await self.yahoo.bars(SIGNAL_SYM, interval="1m", rng="1d"), now)
+        if sig is None:
+            log.info("[%s] sin sesión de Nueva York hoy (festivo o datos sin actualizar)", NAME)
+            return
+        bk = await self.book(now)
+        if bk is None:
+            return
+        funding = None
+        if self.st["open"] and sig[1] >= THR:
+            funding = await self.funding_rate_sum(self.st["open"]["ts"])
+        self.apply(sig[0], sig[1], bk[0], bk[1], fee, now, funding)
+
+    def apply(self, day: str, x: float, bid: float, ask: float, fee: float, now: float,
+              funding_rate: float | None = None) -> None:
+        self.st["signals"][day] = x
+        self.st["last"] = {"day": day, "ibs": x, "bid": bid, "ask": ask, "fee": fee}
+        op = self.st["open"]
+        if op is None and x < THR:
+            qty = self.account.cash / ask / (1 + fee)
+            paid = self.account.apply_fill("buy", INST, qty, ask, fee)
+            self.ledger.record_fill(NAME, INST, "buy", qty, ask, paid, "taker", now, note="15:58 NY")
+            self.st["open"] = {"day": day, "px": ask, "qty": qty, "ts": now, "fee": fee}
+            self._event(f"Nasdaq-100 (perpetuo): compra a {ask:,.1f}; IBS {x:.2f} a las 15:58", now)
+        elif op is not None and x >= THR:
+            paid = self.account.apply_fill("sell", INST, op["qty"], bid, fee)
+            self.ledger.record_fill(NAME, INST, "sell", op["qty"], bid, paid, "taker", now, note="15:58 NY")
+            fr = funding_rate or 0.0
+            fund_cost = fr * op["qty"] * (op["px"] + bid) / 2
+            self.account.charge(fund_cost)
+            self.st["funding_paid"] += fund_cost
+            gross = bid / op["px"] - 1
+            net = gross - op["fee"] - fee - fr
+            self.ledger.record_round_trip(
+                strategy=NAME, inst="Nasdaq-100 (perpetuo)", day=op["day"], status="closed", entry_ts=op["ts"],
+                exit_ts=now, entry_px=op["px"], exit_px=bid, qty=op["qty"], gross_ret=gross, net_ret=net,
+                fees=(op["fee"] + fee) * op["qty"] * op["px"], ideal_ret=gross,
+                note=f"IBS {x:.2f} · funding {fr:+.3%}")
+            self.st["open"] = None
+            self._event(f"Nasdaq-100 (perpetuo): venta a {bid:,.1f} ({net:+.2%}, funding {fr:+.3%}); IBS {x:.2f}", now)
+        self._save()
+
+    async def check_official(self) -> None:
+        """IBS oficial (vela diaria de QQQ) de los días ya decididos, para medir si la señal de las 15:58 acierta."""
+        pending = [d for d in self.st["signals"] if d not in self.st["checked"]]
+        if not pending:
+            return
+        try:
+            bars = await self.yahoo.bars(SIGNAL_SYM, interval="1d", rng="1mo")
+        except Exception as e:  # noqa: BLE001
+            log.warning("[%s] velas diarias: %s", NAME, e)
+            return
+        self.record_official(bars)
+
+    def record_official(self, bars: list, today: str | None = None) -> None:
+        today = today or datetime.now(NY).date().isoformat()
+        for ts, _o, h, l, c in bars:
+            d = datetime.fromtimestamp(ts, NY).date().isoformat()
+            if d in self.st["signals"] and d < today and h > l:
+                self.st["checked"][d] = (c - l) / (h - l)
+
+    def agreement(self) -> tuple[int, float | None]:
+        both = [d for d in self.st["checked"] if d in self.st["signals"]]
+        if not both:
+            return 0, None
+        same = sum((self.st["signals"][d] < THR) == (self.st["checked"][d] < THR) for d in both)
+        return len(both), same / len(both)
+
+    def summary(self, now: float) -> dict:
+        trips = self.ledger.round_trips(NAME)
+        stats = trade_stats([t["net_ret"] for t in reversed(trips)])
+        eq = self.ledger.equity_series(NAME)
+        peak, dd = 0.0, 0.0
+        for _, v in eq:
+            peak = max(peak, v)
+            dd = min(dd, v / peak - 1) if peak else dd
+        n_chk, agree = self.agreement()
+        last = self.st["last"] or {}
+        g = self.st["growth"]
+        return {
+            "title": "📊 IBS Nasdaq-100 en Hyperliquid",
+            "subtitle": "Señal a las 15:58 de Nueva York; ejecución en el perpetuo xyz:XYZ100 al precio real del libro, "
+                        f"con funding real · comisión: {'modo crecimiento (0,009 %)' if g is not False else 'normal (0,09 %)'}",
+            "trades": stats,
+            "holding": ["Nasdaq-100 (perpetuo)"] if self.st["open"] else [],
+            "signal": {"15:58": {"day": last.get("day"), "ibs": last.get("ibs")}} if last else {},
+            "funding_paid": self.st["funding_paid"],
+            "round_trips": trips[:15],
+            "criteria": [
+                {"label": f"≥ {MIN_TRADES} operaciones completas (~4 meses)", "ok": stats["n"] >= MIN_TRADES,
+                 "value": stats["n"], "fmt": "num"},
+                {"label": "Gana después de comisiones y funding (media por operación > 0)",
+                 "ok": stats["expectancy"] is not None and stats["expectancy"] > 0, "value": stats["expectancy"]},
+                {"label": "Peor caída mejor que −25 % (histórica −16 %)", "ok": dd > MAX_DD, "value": dd},
+                {"label": f"Señal de las 15:58 igual a la del cierre ≥ 90 % ({n_chk} días comprobados)",
+                 "ok": agree is not None and n_chk >= 20 and agree >= MIN_AGREEMENT, "value": agree},
+            ],
+        }

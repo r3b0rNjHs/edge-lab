@@ -312,7 +312,7 @@ function arbCard(s) {
   </section>`;
 }
 
-const NAMES = { night_hour: "🌙 Hora mágica", trend: "📈 Tendencia", breakout: "⚡ Ruptura", market_maker: "🔁 Microtransacciones v1", market_maker_v2: "🔁 Microtransacciones v2", overnight: "🌃 Deriva nocturna (CME)", world_overnight: "🌏 Deriva nocturna internacional", rsi2: "📉 RSI(2) S&P 500", asia_overnight: "🌏 Deriva nocturna de Asia", ibs: "📊 IBS EE. UU.",
+const NAMES = { night_hour: "🌙 Hora mágica", trend: "📈 Tendencia", breakout: "⚡ Ruptura", market_maker: "🔁 Microtransacciones v1", market_maker_v2: "🔁 Microtransacciones v2", overnight: "🌃 Deriva nocturna (CME)", world_overnight: "🌏 Deriva nocturna internacional", rsi2: "📉 RSI(2) S&P 500", asia_overnight: "🌏 Deriva nocturna de Asia", ibs: "📊 IBS EE. UU.", ibs_hl: "📊 IBS Nasdaq-100 en Hyperliquid",
   lp_wide: "💧 Liquidez ±20 %", lp_hedged: "💧 Liquidez cubierta",
   grid: "📊 Rejilla", arbitrage: "🔀 Arbitraje" };
 
@@ -386,7 +386,7 @@ function render(st) {
   document.getElementById("main").innerHTML =
     directorCard(st.director) + overview(S) +
     (S.night_hour ? nightCard(S.night_hour) : "") + (S.trend ? trendCard(S.trend) : "") +
-    (S.breakout ? breakoutCard(S.breakout) : "") + (S.overnight ? overnightCard(S.overnight) : "") + (S.world_overnight ? worldCard(S.world_overnight) : "") + (S.rsi2 ? rsi2Card(S.rsi2) : "") + (S.asia_overnight ? worldCard(S.asia_overnight) : "") + (S.ibs ? ibsCard(S.ibs) : "") + (S.market_maker_v2 ? mmCard(S.market_maker_v2) : "") + (S.market_maker ? mmCard(S.market_maker) : "") +
+    (S.breakout ? breakoutCard(S.breakout) : "") + (S.overnight ? overnightCard(S.overnight) : "") + (S.world_overnight ? worldCard(S.world_overnight) : "") + (S.rsi2 ? rsi2Card(S.rsi2) : "") + (S.asia_overnight ? worldCard(S.asia_overnight) : "") + (S.ibs ? ibsCard(S.ibs) : "") + (S.ibs_hl ? ibsCard(S.ibs_hl) : "") + (S.market_maker_v2 ? mmCard(S.market_maker_v2) : "") + (S.market_maker ? mmCard(S.market_maker) : "") +
     Object.keys(S).filter(k => k.startsWith("lp_")).map(k => lpCard(S[k])).join("") +
     (S.grid ? gridCard(S.grid) : "") + (S.arbitrage ? arbCard(S.arbitrage) : "") +
     hlCard(st.hyperliquid) + newsCard(st.news) +
