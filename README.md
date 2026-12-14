@@ -124,6 +124,19 @@ Despliegue automático en cada push a `main`: los mismos secretos que Hanyo (`VP
 3. Abre `https://api.telegram.org/bot<TOKEN>/getUpdates` y copia `chat.id`.
 4. Pon ambos en `~/edge-lab/.env` (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) y reinicia: `pm2 restart edge-lab`.
 
+## Copia de seguridad
+
+Cada noche (04:20 UTC) el VPS vuelca el registro de operaciones y las noticias a texto (un `.sql` por tabla)
+y lo sube al repositorio privado `r3b0rNjHs/edge-lab-backup`. Configuración, una sola vez, como `ubuntu`:
+
+```bash
+sudo -u deploy bash -lc 'cd ~/edge-lab && git pull -q' && bash /home/deploy/edge-lab/deploy/setup_backup.sh
+```
+
+Restaurar: `git clone` del repositorio de copias y
+`python -c "from edge_lab.backup import restore; from pathlib import Path; restore(Path('ledger'), Path('data/ledger.sqlite'))"`.
+La grabadora de mercado no se copia (~200 MB/día).
+
 ## Desarrollo
 
 ```bash

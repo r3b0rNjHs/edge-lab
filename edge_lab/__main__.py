@@ -4,6 +4,7 @@
   python -m edge_lab report                               resumen en texto de las estrategias
   python -m edge_lab summary [--weekly] [--send]          resumen diario/semanal (--send: mandarlo a Telegram)
   python -m edge_lab liquidations                         análisis de cascadas de liquidaciones (datos grabados)
+  python -m edge_lab backup <carpeta>                     vuelca el registro a texto (copia de seguridad)
 """
 
 from __future__ import annotations
@@ -27,6 +28,8 @@ def main() -> None:
     sub.add_parser("trend-preview")
     sub.add_parser("report")
     sub.add_parser("liquidations")
+    bk = sub.add_parser("backup")
+    bk.add_argument("dest", type=Path)
     sm = sub.add_parser("summary")
     sm.add_argument("--weekly", action="store_true")
     sm.add_argument("--send", action="store_true", help="enviarlo también por Telegram")
@@ -35,6 +38,13 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
     settings = Settings.from_env(Path.cwd())
+
+    if args.cmd == "backup":
+        from .backup import run as backup_run
+
+        for line in backup_run(settings.data_dir, args.dest):
+            print(line)
+        return
 
     if args.cmd == "run":
         from .app import App

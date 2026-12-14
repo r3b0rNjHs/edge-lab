@@ -34,14 +34,16 @@ Se actualiza en cada cambio. Las reglas de éxito de cada estrategia están en e
    aprobación **por mercado** (backtest + datos no usados al diseñar + papel; papel más largo cuantas más
    combinaciones se prueben). Lo que no pasa se sigue vigilando.
 3. **Análisis de noticias** (estudio de eventos) y clasificación de sentimiento sin coste (FinBERT, fuera del VPS).
-4. **Copia de seguridad fuera del VPS** del registro y de la grabadora.
-5. **Interactive Brokers** (cuenta de papel gratuita): datos del CME en tiempo real y, más adelante, dinero real.
-6. **Informe fiscal** cuando haya dinero real.
+4. **Interactive Brokers** (cuenta de papel gratuita): datos del CME en tiempo real y, más adelante, dinero real.
+5. **Informe fiscal** cuando haya dinero real.
 
 ## Hecho recientemente
 
 - 14-12-2026: aviso de disco (Telegram si quedan < 5 GB; borra los días grabados más antiguos, nunca los
   últimos 30). Disco del VPS: 72 GB, 53 GB libres; la grabadora ocupa ~150-250 MB/día.
+
+- 14-12-2026: copia de seguridad diaria del registro y las noticias en el repositorio privado
+  edge-lab-backup (texto, un .sql por tabla). La grabadora no se copia.
 
 ## Lo que tiene que hacer el usuario
 
