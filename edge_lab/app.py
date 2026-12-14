@@ -33,6 +33,8 @@ from .strategies.market_maker_v2 import MarketMakerV2, SpreadScanner
 from .strategies.overnight import OvernightStrategy
 from .strategies.rsi2 import Rsi2Strategy
 from .strategies.world_overnight import WorldOvernightStrategy
+from .strategies.asia_overnight import AsiaOvernightStrategy
+from .strategies.ibs import IbsStrategy
 from .yahoo import YahooClient
 from .strategies.night_hour import NightHourStrategy
 from .strategies.trend import TrendStrategy
@@ -99,6 +101,8 @@ class App:
         self.overnight = OvernightStrategy(self.ledger, self.yahoo, settings.paper_capital, notify=self.notifier)
         self.world = WorldOvernightStrategy(self.ledger, self.yahoo, settings.paper_capital, notify=self.notifier)
         self.rsi2 = Rsi2Strategy(self.ledger, self.yahoo, settings.paper_capital, notify=self.notifier)
+        self.asia = AsiaOvernightStrategy(self.ledger, self.yahoo, settings.paper_capital, notify=self.notifier)
+        self.ibs = IbsStrategy(self.ledger, self.yahoo, settings.paper_capital, notify=self.notifier)
         self.pool = UniV3PoolReader(settings.lp_rpc_url, settings.lp_pool)
         self.lps = [
             LiquidityStrategy(self.ledger, self.market, settings.paper_capital,
@@ -119,7 +123,8 @@ class App:
         self.strategies = {"night_hour": self.night, "trend": self.trend, "breakout": self.breakout,
                            "market_maker": self.mm, "market_maker_v2": self.mm2, **{lp.name: lp for lp in self.lps}, "grid": self.grid,
                            "arbitrage": self.arb, "overnight": self.overnight,
-                           "world_overnight": self.world, "rsi2": self.rsi2}
+                           "world_overnight": self.world, "rsi2": self.rsi2,
+                           "asia_overnight": self.asia, "ibs": self.ibs}
         self.ticking = (self.night, self.breakout, self.mm, self.mm2, self.grid, self.arb)
 
     # --- bucles ----------------------------------------------------------
@@ -132,7 +137,7 @@ class App:
     async def overnight_loop(self) -> None:
         """Estrategias con datos de Yahoo (derivas nocturnas y RSI(2)): cada 5 min miran si ya hay vela publicada."""
         while True:
-            for strat in (self.overnight, self.world, self.rsi2):
+            for strat in (self.overnight, self.world, self.rsi2, self.asia, self.ibs):
                 try:
                     await strat.step(time.time())
                 except Exception:  # noqa: BLE001

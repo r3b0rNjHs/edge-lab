@@ -31,6 +31,8 @@ META = {
     "overnight": ("Interactive Brokers: micro futuros CME", 5000, "20-25 años (RESULTS §12)"),
     "world_overnight": ("Interactive Brokers: micro futuros Eurex/OSE/HKEX", 10000, "20-50 años (RESULTS §20)"),
     "rsi2": ("Interactive Brokers: micro futuro MES", 3000, "33 años (RESULTS §20)"),
+    "asia_overnight": ("Interactive Brokers: futuros mini KOSPI 200 / GIFT Nifty", 10000, "19-30 años (RESULTS §21)"),
+    "ibs": ("Interactive Brokers: micro futuro MNQ (+ CFD/UCITS para SMH)", 3000, "26 años (RESULTS §21)"),
 }
 NOT_ALLOCATABLE = {"arbitrage"}  # mediciones, no estrategias
 MAX_WEIGHT = 0.5

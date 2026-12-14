@@ -16,6 +16,8 @@ LABELS = {
     "overnight": "🌃 Deriva nocturna (CME)",
     "world_overnight": "🌏 Deriva nocturna internacional",
     "rsi2": "📉 RSI(2) S&P 500",
+    "asia_overnight": "🌏 Deriva nocturna de Asia",
+    "ibs": "📊 IBS EE. UU.",
     "lp_wide": "💧 Liquidez ±20 %",
     "lp_hedged": "💧 Liquidez cubierta",
     "grid": "📊 Rejilla",
