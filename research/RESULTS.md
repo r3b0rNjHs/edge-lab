@@ -205,3 +205,33 @@ BTC, ETH y SOL, velas de 5 min 2021-2026, rango ±20 %, rehecha tras 1 h fuera d
 - Con escalones de 1-2 % el resultado sigue de cerca al mercado (BTC +14/+20 %/año, ETH +5/+9 %, SOL +53/+57 %
   frente a mantener +13 %, +15 % y +93 %), con caídas del −46 al −87 %: es sobre todo exposición a la moneda, no
   una ventaja propia. En perpetuo faltaría restar el funding de la parte comprada (~5-10 %/año en mercados alcistas).
+
+## 14. Venta de opciones sobre el S&P 500 (14-12-2026) — `research/options_vrp.py`
+
+Índices de estrategia de Cboe (gratuitos), con 0,5-1,5 %/año de costes estimados:
+
+| Desde 2007 | Anual | Sharpe | Peor caída |
+|---|---|---|---|
+| PUT (vender put mensual, sin apalancar) | +6,5 % | 0,41 | −37 % |
+| WPUT (semanal) | +2,6 % | 0,14 | −29 % |
+| BXM (covered call) | +5,2 % | 0,32 | −41 % |
+| CNDR (cóndor, riesgo limitado) | −0,2 % | −0,18 | −28 % |
+| SPY (mantener) | +10,4 % | 0,52 | −55 % |
+
+Desde 2016: PUT +7,5 % (Sharpe 0,45) frente a SPY +14,0 % (0,70). La prima existe, pero tras costes rinde menos
+que mantener el índice y no mejora el Sharpe; las versiones con riesgo limitado (cóndor, mariposa) pierden.
+Crisis: PUT −35 % en 2008 y −29 % en 2020.
+
+## 15. Rotación entre criptomonedas (momentum transversal) — `research/crypto_rotation.py`
+
+16 monedas (incluidas LUNA, FTT y MATIC), semanal, ventanas 7-60 días, top 3/5, solo largo o largo-corto.
+Diseño 2019-2022: +93 a +228 %/año (mercado alcista). **Validación 2023-2026: de −20 a +13 %/año**, frente a
+BTC +39 %/año; largo-corto negativo en casi todas. No se sostiene.
+
+## 16. Basis con futuros trimestrales — `research/basis.py`
+
+Comprar contado y vender el futuro trimestral de Binance (2021-2026), con 0,27 % de costes por trimestre:
+BTC +6,2 %/año de media neta (0 trimestres negativos de 23), ETH +5,8 % (2 negativos, −0,9 y −2 %). Muy variable:
++16 a +23 % anualizado en los trimestres de euforia (2021 T2, 2024 T1-T2), +1-4 % en 2025-2026, por debajo de
+las Letras del Tesoro. Útil solo de forma oportunista (entrar cuando el basis anualizado supere claramente a las
+Letras) y con riesgo de contraparte del exchange.
