@@ -59,6 +59,9 @@ Se actualiza en cada cambio. Las reglas de éxito de cada estrategia están en e
 - 14-12-2026: cruce de lo aprobado con perpetuos de Hyperliquid (RESULTS §23): solo Corea (EWY) IBS es operable además del Nasdaq-100 (+15,5 % anual con costes del perpetuo; juntos, Sharpe 1,29 y caída −12 %).
 - 14-12-2026: módulo de dinero real (`execution.py`) en modo ensayo, conectado al IBS en Hyperliquid: firma verificada contra la red de pruebas de Hyperliquid, frenos y parada de emergencia (archivo, CLI y /parar por Telegram).
 - 14-12-2026: IBS y RSI(2) con perpetuos de Hyperliquid (RESULTS §22): el perpetuo replica el índice (correlación 0,999); con el modo crecimiento de xyz el IBS del Nasdaq-100 conserva +15 % anual y es operable con 100 €. En papel desde el mismo día con ejecución real en el perpetuo (ibs_hl).
+- 14-12-2026: las 4 estrategias de Hyperliquid juntas (RESULTS §25): se complementan (correlación 0,08-0,49);
+  reparto recomendado para el dinero real: compartido con tope del 50 % por estrategia; expectativa sin el año
+  excepcional 2026: ~10-12 % anual, caída hasta −22 %. IBS Intel fue plana en 2020-2025 (vigilar en papel).
 - 14-12-2026: escáner universal, ronda 3 (20 acciones con perpetuo en Hyperliquid, VIX y 5 familias nuevas):
   56 aprobados, de los que 19 pasan las pruebas de robustez fijadas antes (momento frente a la subida general,
   costes ×3, tercios). Operables con 100 € y nuevas: reversión 1 día en TSLA e IBS en INTC (RESULTS §24).

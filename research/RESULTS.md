@@ -488,3 +488,34 @@ negativo).
 **Notas:** INTC es una perdedora de los últimos años, así que su resultado no viene del sesgo de supervivencia.
 TSLA sí es ganadora, pero la prueba de momento (t 2,37) descuenta su subida. La reversión de TSLA está comprada
 solo un 11 % de los días; el IBS de INTC, un 22 %.
+
+## 25. Las 4 estrategias de Hyperliquid juntas (14-12-2026) — `research/hl_portfolio.py`
+
+IBS Nasdaq-100, IBS Corea, IBS Intel y reversión Tesla, con datos diarios desde 2010 (cuando existen las cuatro),
+costes de Hyperliquid (0,009 % de comisión + 0,02 % de medio diferencial por lado) y funding del 7 % anual los días
+comprados. Validación: desde mayo de 2020.
+
+**Se complementan bien:** correlación entre 0,08 y 0,49; el 60 % de los días no hay ninguna dentro y solo el 1,4 %
+están las cuatro a la vez.
+
+| Reparto | Validación (2020-05 a 2026-12) | Sin 2026 (2020-05 a 2025) |
+|---|---|---|
+| Fijo 25 % cada una | +16,1 % anual · Sharpe 1,35 · caída −14 % | +7,8 % · Sharpe 0,85 · caída −14 % |
+| Compartido (todo el capital entre las que están dentro) | +22,3 % · 1,05 · −33 % | +10,5 % · 0,67 · −33 % |
+| **Compartido con tope del 50 % por estrategia** | **+25,1 % · 1,34 · −22 %** | **+11,7 % · 0,84 · −22 %** |
+| Referencia: comprar y mantener QQQ | — | +20,1 % · Sharpe 0,92 · caída −36 % (siempre invertido) |
+
+**2026 fue un año excepcional** (EWY ×2,7 e INTC ×2,5, con días de ±10-28 %): solo ese año la cartera habría
+ganado un +135 %. No es repetible; las cifras sin 2026 son las que hay que tomar como expectativa.
+
+**Por estrategia, sin 2026:** reversión Tesla +12,6 % (Sharpe 1,04); IBS Nasdaq-100 +8,3 % (0,66); IBS Corea
++5,2 % (0,45); **IBS Intel −1,6 % (0,00)**. Intel fue plana entre 2020 y 2025 y todo su resultado reciente es de
+2026. Su aprobación en el escáner (§24) se apoya en una validación más larga (desde ~2008); el papel dirá.
+
+**Conclusiones:**
+1. Para el dinero real, repartir **compartido con tope del 50 %**: misma calidad (Sharpe) que el reparto fijo, más
+   rentabilidad, y ninguna estrategia arrastra más de la mitad de la cuenta. Con 100 $ la orden más pequeña sería
+   de 25 $, por encima del mínimo de Hyperliquid (10 $).
+2. Expectativa realista: **~10-12 % anual con caídas de hasta −22 %**, estando invertido solo el 40 % del tiempo.
+   Con 100 € son ~10-12 € al año: sirve para validar con dinero real, no para vivir de ello. El salario depende de
+   añadir capital cuando el papel y el dinero real lo confirmen, y de sumar más estrategias independientes.
