@@ -30,6 +30,7 @@ class PaperAccount:
     cash: float
     start_capital: float
     positions: dict[str, float] = field(default_factory=dict)
+    allow_short: bool = False  # True en perpetuos (market making): la posición puede ser negativa
 
     def apply_fill(self, side: str, inst: str, qty: float, px: float, fee_rate: float) -> float:
         """Aplica una ejecución. Devuelve la comisión pagada (en USDT)."""
@@ -39,27 +40,33 @@ class PaperAccount:
         fee = notional * fee_rate
         if side == "buy":
             self.cash -= notional + fee
-            self.positions[inst] = self.positions.get(inst, 0.0) + qty
+            self._set(inst, self.positions.get(inst, 0.0) + qty, qty)
         elif side == "sell":
             held = self.positions.get(inst, 0.0)
-            if qty > held * (1 + 1e-9):
+            if not self.allow_short and qty > held * (1 + 1e-9):
                 raise ValueError(f"venta de {qty} {inst} con solo {held} en cartera (solo largos)")
             self.cash += notional - fee
-            left = held - qty
-            if abs(left) < 1e-12:
-                self.positions.pop(inst, None)
-            else:
-                self.positions[inst] = left
+            self._set(inst, held - qty, qty)
         else:
             raise ValueError(side)
         return fee
+
+    def _set(self, inst: str, value: float, traded: float) -> None:
+        if abs(value) <= 1e-9 * traded:  # restos de coma flotante: posición cerrada
+            self.positions.pop(inst, None)
+        else:
+            self.positions[inst] = value
 
     def equity(self, prices: dict[str, float]) -> float:
         return self.cash + sum(q * prices.get(i, 0.0) for i, q in self.positions.items())
 
     def exposure(self, prices: dict[str, float]) -> float:
         eq = self.equity(prices)
-        return sum(q * prices.get(i, 0.0) for i, q in self.positions.items()) / eq if eq > 0 else 0.0
+        return sum(abs(q) * prices.get(i, 0.0) for i, q in self.positions.items()) / eq if eq > 0 else 0.0
+
+    def charge(self, amount: float) -> None:
+        """Cargo (o abono si es negativo) en efectivo: p. ej. pagos de funding."""
+        self.cash -= amount
 
 
 class Ledger:

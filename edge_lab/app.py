@@ -16,12 +16,15 @@ from .market import MarketState
 from .notify import Notifier
 from .okx import OkxError, OkxRest
 from .recorder import MarketRecorder
+from .strategies.breakout import BreakoutStrategy
+from .strategies.market_maker import MarketMakerStrategy
 from .strategies.night_hour import NightHourStrategy
 from .strategies.trend import TrendStrategy
 
 log = logging.getLogger("edge_lab")
 
 FUNDING_INSTS = ("BTC-USDT-SWAP", "ETH-USDT-SWAP", "SOL-USDT-SWAP")
+BREAKOUT_PLAN_UTC = (0, 1)  # 00:01 UTC, con la vela de ayer ya cerrada
 TREND_RUN_UTC = (0, 15)  # 00:15 UTC, con la vela diaria ya cerrada
 
 
@@ -42,8 +45,9 @@ class App:
         self.rest = OkxRest()
         self.notifier = Notifier(settings.telegram_token, settings.telegram_chat_id)
         self.recorder = MarketRecorder(
-            self.market, settings.data_dir / "market", settings.night_instruments, settings.retention_days
+            self.market, settings.data_dir / "market", settings.live_instruments, settings.retention_days
         )
+        self.funding_insts = tuple(dict.fromkeys(FUNDING_INSTS + settings.live_instruments))
         self.night = NightHourStrategy(
             self.ledger, self.market, settings.night_instruments, settings.paper_capital,
             settings.perp_maker_fee, settings.perp_taker_fee, notify=self.notifier,
@@ -52,14 +56,24 @@ class App:
             self.ledger, self.rest, settings.trend_universe, settings.paper_capital, settings.spot_fee,
             notify=self.notifier,
         )
-        self.strategies = {"night_hour": self.night, "trend": self.trend}
+        self.breakout = BreakoutStrategy(
+            self.ledger, self.market, settings.breakout_instruments, settings.paper_capital,
+            settings.perp_taker_fee, notify=self.notifier,
+        )
+        self.mm = MarketMakerStrategy(
+            self.ledger, self.market, settings.mm_instruments, settings.paper_capital,
+            settings.perp_maker_fee, settings.perp_taker_fee, notify=self.notifier,
+        )
+        self.strategies = {"night_hour": self.night, "trend": self.trend, "breakout": self.breakout,
+                           "market_maker": self.mm}
+        self.ticking = (self.night, self.breakout, self.mm)
 
     # --- bucles ----------------------------------------------------------
     async def feed_loop(self) -> None:
         if self.s.feed_mode == "rest":
-            await run_rest(self.market, self.rest, self.s.night_instruments, FUNDING_INSTS)
+            await run_rest(self.market, self.rest, self.s.live_instruments, self.funding_insts)
         else:
-            await run_ws(self.market, self.s.night_instruments, FUNDING_INSTS)
+            await run_ws(self.market, self.s.live_instruments, self.funding_insts)
 
     async def second_loop(self) -> None:
         n = 0
@@ -67,7 +81,11 @@ class App:
             now = time.time()
             try:
                 self.recorder.sample_quotes(now)
-                self.night.tick(now)
+                for strat in self.ticking:
+                    try:
+                        strat.tick(now)
+                    except Exception:  # noqa: BLE001 — el fallo de una estrategia no para las demás
+                        log.exception("error en %s", type(strat).__name__)
                 if n % 5 == 0:
                     self.recorder.flush(now)
                 if n % 300 == 0:
@@ -104,6 +122,31 @@ class App:
                 await asyncio.sleep(60)
         self.ledger.event("error", "trend", "no se pudo ejecutar el cálculo diario")
         self.notifier("⚠️ tendencia: no se pudo ejecutar el cálculo diario")
+
+    async def breakout_loop(self) -> None:
+        """Prepara el nivel de entrada de cada día (y al arrancar, si falta el de hoy)."""
+        while True:
+            now = time.time()
+            if self.breakout.needs_plan(now):
+                try:
+                    await self.breakout.prepare_day(self.rest, now)
+                except (OkxError, KeyError, ValueError) as e:
+                    log.warning("ruptura: no se pudo preparar el día: %s", e)
+                if self.breakout.needs_plan(time.time()):
+                    await asyncio.sleep(60)
+                    continue
+            await asyncio.sleep(seconds_until(*BREAKOUT_PLAN_UTC, time.time()))
+
+    async def contract_values_loop(self) -> None:
+        """Tamaño de contrato de los perpetuos (lo necesita el modelo de cola del market making)."""
+        while True:
+            try:
+                ct = await self.rest.contract_values()
+                self.mm.ct_val = {i: ct[i] for i in self.s.mm_instruments if i in ct}
+                await asyncio.sleep(86400)
+            except OkxError as e:
+                log.warning("tamaños de contrato: %s", e)
+                await asyncio.sleep(300)
 
     async def trend_prices_loop(self) -> None:
         """Refresca cada 10 min el precio de lo que tiene la cartera de tendencia (para su equity)."""
@@ -144,6 +187,7 @@ class App:
         tasks = [
             asyncio.create_task(c())
             for c in (self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
+                      self.breakout_loop, self.contract_values_loop,
                       self.dashboard_loop, self.maintenance_loop, self.notifier.run)
         ]
         stop = asyncio.Event()

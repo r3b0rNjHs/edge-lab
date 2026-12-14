@@ -61,7 +61,46 @@ Bruto por año BTC: 2023 +26% · 2024 +47% · 2025 +35% · **2026 -4%** (ETH 202
 Viable solo con órdenes límite y comisión de maker; 2026 sugiere que el efecto puede estar debilitándose.
 Por eso se prueba en papel con ejecución realista antes de arriesgar dinero.
 
-## 5. Otras ideas revisadas
+## 5. Ruptura de volatilidad (base de `edge_lab/strategies/breakout.py`) — `research/breakout.py`
+
+Regla de Larry Williams: comprar si el precio supera apertura + k × (máximo − mínimo de ayer), solo si el cierre
+de ayer está por encima de su media de 20 días, y vender al cierre del día. Costes de perpetuos con taker:
+0,05% + 0,03% de deslizamiento al entrar y 0,05% al salir.
+
+| Prueba (k = 0,6, con filtro) | Rentab. anual | Peor caída |
+|---|---|---|
+| BTC 2018-2022 (diseño) | 33% | −23% |
+| BTC 2023-2026 (fuera de muestra) | 12,8% | −22,6% |
+| ETH 2023-2026 | 25,4% | −11,9% |
+| 14 monedas a partes iguales 2023-2026 | 10,2% | −16,8% |
+| Igual, sin filtro de tendencia | 4,5% | — |
+| Igual, con el doble de costes | 2,3% | — |
+
+Por años (14 monedas): 2023 +18,6%, 2024 +42,1%, 2025 −11,8%, 2026 −1,7%. Funciona con k de 0,5 a 0,8.
+**Conclusión:** candidata razonable pero sensible a los costes y más débil en monedas no usadas para diseñarla.
+Se prueba en papel solo en BTC y ETH (las más líquidas, donde el deslizamiento es menor).
+
+## 6. Microtransacciones / market making (base de `edge_lab/strategies/market_maker.py`)
+
+No se puede probar con datos históricos públicos (haría falta el libro de órdenes completo), así que es un
+experimento en vivo. Las dos comisiones de maker suman 0,04%, por lo que solo puede funcionar donde el spread
+es mayor: en BTC y ETH es de 0,0002-0,0007% (imposible competir), pero en monedas medianas con el precio
+"atascado" en el salto mínimo es de 0,05-0,12% (spreads en vivo en OKX el 14-12-2026: ADA 0,081%, PI 0,068%,
+WLD 0,048%). El riesgo es la selección adversa: te ejecutan justo cuando el precio va en tu contra. El
+laboratorio mide exactamente eso: spread al entrar frente a lo ganado de verdad.
+
+## 7. Ideas descartadas en la segunda ronda — `research/other_ideas.py`
+
+| Idea | Resultado |
+|---|---|
+| Saltarse el jueves / solo lunes y miércoles | Parecía bueno, pero es sobre todo exposición al mercado, sale de minar datos y tiene caídas grandes |
+| Rebote tras caídas fuertes de 1 h | Inconsistente fuera de muestra |
+| Par BTC/ETH (reversión a la media) | Negativo después de costes |
+| Reversión y momentum semanal entre monedas | Negativos en 2023-2026 |
+| Carry de funding en altcoins (cubierto) | ~2% anual: menos que una Letra del Tesoro |
+| Funding extremo como señal contraria | Al revés: tras funding alto el precio sigue subiendo (momentum), no da señal contraria útil |
+
+## 8. Otras ideas revisadas
 
 | Idea | Conclusión |
 |---|---|

@@ -52,6 +52,7 @@ class Funding:
 @dataclass
 class MarketState:
     quotes: dict[str, Quote] = field(default_factory=dict)
+    funding: dict[str, Funding] = field(default_factory=dict)
     last_message_ts: float = 0.0
     messages: int = 0
     connected: bool = False
@@ -94,6 +95,7 @@ class MarketState:
 
     def on_funding(self, f: Funding) -> None:
         self._touch()
+        self.funding[f.inst] = f
         for fn in self._funding_listeners:
             fn(f)
 

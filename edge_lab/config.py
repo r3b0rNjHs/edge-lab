@@ -41,6 +41,8 @@ class Settings:
     spot_fee: float
     night_instruments: tuple[str, ...]
     trend_universe: tuple[str, ...]
+    breakout_instruments: tuple[str, ...]
+    mm_instruments: tuple[str, ...]
     retention_days: int
 
     @classmethod
@@ -66,5 +68,12 @@ class Settings:
                     "BTC,ETH,SOL,XRP,ADA,DOGE,AVAX,LINK,LTC,DOT,TRX,ATOM,BNB,POL",
                 )
             ),
+            breakout_instruments=_csv(env("EDGE_BREAKOUT_INSTRUMENTS", "BTC-USDT-SWAP,ETH-USDT-SWAP")),
+            mm_instruments=_csv(env("EDGE_MM_INSTRUMENTS", "ADA-USDT-SWAP,WLD-USDT-SWAP,PI-USDT-SWAP")),
             retention_days=int(env("EDGE_RETENTION_DAYS", "120")),
         )
+
+    @property
+    def live_instruments(self) -> tuple[str, ...]:
+        """Contratos de los que se necesitan precios y operaciones en vivo (sin repetir)."""
+        return tuple(dict.fromkeys(self.night_instruments + self.breakout_instruments + self.mm_instruments))

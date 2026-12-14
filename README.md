@@ -12,6 +12,8 @@ descargar después y muestra todo en un panel para el móvil.
 |---|---|
 | 🌙 **Hora mágica** | Largo en BTC y ETH (perpetuos) de 21:00 a 23:00 UTC con órdenes límite. Simulación conservadora: una orden solo se ejecuta si el precio la **atraviesa**. Mide la tasa de ejecución y compara con la versión ideal |
 | 📈 **Tendencia multi-activo** | 14 monedas al contado, peso por tendencia y volatilidad, filtro de mercado bajista con BTC. Calcula cada día a las 00:15 UTC y rebalancea los lunes |
+| ⚡ **Ruptura de volatilidad** | BTC y ETH (perpetuos): compra a mercado si el precio supera apertura + 0,6 × rango de ayer (solo si el cierre de ayer está sobre su media de 20 días) y cierra a las 00:00 UTC. Incluye funding y mide el deslizamiento real |
+| 🔁 **Microtransacciones** | *Market making* en ADA, WLD y PI (perpetuos con spread ancho): orden de compra en el bid y de venta en el ask para ganar el spread. Modelo de cola pesimista, inventario máximo de un lote, cierre a mercado a los 3 min o con −0,3 % |
 | 🎙️ **Grabadora** | Mejor precio cada segundo, operaciones agregadas por segundo, liquidaciones y funding. Un SQLite por día, 120 días de retención |
 | 📱 **Panel** | `https://edge.yoqze.com` (con contraseña): equity, ganado/perdido, peor caída, reglas de éxito y registro |
 | 🔔 **Avisos** | Telegram (opcional): cada compra, venta, rebalanceo y alerta |
@@ -37,6 +39,15 @@ Freno en cualquier fase: si una estrategia pierde más de lo que su historial co
 
 **Tendencia** — su ventaja es de meses o años, así que en 8 semanas solo se valida la ejecución:
 **56 días** funcionando sin errores y ejecutando lo que dice el modelo.
+
+**Ruptura de volatilidad** (añadida el 14-12-2026) — pasa a dinero real si, tras al menos **60 días**:
+1. la cuenta gana **después de comisiones y funding**, y
+2. el deslizamiento medio de entrada (precio pagado frente al nivel) es **≤ 0,05%**.
+
+**Microtransacciones** (añadida el 14-12-2026) — es un experimento: pasa a dinero real si, tras al menos
+**30 días** y **200 operaciones completas**, la cuenta gana **después de comisiones**. Si la simulación
+gana, antes de arriesgar dinero se comprobará con órdenes reales mínimas, porque el modelo de cola es la
+parte más incierta de toda la simulación.
 
 **Grabadora** — una idea nueva solo se prueba si gana con datos grabados **posteriores** a formularla.
 

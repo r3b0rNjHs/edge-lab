@@ -137,6 +137,71 @@ function trendCard(s) {
   </section>`;
 }
 
+function tripRows(list, fmtNote) {
+  return (list || []).map(r => `<tr><td>${time(r.exit_ts || r.entry_ts)}</td><td>${esc(r.inst.replace("-USDT-SWAP", ""))}</td>
+    <td class="${cls(r.gross_ret)}">${fmtPct(r.gross_ret, 3)}</td><td class="${cls(r.net_ret)}">${fmtPct(r.net_ret, 3)}</td>
+    <td class="muted">${esc(fmtNote ? fmtNote(r) : r.note || "")}</td></tr>`).join("");
+}
+
+function tradeKpis(t) {
+  return `<div class="kpi"><b>${t.n ?? 0}</b><span>operaciones</span></div>
+    <div class="kpi"><b>${t.win_rate == null ? "—" : Math.round(t.win_rate * 100) + "%"}</b><span>ganadoras</span></div>
+    <div class="kpi"><b>${t.profit_factor == null ? "—" : t.profit_factor.toFixed(2)}</b><span>ganado/perdido</span></div>`;
+}
+
+function breakoutCard(s) {
+  const t = s.trades || {}, plan = s.plan || {}, open = s.open || {};
+  const lv = Object.entries(plan.insts || {}).map(([i, p]) => `<div class="leg"><span>${esc(i.replace("-USDT-SWAP", ""))}</span>
+    <span>${p.trend_ok ? "nivel " + Number(p.level).toLocaleString("es-ES") : "<span class='muted'>bajo su media: no opera</span>"}</span>
+    <span class="tag">${open[i] ? "dentro" : p.entered ? "hecho" : p.trend_ok ? "esperando" : "fuera"}</span></div>`).join("");
+  const rows = tripRows(s.round_trips, r => (r.note || "").startsWith("slip=") ? "desliz. " + fmtPct(Number(r.note.slice(5)), 3) : r.note);
+  return `<section>${header(s, esc(s.title), esc(s.subtitle))}
+    <div class="kpis">${tradeKpis(t)}
+      <div class="kpi"><b class="${cls(t.expectancy)}">${fmtPct(t.expectancy, 3)}</b><span>media/operación</span></div>
+      <div class="kpi"><b>${fmtPct(s.avg_slippage, 3)}</b><span>deslizamiento medio</span></div>
+      <div class="kpi"><b>${esc(plan.day || "—")}</b><span>plan del día (UTC)</span></div>
+    </div>
+    ${lv ? `<div class="legs">${lv}</div>` : `<div class="sub">Preparando el plan del día…</div>`}
+    ${criteria(s.criteria)}
+    ${rows ? `<div class="scroll"><table><tr><th>cierre</th><th>par</th><th>bruto</th><th>neto</th><th></th></tr>${rows}</table></div>` : ""}
+  </section>`;
+}
+
+function mmCard(s) {
+  const t = s.trades || {};
+  const hours = Object.entries(s.quoted_hours || {}).map(([c, h]) => `${esc(c)} ${h} h`).join(" · ");
+  const inv = Object.entries(s.inventory || {}).map(([i, v]) => `<div class="leg"><span>${esc(i.replace("-USDT-SWAP", ""))}</span>
+    <span class="tag">${v.side === "long" ? "comprado" : "vendido"}</span><span>${Number(v.entry_px).toLocaleString("es-ES")}</span></div>`).join("");
+  const byInst = Object.entries(s.by_inst || {}).map(([c, v]) => `<tr><td>${esc(c)}</td><td>${v.n}</td><td class="${cls(v.avg)}">${fmtPct(v.avg, 3)}</td></tr>`).join("");
+  return `<section>${header(s, esc(s.title), esc(s.subtitle))}
+    ${s.halted ? `<div class="down">Detenido por el freno de pérdidas.</div>` : ""}
+    <div class="kpis">${tradeKpis(t)}
+      <div class="kpi"><b>${fmtPct(s.avg_spread, 3)}</b><span>spread medio al entrar</span></div>
+      <div class="kpi"><b class="${cls(s.avg_gross)}">${fmtPct(s.avg_gross, 3)}</b><span>ganado de verdad (bruto)</span></div>
+      <div class="kpi"><b>${s.maker_exit_rate == null ? "—" : Math.round(s.maker_exit_rate * 100) + "%"}</b><span>cierres con orden límite</span></div>
+    </div>
+    <div class="sub">Tiempo cotizando: ${hours || "—"}. La diferencia entre el spread y lo ganado de verdad es lo que se pierde
+      porque te pillan a contrapié (selección adversa).</div>
+    ${inv ? `<div class="legs">${inv}</div>` : ""}
+    ${byInst ? `<table><tr><th>moneda</th><th>operaciones</th><th>media neta</th></tr>${byInst}</table>` : ""}
+    ${criteria(s.criteria)}
+    ${s.round_trips && s.round_trips.length ? `<div class="scroll"><table><tr><th>cierre</th><th>par</th><th>bruto</th><th>neto</th><th></th></tr>${tripRows(s.round_trips.slice(0, 15))}</table></div>` : ""}
+  </section>`;
+}
+
+const NAMES = { night_hour: "🌙 Hora mágica", trend: "📈 Tendencia", breakout: "⚡ Ruptura", market_maker: "🔁 Microtransacciones" };
+
+function overview(S) {
+  const rows = Object.entries(S).map(([k, s]) => {
+    const c = s.criteria || [], ok = c.filter(x => x.ok).length;
+    return `<tr><td>${NAMES[k] || esc(k)}</td><td class="${cls(s.return)}">${fmtPct(s.return)}</td>
+      <td class="${s.max_drawdown < 0 ? "down" : "muted"}">${fmtPct(s.max_drawdown)}</td>
+      <td>${s.trades ? s.trades.n : "—"}</td><td>${ok}/${c.length}</td></tr>`;
+  }).join("");
+  return `<section class="wide"><h2>Resumen</h2><div class="sub">100 $ ficticios por estrategia. Una estrategia solo pasa a dinero real si cumple todas sus reglas.</div>
+    <div class="scroll"><table><tr><th>estrategia</th><th>rentab.</th><th>peor caída</th><th>operaciones</th><th>reglas</th></tr>${rows}</table></div></section>`;
+}
+
 function render(st) {
   const f = st.feed, age = Date.now() / 1000 - st.generated_ts;
   const feed = document.getElementById("feed");
@@ -153,7 +218,9 @@ function render(st) {
   const events = (st.events || []).map(e => `<div><span class="t">${time(e.ts)}</span><span class="tag">${esc(e.strategy)}</span>
     <span class="${e.level === "error" ? "down" : e.level === "warn" ? "warn" : ""}"> ${esc(e.message)}</span></div>`).join("");
   document.getElementById("main").innerHTML =
+    overview(S) +
     (S.night_hour ? nightCard(S.night_hour) : "") + (S.trend ? trendCard(S.trend) : "") +
+    (S.breakout ? breakoutCard(S.breakout) : "") + (S.market_maker ? mmCard(S.market_maker) : "") +
     `<section class="wide"><h2>Registro</h2><div class="sub">Precios: ${quotes || "—"} · en marcha desde ${time(st.started_ts)}</div>
      <div class="log">${events || "<div class='muted'>Sin eventos todavía.</div>"}</div></section>`;
 }

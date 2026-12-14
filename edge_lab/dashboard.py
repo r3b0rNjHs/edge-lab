@@ -109,6 +109,8 @@ def build_state(ledger: Ledger, market: MarketState, recorder: MarketRecorder | 
                      "value": last.get("drift") if last else None},
                 ],
             )
+        elif hasattr(strat, "summary"):
+            block.update(strat.summary(now))
         out["strategies"][name] = block
     return _clean(out)
 

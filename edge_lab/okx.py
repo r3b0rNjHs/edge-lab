@@ -87,6 +87,19 @@ class OkxRest:
         data = await self.get("/api/v5/public/instruments", {"instType": "SPOT"})
         return {d["instId"] for d in data if d.get("state") == "live"}
 
+    async def daily_candles(self, inst: str, n: int = 30) -> list[tuple[int, float, float, float, float, bool]]:
+        """Últimas velas diarias UTC (ts, apertura, máximo, mínimo, cierre, cerrada), de antigua a reciente.
+
+        La última suele ser la del día en curso (cerrada=False): solo se usa su apertura.
+        """
+        data = await self.get("/api/v5/market/candles", {"instId": inst, "bar": "1Dutc", "limit": str(min(n, 300))})
+        return sorted((int(c[0]), float(c[1]), float(c[2]), float(c[3]), float(c[4]), c[8] == "1") for c in data)
+
+    async def contract_values(self, inst_type: str = "SWAP") -> dict[str, float]:
+        """Tamaño de cada contrato en unidades de la moneda (p. ej. ADA-USDT-SWAP: 100 ADA)."""
+        data = await self.get("/api/v5/public/instruments", {"instType": inst_type})
+        return {d["instId"]: float(d["ctVal"]) for d in data if d.get("ctVal")}
+
     async def daily_closes(self, inst: str, days: int = 260) -> list[tuple[int, float]]:
         """Cierres diarios (velas UTC ya cerradas), del más antiguo al más reciente."""
         rows: dict[int, float] = {}
