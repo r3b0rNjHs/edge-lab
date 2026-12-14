@@ -46,8 +46,8 @@ Se actualiza en cada cambio. Las reglas de éxito de cada estrategia están en e
 - 14-12-2026: panel rediseñado (camino A: un solo HTML, sin compilar). Pestañas Resumen · Estrategias ·
   Dinero real · Mercados · Registro (barra inferior en el móvil), gráficos de TradingView Lightweight Charts,
   fuentes Inter/JetBrains Mono e iconos Lucide servidos desde `web/vendor/` (sin CDN). Ganancia/pérdida en
-  turquesa/naranja (par validado para daltonismo) y siempre con signo y flecha. Pendiente: decidir con el
-  usuario si merece la pena el camino B (React + shadcn/ui).
+  turquesa/naranja (par validado para daltonismo) y siempre con signo y flecha. El usuario se queda con este
+  diseño; el camino B (React + shadcn/ui) queda descartado por ahora.
 - 14-12-2026: aviso de disco (Telegram si quedan < 5 GB; borra los días grabados más antiguos, nunca los
   últimos 30). Disco del VPS: 72 GB, 53 GB libres; la grabadora ocupa ~150-250 MB/día.
 
