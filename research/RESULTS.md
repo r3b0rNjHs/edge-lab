@@ -159,3 +159,22 @@ las webs de estadísticas; el laboratorio mide sobre el fondo real.
 
 Las estrategias publicadas pierden de media un 33-44% de su rendimiento tras publicarse (Quantpedia), y el
 paper trading se parece más a la realidad que los backtests (arXiv 2609.34510): de ahí este laboratorio.
+
+## 11. Reglas ICT / Smart Money Concepts (14-12-2026) — `research/ict.py`, `ict_timeframes.py`, `ict_cme.py`
+
+Reglas escritas de forma objetiva: FVG (borde o mitad, R 1,5/2/3), OTE (retroceso 61,8/70,5/78,6 % tras ruptura de
+estructura), barrida del máximo/mínimo del día anterior + FVG, y SMT entre BTC/ETH/SOL; con y sin sesgo de
+temporalidad mayor y killzones. Simulación conservadora (límite solo si se atraviesa, stop antes que objetivo).
+
+- **Control:** entradas al azar pierden −0,18 R, exactamente las comisiones: el simulador no está sesgado.
+- **Cripto 5 min (2021-2026, 444 variantes): ninguna gana** en ninguno de los dos periodos. Sin comisiones, las
+  reglas rinden entre −0,05 y +0,08 R: lo mismo que el azar. En 5 min los stops son tan cortos (0,2-0,8 %) que las
+  comisiones cuestan 0,06-0,2 R por operación.
+- **15 min, 1 h y 4 h:** con stops mayores las comisiones pesan menos, pero el bruto sigue alrededor de 0. Algunos
+  positivos sueltos (SOL 4h FVG +0,16/+0,05 R; ETH 15m barrida +0,06/+0,01 R) están dentro del ruido esperable
+  tras probar ~40 combinaciones (error típico ≈ 0,07 R).
+- **Futuros CME (Nasdaq, S&P 500, oro; 1h 2 años y 5m 60 días)** con comisiones de micro futuros (~0,002 %): el
+  bruto también ronda 0 (casi todo dentro de ±1,5 errores típicos). Oro 1h FVG +0,10 R ± 0,07, pero el mismo
+  patrón en el oro de Binance (12 meses) da −0,09 R.
+
+Conclusión: las reglas ICT no tienen ventaja medible antes de costes en ningún mercado ni escala probados.
