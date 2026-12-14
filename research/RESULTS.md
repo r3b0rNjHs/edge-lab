@@ -194,3 +194,14 @@ Se descuenta además la financiación implícita del futuro (tipo a corto − di
 La deriva nocturna es la ventaja mejor documentada encontrada en todo el proyecto (25 años, cuatro mercados,
 estable por décadas). No es una máquina de hacer dinero: rinde algo menos que mantener, pero con la mitad de
 caída; con apalancamiento moderado (los futuros lo permiten) el riesgo se puede subir de forma controlada.
+
+## 13. Rejilla con escalones de 0,1 % a 2 % (14-12-2026) — `research/grid_spacing.py`
+
+BTC, ETH y SOL, velas de 5 min 2021-2026, rango ±20 %, rehecha tras 1 h fuera de rango.
+
+- **Cuanto más finos los escalones, peor**: con 0,1-0,2 % (microtransacciones) pierde en los tres mercados
+  (BTC −4 %/año, ETH −22 %, SOL −13 % en perpetuo; −27 a −51 % en contado). Las comisiones y los cruces en contra
+  se comen el margen de cada ciclo.
+- Con escalones de 1-2 % el resultado sigue de cerca al mercado (BTC +14/+20 %/año, ETH +5/+9 %, SOL +53/+57 %
+  frente a mantener +13 %, +15 % y +93 %), con caídas del −46 al −87 %: es sobre todo exposición a la moneda, no
+  una ventaja propia. En perpetuo faltaría restar el funding de la parte comprada (~5-10 %/año en mercados alcistas).
