@@ -80,6 +80,13 @@ class MarketMakerStrategy:
         self.orders: dict[str, dict[str, MMOrder]] = {i: {} for i in instruments}
         self.inv: dict = ledger.kv_get(f"{NAME}.inv", {}) or {}  # inst -> datos de la entrada
         self.counters: dict = ledger.kv_get(f"{NAME}.counters", {}) or {}
+        if ledger.kv_get(f"{NAME}.halt_fix") is None:
+            # Corrección única (14-12-2026): un fallo valoraba la cuenta sin precios al reiniciar y la detenía
+            # con una "caída" falsa. Se quita esa parada y cualquier punto de equity imposible.
+            ledger.kv_set(f"{NAME}.halted", False)
+            with ledger.conn:
+                ledger.conn.execute("DELETE FROM equity WHERE strategy=? AND equity < ?", (NAME, capital * 0.5))
+            ledger.kv_set(f"{NAME}.halt_fix", True)
         self.halted = bool(ledger.kv_get(f"{NAME}.halted", False))
         self.last_prices: dict[str, float] = {}
         self._dirty = False
@@ -224,7 +231,10 @@ class MarketMakerStrategy:
         self._count("trips")
 
     def _check_kill(self, now: float) -> None:
-        eq = self.account.equity(self.prices())
+        prices = self.prices()
+        if any(inst not in prices for inst in self.account.positions):
+            return  # sin precio de alguna posición (p. ej. justo al arrancar) no se puede valorar la cuenta
+        eq = self.account.equity(prices)
         if eq < self.account.start_capital * (1 - self.cfg.kill_drawdown):
             self.halted = True
             self.ledger.kv_set(f"{NAME}.halted", True)

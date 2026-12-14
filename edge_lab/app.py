@@ -126,8 +126,8 @@ class App:
     def snapshot_equity(self, now: float) -> None:
         for name, strat in self.strategies.items():
             prices = strat.prices()
-            if strat.account.positions and not prices:
-                continue
+            if any(inst not in prices for inst in strat.account.positions):
+                continue  # falta algún precio: mejor no guardar un punto de equity falso
             equity = strat.total_equity() if hasattr(strat, "total_equity") else strat.account.equity(prices)
             self.ledger.record_equity(name, now, equity, strat.account.cash, strat.account.exposure(prices))
 

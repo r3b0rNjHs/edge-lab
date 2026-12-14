@@ -63,7 +63,8 @@ def build_state(ledger: Ledger, market: MarketState, recorder: MarketRecorder | 
         if hasattr(strat, "total_equity"):
             equity_now = strat.total_equity()
         else:
-            equity_now = acc.equity(prices) if prices or not acc.positions else (eq_series[-1][1] if eq_series else acc.cash)
+            complete = all(inst in prices for inst in acc.positions)
+            equity_now = acc.equity(prices) if complete else (eq_series[-1][1] if eq_series else acc.start_capital)
         values = [v for _, v in eq_series] + [equity_now]
         block = {
             "start_capital": acc.start_capital,

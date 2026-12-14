@@ -203,3 +203,28 @@ def test_mm_summary_keys():
     ledger, market, s = make_mm()
     out = s.summary(DAY)
     assert {"trades", "criteria", "quoted_hours", "round_trips"} <= set(out)
+
+
+def test_mm_kill_switch_ignores_missing_prices_after_restart():
+    ledger, market = Ledger(":memory:"), MarketState()
+    s = MarketMakerStrategy(ledger, market, (ADA,), 100.0, maker_fee=0.0002, taker_fee=0.0005)
+    # posición abierta de antes del reinicio y todavía sin precios
+    s.account.apply_fill("buy", ADA, 75.0, 0.4, 0.0002)
+    s.tick(DAY)
+    assert not s.halted
+    # con precio real y una caída de verdad sí se detiene
+    quote(market, 0.1, 0.1004, DAY + 1, inst=ADA)
+    s.tick(DAY + 1)
+    assert s.halted
+
+
+def test_mm_one_time_fix_clears_false_halt():
+    ledger = Ledger(":memory:")
+    ledger.kv_set("market_maker.halted", True)
+    ledger.record_equity("market_maker", DAY, 31.0, 31.0, 0.0)
+    ledger.record_equity("market_maker", DAY + 1, 99.9, 99.9, 0.0)
+    s = MarketMakerStrategy(ledger, MarketState(), (ADA,), 100.0, maker_fee=0.0002, taker_fee=0.0005)
+    assert not s.halted
+    assert [v for _, v in ledger.equity_series("market_maker")] == [99.9]
+    ledger.kv_set("market_maker.halted", True)  # una parada posterior (real) se respeta
+    assert MarketMakerStrategy(ledger, MarketState(), (ADA,), 100.0, 0.0002, 0.0005).halted
