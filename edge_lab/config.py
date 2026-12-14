@@ -58,6 +58,7 @@ class Settings:
     hl_radar_min_volume: float  # el radar graba los mercados con al menos este volumen diario (USD)
     news_enabled: bool
     disk_min_free_gb: float
+    real_capital: float  # capital real que repartiría el director (€)
 
     @classmethod
     def from_env(cls, root: Path | None = None) -> "Settings":
@@ -100,6 +101,7 @@ class Settings:
             hl_radar_min_volume=float(env("EDGE_HL_RADAR_MIN_VOLUME", "500000")),
             news_enabled=env("EDGE_NEWS", "1") not in ("0", "false", "no"),
             disk_min_free_gb=float(env("EDGE_DISK_MIN_FREE_GB", "5")),
+            real_capital=float(env("EDGE_REAL_CAPITAL", "100")),
         )
 
     @property

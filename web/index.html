@@ -328,6 +328,18 @@ function newsCard(n) {
     <h3>Últimos titulares</h3><div class="log">${latest || "<div class='muted'>Todavía nada.</div>"}</div></section>`;
 }
 
+function directorCard(d) {
+  if (!d) return "";
+  const icon = { "aprobada": "✅", "revisar": "⚠️", "en prueba": "🧪", "detenida": "⛔" };
+  const rows = d.rows.map(r => `<tr><td>${NAMES[r.name] || esc(r.name)}</td><td>${icon[r.status] || ""} ${esc(r.status)}</td>
+    <td>${r.criteria_ok}/${r.criteria_n}</td><td>${r.allocation ? r.allocation.toFixed(0) + " €" : "—"}</td>
+    <td class="muted">${esc(r.venue)} · mín. ${r.min_capital} €</td><td class="muted">${esc(r.why)}</td></tr>`).join("");
+  return `<section class="wide"><h2>🧭 Director</h2>
+    <div class="sub">Reparto que propondría con <b>${d.capital} €</b> reales: invertido ${d.invested} €, efectivo ${d.cash} €. ${esc(d.note)}</div>
+    <div class="sub">Solo reciben capital las estrategias que cumplen <b>todas</b> sus reglas y que se pueden operar con ese capital; peso inverso a su volatilidad, máximo 50 % cada una. No opera: propone y avisa por Telegram cuando algo cambia de estado.</div>
+    <div class="scroll"><table><tr><th>estrategia</th><th>estado</th><th>reglas</th><th>capital</th><th>dónde</th><th>motivo</th></tr>${rows}</table></div></section>`;
+}
+
 function overview(S) {
   const rows = Object.entries(S).map(([k, s]) => {
     const c = s.criteria || [], ok = c.filter(x => x.ok).length;
@@ -358,7 +370,7 @@ function render(st) {
   const events = (st.events || []).map(e => `<div><span class="t">${time(e.ts)}</span><span class="tag">${esc(e.strategy)}</span>
     <span class="${e.level === "error" ? "down" : e.level === "warn" ? "warn" : ""}"> ${esc(e.message)}</span></div>`).join("");
   document.getElementById("main").innerHTML =
-    overview(S) +
+    directorCard(st.director) + overview(S) +
     (S.night_hour ? nightCard(S.night_hour) : "") + (S.trend ? trendCard(S.trend) : "") +
     (S.breakout ? breakoutCard(S.breakout) : "") + (S.overnight ? overnightCard(S.overnight) : "") + (S.world_overnight ? worldCard(S.world_overnight) : "") + (S.rsi2 ? rsi2Card(S.rsi2) : "") + (S.market_maker_v2 ? mmCard(S.market_maker_v2) : "") + (S.market_maker ? mmCard(S.market_maker) : "") +
     Object.keys(S).filter(k => k.startsWith("lp_")).map(k => lpCard(S[k])).join("") +

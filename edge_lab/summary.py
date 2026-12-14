@@ -100,6 +100,15 @@ def build_summary(state: dict, ledger: Ledger, now: float, weekly: bool = False,
         lines.append(f"⚠️ {len(errors)} errores en el periodo. Último: {errors[0]['message'][:150]}")
     else:
         lines.append("Sin errores en el periodo.")
+    d = state.get("director")
+    if d:
+        appr = [r for r in d["rows"] if r["status"] == "aprobada"]
+        rev = [r for r in d["rows"] if r["status"] in ("revisar", "detenida")]
+        lines += ["", f"🧭 Director ({d['capital']:.0f} € reales): " +
+                  (", ".join(f"{LABELS.get(r['name'], r['name'])} {r['allocation']:.0f} €" for r in appr if r["allocation"])
+                   or "ninguna estrategia aprobada todavía; todo en efectivo")]
+        if rev:
+            lines.append("  A revisar: " + ", ".join(f"{LABELS.get(r['name'], r['name'])} ({r['why']})" for r in rev))
     news = state.get("news") or {}
     events = [e for e in news.get("upcoming", []) if now - 3600 <= e["event_ts"] <= now + 86400]
     if events:

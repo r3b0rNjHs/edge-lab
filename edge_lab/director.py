@@ -1,0 +1,143 @@
+"""El director: decide, con reglas fijas, cuánto capital REAL recibiría cada estrategia.
+
+No opera: propone un reparto y avisa cuando cambia algo. Reglas:
+1. Estado de cada estrategia: «detenida» (saltó su freno), «revisar» (incumple su límite de caída o, tras
+   haber estado aprobada, deja de cumplir alguna regla), «aprobada» (cumple TODAS sus reglas de éxito del
+   README) o «en prueba».
+2. Solo reciben capital las aprobadas que se pueden operar con el capital disponible (cada una tiene un
+   mínimo realista según dónde se opera: con 100 € no se pueden operar futuros del CME).
+3. Reparto por paridad de riesgo: peso inversamente proporcional a la volatilidad diaria de su cuenta en
+   papel (la que se mueve el doble recibe la mitad), con un máximo del 50 % por estrategia. Si al repartir
+   alguna se queda por debajo de su mínimo, sale y se reparte de nuevo.
+4. Lo no asignado queda en efectivo. Lo que no está aprobado se sigue vigilando en papel.
+"""
+
+from __future__ import annotations
+
+import math
+import time
+from typing import Callable
+
+# nombre -> (dónde se operaría, capital mínimo realista en €, evidencia previa)
+META = {
+    "night_hour": ("OKX perpetuos", 50, "Backtest 2020-2026 + estudio publicado"),
+    "trend": ("OKX contado", 100, "Backtest 2018-2026, 14 monedas"),
+    "breakout": ("OKX perpetuos", 50, "Backtest 2020-2026"),
+    "market_maker_v2": ("OKX perpetuos", 100, "Experimento (la v1 perdió)"),
+    "market_maker": ("OKX perpetuos", 100, "Experimento cerrado"),
+    "lp_wide": ("Uniswap (Base)", 100, "Experimento"),
+    "lp_hedged": ("Uniswap (Base) + OKX", 150, "Experimento"),
+    "grid": ("OKX contado", 100, "Backtest 2020-2026 (RESULTS §13)"),
+    "overnight": ("Interactive Brokers: micro futuros CME", 5000, "20-25 años (RESULTS §12)"),
+    "world_overnight": ("Interactive Brokers: micro futuros Eurex/OSE/HKEX", 10000, "20-50 años (RESULTS §20)"),
+    "rsi2": ("Interactive Brokers: micro futuro MES", 3000, "33 años (RESULTS §20)"),
+}
+NOT_ALLOCATABLE = {"arbitrage"}  # mediciones, no estrategias
+MAX_WEIGHT = 0.5
+
+
+def daily_vol(series: list) -> float | None:
+    """Volatilidad diaria de la cuenta en papel (a partir de la serie de valor, último valor de cada día)."""
+    by_day: dict[int, float] = {}
+    for ts, v in series or []:
+        by_day[int(ts // 86400)] = v
+    vals = [by_day[d] for d in sorted(by_day)]
+    rets = [b / a - 1 for a, b in zip(vals, vals[1:]) if a > 0]
+    if len(rets) < 10:
+        return None
+    m = sum(rets) / len(rets)
+    return math.sqrt(sum((r - m) ** 2 for r in rets) / (len(rets) - 1)) or None
+
+
+def status_of(block: dict, was_approved: bool) -> tuple[str, str]:
+    crit = block.get("criteria") or []
+    if block.get("halted"):
+        return "detenida", "saltó su freno de pérdidas"
+    dd_fail = [c for c in crit if "caída" in c["label"] and not c["ok"]]
+    if dd_fail:
+        return "revisar", f"incumple: {dd_fail[0]['label']}"
+    ok = sum(1 for c in crit if c["ok"])
+    if crit and ok == len(crit):
+        return "aprobada", "cumple todas sus reglas"
+    if was_approved:
+        return "revisar", "estaba aprobada y ha dejado de cumplir alguna regla"
+    return "en prueba", f"{ok}/{len(crit)} reglas"
+
+
+def allocate(candidates: dict[str, dict], capital: float) -> dict[str, float]:
+    """candidates: nombre -> {"vol", "min"}. Devuelve nombre -> € asignados (paridad de riesgo con mínimos)."""
+    pool = dict(candidates)
+    while pool:
+        inv = {k: 1 / (v["vol"] or 0.01) for k, v in pool.items()}
+        tot = sum(inv.values())
+        w = {k: x / tot for k, x in inv.items()}
+        # tope por estrategia: el exceso se reparte entre las demás
+        for _ in range(10):
+            over = {k: x - MAX_WEIGHT for k, x in w.items() if x > MAX_WEIGHT + 1e-12}
+            if not over or len(w) * MAX_WEIGHT < 1:
+                break
+            free = [k for k in w if k not in over]
+            extra = sum(over.values())
+            base = sum(w[k] for k in free) or 1
+            for k in over:
+                w[k] = MAX_WEIGHT
+            for k in free:
+                w[k] += extra * w[k] / base
+        if len(w) * MAX_WEIGHT < 1:
+            w = {k: min(x, MAX_WEIGHT) for k, x in w.items()}  # el resto se queda en efectivo
+        amounts = {k: capital * x for k, x in w.items()}
+        short = [k for k, a in amounts.items() if a < pool[k]["min"]]
+        if not short:
+            return amounts
+        worst = max(short, key=lambda k: pool[k]["min"] - amounts[k])
+        del pool[worst]
+    return {}
+
+
+class Director:
+    def __init__(self, ledger, capital: float, notify: Callable[[str], None] | None = None):
+        self.ledger = ledger
+        self.capital = capital
+        self.notify = notify or (lambda msg: None)
+
+    def decide(self, state: dict, now: float | None = None) -> dict:
+        now = now or time.time()
+        prev: dict = self.ledger.kv_get("director.status", {}) or {}
+        ever: dict = self.ledger.kv_get("director.ever_approved", {}) or {}
+        rows, candidates = [], {}
+        for name, block in (state.get("strategies") or {}).items():
+            if name in NOT_ALLOCATABLE:
+                continue
+            venue, min_cap, evidence = META.get(name, ("—", 100, "—"))
+            st, why = status_of(block, bool(ever.get(name)))
+            vol = daily_vol(block.get("equity_series") or [])
+            rows.append({"name": name, "status": st, "why": why, "venue": venue, "min_capital": min_cap,
+                         "evidence": evidence, "return": block.get("return"), "max_drawdown": block.get("max_drawdown"),
+                         "vol_daily": vol, "criteria_ok": sum(1 for c in block.get("criteria") or [] if c["ok"]),
+                         "criteria_n": len(block.get("criteria") or [])})
+            if st == "aprobada":
+                ever[name] = True
+                candidates[name] = {"vol": vol, "min": min_cap}
+        alloc = allocate(candidates, self.capital)
+        for r in rows:
+            r["allocation"] = round(alloc.get(r["name"], 0.0), 2)
+            if r["status"] == "aprobada" and r["name"] not in alloc:
+                r["why"] += f" · sin capital suficiente (mínimo {r['min_capital']} €)"
+        order = {"aprobada": 0, "revisar": 1, "en prueba": 2, "detenida": 3}
+        rows.sort(key=lambda r: (order[r["status"]], -(r["criteria_ok"] / max(1, r["criteria_n"]))))
+        # avisos solo cuando cambia el estado
+        changes = []
+        for r in rows:
+            old = prev.get(r["name"])
+            if old is not None and old != r["status"] and r["status"] in ("aprobada", "revisar", "detenida"):
+                changes.append(f"{r['name']}: {old} → {r['status']} ({r['why']})")
+        for msg in changes:
+            self.ledger.event("info", "director", msg, now)
+            self.notify(f"🧭 Director: {msg}")
+        self.ledger.kv_set("director.status", {r["name"]: r["status"] for r in rows})
+        self.ledger.kv_set("director.ever_approved", ever)
+        invested = sum(alloc.values())
+        return {"capital": self.capital, "invested": round(invested, 2), "cash": round(self.capital - invested, 2),
+                "rows": rows, "ts": now,
+                "note": ("Ninguna estrategia cumple todavía sus reglas: todo el capital real se quedaría en efectivo."
+                         if not alloc else "Reparto por paridad de riesgo entre las aprobadas (máximo 50 % cada una).")}
