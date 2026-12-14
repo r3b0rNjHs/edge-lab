@@ -17,6 +17,7 @@ from .market import MarketState
 from .notify import Notifier
 from .okx import OkxError, OkxRest
 from .recorder import MarketRecorder
+from .summary import build_summary, next_run
 from . import venues
 from .strategies.arbitrage import ArbitrageMonitor
 from .strategies.breakout import BreakoutStrategy
@@ -224,6 +225,28 @@ class App:
                 log.exception("error generando el panel")
             await asyncio.sleep(15)
 
+    async def summary_loop(self) -> None:
+        """Resumen diario por Telegram (y el semanal, el día elegido), a la hora local configurada."""
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+
+        while True:
+            at = next_run(time.time(), self.s.summary_hour, self.s.timezone)
+            await asyncio.sleep(max(1.0, at - time.time()))
+            now = time.time()
+            day = datetime.fromtimestamp(now, ZoneInfo(self.s.timezone))
+            if self.ledger.kv_get("summary.last_day") == day.strftime("%Y-%m-%d"):
+                continue  # ya enviado (p. ej. tras reiniciar)
+            try:
+                state = build_state(self.ledger, self.market, self.recorder, self.strategies, self.s.feed_mode,
+                                    self.started)
+                self.notifier(build_summary(state, self.ledger, now, tz=self.s.timezone))
+                if day.weekday() == self.s.weekly_day:
+                    self.notifier(build_summary(state, self.ledger, now, weekly=True, tz=self.s.timezone))
+                self.ledger.kv_set("summary.last_day", day.strftime("%Y-%m-%d"))
+            except Exception:  # noqa: BLE001
+                log.exception("error generando el resumen")
+
     async def maintenance_loop(self) -> None:
         while True:
             removed = self.recorder.purge_old()
@@ -244,7 +267,7 @@ class App:
             for c in (self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
                       self.breakout_loop, self.contract_values_loop, self.pool_loop,
                       self.venues_loop,
-                      self.dashboard_loop, self.maintenance_loop, self.notifier.run)
+                      self.dashboard_loop, self.maintenance_loop, self.summary_loop, self.notifier.run)
         ]
         stop = asyncio.Event()
         loop = asyncio.get_running_loop()

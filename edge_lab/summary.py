@@ -1,0 +1,111 @@
+"""Resúmenes por Telegram: uno diario (qué ha pasado en 24 h) y uno semanal (más detalle y reglas de éxito)."""
+
+from __future__ import annotations
+
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+from .ledger import Ledger
+
+LABELS = {
+    "night_hour": "🌙 Hora mágica",
+    "trend": "📈 Tendencia",
+    "breakout": "⚡ Ruptura",
+    "market_maker": "🔁 Microtransacciones",
+    "lp_wide": "💧 Liquidez ±20 %",
+    "lp_hedged": "💧 Liquidez cubierta",
+    "grid": "📊 Rejilla",
+    "arbitrage": "🔀 Arbitraje",
+}
+MAX_LEN = 4000  # Telegram admite 4096 caracteres por mensaje
+
+
+def _pct(x: float | None, d: int = 2) -> str:
+    return "—" if x is None else f"{x:+.{d}%}"
+
+
+def _crit_value(c: dict) -> str:
+    v = c.get("value")
+    if v is None:
+        return "—"
+    if c.get("fmt") == "num" or not isinstance(v, float) or abs(v) >= 5:
+        return str(v)
+    return _pct(v, 2 if abs(v) >= 0.001 or v == 0 else 3)
+
+
+def period_change(ledger: Ledger, name: str, equity_now: float, since: float) -> float | None:
+    series = ledger.equity_series(name, since=since)
+    if not series or series[0][1] <= 0:
+        return None
+    return equity_now / series[0][1] - 1
+
+
+def period_trades(ledger: Ledger, name: str, since: float) -> list[dict]:
+    return [t for t in ledger.round_trips(name) if t["status"] == "closed" and (t["exit_ts"] or 0) >= since]
+
+
+def build_summary(state: dict, ledger: Ledger, now: float, weekly: bool = False,
+                  tz: str = "Atlantic/Canary") -> str:
+    days = 7 if weekly else 1
+    since = now - days * 86400
+    local = datetime.fromtimestamp(now, ZoneInfo(tz))
+    head = "📅 Resumen semanal" if weekly else "☀️ Resumen diario"
+    period = "últimos 7 días" if weekly else "últimas 24 h"
+    lines = [f"{head} · {local:%d/%m/%Y} ({period})", "Papel: 100 $ ficticios por estrategia.", ""]
+
+    rows = []
+    for name, s in state.get("strategies", {}).items():
+        label = LABELS.get(name, name)
+        chg = period_change(ledger, name, s["equity"], since)
+        trips = period_trades(ledger, name, since)
+        crit = s.get("criteria") or []
+        ok = sum(1 for c in crit if c.get("ok"))
+        line = f"{label}: {s['equity']:.2f} $ ({_pct(s['return'])} total, {_pct(chg)} en el periodo)"
+        extra = []
+        if trips:
+            net = [t["net_ret"] for t in trips if t["net_ret"] is not None]
+            wins = sum(1 for r in net if r > 0)
+            extra.append(f"{len(trips)} operaciones, {wins} ganadoras")
+        if s.get("max_drawdown"):
+            extra.append(f"peor caída {_pct(s['max_drawdown'])}")
+        if crit:
+            extra.append(f"reglas {ok}/{len(crit)}")
+        rows.append((s["return"], line, extra, crit))
+
+    for _, line, extra, crit in sorted(rows, key=lambda r: -r[0]):
+        lines.append(line)
+        if extra:
+            lines.append("   " + " · ".join(extra))
+        if weekly:
+            for c in crit:
+                lines.append(f"   {'✅' if c.get('ok') else '⏳'} {c['label']}: {_crit_value(c)}")
+    lines.append("")
+
+    # salud del laboratorio
+    feed = state.get("feed", {})
+    age = feed.get("last_message_age")
+    live = feed.get("connected") and age is not None and age < 60
+    rec = state.get("recorder") or {}
+    errors = [e for e in ledger.events(500) if e["level"] == "error" and e["ts"] >= since]
+    lines.append(f"Datos: {'en vivo ✅' if live else 'SIN CONEXIÓN ⚠️'} · grabadora {rec.get('days_stored', 0)} días, "
+                 f"{rec.get('disk_mb', 0)} MB")
+    if errors:
+        lines.append(f"⚠️ {len(errors)} errores en el periodo. Último: {errors[0]['message'][:150]}")
+    else:
+        lines.append("Sin errores en el periodo.")
+    if weekly:
+        lines += ["", "Recuerda: con tan pocos días los resultados son sobre todo azar. Las reglas de éxito "
+                      "deciden (40-60 días)."]
+    text = "\n".join(lines)
+    return text if len(text) <= MAX_LEN else text[: MAX_LEN - 20] + "\n… (recortado)"
+
+
+def next_run(now: float, hour: int, tz: str = "Atlantic/Canary") -> float:
+    """Próxima vez que sean las `hour`:00 en la zona horaria dada (respeta el horario de verano)."""
+    zone = ZoneInfo(tz)
+    local = datetime.fromtimestamp(now, zone)
+    target = datetime(local.year, local.month, local.day, hour, tzinfo=zone)
+    if target <= local:
+        d = local.date() + timedelta(days=1)
+        target = datetime(d.year, d.month, d.day, hour, tzinfo=zone)
+    return target.timestamp()

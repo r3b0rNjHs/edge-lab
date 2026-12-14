@@ -20,7 +20,7 @@ descargar después y muestra todo en un panel para el móvil.
 | 💥 **Cascadas de liquidaciones** | Análisis (no opera) sobre las liquidaciones grabadas: `python -m edge_lab liquidations` |
 | 🎙️ **Grabadora** | Mejor precio cada segundo, operaciones agregadas por segundo, liquidaciones y funding. Un SQLite por día, 120 días de retención |
 | 📱 **Panel** | `https://edge.yoqze.com` (con contraseña): equity, ganado/perdido, peor caída, reglas de éxito y registro |
-| 🔔 **Avisos** | Telegram (opcional): cada compra, venta, rebalanceo y alerta |
+| 🔔 **Avisos** | Telegram (opcional): cada compra, venta, rebalanceo y alerta; **resumen diario a las 9:00 (hora canaria)** y **semanal los domingos**. Prueba: `python -m edge_lab summary --send` |
 
 El porqué de cada estrategia, con datos y fuentes: [research/RESULTS.md](research/RESULTS.md).
 

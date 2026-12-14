@@ -2,6 +2,7 @@
   python -m edge_lab run [--feed ws|rest] [--seconds N]   arrancar el laboratorio 24/7
   python -m edge_lab trend-preview                        pesos objetivo de hoy (sin operar)
   python -m edge_lab report                               resumen en texto de las estrategias
+  python -m edge_lab summary [--weekly] [--send]          resumen diario/semanal (--send: mandarlo a Telegram)
   python -m edge_lab liquidations                         análisis de cascadas de liquidaciones (datos grabados)
 """
 
@@ -26,6 +27,9 @@ def main() -> None:
     sub.add_parser("trend-preview")
     sub.add_parser("report")
     sub.add_parser("liquidations")
+    sm = sub.add_parser("summary")
+    sm.add_argument("--weekly", action="store_true")
+    sm.add_argument("--send", action="store_true", help="enviarlo también por Telegram")
     args = p.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -63,6 +67,28 @@ def main() -> None:
             print(f"  efectivo {1 - w.sum():7.2%}")
 
         asyncio.run(preview())
+    elif args.cmd == "summary":
+        import time
+
+        import httpx
+
+        from .ledger import Ledger
+        from .summary import build_summary
+
+        state_file = settings.public_dir / "state.json"
+        if not state_file.exists():
+            raise SystemExit(f"No existe {state_file}: arranca primero el laboratorio")
+        ledger = Ledger(settings.data_dir / "ledger.sqlite")
+        text = build_summary(json.loads(state_file.read_text()), ledger, time.time(), weekly=args.weekly,
+                             tz=settings.timezone)
+        print(text)
+        if args.send:
+            if not (settings.telegram_token and settings.telegram_chat_id):
+                raise SystemExit("Telegram no está configurado en .env")
+            r = httpx.post(f"https://api.telegram.org/bot{settings.telegram_token}/sendMessage",
+                           data={"chat_id": settings.telegram_chat_id, "text": text}, timeout=15)
+            r.raise_for_status()
+            print("\n(enviado a Telegram)")
     elif args.cmd == "liquidations":
         from .liquidations import main as liq_main
         from .okx import OkxRest

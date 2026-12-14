@@ -51,6 +51,9 @@ class Settings:
     lp_pool: str
     lp_gas_usd: float
     retention_days: int
+    timezone: str
+    summary_hour: int
+    weekly_day: int  # 0 = lunes … 6 = domingo
 
     @classmethod
     def from_env(cls, root: Path | None = None) -> "Settings":
@@ -85,6 +88,9 @@ class Settings:
             lp_pool=env("EDGE_LP_POOL", "0xd0b53d9277642d899df5c87a3966a349a798f224"),  # WETH/USDC 0,05 % (Base)
             lp_gas_usd=float(env("EDGE_LP_GAS_USD", "0.10")),
             retention_days=int(env("EDGE_RETENTION_DAYS", "120")),
+            timezone=env("EDGE_TIMEZONE", "Atlantic/Canary"),
+            summary_hour=int(env("EDGE_SUMMARY_HOUR", "9")),
+            weekly_day=int(env("EDGE_WEEKLY_DAY", "6")),
         )
 
     @property
