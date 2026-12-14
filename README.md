@@ -130,7 +130,7 @@ Cada noche (04:20 UTC) el VPS vuelca el registro de operaciones y las noticias a
 y lo sube al repositorio privado `r3b0rNjHs/edge-lab-backup`. Configuración, una sola vez, como `ubuntu`:
 
 ```bash
-sudo -u deploy bash -lc 'cd ~/edge-lab && git pull -q' && bash /home/deploy/edge-lab/deploy/setup_backup.sh
+sudo -u deploy bash -lc 'cd ~/edge-lab && git pull -q' && bash <(sudo cat /home/deploy/edge-lab/deploy/setup_backup.sh)
 ```
 
 Restaurar: `git clone` del repositorio de copias y
