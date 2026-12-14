@@ -108,7 +108,7 @@ class App:
         self.executor = HlExecutor(
             self.ledger, self.http, settings.data_dir, mode=settings.exec_mode, key=settings.hl_api_key,
             account=settings.hl_account, max_usd=settings.exec_max_usd, max_daily_loss=settings.exec_max_daily_loss,
-            allowed=settings.exec_allowed, notify=self.notifier,
+            allowed=settings.exec_allowed, notify=self.notifier, capital=settings.real_capital,
             telegram=(settings.telegram_token, settings.telegram_chat_id))
         self.ibs_hl = IbsHlStrategy(self.ledger, self.market, self.yahoo, self.http, settings.paper_capital,
                                     notify=self.notifier, executor=self.executor)

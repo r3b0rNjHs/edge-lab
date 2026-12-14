@@ -634,6 +634,8 @@ function viewDinero(st) {
       <div class="grid2"><div class="panel"><h4>${icon("shield-check")}Módulo de ejecución</h4>
         <div style="margin:10px 0 14px"><span class="pill ${mode[0]}">${icon(mode[1])}${esc(mode[2])}</span></div>
         <dl class="kv"><dt>Mercados autorizados</dt><dd>${esc((e.allowed || []).map(short).join(", "))}</dd>
+          <dt>Reparto</dt><dd>${isNum(e.capital) ? fmtUsd(e.capital) + " entre las que estén dentro, máx. " + nf((e.max_weight || 0.5) * 100, 0) + " % cada una" : "—"}</dd>
+          <dt>Dentro ahora</dt><dd>${Object.keys(e.holding || {}).length ? esc(Object.entries(e.holding).map(([k, c]) => meta(k).title + " (" + short(c) + ")").join(", ")) : "ninguna"}</dd>
           <dt>Tope por orden</dt><dd>${fmtUsd(e.max_usd)}</dd><dt>Pérdida diaria máxima</dt><dd>${nf((e.max_daily_loss || 0) * 100, 0)} %</dd>
           <dt>Órdenes bloqueadas por los frenos</dt><dd>${e.blocked ?? 0}</dd>
           <dt>Diferencia media real − papel</dt><dd>${isNum(e.avg_slip) ? fmtPct(e.avg_slip, 3) : "—"}</dd>

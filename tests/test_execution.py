@@ -38,6 +38,7 @@ class FakeHttp:
 
 
 def make(tmp_path, http, **kw):
+    kw.setdefault("batch_wait", 0)
     return HlExecutor(Ledger(tmp_path / "l.sqlite"), http, tmp_path, mode="ensayo", **kw)
 
 
@@ -53,7 +54,7 @@ def test_rehearsal_signs_but_never_sends(tmp_path):
     ex = make(tmp_path, http, max_usd=100)
     row = asyncio.run(ex.order("ibs_hl", "xyz:XYZ100", True, 26105.0, 26106.0, paper_px=26106.0))
     assert row["status"] == "firmada (no enviada)" and row["asset"] == 110001
-    assert row["sz"] == round_sz(100 / 26106.0, 4) and row["limit"] == round_px(26106.0 * 1.001, 4)
+    assert row["sz"] == round_sz(50 / 26106.0, 4) and row["limit"] == round_px(26106.0 * 1.001, 4)  # sola: tope 50 %
     assert not http.sent and ex.st["sim_pos"]["xyz:XYZ100"] == row["sz"]
     # la clave desechable firma de verdad y la firma se puede verificar
     a = hl_sign.order_action(110001, True, "26132", "0.0038")
@@ -79,5 +80,43 @@ def test_brakes(tmp_path):
 
 
 def test_real_without_key_falls_back_to_rehearsal(tmp_path):
-    ex = HlExecutor(Ledger(tmp_path / "l.sqlite"), FakeHttp(), tmp_path, mode="real")
+    ex = HlExecutor(Ledger(tmp_path / "l.sqlite"), FakeHttp(), tmp_path, mode="real", batch_wait=0)
     assert ex.mode == "ensayo"
+
+
+class MultiHttp(FakeHttp):
+    """Cuatro mercados a 100 $ el contrato, oráculo pegado al libro."""
+    COINS = ["xyz:XYZ100", "xyz:EWY", "xyz:INTC", "xyz:TSLA"]
+
+    async def post(self, url, json=None, timeout=None):
+        t = json["type"]
+        if url.endswith("/exchange"):
+            raise AssertionError("en ensayo no se envía nada")
+        if t == "meta":
+            return FakeResp({"universe": [{"name": c, "szDecimals": 3} for c in self.COINS]})
+        if t == "metaAndAssetCtxs":
+            return FakeResp([{"universe": [{"name": c} for c in self.COINS]}, [{"oraclePx": "100"}] * 4])
+        if t == "l2Book":
+            return FakeResp({"levels": [[{"px": "99.99"}], [{"px": "100.01"}]]})
+        return await super().post(url, json, timeout)
+
+
+def test_shared_allocation_with_50pct_cap(tmp_path):
+    ex = make(tmp_path, MultiHttp(), max_usd=1000, capital=100.0, allowed=tuple(MultiHttp.COINS))
+    names = ["ibs_hl", "ibs_hl_ewy", "ibs_hl_intc", "rev_hl_tsla"]
+
+    async def day(buys=(), sells=()):
+        return await asyncio.gather(
+            *[ex.order(n, MultiHttp.COINS[names.index(n)], True, 99.99, 100.01, 100.01) for n in buys],
+            *[ex.order(n, MultiHttp.COINS[names.index(n)], False, 99.99, 100.01, 99.99, close=True) for n in sells])
+
+    rows = asyncio.run(day(buys=names))  # las 4 a la vez: 25 $ cada una
+    assert all(abs(r["sz"] * 100.01 - 25) < 0.2 for r in rows)
+    asyncio.run(day(sells=["ibs_hl", "ibs_hl_ewy"]))  # quedan 2: suben a 50 $ cada una con un ajuste
+    pos = ex.st["sim_pos"]
+    assert pos["xyz:XYZ100"] == 0 and pos["xyz:EWY"] == 0
+    assert abs(pos["xyz:INTC"] * 100 - 50) < 0.5 and abs(pos["xyz:TSLA"] * 100 - 50) < 0.5
+    assert set(ex.st["holding"]) == {"ibs_hl_intc", "rev_hl_tsla"}
+    asyncio.run(day(buys=["ibs_hl"]))  # entran 3: objetivo 33 $; las dos de 50 $ se reducen
+    assert abs(pos["xyz:XYZ100"] * 100 - 33.3) < 0.5 and abs(pos["xyz:INTC"] * 100 - 33.3) < 0.5
+    assert ex.summary()["holding"] == {"ibs_hl_intc": "xyz:INTC", "rev_hl_tsla": "xyz:TSLA", "ibs_hl": "xyz:XYZ100"}
