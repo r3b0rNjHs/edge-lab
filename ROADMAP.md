@@ -33,12 +33,15 @@ Se actualiza en cada cambio. Las reglas de éxito de cada estrategia están en e
 
 ## Pendiente de construir (en orden)
 
-1. **Escáner universal: ampliarlo**: cada estrategia probada en cada mercado (OKX, Hyperliquid, CME);
+1. **Módulo de dinero real (en modo ensayo)** para Hyperliquid y OKX: órdenes reales preparadas pero no
+   enviadas, límite de pérdida diaria, parada de emergencia, claves sin permiso de retiro y comprobación de cada
+   ejecución. Primer uso previsto: IBS Nasdaq-100 en Hyperliquid, si pasa sus reglas.
+2. **Escáner universal: ampliarlo**: cada estrategia probada en cada mercado (OKX, Hyperliquid, CME);
    aprobación **por mercado** (backtest + datos no usados al diseñar + papel; papel más largo cuantas más
    combinaciones se prueben). Lo que no pasa se sigue vigilando.
-2. **Análisis de noticias** (estudio de eventos) y clasificación de sentimiento sin coste (FinBERT, fuera del VPS).
-3. **Interactive Brokers** (cuenta de papel gratuita): datos del CME en tiempo real y, más adelante, dinero real.
-4. **Informe fiscal** cuando haya dinero real.
+3. **Análisis de noticias** (estudio de eventos) y clasificación de sentimiento sin coste (FinBERT, fuera del VPS).
+4. **Interactive Brokers** (cuenta de papel gratuita): datos del CME en tiempo real y, más adelante, dinero real.
+5. **Informe fiscal** cuando haya dinero real.
 
 ## Hecho recientemente
 
