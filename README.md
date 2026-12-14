@@ -1,0 +1,106 @@
+# edge-lab
+
+Laboratorio 24/7 para encontrar una **ventaja real** (*edge*) en trading antes de arriesgar dinero.
+Corre en el VPS, opera **en papel** con datos en vivo de OKX y comisiones reales, graba datos que no se pueden
+descargar después y muestra todo en un panel para el móvil.
+
+> Ningún backtest garantiza nada. Aquí deciden los datos en vivo, con reglas fijadas antes de ver resultados.
+
+## Qué hace
+
+| Componente | Qué es |
+|---|---|
+| 🌙 **Hora mágica** | Largo en BTC y ETH (perpetuos) de 21:00 a 23:00 UTC con órdenes límite. Simulación conservadora: una orden solo se ejecuta si el precio la **atraviesa**. Mide la tasa de ejecución y compara con la versión ideal |
+| 📈 **Tendencia multi-activo** | 14 monedas al contado, peso por tendencia y volatilidad, filtro de mercado bajista con BTC. Calcula cada día a las 00:15 UTC y rebalancea los lunes |
+| 🎙️ **Grabadora** | Mejor precio cada segundo, operaciones agregadas por segundo, liquidaciones y funding. Un SQLite por día, 120 días de retención |
+| 📱 **Panel** | `https://edge.yoqze.com` (con contraseña): equity, ganado/perdido, peor caída, reglas de éxito y registro |
+| 🔔 **Avisos** | Telegram (opcional): cada compra, venta, rebalanceo y alerta |
+
+El porqué de cada estrategia, con datos y fuentes: [research/RESULTS.md](research/RESULTS.md).
+
+## Plan por fases
+
+| Fase | Capital | Qué ocurre | Para pasar a la siguiente |
+|---|---|---|---|
+| **0. Laboratorio** | 0 € | Todo en papel, 24/7 | Cumplir las reglas de éxito de abajo |
+| **1. Validación** | 100 € | La estrategia que pase, con dinero real (claves de API **sin permiso de retiro**) | 3 meses con resultados reales parecidos a los de papel |
+| **2. Crecimiento** | + aportaciones | Reinversión de todo | Caída máxima dentro de lo previsto |
+| **3. Escala** | miles de € | Varias estrategias; vigilar que la ventaja aguanta con más capital | — |
+
+Freno en cualquier fase: si una estrategia pierde más de lo que su historial considera normal, se para y se revisa.
+
+### Reglas de éxito (fijadas el 14-12-2026, antes de ver ningún resultado)
+
+**Hora mágica** — pasa a dinero real si, tras al menos **40 días** operados:
+1. se ejecutan **≥ 80%** de las órdenes límite de entrada, y
+2. el resultado acumulado es **positivo después de comisiones reales**.
+
+**Tendencia** — su ventaja es de meses o años, así que en 8 semanas solo se valida la ejecución:
+**56 días** funcionando sin errores y ejecutando lo que dice el modelo.
+
+**Grabadora** — una idea nueva solo se prueba si gana con datos grabados **posteriores** a formularla.
+
+No se cambian las reglas a la vista de los datos.
+
+## Instalación en el VPS
+
+Requisitos: el VPS de yoqze (Ubuntu 24.04 con usuario `deploy`, PM2 y Caddy, igual que Hanyo).
+
+```bash
+scp deploy/setup.sh ubuntu@<IP_DEL_VPS>:~/   # el repositorio es privado
+ssh ubuntu@<IP_DEL_VPS>
+bash setup.sh
+```
+
+El script instala Python, te muestra una **Deploy Key** para añadir en GitHub (solo lectura), pide los datos
+de Telegram (opcional) y la contraseña del panel, y lo deja corriendo en PM2. Después, añade en IONOS el
+registro DNS `A  edge → IP del VPS`.
+
+Comandos útiles en el VPS:
+
+```bash
+sudo -u deploy pm2 logs edge-lab        # ver lo que hace
+sudo -u deploy pm2 status
+sudo -u deploy bash -lc 'cd ~/edge-lab && bash deploy/deploy.sh'   # actualizar a mano
+sudo -u deploy bash -lc 'cd ~/edge-lab && .venv/bin/python -m edge_lab report'
+```
+
+Despliegue automático en cada push a `main`: los mismos secretos que Hanyo (`VPS_HOST`, `VPS_USER`,
+`VPS_SSH_KEY`) y la variable `DEPLOY_ENABLED=true`.
+
+### Telegram (2 minutos)
+
+1. En Telegram habla con **@BotFather** → `/newbot` → copia el token.
+2. Escribe cualquier cosa a tu bot nuevo.
+3. Abre `https://api.telegram.org/bot<TOKEN>/getUpdates` y copia `chat.id`.
+4. Pon ambos en `~/edge-lab/.env` (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) y reinicia: `pm2 restart edge-lab`.
+
+## Desarrollo
+
+```bash
+python -m venv .venv && .venv/bin/pip install -e ".[dev]"
+.venv/bin/python -m pytest -q
+.venv/bin/python -m edge_lab run --feed rest --seconds 60   # prueba local (REST en vez de WebSocket)
+.venv/bin/python -m edge_lab trend-preview                  # pesos objetivo de hoy
+```
+
+```
+edge_lab/
+  app.py            proceso principal: bucles de datos, estrategias, panel y mantenimiento
+  feed.py           WebSocket público de OKX (producción) o sondeo REST (pruebas)
+  okx.py            cliente REST de OKX (solo datos públicos)
+  market.py         estado de mercado en memoria
+  recorder.py       grabadora diaria en SQLite
+  ledger.py         contabilidad en papel (cuentas, ejecuciones, equity, eventos)
+  metrics.py        peor caída, ganado/perdido, tasa de acierto…
+  dashboard.py      genera state.json para el panel + reglas de éxito
+  strategies/       night_hour.py, trend.py
+web/index.html      panel (lee state.json)
+deploy/             setup.sh, deploy.sh, PM2, Caddy
+research/           backtests reproducibles y RESULTS.md
+```
+
+## Aviso
+
+Esto es un experimento personal, no asesoramiento financiero. Operar con criptoactivos y derivados puede hacer
+perder todo el dinero invertido. En España, las ganancias tributan en la base del ahorro.

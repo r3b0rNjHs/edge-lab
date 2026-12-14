@@ -1,0 +1,152 @@
+"""Grabadora 24/7: guarda datos que no se pueden descargar después.
+
+Un archivo SQLite por día UTC en data/market/AAAA-MM-DD.sqlite:
+  bbo_1s        mejor compra/venta muestreada cada segundo
+  trades_1s     operaciones agregadas por segundo (volumen comprador/vendedor, vwap, máx, mín)
+  liquidations  liquidaciones forzosas
+  funding       tasa de financiación
+"""
+
+from __future__ import annotations
+
+import logging
+import sqlite3
+import time
+from collections import defaultdict
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from .market import Funding, Liquidation, MarketState, Trade
+
+log = logging.getLogger(__name__)
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS bbo_1s (ts INTEGER, inst TEXT, bid REAL, ask REAL, bid_sz REAL, ask_sz REAL);
+CREATE TABLE IF NOT EXISTS trades_1s (ts INTEGER, inst TEXT, buy_vol REAL, sell_vol REAL, n INTEGER,
+                                      vwap REAL, hi REAL, lo REAL);
+CREATE TABLE IF NOT EXISTS liquidations (ts REAL, inst TEXT, side TEXT, pos_side TEXT, px REAL, sz REAL);
+CREATE TABLE IF NOT EXISTS funding (ts REAL, inst TEXT, rate REAL, next_ts REAL);
+"""
+
+
+def day_of(ts: float) -> str:
+    return datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d")
+
+
+class _Bucket:
+    __slots__ = ("buy", "sell", "n", "notional", "hi", "lo")
+
+    def __init__(self) -> None:
+        self.buy = self.sell = self.notional = 0.0
+        self.n = 0
+        self.hi = float("-inf")
+        self.lo = float("inf")
+
+    def add(self, t: Trade) -> None:
+        if t.side == "buy":
+            self.buy += t.sz
+        else:
+            self.sell += t.sz
+        self.n += 1
+        self.notional += t.px * t.sz
+        self.hi = max(self.hi, t.px)
+        self.lo = min(self.lo, t.px)
+
+
+class MarketRecorder:
+    def __init__(self, state: MarketState, market_dir: Path, instruments: tuple[str, ...], retention_days: int = 120):
+        self.state = state
+        self.dir = market_dir
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.instruments = instruments
+        self.retention_days = retention_days
+        self._day: str | None = None
+        self._conn: sqlite3.Connection | None = None
+        self._buckets: dict[tuple[int, str], _Bucket] = defaultdict(_Bucket)
+        self._pending: dict[str, list[tuple]] = defaultdict(list)
+        self.rows_written = 0
+        self.rows_last_minute: list[tuple[float, int]] = []
+        state.subscribe_trades(self.on_trade)
+        state.subscribe_liquidations(self.on_liquidation)
+        state.subscribe_funding(self.on_funding)
+
+    # --- eventos -----------------------------------------------------------
+    def on_trade(self, t: Trade) -> None:
+        if t.inst in self.instruments:
+            self._buckets[(int(t.ts), t.inst)].add(t)
+
+    def on_liquidation(self, liq: Liquidation) -> None:
+        self._pending["liquidations"].append((liq.ts, liq.inst, liq.side, liq.pos_side, liq.px, liq.sz))
+
+    def on_funding(self, f: Funding) -> None:
+        self._pending["funding"].append((f.ts, f.inst, f.rate, f.next_ts))
+
+    def sample_quotes(self, now: float | None = None) -> None:
+        """Llamar una vez por segundo: guarda la foto del mejor precio de cada instrumento."""
+        now = now or time.time()
+        for inst in self.instruments:
+            q = self.state.quote(inst, max_age=5, now=now)
+            if q:
+                self._pending["bbo_1s"].append((int(now), inst, q.bid, q.ask, q.bid_sz, q.ask_sz))
+
+    # --- escritura ---------------------------------------------------------
+    def _connection(self, day: str) -> sqlite3.Connection:
+        if day != self._day or self._conn is None:
+            if self._conn is not None:
+                self._conn.close()
+            self._conn = sqlite3.connect(self.dir / f"{day}.sqlite")
+            self._conn.executescript(SCHEMA)
+            self._day = day
+        return self._conn
+
+    def flush(self, now: float | None = None) -> int:
+        now = now or time.time()
+        # cerrar los segundos ya terminados
+        done = [k for k in self._buckets if k[0] < int(now)]
+        for key in done:
+            b = self._buckets.pop(key)
+            vol = b.buy + b.sell
+            vwap = b.notional / vol if vol else 0.0
+            self._pending["trades_1s"].append((key[0], key[1], b.buy, b.sell, b.n, vwap, b.hi, b.lo))
+        total = 0
+        by_day: dict[str, dict[str, list[tuple]]] = defaultdict(lambda: defaultdict(list))
+        for table, rows in self._pending.items():
+            for row in rows:
+                by_day[day_of(row[0])][table].append(row)
+        self._pending.clear()
+        for day, tables in sorted(by_day.items()):
+            conn = self._connection(day)
+            with conn:
+                for table, rows in tables.items():
+                    marks = ",".join("?" * len(rows[0]))
+                    conn.executemany(f"INSERT INTO {table} VALUES ({marks})", rows)
+                    total += len(rows)
+        self.rows_written += total
+        self.rows_last_minute.append((now, total))
+        self.rows_last_minute = [(t, n) for t, n in self.rows_last_minute if now - t <= 60]
+        return total
+
+    def purge_old(self, now: float | None = None) -> list[str]:
+        now = now or time.time()
+        limit = (datetime.fromtimestamp(now, timezone.utc) - timedelta(days=self.retention_days)).strftime("%Y-%m-%d")
+        removed = []
+        for f in self.dir.glob("*.sqlite"):
+            if f.stem < limit:
+                f.unlink()
+                removed.append(f.name)
+        return removed
+
+    def stats(self) -> dict:
+        files = sorted(self.dir.glob("*.sqlite"))
+        return {
+            "rows_total": self.rows_written,
+            "rows_per_min": sum(n for _, n in self.rows_last_minute),
+            "days_stored": len(files),
+            "disk_mb": round(sum(f.stat().st_size for f in files) / 1e6, 1),
+        }
+
+    def close(self) -> None:
+        self.flush()
+        if self._conn is not None:
+            self._conn.close()
+            self._conn = None

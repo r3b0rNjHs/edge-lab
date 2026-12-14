@@ -1,0 +1,108 @@
+"""Cliente mínimo de la API pública REST de OKX (no necesita cuenta ni claves)."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+
+import httpx
+
+from .market import Funding, Liquidation, Quote, Trade
+
+log = logging.getLogger(__name__)
+
+BASE_URL = "https://www.okx.com"
+USER_AGENT = "edge-lab/0.1"
+
+
+class OkxError(RuntimeError):
+    pass
+
+
+class OkxRest:
+    def __init__(self, client: httpx.AsyncClient | None = None, base_url: str = BASE_URL):
+        self._own_client = client is None
+        self.client = client or httpx.AsyncClient(
+            timeout=10.0, headers={"User-Agent": USER_AGENT}, trust_env=True
+        )
+        self.base_url = base_url
+
+    async def close(self) -> None:
+        if self._own_client:
+            await self.client.aclose()
+
+    async def get(self, path: str, params: dict | None = None, retries: int = 3) -> list:
+        last: Exception | None = None
+        for attempt in range(retries):
+            try:
+                r = await self.client.get(self.base_url + path, params=params)
+                if r.status_code == 429:
+                    raise OkxError("rate limited (429)")
+                r.raise_for_status()
+                body = r.json()
+                if body.get("code") != "0":
+                    raise OkxError(f"{path}: {body.get('code')} {body.get('msg')}")
+                return body["data"]
+            except (httpx.HTTPError, OkxError, ValueError) as e:
+                last = e
+                await asyncio.sleep(0.5 * 2**attempt)
+        raise OkxError(f"GET {path} failed: {last}")
+
+    async def quote(self, inst: str) -> Quote:
+        data = await self.get("/api/v5/market/books", {"instId": inst, "sz": "1"})
+        book = data[0]
+        bid_px, bid_sz = float(book["bids"][0][0]), float(book["bids"][0][1])
+        ask_px, ask_sz = float(book["asks"][0][0]), float(book["asks"][0][1])
+        return Quote(inst, bid_px, ask_px, bid_sz, ask_sz, int(book["ts"]) / 1000)
+
+    async def trades(self, inst: str, limit: int = 100) -> list[Trade]:
+        data = await self.get("/api/v5/market/trades", {"instId": inst, "limit": str(limit)})
+        out = [
+            Trade(inst, float(d["px"]), float(d["sz"]), d["side"], int(d["ts"]) / 1000, d["tradeId"])
+            for d in data
+        ]
+        out.sort(key=lambda t: int(t.trade_id))
+        return out
+
+    async def funding(self, inst: str) -> Funding:
+        d = (await self.get("/api/v5/public/funding-rate", {"instId": inst}))[0]
+        return Funding(inst, float(d["fundingRate"]), int(d["fundingTime"]) / 1000, int(d.get("ts") or d["fundingTime"]) / 1000)
+
+    async def liquidations(self, inst_family: str, limit: int = 100) -> list[Liquidation]:
+        data = await self.get(
+            "/api/v5/public/liquidation-orders",
+            {"instType": "SWAP", "instFamily": inst_family, "state": "filled", "limit": str(limit)},
+        )
+        out: list[Liquidation] = []
+        for block in data:
+            for d in block.get("details", []):
+                out.append(
+                    Liquidation(
+                        block["instId"], d["side"], d.get("posSide", ""), float(d["bkPx"]), float(d["sz"]), int(d["ts"]) / 1000
+                    )
+                )
+        return out
+
+    async def spot_instruments(self) -> set[str]:
+        data = await self.get("/api/v5/public/instruments", {"instType": "SPOT"})
+        return {d["instId"] for d in data if d.get("state") == "live"}
+
+    async def daily_closes(self, inst: str, days: int = 260) -> list[tuple[int, float]]:
+        """Cierres diarios (velas UTC ya cerradas), del más antiguo al más reciente."""
+        rows: dict[int, float] = {}
+        after: str | None = None
+        while len(rows) < days:
+            params = {"instId": inst, "bar": "1Dutc", "limit": "100"}
+            if after:
+                params["after"] = after
+            data = await self.get("/api/v5/market/history-candles", params)
+            if not data:
+                break
+            for c in data:
+                # c = [ts, o, h, l, c, vol, volCcy, volCcyQuote, confirm]
+                if c[8] == "1":
+                    rows[int(c[0])] = float(c[4])
+            after = data[-1][0]
+            if len(data) < 100:
+                break
+        return sorted(rows.items())[-days:]

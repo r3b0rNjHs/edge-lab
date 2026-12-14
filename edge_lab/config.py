@@ -1,0 +1,70 @@
+"""Configuración leída de variables de entorno (y de un archivo .env si existe)."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+
+def load_dotenv(path: Path) -> None:
+    """Carga KEY=VALUE de un .env sin pisar variables ya definidas."""
+    if not path.is_file():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        os.environ.setdefault(key, value)
+
+
+def _csv(value: str) -> tuple[str, ...]:
+    return tuple(x.strip() for x in value.split(",") if x.strip())
+
+
+@dataclass(frozen=True)
+class Settings:
+    data_dir: Path
+    public_dir: Path
+    feed_mode: str  # "ws" (producción) o "rest" (sondeo, útil para pruebas)
+    telegram_token: str | None
+    telegram_chat_id: str | None
+    # Capital ficticio por estrategia (USDT)
+    paper_capital: float
+    # Comisiones de futuros perpetuos (OKX, nivel base)
+    perp_maker_fee: float
+    perp_taker_fee: float
+    # Comisión de contado (taker) que se aplica a la cartera de tendencia
+    spot_fee: float
+    night_instruments: tuple[str, ...]
+    trend_universe: tuple[str, ...]
+    retention_days: int
+
+    @classmethod
+    def from_env(cls, root: Path | None = None) -> "Settings":
+        root = root or Path.cwd()
+        load_dotenv(root / ".env")
+        env = os.environ.get
+        data_dir = Path(env("EDGE_DATA_DIR", str(root / "data")))
+        return cls(
+            data_dir=data_dir,
+            public_dir=Path(env("EDGE_PUBLIC_DIR", str(root / "public"))),
+            feed_mode=env("EDGE_FEED_MODE", "ws"),
+            telegram_token=env("TELEGRAM_BOT_TOKEN") or None,
+            telegram_chat_id=env("TELEGRAM_CHAT_ID") or None,
+            paper_capital=float(env("EDGE_PAPER_CAPITAL", "100")),
+            perp_maker_fee=float(env("EDGE_PERP_MAKER_FEE", "0.0002")),
+            perp_taker_fee=float(env("EDGE_PERP_TAKER_FEE", "0.0005")),
+            spot_fee=float(env("EDGE_SPOT_FEE", "0.001")),
+            night_instruments=_csv(env("EDGE_NIGHT_INSTRUMENTS", "BTC-USDT-SWAP,ETH-USDT-SWAP")),
+            trend_universe=_csv(
+                env(
+                    "EDGE_TREND_UNIVERSE",
+                    "BTC,ETH,SOL,XRP,ADA,DOGE,AVAX,LINK,LTC,DOT,TRX,ATOM,BNB,POL",
+                )
+            ),
+            retention_days=int(env("EDGE_RETENTION_DAYS", "120")),
+        )

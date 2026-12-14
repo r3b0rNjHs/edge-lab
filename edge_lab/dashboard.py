@@ -1,0 +1,125 @@
+"""Genera public/state.json, que lee el panel web (web/index.html)."""
+
+from __future__ import annotations
+
+import json
+import os
+import time
+from pathlib import Path
+
+from . import __version__
+from .ledger import Ledger
+from .market import MarketState
+from .metrics import max_drawdown, trade_stats
+from .recorder import MarketRecorder
+
+# Reglas de éxito fijadas ANTES de ver resultados (ver README). No cambiarlas a la vista de los datos.
+NIGHT_MIN_DAYS = 40  # ~8 semanas
+NIGHT_MIN_FILL_RATE = 0.80
+TREND_MIN_DAYS = 56
+
+
+def _downsample(series: list[tuple[float, float]], max_points: int = 400) -> list[list[float]]:
+    if len(series) <= max_points:
+        return [[round(t), round(v, 4)] for t, v in series]
+    step = len(series) / max_points
+    out = [series[int(i * step)] for i in range(max_points)]
+    out.append(series[-1])
+    return [[round(t), round(v, 4)] for t, v in out]
+
+
+def _clean(x):
+    if isinstance(x, float) and (x != x or x in (float("inf"), float("-inf"))):
+        return None
+    if isinstance(x, dict):
+        return {k: _clean(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_clean(v) for v in x]
+    return x
+
+
+def build_state(ledger: Ledger, market: MarketState, recorder: MarketRecorder | None, strategies: dict,
+                feed_mode: str, started_ts: float) -> dict:
+    now = time.time()
+    out: dict = {
+        "version": __version__,
+        "generated_ts": now,
+        "started_ts": started_ts,
+        "feed": {
+            "mode": feed_mode,
+            "connected": market.connected,
+            "last_message_age": round(now - market.last_message_ts, 1) if market.last_message_ts else None,
+            "messages": market.messages,
+            "quotes": {i: {"bid": q.bid, "ask": q.ask, "age": round(now - q.ts, 1)} for i, q in market.quotes.items()},
+        },
+        "recorder": recorder.stats() if recorder else None,
+        "strategies": {},
+        "events": ledger.events(60),
+    }
+    for name, strat in strategies.items():
+        acc = strat.account
+        prices = strat.prices()
+        eq_series = ledger.equity_series(name)
+        equity_now = acc.equity(prices) if prices or not acc.positions else (eq_series[-1][1] if eq_series else acc.cash)
+        values = [v for _, v in eq_series] + [equity_now]
+        block = {
+            "start_capital": acc.start_capital,
+            "equity": equity_now,
+            "return": equity_now / acc.start_capital - 1,
+            "cash": acc.cash,
+            "positions": {i: {"qty": q, "value": q * prices.get(i, 0.0)} for i, q in acc.positions.items()},
+            "max_drawdown": max_drawdown(values),
+            "fees_paid": ledger.fee_total(name),
+            "equity_series": _downsample(eq_series + [(now, equity_now)]),
+            "fills": ledger.fills(name, 30),
+        }
+        if name == "night_hour":
+            trips = ledger.round_trips(name)
+            closed = [t for t in trips if t["status"] == "closed"]
+            missed = [t for t in trips if t["status"] == "missed"]
+            attempted = len(closed) + len(missed)
+            fill_rate = len(closed) / attempted if attempted else None
+            stats = trade_stats([t["net_ret"] for t in reversed(closed)])
+            ideal = trade_stats([t["ideal_ret"] for t in reversed(trips) if t["ideal_ret"] is not None])
+            block.update(
+                trades=stats,
+                ideal=ideal,
+                fill_rate=fill_rate,
+                days=attempted,
+                round_trips=trips[:40],
+                legs={i: vars(l) for i, l in strat.legs.items()},
+                criteria=[
+                    {"label": f"≥ {NIGHT_MIN_DAYS} días operados", "ok": attempted >= NIGHT_MIN_DAYS,
+                     "value": attempted},
+                    {"label": f"≥ {NIGHT_MIN_FILL_RATE:.0%} órdenes límite ejecutadas",
+                     "ok": fill_rate is not None and fill_rate >= NIGHT_MIN_FILL_RATE, "value": fill_rate},
+                    {"label": "Gana después de comisiones reales", "ok": (stats["total_return"] or 0) > 0,
+                     "value": stats["total_return"]},
+                ],
+            )
+        elif name == "trend":
+            last = ledger.kv_get("trend.last_run")
+            days = (now - acc_created(ledger, name)) / 86400
+            block.update(
+                last_run=last,
+                criteria=[
+                    {"label": f"≥ {TREND_MIN_DAYS} días funcionando sin errores", "ok": days >= TREND_MIN_DAYS,
+                     "value": round(days, 1)},
+                    {"label": "Ejecuta lo que dice el modelo", "ok": last is not None and last.get("drift", 1) < 0.15,
+                     "value": last.get("drift") if last else None},
+                ],
+            )
+        out["strategies"][name] = block
+    return _clean(out)
+
+
+def acc_created(ledger: Ledger, strategy: str) -> float:
+    row = ledger.conn.execute("SELECT created_ts FROM accounts WHERE strategy=?", (strategy,)).fetchone()
+    return float(row["created_ts"]) if row else time.time()
+
+
+def write_state(path: Path, state: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(state, ensure_ascii=False, default=str), encoding="utf-8")
+    os.replace(tmp, path)

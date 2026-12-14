@@ -1,0 +1,106 @@
+"""Estado de mercado compartido en memoria: mejores precios y flujo de operaciones."""
+
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass, field
+from typing import Callable
+
+
+@dataclass(frozen=True)
+class Quote:
+    inst: str
+    bid: float
+    ask: float
+    bid_sz: float
+    ask_sz: float
+    ts: float  # segundos epoch
+
+    @property
+    def mid(self) -> float:
+        return (self.bid + self.ask) / 2
+
+
+@dataclass(frozen=True)
+class Trade:
+    inst: str
+    px: float
+    sz: float
+    side: str  # lado del agresor: "buy" o "sell"
+    ts: float
+    trade_id: str = ""
+
+
+@dataclass(frozen=True)
+class Liquidation:
+    inst: str
+    side: str
+    pos_side: str
+    px: float
+    sz: float
+    ts: float
+
+
+@dataclass(frozen=True)
+class Funding:
+    inst: str
+    rate: float
+    next_ts: float
+    ts: float
+
+
+@dataclass
+class MarketState:
+    quotes: dict[str, Quote] = field(default_factory=dict)
+    last_message_ts: float = 0.0
+    messages: int = 0
+    connected: bool = False
+    _trade_listeners: list[Callable[[Trade], None]] = field(default_factory=list)
+    _quote_listeners: list[Callable[[Quote], None]] = field(default_factory=list)
+    _liq_listeners: list[Callable[[Liquidation], None]] = field(default_factory=list)
+    _funding_listeners: list[Callable[[Funding], None]] = field(default_factory=list)
+
+    def subscribe_trades(self, fn: Callable[[Trade], None]) -> None:
+        self._trade_listeners.append(fn)
+
+    def subscribe_quotes(self, fn: Callable[[Quote], None]) -> None:
+        self._quote_listeners.append(fn)
+
+    def subscribe_liquidations(self, fn: Callable[[Liquidation], None]) -> None:
+        self._liq_listeners.append(fn)
+
+    def subscribe_funding(self, fn: Callable[[Funding], None]) -> None:
+        self._funding_listeners.append(fn)
+
+    def _touch(self) -> None:
+        self.last_message_ts = time.time()
+        self.messages += 1
+
+    def on_quote(self, q: Quote) -> None:
+        self._touch()
+        self.quotes[q.inst] = q
+        for fn in self._quote_listeners:
+            fn(q)
+
+    def on_trade(self, t: Trade) -> None:
+        self._touch()
+        for fn in self._trade_listeners:
+            fn(t)
+
+    def on_liquidation(self, liq: Liquidation) -> None:
+        self._touch()
+        for fn in self._liq_listeners:
+            fn(liq)
+
+    def on_funding(self, f: Funding) -> None:
+        self._touch()
+        for fn in self._funding_listeners:
+            fn(f)
+
+    def quote(self, inst: str, max_age: float | None = None, now: float | None = None) -> Quote | None:
+        q = self.quotes.get(inst)
+        if q is None:
+            return None
+        if max_age is not None and (now if now is not None else time.time()) - q.ts > max_age:
+            return None
+        return q

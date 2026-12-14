@@ -1,0 +1,15 @@
+# edge-lab: panel del laboratorio. Instalado en /etc/caddy/sites-enabled/edge-lab.caddy por deploy/setup.sh
+# e importado desde el Caddyfile principal. __HASH__ lo sustituye setup.sh (caddy hash-password).
+edge.yoqze.com {
+	encode zstd gzip
+	header X-Robots-Tag "noindex, nofollow"
+
+	basic_auth {
+		edge __HASH__
+	}
+
+	root * /var/www/edge-lab
+	@nocache path /state.json /index.html /
+	header @nocache Cache-Control "no-store"
+	file_server
+}

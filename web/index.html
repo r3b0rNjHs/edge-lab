@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>edge-lab</title>
+<style>
+  :root {
+    --bg: #0e1116; --panel: #161b22; --line: #262d36; --text: #e6edf3; --muted: #8b949e;
+    --up: #3fb950; --down: #f85149; --warn: #d29922; --accent: #58a6ff;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; background: rgba(14,17,22,.92); backdrop-filter: blur(6px);
+           border-bottom: 1px solid var(--line); padding: 12px 16px; display: flex; gap: 10px;
+           align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0 8px 0 0; letter-spacing: .3px; }
+  .chip { font: 12px var(--mono); padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line);
+          color: var(--muted); white-space: nowrap; }
+  .chip.ok { color: var(--up); border-color: rgba(63,185,80,.4); }
+  .chip.bad { color: var(--down); border-color: rgba(248,81,73,.4); }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; display: grid; gap: 16px;
+         grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px;
+            min-width: 0; }
+  section.wide { grid-column: 1 / -1; }
+  h2 { font-size: 15px; margin: 0 0 2px; }
+  .sub { color: var(--muted); font-size: 12.5px; margin-bottom: 12px; }
+  .big { font: 600 30px var(--mono); letter-spacing: -.5px; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+  .kpi { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+  .kpi b { display: block; font: 600 15px var(--mono); }
+  .kpi span { color: var(--muted); font-size: 11.5px; }
+  .up { color: var(--up); } .down { color: var(--down); } .muted { color: var(--muted); } .warn { color: var(--warn); }
+  svg.spark { width: 100%; height: 70px; display: block; }
+  ul.crit { list-style: none; padding: 0; margin: 10px 0 0; }
+  ul.crit li { padding: 6px 0; border-top: 1px dashed var(--line); display: flex; gap: 8px; font-size: 13.5px; }
+  ul.crit li i { font-style: normal; width: 18px; text-align: center; }
+  table { width: 100%; border-collapse: collapse; font: 12.5px var(--mono); }
+  th, td { text-align: left; padding: 5px 6px; border-top: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 500; }
+  .scroll { overflow-x: auto; margin-top: 10px; }
+  .log { font: 12.5px var(--mono); max-height: 320px; overflow-y: auto; }
+  .log div { padding: 4px 0; border-top: 1px solid var(--line); }
+  .log .t { color: var(--muted); margin-right: 6px; }
+  .tag { font: 11px var(--mono); padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line); }
+  .legs { display: grid; gap: 6px; }
+  .leg { display: flex; justify-content: space-between; font: 13px var(--mono); background: var(--bg);
+         border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; padding: 8px 16px 28px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧪 edge-lab</h1>
+  <span class="chip" id="feed">datos: …</span>
+  <span class="chip" id="age">actualizado: …</span>
+  <span class="chip" id="rec">grabadora: …</span>
+  <span class="chip">modo papel · 0 € en riesgo</span>
+</header>
+<main id="main"><section class="wide"><div class="muted">Cargando…</div></section></main>
+<footer>Laboratorio en papel. Las reglas de éxito se fijaron antes de ver resultados (README).</footer>
+
+<script>
+const fmtPct = (x, d = 2) => x == null ? "—" : (x >= 0 ? "+" : "") + (x * 100).toFixed(d) + "%";
+const fmtUsd = x => x == null ? "—" : x.toFixed(2) + " $";
+const cls = x => x == null ? "muted" : x > 0 ? "up" : x < 0 ? "down" : "muted";
+const ago = s => s == null ? "—" : s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`;
+const time = ts => new Date(ts * 1000).toLocaleString("es-ES", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function spark(points, start) {
+  if (!points || points.length < 2) return `<div class="sub">La curva aparecerá con los primeros datos.</div>`;
+  const xs = points.map(p => p[0]), ys = points.map(p => p[1]).concat([start]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const W = 300, H = 70, X = x => (x - x0) / ((x1 - x0) || 1) * W, Y = y => H - 4 - (y - y0) / ((y1 - y0) || 1) * (H - 8);
+  const d = points.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
+  const last = points[points.length - 1][1], color = last >= start ? "var(--up)" : "var(--down)";
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <line x1="0" x2="${W}" y1="${Y(start)}" y2="${Y(start)}" stroke="var(--line)" stroke-dasharray="3 3"/>
+    <path d="${d}" fill="none" stroke="${color}" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+function criteria(list) {
+  return `<ul class="crit">${(list || []).map(c => `<li><i>${c.ok ? "✅" : "⏳"}</i><span>${esc(c.label)}
+    <span class="muted">· ${typeof c.value === "number" && Math.abs(c.value) < 5 && !Number.isInteger(c.value) ? fmtPct(c.value, 1) : esc(c.value ?? "—")}</span></span></li>`).join("")}</ul>`;
+}
+
+function header(s, title, subtitle) {
+  return `<h2>${title}</h2><div class="sub">${subtitle}</div>
+    <div class="big ${cls(s.return)}">${fmtUsd(s.equity)}</div>
+    <div class="kpis">
+      <div class="kpi"><b class="${cls(s.return)}">${fmtPct(s.return)}</b><span>rentabilidad</span></div>
+      <div class="kpi"><b class="${s.max_drawdown < 0 ? "down" : "muted"}">${fmtPct(s.max_drawdown)}</b><span>peor caída</span></div>
+      <div class="kpi"><b>${fmtUsd(s.fees_paid)}</b><span>comisiones</span></div>
+    </div>${spark(s.equity_series, s.start_capital)}`;
+}
+
+function nightCard(s) {
+  const t = s.trades || {}, ideal = s.ideal || {};
+  const legs = Object.values(s.legs || {}).map(l => `<div class="leg"><span>${esc(l.inst)}</span>
+    <span class="tag">${esc(l.phase)}</span><span class="muted">${esc(l.day)}</span></div>`).join("");
+  const rows = (s.round_trips || []).map(r => `<tr><td>${esc(r.day)}</td><td>${esc(r.inst.replace("-USDT-SWAP", ""))}</td>
+    <td>${r.status === "closed" ? "cerrada" : "<span class='warn'>sin ejecutar</span>"}</td>
+    <td class="${cls(r.net_ret)}">${fmtPct(r.net_ret, 3)}</td><td class="${cls(r.ideal_ret)}">${fmtPct(r.ideal_ret, 3)}</td>
+    <td class="muted">${esc(r.note || "")}</td></tr>`).join("");
+  return `<section>${header(s, "🌙 Hora mágica", "Largo BTC/ETH en perpetuos de 21:00 a 23:00 UTC con órdenes límite")}
+    <div class="kpis">
+      <div class="kpi"><b>${t.n ?? 0}</b><span>operaciones</span></div>
+      <div class="kpi"><b>${t.win_rate == null ? "—" : Math.round(t.win_rate * 100) + "%"}</b><span>ganadoras</span></div>
+      <div class="kpi"><b>${t.profit_factor == null ? "—" : t.profit_factor.toFixed(2)}</b><span>ganado/perdido</span></div>
+      <div class="kpi"><b>${s.fill_rate == null ? "—" : Math.round(s.fill_rate * 100) + "%"}</b><span>órdenes ejecutadas</span></div>
+      <div class="kpi"><b class="${cls(t.expectancy)}">${fmtPct(t.expectancy, 3)}</b><span>media/operación</span></div>
+      <div class="kpi"><b class="${cls(ideal.total_return)}">${fmtPct(ideal.total_return)}</b><span>versión ideal</span></div>
+    </div>
+    ${legs ? `<div class="legs">${legs}</div>` : ""}
+    ${criteria(s.criteria)}
+    ${rows ? `<div class="scroll"><table><tr><th>día</th><th>par</th><th>estado</th><th>neto</th><th>ideal</th><th></th></tr>${rows}</table></div>` : ""}
+  </section>`;
+}
+
+function trendCard(s) {
+  const lr = s.last_run || {};
+  const targets = Object.entries(lr.targets || {}).sort((a, b) => b[1] - a[1])
+    .map(([c, w]) => `<tr><td>${esc(c)}</td><td>${(w * 100).toFixed(1)}%</td></tr>`).join("");
+  const pos = Object.entries(s.positions || {}).map(([i, p]) => `<tr><td>${esc(i)}</td><td>${fmtUsd(p.value)}</td></tr>`).join("");
+  return `<section>${header(s, "📈 Tendencia multi-activo", "14 monedas al contado · control de volatilidad · revisión diaria, rebalanceo semanal")}
+    <div class="sub">Último cálculo: ${lr.ts ? time(lr.ts) : "—"} · vela ${esc(lr.last_close_day || "—")} ·
+      objetivo en efectivo <b>${lr.cash_target == null ? "—" : Math.round(lr.cash_target * 100) + "%"}</b></div>
+    ${targets ? `<table><tr><th>objetivo</th><th>peso</th></tr>${targets}</table>`
+              : `<div class="sub">Sin posiciones objetivo: el filtro considera el mercado bajista y espera en efectivo.</div>`}
+    ${pos ? `<div class="scroll"><table><tr><th>cartera</th><th>valor</th></tr>${pos}</table></div>` : ""}
+    ${criteria(s.criteria)}
+  </section>`;
+}
+
+function render(st) {
+  const f = st.feed, age = Date.now() / 1000 - st.generated_ts;
+  const feed = document.getElementById("feed");
+  const live = f.connected && f.last_message_age != null && f.last_message_age < 30;
+  feed.textContent = `datos: ${live ? "en vivo" : "sin conexión"} (${f.mode})`;
+  feed.className = "chip " + (live ? "ok" : "bad");
+  const ageEl = document.getElementById("age");
+  ageEl.textContent = `actualizado hace ${ago(age)}`;
+  ageEl.className = "chip " + (age < 60 ? "ok" : "bad");
+  const r = st.recorder || {};
+  document.getElementById("rec").textContent = `grabadora: ${r.rows_per_min ?? 0} filas/min · ${r.days_stored ?? 0} días · ${r.disk_mb ?? 0} MB`;
+  const S = st.strategies || {};
+  const quotes = Object.entries(f.quotes || {}).map(([i, q]) => `<span class="chip">${esc(i.replace("-USDT-SWAP", ""))} ${((q.bid + q.ask) / 2).toLocaleString("es-ES")}</span>`).join(" ");
+  const events = (st.events || []).map(e => `<div><span class="t">${time(e.ts)}</span><span class="tag">${esc(e.strategy)}</span>
+    <span class="${e.level === "error" ? "down" : e.level === "warn" ? "warn" : ""}"> ${esc(e.message)}</span></div>`).join("");
+  document.getElementById("main").innerHTML =
+    (S.night_hour ? nightCard(S.night_hour) : "") + (S.trend ? trendCard(S.trend) : "") +
+    `<section class="wide"><h2>Registro</h2><div class="sub">Precios: ${quotes || "—"} · en marcha desde ${time(st.started_ts)}</div>
+     <div class="log">${events || "<div class='muted'>Sin eventos todavía.</div>"}</div></section>`;
+}
+
+async function load() {
+  try {
+    const r = await fetch("state.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    render(await r.json());
+  } catch (e) {
+    document.getElementById("feed").textContent = "sin conexión con el laboratorio";
+    document.getElementById("feed").className = "chip bad";
+  }
+}
+load();
+setInterval(load, 15000);
+</script>
+</body>
+</html>

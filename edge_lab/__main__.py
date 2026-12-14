@@ -1,0 +1,76 @@
+"""Uso:
+  python -m edge_lab run [--feed ws|rest] [--seconds N]   arrancar el laboratorio 24/7
+  python -m edge_lab trend-preview                        pesos objetivo de hoy (sin operar)
+  python -m edge_lab report                               resumen en texto de las estrategias
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import dataclasses
+import json
+import logging
+from pathlib import Path
+
+from .config import Settings
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(prog="edge_lab")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run")
+    r.add_argument("--feed", choices=["ws", "rest"])
+    r.add_argument("--seconds", type=float, help="parar tras N segundos (pruebas)")
+    sub.add_parser("trend-preview")
+    sub.add_parser("report")
+    args = p.parse_args()
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    settings = Settings.from_env(Path.cwd())
+
+    if args.cmd == "run":
+        from .app import App
+
+        if args.feed:
+            settings = dataclasses.replace(settings, feed_mode=args.feed)
+        asyncio.run(App(settings).run(duration=args.seconds))
+    elif args.cmd == "trend-preview":
+        from .okx import OkxRest
+        from .strategies.trend import TrendStrategy, target_weights
+
+        async def preview() -> None:
+            rest = OkxRest()
+
+            class _NoLedger:
+                def account(self, *a):
+                    from .ledger import PaperAccount
+                    return PaperAccount("trend", 0, 0)
+
+                def kv_get(self, *a):
+                    return {}
+
+            strat = TrendStrategy(_NoLedger(), rest, settings.trend_universe, 0, 0)
+            closes = await strat.load_closes()
+            w = target_weights(closes)
+            await rest.close()
+            print(f"Última vela diaria cerrada: {closes.index[-1].date()}")
+            for coin, weight in w.sort_values(ascending=False).items():
+                print(f"  {coin:5s} {weight:7.2%}")
+            print(f"  efectivo {1 - w.sum():7.2%}")
+
+        asyncio.run(preview())
+    elif args.cmd == "report":
+        state_file = settings.public_dir / "state.json"
+        if not state_file.exists():
+            raise SystemExit(f"No existe {state_file}: arranca primero el laboratorio")
+        state = json.loads(state_file.read_text())
+        for name, s in state["strategies"].items():
+            print(f"== {name}: equity {s['equity']:.2f} ({s['return']:+.2%}), caída máx {s['max_drawdown']:.2%}")
+            for c in s.get("criteria", []):
+                print(f"   [{'x' if c['ok'] else ' '}] {c['label']} → {c['value']}")
+
+
+if __name__ == "__main__":
+    main()

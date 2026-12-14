@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Actualiza y (re)arranca edge-lab. Se ejecuta como `deploy` en el VPS: a mano o desde GitHub Actions.
+set -euo pipefail
+APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+WEB_ROOT="${WEB_ROOT:-/var/www/edge-lab}"
+cd "$APP_DIR"
+
+if [ "${1:-}" != "--no-pull" ]; then
+  git fetch -q origin main
+  git reset -q --hard origin/main
+fi
+
+.venv/bin/pip install -q -e ".[dev]"
+.venv/bin/python -m pytest -q   # no se despliega nada que no pase los tests
+mkdir -p logs data
+cp web/index.html "$WEB_ROOT/index.html"
+
+if pm2 describe edge-lab >/dev/null 2>&1; then
+  pm2 restart edge-lab --update-env
+else
+  pm2 start deploy/ecosystem.config.cjs
+fi
+echo "edge-lab desplegado: $(git rev-parse --short HEAD)"

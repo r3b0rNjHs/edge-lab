@@ -1,0 +1,23 @@
+# edge-lab
+
+Laboratorio personal 24/7 de estrategias de trading **en papel** (OKX, datos públicos). Python 3.12 en el
+VPS de yoqze (Ubuntu 24.04), PM2 + Caddy como Hanyo. Idioma del proyecto: español (código en inglés,
+textos, logs y documentación en español).
+
+## Principios
+
+1. **Evidencia antes que dinero.** Nada pasa a dinero real sin cumplir las reglas de éxito del README, que
+   están fijadas de antemano: no cambiarlas a la vista de resultados.
+2. **Simulación conservadora.** Órdenes límite solo se ejecutan si el precio las atraviesa; comisiones reales;
+   nunca suponer mejor ejecución que la que se tendría en vivo.
+3. **Sin mirar al futuro.** Toda decisión usa solo datos disponibles en ese momento (velas cerradas).
+4. **Nada de secretos en el repositorio.** `.env` está ignorado. Para dinero real: claves de API sin permiso
+   de retiro.
+5. **Ligero.** El VPS comparte recursos con otros servicios: un solo proceso asyncio, SQLite, < 400 MB.
+6. **Tests.** `python -m pytest -q` debe pasar; deploy.sh no despliega si fallan.
+
+## Mapa
+
+- `edge_lab/app.py` orquesta los bucles; `strategies/` contiene la lógica de cada estrategia.
+- `edge_lab/dashboard.py` define las reglas de éxito que muestra el panel.
+- `research/` contiene los backtests que justifican cada estrategia (`RESULTS.md`).

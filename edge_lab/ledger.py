@@ -1,0 +1,153 @@
+"""Contabilidad en papel: cuentas, ejecuciones, operaciones cerradas, equity y eventos (SQLite)."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+SCHEMA = """
+PRAGMA journal_mode=WAL;
+CREATE TABLE IF NOT EXISTS accounts (strategy TEXT PRIMARY KEY, cash REAL, positions TEXT, start_capital REAL,
+                                     created_ts REAL);
+CREATE TABLE IF NOT EXISTS fills (id INTEGER PRIMARY KEY, ts REAL, strategy TEXT, inst TEXT, side TEXT, qty REAL,
+                                  px REAL, notional REAL, fee REAL, liquidity TEXT, note TEXT);
+CREATE TABLE IF NOT EXISTS round_trips (id INTEGER PRIMARY KEY, strategy TEXT, inst TEXT, day TEXT, status TEXT,
+                                        entry_ts REAL, exit_ts REAL, entry_px REAL, exit_px REAL, qty REAL,
+                                        gross_ret REAL, net_ret REAL, fees REAL, ideal_ret REAL, note TEXT);
+CREATE TABLE IF NOT EXISTS equity (ts REAL, strategy TEXT, equity REAL, cash REAL, exposure REAL);
+CREATE TABLE IF NOT EXISTS events (ts REAL, level TEXT, strategy TEXT, message TEXT);
+CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT);
+CREATE INDEX IF NOT EXISTS equity_idx ON equity (strategy, ts);
+"""
+
+
+@dataclass
+class PaperAccount:
+    strategy: str
+    cash: float
+    start_capital: float
+    positions: dict[str, float] = field(default_factory=dict)
+
+    def apply_fill(self, side: str, inst: str, qty: float, px: float, fee_rate: float) -> float:
+        """Aplica una ejecución. Devuelve la comisión pagada (en USDT)."""
+        if qty <= 0 or px <= 0:
+            raise ValueError("qty y px deben ser positivos")
+        notional = qty * px
+        fee = notional * fee_rate
+        if side == "buy":
+            self.cash -= notional + fee
+            self.positions[inst] = self.positions.get(inst, 0.0) + qty
+        elif side == "sell":
+            held = self.positions.get(inst, 0.0)
+            if qty > held * (1 + 1e-9):
+                raise ValueError(f"venta de {qty} {inst} con solo {held} en cartera (solo largos)")
+            self.cash += notional - fee
+            left = held - qty
+            if abs(left) < 1e-12:
+                self.positions.pop(inst, None)
+            else:
+                self.positions[inst] = left
+        else:
+            raise ValueError(side)
+        return fee
+
+    def equity(self, prices: dict[str, float]) -> float:
+        return self.cash + sum(q * prices.get(i, 0.0) for i, q in self.positions.items())
+
+    def exposure(self, prices: dict[str, float]) -> float:
+        eq = self.equity(prices)
+        return sum(q * prices.get(i, 0.0) for i, q in self.positions.items()) / eq if eq > 0 else 0.0
+
+
+class Ledger:
+    def __init__(self, path: Path | str):
+        if isinstance(path, Path):
+            path.parent.mkdir(parents=True, exist_ok=True)
+        self.conn = sqlite3.connect(str(path))
+        self.conn.row_factory = sqlite3.Row
+        self.conn.executescript(SCHEMA)
+
+    def close(self) -> None:
+        self.conn.close()
+
+    # --- cuentas ---------------------------------------------------------
+    def account(self, strategy: str, capital: float) -> PaperAccount:
+        row = self.conn.execute("SELECT * FROM accounts WHERE strategy=?", (strategy,)).fetchone()
+        if row:
+            return PaperAccount(strategy, row["cash"], row["start_capital"], json.loads(row["positions"]))
+        acc = PaperAccount(strategy, capital, capital)
+        with self.conn:
+            self.conn.execute(
+                "INSERT INTO accounts VALUES (?,?,?,?,?)", (strategy, capital, "{}", capital, time.time())
+            )
+        return acc
+
+    def save_account(self, acc: PaperAccount) -> None:
+        with self.conn:
+            self.conn.execute(
+                "UPDATE accounts SET cash=?, positions=? WHERE strategy=?",
+                (acc.cash, json.dumps(acc.positions), acc.strategy),
+            )
+
+    # --- registros ---------------------------------------------------------
+    def record_fill(self, strategy: str, inst: str, side: str, qty: float, px: float, fee: float,
+                    liquidity: str, ts: float, note: str = "") -> None:
+        with self.conn:
+            self.conn.execute(
+                "INSERT INTO fills (ts,strategy,inst,side,qty,px,notional,fee,liquidity,note) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                (ts, strategy, inst, side, qty, px, qty * px, fee, liquidity, note),
+            )
+
+    def record_round_trip(self, **kw) -> None:
+        cols = ("strategy", "inst", "day", "status", "entry_ts", "exit_ts", "entry_px", "exit_px", "qty",
+                "gross_ret", "net_ret", "fees", "ideal_ret", "note")
+        with self.conn:
+            self.conn.execute(
+                f"INSERT INTO round_trips ({','.join(cols)}) VALUES ({','.join('?' * len(cols))})",
+                tuple(kw.get(c) for c in cols),
+            )
+
+    def record_equity(self, strategy: str, ts: float, equity: float, cash: float, exposure: float) -> None:
+        with self.conn:
+            self.conn.execute("INSERT INTO equity VALUES (?,?,?,?,?)", (ts, strategy, equity, cash, exposure))
+
+    def event(self, level: str, strategy: str, message: str, ts: float | None = None) -> None:
+        with self.conn:
+            self.conn.execute("INSERT INTO events VALUES (?,?,?,?)", (ts or time.time(), level, strategy, message))
+
+    def kv_get(self, key: str, default=None):
+        row = self.conn.execute("SELECT value FROM kv WHERE key=?", (key,)).fetchone()
+        return json.loads(row["value"]) if row else default
+
+    def kv_set(self, key: str, value) -> None:
+        with self.conn:
+            self.conn.execute("INSERT OR REPLACE INTO kv VALUES (?,?)", (key, json.dumps(value)))
+
+    # --- consultas para el panel --------------------------------------------
+    def equity_series(self, strategy: str, since: float = 0.0) -> list[tuple[float, float]]:
+        rows = self.conn.execute(
+            "SELECT ts, equity FROM equity WHERE strategy=? AND ts>=? ORDER BY ts", (strategy, since)
+        ).fetchall()
+        return [(r["ts"], r["equity"]) for r in rows]
+
+    def round_trips(self, strategy: str, limit: int | None = None) -> list[dict]:
+        q = "SELECT * FROM round_trips WHERE strategy=? ORDER BY id DESC"
+        rows = self.conn.execute(q + (f" LIMIT {int(limit)}" if limit else ""), (strategy,)).fetchall()
+        return [dict(r) for r in rows]
+
+    def fills(self, strategy: str, limit: int = 50) -> list[dict]:
+        rows = self.conn.execute(
+            "SELECT * FROM fills WHERE strategy=? ORDER BY id DESC LIMIT ?", (strategy, limit)
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def events(self, limit: int = 50) -> list[dict]:
+        rows = self.conn.execute("SELECT * FROM events ORDER BY ts DESC LIMIT ?", (limit,)).fetchall()
+        return [dict(r) for r in rows]
+
+    def fee_total(self, strategy: str) -> float:
+        row = self.conn.execute("SELECT COALESCE(SUM(fee),0) AS f FROM fills WHERE strategy=?", (strategy,)).fetchone()
+        return float(row["f"])
