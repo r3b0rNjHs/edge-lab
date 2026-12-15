@@ -90,8 +90,8 @@ Se actualiza en cada cambio. Las reglas de éxito de cada estrategia están en e
 
 ## Descartado (con datos; detalles en research/RESULTS.md)
 
-- Fin de semana en perpetuos de Hyperliquid (corregir o seguir el lunes): sin ventaja en 61 fines de semana (§27).
-Arbitraje de funding BTC/ETH hoy (rinde menos que una Letra), reglas ICT (~550 variantes = azar), momentum
+Fin de semana en perpetuos de Hyperliquid (corregir o seguir el lunes; sin ventaja en 61 fines de semana, §27),
+arbitraje de funding BTC/ETH hoy (rinde menos que una Letra), reglas ICT (~550 variantes = azar), momentum
 intradía, estacionalidad semanal, rotación entre criptomonedas, vender opciones del S&P (peor que el índice
 ajustado por riesgo), sentimiento Fear & Greed, rejillas finas, *matched betting* (decisión del usuario),
 Polymarket/Kalshi (bloqueados en España), carry de funding direccional en Hyperliquid (§18, repetir con
