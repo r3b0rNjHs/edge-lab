@@ -282,7 +282,10 @@ const ago = s => s == null ? "—" : s < 90 ? `${Math.round(s)} s` : s < 5400 ? 
 const time = ts => ts ? new Date(ts * 1000).toLocaleString("es-ES", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const strip = s => String(s ?? "").replace(/^[\p{Extended_Pictographic}️‍\s]+/u, "");
-const short = i => String(i ?? "").replace("-USDT-SWAP", "").replace("HL:", "").replace("xyz:", "");
+const NAMES = { "NQ=F": "Nasdaq (MNQ)", "RTY=F": "Russell 2000 (M2K)", "GC=F": "Oro (MGC)", "^GDAXI": "DAX", "^IBEX": "IBEX 35",
+  "^N225": "Nikkei 225", "^HSI": "Hang Seng", "^KS11": "KOSPI", "^NSEI": "Nifty 50", QQQ: "Nasdaq-100 (QQQ)", SMH: "Semiconductores (SMH)",
+  SPY: "S&P 500 (SPY)", "xyz:XYZ100": "Nasdaq-100", "xyz:EWY": "Corea (EWY)", "xyz:INTC": "Intel", "xyz:TSLA": "Tesla" };
+const short = i => NAMES[i] || String(i ?? "").replace("-USDT-SWAP", "").replace("HL:", "").replace("xyz:", "");
 // Si falta algún archivo de vendor/, el panel sigue funcionando (sin iconos o sin gráficos)
 const ICON_SET = typeof ICONS !== "undefined" ? ICONS : {};
 const HAS_CHARTS = typeof LightweightCharts !== "undefined";
@@ -541,7 +544,7 @@ function splitLine(s) {
   const open = Object.keys(s.positions || {}).length;
   return `<div class="split" title="La rentabilidad es la suma de las dos: lo cerrado ya está ganado o perdido; lo abierto cambia con el precio hasta que se cierre">
     <span>${icon("lock")}cerrado <b class="${cls(s.closed_pnl)}">${sUsd(s.closed_pnl)}</b></span>
-    <span>${icon("radio")}abierto ahora <b class="${open ? cls(s.open_pnl) : "muted"}">${open ? sUsd(s.open_pnl) : "nada"}</b></span></div>`;
+    <span>${icon("radio")}abierto ahora${(s.open_positions || []).length ? " (" + s.open_positions.map(p => short(p.inst)).join(", ") + ")" : ""} <b class="${open ? cls(s.open_pnl) : "muted"}">${open ? sUsd(s.open_pnl) : "nada"}</b></span></div>`;
 }
 function cardHead(k, s, dir) {
   const m = meta(k, s), st = s.halted ? "detenida" : dir?.status || "en prueba", n = nowLine(k, s);
@@ -563,8 +566,17 @@ function robNote(k) {
   return `<p class="note rob">${icon("shield-check")}<b>Robustez histórica:</b> <span class="pill ${cls}">${esc(r.nota)}</span>
     ${esc(r.detalle.join(" · "))}. <span class="muted">${esc(ui.ROB.meta.aviso)} (${esc(ui.ROB.meta.fecha)})</span></p>`;
 }
+/* Posiciones abiertas con su precio de entrada y lo que van ganando o perdiendo ahora */
+function openTable(s) {
+  const P = s.open_positions || [];
+  if (!P.length) return "";
+  const rows = P.map(p => `<tr><td>${esc(short(p.inst))}</td><td>${p.side === "long" ? "comprado" : "vendido"}</td>
+    <td class="n">${fmtPx(p.entry)}</td><td class="n">${fmtPx(p.price)}</td><td class="n">${fmtUsd(p.value)}</td>
+    <td class="n ${cls(p.pnl)}">${sUsd(p.pnl)} <span class="faint">${fmtPct(p.pnl_pct)}</span></td></tr>`).join("");
+  return `<h5>Abiertas ahora</h5>` + table(["mercado", "lado", "entrada#", "ahora#", "tamaño#", "resultado#"], rows);
+}
 const cardBody = (k, s) => `<details data-key="${k}" ${ui.open.has(k) ? "open" : ""}><summary>${icon("list-filter")}Detalles, reglas y operaciones${icon("chevron-down", "chev")}</summary>
-  <div class="inner">${robNote(k)}${body(k, s)}</div></details>`;
+  <div class="inner">${robNote(k)}${openTable(s)}${body(k, s)}</div></details>`;
 
 function patchCards(box, items) {
   const have = new Map([...box.children].map(el => [el.dataset.key, el]));

@@ -82,15 +82,19 @@ def build_state(ledger: Ledger, market: MarketState, recorder: MarketRecorder | 
             complete = all(inst in prices for inst in acc.positions)
             equity_now = acc.equity(prices) if complete else (eq_series[-1][1] if eq_series else acc.start_capital)
         values = [v for _, v in eq_series] + [equity_now]
-        open_pnl = None  # resultado de lo que sigue abierto, a precio de ahora
+        open_pnl, open_rows = None, []  # lo que sigue abierto, a precio de ahora
         if not hasattr(strat, "total_equity") and all(i in prices for i in acc.positions):
             open_pnl = 0.0
             for inst, q in acc.positions.items():
                 pos, avg = ledger.open_cost(name, inst)
-                if abs(pos - q) > 1e-6 * max(abs(q), 1e-12):  # el historial no explica la posición: no se adivina
-                    open_pnl = None
+                if abs(pos - q) > 1e-6 * max(abs(q), 1e-12) or avg <= 0:  # el historial no lo explica: no se adivina
+                    open_pnl, open_rows = None, []
                     break
-                open_pnl += (prices[inst] - avg) * q
+                pnl = (prices[inst] - avg) * q
+                open_pnl += pnl
+                open_rows.append({"inst": inst, "side": "long" if q > 0 else "short", "qty": abs(q), "entry": avg,
+                                  "price": prices[inst], "value": abs(q) * prices[inst], "pnl": pnl,
+                                  "pnl_pct": (prices[inst] / avg - 1) * (1 if q > 0 else -1)})
         block = {
             "start_capital": acc.start_capital,
             "equity": equity_now,
@@ -99,6 +103,7 @@ def build_state(ledger: Ledger, market: MarketState, recorder: MarketRecorder | 
             "positions": {i: {"qty": q, "value": q * prices.get(i, 0.0)} for i, q in acc.positions.items()},
             "max_drawdown": max_drawdown(values),
             "open_pnl": open_pnl,
+            "open_positions": open_rows,
             "closed_pnl": None if open_pnl is None else equity_now - acc.start_capital - open_pnl,
             "fees_paid": ledger.fee_total(name),
             "equity_series": _downsample(eq_series + [(now, equity_now)]),

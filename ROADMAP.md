@@ -242,4 +242,5 @@ cuadran. Corregido:
 - Tarjetas: línea "cerrado / abierto ahora" bajo la rentabilidad. Lo cerrado ya está ganado o perdido (comisiones
   y funding incluidos); lo abierto es la posición actual a precio de ahora (precio medio reconstruido con todas las
   ejecuciones). "Ganadoras" pasa a "ganadoras (cerradas)". No se muestra si el historial no explica la posición
-  (liquidez, que se valora aparte).
+  (liquidez, que se valora aparte). Dentro de "Detalles": tabla "Abiertas ahora" con mercado, lado, entrada,
+  precio actual, tamaño y resultado; nombres legibles de los mercados (DAX, Nasdaq…).
