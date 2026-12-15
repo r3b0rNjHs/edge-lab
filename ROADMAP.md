@@ -280,8 +280,10 @@ mejora → v4 en papel en paralelo; la v3 no se toca.
   Indicio débil: de 1 a 5 min tras una pérdida el precio va algo en contra (markout −0,2 % a 15 min, n=31); la pausa
   de 2 min mejora solo en la segunda mitad. Límite: todo juzgado con las reglas de la v4, que casi no pierden.
   Conclusión: la pausa no es de donde salen las pérdidas; lo que funciona tras pérdidas es cambiar las reglas de
-  salida (v4) y, a nivel de moneda, el freno de la adaptativa. **Propuesta pendiente del usuario:** quitar la pausa
-  en v5 y v6 (aún sin operaciones), dejar v2/v3/v4 como están y repetir el análisis en la revisión del 14-01.
+  salida (v4) y, a nivel de moneda, el freno de la adaptativa.
+- **Decisión del usuario (15-12):** no tocar las versiones en marcha y crear otras nuevas («estamos muy al
+  principio, no descartar nada»): **v7, v8 y v9** = v4, v5 y v6 sin pausa. La adaptativa puede elegir también sus
+  reglas, y ahora aplica la pausa de la versión elegida. Repetir `mm_cooldown.py` en la revisión del 14-01.
 
 ## Capa adaptativa (propuesta, 15-12-2026)
 

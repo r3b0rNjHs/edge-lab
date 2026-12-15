@@ -29,7 +29,7 @@ from .strategies.grid import GridStrategy
 from .chain import ChainError, UniV3PoolReader
 from .strategies.liquidity import VARIANTS, LiquidityStrategy
 from .strategies.market_maker import MarketMakerStrategy
-from .strategies.market_maker_v2 import MarketMakerV2, MarketMakerV3, MarketMakerV4, MarketMakerV5, MarketMakerV6, SpreadScanner
+from .strategies.market_maker_v2 import MarketMakerV2, MarketMakerV3, MarketMakerV4, MarketMakerV5, MarketMakerV6, MarketMakerV7, MarketMakerV8, MarketMakerV9, SpreadScanner
 from .strategies.mm_adaptive import MarketMakerAdaptive
 from .strategies.overnight import OvernightStrategy
 from .strategies.rsi2 import Rsi2Strategy
@@ -117,6 +117,10 @@ class App:
             self.ledger, self.market, self.scanner, settings.paper_capital,
             settings.perp_maker_fee, settings.perp_taker_fee, notify=self.notifier,
         )
+        self.mm7, self.mm8, self.mm9 = (cls(
+            self.ledger, self.market, self.scanner, settings.paper_capital,
+            settings.perp_maker_fee, settings.perp_taker_fee, notify=self.notifier,
+        ) for cls in (MarketMakerV7, MarketMakerV8, MarketMakerV9))
         self.mma = MarketMakerAdaptive(
             self.ledger, self.market, self.scanner, settings.paper_capital,
             settings.perp_maker_fee, settings.perp_taker_fee, notify=self.notifier,
@@ -158,13 +162,13 @@ class App:
             settings.paper_capital, notify=self.notifier,
         )
         self.strategies = {"night_hour": self.night, "trend": self.trend, "breakout": self.breakout,
-                           "market_maker": self.mm, "market_maker_v2": self.mm2, "market_maker_v3": self.mm3, "market_maker_v4": self.mm4, "market_maker_v5": self.mm5, "market_maker_v6": self.mm6, "market_maker_adapt": self.mma, **{lp.name: lp for lp in self.lps}, "grid": self.grid,
+                           "market_maker": self.mm, "market_maker_v2": self.mm2, "market_maker_v3": self.mm3, "market_maker_v4": self.mm4, "market_maker_v5": self.mm5, "market_maker_v6": self.mm6, "market_maker_v7": self.mm7, "market_maker_v8": self.mm8, "market_maker_v9": self.mm9, "market_maker_adapt": self.mma, **{lp.name: lp for lp in self.lps}, "grid": self.grid,
                            "arbitrage": self.arb, "overnight": self.overnight,
                            "world_overnight": self.world, "rsi2": self.rsi2,
                            "asia_overnight": self.asia, "ibs": self.ibs, "ibs_hl": self.ibs_hl,
                            "ibs_hl_ewy": self.ibs_hl_ewy,
                            "ibs_hl_intc": self.ibs_hl_intc, "rev_hl_tsla": self.rev_hl_tsla}
-        self.ticking = (self.night, self.breakout, self.mm, self.mm2, self.mm3, self.mm4, self.mm5, self.mm6, self.mma, self.grid, self.arb)
+        self.ticking = (self.night, self.breakout, self.mm, self.mm2, self.mm3, self.mm4, self.mm5, self.mm6, self.mm7, self.mm8, self.mm9, self.mma, self.grid, self.arb)
 
     # --- bucles ----------------------------------------------------------
     async def feed_loop(self) -> None:
@@ -188,7 +192,7 @@ class App:
         aunque salgan y entren de la selección, para poder diagnosticar la estrategia con su libro completo."""
         now = time.time()
         seen = self.__dict__.setdefault("_dyn_seen", {})
-        for inst in self.mm2.wanted() | self.mm3.wanted() | self.mm4.wanted() | self.mm5.wanted() | self.mm6.wanted() | self.mma.wanted():
+        for inst in self.mm2.wanted() | self.mm3.wanted() | self.mm4.wanted() | self.mm5.wanted() | self.mm6.wanted() | self.mm7.wanted() | self.mm8.wanted() | self.mm9.wanted() | self.mma.wanted():
             seen[inst] = now
         for inst in [i for i, t in seen.items() if now - t > 86400]:
             del seen[inst]

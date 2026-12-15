@@ -227,3 +227,22 @@ def test_v5_closes_at_first_negative_mid_and_v6_at_02pct(tmp_path):
     q(market, 99.7, 99.9, T0 + 60)
     v6.tick(T0 + 60)
     assert ledger.round_trips("market_maker_v6")[0]["note"] == "long taker-stop"
+
+
+def test_v7_to_v9_have_no_cooldown_after_a_loss(tmp_path):
+    from edge_lab.strategies.market_maker_v2 import MarketMakerV5, MarketMakerV8
+    ledger, market, scanner, _ = setup(tmp_path)
+    v5 = MarketMakerV5(ledger, market, scanner, 100.0, FEE_M, FEE_T)
+    v8 = MarketMakerV8(ledger, market, scanner, 100.0, FEE_M, FEE_T)
+    assert v8.cfg.stop_on_mid and v8.cfg.stop_bp == 0 and v8.cfg.cooldown_secs == 0
+    q(market, 100.0, 100.5, T0)
+    v5.tick(T0); v8.tick(T0)
+    market.on_trade(Trade(X, 100.01, 1.0, "sell", T0 + 1))
+    q(market, 99.98, 100.02, T0 + 30)  # medio en contra: las dos cierran con pérdida
+    v5.tick(T0 + 30); v8.tick(T0 + 30)
+    assert ledger.round_trips("market_maker_v5")[0]["net_ret"] < 0
+    assert ledger.round_trips("market_maker_v8")[0]["net_ret"] < 0
+    q(market, 100.0, 100.5, T0 + 40)
+    v5.tick(T0 + 40); v8.tick(T0 + 40)
+    assert not v5.orders.get(X)  # v5: 5 min de pausa
+    assert v8.orders[X]["buy"] and v8.orders[X]["sell"]  # v8: vuelve a cotizar al momento

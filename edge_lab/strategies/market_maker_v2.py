@@ -313,6 +313,7 @@ class MarketMakerV2:
         self._dirty = True
 
     def _close_trip(self, inst: str, px: float, ts: float, fee: float, how: str) -> None:
+        cooldown = self._exit_cfg(inst).cooldown_secs  # antes de quitar el inventario (la adaptativa lo usa)
         inv = self.inv.pop(inst, None)
         if inv is None:
             return
@@ -325,8 +326,8 @@ class MarketMakerV2:
             entry_px=inv["entry_px"], exit_ts=ts, exit_px=px, qty=inv["qty"], gross_ret=gross, net_ret=net,
             fees=inv["fee"] + fee, ideal_ret=inv.get("spread"), note=f"{inv['side']} {how}",
         )
-        if net < 0:
-            self.cooldown[inst] = ts + self.cfg.cooldown_secs
+        if net < 0 and cooldown > 0:
+            self.cooldown[inst] = ts + cooldown
         self._count("trips")
 
     def _check_kill(self, now: float) -> None:
@@ -441,3 +442,36 @@ class MarketMakerV6(MarketMakerV4):
     TITLE = "🔁 Microtransacciones v6"
     SUBTITLE = "La v4 con stop al 0,2 %: corta pronto las pérdidas, con un pequeño margen"
     DEFAULT_CFG = MMv2Config(stop_bp=20.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0)
+
+
+# --- Sin pausa tras pérdidas (15-12-2026) ----------------------------------------------------------------------------
+# research/mm_cooldown.py (412 entradas, 66 pérdidas): ninguna pausa mejoraba a no hacer pausa en las dos mitades, y
+# la de 5 min era algo peor en las dos (quitaba entradas que ganaban +0,02 % de media). Decisión del usuario: no
+# cambiar las versiones en marcha y probarlo con versiones nuevas, iguales a v4/v5/v6 salvo la pausa (0 s).
+
+class MarketMakerV7(MarketMakerV4):
+    """Microtransacciones v7: la v4 sin pausa tras pérdidas."""
+
+    name = "market_maker_v7"
+    TITLE = "🔁 Microtransacciones v7"
+    SUBTITLE = "La v4 sin pausa de 5 min tras una operación con pérdidas"
+    DEFAULT_CFG = MMv2Config(stop_bp=1000.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, cooldown_secs=0.0)
+
+
+class MarketMakerV8(MarketMakerV4):
+    """Microtransacciones v8: la v5 (cierra al primer negativo) sin pausa tras pérdidas."""
+
+    name = "market_maker_v8"
+    TITLE = "🔁 Microtransacciones v8"
+    SUBTITLE = "La v5 (cierra en cuanto el precio medio va en contra) sin pausa tras pérdidas"
+    DEFAULT_CFG = MMv2Config(stop_bp=0.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, stop_on_mid=True,
+                             cooldown_secs=0.0)
+
+
+class MarketMakerV9(MarketMakerV4):
+    """Microtransacciones v9: la v6 (stop al 0,2 %) sin pausa tras pérdidas."""
+
+    name = "market_maker_v9"
+    TITLE = "🔁 Microtransacciones v9"
+    SUBTITLE = "La v6 (stop al 0,2 %) sin pausa tras pérdidas"
+    DEFAULT_CFG = MMv2Config(stop_bp=20.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, cooldown_secs=0.0)

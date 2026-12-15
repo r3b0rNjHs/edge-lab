@@ -47,6 +47,7 @@ sys.argv = _argv
 
 ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("data")
 STRATEGIES = ("market_maker_v2", "market_maker_v3", "market_maker_v4", "market_maker_v5", "market_maker_v6",
+              "market_maker_v7", "market_maker_v8", "market_maker_v9",
               "market_maker_adapt")
 SLIP = 0.0013  # deslizamiento medio de los stops reales de la v2 (diagnóstico del 15-12)
 V4 = dict(stop=0.10, hold=30, extra=210)  # reglas de salida comunes para juzgar todas las entradas

@@ -158,7 +158,7 @@ KEYS = {"🌙 Hora mágica": "night_hour", "⚡ Ruptura": "breakout", "📈 Tend
         "📊 IBS Intel en Hyperliquid": "ibs_hl_intc", "↩️ Reversión Tesla en Hyperliquid": "rev_hl_tsla"}
 NAMES = {"BTCUSDT": "BTC", "ETHUSDT": "ETH", "^GDAXI": "DAX", "^IBEX": "IBEX 35", "^N225": "Nikkei", "^HSI": "Hang Seng",
          "^KS11": "KOSPI", "^NSEI": "Nifty 50"}
-EXPERIMENTS = ["market_maker", "market_maker_v2", "market_maker_v3", "market_maker_v4", "market_maker_v5", "market_maker_v6", "market_maker_adapt", "grid", "arbitrage", "lp_wide", "lp_hedged"]
+EXPERIMENTS = ["market_maker", "market_maker_v2", "market_maker_v3", "market_maker_v4", "market_maker_v5", "market_maker_v6", "market_maker_v7", "market_maker_v8", "market_maker_v9", "market_maker_adapt", "grid", "arbitrage", "lp_wide", "lp_hedged"]
 
 
 def write_panel_notes(out: pd.DataFrame, path: str = "web/robustez.json") -> None:
