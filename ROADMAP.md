@@ -14,6 +14,7 @@ Se actualiza en cada cambio. Las reglas de éxito de cada estrategia están en e
 | 📊 Rejilla (ETH) | 14-12-2026 | ~12-02-2027 (60 días, comparada con la liquidez) |
 | 🔀 Arbitraje entre exchanges (medición) | 14-12-2026 | ~12-02-2027 |
 | 🔁 Microtransacciones v2 + escáner | 14-12-2026 | ~13-01-2027 (30 días) |
+| 🔁 Microtransacciones v3 | 15-12-2026 | ~14-01-2027 (30 días, comparada con la v2) |
 | 🌃 Deriva nocturna (micro futuros CME) | 14-12-2026 | ~marzo 2027 (60 noches) |
 | 🌏 Deriva nocturna internacional (DAX, IBEX, Nikkei, Hang Seng) | 14-12-2026 | ~marzo 2027 (60 noches por mercado) |
 | 📉 RSI(2) S&P 500 | 14-12-2026 | ~finales de 2027 (10 operaciones) |
@@ -72,7 +73,9 @@ con cada una, para no perderlo.
     6 a 12 h es lo peor. No se aplica: se vuelve a comprobar con los días nuevos cuando salte el freno.
 - **Pendiente:**
   1. ~~Ejecutar el diagnóstico en el VPS y revisarlo con el usuario.~~ Hecho el 15-12.
-  2. Decidir con el usuario la v3 (candidatas: filtro de tendencia, inclinar las órdenes según la posición,
+  2. ✅ 15-12: el usuario decide lanzar la **v3** en papel en paralelo a la v2 (stop 3 %, 30 min; reglas en el
+     README). Revisión: ~14-01-2027 (30 días), comparando v2 y v3 por operación en los mismos días.
+  2b. (Antes) diseñar la v3 (candidatas: filtro de tendencia, inclinar las órdenes según la posición,
      otro stop/tiempo, más spread o varias monedas). Fijar sus reglas antes de probarla.
   3. Cuando salte el freno de la v2: repetir el diagnóstico con todas sus operaciones y lanzar la v3 en papel.
 
@@ -83,6 +86,7 @@ IBS EE. UU., RSI(2), tendencia, ruptura · las cuatro de Hyperliquid · Microtra
 
 ## Hecho recientemente
 
+- Microtransacciones v3 en papel (15-12-2026), en paralelo a la v2: stop al 3 % y hasta 30 min por operación.
 - La grabadora también guarda el libro de las monedas que elige el escáner de la v2 (antes solo las fijas).
 - Comando `python -m edge_lab analizar <estrategia>`: informe completo de una estrategia (reglas, robustez, operaciones cerradas por mercado y tipo de cierre, comisiones, curva por día y últimos eventos) para revisarlas una a una con el usuario.
 - 14-12-2026: panel rediseñado (camino A: un solo HTML, sin compilar). Pestañas Resumen · Estrategias ·

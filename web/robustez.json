@@ -1,125 +1,131 @@
 {
- "meta": {
-  "fecha": "2026-12-15",
-  "fuente": "research/robust_paper.py · RESULTS §26",
-  "aviso": "Indicio con incertidumbre, no un veredicto: se valora en la revisión de cada estrategia."
- },
- "estrategias": {
-  "night_hour": {
-   "nota": "dudosa",
-   "detalle": [
-    "BTC: dudosa: no aguanta costes ×3 (Sharpe -1.62); pierde en el tercio 3",
-    "ETH: dudosa: no aguanta costes ×3 (Sharpe -0.67)"
-   ]
+  "meta": {
+    "fecha": "2026-12-15",
+    "fuente": "research/robust_paper.py · RESULTS §26",
+    "aviso": "Indicio con incertidumbre, no un veredicto: se valora en la revisión de cada estrategia."
   },
-  "breakout": {
-   "nota": "mixta",
-   "detalle": [
-    "BTC: dudosa: no aguanta costes ×3 (Sharpe 0.34 frente a mantener 0.59)",
-    "ETH: sólida"
-   ]
-  },
-  "trend": {
-   "nota": "sólida",
-   "detalle": [
-    "17 criptomonedas: sólida"
-   ]
-  },
-  "overnight": {
-   "nota": "sólida",
-   "detalle": [
-    "QQQ: sólida",
-    "IWM: sólida"
-   ]
-  },
-  "world_overnight": {
-   "nota": "mixta",
-   "detalle": [
-    "DAX: sólida",
-    "IBEX 35: dudosa: no aguanta costes ×3 (Sharpe 0.28 frente a mantener 0.37)",
-    "Nikkei: sólida",
-    "Hang Seng: sólida"
-   ]
-  },
-  "asia_overnight": {
-   "nota": "sólida",
-   "detalle": [
-    "KOSPI: sólida",
-    "Nifty 50: sólida"
-   ]
-  },
-  "rsi2": {
-   "nota": "sólida",
-   "detalle": [
-    "SPY: sólida"
-   ]
-  },
-  "ibs": {
-   "nota": "sólida",
-   "detalle": [
-    "QQQ: sólida",
-    "SMH: sólida"
-   ]
-  },
-  "ibs_hl": {
-   "nota": "dudosa",
-   "detalle": [
-    "QQQ: dudosa: no aguanta costes ×3 (Sharpe 0.44 frente a mantener 0.47)"
-   ]
-  },
-  "ibs_hl_ewy": {
-   "nota": "sólida",
-   "detalle": [
-    "EWY: sólida"
-   ]
-  },
-  "ibs_hl_intc": {
-   "nota": "sólida",
-   "detalle": [
-    "INTC: sólida"
-   ]
-  },
-  "rev_hl_tsla": {
-   "nota": "dudosa",
-   "detalle": [
-    "TSLA: dudosa: momento débil (t 1.8); no aguanta costes ×3 (Sharpe 0.49 frente a mantener 0.86)"
-   ]
-  },
-  "market_maker": {
-   "nota": "no aplica",
-   "detalle": [
-    "experimento o medición: no se aprobó por un backtest con ventaja"
-   ]
-  },
-  "market_maker_v2": {
-   "nota": "no aplica",
-   "detalle": [
-    "experimento o medición: no se aprobó por un backtest con ventaja"
-   ]
-  },
-  "grid": {
-   "nota": "no aplica",
-   "detalle": [
-    "experimento o medición: no se aprobó por un backtest con ventaja"
-   ]
-  },
-  "arbitrage": {
-   "nota": "no aplica",
-   "detalle": [
-    "experimento o medición: no se aprobó por un backtest con ventaja"
-   ]
-  },
-  "lp_wide": {
-   "nota": "no aplica",
-   "detalle": [
-    "experimento o medición: no se aprobó por un backtest con ventaja"
-   ]
-  },
-  "lp_hedged": {
-   "nota": "no aplica",
-   "detalle": [
-    "experimento o medición: no se aprobó por un backtest con ventaja"
-   ]
+  "estrategias": {
+    "night_hour": {
+      "nota": "dudosa",
+      "detalle": [
+        "BTC: dudosa: no aguanta costes ×3 (Sharpe -1.62); pierde en el tercio 3",
+        "ETH: dudosa: no aguanta costes ×3 (Sharpe -0.67)"
+      ]
+    },
+    "breakout": {
+      "nota": "mixta",
+      "detalle": [
+        "BTC: dudosa: no aguanta costes ×3 (Sharpe 0.34 frente a mantener 0.59)",
+        "ETH: sólida"
+      ]
+    },
+    "trend": {
+      "nota": "sólida",
+      "detalle": [
+        "17 criptomonedas: sólida"
+      ]
+    },
+    "overnight": {
+      "nota": "sólida",
+      "detalle": [
+        "QQQ: sólida",
+        "IWM: sólida"
+      ]
+    },
+    "world_overnight": {
+      "nota": "mixta",
+      "detalle": [
+        "DAX: sólida",
+        "IBEX 35: dudosa: no aguanta costes ×3 (Sharpe 0.28 frente a mantener 0.37)",
+        "Nikkei: sólida",
+        "Hang Seng: sólida"
+      ]
+    },
+    "asia_overnight": {
+      "nota": "sólida",
+      "detalle": [
+        "KOSPI: sólida",
+        "Nifty 50: sólida"
+      ]
+    },
+    "rsi2": {
+      "nota": "sólida",
+      "detalle": [
+        "SPY: sólida"
+      ]
+    },
+    "ibs": {
+      "nota": "sólida",
+      "detalle": [
+        "QQQ: sólida",
+        "SMH: sólida"
+      ]
+    },
+    "ibs_hl": {
+      "nota": "dudosa",
+      "detalle": [
+        "QQQ: dudosa: no aguanta costes ×3 (Sharpe 0.44 frente a mantener 0.47)"
+      ]
+    },
+    "ibs_hl_ewy": {
+      "nota": "sólida",
+      "detalle": [
+        "EWY: sólida"
+      ]
+    },
+    "ibs_hl_intc": {
+      "nota": "sólida",
+      "detalle": [
+        "INTC: sólida"
+      ]
+    },
+    "rev_hl_tsla": {
+      "nota": "dudosa",
+      "detalle": [
+        "TSLA: dudosa: momento débil (t 1.8); no aguanta costes ×3 (Sharpe 0.49 frente a mantener 0.86)"
+      ]
+    },
+    "market_maker": {
+      "nota": "no aplica",
+      "detalle": [
+        "experimento o medición: no se aprobó por un backtest con ventaja"
+      ]
+    },
+    "market_maker_v2": {
+      "nota": "no aplica",
+      "detalle": [
+        "experimento o medición: no se aprobó por un backtest con ventaja"
+      ]
+    },
+    "grid": {
+      "nota": "no aplica",
+      "detalle": [
+        "experimento o medición: no se aprobó por un backtest con ventaja"
+      ]
+    },
+    "arbitrage": {
+      "nota": "no aplica",
+      "detalle": [
+        "experimento o medición: no se aprobó por un backtest con ventaja"
+      ]
+    },
+    "lp_wide": {
+      "nota": "no aplica",
+      "detalle": [
+        "experimento o medición: no se aprobó por un backtest con ventaja"
+      ]
+    },
+    "lp_hedged": {
+      "nota": "no aplica",
+      "detalle": [
+        "experimento o medición: no se aprobó por un backtest con ventaja"
+      ]
+    },
+    "market_maker_v3": {
+      "nota": "no aplica",
+      "detalle": [
+        "experimento o medición: no se aprobó por un backtest con ventaja"
+      ]
+    }
   }
- }
 }

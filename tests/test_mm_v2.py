@@ -146,3 +146,20 @@ def test_kill_switch_ignores_missing_prices(tmp_path):
     mm.account.positions["OTHER-USDT-SWAP"] = 1000.0
     mm.tick(T0)
     assert not mm.halted
+
+
+def test_v3_is_separate_account_with_wider_stop():
+    from edge_lab.strategies.market_maker_v2 import MarketMakerV3
+    import tempfile, pathlib
+    from edge_lab.ledger import Ledger
+    from edge_lab.market import MarketState
+
+    led = Ledger(pathlib.Path(tempfile.mkdtemp()) / "l.sqlite")
+    st = MarketState()
+    sc = SpreadScanner(led)
+    v2 = MarketMakerV2(led, st, sc, 100.0, 0.0002, 0.0005)
+    v3 = MarketMakerV3(led, st, sc, 100.0, 0.0002, 0.0005)
+    assert v2.name == "market_maker_v2" and v3.name == "market_maker_v3"
+    assert v3.cfg.stop_bp == 300 and v3.cfg.max_hold_secs == 1800 and v2.cfg.stop_bp == 100
+    assert v3.summary(0)["title"] == "🔁 Microtransacciones v3"
+    assert led.account("market_maker_v3", 100).start_capital == 100

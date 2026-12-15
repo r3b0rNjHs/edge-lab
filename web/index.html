@@ -301,6 +301,7 @@ const META = {
   trend:           { t: "Tendencia multi-activo", i: "trending-up", g: "cripto", s: "14 monedas al contado · control de volatilidad · revisión diaria, rebalanceo semanal" },
   breakout:        { t: "Ruptura", i: "zap", g: "cripto" },
   market_maker_v2: { t: "Microtransacciones v2", i: "repeat", g: "cripto" },
+  market_maker_v3: { t: "Microtransacciones v3", i: "repeat", g: "cripto" },
   market_maker:    { t: "Microtransacciones v1", i: "repeat", g: "cripto" },
   grid:            { t: "Rejilla", i: "grid-3x3", g: "cripto" },
   arbitrage:       { t: "Arbitraje", i: "arrow-left-right", g: "cripto" },
@@ -468,7 +469,7 @@ const BODY = {
   },
 };
 BODY.asia_overnight = BODY.world_overnight; BODY.ibs_hl = BODY.ibs; BODY.ibs_hl_ewy = BODY.ibs; BODY.ibs_hl_intc = BODY.ibs; BODY.rev_hl_tsla = BODY.ibs;
-BODY.market_maker_v2 = BODY.market_maker; BODY.lp_wide = BODY.lp; BODY.lp_hedged = BODY.lp;
+BODY.market_maker_v2 = BODY.market_maker; BODY.market_maker_v3 = BODY.market_maker; BODY.lp_wide = BODY.lp; BODY.lp_hedged = BODY.lp;
 const body = (k, s) => (BODY[k] || (k.startsWith("lp_") ? BODY.lp : x => criteria(x.criteria)))(s);
 
 /* ---------- gráficos (TradingView Lightweight Charts) ---------- */

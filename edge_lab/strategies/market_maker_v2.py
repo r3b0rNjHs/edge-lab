@@ -120,9 +120,15 @@ class SpreadScanner:
 
 
 class MarketMakerV2:
+    name = NAME
+    TITLE = "🔁 Microtransacciones v2"
+    SUBTITLE = "Solo donde el spread deja ≥ 0,12 % · un tick por delante de la cola · cierre fijo con beneficio"
+    DEFAULT_CFG = MMv2Config()
+
     def __init__(self, ledger: Ledger, state: MarketState, scanner: SpreadScanner, capital: float,
-                 maker_fee: float, taker_fee: float, cfg: MMv2Config = MMv2Config(),
+                 maker_fee: float, taker_fee: float, cfg: MMv2Config | None = None,
                  notify: Callable[[str], None] | None = None):
+        cfg = cfg or self.DEFAULT_CFG
         self.ledger = ledger
         self.state = state
         self.scanner = scanner
@@ -130,14 +136,14 @@ class MarketMakerV2:
         self.maker_fee = maker_fee
         self.taker_fee = taker_fee
         self.notify = notify or (lambda msg: None)
-        self.account = ledger.account(NAME, capital)
+        self.account = ledger.account(self.name, capital)
         self.account.allow_short = True
-        self.funding = FundingSettler(ledger, state, self.account, NAME)
+        self.funding = FundingSettler(ledger, state, self.account, self.name)
         self.orders: dict[str, dict[str, MMOrder]] = {}
-        self.inv: dict = ledger.kv_get(f"{NAME}.inv", {}) or {}
-        self.counters: dict = ledger.kv_get(f"{NAME}.counters", {}) or {}
+        self.inv: dict = ledger.kv_get(f"{self.name}.inv", {}) or {}
+        self.counters: dict = ledger.kv_get(f"{self.name}.counters", {}) or {}
         self.cooldown: dict[str, float] = {}
-        self.halted = bool(ledger.kv_get(f"{NAME}.halted", False))
+        self.halted = bool(ledger.kv_get(f"{self.name}.halted", False))
         self.last_prices: dict[str, float] = {}
         self._dirty = False
         state.subscribe_trades(self.on_trade)
@@ -151,14 +157,14 @@ class MarketMakerV2:
         return self.scanner.specs.get(inst, {"tick": 0.0, "ct": 1.0})
 
     def _save(self) -> None:
-        self.ledger.kv_set(f"{NAME}.inv", self.inv)
-        self.ledger.kv_set(f"{NAME}.counters", self.counters)
+        self.ledger.kv_set(f"{self.name}.inv", self.inv)
+        self.ledger.kv_set(f"{self.name}.counters", self.counters)
         self.ledger.save_account(self.account)
         self._dirty = False
 
     def _event(self, msg: str, ts: float, notify: bool = False, level: str = "info") -> None:
-        log.info("[%s] %s", NAME, msg)
-        self.ledger.event(level, NAME, msg, ts)
+        log.info("[%s] %s", self.name, msg)
+        self.ledger.event(level, self.name, msg, ts)
         if notify:
             self.notify(f"🔁 v2: {msg}")
 
@@ -255,7 +261,7 @@ class MarketMakerV2:
     def _fill(self, inst: str, o: MMOrder, ts: float) -> None:
         pos = self.account.positions.get(inst, 0.0)
         fee = self.account.apply_fill(o.side, inst, o.qty, o.px, self.maker_fee)
-        self.ledger.record_fill(NAME, inst, o.side, o.qty, o.px, fee, "maker", ts)
+        self.ledger.record_fill(self.name, inst, o.side, o.qty, o.px, fee, "maker", ts)
         if pos == 0:
             other = self.orders[inst].get("sell" if o.side == "buy" else "buy")
             # objetivo de cierre: la otra orden (lado opuesto del spread), y nunca peor que cubrir las comisiones
@@ -280,7 +286,7 @@ class MarketMakerV2:
         side, px = ("sell", q.bid) if pos > 0 else ("buy", q.ask)
         self.orders.get(inst, {}).clear()
         fee = self.account.apply_fill(side, inst, abs(pos), px, self.taker_fee)
-        self.ledger.record_fill(NAME, inst, side, abs(pos), px, fee, "taker", now, note=reason)
+        self.ledger.record_fill(self.name, inst, side, abs(pos), px, fee, "taker", now, note=reason)
         self._close_trip(inst, px, now, fee, f"taker-{reason}")
         self._count(f"taker.{reason}")
         self._dirty = True
@@ -294,7 +300,7 @@ class MarketMakerV2:
         gross = sign * (px / inv["entry_px"] - 1)
         net = (sign * inv["qty"] * (px - inv["entry_px"]) - inv["fee"] - fee) / notional
         self.ledger.record_round_trip(
-            strategy=NAME, inst=inst, day=utc_day(ts), status="closed", entry_ts=inv["entry_ts"],
+            strategy=self.name, inst=inst, day=utc_day(ts), status="closed", entry_ts=inv["entry_ts"],
             entry_px=inv["entry_px"], exit_ts=ts, exit_px=px, qty=inv["qty"], gross_ret=gross, net_ret=net,
             fees=inv["fee"] + fee, ideal_ret=inv.get("spread"), note=f"{inv['side']} {how}",
         )
@@ -309,15 +315,15 @@ class MarketMakerV2:
         eq = self.account.equity(prices)
         if eq < self.account.start_capital * (1 - self.cfg.kill_drawdown):
             self.halted = True
-            self.ledger.kv_set(f"{NAME}.halted", True)
+            self.ledger.kv_set(f"{self.name}.halted", True)
             self._event(f"detenido: la cuenta ha caído un {1 - eq / self.account.start_capital:.0%}", now,
                         notify=True, level="error")
 
     # --- panel -------------------------------------------------------------------
     def summary(self, now: float) -> dict:
-        trips = self.ledger.round_trips(NAME)
+        trips = self.ledger.round_trips(self.name)
         stats = trade_stats([t["net_ret"] for t in reversed(trips)])
-        created = self.ledger.conn.execute("SELECT created_ts FROM accounts WHERE strategy=?", (NAME,)).fetchone()
+        created = self.ledger.conn.execute("SELECT created_ts FROM accounts WHERE strategy=?", (self.name,)).fetchone()
         days = (now - float(created["created_ts"])) / 86400 if created else 0.0
         prices = self.prices()
         complete = all(i in prices for i in self.account.positions)
@@ -333,8 +339,8 @@ class MarketMakerV2:
         return {
             "avg_spread": sum(spreads) / len(spreads) if spreads else None,
             "avg_gross": sum(grosses) / len(grosses) if grosses else None,
-            "title": "🔁 Microtransacciones v2",
-            "subtitle": "Solo donde el spread deja ≥ 0,12 % · un tick por delante de la cola · cierre fijo con beneficio",
+            "title": self.TITLE,
+            "subtitle": self.SUBTITLE,
             "trades": stats,
             "maker_exit_rate": maker / len(trips) if trips else None,
             "by_inst": {k: {"n": v["n"], "avg": v["sum"] / v["n"]} for k, v in by_inst.items()},
@@ -349,3 +355,20 @@ class MarketMakerV2:
                  "value": account_ret},
             ],
         }
+
+
+class MarketMakerV3(MarketMakerV2):
+    """Microtransacciones v3 (15-12-2026): la v2 con stop al 3 % y cierre a mercado a los 30 min.
+
+    Diagnóstico de la v2 (research/mm2_diagnose.py, 336 operaciones, ROADMAP «Revisión estrategia por estrategia»):
+    ni la tendencia previa, ni las rachas, ni exigir más spread, ni objetivos mayores mejoraban; el único cambio que
+    mejoraba en las dos mitades de la muestra era ensanchar el stop y dar más tiempo (3 % / 30 min: −0,121 frente a
+    −0,274 de suma de rentabilidades). Expectativa fijada antes de probarla: perder menos que la v2, no ganar.
+    Corre en paralelo a la v2 (mismo mercado, mismos días) para compararlas; las dos se simulan como si fueran las
+    primeras de la cola, sin competir entre ellas.
+    """
+
+    name = "market_maker_v3"
+    TITLE = "🔁 Microtransacciones v3"
+    SUBTITLE = "La v2 con stop al 3 % y hasta 30 min por operación (lo único que mejoró en su diagnóstico)"
+    DEFAULT_CFG = MMv2Config(stop_bp=300.0, max_hold_secs=1800.0)

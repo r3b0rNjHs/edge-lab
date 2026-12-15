@@ -24,6 +24,7 @@ META = {
     "trend": ("OKX contado", 100, "Backtest 2018-2026, 14 monedas"),
     "breakout": ("OKX perpetuos", 50, "Backtest 2020-2026"),
     "market_maker_v2": ("OKX perpetuos", 100, "Experimento (la v1 perdió)"),
+    "market_maker_v3": ("OKX perpetuos", 100, "Experimento (v2 con stop 3 % / 30 min)"),
     "market_maker": ("OKX perpetuos", 100, "Experimento cerrado"),
     "lp_wide": ("Uniswap (Base)", 100, "Experimento"),
     "lp_hedged": ("Uniswap (Base) + OKX", 150, "Experimento"),

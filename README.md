@@ -25,6 +25,7 @@ Pendiente y fechas de revisión: [ROADMAP.md](ROADMAP.md).
 | ↩️ **Reversión Tesla en Hyperliquid** | A las 15:58, si TSLA cae hoy más de 1,5 desviaciones de sus últimas 20 sesiones, compra el perpetuo xyz:TSLA y vende al día siguiente salvo que vuelva a cumplirse. Reglas: ≥ 12 operaciones (unas 14 al año: prueba con poca potencia, lo que se valida sobre todo es la ejecución), gana tras costes y funding, peor caída mejor que −25 % (histórica −14 %), coincidencia de señal ≥ 90 %. RESULTS §24 |
 | 📉 **RSI(2) S&P 500** | Compra al cierre cuando el RSI de 2 días baja de 10 con el S&P 500 sobre su media de 200 días; vende al cierre en que supera 70. Invertido ~20 % del tiempo. Escáner universal (RESULTS §20) |
 | 🔁 **Microtransacciones v2** | *Market making* solo donde el spread deja margen: un escáner revisa cada minuto todos los perpetuos de OKX y elige las 3 de más volumen con spread ≥ 0,12 % (dejando un tick a cada lado) y ≥ 5 M$/día. Cotiza un tick por dentro del spread (primeros de la cola), cierre fijo con beneficio, salida a mercado a los 10 min o con −1 %, pausa de 5 min tras perder |
+| 🔁 **Microtransacciones v3** | La v2 con stop al 3 % y hasta 30 min por operación: lo único que mejoró en las dos mitades de su diagnóstico (`research/mm2_diagnose.py`). Corre en paralelo a la v2 para compararlas en los mismos días |
 | 🔁 Microtransacciones v1 (parada) | Detenida por el freno (−20 %) el 14-12-2026; se queda como referencia. *Market making* en ADA, WLD y PI (perpetuos con spread ancho): orden de compra en el bid y de venta en el ask para ganar el spread. Modelo de cola pesimista, inventario máximo de un lote, cierre a mercado a los 3 min o con −0,3 % |
 | 💧 **Proveedor de liquidez** | Uniswap v3 WETH/USDC 0,05 % en Base, simulado con los datos reales del fondo leídos de la blockchain cada 30 s. Dos variantes: rango ±20 % sin cubrir, y ±10 % con un corto en OKX que quita el riesgo de precio |
 | 📊 **Rejilla (grid)** | ETH-USDT al contado en OKX: 20 escalones en ±20 % con órdenes límite. Mismo rango y regla de recolocación que la liquidez ±20 %, para compararlas |
@@ -74,6 +75,12 @@ nueva de 100 $. Pasa a dinero real si, tras al menos **30 días** y **200 operac
 **después de comisiones**, con la misma comprobación previa con órdenes reales mínimas. El escáner registra además
 qué porcentaje del tiempo hay alguna moneda que cumpla la regla: si es casi nunca, la conclusión es que esta vía
 no está disponible para un particular con estas comisiones.
+
+**Microtransacciones v3** (fijada el 15-12-2026, tras el diagnóstico de la v2 y antes de arrancarla) — cuenta nueva
+de 100 $, mismas reglas que la v2 (30 días, 200 operaciones, ganar después de comisiones). Expectativa declarada de
+antemano: perder menos que la v2, no ganar. Se considera que el cambio funciona si, en los mismos días, la v3
+pierde menos que la v2 por operación; si además se confirma la hipótesis de la franja de 18 a 24 h UTC con días
+nuevos, la siguiente versión puede combinar las dos.
 
 **Deriva nocturna (CME)** (fijada el 14-12-2026) — la ventaja (~0,035 % por noche) no se puede confirmar con
 pocas semanas de datos: la evidencia son 20-25 años de backtest (`research/indices.py`). El papel valida la

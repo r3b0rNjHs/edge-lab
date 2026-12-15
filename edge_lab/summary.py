@@ -13,6 +13,7 @@ LABELS = {
     "breakout": "⚡ Ruptura",
     "market_maker": "🔁 Microtransacciones v1",
     "market_maker_v2": "🔁 Microtransacciones v2",
+    "market_maker_v3": "🔁 Microtransacciones v3",
     "overnight": "🌃 Deriva nocturna (CME)",
     "world_overnight": "🌏 Deriva nocturna internacional",
     "rsi2": "📉 RSI(2) S&P 500",
