@@ -125,7 +125,7 @@ class OvernightStrategy:
         eq = self.account.equity(self.prices())
         qty = {}
         for sym, px in entries.items():
-            q = eq / len(LEGS) / px
+            q = eq / len(LEGS) / px / (1 + COST / 2)  # deja sitio para la comisión: el efectivo no queda negativo
             fee = self.account.apply_fill("buy", sym, q, px, COST / 2)
             self.ledger.record_fill(NAME, sym, "buy", q, px, fee, "taker", at(day, 16, 0), note="cierre NY")
             qty[sym] = q
