@@ -87,7 +87,7 @@ async def run_ws(state: MarketState, coins: tuple[str, ...]) -> None:
     backoff = 1.0
     while True:
         try:
-            async with websockets.connect(WS_URL, ping_interval=None, open_timeout=20, max_size=2**22) as ws:
+            async with websockets.connect(WS_URL, ping_interval=None, open_timeout=20, close_timeout=2, max_size=2**22) as ws:
                 for coin in coins:
                     for kind in ("bbo", "trades"):
                         await ws.send(json.dumps({"method": "subscribe", "subscription": {"type": kind, "coin": coin}}))

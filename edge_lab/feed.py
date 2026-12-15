@@ -76,7 +76,7 @@ async def run_ws(state: MarketState, instruments: tuple[str, ...], funding_insts
     backoff = 1.0
     while True:
         try:
-            async with websockets.connect(WS_URL, ping_interval=None, open_timeout=20, max_size=2**22) as ws:
+            async with websockets.connect(WS_URL, ping_interval=None, open_timeout=20, close_timeout=2, max_size=2**22) as ws:
                 await ws.send(json.dumps({"op": "subscribe", "args": args}))
                 state.connected = True
                 backoff = 1.0

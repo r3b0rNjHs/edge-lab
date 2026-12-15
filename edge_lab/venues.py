@@ -65,7 +65,7 @@ async def _ws_loop(name: str, url: str, subscribe: dict, handle) -> None:
     backoff = 1.0
     while True:
         try:
-            async with websockets.connect(url, ping_interval=20, open_timeout=20, max_size=2**22) as ws:
+            async with websockets.connect(url, ping_interval=20, open_timeout=20, close_timeout=2, max_size=2**22) as ws:
                 await ws.send(json.dumps(subscribe))
                 log.info("%s conectado", name)
                 backoff = 1.0

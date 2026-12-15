@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import os
 import dataclasses
 import json
 import logging
@@ -64,7 +65,13 @@ def main() -> None:
 
         if args.feed:
             settings = dataclasses.replace(settings, feed_mode=args.feed)
-        asyncio.run(App(settings).run(duration=args.seconds))
+        # Bucle propio en vez de asyncio.run: al terminar, asyncio.run espera a los hilos auxiliares (p. ej. consultas
+        # DNS de una reconexión), que con la red lenta tardan más que los 10 s que PM2 concede antes de matar el
+        # proceso. Cuando run() devuelve, el registro y el estado ya están guardados y cerrados: se sale ya.
+        loop = asyncio.new_event_loop()
+        loop.run_until_complete(App(settings).run(duration=args.seconds))
+        logging.shutdown()
+        os._exit(0)
     elif args.cmd == "trend-preview":
         from .okx import OkxRest
         from .strategies.trend import TrendStrategy, target_weights

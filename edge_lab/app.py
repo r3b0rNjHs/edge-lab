@@ -436,7 +436,10 @@ class App:
         await stop.wait()
         for t in tasks:
             t.cancel()
-        await asyncio.gather(*tasks, return_exceptions=True)
+        _, pending = await asyncio.wait(tasks, timeout=5)  # una tarea atascada no impide guardar el estado
+        if pending:
+            log.warning("cierre: no terminaron en 5 s: %s; se sigue guardando el estado",
+                        ", ".join(getattr(t.get_coro(), "__qualname__", "?") for t in pending))
         self.recorder.close()
         write_state(self.s.public_dir / "state.json",
                     self._state())
