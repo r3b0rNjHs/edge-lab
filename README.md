@@ -93,9 +93,8 @@ peor de la simulación a 1 h) se revisa aunque la cuenta vaya ganando.
 **Microtransacciones adaptativa** (fijada el 15-12-2026, antes de arrancarla) — cuenta nueva de 100 $, mismas
 reglas que la v2/v3/v4 (30 días, 200 operaciones, ganar después de comisiones). Parámetros fijos: vida media de 50
 operaciones, mínimo 30 operaciones por versión y moneda, cota inferior al 80 %; freno por moneda si la pérdida
-acumulada pasa del 3 % en las últimas 20 operaciones y del 5 % en las últimas 100. Se considera que aprender sirve si,
-en los mismos días, gana más por operación que la mejor de la v2/v3/v4 elegida a posteriori… o pierde menos que la
-peor. Expectativa declarada: al principio operará poco (necesita 30 operaciones de cada versión en cada moneda).
+acumulada pasa del 3 % en las últimas 20 operaciones y del 5 % en las últimas 100. Se considera que aprender aporta si, en
+los mismos días, su resultado por operación es mejor que la media de la v2, la v3 y la v4. Expectativa declarada: al principio operará poco (necesita 30 operaciones de cada versión en cada moneda).
 
 **Deriva nocturna (CME)** (fijada el 14-12-2026) — la ventaja (~0,035 % por noche) no se puede confirmar con
 pocas semanas de datos: la evidencia son 20-25 años de backtest (`research/indices.py`). El papel valida la
