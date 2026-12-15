@@ -63,3 +63,22 @@ def test_ibs_never_trades_stale_close(tmp_path):
     b = [bar("2026-12-11", "America/New_York", 100, 110, 90, 91)]
     s.process({"QQQ": b}, I.close_ts("2026-12-11") + I.MAX_AGE + 60)  # el lunes, con el cierre del viernes
     assert not s.st["open"]
+
+
+def test_ibs_valuation_ignores_after_hours_glitch(tmp_path):
+    led = Ledger(tmp_path / "l.sqlite")
+    s = I.IbsStrategy(led, None, 100.0)
+    tz = "America/New_York"
+    d = "2026-12-14"
+    t = I.close_ts(d)
+    s.process({"QQQ": [bar(d, tz, 100, 110, 90, 92)]}, t + I.PUBLISH_DELAY + 1)
+    assert s.st["open"]["QQQ"]["px"] == 92
+    # de madrugada Yahoo devuelve otro cierre para el mismo día: se sigue valorando con el oficial
+    s.process({"QQQ": [bar(d, tz, 100, 110, 90, 95)]}, t + 6 * 3600)
+    assert s.prices()["QQQ"] == 92
+    # vela del día siguiente antes de la apertura: se ignora; ya en sesión, cuenta
+    nxt = [bar(d, tz, 100, 110, 90, 92), bar("2026-12-15", tz, 93, 93, 93, 93)]
+    s.process({"QQQ": nxt}, I.close_ts("2026-12-15") - 8 * 3600)
+    assert s.prices()["QQQ"] == 92
+    s.process({"QQQ": nxt}, I.close_ts("2026-12-15") - 3600)
+    assert s.prices()["QQQ"] == 93

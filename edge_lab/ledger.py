@@ -155,6 +155,12 @@ class Ledger:
         rows = self.conn.execute("SELECT * FROM events ORDER BY ts DESC LIMIT ?", (limit,)).fetchall()
         return [dict(r) for r in rows]
 
+    def alerts_since(self, ts: float) -> list[dict]:
+        """Avisos y errores (todo lo que no es info) desde ts, aunque haya muchos eventos info después."""
+        rows = self.conn.execute("SELECT * FROM events WHERE level != 'info' AND ts >= ? ORDER BY ts DESC LIMIT 50",
+                                 (ts,)).fetchall()
+        return [dict(r) for r in rows]
+
     def fee_total(self, strategy: str) -> float:
         row = self.conn.execute("SELECT COALESCE(SUM(fee),0) AS f FROM fills WHERE strategy=?", (strategy,)).fetchone()
         return float(row["f"])

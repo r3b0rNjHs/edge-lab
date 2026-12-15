@@ -344,6 +344,8 @@ const trips = (list, n, note) => list && list.length ? `<h5>Operaciones reciente
 const byInst = (s, col = "operaciones") => table(["mercado", col + "#", "media neta#"],
   Object.entries(s.by_inst || {}).map(([c, v]) => `<tr><td>${esc(c)}</td><td class="n">${v.n}</td><td class="n ${cls(v.avg)}">${fmtPct(v.avg, 3)}</td></tr>`).join(""));
 
+const PHASE = { entering: "orden de compra puesta", holding: "comprado", exiting: "orden de venta puesta", missed: "sin ejecutar", done: "cerrada" };
+const phase = p => PHASE[p] || p;
 /* Qué está haciendo ahora cada estrategia (una línea) */
 function nowLine(k, s) {
   const on = (t, i = "radio") => ({ on: true, txt: t, i });
@@ -358,7 +360,8 @@ function nowLine(k, s) {
   if ("open" in s) { const o = Object.entries(s.open || {}).filter(([, v]) => v); return o.length ? on("dentro: " + o.map(([i]) => short(i)).join(", ")) : off("esperando ruptura"); }
   if ("in_range" in s) return s.in_range ? on("en rango, cobrando comisiones") : off("fuera de rango");
   const legs = Object.values(s.legs || {});
-  if (legs.length) return on(legs.map(l => `${short(l.inst)} ${l.phase}`).join(" · "));
+  const live = legs.filter(l => ["entering", "holding", "exiting"].includes(l.phase));
+  if (live.length) return on(live.map(l => `${short(l.inst)} ${phase(l.phase)}`).join(" · "));
   if (k === "night_hour") return off("esperando las 21:00 UTC");
   if (k === "trend") { const p = Object.keys(s.positions || {}).length; return p ? on(p + " posiciones") : off("en efectivo"); }
   if (k === "grid") return on(`${s.open_buys ?? 0} compras / ${s.open_sells ?? 0} ventas puestas`, "grid-3x3");
@@ -370,12 +373,12 @@ function nowLine(k, s) {
 const BODY = {
   night_hour(s) {
     const t = s.trades || {}, ideal = s.ideal || {};
-    const legs = Object.values(s.legs || {}).map(l => `<div class="leg"><span>${esc(short(l.inst))}</span><span class="tag">${esc(l.phase)}</span><span class="muted">${esc(l.day)}</span></div>`).join("");
+    const legs = Object.values(s.legs || {}).map(l => `<div class="leg"><span>${esc(short(l.inst))}</span><span class="tag">${esc(phase(l.phase))}</span><span class="muted">${esc(l.day)}</span></div>`).join("");
     const rows = (s.round_trips || []).map(r => `<tr><td>${esc(r.day)}</td><td>${esc(short(r.inst))}</td>
       <td>${r.status === "closed" ? "cerrada" : "<span class='warn'>sin ejecutar</span>"}</td>
       <td class="n ${cls(r.net_ret)}">${fmtPct(r.net_ret, 3)}</td><td class="n ${cls(r.ideal_ret)}">${fmtPct(r.ideal_ret, 3)}</td></tr>`).join("");
     return `<div class="kpis">${tradeKpis(t)}${kpi(pctInt(s.fill_rate), "órdenes ejecutadas")}
-      ${kpi(fmtPct(t.expectancy, 3), "media por operación", cls(t.expectancy))}${kpi(fmtPct(ideal.total_return), "versión ideal", cls(ideal.total_return))}
+      ${kpi(fmtPct(t.expectancy, 3), "media por operación", cls(t.expectancy))}${kpi(fmtPct(ideal.expectancy, 3), "media ideal por operación", cls(ideal.expectancy))}
       ${kpi(fmtUsd(s.fees_paid), "comisiones")}</div>
       ${legs ? `<div class="legs">${legs}</div>` : ""}${criteria(s.criteria)}
       ${rows ? "<h5>Noches</h5>" + table(["día", "par", "estado", "neto#", "ideal#"], rows) : ""}`;
@@ -408,7 +411,7 @@ const BODY = {
   },
   world_overnight(s) {
     const t = s.trades || {}, asia = (s.title || "").includes("Asia");
-    return `<div class="kpis">${tradeKpis(t)}${kpi(s.nights ?? 0, "noches por mercado")}${kpi(fmtUsd(s.fees_paid), "comisiones")}</div>
+    return `<div class="kpis">${tradeKpis(t)}${kpi(nf(s.nights ?? 0, Number.isInteger(s.nights ?? 0) ? 0 : 1), "noches por mercado")}${kpi(fmtUsd(s.fees_paid), "comisiones")}</div>
       <p class="note">Cada mercado a su hora: compra al cierre oficial y vende en la apertura siguiente${asia ? " (KOSPI 15:30→9:00 Seúl; Nifty 15:30→9:15 India)" : " (DAX e IBEX 17:30→9:00 CET; Nikkei 15:30→9:00 Tokio; Hang Seng 16:10→9:30 HK)"}.</p>
       ${byInst(s, "noches")}${criteria(s.criteria)}${trips(s.round_trips)}`;
   },
@@ -445,7 +448,7 @@ const BODY = {
     return `<div class="kpis">${kpi(isNum(s.fees_earned) ? nf(s.fees_earned, s.fees_earned < 1 ? 4 : 2) + " $" : "—", "comisiones cobradas", "up")}
       ${kpi(fmtPct(s.fee_apr, 0), "ritmo anual de comisiones")}${kpi(pctInt(s.time_in_range), "tiempo en rango")}
       ${kpi(fmtUsd((c.gas || 0) + (c.swaps || 0) + (c.hedge || 0)), "costes (red, cambios" + (c.hedge ? ", corto)" : ")"))}
-      ${kpi(s.rebalances ?? 0, "recolocaciones")}${kpi(isNum(s.vs_hodl) ? (s.vs_hodl >= 0 ? "+" : "−") + nf(Math.abs(s.vs_hodl)) + " $" : "—", "frente a guardar ETH/USDC", cls(s.vs_hodl))}</div>
+      ${kpi(s.rebalances ?? 0, "recolocaciones")}${c.hedge ? kpi(isNum(s.eth_exposure) && s.price ? fmtUsd(s.eth_exposure * s.price) : "—", "exposición a ETH (≈ 0 = cubierta)") : kpi(isNum(s.vs_hodl) ? (s.vs_hodl >= 0 ? "+" : "−") + nf(Math.abs(s.vs_hodl)) + " $" : "—", "frente a guardar ETH/USDC", cls(s.vs_hodl))}</div>
       <div class="leg"><span>Precio ${s.price ? fmtPx(Math.round(s.price)) : "—"}</span><span>rango ${r ? fmtPx(Math.round(r[0])) + "–" + fmtPx(Math.round(r[1])) : "—"}</span>
         <span class="tag ${s.in_range ? "up" : "warn"}">${s.in_range ? "dentro" : "fuera"}</span></div>
       <p class="note">Exposición neta a ETH: ${isNum(s.eth_exposure) ? nf(s.eth_exposure, 4) : "—"} ETH</p>
@@ -460,7 +463,7 @@ const BODY = {
   },
   arbitrage(s) {
     const f = s.fees || {}, R = s.routes || [];
-    const rows = R.map(r => `<tr><td>${esc(r.route)}</td><td class="n">${r.hours} h</td><td class="n ${cls(r.avg_gap)}">${fmtPct(r.avg_gap, 3)}</td>
+    const rows = R.map(r => `<tr><td style="white-space:normal">${esc(r.route)}</td><td class="n">${nf(r.hours, 1)} h</td><td class="n ${cls(r.avg_gap)}">${fmtPct(r.avg_gap, 3)}</td>
       <td class="n ${cls(r.best)}">${fmtPct(r.best, 3)}</td><td class="n">${r.opps}</td><td class="n">${r.opps_2s}</td></tr>`).join("");
     return `<p class="note">Mide oportunidades con dinero ficticio; no opera. Comisiones de taker: ${Object.entries(f).map(([k, v]) => `${esc(k)} ${nf(v * 100)} %`).join(" · ")}.</p>
       <div class="kpis">${kpi(R.reduce((a, r) => a + r.opps, 0), "oportunidades")}${kpi(R.reduce((a, r) => a + r.opps_2s, 0), "que duran ≥ 2 s")}</div>
@@ -573,26 +576,26 @@ function patchCards(box, items) {
 /* ---------- vistas ---------- */
 const dirMap = st => Object.fromEntries(((st.director || {}).rows || []).map(r => [r.name, r]));
 const sortedKeys = S => Object.keys(S).sort((a, b) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99));
-const alerts = st => { const now = Date.now() / 1000; return (st.events || []).filter(e => e.level !== "info" && now - e.ts < 86400); };
+const alerts = st => { const now = Date.now() / 1000; return (st.alerts_24h || st.events || []).filter(e => e.level !== "info" && now - e.ts < 86400); };
 const statusOf = (k, s, D) => s.halted ? "detenida" : D[k]?.status || "en prueba";
 
 function viewResumen(st) {
   const S = st.strategies || {}, D = dirMap(st), keys = sortedKeys(S);
   const eq = keys.reduce((a, k) => a + (S[k].equity || 0), 0), start = keys.reduce((a, k) => a + (S[k].start_capital || 0), 0);
   const counts = {}; keys.forEach(k => { const x = statusOf(k, S[k], D); counts[x] = (counts[x] || 0) + 1; });
-  const plural = { "aprobada": "aprobadas", "en prueba": "en prueba", "revisar": "a revisar", "detenida": "detenidas" };
+  const plural = { "aprobada": ["aprobada", "aprobadas"], "en prueba": ["en prueba", "en prueba"], "revisar": ["a revisar", "a revisar"], "detenida": ["detenida", "detenidas"] };
   const ex = st.execution || {}, al = alerts(st), d = st.director || {};
   const tiles = `<div class="hero">
     <div class="tile"><div class="k">${icon("wallet")}Capital ficticio total</div><div class="v">${fmtUsd(eq)}</div>
       <div class="d">${delta(start ? eq / start - 1 : null)} <span class="faint">· ${keys.length} × 100 $</span></div></div>
     <div class="tile"><div class="k">${icon("flask-conical")}Estrategias</div><div class="v">${keys.length}</div>
-      <div class="d">${Object.keys(plural).filter(x => counts[x]).map(x => `${counts[x]} ${plural[x]}`).join(" · ")}</div></div>
+      <div class="d">${Object.keys(plural).filter(x => counts[x]).map(x => `${counts[x]} ${plural[x][counts[x] === 1 ? 0 : 1]}`).join(" · ")}</div></div>
     <div class="tile"><div class="k">${icon("shield-check")}Dinero real</div><div class="v word ${ex.halted ? "down" : ""}">${ex.halted ? "Parado" : ({ ensayo: "Ensayo", real: "Real", papel: "Papel" }[ex.mode] || "—")}</div>
-      <div class="d">${ex.mode === "real" ? "envía órdenes de verdad" : "0 € en riesgo"} · ${(ex.orders || []).length} órdenes</div></div>
+      <div class="d">${ex.mode === "real" ? "envía órdenes de verdad" : "0 € en riesgo"} · ${(ex.orders || []).length} ${(ex.orders || []).length === 1 ? "orden" : "órdenes"}</div></div>
     <div class="tile"><div class="k">${icon("triangle-alert")}Avisos 24 h</div><div class="v ${al.length ? "warn" : ""}">${al.length}</div>
       <div class="d">${al.length ? esc(al[0].message) : "sin avisos ni errores"}</div></div></div>`;
 
-  const holds = keys.map(k => [k, nowLine(k, S[k])]).filter(([k, n]) => n.on && !["grid", "arbitrage"].includes(k));
+  const holds = keys.map(k => [k, nowLine(k, S[k])]).filter(([k, n]) => n.on && k !== "arbitrage");
   const holdHtml = holds.length ? `<div class="holdlist">${holds.map(([k, n]) => `<span class="hold" data-go="${k}" role="button" tabindex="0">
       <span class="badge sm">${icon(meta(k, S[k]).icon)}</span>${esc(meta(k, S[k]).title)}<span class="w">${esc(n.txt)}</span></span>`).join("")}</div>`
     : `<p class="note">Ninguna estrategia tiene posición abierta ahora mismo.</p>`;

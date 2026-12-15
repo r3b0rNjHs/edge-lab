@@ -224,3 +224,18 @@ intradía, estacionalidad semanal, rotación entre criptomonedas, vender opcione
 ajustado por riesgo), sentimiento Fear & Greed, rejillas finas, *matched betting* (decisión del usuario),
 Polymarket/Kalshi (bloqueados en España), carry de funding direccional en Hyperliquid (§18, repetir con
 más datos), deriva nocturna con perpetuos de Hyperliquid (§19).
+
+## Revisión del panel con datos reales (15-12-2026)
+
+Comparado el panel con `python -m edge_lab report`: capital total, rentabilidades, caídas, operaciones y reglas
+cuadran. Corregido:
+- IBS EE. UU.: subida falsa del 2 % de madrugada (Yahoo devolvió otro cierre fuera de horario). Ahora un día ya
+  decidido se valora con el cierre oficial y se ignoran velas de sesiones que no han abierto. La caída −2,11 % ya
+  guardada en la curva es de ese fallo (no afecta a sus reglas: el límite es −25 %).
+- Hora mágica: ya no sale en "Abiertas ahora" con las dos patas cerradas; fases en español; "días operados"
+  cuenta noches (antes contaba patas: 2 en vez de 1); la regla de ganancia usa el resultado de la cuenta (−3,45 %),
+  no la suma de las dos patas (−6,8 %); "versión ideal" pasa a media ideal por operación.
+- Arbitraje: curva y peor caída desde el reinicio de la medición; tabla de rutas que cabe en la tarjeta.
+- "Avisos 24 h" se calcula en el servidor (antes solo miraba los 60 últimos eventos y el arbitraje los tapaba).
+- Liquidez cubierta: muestra la exposición a ETH en vez de "frente a guardar ETH/USDC".
+- Rejilla en "Abiertas ahora"; comas decimales; "1 detenida", "1 orden".

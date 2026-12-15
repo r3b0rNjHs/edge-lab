@@ -66,12 +66,16 @@ def build_state(ledger: Ledger, market: MarketState, recorder: MarketRecorder | 
         "recorder": recorder.stats() if recorder else None,
         "strategies": {},
         "events": ledger.events(60),
+        "alerts_24h": ledger.alerts_since(now - 86400),
     }
     out.update(extra or {})
     for name, strat in strategies.items():
         acc = strat.account
         prices = strat.prices()
         eq_series = ledger.equity_series(name)
+        since = getattr(strat, "since", None)  # medición reiniciada (arbitraje): la curva empieza ahí
+        if since:
+            eq_series = [(t, v) for t, v in eq_series if t >= float(since)]
         if hasattr(strat, "total_equity"):
             equity_now = strat.total_equity()
         else:
@@ -93,8 +97,9 @@ def build_state(ledger: Ledger, market: MarketState, recorder: MarketRecorder | 
             trips = ledger.round_trips(name)
             closed = [t for t in trips if t["status"] == "closed"]
             missed = [t for t in trips if t["status"] == "missed"]
-            attempted = len(closed) + len(missed)
-            fill_rate = len(closed) / attempted if attempted else None
+            attempted = len({t["day"] for t in closed + missed})  # noches (cada noche son dos patas)
+            legs_tried = len(closed) + len(missed)
+            fill_rate = len(closed) / legs_tried if legs_tried else None
             stats = trade_stats([t["net_ret"] for t in reversed(closed)])
             ideal = trade_stats([t["ideal_ret"] for t in reversed(trips) if t["ideal_ret"] is not None])
             block.update(
@@ -109,8 +114,9 @@ def build_state(ledger: Ledger, market: MarketState, recorder: MarketRecorder | 
                      "value": attempted},
                     {"label": f"≥ {NIGHT_MIN_FILL_RATE:.0%} órdenes límite ejecutadas",
                      "ok": fill_rate is not None and fill_rate >= NIGHT_MIN_FILL_RATE, "value": fill_rate},
-                    {"label": "Gana después de comisiones reales", "ok": (stats["total_return"] or 0) > 0,
-                     "value": stats["total_return"]},
+                    # resultado de la cuenta (las dos patas comparten el capital; sumar sus % lo exageraría)
+                    {"label": "Gana después de comisiones reales", "ok": (block["return"] or 0) > 0,
+                     "value": block["return"]},
                 ],
             )
         elif name == "trend":

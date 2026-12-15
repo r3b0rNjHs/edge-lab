@@ -32,6 +32,7 @@ SYMS = {"QQQ": "Nasdaq-100", "SMH": "Semiconductores"}
 THR = 0.3
 COST_SIDE = 0.0001
 PUBLISH_DELAY = 30 * 60
+SESSION_SECS = 6.5 * 3600  # sesión regular de Nueva York, 9:30-16:00
 MAX_AGE = 16 * 3600  # nunca se opera a posteriori un cierre de hace más de 16 h
 MIN_TRADES = 30
 MAX_DD = -0.25
@@ -58,6 +59,7 @@ class IbsStrategy:
         self.st.setdefault("last_day", {})  # sym -> último día evaluado
         self.st.setdefault("last_px", {})
         self.st.setdefault("signal", {})  # sym -> {"day", "ibs"}
+        self.st.setdefault("final", {})  # sym -> {"day", "px"}: cierre con el que se decidió ese día
 
     def _save(self) -> None:
         self.ledger.kv_set(f"{NAME}.state", self.st)
@@ -70,6 +72,20 @@ class IbsStrategy:
 
     def prices(self) -> dict[str, float]:
         return {s: p for s, p in self.st["last_px"].items() if s in self.account.positions}
+
+    def _mark(self, sym: str, day: str, c: float, ct: float, now: float) -> None:
+        """Precio para valorar la posición abierta.
+
+        Fuera del horario de la bolsa Yahoo a veces devuelve durante unas horas una vela diaria con un cierre
+        que no es el oficial (el 14-12-2026 la curva subió un 2 % de madrugada y volvió al cierre real por la
+        mañana). Por eso: un día ya decidido se valora siempre con el cierre con el que se decidió, y una vela
+        de una sesión que aún no ha abierto se ignora.
+        """
+        fin = self.st["final"].get(sym)
+        if fin and fin["day"] == day:
+            self.st["last_px"][sym] = fin["px"]
+        elif now >= ct - SESSION_SECS:
+            self.st["last_px"][sym] = c
 
     async def step(self, now: float) -> None:
         bars = {}
@@ -87,8 +103,8 @@ class IbsStrategy:
                 continue
             ts, _o, h, l, c = b[-1]
             day = datetime.fromtimestamp(ts, NY).strftime("%Y-%m-%d")
-            self.st["last_px"][sym] = c
             ct = close_ts(day)
+            self._mark(sym, day, c, ct, now)
             if not (ct + PUBLISH_DELAY <= now <= ct + MAX_AGE) or day <= self.st["last_day"].get(sym, ""):
                 continue
             x = ibs_value(h, l, c)
@@ -96,6 +112,8 @@ class IbsStrategy:
                 continue
             self.st["last_day"][sym] = day
             self.st["signal"][sym] = {"day": day, "ibs": x}
+            self.st["final"][sym] = {"day": day, "px": c}
+            self.st["last_px"][sym] = c
             op = self.st["open"].get(sym)
             if op is None and x < THR:
                 free = [s for s in SYMS if s not in self.st["open"]]
