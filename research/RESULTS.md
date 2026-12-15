@@ -547,3 +547,26 @@ El panel muestra la nota en el detalle de cada tarjeta (`web/robustez.json`).
 la deriva del DAX y el RSI(2) pasan con toda la historia pero eran más débiles en el 40 % reciente; la reversión de
 Tesla pasa en el periodo reciente pero no en toda la historia (Tesla subió tanto que mantenerla es una vara muy
 alta). Cuando las dos lecturas discrepan, la conclusión honesta es «incierta», y el papel es el que decide.
+
+## 27. El fin de semana en los perpetuos de Hyperliquid (15-12-2026) — `research/hl_weekend.py`
+
+Los perpetuos de xyz cotizan el fin de semana aunque su mercado de referencia esté cerrado. Hipótesis fijada antes
+de mirar: el movimiento del fin de semana se exagera y el lunes, al abrir la bolsa, se corrige.
+
+Datos: velas de 4 h de 122 perpetuos de xyz (acciones, índices/ETF, materias primas, divisas), **61 fines de
+semana** desde octubre de 2025, 3.871 observaciones. Prueba principal: movimiento del viernes 20:00 UTC al lunes
+12:00 UTC (antes de la apertura de Nueva York) y operación en contra de 12:00 a 16:00 UTC, con costes de 0,029 %
+por lado. La t se calcula con la media de cada fin de semana, porque todos los mercados se mueven juntos.
+
+| Prueba | Resultado por operación | t (por fines de semana) |
+|---|---|---|
+| **Corregir (principal), todos** | −0,22 % | −1,1 |
+| Corregir, solo acciones / índices | −0,23 % / −0,17 % | −0,6 / −1,0 |
+| Corregir con entrada el domingo 20:00 o el lunes 0:00 / 8:00 | +0,19 % / +0,04 % / −0,11 % | +0,7 / +0,1 / −0,3 |
+| Al revés: seguir el movimiento, con \|W\| > 0 / 1 / 2 % | +0,10 % / +0,22 % / +0,36 % | +0,2 / +0,6 / +0,5 |
+
+**Conclusión: no hay ventaja.** El lunes el precio no corrige el fin de semana; si acaso continúa un poco
+(pendiente +0,11), pero medido fin de semana a fin de semana no se distingue del azar y cambia de signo entre la
+primera y la segunda mitad de los datos. Las ganancias medias del «seguir» vienen de pocas semanas con movimientos
+grandes. Se puede repetir con más fines de semana (el script descarga y analiza en unos minutos), pero no se
+lleva al laboratorio.

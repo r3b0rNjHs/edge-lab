@@ -59,6 +59,9 @@ Se actualiza en cada cambio. Las reglas de éxito de cada estrategia están en e
 - 14-12-2026: cruce de lo aprobado con perpetuos de Hyperliquid (RESULTS §23): solo Corea (EWY) IBS es operable además del Nasdaq-100 (+15,5 % anual con costes del perpetuo; juntos, Sharpe 1,29 y caída −12 %).
 - 14-12-2026: módulo de dinero real (`execution.py`) en modo ensayo, conectado al IBS en Hyperliquid: firma verificada contra la red de pruebas de Hyperliquid, frenos y parada de emergencia (archivo, CLI y /parar por Telegram).
 - 14-12-2026: IBS y RSI(2) con perpetuos de Hyperliquid (RESULTS §22): el perpetuo replica el índice (correlación 0,999); con el modo crecimiento de xyz el IBS del Nasdaq-100 conserva +15 % anual y es operable con 100 €. En papel desde el mismo día con ejecución real en el perpetuo (ibs_hl).
+- 15-12-2026: el fin de semana en los perpetuos de Hyperliquid (RESULTS §27): 61 fines de semana, 122 mercados;
+  el lunes no se corrige el movimiento del fin de semana ni se sigue de forma fiable. Sin ventaja; repetible con
+  más datos (research/hl_weekend.py).
 - 15-12-2026: pruebas de robustez de todo lo que está en papel (RESULTS §26), como nota informativa para cada
   revisión (no cambian reglas): sólidas tendencia, derivas CME y Asia, RSI(2), IBS EE. UU., Corea e Intel; mixtas
   ruptura (BTC floja) y deriva internacional (IBEX floja); dudosas hora mágica, IBS Nasdaq-100 en Hyperliquid (por
@@ -87,6 +90,7 @@ Se actualiza en cada cambio. Las reglas de éxito de cada estrategia están en e
 
 ## Descartado (con datos; detalles en research/RESULTS.md)
 
+- Fin de semana en perpetuos de Hyperliquid (corregir o seguir el lunes): sin ventaja en 61 fines de semana (§27).
 Arbitraje de funding BTC/ETH hoy (rinde menos que una Letra), reglas ICT (~550 variantes = azar), momentum
 intradía, estacionalidad semanal, rotación entre criptomonedas, vender opciones del S&P (peor que el índice
 ajustado por riesgo), sentimiento Fear & Greed, rejillas finas, *matched betting* (decisión del usuario),
