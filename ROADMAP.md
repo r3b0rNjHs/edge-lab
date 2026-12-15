@@ -252,3 +252,8 @@ probar: al acabarse el tiempo, bajar la orden límite al precio de empate (cubre
 60 o 240 min más con el stop puesto. Añadida como sección 9 de `research/mm2_diagnose.py` (también con
 `--estrategia market_maker_v3`). Regla fijada antes de ver datos: solo cuenta si mejora en LAS DOS mitades. Si
 mejora → v4 en papel en paralelo; la v3 no se toca.
+- **Resultado (VPS, 15-12):** con la configuración de la v3 (stop 3 %, 30 min) el tiempo máximo solo salta en el
+  1,6 % de las operaciones de la v2 y en ninguna de la v3 (30 operaciones). Dejar la orden al empate no mejora en las
+  dos mitades (−0,130 frente a −0,124). Solo "mejora" con 10 min, porque equivale a esperar más (queda igual que
+  30 min a mercado). **Conclusión:** el cierre a ciegas por tiempo no es el problema de la v3; lo son los stops
+  (~3,5 % de las operaciones, a −3 %, se comen las ganancias). No se lanza v4. Todas las variantes siguen negativas.
