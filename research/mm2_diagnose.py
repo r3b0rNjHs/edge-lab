@@ -72,7 +72,7 @@ def fetch_1m(inst: str, t0: float, t1: float) -> pd.DataFrame:
             break
         time.sleep(0.15)
     df = pd.DataFrame.from_dict(rows, orient="index", columns=["o", "h", "l", "c"]).sort_index()
-    return df[(df.index >= t0 - 1800) & (df.index <= t1 + 3600 * 6)]
+    return df[(df.index >= t0 - 1800) & (df.index <= t1 + 3600 * 26)]
 
 
 def load_trips() -> pd.DataFrame:
@@ -139,7 +139,7 @@ def main() -> None:
     candles = {}
     for inst in t.inst.unique():
         sub = t[t.inst == inst]
-        candles[inst] = fetch_1m(inst, sub.entry_ts.min() - 1800, sub.exit_ts.max())
+        candles[inst] = fetch_1m(inst, sub.entry_ts.min() - 1800, min(time.time(), sub.exit_ts.max() + 25 * 3600))
         print(f"  velas {inst}: {len(candles[inst])}")
 
     # --- 1. ¿Entramos contra un movimiento ya en marcha? ----------------------------------------------------------
@@ -282,6 +282,31 @@ def main() -> None:
                          "mejora_2_mitades": "" if extra == 0 else ("sí" if m1 > base[0] and m2 > base[1] else "no")})
     print(pd.DataFrame(rows).round(4).to_string(index=False))
     print("  (a_mercado = cierres a ciegas por tiempo; si casi no hay, la regla apenas importa)")
+
+    # --- 10. ¿Y sin stop? ¿Qué habría pasado con las operaciones que acabaron en stop si se hubieran aguantado? -----
+    print("\n== 10. Sin stop: aguantar la posición hasta el objetivo, o hasta el empate pasados 30 min, como mucho N horas")
+    print("   (al final del plazo se cierra a mercado; solo se usan operaciones con N horas de velas después)")
+    last = {i: c.index.max() for i, c in candles.items()}
+    rows = []
+    for hours in (1, 4, 24):
+        mins = hours * 60
+        ok = np.array([last[r.inst] >= r.entry_ts + 60 * (mins + 1) for r in t.itertuples()])
+        base = [simulate(r, candles[r.inst], target, 0.03, 30, slip) for r in t[ok].itertuples()]
+        for label, stop, hold, extra in (("v3 actual: stop 3 %, 30 min", 0.03, 30, 0),
+                                         ("sin stop, objetivo", 9.0, mins, 0),
+                                         ("sin stop, empate tras 30 min", 9.0, 30, mins - 30)):
+            out = base if stop == 0.03 else [simulate(r, candles[r.inst], target, stop, hold, slip, extra=extra)
+                                              for r in t[ok].itertuples()]
+            net = np.array([o[0] for o in out])
+            kinds = pd.Series([o[1] for o in out])
+            h1 = t[ok].entry_ts.values < half
+            rows.append({"plazo": f"{hours} h", "variante": label, "n": int(ok.sum()), "neto_total": np.nansum(net),
+                         "mitad_1": np.nansum(net[h1]), "mitad_2": np.nansum(net[~h1]),
+                         "ganan": (net > 0).mean(), "peor": np.nanmin(net) if len(net) else np.nan,
+                         "cierre_por_plazo": (kinds == "tiempo").mean(),
+                         "media_de_esos": np.nanmean(net[(kinds == "tiempo").values]) if (kinds == "tiempo").any() else np.nan})
+    print(pd.DataFrame(rows).round(4).to_string(index=False))
+    print("  (peor = la peor operación sola; media_de_esos = cómo acaban las que no llegan ni al objetivo ni al empate)")
 
 
 if __name__ == "__main__":
