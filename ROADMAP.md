@@ -90,7 +90,7 @@ con cada una, para no perderlo.
   noche costó 0,24 % en BTC y 0,18 % en ETH frente al cierre ideal (la venta límite persigue al precio cuando cae):
   más del doble de la ventaja esperada. (3) En 2026 la media de las noches es ~0 en BTC y ETH: la ventaja parece
   haberse agotado (coincide con la nota «dudosa»).
-- **Propuesta (pendiente de confirmar por el usuario):** sigue en papel sin cambios hasta su revisión (~23-01-2027). Pendiente para esa revisión: coste de
+- **Decisión del usuario (15-12):** sigue en papel sin cambios hasta su revisión (~23-01-2027); si entonces el coste de ejecución sigue en ~0,2 % por noche o las noches siguen sin ventaja, se propone retirarla. Pendiente para esa revisión: coste de
   ejecución medio por noche y media de las noches de 2026-2027.
 
 ### Pendientes de revisar
