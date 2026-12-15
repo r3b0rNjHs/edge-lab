@@ -151,6 +151,25 @@ class Ledger:
         ).fetchall()
         return [dict(r) for r in rows]
 
+    def open_cost(self, strategy: str, inst: str) -> tuple[float, float]:
+        """(posición, precio medio de entrada) reconstruidos con todas las ejecuciones, de la más antigua a la última."""
+        pos, avg = 0.0, 0.0
+        for side, qty, px in self.conn.execute(
+                "SELECT side, qty, px FROM fills WHERE strategy=? AND inst=? ORDER BY id", (strategy, inst)):
+            q = qty if side == "buy" else -qty
+            if pos == 0 or (pos > 0) == (q > 0):  # abre o amplía: nuevo precio medio
+                avg = (avg * abs(pos) + px * abs(q)) / (abs(pos) + abs(q))
+                pos += q
+            else:  # reduce, cierra o da la vuelta
+                new = pos + q
+                if abs(new) < 1e-12 * max(abs(pos), abs(q)):
+                    pos, avg = 0.0, 0.0
+                elif (new > 0) != (pos > 0):
+                    pos, avg = new, px
+                else:
+                    pos = new
+        return pos, avg
+
     def events(self, limit: int = 50) -> list[dict]:
         rows = self.conn.execute("SELECT * FROM events ORDER BY ts DESC LIMIT ?", (limit,)).fetchall()
         return [dict(r) for r in rows]

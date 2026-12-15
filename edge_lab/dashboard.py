@@ -82,6 +82,15 @@ def build_state(ledger: Ledger, market: MarketState, recorder: MarketRecorder | 
             complete = all(inst in prices for inst in acc.positions)
             equity_now = acc.equity(prices) if complete else (eq_series[-1][1] if eq_series else acc.start_capital)
         values = [v for _, v in eq_series] + [equity_now]
+        open_pnl = None  # resultado de lo que sigue abierto, a precio de ahora
+        if not hasattr(strat, "total_equity") and all(i in prices for i in acc.positions):
+            open_pnl = 0.0
+            for inst, q in acc.positions.items():
+                pos, avg = ledger.open_cost(name, inst)
+                if abs(pos - q) > 1e-6 * max(abs(q), 1e-12):  # el historial no explica la posición: no se adivina
+                    open_pnl = None
+                    break
+                open_pnl += (prices[inst] - avg) * q
         block = {
             "start_capital": acc.start_capital,
             "equity": equity_now,
@@ -89,6 +98,8 @@ def build_state(ledger: Ledger, market: MarketState, recorder: MarketRecorder | 
             "cash": acc.cash,
             "positions": {i: {"qty": q, "value": q * prices.get(i, 0.0)} for i, q in acc.positions.items()},
             "max_drawdown": max_drawdown(values),
+            "open_pnl": open_pnl,
+            "closed_pnl": None if open_pnl is None else equity_now - acc.start_capital - open_pnl,
             "fees_paid": ledger.fee_total(name),
             "equity_series": _downsample(eq_series + [(now, equity_now)]),
             "fills": ledger.fills(name, 30),

@@ -110,6 +110,8 @@
   tr:last-child td { border-bottom: 0; }
   tr.go { cursor: pointer; } tr.go:hover td { background: var(--panel2); }
   td.name { font-weight: 550; } td.name .badge { display: inline-grid; vertical-align: middle; margin-right: 8px; }
+  .split { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin: 2px 0 8px; }
+  .split span { display: inline-flex; align-items: center; gap: 5px; } .split svg { width: 13px; height: 13px; }
   td.wrap { white-space: normal; min-width: 180px; color: var(--muted); }
 
   /* Lista de estrategias del resumen: tabla en escritorio, dos líneas en móvil */
@@ -270,6 +272,7 @@
 const isNum = x => typeof x === "number" && isFinite(x);
 const nf = (x, d = 2) => Number(x).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtUsd = x => isNum(x) ? nf(x) + " $" : "—";
+const sUsd = x => isNum(x) ? (x > 0.005 ? "+" : x < -0.005 ? "−" : "") + nf(Math.abs(x)) + " $" : "—";
 const fmtPct = (x, d = 2) => isNum(x) ? (x > 0 ? "+" : x < 0 ? "−" : "") + nf(Math.abs(x * 100), d) + " %" : "—";
 const fmtPx = x => x != null && isNum(Number(x)) ? Number(x).toLocaleString("es-ES", { maximumSignificantDigits: 6 }) : "—";
 const cls = x => !isNum(x) ? "muted" : x > 0 ? "up" : x < 0 ? "down" : "muted";
@@ -334,7 +337,7 @@ const rulesDots = list => { const c = list || [], ok = c.filter(x => x.ok).lengt
   return `<span class="rules" title="Reglas de éxito cumplidas">${c.map(x => `<span class="dot ${x.ok ? "ok" : ""}"></span>`).join("")}<b>${ok}/${c.length}</b></span>`; };
 const kpi = (v, l, c = "") => `<div class="kpi"><b class="${c}">${v}</b><span>${l}</span></div>`;
 const pctInt = x => isNum(x) ? Math.round(x * 100) + " %" : "—";
-const tradeKpis = t => kpi(t.n ?? 0, "operaciones") + kpi(pctInt(t.win_rate), "ganadoras") +
+const tradeKpis = t => kpi(t.n ?? 0, "operaciones") + kpi(pctInt(t.win_rate), "ganadoras (cerradas)") +
   kpi(isNum(t.profit_factor) ? nf(t.profit_factor) : "—", "ganado / perdido");
 const table = (head, rows) => rows ? `<div class="scroll"><table><tr>${head.map(h => `<th class="${h.endsWith("#") ? "n" : ""}">${h.replace("#", "")}</th>`).join("")}</tr>${rows}</table></div>` : "";
 const tripRows = (list, note) => (list || []).map(r => `<tr><td class="mono">${time(r.exit_ts || r.entry_ts)}</td><td>${esc(short(r.inst))}</td>
@@ -532,6 +535,14 @@ function mountChart(host, key, s) {
 function pruneCharts() { for (const [k, c] of charts) if (!document.body.contains(c.el)) { c.chart.remove(); charts.delete(k); } }
 
 /* ---------- tarjeta de estrategia ---------- */
+/* De dónde sale la rentabilidad: lo ya cerrado (comisiones y funding incluidos) y lo que sigue abierto a precio de ahora */
+function splitLine(s) {
+  if (!isNum(s.open_pnl) || (!Object.keys(s.positions || {}).length && Math.abs(s.closed_pnl || 0) < 0.005)) return "";
+  const open = Object.keys(s.positions || {}).length;
+  return `<div class="split" title="La rentabilidad es la suma de las dos: lo cerrado ya está ganado o perdido; lo abierto cambia con el precio hasta que se cierre">
+    <span>${icon("lock")}cerrado <b class="${cls(s.closed_pnl)}">${sUsd(s.closed_pnl)}</b></span>
+    <span>${icon("radio")}abierto ahora <b class="${open ? cls(s.open_pnl) : "muted"}">${open ? sUsd(s.open_pnl) : "nada"}</b></span></div>`;
+}
 function cardHead(k, s, dir) {
   const m = meta(k, s), st = s.halted ? "detenida" : dir?.status || "en prueba", n = nowLine(k, s);
   const ops = s.trades ? s.trades.n : null;
@@ -543,7 +554,7 @@ function cardHead(k, s, dir) {
       <div><b class="${isNum(s.max_drawdown) && s.max_drawdown < 0 ? "down" : "muted"}">${fmtPct(s.max_drawdown)}</b><span class="lbl">peor caída</span></div>
       <div><b>${ops ?? "—"}</b><span class="lbl">operac.</span></div>
     </div>
-    <div class="c-state"><span class="now ${n.on ? "on" : ""}">${icon(n.i)}${esc(n.txt)}</span>${rulesDots(s.criteria)}</div>`;
+    ${splitLine(s)}<div class="c-state"><span class="now ${n.on ? "on" : ""}">${icon(n.i)}${esc(n.txt)}</span>${rulesDots(s.criteria)}</div>`;
 }
 function robNote(k) {
   const r = ui.ROB && ui.ROB.estrategias && ui.ROB.estrategias[k];

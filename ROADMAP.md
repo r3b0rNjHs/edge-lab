@@ -239,3 +239,7 @@ cuadran. Corregido:
 - "Avisos 24 h" se calcula en el servidor (antes solo miraba los 60 últimos eventos y el arbitraje los tapaba).
 - Liquidez cubierta: muestra la exposición a ETH en vez de "frente a guardar ETH/USDC".
 - Rejilla en "Abiertas ahora"; comas decimales; "1 detenida", "1 orden".
+- Tarjetas: línea "cerrado / abierto ahora" bajo la rentabilidad. Lo cerrado ya está ganado o perdido (comisiones
+  y funding incluidos); lo abierto es la posición actual a precio de ahora (precio medio reconstruido con todas las
+  ejecuciones). "Ganadoras" pasa a "ganadoras (cerradas)". No se muestra si el historial no explica la posición
+  (liquidez, que se valora aparte).
