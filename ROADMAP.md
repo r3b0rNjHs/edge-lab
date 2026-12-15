@@ -93,9 +93,27 @@ con cada una, para no perderlo.
 - **Decisión del usuario (15-12):** sigue en papel sin cambios hasta su revisión (~23-01-2027); si entonces el coste de ejecución sigue en ~0,2 % por noche o las noches siguen sin ventaja, se propone retirarla. Pendiente para esa revisión: coste de
   ejecución medio por noche y media de las noches de 2026-2027.
 
+### 📊 Rejilla y 💧 liquidez (±20 % y cubierta) — revisadas el 15-12-2026
+
+- **Situación (~1 día, ETH de ~1.450 a ~1.390, −4 %):** rejilla −2,2 %, liquidez ±20 % −2,3 %, liquidez cubierta
+  −0,3 %. Las comisiones del fondo se leen de la blockchain (exactas): 0,24 $ en ±20 % (87 % anual) y 0,33 $ en la
+  cubierta (122 % anual), en un día de mucho movimiento.
+- **Rejilla y ±20 %** pierden por tener ~50 % en ETH mientras cae (guardar la misma mezcla habría perdido −2,0 %).
+  Se comportan casi igual, como dice la teoría (la liquidez es una rejilla continua). En la ±20 % las comisiones
+  cubrieron la pérdida impermanente pero no los costes de abrir (0,23 $).
+- **Cubierta**, la que importa: quita el precio y deja «comisiones − pérdida por volatilidad − costes de la
+  cobertura». Primer día: comisiones +0,33 $, costes de abrir −0,22 $ (una vez), cobertura −0,04 $, pérdida por
+  volatilidad ≈ −0,41 $ → unos −0,1 $/día sin contar lo de abrir, en un día muy volátil. La literatura dice que en
+  fondos grandes esto suele acabar cerca de cero; hay que verlo con días tranquilos.
+- **Riesgo:** el precio (~1.390) está a ~5 % del borde inferior del rango cubierto (1.318); si sale 1 h, se
+  recoloca pagando ~0,25 $ (casi un día de comisiones).
+- **Corregido:** la rejilla no guardaba la hora de compra de cada escalón (el informe mostraba 499.258 h).
+- **Propuesta (pendiente del usuario):** sin cambios hasta su revisión (~febrero, 60 días). En la revisión: neto
+  diario de la cubierta sin los costes de abrir, separando días tranquilos y volátiles, y cuántas recolocaciones.
+
 ### Pendientes de revisar
 
-rejilla y liquidez (±20 % y cubierta) · arbitraje · derivas nocturnas (CME, internacional, Asia) ·
+Arbitraje · derivas nocturnas (CME, internacional, Asia) ·
 IBS EE. UU., RSI(2), tendencia, ruptura · las cuatro de Hyperliquid · Microtransacciones v1.
 
 ## Hecho recientemente
