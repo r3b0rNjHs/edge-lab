@@ -272,7 +272,16 @@ mejora → v4 en papel en paralelo; la v3 no se toca.
   quizá solo quita operaciones. Preparado `research/mm_cooldown.py`: usa las entradas de las otras versiones dentro
   de la pausa de una (operan las mismas monedas a la vez), las juzga todas con las reglas de la v4 y compara: sin
   pausa, 2/5/15 min, solo el lado que perdió, escalonada y «hasta que el mercado se calme». Regla fijada: mejorar en
-  las dos mitades. **Pendiente:** ejecutarlo en el VPS y decidir con el usuario.
+  las dos mitades.
+- **Resultado (VPS 15-12, 412 entradas, 66 pérdidas, 212 entradas en los 15 min tras una pérdida):** ninguna pausa
+  mejora a «sin pausa» en las dos mitades. La de 5 min actual es algo peor en las dos (0,345 frente a 0,352): las
+  33 entradas que quita ganaban de media +0,02 %. Las pausas largas, solo del lado perdedor, escalonadas o «hasta que
+  se calme» quitan muchas operaciones buenas (15 min: −55 %). Entrar del mismo lado tras una pérdida no sale peor.
+  Indicio débil: de 1 a 5 min tras una pérdida el precio va algo en contra (markout −0,2 % a 15 min, n=31); la pausa
+  de 2 min mejora solo en la segunda mitad. Límite: todo juzgado con las reglas de la v4, que casi no pierden.
+  Conclusión: la pausa no es de donde salen las pérdidas; lo que funciona tras pérdidas es cambiar las reglas de
+  salida (v4) y, a nivel de moneda, el freno de la adaptativa. **Propuesta pendiente del usuario:** quitar la pausa
+  en v5 y v6 (aún sin operaciones), dejar v2/v3/v4 como están y repetir el análisis en la revisión del 14-01.
 
 ## Capa adaptativa (propuesta, 15-12-2026)
 
