@@ -79,9 +79,23 @@ con cada una, para no perderlo.
      otro stop/tiempo, más spread o varias monedas). Fijar sus reglas antes de probarla.
   3. Cuando salte el freno de la v2: repetir el diagnóstico con todas sus operaciones y lanzar la v3 en papel.
 
+### 🌙 Hora mágica — revisada el 15-12-2026
+
+- **Situación:** una noche operada (14-12): BTC −2,8 %, ETH −4,1 % → −3,45 %. Entradas ejecutadas al 100 %.
+- **Contexto (Binance 2023-2026, 1.430 noches):** una noche así pasa 1 de cada ~300; la media es +0,06 % (BTC) y
+  +0,09 % (ETH) por noche con una desviación de 0,7-0,9 %. Una noche no dice nada de la ventaja.
+- **Lo importante:** (1) con 40 noches, el error de la media (±0,11-0,15 %) es mayor que la ventaja esperada: la
+  regla «ganar tras 40 noches» depende mucho de la suerte; no se cambia (está fijada), pero en la revisión se
+  mirará sobre todo el **coste de ejecución** (real frente a ideal), que tiene mucha menos variabilidad. (2) Esa
+  noche costó 0,24 % en BTC y 0,18 % en ETH frente al cierre ideal (la venta límite persigue al precio cuando cae):
+  más del doble de la ventaja esperada. (3) En 2026 la media de las noches es ~0 en BTC y ETH: la ventaja parece
+  haberse agotado (coincide con la nota «dudosa»).
+- **Decisión:** sigue en papel sin cambios hasta su revisión (~23-01-2027). Pendiente para esa revisión: coste de
+  ejecución medio por noche y media de las noches de 2026-2027.
+
 ### Pendientes de revisar
 
-Hora mágica · rejilla y liquidez (±20 % y cubierta) · arbitraje · derivas nocturnas (CME, internacional, Asia) ·
+rejilla y liquidez (±20 % y cubierta) · arbitraje · derivas nocturnas (CME, internacional, Asia) ·
 IBS EE. UU., RSI(2), tendencia, ruptura · las cuatro de Hyperliquid · Microtransacciones v1.
 
 ## Hecho recientemente

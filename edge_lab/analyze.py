@@ -29,7 +29,9 @@ def report(name: str, state: dict, db: Path, robust: dict | None = None, n_event
     if name not in strategies:
         return [f"No existe la estrategia «{name}». Disponibles: {', '.join(strategies)}"]
     s = strategies[name]
-    out = [f"===== {s.get('title', name)} ({name})", s.get("subtitle", "")]
+    from .summary import LABELS
+
+    out = [f"===== {s.get('title') or LABELS.get(name, name)} ({name})", s.get("subtitle", "")]
     out.append(f"Capital {s.get('start_capital', 0):.2f} → {s.get('equity', 0):.2f} ({s.get('return', 0):+.2%}) · "
                f"peor caída {s.get('max_drawdown', 0):.2%} · comisiones {s.get('fees_paid', 0) or 0:.3f}")
     if s.get("halted"):
