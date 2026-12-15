@@ -277,3 +277,8 @@ entre v2/v3/v4 o no operar) y B (freno por moneda con Page-Hinkley), y la C (mod
   las analiza por terciles con comprobación en dos mitades y valida hacia delante una regresión logística (hueco de
   4 h; se salta la entrada si su valor esperado previsto es negativo). Probado con datos sintéticos con una señal
   conocida. Ejecutar en el VPS de vez en cuando; decisión con ~2.000 operaciones.
+- **Primer indicio (VPS, 15-12, 94 operaciones con datos, solo 8 MAL):** el desequilibrio de tamaños en el mejor
+  precio (`imb_l1`) apunta en la dirección esperada y estable en las dos mitades: con el libro en contra, 12,5 % MAL;
+  a favor, 0 %. El OFI de 60 s es la más fuerte pero no estable. Con 8 operaciones malas no es concluyente: dos
+  operaciones pueden cambiarlo. El modelo aún no puede entrenarse (mínimo 50 operaciones por parte de entrenamiento).
+  Volver a ejecutar hacia el 22-12.
