@@ -12,7 +12,7 @@ Se actualiza en cada cambio. Las reglas de éxito de cada estrategia están en e
 | ⚡ Ruptura (BTC/ETH) | 14-12-2026 | ~12-02-2027 (60 días) |
 | 💧 Liquidez ±20 % y cubierta (Uniswap, Base) | 14-12-2026 | ~12-02-2027 (60 días) |
 | 📊 Rejilla (ETH) | 14-12-2026 | ~12-02-2027 (60 días, comparada con la liquidez) |
-| 🔀 Arbitraje entre exchanges (medición) | 14-12-2026 | ~12-02-2027 |
+| 🔀 Arbitraje entre exchanges (medición) | 14-12-2026 (reiniciada el 15-12 con el control de mercado parado) | ~14-01-2027 (30 días) |
 | 🔁 Microtransacciones v2 + escáner | 14-12-2026 | ~13-01-2027 (30 días) |
 | 🔁 Microtransacciones v3 | 15-12-2026 | ~14-01-2027 (30 días, comparada con la v2) |
 | 🌃 Deriva nocturna (micro futuros CME) | 14-12-2026 | ~marzo 2027 (60 noches) |
@@ -111,13 +111,29 @@ con cada una, para no perderlo.
 - **Decisión del usuario (15-12):** sin cambios hasta su revisión (~febrero, 60 días). En la revisión: neto
   diario de la cubierta sin los costes de abrir, separando días tranquilos y volátiles, y cuántas recolocaciones.
 
+### 🔀 Arbitraje — revisado el 15-12-2026
+
+- **Situación:** +0,32 $ en 22 «oportunidades», 20 de ellas entre las 08:22 y las 08:38 en rutas con Kraken.
+- **Hallazgo:** comprobado con las velas públicas de Kraken: entre las 08:17 y las 08:38 Kraken **no tuvo ni una
+  operación** en BTC-USDT ni en BTC-EUR (volumen 0) mientras OKX se movía ~1 %; su precio publicado estaba
+  congelado. Eran oportunidades imposibles de operar. La única fuera de ese hueco (ETH-EUR Bitvavo→OKX, 14-12
+  22:33) dejó +0,003 $.
+- **Corregido:** el laboratorio recibe ahora las operaciones reales y el estado del sistema de Kraken y Bitvavo;
+  una ruta solo cuenta si los dos exchanges han tenido operaciones en ese par en los últimos 2 min y ninguno anuncia
+  mantenimiento. La medición se reinicia desde el arreglo (las operaciones antiguas quedan en el registro pero no
+  cuentan).
+- **Recordatorio:** el beneficio simulado no incluye mover dinero entre exchanges (se supone saldo en los dos);
+  con márgenes netos de +0,002 % a +0,07 % sobre comisiones de 0,1-0,4 %, cualquier coste extra lo anula.
+- **Propuesta (pendiente del usuario):** seguir midiendo 30 días desde el reinicio (~14-01-2027).
+
 ### Pendientes de revisar
 
-Arbitraje · derivas nocturnas (CME, internacional, Asia) ·
+Derivas nocturnas (CME, internacional, Asia) ·
 IBS EE. UU., RSI(2), tendencia, ruptura · las cuatro de Hyperliquid · Microtransacciones v1.
 
 ## Hecho recientemente
 
+- Arbitraje (15-12-2026): solo cuenta si los dos exchanges están operando de verdad (operaciones reales en los últimos 2 min, sin mantenimiento); medición reiniciada. Se reciben las operaciones de Kraken y Bitvavo.
 - Microtransacciones v3 en papel (15-12-2026), en paralelo a la v2: stop al 3 % y hasta 30 min por operación.
 - La grabadora también guarda el libro de las monedas que elige el escáner de la v2 (antes solo las fijas).
 - Comando `python -m edge_lab analizar <estrategia>`: informe completo de una estrategia (reglas, robustez, operaciones cerradas por mercado y tipo de cierre, comisiones, curva por día y últimos eventos) para revisarlas una a una con el usuario.

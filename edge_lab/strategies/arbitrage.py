@@ -20,6 +20,7 @@ Limitaciones (a favor de la estrategia, hay que tenerlas en cuenta al leer los r
 from __future__ import annotations
 
 import logging
+import time
 from dataclasses import dataclass
 from typing import Callable
 
@@ -40,6 +41,10 @@ class ArbConfig:
     persist_secs: float = 2.0
     max_quote_age: float = 3.0
     notional_fraction: float = 0.5
+    # el mercado tiene que estar operando de verdad en los dos exchanges: una operación real en los últimos 2 min.
+    # El 15-12-2026 Kraken estuvo 22 min sin operaciones (parado) mientras su precio seguía publicado: 20 de las 22
+    # «oportunidades» del primer día eran precios congelados, imposibles de operar.
+    max_trade_age: float = 120.0
 
 
 def venue_inst(venue: str, pair: str) -> str:
@@ -60,6 +65,19 @@ class ArbitrageMonitor:
         self.account = ledger.account(NAME, capital)
         self.stats: dict = ledger.kv_get(f"{NAME}.stats", {}) or {}
         self.open: dict[str, dict] = {}  # ruta -> oportunidad en curso
+        # La medición cuenta desde que existe el control de mercado parado (max_trade_age): lo anterior incluía
+        # precios congelados de Kraken. Las operaciones antiguas se quedan en el registro, pero no cuentan.
+        self.since = ledger.kv_get(f"{NAME}.guard_since", None)
+        if self.since is None:
+            self.since = time.time()
+            self.stats = {}
+            self.account.cash, self.account.positions = self.account.start_capital, {}
+            ledger.kv_set(f"{NAME}.guard_since", self.since)
+            ledger.kv_set(f"{NAME}.stats", self.stats)
+            ledger.save_account(self.account)
+            ledger.event("info", NAME, "medición reiniciada: ahora solo cuenta si los dos exchanges están operando "
+                                       "(las oportunidades anteriores incluían precios congelados de Kraken)",
+                         self.since)
 
     @property
     def instruments(self) -> tuple[str, ...]:
@@ -73,7 +91,7 @@ class ArbitrageMonitor:
     def tick(self, now: float) -> None:
         for pair, venues in self.routes.items():
             quotes = {v: self.market.quote(venue_inst(v, pair), max_age=self.cfg.max_quote_age, now=now)
-                      for v in venues}
+                      if self._live(v, pair, now) else None for v in venues}
             for a in venues:
                 for b in venues:
                     if a == b or quotes[a] is None or quotes[b] is None:
@@ -81,6 +99,14 @@ class ArbitrageMonitor:
                     self._check(pair, a, b, quotes[a], quotes[b], now)
         if int(now) % 60 == 0:
             self._save()
+
+    def _live(self, venue: str, pair: str, now: float) -> bool:
+        """El exchange está en marcha (no anuncia mantenimiento) y ese par ha tenido operaciones hace poco."""
+        status = self.market.venue_status.get(venue)
+        if status not in (None, "online"):
+            return False
+        last = self.market.last_trade_ts.get(venue_inst(venue, pair), 0.0)
+        return now - last <= self.cfg.max_trade_age
 
     def _check(self, pair: str, a: str, b: str, qa, qb, now: float) -> None:
         key = f"{pair} {a}→{b}"
@@ -131,8 +157,8 @@ class ArbitrageMonitor:
         return {}
 
     def summary(self, now: float) -> dict:
-        created = self.ledger.conn.execute("SELECT created_ts FROM accounts WHERE strategy=?", (NAME,)).fetchone()
-        days = (now - float(created["created_ts"])) / 86400 if created else 0.0
+        days = (now - float(self.since)) / 86400
+        trips = [t for t in self.ledger.round_trips(NAME) if (t["exit_ts"] or 0) >= self.since]
         routes = []
         for key, st in sorted(self.stats.items()):
             routes.append({
@@ -141,7 +167,7 @@ class ArbitrageMonitor:
                 "opps": st["opps"], "opps_2s": st["opps_2s"], "best": st["best"],
                 "avg_gap": st["gap_sum"] / st["secs"] if st["secs"] else None, "profit": st["profit"],
             })
-        good = [t for t in self.ledger.round_trips(NAME) if (t["net_ret"] or 0) >= MIN_EDGE]
+        good = [t for t in trips if (t["net_ret"] or 0) >= MIN_EDGE]
         per_day = len(good) / days if days >= 1 else None
         total_profit = sum(st["profit"] for st in self.stats.values())
         return {
@@ -150,7 +176,8 @@ class ArbitrageMonitor:
                         "si la diferencia supera las dos comisiones",
             "routes": routes,
             "fees": self.fees,
-            "round_trips": self.ledger.round_trips(NAME, 20),
+            "round_trips": trips[:20],
+            "since": self.since,
             "criteria": [
                 {"label": f"≥ {MIN_DAYS} días midiendo", "ok": days >= MIN_DAYS, "value": round(days, 1)},
                 {"label": f"≥ {MIN_OPPS_PER_DAY:.0f} oportunidad al día que dure ≥ 2 s con margen ≥ {MIN_EDGE:.2%}",

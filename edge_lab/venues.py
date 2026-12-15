@@ -10,10 +10,11 @@ import asyncio
 import json
 import logging
 import time
+from datetime import datetime
 
 import httpx
 
-from .market import MarketState, Quote
+from .market import MarketState, Quote, Trade
 
 log = logging.getLogger(__name__)
 
@@ -25,9 +26,27 @@ def kraken_symbol(pair: str) -> str:
     return pair.replace("-", "/")  # BTC-EUR -> BTC/EUR
 
 
+def _iso_ts(s: str) -> float:
+    return datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp()
+
+
 def parse_kraken(msg: dict, state: MarketState, now: float | None = None) -> None:
-    """Mensaje del canal ticker de Kraken (API v2)."""
-    if msg.get("channel") != "ticker" or msg.get("type") not in ("snapshot", "update"):
+    """Mensajes de Kraken (API v2): ticker (mejor precio), trade (operaciones reales) y status (estado del sistema)."""
+    ch = msg.get("channel")
+    if ch == "status":
+        for d in msg.get("data") or []:
+            if d.get("system"):
+                state.venue_status["KRAKEN"] = d["system"]
+        return
+    if ch == "trade" and msg.get("type") in ("snapshot", "update"):
+        for d in msg.get("data") or []:
+            try:
+                state.on_trade(Trade(f"KRAKEN:{d['symbol'].replace('/', '-')}", float(d["price"]), float(d["qty"]),
+                                     d.get("side", ""), _iso_ts(d["timestamp"]), str(d.get("trade_id", ""))))
+            except (KeyError, TypeError, ValueError):
+                continue
+        return
+    if ch != "ticker" or msg.get("type") not in ("snapshot", "update"):
         return
     now = now or time.time()
     for d in msg.get("data") or []:
@@ -48,6 +67,13 @@ class BitvavoBook:
         self.books: dict[str, dict] = {}
 
     def parse(self, msg: dict, state: MarketState, now: float | None = None) -> None:
+        if msg.get("event") == "trade" and "market" in msg:
+            try:
+                state.on_trade(Trade(f"BITVAVO:{msg['market']}", float(msg["price"]), float(msg["amount"]),
+                                     msg.get("side", ""), float(msg["timestamp"]) / 1000, str(msg.get("id", ""))))
+            except (KeyError, TypeError, ValueError):
+                pass
+            return
         if msg.get("event") != "ticker" or "market" not in msg:
             return
         b = self.books.setdefault(msg["market"], {})
@@ -59,14 +85,15 @@ class BitvavoBook:
                                  b.get("bestAskSize", 0.0), now or time.time()))
 
 
-async def _ws_loop(name: str, url: str, subscribe: dict, handle) -> None:
+async def _ws_loop(name: str, url: str, subscribe: dict | list[dict], handle) -> None:
     import websockets
 
     backoff = 1.0
     while True:
         try:
             async with websockets.connect(url, ping_interval=20, open_timeout=20, close_timeout=2, max_size=2**22) as ws:
-                await ws.send(json.dumps(subscribe))
+                for sub in subscribe if isinstance(subscribe, list) else [subscribe]:
+                    await ws.send(json.dumps(sub))
                 log.info("%s conectado", name)
                 backoff = 1.0
                 async for raw in ws:
@@ -85,14 +112,16 @@ async def _ws_loop(name: str, url: str, subscribe: dict, handle) -> None:
 
 
 async def run_kraken_ws(state: MarketState, pairs: tuple[str, ...]) -> None:
-    sub = {"method": "subscribe",
-           "params": {"channel": "ticker", "symbol": [kraken_symbol(p) for p in pairs], "event_trigger": "bbo"}}
+    syms = [kraken_symbol(p) for p in pairs]
+    sub = [{"method": "subscribe", "params": {"channel": "ticker", "symbol": syms, "event_trigger": "bbo"}},
+           {"method": "subscribe", "params": {"channel": "trade", "symbol": syms, "snapshot": False}}]
     await _ws_loop("Kraken", KRAKEN_WS, sub, lambda m: parse_kraken(m, state))
 
 
 async def run_bitvavo_ws(state: MarketState, markets: tuple[str, ...]) -> None:
     book = BitvavoBook()
-    sub = {"action": "subscribe", "channels": [{"name": "ticker", "markets": list(markets)}]}
+    sub = {"action": "subscribe", "channels": [{"name": "ticker", "markets": list(markets)},
+                                                {"name": "trades", "markets": list(markets)}]}
     await _ws_loop("Bitvavo", BITVAVO_WS, sub, lambda m: book.parse(m, state))
 
 

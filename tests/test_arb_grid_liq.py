@@ -34,9 +34,39 @@ def test_bitvavo_merges_partial_updates():
 
 
 # --- arbitraje ---------------------------------------------------------------------
-def make_arb():
+def make_arb(live: bool = True):
     ledger, m = Ledger(":memory:"), MarketState()
+    if live:  # los dos mercados han tenido operaciones reales hace poco
+        m.last_trade_ts.update({"BTC-EUR": T0, "KRAKEN:BTC-EUR": T0})
     return ledger, m, ArbitrageMonitor(ledger, m, {"BTC-EUR": ("OKX", "KRAKEN")}, FEES, 100.0)
+
+
+def test_arb_ignores_frozen_or_halted_venue():
+    for setup in ("sin operaciones", "mantenimiento"):
+        ledger, m, a = make_arb(live=setup != "sin operaciones")
+        if setup == "mantenimiento":
+            m.venue_status["KRAKEN"] = "maintenance"
+        for dt in range(5):
+            m.on_quote(Quote("BTC-EUR", 43500, 43501, 1, 1, T0 + dt))
+            m.on_quote(Quote("KRAKEN:BTC-EUR", 43800, 43801, 1, 1, T0 + dt))
+            a.tick(T0 + dt)
+        assert ledger.round_trips("arbitrage") == [], setup
+
+
+def test_parse_venue_trades_and_status():
+    from edge_lab.venues import parse_kraken
+
+    m = MarketState()
+    parse_kraken({"channel": "trade", "type": "update", "data": [
+        {"symbol": "BTC/EUR", "side": "buy", "price": 41000.5, "qty": 0.01, "trade_id": 7,
+         "timestamp": "2026-12-15T08:39:00.500000Z"}]}, m)
+    assert m.last_trade_ts["KRAKEN:BTC-EUR"] == pytest.approx(1797323940.5)
+    parse_kraken({"channel": "status", "type": "update", "data": [{"system": "maintenance"}]}, m)
+    assert m.venue_status["KRAKEN"] == "maintenance"
+    b = BitvavoBook()
+    b.parse({"event": "trade", "market": "ETH-EUR", "price": "1300.5", "amount": "0.2", "side": "sell",
+             "timestamp": 1797323940500, "id": "x"}, m)
+    assert m.last_trade_ts["BITVAVO:ETH-EUR"] == pytest.approx(1797323940.5)
 
 
 def test_arb_small_gap_is_not_an_opportunity():
@@ -131,3 +161,17 @@ def test_liquidation_analysis_detects_planted_rebound():
     r = analyse(mid, per_min)
     s = r["sides"]["long"]
     assert s["events"] >= 20 and s["horizons"]["1 h"]["mean_net"] > 0 and s["passes"]
+
+
+def test_arb_measurement_restarts_once_with_guard():
+    ledger, m, a = make_arb()
+    a.account.cash = 100.32
+    ledger.save_account(a.account)
+    ledger.kv_set("arbitrage.guard_since", None)  # como un registro anterior al control
+    ledger.conn.execute("DELETE FROM kv WHERE key='arbitrage.guard_since'")
+    a2 = ArbitrageMonitor(ledger, m, {"BTC-EUR": ("OKX", "KRAKEN")}, FEES, 100.0)
+    assert a2.account.cash == 100.0 and a2.since is not None
+    a2.account.cash = 100.05
+    ledger.save_account(a2.account)
+    a3 = ArbitrageMonitor(ledger, m, {"BTC-EUR": ("OKX", "KRAKEN")}, FEES, 100.0)
+    assert a3.account.cash == 100.05 and a3.since == a2.since  # solo se reinicia una vez
