@@ -141,7 +141,7 @@ con cada una, para no perderlo.
   (RESULTS §19). Son candidatas para cuando haya más capital.
 - **Corregido:** la del CME invertía el 100 % y la comisión dejaba el efectivo en −0,004 $; ahora reserva la
   comisión.
-- **Propuesta (pendiente del usuario):** sin cambios hasta su revisión (~marzo, 60 noches).
+- **Decisión del usuario (15-12):** sin cambios hasta su revisión (~marzo, 60 noches).
 
 ### Pendientes de revisar
 
