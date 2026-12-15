@@ -267,6 +267,12 @@ mejora → v4 en papel en paralelo; la v3 no se toca.
   el precio de cierre saltaría en el primer segundo de casi todas, porque al ejecutarse nuestra orden el mejor precio
   vuelve a quedar un tick detrás) y **v6** (stop al 0,2 % del precio de cierre). Todo lo demás igual que la v4.
   Expectativa fijada antes: v4 > v6 > v5. La adaptativa también puede elegir sus reglas. Revisión ~14-01-2027.
+- **Pausa tras pérdidas (duda del usuario, 15-12):** todas las versiones paran 5 min en una moneda tras cualquier
+  operación con pérdida neta. Ese valor nunca se probó, y lo que sabíamos (tras un stop no hay más stops) dice que
+  quizá solo quita operaciones. Preparado `research/mm_cooldown.py`: usa las entradas de las otras versiones dentro
+  de la pausa de una (operan las mismas monedas a la vez), las juzga todas con las reglas de la v4 y compara: sin
+  pausa, 2/5/15 min, solo el lado que perdió, escalonada y «hasta que el mercado se calme». Regla fijada: mejorar en
+  las dos mitades. **Pendiente:** ejecutarlo en el VPS y decidir con el usuario.
 
 ## Capa adaptativa (propuesta, 15-12-2026)
 
