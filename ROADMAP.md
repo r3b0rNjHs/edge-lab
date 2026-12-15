@@ -59,9 +59,20 @@ con cada una, para no perderlo.
   rachas de stops, variantes de stop y tiempo máximo, y filtro de tendencia. Regla fijada: una variante solo
   cuenta si mejora en las dos mitades de la muestra. La grabadora guarda desde ahora también el libro de las
   monedas que elige el escáner (24 h tras su última selección), para diagnosticar la v3 con el libro completo.
+- **Resultado del diagnóstico (15-12, 336 operaciones; calibración: simulado −0,274 frente a real −0,295):**
+  - ❌ Entrar contra la tendencia no da más stops (1, 5 y 15 min sin patrón). ❌ Los stops no vienen en rachas
+    (13 % tras un stop frente a 15 % en general). ❌ El filtro de tendencia no mejora cada operación (solo opera
+    menos). ❌ Más spread al entrar no ayuda (más spread = algo más de stops). ❌ Objetivos mayores que el spread
+    empeoran.
+  - Los stops son saltos bruscos: un minuto después de entrar ya van −0,68 %.
+  - ✅ Único cambio que mejora en las dos mitades: stop más ancho y más tiempo (3 % / 30 min: −0,121 frente a
+    −0,274), pero sigue perdiendo (~−0,04 % por operación). Las comisiones (~0,04 % por operación) son justo el
+    margen que falta: sin comisiones quedaría cerca de empatar, no ganando.
+  - Hipótesis sin confirmar (vista después de mirar, un solo día): de 18 a 24 h UTC casi empata (8 % de stops) y de
+    6 a 12 h es lo peor. No se aplica: se vuelve a comprobar con los días nuevos cuando salte el freno.
 - **Pendiente:**
-  1. Ejecutar el diagnóstico en el VPS y revisarlo con el usuario.
-  2. Con lo que salga, diseñar la v3 (candidatas: filtro de tendencia, inclinar las órdenes según la posición,
+  1. ~~Ejecutar el diagnóstico en el VPS y revisarlo con el usuario.~~ Hecho el 15-12.
+  2. Decidir con el usuario la v3 (candidatas: filtro de tendencia, inclinar las órdenes según la posición,
      otro stop/tiempo, más spread o varias monedas). Fijar sus reglas antes de probarla.
   3. Cuando salte el freno de la v2: repetir el diagnóstico con todas sus operaciones y lanzar la v3 en papel.
 
