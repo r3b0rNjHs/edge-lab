@@ -272,3 +272,8 @@ entre v2/v3/v4 o no operar) y B (freno por moneda con Page-Hinkley), y la C (mod
   (`market_maker_adapt`) en papel, en paralelo. Necesita la v4 desplegada para aprender de ella. Al principio operará
   poco (≥ 30 operaciones de una versión en una moneda). Revisión ~14-01-2027 con v2/v3/v4. Pieza C: ~mediados de
   enero, con los datos de la grabadora.
+- **Pieza C preparada (15-12):** `research/mm_features.py`. Reconstruye con la grabadora 13 variables al entrar
+  (spread, desequilibrio de tamaños, OFI, flujo comprador/vendedor, movimiento previo, volatilidad, actividad, hora),
+  las analiza por terciles con comprobación en dos mitades y valida hacia delante una regresión logística (hueco de
+  4 h; se salta la entrada si su valor esperado previsto es negativo). Probado con datos sintéticos con una señal
+  conocida. Ejecutar en el VPS de vez en cuando; decisión con ~2.000 operaciones.

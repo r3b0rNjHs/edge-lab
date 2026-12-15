@@ -183,6 +183,7 @@ según si un día cumplieron sus reglas.
 |---|---|
 | Ya | Piezas A y B en papel (Microtransacciones adaptativa), con panel de por qué decide cada cosa |
 | Ya | Datos para la pieza C: la grabadora ya guarda cada segundo precio, tamaños y volumen de las monedas que se operan; se reconstruyen las condiciones de entrada de cada operación |
-| ~2-4 semanas | Primer modelo de la pieza C, validado hacia delante; si mejora, en papel |
+| Ya (15-12) | Pieza C preparada: `research/mm_features.py` reconstruye las condiciones de entrada, las analiza una a una y valida hacia delante un modelo logístico. Se ejecuta cuando se quiera; con pocos datos da un indicio |
+| ~2-4 semanas | Con ~2.000 operaciones: si el modelo mejora en todas las partes de prueba, a papel como filtro de entrada |
 | ~14-01-2027 | Revisión conjunta: v2, v3, v4 y adaptativa |
 | Después | Extender la lógica al director (reparto entre estrategias) |
