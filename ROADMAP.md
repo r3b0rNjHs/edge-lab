@@ -108,7 +108,7 @@ con cada una, para no perderlo.
 - **Riesgo:** el precio (~1.390) está a ~5 % del borde inferior del rango cubierto (1.318); si sale 1 h, se
   recoloca pagando ~0,25 $ (casi un día de comisiones).
 - **Corregido:** la rejilla no guardaba la hora de compra de cada escalón (el informe mostraba 499.258 h).
-- **Propuesta (pendiente del usuario):** sin cambios hasta su revisión (~febrero, 60 días). En la revisión: neto
+- **Decisión del usuario (15-12):** sin cambios hasta su revisión (~febrero, 60 días). En la revisión: neto
   diario de la cubierta sin los costes de abrir, separando días tranquilos y volátiles, y cuántas recolocaciones.
 
 ### Pendientes de revisar
