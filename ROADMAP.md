@@ -126,9 +126,25 @@ con cada una, para no perderlo.
   con márgenes netos de +0,002 % a +0,07 % sobre comisiones de 0,1-0,4 %, cualquier coste extra lo anula.
 - **Decisión del usuario (15-12):** seguir midiendo 30 días desde el reinicio (~14-01-2027).
 
+### 🌃🌏 Derivas nocturnas (CME, internacional, Asia) — revisadas el 15-12-2026
+
+- **Situación (1 noche):** CME +0,9 % (aún dentro; vende hoy a las 9:30 de Nueva York), internacional −0,10 %
+  (DAX −0,15 %, IBEX −0,23 %), Asia +0,15 % (Nifty +0,31 %). Ruido: una noche se mueve ±0,7-1 % y la ventaja
+  esperada es de +0,03 a +0,1 % por noche.
+- **Mismo problema estadístico que la hora mágica:** con 60 noches, la regla «gana después de costes» de la
+  internacional y la de Asia depende sobre todo de la suerte. No se cambia (está fijada); en la revisión se mirará
+  la media por noche de cada mercado con su margen de error, frente a lo esperado por el backtest.
+- **Lo que valida el papel:** usa los mismos precios de Yahoo (cierre y apertura del índice) que el backtest, así
+  que no prueba la ejecución en futuros; añade noches nuevas fuera de la muestra.
+- **No operables con 100 €:** necesitan futuros (micro futuros del CME, FDXS, MEFF, GIFT Nifty…) y un bróker como
+  Interactive Brokers, con varios miles de euros de garantía; los perpetuos de Hyperliquid no recogen la deriva
+  (RESULTS §19). Son candidatas para cuando haya más capital.
+- **Corregido:** la del CME invertía el 100 % y la comisión dejaba el efectivo en −0,004 $; ahora reserva la
+  comisión.
+- **Propuesta (pendiente del usuario):** sin cambios hasta su revisión (~marzo, 60 noches).
+
 ### Pendientes de revisar
 
-Derivas nocturnas (CME, internacional, Asia) ·
 IBS EE. UU., RSI(2), tendencia, ruptura · las cuatro de Hyperliquid · Microtransacciones v1.
 
 ## Hecho recientemente
