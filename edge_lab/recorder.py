@@ -9,6 +9,8 @@ Un archivo SQLite por día UTC en data/market/AAAA-MM-DD.sqlite:
 
 from __future__ import annotations
 
+from typing import Callable
+
 import logging
 import sqlite3
 import time
@@ -56,8 +58,11 @@ class _Bucket:
 
 
 class MarketRecorder:
-    def __init__(self, state: MarketState, market_dir: Path, instruments: tuple[str, ...], retention_days: int = 120):
+    def __init__(self, state: MarketState, market_dir: Path, instruments: tuple[str, ...], retention_days: int = 120,
+                 extra: Callable[[], set[str]] | None = None):
         self.state = state
+        # instrumentos que se añaden sobre la marcha (p. ej. las monedas que elige el escáner de la v2)
+        self.extra = extra or (lambda: set())
         self.dir = market_dir
         self.dir.mkdir(parents=True, exist_ok=True)
         self.instruments = instruments
@@ -74,7 +79,7 @@ class MarketRecorder:
 
     # --- eventos -----------------------------------------------------------
     def on_trade(self, t: Trade) -> None:
-        if t.inst in self.instruments:
+        if t.inst in self.instruments or t.inst in self.extra():
             self._buckets[(int(t.ts), t.inst)].add(t)
 
     def on_liquidation(self, liq: Liquidation) -> None:
@@ -86,7 +91,7 @@ class MarketRecorder:
     def sample_quotes(self, now: float | None = None) -> None:
         """Llamar una vez por segundo: guarda la foto del mejor precio de cada instrumento."""
         now = now or time.time()
-        for inst in self.instruments:
+        for inst in (*self.instruments, *sorted(set(self.extra()) - set(self.instruments))):
             q = self.state.quote(inst, max_age=5, now=now)
             if q:
                 self._pending["bbo_1s"].append((int(now), inst, q.bid, q.ask, q.bid_sz, q.ask_sz))

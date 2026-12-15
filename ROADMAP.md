@@ -43,8 +43,36 @@ Se actualiza en cada cambio. Las reglas de éxito de cada estrategia están en e
 3. **Interactive Brokers** (cuenta de papel gratuita): datos del CME en tiempo real y, más adelante, dinero real.
 4. **Informe fiscal** cuando haya dinero real.
 
+## Revisión estrategia por estrategia (empezada el 15-12-2026)
+
+Se revisan una a una con `python -m edge_lab analizar <estrategia>`. Aquí queda lo concluido y lo que falta hacer
+con cada una, para no perderlo.
+
+### 🔁 Microtransacciones v2 — revisada el 15-12-2026
+
+- **Situación:** 330 operaciones, −8,6 % en ~1 día. Gana el 85 % de las veces +0,11 % y pierde el 15 % −1,19 %
+  (stops); para empatar haría falta acertar el 92 %. Sin comisiones también perdería (bruto −0,04 %): el problema
+  es la selección adversa (solo nos llenan cuando el precio atraviesa nuestra orden). Los stops llegan en rachas y
+  en tendencia (p. ej. tres stops de venta seguidos mientras TRUTH subía). El 96 % de las operaciones son de TRUTH.
+- **Decisión del usuario:** dejarla correr hasta su freno (−20 %); después refactorizar a v3, no descartar.
+- **Hecho:** `research/mm2_diagnose.py` (velas de 1 min de OKX + registro): movimiento antes de entrar, markout,
+  rachas de stops, variantes de stop y tiempo máximo, y filtro de tendencia. Regla fijada: una variante solo
+  cuenta si mejora en las dos mitades de la muestra. La grabadora guarda desde ahora también el libro de las
+  monedas que elige el escáner (24 h tras su última selección), para diagnosticar la v3 con el libro completo.
+- **Pendiente:**
+  1. Ejecutar el diagnóstico en el VPS y revisarlo con el usuario.
+  2. Con lo que salga, diseñar la v3 (candidatas: filtro de tendencia, inclinar las órdenes según la posición,
+     otro stop/tiempo, más spread o varias monedas). Fijar sus reglas antes de probarla.
+  3. Cuando salte el freno de la v2: repetir el diagnóstico con todas sus operaciones y lanzar la v3 en papel.
+
+### Pendientes de revisar
+
+Hora mágica · rejilla y liquidez (±20 % y cubierta) · arbitraje · derivas nocturnas (CME, internacional, Asia) ·
+IBS EE. UU., RSI(2), tendencia, ruptura · las cuatro de Hyperliquid · Microtransacciones v1.
+
 ## Hecho recientemente
 
+- La grabadora también guarda el libro de las monedas que elige el escáner de la v2 (antes solo las fijas).
 - Comando `python -m edge_lab analizar <estrategia>`: informe completo de una estrategia (reglas, robustez, operaciones cerradas por mercado y tipo de cierre, comisiones, curva por día y últimos eventos) para revisarlas una a una con el usuario.
 - 14-12-2026: panel rediseñado (camino A: un solo HTML, sin compilar). Pestañas Resumen · Estrategias ·
   Dinero real · Mercados · Registro (barra inferior en el móvil), gráficos de TradingView Lightweight Charts,

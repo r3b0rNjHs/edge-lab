@@ -69,7 +69,8 @@ class App:
         self.hl_coins = settings.hl_live
         external += tuple(hl.PREFIX + c for c in self.hl_coins)
         self.recorder = MarketRecorder(
-            self.market, settings.data_dir / "market", settings.live_instruments + external, settings.retention_days
+            self.market, settings.data_dir / "market", settings.live_instruments + external, settings.retention_days,
+            extra=self.dynamic_instruments,
         )
         self.hl_radar: dict | None = None
         self.director = Director(self.ledger, settings.real_capital, notify=self.notifier)
@@ -147,9 +148,9 @@ class App:
     # --- bucles ----------------------------------------------------------
     async def feed_loop(self) -> None:
         if self.s.feed_mode == "rest":
-            await run_rest(self.market, self.rest, self.s.live_instruments, self.funding_insts, extra=self.mm2.wanted)
+            await run_rest(self.market, self.rest, self.s.live_instruments, self.funding_insts, extra=self.dynamic_instruments)
         else:
-            await run_ws(self.market, self.s.live_instruments, self.funding_insts, extra=self.mm2.wanted)
+            await run_ws(self.market, self.s.live_instruments, self.funding_insts, extra=self.dynamic_instruments)
 
     async def overnight_loop(self) -> None:
         """Estrategias con datos de Yahoo (derivas nocturnas y RSI(2)): cada 5 min miran si ya hay vela publicada."""
@@ -160,6 +161,17 @@ class App:
                 except Exception:  # noqa: BLE001
                     log.exception("error en %s", strat.account.strategy)
             await asyncio.sleep(300)
+
+    def dynamic_instruments(self) -> set[str]:
+        """Monedas que elige el escáner de la v2, y las que eligió en las últimas 24 h: se siguen recibiendo y grabando
+        aunque salgan y entren de la selección, para poder diagnosticar la estrategia con su libro completo."""
+        now = time.time()
+        seen = self.__dict__.setdefault("_dyn_seen", {})
+        for inst in self.mm2.wanted():
+            seen[inst] = now
+        for inst in [i for i, t in seen.items() if now - t > 86400]:
+            del seen[inst]
+        return set(seen)
 
     async def scanner_loop(self) -> None:
         """Cada minuto: qué perpetuos cumplen la regla de la v2 (spread ≥ 0,12 % y volumen ≥ 5 M$)."""

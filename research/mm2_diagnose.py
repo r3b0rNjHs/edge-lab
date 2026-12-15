@@ -1,0 +1,217 @@
+"""Diagnóstico de Microtransacciones v2 con los datos reales del VPS (registro + velas de 1 minuto de OKX).
+
+Uso en el VPS (desde ~/edge-lab):  .venv/bin/python research/mm2_diagnose.py
+
+Lo que vimos en la revisión del 15-12-2026 (330 operaciones, −8,6 %): gana el 85 % de las veces +0,11 % y pierde
+el 15 % −1,19 % (los stops). Para empatar haría falta acertar el 92 %. Hipótesis a comprobar aquí:
+
+1. Los stops llegan cuando entramos CONTRA un movimiento que ya estaba en marcha (comprar mientras cae).
+2. Los stops vienen en rachas: tras un stop, el siguiente en la misma moneda es más probable.
+3. El stop a −1 % y la salida a los 10 min no son los mejores: otro nivel perdería menos en total.
+
+Método (fijado antes de ver los resultados):
+- El precio de cada minuto sale de las velas públicas de 1 minuto de OKX (no hace falta haberlo grabado).
+- Simulación conservadora: si en el mismo minuto se tocan el objetivo y el stop, cuenta el stop; el stop se ejecuta
+  con el mismo deslizamiento medio que tuvieron los stops reales; comisiones de OKX (0,02 % maker, 0,05 % taker).
+- Primero se simula la configuración actual y se compara con lo que pasó de verdad (calibración): lo que importa
+  son las DIFERENCIAS entre variantes, no su valor absoluto.
+- Una variante solo cuenta como mejora si mejora en LAS DOS mitades de la muestra (anti-sobreajuste). Aun así
+  es un diseño: la v3 se valida después en papel con datos nuevos.
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import sys
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("data")
+STRATEGY = "market_maker_v2"
+MAKER, TAKER = 0.0002, 0.0005
+STOPS = [0.005, 0.0075, 0.01, 0.015, 0.02, 0.03]
+HOLDS = [5, 10, 30, 60]  # minutos
+pd.set_option("display.width", 200)
+pd.set_option("display.max_columns", 20)
+
+
+def fetch_1m(inst: str, t0: float, t1: float) -> pd.DataFrame:
+    """Velas de 1 minuto de OKX entre t0 y t1 (segundos), paginando hacia atrás."""
+    rows, after = {}, str(int(t1 * 1000) + 60_000)
+    while True:
+        q = urllib.parse.urlencode({"instId": inst, "bar": "1m", "limit": "100", "after": after})
+        for attempt in range(5):
+            try:
+                req = urllib.request.Request(f"https://www.okx.com/api/v5/market/history-candles?{q}",
+                                             headers={"User-Agent": "Mozilla/5.0 (edge-lab)"})
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    data = json.load(r).get("data", [])
+                break
+            except Exception:  # noqa: BLE001 — reintento con espera ante límites o cortes
+                time.sleep(1 + attempt * 2)
+        else:
+            raise SystemExit(f"OKX no responde para {inst}")
+        if not data:
+            break
+        for c in data:
+            rows[int(c[0]) // 1000] = (float(c[1]), float(c[2]), float(c[3]), float(c[4]))
+        after = data[-1][0]
+        if int(after) / 1000 < t0:
+            break
+        time.sleep(0.15)
+    df = pd.DataFrame.from_dict(rows, orient="index", columns=["o", "h", "l", "c"]).sort_index()
+    return df[(df.index >= t0 - 1800) & (df.index <= t1 + 3600 * 2)]
+
+
+def load_trips() -> pd.DataFrame:
+    led = sqlite3.connect(f"file:{ROOT / 'ledger.sqlite'}?mode=ro", uri=True)
+    t = pd.read_sql_query("SELECT * FROM round_trips WHERE strategy=? AND status='closed' ORDER BY entry_ts",
+                          led, params=(STRATEGY,))
+    if t.empty:
+        raise SystemExit(f"No hay operaciones cerradas de {STRATEGY}")
+    t["side"] = np.where(t["note"].str.startswith("long"), 1, -1)
+    t["exit"] = t["note"].str.split().str[1].str.replace("taker-", "", regex=False)
+    t["usd_size"] = t["qty"] * t["entry_px"]
+    t["usd"] = t["net_ret"] * t["usd_size"]
+    return t.reset_index(drop=True)
+
+
+def path_after(c: pd.DataFrame, ts: float, minutes: int) -> pd.DataFrame:
+    """Velas desde el minuto SIGUIENTE a la entrada (dentro del minuto de entrada no se sabe el orden)."""
+    m = int(ts // 60 * 60)
+    return c.loc[m + 60: m + 60 * minutes]
+
+
+def simulate(row, c: pd.DataFrame, target: float, stop: float, hold: int, slip: float) -> tuple[float, str]:
+    """Resultado neto de una entrada con objetivo (maker) y stop/tiempo (taker)."""
+    e, s = row.entry_px, row.side
+    if row.exit == "maker" and (row.exit_ts - row.entry_ts) < 60 - row.entry_ts % 60:
+        return row.gross_ret - 2 * MAKER, "maker"  # cerró dentro del mismo minuto: eso sí lo sabemos
+    p = path_after(c, row.entry_ts, hold)
+    tgt = e * (1 + s * target)
+    stp = e * (1 - s * stop)
+    for _, k in p.iterrows():
+        hit_stop = k.l <= stp if s > 0 else k.h >= stp
+        hit_tgt = k.h > tgt if s > 0 else k.l < tgt  # una orden límite solo se llena si el precio la atraviesa
+        if hit_stop:  # conservador: si coinciden en el minuto, gana el stop
+            return -stop - slip - MAKER - TAKER, "stop"
+        if hit_tgt:
+            return target - 2 * MAKER, "maker"
+    if p.empty:
+        return np.nan, "sin datos"
+    return s * (p.c.iloc[-1] / e - 1) - MAKER - TAKER - slip / 2, "tiempo"
+
+
+def main() -> None:
+    t = load_trips()
+    span = (t.exit_ts.max() - t.entry_ts.min()) / 3600
+    print(f"Periodo: {span:.1f} h · {len(t)} operaciones · resultado {t.usd.sum():+.2f} $ · "
+          f"ganadoras {(t.net_ret > 0).mean():.0%}")
+    maker_g = t[t.exit == "maker"].gross_ret
+    target = float(maker_g.median()) if len(maker_g) else 0.0015
+    stops_real = t[t.exit == "stop"].gross_ret
+    slip = float(max(0.0, -stops_real.mean() - 0.01)) if len(stops_real) else 0.0
+    print(f"Objetivo medio (cierres maker): {target:+.3%} · deslizamiento medio de los stops: {slip:.3%}")
+    win, loss = t[t.net_ret > 0].net_ret.mean(), t[t.net_ret <= 0].net_ret.mean()
+    if loss < 0:
+        print(f"Para empatar hace falta acertar el {-loss / (win - loss):.1%} (ahora {(t.net_ret > 0).mean():.1%})")
+
+    candles = {}
+    for inst in t.inst.unique():
+        sub = t[t.inst == inst]
+        candles[inst] = fetch_1m(inst, sub.entry_ts.min() - 1800, sub.exit_ts.max())
+        print(f"  velas {inst}: {len(candles[inst])}")
+
+    # --- 1. ¿Entramos contra un movimiento ya en marcha? ----------------------------------------------------------
+    for w in (1, 5, 15):
+        vals = []
+        for r in t.itertuples():
+            c = candles[r.inst]
+            m = int(r.entry_ts // 60 * 60)
+            before = c.loc[m - 60 * w: m - 60]
+            vals.append(-r.side * (before.c.iloc[-1] / before.o.iloc[0] - 1) if len(before) else np.nan)
+        t[f"contra{w}"] = vals  # > 0: el precio venía moviéndose CONTRA nuestra posición (comprar mientras cae)
+    print("\n== 1. Movimiento de los minutos ANTES de entrar, en contra de nuestra posición (> 0 = íbamos contra)")
+    for w in (1, 5, 15):
+        col = f"contra{w}"
+        d = t.dropna(subset=[col]).copy()
+        if len(d) < 30:
+            continue
+        d["tercil"] = pd.qcut(d[col].rank(method="first"), 3, labels=["a favor", "neutro", "en contra"])
+        g = d.groupby("tercil", observed=True).agg(n=("usd", "size"), mov_min=(col, "min"), mov_max=(col, "max"),
+                                                   stops=("exit", lambda x: (x == "stop").mean()),
+                                                   neto=("net_ret", "mean"), usd=("usd", "sum"))
+        print(f"-- ventana {w} min\n{g.round(4)}")
+
+    # --- 2. Markout: el precio después de entrar ----------------------------------------------------------------
+    print("\n== 2. Movimiento a nuestro favor tras entrar (cierre de vela), por tipo de cierre")
+    for w in (1, 5, 15):
+        vals = []
+        for r in t.itertuples():
+            p = path_after(candles[r.inst], r.entry_ts, w)
+            vals.append(r.side * (p.c.iloc[-1] / r.entry_px - 1) if len(p) else np.nan)
+        t[f"mk{w}"] = vals
+    print(t.groupby("exit")[["mk1", "mk5", "mk15"]].mean().round(4))
+
+    # --- 3. Rachas ------------------------------------------------------------------------------------------------
+    print("\n== 3. ¿Vienen los stops en rachas? (misma moneda, la operación anterior acabó hace ≤ 15 min)")
+    t = t.sort_values("entry_ts").reset_index(drop=True)
+    prev_stop, prev_same_side = [], []
+    for i, r in t.iterrows():
+        prev = t[(t.inst == r.inst) & (t.exit_ts <= r.entry_ts) & (t.exit_ts >= r.entry_ts - 900)].tail(1)
+        prev_stop.append(None if prev.empty else bool(prev.exit.iloc[0] == "stop"))
+        prev_same_side.append(None if prev.empty else bool(prev.side.iloc[0] == r.side))
+    t["prev_stop"], t["prev_same"] = prev_stop, prev_same_side
+    base = (t.exit == "stop").mean()
+    after = t[t.prev_stop == True]  # noqa: E712
+    print(f"  probabilidad de stop en general: {base:.1%} (n={len(t)})")
+    print(f"  justo después de otro stop:      {(after.exit == 'stop').mean():.1%} (n={len(after)})")
+    same = after[after.prev_same == True]  # noqa: E712
+    print(f"    … y en el mismo lado:          {(same.exit == 'stop').mean():.1%} (n={len(same)})")
+
+    # --- 4. Variantes de stop y tiempo máximo ---------------------------------------------------------------------
+    print("\n== 4. Stop y tiempo máximo: resultado neto total simulado (en % sumado de todas las operaciones)")
+    half = t.entry_ts.median()
+    res, rows = {}, []
+    for stop in STOPS:
+        for hold in HOLDS:
+            out = [simulate(r, candles[r.inst], target, stop, hold, slip) for r in t.itertuples()]
+            net = np.array([o[0] for o in out])
+            kinds = pd.Series([o[1] for o in out])
+            res[(stop, hold)] = net
+            rows.append({"stop": f"{stop:.2%}", "max_min": hold, "neto_total": np.nansum(net),
+                         "mitad_1": np.nansum(net[t.entry_ts < half]), "mitad_2": np.nansum(net[t.entry_ts >= half]),
+                         "aciertos": (kinds == "maker").mean(), "stops": (kinds == "stop").mean()})
+    tab = pd.DataFrame(rows)
+    print(tab.round(4).to_string(index=False))
+    cur = res[(0.01, 10)]
+    real = t.net_ret.sum()
+    print(f"  calibración: configuración actual simulada {np.nansum(cur):+.3f} frente a la real {real:+.3f}")
+    cur1, cur2 = np.nansum(cur[t.entry_ts < half]), np.nansum(cur[t.entry_ts >= half])
+    better = tab[(tab.mitad_1 > cur1) & (tab.mitad_2 > cur2)]
+    print("  mejoran en LAS DOS mitades frente a la actual (1 %, 10 min):",
+          "ninguna" if better.empty else ", ".join(f"{a} / {b} min" for a, b in zip(better.stop, better.max_min)))
+
+    # --- 5. Filtro de tendencia -----------------------------------------------------------------------------------
+    print("\n== 5. Filtro de tendencia: no entrar si el precio de los últimos 5 min iba en contra más de X")
+    d = t.dropna(subset=["contra5"])
+    rows = []
+    for q in (None, 0.9, 0.8, 0.67, 0.5):
+        thr = np.inf if q is None else float(d.contra5.quantile(q))
+        keep = d[d.contra5 <= thr]
+        rows.append({"umbral": "sin filtro" if q is None else f"{thr:+.3%}", "se_quedan": len(keep),
+                     "neto_total": keep.net_ret.sum(), "mitad_1": keep[keep.entry_ts < half].net_ret.sum(),
+                     "mitad_2": keep[keep.entry_ts >= half].net_ret.sum(),
+                     "stops": (keep.exit == "stop").mean(), "neto_medio": keep.net_ret.mean()})
+    print(pd.DataFrame(rows).round(4).to_string(index=False))
+    print("  (quitar entradas supone que las demás no cambian; es una aproximación)")
+
+
+if __name__ == "__main__":
+    main()
