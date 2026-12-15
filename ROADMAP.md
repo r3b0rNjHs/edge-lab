@@ -124,7 +124,7 @@ con cada una, para no perderlo.
   cuentan).
 - **Recordatorio:** el beneficio simulado no incluye mover dinero entre exchanges (se supone saldo en los dos);
   con márgenes netos de +0,002 % a +0,07 % sobre comisiones de 0,1-0,4 %, cualquier coste extra lo anula.
-- **Propuesta (pendiente del usuario):** seguir midiendo 30 días desde el reinicio (~14-01-2027).
+- **Decisión del usuario (15-12):** seguir midiendo 30 días desde el reinicio (~14-01-2027).
 
 ### Pendientes de revisar
 
