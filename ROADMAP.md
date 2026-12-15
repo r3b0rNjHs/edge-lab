@@ -45,6 +45,7 @@ Se actualiza en cada cambio. Las reglas de éxito de cada estrategia están en e
 
 ## Hecho recientemente
 
+- Comando `python -m edge_lab analizar <estrategia>`: informe completo de una estrategia (reglas, robustez, operaciones cerradas por mercado y tipo de cierre, comisiones, curva por día y últimos eventos) para revisarlas una a una con el usuario.
 - 14-12-2026: panel rediseñado (camino A: un solo HTML, sin compilar). Pestañas Resumen · Estrategias ·
   Dinero real · Mercados · Registro (barra inferior en el móvil), gráficos de TradingView Lightweight Charts,
   fuentes Inter/JetBrains Mono e iconos Lucide servidos desde `web/vendor/` (sin CDN). Ganancia/pérdida en

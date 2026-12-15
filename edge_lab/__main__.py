@@ -4,6 +4,7 @@
   python -m edge_lab report                               resumen en texto de las estrategias
   python -m edge_lab summary [--weekly] [--send]          resumen diario/semanal (--send: mandarlo a Telegram)
   python -m edge_lab liquidations                         análisis de cascadas de liquidaciones (datos grabados)
+  python -m edge_lab analizar <estrategia>                 informe completo de una estrategia (para revisarla)
   python -m edge_lab backup <carpeta>                     vuelca el registro a texto (copia de seguridad)
 """
 
@@ -28,6 +29,9 @@ def main() -> None:
     r.add_argument("--seconds", type=float, help="parar tras N segundos (pruebas)")
     sub.add_parser("trend-preview")
     sub.add_parser("report")
+    an = sub.add_parser("analizar", help="informe completo de una estrategia")
+    an.add_argument("estrategia", nargs="?", default="")
+    an.add_argument("--eventos", type=int, default=25)
     sub.add_parser("liquidations")
     bk = sub.add_parser("backup")
     bk.add_argument("dest", type=Path)
@@ -51,6 +55,22 @@ def main() -> None:
         else:
             stop.unlink(missing_ok=True)
             print("Parada quitada: las órdenes vuelven a funcionar.")
+        return
+
+    if args.cmd == "analizar":
+        from .analyze import report as analyze_report
+
+        state_file = settings.public_dir / "state.json"
+        if not state_file.exists():
+            raise SystemExit(f"No existe {state_file}: arranca primero el laboratorio")
+        state = json.loads(state_file.read_text())
+        rob_file = Path(__file__).resolve().parent.parent / "web" / "robustez.json"
+        robust = json.loads(rob_file.read_text()) if rob_file.exists() else None
+        if not args.estrategia:
+            print("Estrategias: " + ", ".join(state.get("strategies", {})))
+            return
+        print("\n".join(analyze_report(args.estrategia, state, settings.data_dir / "ledger.sqlite", robust,
+                                        args.eventos)))
         return
 
     if args.cmd == "backup":
