@@ -88,10 +88,14 @@ def path_after(c: pd.DataFrame, ts: float, minutes: int) -> pd.DataFrame:
     return c.loc[m + 60: m + 60 * minutes]
 
 
-def simulate(row, c: pd.DataFrame, target: float, stop: float, hold: int, slip: float) -> tuple[float, str]:
-    """Resultado neto de una entrada con objetivo (maker) y stop/tiempo (taker)."""
+def simulate(row, c: pd.DataFrame, target: float, stop: float, hold: int, slip: float,
+             same_minute: bool = True) -> tuple[float, str]:
+    """Resultado neto de una entrada con objetivo (maker) y stop/tiempo (taker).
+
+    same_minute=False (objetivos distintos del real): no se usa lo que pasó dentro del minuto de entrada, porque no
+    sabemos si el objetivo nuevo se habría tocado; empieza en el minuto siguiente (conservador)."""
     e, s = row.entry_px, row.side
-    if row.exit == "maker" and (row.exit_ts - row.entry_ts) < 60 - row.entry_ts % 60:
+    if same_minute and row.exit == "maker" and (row.exit_ts - row.entry_ts) < 60 - row.entry_ts % 60:
         return row.gross_ret - 2 * MAKER, "maker"  # cerró dentro del mismo minuto: eso sí lo sabemos
     p = path_after(c, row.entry_ts, hold)
     tgt = e * (1 + s * target)
@@ -211,6 +215,41 @@ def main() -> None:
                      "stops": (keep.exit == "stop").mean(), "neto_medio": keep.net_ret.mean()})
     print(pd.DataFrame(rows).round(4).to_string(index=False))
     print("  (quitar entradas supone que las demás no cambian; es una aproximación)")
+
+    # --- 6. Spread al entrar ----------------------------------------------------------------------------------------
+    print("\n== 6. Spread en el momento de entrar (terciles): ¿un spread mayor compensa los saltos?")
+    d = t.dropna(subset=["ideal_ret"]).copy()
+    if len(d) >= 30:
+        d["tercil"] = pd.qcut(d.ideal_ret.rank(method="first"), 3, labels=["bajo", "medio", "alto"])
+        g = d.groupby("tercil", observed=True).agg(n=("usd", "size"), spread_min=("ideal_ret", "min"),
+                                                   spread_max=("ideal_ret", "max"),
+                                                   stops=("exit", lambda x: (x == "stop").mean()),
+                                                   neto=("net_ret", "mean"), usd=("usd", "sum"))
+        print(g.round(4))
+
+    # --- 7. Hora del día -------------------------------------------------------------------------------------------
+    print("\n== 7. Por franja horaria (UTC = hora de Canarias en invierno)")
+    t["franja"] = pd.cut(pd.to_datetime(t.entry_ts, unit="s").dt.hour, [-1, 5, 11, 17, 23],
+                         labels=["00-06", "06-12", "12-18", "18-24"])
+    print(t.groupby("franja", observed=True).agg(n=("usd", "size"), stops=("exit", lambda x: (x == "stop").mean()),
+                                                 neto=("net_ret", "mean"), usd=("usd", "sum")).round(4))
+
+    # --- 8. Objetivo mayor ----------------------------------------------------------------------------------------
+    print("\n== 8. Objetivo de cierre mayor que el spread (con los stops que mejor salieron)")
+    rows = []
+    for mult in (1.0, 1.5, 2.0, 3.0):
+        for stop, hold in ((0.01, 10), (0.02, 30), (0.03, 30)):
+            out = [simulate(r, candles[r.inst], target * mult, stop, hold, slip, same_minute=mult == 1.0)
+                   for r in t.itertuples()]
+            net = np.array([o[0] for o in out])
+            kinds = pd.Series([o[1] for o in out])
+            rows.append({"objetivo": f"{target * mult:.3%}", "stop": f"{stop:.0%}", "max_min": hold,
+                         "neto_total": np.nansum(net), "mitad_1": np.nansum(net[t.entry_ts < half]),
+                         "mitad_2": np.nansum(net[t.entry_ts >= half]), "aciertos": (kinds == "maker").mean(),
+                         "neto_medio": np.nanmean(net)})
+    print(pd.DataFrame(rows).round(4).to_string(index=False))
+    print("  (con objetivo ×1 se usa lo que pasó de verdad dentro del minuto; con objetivos mayores no, por eso la")
+    print("   comparación justa es entre objetivos mayores, o entre ×1 y los demás con cautela)")
 
 
 if __name__ == "__main__":
