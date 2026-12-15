@@ -94,7 +94,7 @@ def test_grid_build_and_cycle():
     lvl = g.st["prices"]
     # baja y atraviesa el escalón 4: compra ahí y pone venta en el 5
     m.on_trade(Trade("ETH-USDT", lvl[4] - 0.01, 1, "sell", T0 + 1))
-    assert "4" not in g.st["orders"] and g.st["orders"]["5"] == {"side": "sell", "entry": lvl[4]}
+    assert "4" not in g.st["orders"] and g.st["orders"]["5"] == {"side": "sell", "entry": lvl[4], "entry_ts": T0 + 1}
     # sube y atraviesa el 5: cierra el ciclo con ganancia de un escalón menos comisiones
     m.on_trade(Trade("ETH-USDT", lvl[5] + 0.01, 1, "buy", T0 + 2))
     trips = ledger.round_trips("grid")

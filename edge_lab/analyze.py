@@ -81,8 +81,8 @@ def report(name: str, state: dict, db: Path, robust: dict | None = None, n_event
                            f"total {sum((x[7] or 0) * (x[5] or 0) * (x[3] or 0) for x in rows):+.2f} $")
         out.append("  últimas:")
         for r in rts[-12:]:
-            hold = ((r[2] or 0) - (r[1] or 0)) / 3600
-            out.append(f"    {_t(r[2])} {r[0]:20s} {r[3]:.6g} → {r[4]:.6g} · {hold:5.1f} h · bruto {r[6]:+.3%} · "
+            hold = f"{(r[2] - r[1]) / 3600:5.1f} h" if r[1] and r[2] else "  ? h"
+            out.append(f"    {_t(r[2])} {r[0]:20s} {r[3]:.6g} → {r[4]:.6g} · {hold} · bruto {r[6]:+.3%} · "
                        f"neto {r[7]:+.3%} · {r[10] or ''}")
     opens = c.execute("select inst, entry_ts, entry_px, qty from round_trips where strategy=? and status='open'",
                       (name,)).fetchall()

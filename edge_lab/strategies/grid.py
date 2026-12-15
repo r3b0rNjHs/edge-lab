@@ -129,7 +129,7 @@ class GridStrategy:
                 self.ledger.record_fill(NAME, self.cfg.inst, "buy", qty, px, fee, "maker", t.ts, note=f"escalón {i}")
                 del orders[key]
                 if i + 1 < len(prices):
-                    orders[str(i + 1)] = {"side": "sell", "entry": px}
+                    orders[str(i + 1)] = {"side": "sell", "entry": px, "entry_ts": t.ts}
                 changed = True
             elif o["side"] == "sell" and t.px > px and self.account.positions.get(self.cfg.inst, 0.0) >= qty * 0.999:
                 sold = min(qty, self.account.positions.get(self.cfg.inst, 0.0))
@@ -141,7 +141,7 @@ class GridStrategy:
                 if o.get("entry"):
                     gross = px / o["entry"] - 1
                     self.ledger.record_round_trip(
-                        strategy=NAME, inst=self.cfg.inst, day=utc_day(t.ts), status="closed", entry_ts=None,
+                        strategy=NAME, inst=self.cfg.inst, day=utc_day(t.ts), status="closed", entry_ts=o.get("entry_ts"),
                         entry_px=o["entry"], exit_ts=t.ts, exit_px=px, qty=qty, gross_ret=gross,
                         net_ret=gross - self.maker_fee * (1 + px / o["entry"]), fees=None, ideal_ret=None,
                         note=f"escalón {i - 1}→{i}",
