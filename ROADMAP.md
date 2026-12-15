@@ -143,9 +143,26 @@ con cada una, para no perderlo.
   comisión.
 - **Decisión del usuario (15-12):** sin cambios hasta su revisión (~marzo, 60 noches).
 
-### Pendientes de revisar
+### 📊📉📈⚡ IBS EE. UU., RSI(2), tendencia, ruptura, las cuatro de Hyperliquid y Microtransacciones v1 — revisadas el 15-12-2026
 
-IBS EE. UU., RSI(2), tendencia, ruptura · las cuatro de Hyperliquid · Microtransacciones v1.
+- **Todas funcionan como está previsto; ningún error.**
+- **IBS EE. UU.:** compró QQQ y SMH el 14-12 (IBS 0,00 y 0,01); vende en el primer cierre con IBS alto.
+- **Filtros de mercado bajista activos:** RSI(2) tuvo señal (RSI 7,9) pero el S&P está bajo su media de 200 días
+  (697 frente a 735) y no compra; tendencia (cripto) todo en efectivo; ruptura sin operar (BTC y ETH bajo su
+  media). Es lo que deben hacer, pero si el mercado sigue bajista pueden pasar semanas sin operar y sus revisiones
+  se retrasarán (sobre todo RSI(2), que necesita 10 operaciones).
+- **Hyperliquid:** IBS Nasdaq-100 comprado el 14-12 a 25.978 (+0,9 %); Corea no operó por el freno del precio de
+  referencia (−5 %); Intel y Tesla deciden por primera vez el 15-12. La coincidencia de la señal de las 15:58 con
+  la del cierre se comprueba en la decisión siguiente (aún 0 días).
+- **Microtransacciones v1:** detenida por su freno (−20 %) el 14-12; sustituida por la v2 y la v3. Se queda
+  detenida como registro.
+- **Propuesta (pendiente del usuario):** sin cambios; cada una sigue hasta su fecha de revisión.
+
+### Primera ronda de revisión: completa (15-12-2026)
+
+Revisadas todas las estrategias. Cambios hechos en la ronda: v3 de microtransacciones, diagnóstico de la v2,
+grabación del libro de las monedas del escáner, arbitraje sin exchanges parados (medición reiniciada), hora de
+compra en la rejilla y comisión reservada en la deriva del CME.
 
 ## Hecho recientemente
 
