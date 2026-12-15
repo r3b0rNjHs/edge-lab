@@ -145,6 +145,14 @@ class Ledger:
         rows = self.conn.execute(q + (f" LIMIT {int(limit)}" if limit else ""), (strategy,)).fetchall()
         return [dict(r) for r in rows]
 
+    def closed_returns(self, strategy: str, inst: str, since: float = 0.0) -> list[tuple[float, float]]:
+        """(cierre, rentabilidad neta) de las operaciones cerradas de una estrategia en un mercado, de la más antigua
+        a la más reciente."""
+        rows = self.conn.execute(
+            "SELECT exit_ts, net_ret FROM round_trips WHERE strategy=? AND inst=? AND status='closed' AND exit_ts>=? "
+            "AND net_ret IS NOT NULL ORDER BY exit_ts", (strategy, inst, since)).fetchall()
+        return [(float(a), float(b)) for a, b in rows]
+
     def fills(self, strategy: str, limit: int = 50) -> list[dict]:
         rows = self.conn.execute(
             "SELECT * FROM fills WHERE strategy=? ORDER BY id DESC LIMIT ?", (strategy, limit)

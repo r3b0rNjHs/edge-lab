@@ -268,3 +268,7 @@ Idea del usuario: que el sistema aprenda de las operaciones en vivo en vez de de
 Investigación y diseño en `docs/capa_adaptativa.md` (mercados adaptativos, selección con olvido, detección de
 cambios, meta-etiquetado, selección adversa, validación). **Pendiente de aprobar:** piezas A (selector por moneda
 entre v2/v3/v4 o no operar) y B (freno por moneda con Page-Hinkley), y la C (modelo de entrada) en ~2-4 semanas.
+- **Decisión del usuario (15-12):** construir A y B. Hecho: estrategia **Microtransacciones adaptativa**
+  (`market_maker_adapt`) en papel, en paralelo. Necesita la v4 desplegada para aprender de ella. Al principio operará
+  poco (≥ 30 operaciones de una versión en una moneda). Revisión ~14-01-2027 con v2/v3/v4. Pieza C: ~mediados de
+  enero, con los datos de la grabadora.

@@ -132,6 +132,12 @@
       "detalle": [
         "experimento o medición: no se aprobó por un backtest con ventaja"
       ]
+    },
+    "market_maker_adapt": {
+      "nota": "no aplica",
+      "detalle": [
+        "experimento o medición: no se aprobó por un backtest con ventaja"
+      ]
     }
   }
 }

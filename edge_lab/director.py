@@ -25,6 +25,7 @@ META = {
     "breakout": ("OKX perpetuos", 50, "Backtest 2020-2026"),
     "market_maker_v2": ("OKX perpetuos", 100, "Experimento (la v1 perdió)"),
     "market_maker_v3": ("OKX perpetuos", 100, "Experimento (v2 con stop 3 % / 30 min)"),
+    "market_maker_adapt": ("OKX perpetuos", 100, "Experimento (elige v2/v3/v4 por moneda y se pausa sola)"),
     "market_maker_v4": ("OKX perpetuos", 100, "Experimento (sin stop ajustado, empate a los 30 min, máx. 4 h)"),
     "market_maker": ("OKX perpetuos", 100, "Experimento cerrado"),
     "lp_wide": ("Uniswap (Base)", 100, "Experimento"),

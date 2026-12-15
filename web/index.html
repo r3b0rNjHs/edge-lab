@@ -309,6 +309,7 @@ const META = {
   market_maker_v2: { t: "Microtransacciones v2", i: "repeat", g: "cripto" },
   market_maker_v3: { t: "Microtransacciones v3", i: "repeat", g: "cripto" },
   market_maker_v4: { t: "Microtransacciones v4", i: "repeat", g: "cripto" },
+  market_maker_adapt: { t: "Microtransacciones adaptativa", i: "activity", g: "cripto" },
   market_maker:    { t: "Microtransacciones v1", i: "repeat", g: "cripto" },
   grid:            { t: "Rejilla", i: "grid-3x3", g: "cripto" },
   arbitrage:       { t: "Arbitraje", i: "arrow-left-right", g: "cripto" },
@@ -353,6 +354,19 @@ const byInst = (s, col = "operaciones") => table(["mercado", col + "#", "media n
 
 const PHASE = { entering: "orden de compra puesta", holding: "comprado", exiting: "orden de venta puesta", missed: "sin ejecutar", done: "cerrada" };
 const phase = p => PHASE[p] || p;
+/* Microtransacciones adaptativa: qué decide en cada moneda y por qué */
+function adaptTable(s) {
+  const p = s.params || {}, R = Object.entries(s.adaptive || {});
+  const cell = v => v && v.n ? `<span class="${cls(v.lcb)}">${fmtPct(v.lcb, 3)}</span> <span class="faint">(${v.n})</span>` : `<span class="faint">—</span>`;
+  const rows = R.map(([i, d]) => `<tr><td>${esc(short(i))}</td>
+    <td>${d.paused ? "<span class='warn'>en pausa</span>" : d.choice ? `<b>reglas ${esc(d.choice)}</b>` : "<span class='muted'>no opera</span>"}</td>
+    <td class="n">${cell(d.versions.v2)}</td><td class="n">${cell(d.versions.v3)}</td><td class="n">${cell(d.versions.v4)}</td>
+    <td class="n">${nf((d.brake || {}).long * 100 || 0, 1)} %</td></tr>`).join("");
+  return `<p class="note">En cada moneda elige la versión con mejor <b>cota prudente</b> (la media de sus últimas operaciones menos su
+    incertidumbre, al ${pctInt(p.confidence)} de confianza; las recientes pesan más). Solo opera si es positiva y hay ≥ ${p.min_trades ?? 30}
+    operaciones de esa versión en esa moneda. Se pausa sola si sus pérdidas acumuladas pasan de ${nf(((p.long || [])[1] || 0) * 100, 0)} %.</p>` +
+    (rows ? table(["moneda", "decide", "v2#", "v3#", "v4#", "pérdida acum.#"], rows) : `<p class="note">Aún no ha evaluado ninguna moneda.</p>`);
+}
 /* Qué está haciendo ahora cada estrategia (una línea) */
 function nowLine(k, s) {
   const on = (t, i = "radio") => ({ on: true, txt: t, i });
@@ -435,12 +449,12 @@ const BODY = {
       ${byInst(s)}${criteria(s.criteria)}${trips(s.round_trips)}`;
   },
   market_maker(s) {
-    const t = s.trades || {};
+    const t = s.trades || {}, A = s.adaptive ? adaptTable(s) : "";
     const hours = Object.entries(s.quoted_hours || {}).map(([c, h]) => `${esc(c)} ${h} h`).join(" · ");
     const inv = Object.entries(s.inventory || {}).map(([i, v]) => `<div class="leg"><span>${esc(short(i))}</span>
       <span class="tag">${v.side === "long" ? "comprado" : "vendido"}</span><span>${fmtPx(v.entry_px)}</span></div>`).join("");
     const sc = s.scanner;
-    return `${s.halted ? `<div class="banner bad">${icon("octagon-x")}<span>Detenida por el freno de pérdidas.</span></div>` : ""}
+    return `${s.halted ? `<div class="banner bad">${icon("octagon-x")}<span>Detenida por el freno de pérdidas.</span></div>` : ""}${A}
       <div class="kpis">${tradeKpis(t)}${kpi(fmtPct(s.avg_spread, 3), "spread medio al entrar")}
       ${kpi(fmtPct(s.avg_gross, 3), "ganado de verdad (bruto)", cls(s.avg_gross))}${kpi(pctInt(s.maker_exit_rate), "cierres con orden límite")}${kpi(fmtUsd(s.fees_paid), "comisiones")}</div>
       ${sc ? `<p class="note">Escáner: ${sc.scans} revisiones · con alguna moneda válida el <b>${isNum(sc.share_with_any) ? nf(sc.share_with_any * 100, 1) + " %" : "—"}</b> del tiempo.
@@ -479,7 +493,7 @@ const BODY = {
   },
 };
 BODY.asia_overnight = BODY.world_overnight; BODY.ibs_hl = BODY.ibs; BODY.ibs_hl_ewy = BODY.ibs; BODY.ibs_hl_intc = BODY.ibs; BODY.rev_hl_tsla = BODY.ibs;
-BODY.market_maker_v2 = BODY.market_maker; BODY.market_maker_v3 = BODY.market_maker; BODY.market_maker_v4 = BODY.market_maker; BODY.lp_wide = BODY.lp; BODY.lp_hedged = BODY.lp;
+BODY.market_maker_v2 = BODY.market_maker; BODY.market_maker_v3 = BODY.market_maker; BODY.market_maker_v4 = BODY.market_maker; BODY.market_maker_adapt = BODY.market_maker; BODY.lp_wide = BODY.lp; BODY.lp_hedged = BODY.lp;
 const body = (k, s) => (BODY[k] || (k.startsWith("lp_") ? BODY.lp : x => criteria(x.criteria)))(s);
 
 /* ---------- gráficos (TradingView Lightweight Charts) ---------- */

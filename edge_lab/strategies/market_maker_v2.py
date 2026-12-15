@@ -154,6 +154,10 @@ class MarketMakerV2:
         """Instrumentos que necesitan datos en vivo: los elegidos y los que tienen posición u órdenes."""
         return set(self.scanner.selected) | set(self.account.positions) | {i for i, o in self.orders.items() if o}
 
+    def _exit_cfg(self, inst: str) -> MMv2Config:
+        """Reglas de salida de la operación abierta en inst (la adaptativa las elige por moneda)."""
+        return self.cfg
+
     def _spec(self, inst: str) -> dict:
         return self.scanner.specs.get(inst, {"tick": 0.0, "ct": 1.0})
 
@@ -167,7 +171,7 @@ class MarketMakerV2:
         log.info("[%s] %s", self.name, msg)
         self.ledger.event(level, self.name, msg, ts)
         if notify:
-            self.notify(f"🔁 v2: {msg}")
+            self.notify(f"{self.TITLE}: {msg}")
 
     def _count(self, key: str, n: float = 1) -> None:
         self.counters[key] = self.counters.get(key, 0) + n
@@ -230,7 +234,8 @@ class MarketMakerV2:
             self._taker_close(inst, q, now, "sin-datos")
             return
         held = now - inv["entry_ts"]
-        be = self.cfg.breakeven_after_secs
+        cfg = self._exit_cfg(inst)
+        be = cfg.breakeven_after_secs
         if be is not None and held > be and not inv.get("even"):
             # objetivo al precio de empate (cubre las dos comisiones maker), nunca más exigente que el original
             f = 2.5 * self.maker_fee
@@ -239,9 +244,9 @@ class MarketMakerV2:
             inv["even"] = True
             orders.pop("sell" if pos > 0 else "buy", None)  # orden nueva: vuelve al final de la cola
             self._dirty = True
-        adverse = (q.bid < inv["entry_px"] * (1 - self.cfg.stop_bp / 1e4) if pos > 0
-                   else q.ask > inv["entry_px"] * (1 + self.cfg.stop_bp / 1e4))
-        if held > self.cfg.max_hold_secs or adverse or self.halted:
+        adverse = (q.bid < inv["entry_px"] * (1 - cfg.stop_bp / 1e4) if pos > 0
+                   else q.ask > inv["entry_px"] * (1 + cfg.stop_bp / 1e4))
+        if held > cfg.max_hold_secs or adverse or self.halted:
             self._taker_close(inst, q, now, "stop" if adverse else ("halt" if self.halted else "timeout"))
             return
         side = "sell" if pos > 0 else "buy"
@@ -338,7 +343,7 @@ class MarketMakerV2:
         prices = self.prices()
         complete = all(i in prices for i in self.account.positions)
         account_ret = self.account.equity(prices) / self.account.start_capital - 1 if complete else None
-        maker = sum(1 for t in trips if (t.get("note") or "").endswith("maker"))
+        maker = sum(1 for t in trips if ((t.get("note") or "").split() + ["", ""])[1].startswith("maker"))
         by_inst: dict = {}
         for t in trips:
             b = by_inst.setdefault(t["inst"].split("-")[0], {"n": 0, "sum": 0.0})

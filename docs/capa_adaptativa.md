@@ -1,6 +1,7 @@
 # Capa adaptativa: que el sistema aprenda de lo que pasa en vivo
 
-Documento de diseño (15-12-2026). Estado: **propuesta, pendiente de aprobar**. Nada de esto está construido aún.
+Documento de diseño (15-12-2026). Estado: **piezas A y B construidas y en papel** (`edge_lab/strategies/mm_adaptive.py`,
+estrategia *Microtransacciones adaptativa*). Pieza C pendiente de datos.
 
 ## 1. El problema
 
@@ -127,6 +128,9 @@ Sustituye "perder hasta el −20 %" por "parar en cuanto deja de funcionar, mone
 - **Vuelta automática:** la moneda vuelve cuando las versiones en papel, que siguen corriendo, muestran otra vez una
   cota inferior positiva. Así se reacciona a la recuperación sin arriesgar dinero.
 - El freno del −20 % sigue existiendo como última línea, pero debería no llegar a usarse.
+- **Parámetros fijados:** pérdida acumulada (CUSUM, tolerancia 0,05 % por operación) > 3 % en las últimas 20
+  operaciones **y** > 5 % en las últimas 100; para volver, ≥ 20 operaciones en papel posteriores a la pausa con cota
+  inferior positiva.
 
 ### Pieza C — Modelo que aprende cuándo entrar (fase 2, cuando haya 2-4 semanas de datos)
 
@@ -178,7 +182,7 @@ según si un día cumplieron sus reglas.
 | Cuándo | Qué |
 |---|---|
 | Ya | Piezas A y B en papel (Microtransacciones adaptativa), con panel de por qué decide cada cosa |
-| Ya | Empezar a guardar los datos de entrada de cada operación (para la pieza C) |
+| Ya | Datos para la pieza C: la grabadora ya guarda cada segundo precio, tamaños y volumen de las monedas que se operan; se reconstruyen las condiciones de entrada de cada operación |
 | ~2-4 semanas | Primer modelo de la pieza C, validado hacia delante; si mejora, en papel |
 | ~14-01-2027 | Revisión conjunta: v2, v3, v4 y adaptativa |
 | Después | Extender la lógica al director (reparto entre estrategias) |
