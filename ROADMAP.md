@@ -261,3 +261,10 @@ mejora → v4 en papel en paralelo; la v3 no se toca.
   mitades, gana el 99,7 %, peor operación −4,3 %. Hasta 1 h: +0,113, peor −6,3 %. **Decisión del usuario:** lanzar
   **Microtransacciones v4** en papel en paralelo (empate a los 30 min, máximo 4 h, stop de catástrofe 10 %, una
   posición por moneda). Revisión ~14-01-2027 junto a la v3; aviso si alguna operación pierde más del −6 %.
+
+## Capa adaptativa (propuesta, 15-12-2026)
+
+Idea del usuario: que el sistema aprenda de las operaciones en vivo en vez de depender de reglas fijas y del freno.
+Investigación y diseño en `docs/capa_adaptativa.md` (mercados adaptativos, selección con olvido, detección de
+cambios, meta-etiquetado, selección adversa, validación). **Pendiente de aprobar:** piezas A (selector por moneda
+entre v2/v3/v4 o no operar) y B (freno por moneda con Page-Hinkley), y la C (modelo de entrada) en ~2-4 semanas.
