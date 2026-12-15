@@ -17,12 +17,14 @@ from __future__ import annotations
 
 import math
 
-from .market_maker_v2 import MarketMakerV2, MarketMakerV3, MarketMakerV4, MMv2Config
+from .market_maker_v2 import MarketMakerV2, MarketMakerV3, MarketMakerV4, MarketMakerV5, MarketMakerV6, MMv2Config
 
 VERSIONS: dict[str, tuple[str, MMv2Config]] = {
     "v2": ("market_maker_v2", MarketMakerV2.DEFAULT_CFG),
     "v3": ("market_maker_v3", MarketMakerV3.DEFAULT_CFG),
     "v4": ("market_maker_v4", MarketMakerV4.DEFAULT_CFG),
+    "v5": ("market_maker_v5", MarketMakerV5.DEFAULT_CFG),
+    "v6": ("market_maker_v6", MarketMakerV6.DEFAULT_CFG),
 }
 HALF_LIFE = 50  # operaciones: el peso de una operación se reduce a la mitad cada 50 operaciones más nuevas
 MIN_TRADES = 30  # mínimo de operaciones de una versión en una moneda para fiarse de ella

@@ -52,6 +52,7 @@ class MMv2Config:
     max_quote_age: float = 5.0
     kill_drawdown: float = 0.20
     breakeven_after_secs: float | None = None  # pasado este tiempo, el cierre baja al precio de empate (v4)
+    stop_on_mid: bool = False  # el stop mira el precio medio en vez del precio al que se cerraría (v5)
 
 
 def inner_spread_bp(bid: float, ask: float, tick: float) -> float:
@@ -244,8 +245,13 @@ class MarketMakerV2:
             inv["even"] = True
             orders.pop("sell" if pos > 0 else "buy", None)  # orden nueva: vuelve al final de la cola
             self._dirty = True
-        adverse = (q.bid < inv["entry_px"] * (1 - cfg.stop_bp / 1e4) if pos > 0
-                   else q.ask > inv["entry_px"] * (1 + cfg.stop_bp / 1e4))
+        if cfg.stop_on_mid:  # el mercado se ha movido en contra (no solo el spread que separa entrada y cierre)
+            mid = (q.bid + q.ask) / 2
+            lo_px = hi_px = mid
+        else:
+            lo_px, hi_px = q.bid, q.ask
+        adverse = (lo_px < inv["entry_px"] * (1 - cfg.stop_bp / 1e4) if pos > 0
+                   else hi_px > inv["entry_px"] * (1 + cfg.stop_bp / 1e4))
         if held > cfg.max_hold_secs or adverse or self.halted:
             self._taker_close(inst, q, now, "stop" if adverse else ("halt" if self.halted else "timeout"))
             return
@@ -404,3 +410,34 @@ class MarketMakerV4(MarketMakerV2):
     TITLE = "🔁 Microtransacciones v4"
     SUBTITLE = "Sin stop ajustado: a los 30 min cierra al precio de empate; como mucho 4 h; stop de catástrofe al 10 %"
     DEFAULT_CFG = MMv2Config(stop_bp=1000.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0)
+
+
+class MarketMakerV5(MarketMakerV4):
+    """Microtransacciones v5 (15-12-2026): la v4 pero cerrando a mercado al primer negativo.
+
+    Idea del usuario: en vez de esperar a ver si una operación en pérdidas se recupera, cerrarla en cuanto quede en
+    negativo. «Negativo» se mide con el precio medio (bid+ask)/2 por debajo de la entrada (largos) o por encima
+    (cortos): medido con el precio de cierre (bid si largos) saltaría en el primer segundo de casi todas, porque al
+    ejecutarse nuestra orden, que iba un tick por delante, el mejor precio vuelve a quedar detrás. Expectativa fijada
+    antes de verla en vivo (sección 4 de mm2_diagnose: stops más ajustados salían peor): perderá más que la v4, porque
+    casi todas las operaciones pasan por negativo y cerrar a mercado cuesta spread + comisión taker. Se lanza para
+    medirlo con operaciones reales. Todo lo demás igual que la v4 (mismos mercados, días y reglas de salida).
+    """
+
+    name = "market_maker_v5"
+    TITLE = "🔁 Microtransacciones v5"
+    SUBTITLE = "La v4 pero cerrando a mercado en cuanto el precio medio queda en contra de la entrada"
+    DEFAULT_CFG = MMv2Config(stop_bp=0.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, stop_on_mid=True)
+
+
+class MarketMakerV6(MarketMakerV4):
+    """Microtransacciones v6 (15-12-2026): la v4 con stop al 0,2 % (punto intermedio entre la v5 y la v4).
+
+    Misma idea del usuario con un margen: cerrar si la pérdida supera el 0,2 %, algo más que el spread típico que se
+    opera (≥ 0,12 %). Expectativa fijada antes: entre la v5 y la v4. Todo lo demás igual que la v4.
+    """
+
+    name = "market_maker_v6"
+    TITLE = "🔁 Microtransacciones v6"
+    SUBTITLE = "La v4 con stop al 0,2 %: corta pronto las pérdidas, con un pequeño margen"
+    DEFAULT_CFG = MMv2Config(stop_bp=20.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0)

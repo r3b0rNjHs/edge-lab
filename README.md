@@ -27,6 +27,8 @@ Pendiente y fechas de revisión: [ROADMAP.md](ROADMAP.md).
 | 🔁 **Microtransacciones v2** | *Market making* solo donde el spread deja margen: un escáner revisa cada minuto todos los perpetuos de OKX y elige las 3 de más volumen con spread ≥ 0,12 % (dejando un tick a cada lado) y ≥ 5 M$/día. Cotiza un tick por dentro del spread (primeros de la cola), cierre fijo con beneficio, salida a mercado a los 10 min o con −1 %, pausa de 5 min tras perder |
 | 🔁 **Microtransacciones v3** | La v2 con stop al 3 % y hasta 30 min por operación: lo único que mejoró en las dos mitades de su diagnóstico (`research/mm2_diagnose.py`). Corre en paralelo a la v2 para compararlas en los mismos días |
 | 🔁 **Microtransacciones v4** | Sin stop ajustado: a los 30 min el cierre baja al precio de empate, como mucho 4 h y stop de catástrofe al 10 %. Sale de la sección 10 del diagnóstico (aguantar hasta 4 h mejoraba en las dos mitades). Corre en paralelo a la v2 y la v3 |
+| 🔁 **Microtransacciones v5** | La v4 pero cerrando a mercado en cuanto el precio medio queda en contra de la entrada ("cerrar al primer negativo") |
+| 🔁 **Microtransacciones v6** | La v4 con stop al 0,2 %: corta pronto las pérdidas con un pequeño margen |
 | 🧠 **Microtransacciones adaptativa** | Entra como la v2/v3/v4, pero en cada moneda elige con qué reglas salir (las de la versión que mejor va últimamente) o no opera, y se pausa sola si deja de funcionar. Diseño en `docs/capa_adaptativa.md` |
 | 🔁 Microtransacciones v1 (parada) | Detenida por el freno (−20 %) el 14-12-2026; se queda como referencia. *Market making* en ADA, WLD y PI (perpetuos con spread ancho): orden de compra en el bid y de venta en el ask para ganar el spread. Modelo de cola pesimista, inventario máximo de un lote, cierre a mercado a los 3 min o con −0,3 % |
 | 💧 **Proveedor de liquidez** | Uniswap v3 WETH/USDC 0,05 % en Base, simulado con los datos reales del fondo leídos de la blockchain cada 30 s. Dos variantes: rango ±20 % sin cubrir, y ±10 % con un corto en OKX que quita el riesgo de precio |
@@ -90,11 +92,17 @@ que la justifica es casi un solo día y una sola moneda que siempre volvía; sin
 moneda puede comerse cientos de operaciones buenas. Se anota también la peor operación: si alguna pasa del −6 % (la
 peor de la simulación a 1 h) se revisa aunque la cuenta vaya ganando.
 
+**Microtransacciones v5 y v6** (fijadas el 15-12-2026, antes de arrancarlas) — cuentas nuevas de 100 $, mismas
+reglas que la v2/v3/v4 (30 días, 200 operaciones, ganar después de comisiones). Son la v4 cambiando solo el stop: la
+v5 cierra en cuanto el precio medio queda en contra de la entrada; la v6, si el precio de cierre pierde más del 0,2 %.
+Expectativa declarada (sección 4 del diagnóstico: stops más ajustados salían peor): las dos pierden más que la v4,
+la v5 más que la v6. Se comparan con la v4 en los mismos días y monedas.
+
 **Microtransacciones adaptativa** (fijada el 15-12-2026, antes de arrancarla) — cuenta nueva de 100 $, mismas
 reglas que la v2/v3/v4 (30 días, 200 operaciones, ganar después de comisiones). Parámetros fijos: vida media de 50
 operaciones, mínimo 30 operaciones por versión y moneda, cota inferior al 80 %; freno por moneda si la pérdida
 acumulada pasa del 3 % en las últimas 20 operaciones y del 5 % en las últimas 100. Se considera que aprender aporta si, en
-los mismos días, su resultado por operación es mejor que la media de la v2, la v3 y la v4. Expectativa declarada: al principio operará poco (necesita 30 operaciones de cada versión en cada moneda).
+los mismos días, su resultado por operación es mejor que la media de la v2, la v3 y la v4 (desde el 15-12 también elige entre las reglas de la v5 y la v6). Expectativa declarada: al principio operará poco (necesita 30 operaciones de cada versión en cada moneda).
 
 **Deriva nocturna (CME)** (fijada el 14-12-2026) — la ventaja (~0,035 % por noche) no se puede confirmar con
 pocas semanas de datos: la evidencia son 20-25 años de backtest (`research/indices.py`). El papel valida la

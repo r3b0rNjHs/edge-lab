@@ -261,6 +261,12 @@ mejora → v4 en papel en paralelo; la v3 no se toca.
   mitades, gana el 99,7 %, peor operación −4,3 %. Hasta 1 h: +0,113, peor −6,3 %. **Decisión del usuario:** lanzar
   **Microtransacciones v4** en papel en paralelo (empate a los 30 min, máximo 4 h, stop de catástrofe 10 %, una
   posición por moneda). Revisión ~14-01-2027 junto a la v3; aviso si alguna operación pierde más del −6 %.
+- **Cerrar al primer negativo (idea del usuario, 15-12):** en vez de esperar a que una operación en pérdidas se
+  recupere, cerrarla nada más verla en negativo. Los datos previos (sección 4: stops más ajustados, peor) apuntan a
+  que pierde más, pero se prueba en vivo: **v5** (cierra si el precio medio queda en contra de la entrada; medido con
+  el precio de cierre saltaría en el primer segundo de casi todas, porque al ejecutarse nuestra orden el mejor precio
+  vuelve a quedar un tick detrás) y **v6** (stop al 0,2 % del precio de cierre). Todo lo demás igual que la v4.
+  Expectativa fijada antes: v4 > v6 > v5. La adaptativa también puede elegir sus reglas. Revisión ~14-01-2027.
 
 ## Capa adaptativa (propuesta, 15-12-2026)
 

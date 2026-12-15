@@ -205,3 +205,25 @@ def test_v4_closes_at_market_after_4h_and_catastrophe_stop(tmp_path):
     q(market, 89.0, 89.2, T0 + 100001)
     mm.tick(T0 + 100001)
     assert ledger.round_trips("market_maker_v4")[0]["note"] == "long taker-stop"
+
+
+def test_v5_closes_at_first_negative_mid_and_v6_at_02pct(tmp_path):
+    from edge_lab.strategies.market_maker_v2 import MarketMakerV5, MarketMakerV6
+    ledger, market, scanner, _ = setup(tmp_path)
+    v5 = MarketMakerV5(ledger, market, scanner, 100.0, FEE_M, FEE_T)
+    v6 = MarketMakerV6(ledger, market, scanner, 100.0, FEE_M, FEE_T)
+    q(market, 100.0, 100.5, T0)
+    v5.tick(T0); v6.tick(T0)
+    market.on_trade(Trade(X, 100.01, 1.0, "sell", T0 + 1))  # las dos entran largas a 100.01
+    # justo después el bid vuelve a 100.0 (< entrada) pero el medio (100.25) está a favor: ninguna cierra
+    v5.tick(T0 + 2); v6.tick(T0 + 2)
+    assert not ledger.round_trips("market_maker_v5") and not ledger.round_trips("market_maker_v6")
+    # el medio baja de la entrada (99.98 / 100.02 → 100.0): la v5 cierra; la v6 (bid −0,03 %) aguanta
+    q(market, 99.98, 100.02, T0 + 30)
+    v5.tick(T0 + 30); v6.tick(T0 + 30)
+    assert ledger.round_trips("market_maker_v5")[0]["note"] == "long taker-stop"
+    assert not ledger.round_trips("market_maker_v6")
+    # el bid cae más de un 0,2 %: la v6 cierra
+    q(market, 99.7, 99.9, T0 + 60)
+    v6.tick(T0 + 60)
+    assert ledger.round_trips("market_maker_v6")[0]["note"] == "long taker-stop"

@@ -15,6 +15,8 @@ LABELS = {
     "market_maker_v2": "🔁 Microtransacciones v2",
     "market_maker_v3": "🔁 Microtransacciones v3",
     "market_maker_v4": "🔁 Microtransacciones v4",
+    "market_maker_v5": "🔁 Microtransacciones v5",
+    "market_maker_v6": "🔁 Microtransacciones v6",
     "market_maker_adapt": "🧠 Microtransacciones adaptativa",
     "overnight": "🌃 Deriva nocturna (CME)",
     "world_overnight": "🌏 Deriva nocturna internacional",
