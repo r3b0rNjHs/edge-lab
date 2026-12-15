@@ -156,7 +156,7 @@ con cada una, para no perderlo.
   la del cierre se comprueba en la decisión siguiente (aún 0 días).
 - **Microtransacciones v1:** detenida por su freno (−20 %) el 14-12; sustituida por la v2 y la v3. Se queda
   detenida como registro.
-- **Propuesta (pendiente del usuario):** sin cambios; cada una sigue hasta su fecha de revisión.
+- **Decisión del usuario (15-12):** sin cambios; cada una sigue hasta su fecha de revisión.
 
 ### Primera ronda de revisión: completa (15-12-2026)
 
