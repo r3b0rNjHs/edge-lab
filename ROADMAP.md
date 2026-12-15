@@ -244,3 +244,11 @@ cuadran. Corregido:
   ejecuciones). "Ganadoras" pasa a "ganadoras (cerradas)". No se muestra si el historial no explica la posición
   (liquidez, que se valora aparte). Dentro de "Detalles": tabla "Abiertas ahora" con mercado, lado, entrada,
   precio actual, tamaño y resultado; nombres legibles de los mercados (DAX, Nasdaq…).
+
+## Microtransacciones: ¿cerrar a mercado al acabarse el tiempo? (15-12-2026)
+
+Duda del usuario: el tiempo máximo cierra "a ciegas" a mercado (comisión cara y peor lado del spread). Alternativa a
+probar: al acabarse el tiempo, bajar la orden límite al precio de empate (cubre las dos comisiones maker) y esperar
+60 o 240 min más con el stop puesto. Añadida como sección 9 de `research/mm2_diagnose.py` (también con
+`--estrategia market_maker_v3`). Regla fijada antes de ver datos: solo cuenta si mejora en LAS DOS mitades. Si
+mejora → v4 en papel en paralelo; la v3 no se toca.

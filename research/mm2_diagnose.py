@@ -1,6 +1,6 @@
 """Diagnóstico de Microtransacciones v2 con los datos reales del VPS (registro + velas de 1 minuto de OKX).
 
-Uso en el VPS (desde ~/edge-lab):  .venv/bin/python research/mm2_diagnose.py
+Uso en el VPS (desde ~/edge-lab):  .venv/bin/python research/mm2_diagnose.py [carpeta] [--estrategia market_maker_v3]
 
 Lo que vimos en la revisión del 15-12-2026 (330 operaciones, −8,6 %): gana el 85 % de las veces +0,11 % y pierde
 el 15 % −1,19 % (los stops). Para empatar haría falta acertar el 92 %. Hipótesis a comprobar aquí:
@@ -32,8 +32,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("data")
+_args = [a for a in sys.argv[1:]]
 STRATEGY = "market_maker_v2"
+if "--estrategia" in _args:
+    i = _args.index("--estrategia")
+    STRATEGY = _args[i + 1]
+    del _args[i:i + 2]
+ROOT = Path(_args[0]) if _args else Path("data")
+EXTRA = [60, 240]  # minutos que se deja la orden al precio de empate tras el tiempo máximo (sección 9)
 MAKER, TAKER = 0.0002, 0.0005
 STOPS = [0.005, 0.0075, 0.01, 0.015, 0.02, 0.03]
 HOLDS = [5, 10, 30, 60]  # minutos
@@ -66,7 +72,7 @@ def fetch_1m(inst: str, t0: float, t1: float) -> pd.DataFrame:
             break
         time.sleep(0.15)
     df = pd.DataFrame.from_dict(rows, orient="index", columns=["o", "h", "l", "c"]).sort_index()
-    return df[(df.index >= t0 - 1800) & (df.index <= t1 + 3600 * 2)]
+    return df[(df.index >= t0 - 1800) & (df.index <= t1 + 3600 * 6)]
 
 
 def load_trips() -> pd.DataFrame:
@@ -89,7 +95,7 @@ def path_after(c: pd.DataFrame, ts: float, minutes: int) -> pd.DataFrame:
 
 
 def simulate(row, c: pd.DataFrame, target: float, stop: float, hold: int, slip: float,
-             same_minute: bool = True) -> tuple[float, str]:
+             same_minute: bool = True, extra: int = 0) -> tuple[float, str]:
     """Resultado neto de una entrada con objetivo (maker) y stop/tiempo (taker).
 
     same_minute=False (objetivos distintos del real): no se usa lo que pasó dentro del minuto de entrada, porque no
@@ -97,16 +103,20 @@ def simulate(row, c: pd.DataFrame, target: float, stop: float, hold: int, slip: 
     e, s = row.entry_px, row.side
     if same_minute and row.exit == "maker" and (row.exit_ts - row.entry_ts) < 60 - row.entry_ts % 60:
         return row.gross_ret - 2 * MAKER, "maker"  # cerró dentro del mismo minuto: eso sí lo sabemos
-    p = path_after(c, row.entry_ts, hold)
+    p = path_after(c, row.entry_ts, hold + extra)
     tgt = e * (1 + s * target)
+    even = e * (1 + s * 2 * MAKER)  # precio de empate: cubre las dos comisiones maker
+    t_lim = int(row.entry_ts // 60 * 60) + 60 * hold
     stp = e * (1 - s * stop)
-    for _, k in p.iterrows():
+    for ts_k, k in p.iterrows():
+        late = extra and ts_k > t_lim  # pasado el tiempo máximo: la orden límite baja al precio de empate
+        goal = even if late else tgt
         hit_stop = k.l <= stp if s > 0 else k.h >= stp
-        hit_tgt = k.h > tgt if s > 0 else k.l < tgt  # una orden límite solo se llena si el precio la atraviesa
+        hit_tgt = k.h > goal if s > 0 else k.l < goal  # una orden límite solo se llena si el precio la atraviesa
         if hit_stop:  # conservador: si coinciden en el minuto, gana el stop
             return -stop - slip - MAKER - TAKER, "stop"
         if hit_tgt:
-            return target - 2 * MAKER, "maker"
+            return (0.0, "empate") if late else (target - 2 * MAKER, "maker")
     if p.empty:
         return np.nan, "sin datos"
     return s * (p.c.iloc[-1] / e - 1) - MAKER - TAKER - slip / 2, "tiempo"
@@ -250,6 +260,28 @@ def main() -> None:
     print(pd.DataFrame(rows).round(4).to_string(index=False))
     print("  (con objetivo ×1 se usa lo que pasó de verdad dentro del minuto; con objetivos mayores no, por eso la")
     print("   comparación justa es entre objetivos mayores, o entre ×1 y los demás con cautela)")
+
+    # --- 9. Al acabarse el tiempo: ¿cerrar a mercado o dejar la orden al precio de empate? ------------------------
+    print("\n== 9. Al acabarse el tiempo: cerrar a mercado (actual) o bajar el objetivo al precio de empate y esperar")
+    print("   (el stop sigue puesto; si tampoco se llega al empate en el tiempo extra, se cierra a mercado)")
+    rows = []
+    for stop, hold in ((0.01, 5), (0.01, 10), (0.03, 10), (0.03, 30)):
+        base = None
+        for extra in [0] + EXTRA:
+            out = [simulate(r, candles[r.inst], target, stop, hold, slip, extra=extra) for r in t.itertuples()]
+            net = np.array([o[0] for o in out])
+            kinds = pd.Series([o[1] for o in out])
+            m1, m2 = np.nansum(net[t.entry_ts < half]), np.nansum(net[t.entry_ts >= half])
+            if extra == 0:
+                base = (m1, m2)
+            rows.append({"stop": f"{stop:.0%}", "max_min": hold,
+                         "al_acabar": "mercado" if extra == 0 else f"empate +{extra} min",
+                         "neto_total": np.nansum(net), "mitad_1": m1, "mitad_2": m2,
+                         "maker": (kinds == "maker").mean(), "empate": (kinds == "empate").mean(),
+                         "a_mercado": (kinds == "tiempo").mean(), "stops": (kinds == "stop").mean(),
+                         "mejora_2_mitades": "" if extra == 0 else ("sí" if m1 > base[0] and m2 > base[1] else "no")})
+    print(pd.DataFrame(rows).round(4).to_string(index=False))
+    print("  (a_mercado = cierres a ciegas por tiempo; si casi no hay, la regla apenas importa)")
 
 
 if __name__ == "__main__":
