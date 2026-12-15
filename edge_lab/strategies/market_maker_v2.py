@@ -51,6 +51,7 @@ class MMv2Config:
     lot_fraction: float = 0.9
     max_quote_age: float = 5.0
     kill_drawdown: float = 0.20
+    breakeven_after_secs: float | None = None  # pasado este tiempo, el cierre baja al precio de empate (v4)
 
 
 def inner_spread_bp(bid: float, ask: float, tick: float) -> float:
@@ -229,6 +230,15 @@ class MarketMakerV2:
             self._taker_close(inst, q, now, "sin-datos")
             return
         held = now - inv["entry_ts"]
+        be = self.cfg.breakeven_after_secs
+        if be is not None and held > be and not inv.get("even"):
+            # objetivo al precio de empate (cubre las dos comisiones maker), nunca más exigente que el original
+            f = 2.5 * self.maker_fee
+            even = inv["entry_px"] * (1 + f) if pos > 0 else inv["entry_px"] * (1 - f)
+            inv["target"] = min(inv["target"], even) if pos > 0 else max(inv["target"], even)
+            inv["even"] = True
+            orders.pop("sell" if pos > 0 else "buy", None)  # orden nueva: vuelve al final de la cola
+            self._dirty = True
         adverse = (q.bid < inv["entry_px"] * (1 - self.cfg.stop_bp / 1e4) if pos > 0
                    else q.ask > inv["entry_px"] * (1 + self.cfg.stop_bp / 1e4))
         if held > self.cfg.max_hold_secs or adverse or self.halted:
@@ -278,7 +288,7 @@ class MarketMakerV2:
             self.orders[inst].pop("sell" if o.side == "buy" else "buy", None)
             self._count("opens")
         else:
-            self._close_trip(inst, o.px, ts, fee, "maker")
+            self._close_trip(inst, o.px, ts, fee, "maker-empate" if self.inv.get(inst, {}).get("even") else "maker")
         self._dirty = True
 
     def _taker_close(self, inst: str, q, now: float, reason: str) -> None:
@@ -372,3 +382,20 @@ class MarketMakerV3(MarketMakerV2):
     TITLE = "🔁 Microtransacciones v3"
     SUBTITLE = "La v2 con stop al 3 % y hasta 30 min por operación (lo único que mejoró en su diagnóstico)"
     DEFAULT_CFG = MMv2Config(stop_bp=300.0, max_hold_secs=1800.0)
+
+
+class MarketMakerV4(MarketMakerV2):
+    """Microtransacciones v4 (15-12-2026): sin stop ajustado; a los 30 min el cierre baja al empate; máximo 4 h.
+
+    Duda del usuario: las pérdidas salen de los stops y de los cierres por tiempo. Sección 10 de
+    research/mm2_diagnose.py con las 360 entradas reales de la v2 y precios de OKX minuto a minuto: aguantar sin stop
+    hasta 4 h da +0,334 de suma de rentabilidades frente a −0,113 de la configuración de la v3, mejor en las dos
+    mitades; la peor operación −4,3 %. Límites conocidos: casi un solo día y una sola moneda (TRUTH) que volvía
+    siempre; la simulación no acumula posiciones. Por eso: stop de catástrofe al 10 % (no habría saltado nunca en la
+    muestra) y una sola posición por moneda. Corre en paralelo a la v2 y la v3, mismos mercados y días.
+    """
+
+    name = "market_maker_v4"
+    TITLE = "🔁 Microtransacciones v4"
+    SUBTITLE = "Sin stop ajustado: a los 30 min cierra al precio de empate; como mucho 4 h; stop de catástrofe al 10 %"
+    DEFAULT_CFG = MMv2Config(stop_bp=1000.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0)

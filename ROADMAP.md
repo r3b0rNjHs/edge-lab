@@ -257,3 +257,7 @@ mejora → v4 en papel en paralelo; la v3 no se toca.
   dos mitades (−0,130 frente a −0,124). Solo "mejora" con 10 min, porque equivale a esperar más (queda igual que
   30 min a mercado). **Conclusión:** el cierre a ciegas por tiempo no es el problema de la v3; lo son los stops
   (~3,5 % de las operaciones, a −3 %, se comen las ganancias). No se lanza v4. Todas las variantes siguen negativas.
+- **Sin stop (sección 10, VPS 15-12):** aguantar sin stop hasta 4 h: +0,334 frente a −0,113 (v3), mejor en las dos
+  mitades, gana el 99,7 %, peor operación −4,3 %. Hasta 1 h: +0,113, peor −6,3 %. **Decisión del usuario:** lanzar
+  **Microtransacciones v4** en papel en paralelo (empate a los 30 min, máximo 4 h, stop de catástrofe 10 %, una
+  posición por moneda). Revisión ~14-01-2027 junto a la v3; aviso si alguna operación pierde más del −6 %.

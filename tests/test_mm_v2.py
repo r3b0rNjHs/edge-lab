@@ -163,3 +163,45 @@ def test_v3_is_separate_account_with_wider_stop():
     assert v3.cfg.stop_bp == 300 and v3.cfg.max_hold_secs == 1800 and v2.cfg.stop_bp == 100
     assert v3.summary(0)["title"] == "🔁 Microtransacciones v3"
     assert led.account("market_maker_v3", 100).start_capital == 100
+
+
+def test_v4_no_tight_stop_breakeven_after_30min_and_4h_max(tmp_path):
+    from edge_lab.strategies.market_maker_v2 import MarketMakerV4
+    ledger, market, scanner, _ = setup(tmp_path)
+    mm = MarketMakerV4(ledger, market, scanner, 100.0, FEE_M, FEE_T)
+    assert mm.name == "market_maker_v4" and mm.cfg.stop_bp == 1000
+    q(market, 100.0, 100.5, T0)
+    mm.tick(T0)
+    market.on_trade(Trade(X, 100.01, 1.0, "sell", T0 + 1))  # entra largo a 100.01
+    # cae un 5 %: con la v2/v3 saltaría el stop; la v4 aguanta
+    q(market, 95.0, 95.2, T0 + 60)
+    mm.tick(T0 + 60)
+    assert mm.account.positions.get(X, 0) > 0 and not ledger.round_trips("market_maker_v4")
+    # pasados 30 min el cierre baja al precio de empate
+    q(market, 99.8, 100.2, T0 + 1900)
+    mm.tick(T0 + 1900)
+    even = 100.01 * (1 + 2.5 * FEE_M)
+    assert mm.orders[X]["sell"].px == pytest.approx(even)
+    market.on_trade(Trade(X, even + 0.01, 1.0, "buy", T0 + 1901))
+    trip = ledger.round_trips("market_maker_v4")[0]
+    assert trip["note"] == "long maker-empate" and trip["net_ret"] > 0
+
+
+def test_v4_closes_at_market_after_4h_and_catastrophe_stop(tmp_path):
+    from edge_lab.strategies.market_maker_v2 import MarketMakerV4
+    ledger, market, scanner, _ = setup(tmp_path)
+    mm = MarketMakerV4(ledger, market, scanner, 100.0, FEE_M, FEE_T)
+    q(market, 100.0, 100.5, T0)
+    mm.tick(T0)
+    market.on_trade(Trade(X, 100.01, 1.0, "sell", T0 + 1))
+    q(market, 98.0, 98.2, T0 + 4 * 3600 + 2)
+    mm.tick(T0 + 4 * 3600 + 2)
+    assert ledger.round_trips("market_maker_v4")[0]["note"] == "long taker-timeout"
+    # nueva entrada y caída del 11 %: stop de catástrofe
+    q(market, 100.0, 100.5, T0 + 99999)
+    mm.cooldown.clear()
+    mm.tick(T0 + 99999)
+    market.on_trade(Trade(X, 100.01, 1.0, "sell", T0 + 100000))
+    q(market, 89.0, 89.2, T0 + 100001)
+    mm.tick(T0 + 100001)
+    assert ledger.round_trips("market_maker_v4")[0]["note"] == "long taker-stop"
