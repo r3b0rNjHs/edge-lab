@@ -163,15 +163,23 @@ class App:
 
     async def scanner_loop(self) -> None:
         """Cada minuto: qué perpetuos cumplen la regla de la v2 (spread ≥ 0,12 % y volumen ≥ 5 M$)."""
-        last = None
+        last, fails = None, 0
         while True:
             try:
                 sel = await self.scanner.scan(self.rest, time.time())
+                if fails:
+                    log.info("[market_maker_v2] escáner: OKX responde de nuevo (%d minuto(s) sin datos)", fails)
+                fails = 0
                 if sel != last:
                     log.info("[market_maker_v2] escáner: %s", ", ".join(sel) if sel else "ninguna moneda cumple la regla")
                     last = sel
-            except Exception:  # noqa: BLE001
-                log.exception("error en el escáner de spreads")
+            except Exception as e:  # noqa: BLE001 — un fallo de red de OKX se salta ese minuto
+                fails += 1
+                if fails == 1:  # una línea por racha de fallos, no una traza por minuto
+                    log.warning("[market_maker_v2] escáner: OKX no respondió (%s: %s); se reintenta cada minuto",
+                                type(e).__name__, str(e)[:200] or "sin detalle")
+                if fails == 30:
+                    log.exception("[market_maker_v2] escáner: 30 minutos seguidos sin datos de OKX")
             await asyncio.sleep(60)
 
     async def second_loop(self) -> None:
