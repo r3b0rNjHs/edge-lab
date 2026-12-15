@@ -541,8 +541,15 @@ function cardHead(k, s, dir) {
     </div>
     <div class="c-state"><span class="now ${n.on ? "on" : ""}">${icon(n.i)}${esc(n.txt)}</span>${rulesDots(s.criteria)}</div>`;
 }
+function robNote(k) {
+  const r = ui.ROB && ui.ROB.estrategias && ui.ROB.estrategias[k];
+  if (!r) return "";
+  const cls = { "sólida": "good", "dudosa": "warn", "mixta": "warn" }[r.nota] || "";
+  return `<p class="note rob">${icon("shield-check")}<b>Robustez histórica:</b> <span class="pill ${cls}">${esc(r.nota)}</span>
+    ${esc(r.detalle.join(" · "))}. <span class="muted">${esc(ui.ROB.meta.aviso)} (${esc(ui.ROB.meta.fecha)})</span></p>`;
+}
 const cardBody = (k, s) => `<details data-key="${k}" ${ui.open.has(k) ? "open" : ""}><summary>${icon("list-filter")}Detalles, reglas y operaciones${icon("chevron-down", "chev")}</summary>
-  <div class="inner">${body(k, s)}</div></details>`;
+  <div class="inner">${robNote(k)}${body(k, s)}</div></details>`;
 
 function patchCards(box, items) {
   const have = new Map([...box.children].map(el => [el.dataset.key, el]));
@@ -757,6 +764,7 @@ document.addEventListener("keydown", e => { const g = e.target.closest && e.targ
 addEventListener("popstate", () => render());
 
 async function load() {
+  if (!ui.ROB) fetch("robustez.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (j) { ui.ROB = j; render(); } }).catch(() => {});
   try {
     const r = await fetch("state.json?t=" + Date.now(), { cache: "no-store" });
     if (!r.ok) throw new Error(r.status);

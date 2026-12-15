@@ -59,6 +59,10 @@ Se actualiza en cada cambio. Las reglas de éxito de cada estrategia están en e
 - 14-12-2026: cruce de lo aprobado con perpetuos de Hyperliquid (RESULTS §23): solo Corea (EWY) IBS es operable además del Nasdaq-100 (+15,5 % anual con costes del perpetuo; juntos, Sharpe 1,29 y caída −12 %).
 - 14-12-2026: módulo de dinero real (`execution.py`) en modo ensayo, conectado al IBS en Hyperliquid: firma verificada contra la red de pruebas de Hyperliquid, frenos y parada de emergencia (archivo, CLI y /parar por Telegram).
 - 14-12-2026: IBS y RSI(2) con perpetuos de Hyperliquid (RESULTS §22): el perpetuo replica el índice (correlación 0,999); con el modo crecimiento de xyz el IBS del Nasdaq-100 conserva +15 % anual y es operable con 100 €. En papel desde el mismo día con ejecución real en el perpetuo (ibs_hl).
+- 15-12-2026: pruebas de robustez de todo lo que está en papel (RESULTS §26), como nota informativa para cada
+  revisión (no cambian reglas): sólidas tendencia, derivas CME y Asia, RSI(2), IBS EE. UU., Corea e Intel; mixtas
+  ruptura (BTC floja) y deriva internacional (IBEX floja); dudosas hora mágica, IBS Nasdaq-100 en Hyperliquid (por
+  poco) y reversión Tesla. La nota sale en el detalle de cada tarjeta del panel.
 - 14-12-2026: el módulo de dinero real reparte el capital como en RESULTS §25: junta las decisiones de las 15:58,
   cierra salidas, reparte la cuenta a partes iguales entre las que quedan dentro (máx. 50 % cada una) y ajusta las
   abiertas si se desvían > 25 %. En ensayo usa EDGE_REAL_CAPITAL como cuenta.

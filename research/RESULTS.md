@@ -519,3 +519,31 @@ ganado un +135 %. No es repetible; las cifras sin 2026 son las que hay que tomar
 2. Expectativa realista: **~10-12 % anual con caídas de hasta −22 %**, estando invertido solo el 40 % del tiempo.
    Con 100 € son ~10-12 € al año: sirve para validar con dinero real, no para vivir de ello. El salario depende de
    añadir capital cuando el papel y el dinero real lo confirmen, y de sumar más estrategias independientes.
+
+## 26. Pruebas de robustez de todo lo que está en papel (15-12-2026) — `research/robust_paper.py`
+
+Las tres pruebas de la §24 (momento frente a la subida general, costes ×3, Sharpe positivo en cada tercio),
+aplicadas al backtest original de cada estrategia en papel y con **toda su historia**. Son un **indicio con
+incertidumbre, no un veredicto**: no cambian ninguna regla ni paran nada; se valoran caso a caso en cada revisión.
+El panel muestra la nota en el detalle de cada tarjeta (`web/robustez.json`).
+
+| Estrategia | Nota | Detalle |
+|---|---|---|
+| 🌙 Hora mágica | dudosa | Acierta el momento (t 2,9 BTC, 3,2 ETH), pero con costes ×3 pierde, y en BTC el último tercio (2025-2026) ya es negativo: coincide con lo visto en la §4 |
+| ⚡ Ruptura | mixta | ETH sólida; BTC no aguanta costes ×3 (0,34 frente a mantener 0,59) |
+| 📈 Tendencia | sólida | t 2,35; con costes ×3 Sharpe 0,98 frente a 0,74 de mantener BTC; el último tercio es el más flojo (0,48) |
+| 🌃 Deriva nocturna CME | sólida | QQQ e IWM (el oro no está en los datos del escáner) |
+| 🌏 Deriva internacional | mixta | DAX, Nikkei y Hang Seng sólidas; IBEX no aguanta costes ×3 (0,28 frente a 0,37) |
+| 🌏 Deriva de Asia | sólida | KOSPI y Nifty, con margen amplio |
+| 📉 RSI(2) S&P 500 | sólida | t 3,55 en toda la historia |
+| 📊 IBS EE. UU. | sólida | QQQ y SMH |
+| 📊 IBS Nasdaq-100 en Hyperliquid | dudosa por poco | Con los costes del perpetuo ×3, Sharpe 0,44 frente a 0,47 de mantener |
+| 📊 IBS Corea en Hyperliquid | sólida | |
+| 📊 IBS Intel en Hyperliquid | sólida | El primer tercio es flojo (0,18) |
+| ↩️ Reversión Tesla en Hyperliquid | dudosa | t 1,8 y, con costes ×3, Sharpe 0,49 frente a 0,86 de mantener Tesla |
+| Microtransacciones, rejilla, arbitraje, liquidez | no aplica | Son experimentos o mediciones, no ventajas aprobadas por un backtest |
+
+**Toda la historia frente a solo el periodo reciente (§24) no siempre coinciden, y eso también es información:**
+la deriva del DAX y el RSI(2) pasan con toda la historia pero eran más débiles en el 40 % reciente; la reversión de
+Tesla pasa en el periodo reciente pero no en toda la historia (Tesla subió tanto que mantenerla es una vara muy
+alta). Cuando las dos lecturas discrepan, la conclusión honesta es «incierta», y el papel es el que decide.
