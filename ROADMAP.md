@@ -317,8 +317,13 @@ mejora → v4 en papel en paralelo; la v3 no se toca.
   - Salidas: stop 10 % con 2-4 h es lo mejor; cuanto más ajustado el stop, peor (1 %: −6,8 frente a +8,3). Confirma
     con 30 días lo visto con la v2 y apunta a que v5/v6/v8/v9 perderán a la larga. 2 h frente a 4 h: empate.
   - Conclusión: con precios y volumen no se ve venir la operación complicada; es el coste de la estrategia. Lo que
-    las velas no ven es el libro de órdenes (quién empuja): pieza C con la grabadora. **No se lanzan v11 ni v12**
-    (propuesta, pendiente del usuario).
+    las velas no ven es el libro de órdenes (quién empuja): pieza C con la grabadora.
+  - **Decisión del usuario (16-12):** no lanzar v11 ni v12; seguir con la pieza C.
+- **Pieza C con la grabadora (16-12):** `research/mm_book.py` simula entradas cada 2 min en las monedas grabadas
+  (spread ≥ 0,14 %) con la foto del libro y las operaciones de cada segundo. Solo se ejecutan si alguien opera
+  atravesando nuestro precio (selección adversa incluida), salida de la v4, y las 13 variables de `mm_features.py`
+  antes de entrar. Terciles con dos mitades y el modelo validado hacia delante. Ejecutar ahora para un primer vistazo
+  y otra vez hacia el 22-12 con una semana grabada.
 
 ## Capa adaptativa (propuesta, 15-12-2026)
 
