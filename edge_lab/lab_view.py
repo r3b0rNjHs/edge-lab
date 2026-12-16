@@ -105,6 +105,13 @@ def diaries(limit: int = 10) -> list[dict]:
     return out
 
 
+def scoreboard(data_dir: Path, now: float) -> dict:
+    from .ideas import load
+    from .scoreboard import build
+
+    return build(load(), data_dir / "ledger.sqlite", now)
+
+
 def compare_lines(data_dir: Path, now: float) -> list[str] | None:
     from .compare import PARTIAL_CUTOFF, report
 
@@ -117,7 +124,8 @@ def build(data_dir: Path, now: float, tz: str = "Atlantic/Canary", engine=None, 
                                                           "04:20)", "repo": "https://github.com/r3b0rNjHs/edge-lab/pulls"}}
     parts = {"calendar": lambda: calendar(now, tz), "registry": registry, "ideas": ideas,
              "audit": lambda: audit(data_dir), "brain": lambda: brain(data_dir, engine),
-             "diaries": diaries, "compare": lambda: compare_lines(data_dir, now)}
+             "diaries": diaries, "compare": lambda: compare_lines(data_dir, now),
+             "scoreboard": lambda: scoreboard(data_dir, now)}
     for k, fn in parts.items():
         try:
             out[k] = fn()

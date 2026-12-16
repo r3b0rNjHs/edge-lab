@@ -24,6 +24,8 @@ def validate(ideas: list[dict]) -> list[str]:
             errs.append(f"{i.get('id')}: faltan {missing}")
         if i.get("estado") not in STATES:
             errs.append(f"{i.get('id')}: estado desconocido {i.get('estado')!r}")
+        if i.get("version") and not i.get("base"):
+            errs.append(f"{i.get('id')}: tiene version pero no base (la estrategia de la que sale)")
         if i.get("id") in seen:
             errs.append(f"{i.get('id')}: repetida")
         seen.add(i.get("id"))

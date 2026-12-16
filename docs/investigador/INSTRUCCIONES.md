@@ -32,7 +32,8 @@ En este orden:
 2. Tu **diario anterior** (`docs/investigador/diario/`, el más reciente) y lo que dejaste pendiente.
 3. El **registro de ideas**: `python -m edge_lab ideas`.
 4. `ROADMAP.md` (sobre todo las decisiones del usuario) y `python -m edge_lab calendario`.
-5. Lo que haga falta de: `python -m edge_lab report`, `analizar <estrategia>`, `comparar`, `cerebro sombra`.
+5. Tu marcador: `python -m edge_lab marcador` (cómo van en papel tus propuestas anteriores).
+6. Lo que haga falta de: `python -m edge_lab report`, `analizar <estrategia>`, `comparar`, `cerebro sombra`.
 
 ## 3. Elegir (1 a 3 ideas, nunca más)
 
@@ -73,6 +74,9 @@ Reglas mínimas para cualquier idea, salvo que haya una más estricta:
 Si una idea pasa su regla:
 - Prográmala como **versión nueva en papel** siguiendo el patrón de las existentes (p. ej.
   `edge_lab/strategies/market_maker_v2.py` y sus versiones), con tests.
+- En su entrada de `research/ideas.json` añade `version` (nombre de la estrategia nueva, p. ej. `market_maker_v11`) y
+  `base` (la estrategia de la que sale). Así entra en el **marcador** (`python -m edge_lab marcador`), que es con lo que
+  se juzga tu trabajo: una versión tuya cuenta si gana a su base en papel (regla en `edge_lab/scoreboard.py`).
 - Apúntala en `edge_lab/registry.py` (creación), en el panel/resumen (`LABELS`), en el ROADMAP y con fecha de
   revisión en `edge_lab/reviews.py` y la tabla del ROADMAP (un test comprueba que coinciden).
 - `python -m pytest -q` tiene que pasar. Si no pasa, no propongas la versión: déjala descrita en el diario.

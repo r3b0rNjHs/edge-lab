@@ -462,6 +462,15 @@ class App:
                     brain = None
                 try:
                     audit = audit_lines(self.s.data_dir, now)
+                    try:
+                        from .ideas import load as ideas_load
+                        from .scoreboard import build as sb_build, summary_line as sb_line
+
+                        line = sb_line(sb_build(ideas_load(), self.s.data_dir / "ledger.sqlite", now))
+                        if line:
+                            audit = [*(audit or []), line]
+                    except Exception:  # noqa: BLE001
+                        log.exception("marcador: no se pudo resumir")
                 except Exception:  # noqa: BLE001
                     log.exception("auditor: no se pudo leer la última auditoría")
                     audit = None

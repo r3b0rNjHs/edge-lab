@@ -37,6 +37,7 @@ def main() -> None:
     br = sub.add_parser("cerebro", help="memoria del cerebro: estado, etiquetar lo pendiente o medir la sombra")
     br.add_argument("accion", nargs="?", default="estado", choices=["estado", "etiquetar", "sombra"])
     sub.add_parser("auditar", help="auditoría con reglas fijas: puntos débiles y fuertes (la lanza la copia nocturna)")
+    sub.add_parser("marcador", help="marcador del investigador: sus propuestas y si ganan a su base")
     ideas_ = sub.add_parser("ideas", help="registro de ideas: lo probado y lo pendiente")
     ideas_.add_argument("estado", nargs="?", help="filtrar por estado (pendiente, probada, papel, descartada…)")
     cmp_ = sub.add_parser("comparar", help="compara las versiones de microtransacciones (revisión del 14-01)")
@@ -80,6 +81,13 @@ def main() -> None:
         p = audit_write(settings.data_dir, rep, _L)
         print(p.read_text(encoding="utf-8"))
         print(f"Guardado en {p}")
+        return
+    if args.cmd == "marcador":
+        import time as _t
+
+        from .ideas import load as ideas_load
+        from .scoreboard import build as sb_build, report as sb_report
+        print(sb_report(sb_build(ideas_load(), settings.data_dir / "ledger.sqlite", _t.time())))
         return
     if args.cmd == "ideas":
         from .ideas import load as ideas_load, table as ideas_table

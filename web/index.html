@@ -906,7 +906,7 @@ function viewCerebro(st) {
 function viewInvestigacion(st) {
   const L = LAB(st), A = L.audit, cal = L.calendar || [], ideas = L.ideas || [], R = L.registry || {}, inv = L.investigator || {};
   const sub = [["auditoria", "Auditoría", "search"], ["calendario", "Calendario", "calendar-days"], ["ideas", "Ideas", "lightbulb"],
-               ["investigador", "Investigador", "sparkles"], ["fechas", "Fechas", "history"]];
+               ["investigador", "Investigador", "sparkles"], ["marcador", "Marcador", "target"], ["fechas", "Fechas", "history"]];
   const late = cal.filter(r => r.days <= 0).length;
   const chips = sub.map(([k, l, i]) => `<button class="chip" data-inv="${k}" aria-pressed="${ui.inv === k}">${icon(i)}${l}${k === "calendario" && late ? ` <span class="c warn">${late}</span>` : k === "ideas" ? ` <span class="c">${ideas.length}</span>` : ""}</button>`).join("");
   let body = "";
@@ -942,6 +942,19 @@ function viewInvestigacion(st) {
         <div class="step"><span class="t">TÚ</span><b>${icon("git-pull-request")}Apruebas o no</b><a href="${esc(inv.repo || "#")}" target="_blank" rel="noopener">Ver propuestas ${icon("external-link")}</a></div></div>
       <h5>Diarios aprobados</h5>${D.length ? D.map(d => `<details><summary class="mono">${dayFmt(d.date)}</summary><div class="diary">${esc(d.text)}</div></details>`).join("")
         : "<p class='note'>Ninguno todavía: los diarios llegan aquí cuando apruebas (fusionas) su propuesta. Mientras, están en sus PR.</p>"}</div>`;
+  } else if (ui.inv === "marcador") {
+    const SB = L.scoreboard, T = SB && SB.totals;
+    const part = p => `<span class="mono">${esc(p.part)}: <span class="${cls(p.version)}">${fmtPct(p.version)}</span> / <span class="${cls(p.base)}">${fmtPct(p.base)}</span></span>`;
+    const short = x => esc((x || "").replace("market_maker_", ""));
+    const tagOf = v => v.startsWith("✅") ? "up" : v.startsWith("❌") ? "bad" : v.startsWith("⏳") ? "warn" : "";
+    const rows = SB ? SB.rows.map(r => `<div class="it"><div class="top"><b>${esc(r.idea)}</b><span class="tag ${tagOf(r.verdict || "")}">${esc((r.verdict || "").split(" (")[0])}</span></div>
+      ${(r.verdict || "").includes(" (") ? `<div class="res">${esc((r.verdict.split(" (")[1] || "").replace(/\)$/, ""))}</div>` : ""}
+      ${(r.parts || []).length ? `<div class="res">${r.parts.map(part).join("<br>")}</div>` : ""}
+      <div class="src">${esc(dayFmt(r.fecha))}${r.version ? ` · ${short(r.version)} frente a ${short(r.base)} (versión / base)` : ""}</div></div>`).join("") : "";
+    body = `<div class="panel"><h4>${icon("target")}Marcador del investigador</h4>
+      <div class="sub">Con esto se decide el 16-03-2027 si el investigador sirve. Regla fijada el 16-12-2026: ${esc(SB ? SB.rule : "")}. Objetivo: ${esc(SB ? SB.goal : "")}.</div>
+      ${T ? `<div class="kpis">${kpi(T.ideas, "ideas suyas")}${kpi(T.propuestas, "propuestas")}${kpi(T.papel, "en papel")}${kpi(T.ganan, "ganan a su base", T.ganan ? "up" : "")}</div>` : ""}
+      ${rows ? `<div class="ideas">${rows}</div>` : "<p class='note'>Todavía no hay ideas del investigador. Su primera sesión es cada día a las 05:43 UTC.</p>"}</div>`;
   } else {
     const C = Object.entries(R.created || {}).sort((a, b) => a[1].ts < b[1].ts ? 1 : -1).map(([k, v]) => `<tr><td>${esc(meta(k).title)}</td><td class="mono">${esc(v.ts)}</td><td class="wrap">${esc(v.what)}</td></tr>`).join("");
     const Ch = (R.changes || []).slice().reverse().map(x => `<tr><td class="mono">${esc(x.ts)}</td><td class="wrap">${esc(x.strategies.map(k => meta(k).title).join(", "))}</td><td class="wrap">${esc(x.what)}</td></tr>`).join("");

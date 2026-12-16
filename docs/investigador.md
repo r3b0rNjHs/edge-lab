@@ -152,7 +152,7 @@ y por eso estas reglas son la parte más importante del diseño:
 | **B. Registro de ideas** | `research/ideas.json` con las ideas ya probadas en estas semanas (para que no se repitan) y las pendientes | Memoria de la investigación |
 | **C. Instrucciones del investigador** | `docs/investigador/INSTRUCCIONES.md`: el ciclo, las reglas de la §4 y qué puede y qué no puede tocar | Un investigador predecible |
 | **D. Tarea programada** | Sesión diaria en la nube con este repositorio y el de copias; aviso al móvil | El ciclo en marcha |
-| **E. Marcador** | Sección en el panel y en el resumen semanal: ideas probadas, versiones propuestas y cuáles ganan en papel | Saber si el investigador sirve |
+| **E. Marcador** ✅ (16-12) | `edge_lab/scoreboard.py`, `python -m edge_lab marcador`, pestaña Investigación → Marcador y una línea 🔬 en el resumen diario. Las propuestas son las ideas con `origen: investigador`; las que se programan llevan `version` y `base`. Regla fijada antes de la primera propuesta: gana si su cuenta rinde más que la de su base en todo el periodo y en las dos mitades, con ≥ 14 días y ≥ 30 operaciones | Saber si el investigador sirve |
 
 Orden: A → B → C → D → E. A y B son útiles por sí solos, aunque D no llegue a funcionar.
 
