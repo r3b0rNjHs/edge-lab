@@ -438,5 +438,24 @@ deja de entrar en ~3 de cada 4 ocasiones y el historial es negativo incluso para
 con `mm_regime.py`. Lo que falta es lo que las velas no tienen: libro de órdenes, flujo y liquidaciones (grabadora) y la
 selección adversa real (en vivo). No se ha cambiado ninguna regla ni ningún parámetro a la vista de esto.
 
+### Fase 3, a la sombra (preparada el 16-12-2026)
+
+| Pieza | Dónde | Qué hace |
+|---|---|---|
+| Sombra | `edge_lab/brain/shadow.py` | Carga el último modelo de cada tipo de `data/brain/models/` (revisa cada 10 min) y añade a cada oportunidad en vivo su probabilidad de pérdida grande, el umbral y el modelo usado (`_p_`, `_thr_`, `_m_`). No cambia ninguna decisión |
+| Medir | `python -m edge_lab cerebro sombra` | Con lo ya etiquetado: por semana, «v4 sola» frente a «v4 + cerebro», pérdidas grandes evitadas, ganadoras perdidas, AUC y calibración |
+| Resumen | Telegram | Línea 🧠 con los últimos 7 días que ya tienen resultado |
+
+**Regla fijada el 16-12-2026, antes de tener ningún dato de sombra** (la de la §7 llevada a semanas): con ≥ 4
+semanas completas, la política con cerebro gana a la v4 sola en todas las semanas o en todas menos una, y en el
+total; evita ≥ 50 % de las pérdidas grandes y quita ≤ 40 % de las ganadoras. Se juzga cada tipo de modelo (logística,
+LightGBM) como proceso: cuenta toda la sombra de ese tipo aunque el modelo se reentrene por el camino (cada
+predicción se hizo antes de saber el resultado, con el modelo que había entonces). Cuentan las entradas reales de la
+v4 (`vivo_v4`) y las muestras (`vivo_muestra`, con la regla de la v4 simulada con la grabadora); el informe las
+separa. Revisión: 14-01-2027. Si no pasa, se aplica la §7.7.
+
+Los primeros días opina con los modelos del historial, que ya sabemos que no separan: sirven de referencia. Al
+reentrenar con la grabadora (22-12), la sombra pasa sola al modelo nuevo.
+
 **Siguiente:** el 22-12, `research/brain_build.py grabadora --cada 60` y `research/brain_train.py --fuente grabadora`
 (misma regla, mismos modelos). Mientras, el motor en vivo sigue apuntando y la fase 3 (sombra) puede prepararse.

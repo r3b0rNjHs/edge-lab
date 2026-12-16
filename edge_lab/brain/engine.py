@@ -28,8 +28,9 @@ BTC = "BTC-USDT-SWAP"
 
 class BrainEngine:
     def __init__(self, memory: Memory, news_db: Path | None, ledger_db: Path | None, strategy=None,
-                 every: int = 60, strategy_name: str = "market_maker_v4", watch=None):
+                 every: int = 60, strategy_name: str = "market_maker_v4", watch=None, shadow=None):
         self.memory = memory
+        self.shadow = shadow  # fase 3: opina en cada oportunidad sin decidir (brain/shadow.py)
         self.news_db, self.ledger_db = news_db, ledger_db
         self.strategy = strategy
         self.strategy_name = strategy_name
@@ -86,7 +87,13 @@ class BrainEngine:
     def snapshot(self, inst: str, side: int, t1: int) -> dict | None:
         m = self.micro(inst)
         btc = F.bars_from_micro(self.micro(BTC), t1) if inst != BTC else None
-        return F.snapshot(t1, inst, side, F.bars_from_micro(m, t1), btc, m, self.context(t1))
+        f = F.snapshot(t1, inst, side, F.bars_from_micro(m, t1), btc, m, self.context(t1))
+        if f is not None and self.shadow is not None:
+            try:
+                f.update(self.shadow.predict(f, t1))
+            except Exception:  # noqa: BLE001 — la sombra nunca debe impedir apuntar la oportunidad
+                log.exception("cerebro: fallo de la sombra")
+        return f
 
     # --- oportunidades -----------------------------------------------------------------------------------------
     def tick(self, now: float) -> None:
@@ -123,5 +130,7 @@ class BrainEngine:
             log.exception("cerebro: fallo al apuntar la entrada")
 
     def summary(self) -> dict:
-        return {"counts": dict(self.counts), "memory": self.memory.counts(), "instruments": len(self.bbo)}
+        models = sorted(v[0] for v in self.shadow.models.values()) if self.shadow else []
+        return {"counts": dict(self.counts), "memory": self.memory.counts(), "instruments": len(self.bbo),
+                "shadow_models": models}
 

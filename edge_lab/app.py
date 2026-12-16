@@ -20,6 +20,7 @@ from .notify import Notifier
 from .okx import OkxError, OkxRest
 from .recorder import MarketRecorder
 from .summary import build_summary, next_run
+from .brain.shadow import Shadow, summary_line as shadow_line
 from . import hyperliquid as hl, venues
 from .news import NewsRecorder
 from .director import Director
@@ -78,7 +79,8 @@ class App:
 
         self.brain = BrainEngine(Memory(settings.data_dir / "brain" / "memory.sqlite"),
                                  settings.data_dir / "news.sqlite", settings.data_dir / "ledger.sqlite",
-                                 strategy=None, watch=self.dynamic_instruments)
+                                 strategy=None, watch=self.dynamic_instruments,
+                                 shadow=Shadow(settings.data_dir / "brain" / "models"))
         self.recorder.listeners.append(self.brain.on_rows)
         self.hl_radar: dict | None = None
         self.director = Director(self.ledger, settings.real_capital, notify=self.notifier)
@@ -437,9 +439,14 @@ class App:
                 continue  # ya enviado (p. ej. tras reiniciar)
             try:
                 state = self._state()
-                self.notifier(build_summary(state, self.ledger, now, tz=self.s.timezone))
+                try:
+                    brain = shadow_line(self.brain.memory, now, now - 7 * 86400)
+                except Exception:  # noqa: BLE001 — sin la línea del cerebro el resumen sigue
+                    log.exception("cerebro: no se pudo resumir la sombra")
+                    brain = None
+                self.notifier(build_summary(state, self.ledger, now, tz=self.s.timezone, brain=brain))
                 if day.weekday() == self.s.weekly_day:
-                    self.notifier(build_summary(state, self.ledger, now, weekly=True, tz=self.s.timezone))
+                    self.notifier(build_summary(state, self.ledger, now, weekly=True, tz=self.s.timezone, brain=brain))
                 self.ledger.kv_set("summary.last_day", day.strftime("%Y-%m-%d"))
             except Exception:  # noqa: BLE001
                 log.exception("error generando el resumen")

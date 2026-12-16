@@ -15,6 +15,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 22-12-2026 | Pieza C con una semana grabada; comparar v4 con v10; llenar la memoria del cerebro con la grabadora | `python research/mm_book.py --cada 30 · luego python research/mm_features.py · python research/brain_build.py grabadora · python research/brain_train.py --fuente grabadora` |
 | 13-01-2027 | 🔁 Microtransacciones v2 (30 días) | `python -m edge_lab analizar market_maker_v2` |
 | 14-01-2027 | 🔁 Microtransacciones v3-v10 y adaptativa (expectativa fijada: v4 > v6 > v5; pares con y sin pausa parecidos; v10 = % por operación de la v4 con 2-3× rentabilidad y caídas; antes/después de la ejecución parcial) + repetir mm_cooldown.py y mm_trend.py | `python -m edge_lab comparar · y analizar market_maker_vN` |
+| 14-01-2027 | 🧠 Cerebro a la sombra: 4 semanas (regla fijada el 16-12; si no pasa, §7.7: dejar de invertir tiempo en anticipar las pérdidas de microtransacciones) | `python -m edge_lab cerebro sombra` |
 | 14-01-2027 | 🔀 Arbitraje (30 días desde el reinicio) | `python -m edge_lab analizar arbitrage` |
 | 15-01-2027 | 💥 Liquidaciones (método fijado en RESULTS) | `python -m edge_lab liquidations` |
 | 15-01-2027 | 📰 Noticias: ¿algún tipo de noticia anticipa el precio? (H1-H4 fijadas) | `python research/news_study.py` |
@@ -403,7 +404,7 @@ sección 7.
   comprueba que vivo = grabadora); memoria `data/brain/memory.sqlite`. En vivo apunta cada 60 s compra y venta en las
   monedas del escáner y lo que se veía en cada entrada real de la v4, sin decidir nada. Se etiqueta y se copia cada
   noche. `research/brain_build.py` reconstruye desde la grabadora y desde 30 días de velas. Detalle en
-  `docs/cerebro.md` §12. Fase 2 (16-12): `research/brain_train.py`; con el historial (solo velas) **no pasa**: LightGBM evita el 76 % de las pérdidas grandes pero quita el 73 % de las ganadoras (AUC ≈ 0,5). **Siguiente:** repetir con la grabadora el 22-12 (`brain_train.py --fuente grabadora`).
+  `docs/cerebro.md` §12. Fase 2 (16-12): `research/brain_train.py`; con el historial (solo velas) **no pasa**: LightGBM evita el 76 % de las pérdidas grandes pero quita el 73 % de las ganadoras (AUC ≈ 0,5). **Siguiente:** repetir con la grabadora el 22-12 (`brain_train.py --fuente grabadora`). Fase 3 (16-12): el cerebro opina a la sombra en cada oportunidad en vivo con el último modelo de cada tipo, sin decidir; `python -m edge_lab cerebro sombra` y una línea 🧠 en el resumen diario; revisión el 14-01-2027.
 
 ## Capa adaptativa (propuesta, 15-12-2026)
 

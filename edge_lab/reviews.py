@@ -21,6 +21,8 @@ REVIEWS: list[tuple[date, str, str]] = [
      "pares con y sin pausa parecidos; v10 = % por operación de la v4 con 2-3× rentabilidad y caídas; "
      "antes/después de la ejecución parcial) + repetir mm_cooldown.py y mm_trend.py",
      "python -m edge_lab comparar · y analizar market_maker_vN"),
+    (date(2027, 1, 14), "🧠 Cerebro a la sombra: 4 semanas (regla fijada el 16-12; si no pasa, §7.7: dejar de "
+     "invertir tiempo en anticipar las pérdidas de microtransacciones)", "python -m edge_lab cerebro sombra"),
     (date(2027, 1, 14), "🔀 Arbitraje (30 días desde el reinicio)", "python -m edge_lab analizar arbitrage"),
     (date(2027, 1, 15), "💥 Liquidaciones (método fijado en RESULTS)", "python -m edge_lab liquidations"),
     (date(2027, 1, 15), "📰 Noticias: ¿algún tipo de noticia anticipa el precio? (H1-H4 fijadas)", "python research/news_study.py"),

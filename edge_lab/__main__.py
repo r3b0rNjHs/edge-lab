@@ -34,8 +34,8 @@ def main() -> None:
     an.add_argument("--eventos", type=int, default=25)
     sub.add_parser("liquidations")
     sub.add_parser("calendario", help="fechas de revisión pendientes")
-    br = sub.add_parser("cerebro", help="memoria del cerebro: estado o etiquetar lo pendiente")
-    br.add_argument("accion", nargs="?", default="estado", choices=["estado", "etiquetar"])
+    br = sub.add_parser("cerebro", help="memoria del cerebro: estado, etiquetar lo pendiente o medir la sombra")
+    br.add_argument("accion", nargs="?", default="estado", choices=["estado", "etiquetar", "sombra"])
     cmp_ = sub.add_parser("comparar", help="compara las versiones de microtransacciones (revisión del 14-01)")
     cmp_.add_argument("--corte", help="despliegue de la ejecución parcial, AAAA-MM-DDTHH:MM en UTC")
     bk = sub.add_parser("backup")
@@ -75,6 +75,11 @@ def main() -> None:
         from .brain.memory import Memory
 
         mem = Memory(settings.data_dir / "brain" / "memory.sqlite")
+        if args.accion == "sombra":
+            from .brain.shadow import report as shadow_report
+            print("\n".join(shadow_report(mem, _t.time())))
+            mem.close()
+            return
         if args.accion == "etiquetar":
             a = label_samples(mem, settings.data_dir / "market", _t.time())
             b = label_entries(mem, settings.data_dir / "ledger.sqlite")
