@@ -339,6 +339,14 @@ mejora → v4 en papel en paralelo; la v3 no se toca.
   - Límite por moneda «pierde > 2 % → 24 h fuera»: suma +0,345 frente a +0,033, evita 5 de 6 pérdidas grandes, las
     que quita perdían −0,21 % de media. No pasa la regla de las dos mitades por muy poco (mitad 1: 0,2203 frente a
     0,2222) porque todas las pérdidas grandes cayeron en la mitad 2 (16-12): en la mitad 1 casi no actúa.
+- **Revisión por el aviso del −6 % (16-12, tercera pérdida grande de la v4):** largo en O-USDT-SWAP a 1,2034 a las
+  16:59, justo tras una subida violenta (+5 % en ~5 min, velas de 1 min con 3-4 % de rango). Cayó a 1,097 (−8,8 %)
+  en 6 min, se recuperó a 1,18 a las 17:30 y a las 17:35 tocó el stop de catástrofe (1,0813, −10,2 %). La v4 lleva 67
+  operaciones: 64 ganadoras (+0,09 % de media) y 3 de −10 % (4,5 %, frente a 1-1,7 % en el historial de 30 días,
+  que era optimista porque daba por ejecutadas todas las órdenes). Resultado −6,9 %. Lectura: la pérdida grande llega
+  cuando la moneda se mueve muchísimo más que nuestro objetivo (rango de minutos ≫ spread); es la selección adversa
+  que el historial de velas no ve.
+
 - **Estudio con el historial (idea del usuario, 16-12): «que el bot vea cómo se mueve la moneda y sepa cuándo
   parar».** `research/mm_regime.py`: velas de 1 min de OKX de 30 días y 9 monedas del escáner, 53.500 entradas
   simuladas (cada 5 min, largo y corto, reglas de la v4; optimista en absoluto porque supone que todas se ejecutan),
