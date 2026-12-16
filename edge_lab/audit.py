@@ -37,6 +37,8 @@ ADVERSE_BAD_BP = 5.0        # en contra más de 5 pb de media
 STALE_SECS = 12 * 3600      # una estrategia que no apunta su capital en 12 h (con mercado cerrado y posición
                             # abierta no hay precio y no se apunta: el fin de semana puede saltar sin ser un fallo)
 EVIDENCE_N, EVIDENCE_T = 30, 2.0
+COMMON_MIN = 3              # el mismo punto débil en ≥ 3 estrategias es un patrón común
+OBVIOUS_STRONG = ("motivo de cierre", "duración")
 
 
 def _t(xs: list[float]) -> float:
@@ -147,6 +149,8 @@ def run(data_dir: Path, now: float, labels: dict | None = None) -> dict:
     trips_all = [dict(r) for r in c.execute(
         "SELECT strategy, inst, entry_ts, exit_ts, net_ret, note FROM round_trips "
         "WHERE status='closed' AND net_ret IS NOT NULL ORDER BY exit_ts")]
+    big_losses: list[dict] = []
+    weak: list[dict] = []
     by_strat: dict[str, list[dict]] = defaultdict(list)
     for r in trips_all:
         by_strat[r["strategy"]].append(r)
@@ -156,30 +160,32 @@ def run(data_dir: Path, now: float, labels: dict | None = None) -> dict:
         nets = [r["net_ret"] for r in trips]
         row = {"n": len(trips), "sum": sum(nets), "mean": statistics.mean(nets), "wins": sum(x > 0 for x in nets),
                "n_24h": len(day), "sum_24h": sum(r["net_ret"] for r in day)}
+        eq = c.execute("SELECT (SELECT equity FROM equity WHERE strategy=? ORDER BY ts LIMIT 1), "
+                       "(SELECT equity FROM equity WHERE strategy=? ORDER BY ts DESC LIMIT 1)", (s, s)).fetchone()
+        row["account"] = (eq[1] / eq[0] - 1) if eq and eq[0] and eq[1] else None
         tables["strategies"][s] = row
-        # 4. pérdidas grandes del día
+        # 4. pérdidas grandes del día (se agrupan después: varias versiones caen en la misma a la vez)
         for r in day:
             if r["net_ret"] < BIG_LOSS:
-                findings.append(_f("pérdida grande", "alta", s,
-                                   f"{lab(s)}: {r['inst']} {r['net_ret']:+.2%} ({_reason(r['note'])}, "
-                                   f"{_hold_bucket(r['exit_ts'] - r['entry_ts'])})", 1, "indicio",
-                                   inst=r["inst"], net=r["net_ret"], exit_ts=r["exit_ts"]))
+                big_losses.append({**r, "strategy": s})
         if len(trips) < MIN_TRIPS:
             continue
         # 2. atribución
         att = attribution(trips)
         row["attribution"] = att
+        conc = [a for a in att if a["worst_sum"] < 0 and a["worst_share_loss"] >= CONCENTRATED
+                and a["worst_share_n"] <= CONC_MAX_SHARE]
+        for a in conc:
+            weak.append({"strategy": s, "dim": a["dim"], "group": a["worst"], "share": a["worst_share_loss"],
+                         "n": a["worst_n"], "of": len(trips), "t": a["worst_t"]})
         for a in att:
-            if (a["worst_sum"] < 0 and a["worst_share_loss"] >= CONCENTRATED and a["worst_share_n"] <= CONC_MAX_SHARE):
-                findings.append(_f("punto débil", "media", s,
-                                   f"{lab(s)}: el {a['worst_share_loss']:.0%} de lo perdido viene de {a['dim']} = "
-                                   f"{a['worst']} ({a['worst_n']} de {len(trips)} operaciones, suma "
-                                   f"{a['worst_sum']:+.2%})", a["worst_n"], _level(a["worst_n"], a["worst_t"]),
-                                   dim=a["dim"], group=a["worst"]))
+            # «gana con cierres maker» o «con operaciones de < 1 min» es cierto por definición: no se señala
+            if a["dim"] in OBVIOUS_STRONG:
+                continue
             if a["best_sum"] > 0 and row["sum"] <= 0 and a["best_n"] >= MIN_TRIPS:
                 findings.append(_f("punto fuerte", "media", s,
-                                   f"{lab(s)}: pierde en total ({row['sum']:+.2%}) pero gana con {a['dim']} = "
-                                   f"{a['best']} ({a['best_n']} operaciones, suma {a['best_sum']:+.2%})",
+                                   f"{lab(s)}: pierde en total pero gana con {a['dim']} = {a['best']} "
+                                   f"({a['best_n']} operaciones, {a['best_sum'] / a['best_n']:+.3%} de media)",
                                    a["best_n"], _level(a["best_n"], a["best_t"]), dim=a["dim"], group=a["best"]))
         # 3. cambio de comportamiento
         recent = [r["net_ret"] for r in trips if r["exit_ts"] >= now - 7 * DAY]
@@ -193,6 +199,47 @@ def run(data_dir: Path, now: float, labels: dict | None = None) -> dict:
                                    f"{lab(s)}: en los últimos 7 días gana {statistics.mean(recent):+.3%} por operación "
                                    f"frente a {statistics.mean(before):+.3%} antes ({'mejor' if diff > 0 else 'peor'})",
                                    len(recent), _level(len(recent), t), t=t))
+
+    # pérdidas grandes: una por moneda y momento (±2 min), con las versiones afectadas
+    big_losses.sort(key=lambda r: (r["inst"], r["exit_ts"]))
+    groups: list[list[dict]] = []
+    for r in big_losses:
+        if groups and groups[-1][0]["inst"] == r["inst"] and r["exit_ts"] - groups[-1][0]["exit_ts"] <= 120:
+            groups[-1].append(r)
+        else:
+            groups.append([r])
+    for g in groups:
+        r = g[0]
+        names = ", ".join(lab(x["strategy"]) for x in g)
+        findings.append(_f("pérdida grande", "alta", r["strategy"],
+                           f"{r['inst']} {min(x['net_ret'] for x in g):+.2%} ({_reason(r['note'])}, "
+                           f"{_hold_bucket(r['exit_ts'] - r['entry_ts'])}, "
+                           f"{datetime.fromtimestamp(r['exit_ts'], timezone.utc):%d/%m %H:%M} UTC) en {names}",
+                           len(g), "indicio", inst=r["inst"], strategies=[x["strategy"] for x in g]))
+    # puntos débiles: el mismo en muchas estrategias es un patrón común (un solo hallazgo); el resto, por estrategia
+    by_group: dict[tuple, list[dict]] = defaultdict(list)
+    for w in weak:
+        by_group[(w["dim"], w["group"])].append(w)
+    common = {k for k, v in by_group.items() if len(v) >= COMMON_MIN}
+    for (dim, group) in sorted(common, key=lambda k: -len(by_group[k])):
+        ws = by_group[(dim, group)]
+        n = sum(w["n"] for w in ws)
+        findings.append(_f("patrón común", "alta", None,
+                           f"En {len(ws)} estrategias, entre el {min(w['share'] for w in ws):.0%} y el "
+                           f"{max(w['share'] for w in ws):.0%} de lo perdido viene de {dim} = {group}, con solo "
+                           f"{n} operaciones de {sum(w['of'] for w in ws)}: "
+                           + ", ".join(lab(w["strategy"]) for w in ws),
+                           n, _level(n, max((abs(w["t"]) for w in ws), default=0.0)), dim=dim, group=group))
+    per: dict[str, list[dict]] = defaultdict(list)
+    for w in weak:
+        if (w["dim"], w["group"]) not in common:
+            per[w["strategy"]].append(w)
+    for st, ws in sorted(per.items()):
+        findings.append(_f("punto débil", "media", st,
+                           f"{lab(st)}: lo perdido se concentra en "
+                           + " · ".join(f"{w['dim']} = {w['group']} ({w['share']:.0%} con {w['n']} de {w['of']})"
+                                        for w in ws), max(w["n"] for w in ws),
+                           _level(max(w["n"] for w in ws), max(abs(w["t"]) for w in ws))))
 
     # 5. selección adversa (microtransacciones, ejecuciones maker de las últimas 24 h)
     fills = [dict(r) for r in c.execute(
@@ -250,7 +297,9 @@ def run(data_dir: Path, now: float, labels: dict | None = None) -> dict:
             findings.append(_f("cerebro", "baja", None, line.removeprefix("🧠 ")))
 
     order = {"alta": 0, "media": 1, "baja": 2}
-    findings.sort(key=lambda f: (order[f["importance"]], f["kind"]))
+    kinds = {"salud": 0, "patrón común": 1, "selección adversa": 2, "pérdida grande": 3, "punto débil": 4,
+             "cambio": 5, "punto fuerte": 6, "cerebro": 7}
+    findings.sort(key=lambda f: (order[f["importance"]], kinds.get(f["kind"], 9)))
     return {"date": _day(now), "ts": now, "findings": findings, "tables": tables}
 
 
@@ -268,15 +317,21 @@ def to_markdown(rep: dict, labels: dict | None = None) -> str:
     for f in rep["findings"]:
         extra = f" · {f['n']} casos · {f['level']}" if f.get("n") and f.get("level") else ""
         lines.append(f"- **{f['importance']}** · {f['kind']}: {f['text']}{extra}")
-    lines += ["", "## Estrategias", "", "| Estrategia | Operaciones | Suma | Media | Ganadoras | 24 h | Suma 24 h |",
+    lines += ["", "## Estrategias", "", "| Estrategia | Cuenta | Operaciones | Media por operación | Ganadoras | 24 h | Media 24 h |",
               "|---|---|---|---|---|---|---|"]
-    for s, r in sorted(rep["tables"].get("strategies", {}).items(), key=lambda x: -x[1]["sum"]):
-        lines.append(f"| {labels.get(s, s)} | {r['n']} | {r['sum']:+.2%} | {r['mean']:+.3%} | "
-                     f"{r['wins'] / r['n']:.0%} | {r['n_24h']} | {r['sum_24h']:+.2%} |")
+    rows = sorted(rep["tables"].get("strategies", {}).items(), key=lambda x: -(x[1]["account"] if x[1].get("account") is not None else x[1]["mean"]))
+    for s, r in rows:
+        acc = f"{r['account']:+.2%}" if r.get("account") is not None else "—"
+        m24 = f"{r['sum_24h'] / r['n_24h']:+.3%}" if r["n_24h"] else "—"
+        lines.append(f"| {labels.get(s, s)} | {acc} | {r['n']} | {r['mean']:+.3%} | "
+                     f"{r['wins'] / r['n']:.0%} | {r['n_24h']} | {m24} |")
+    lines += ["", "Cuenta = cambio del capital de papel desde que arrancó. Media por operación = rendimiento medio de cada "
+                  "operación sobre lo que se puso en ella (en microtransacciones, unos 30 $ de 100)."]
     adv = rep["tables"].get("adverse_selection")
     if adv:
         lines += ["", f"Selección adversa (microtransacciones, 24 h): {adv['n']} ejecuciones · precio a los "
-                      f"{ADVERSE_SECS} s {adv['mean_bp']:+.1f} pb de media · {adv['share_against']:.0%} en contra"]
+                      f"{ADVERSE_SECS} s {adv['mean_bp']:+.1f} pb de media a nuestro favor (negativo = en contra) · "
+                      f"{adv['share_against']:.0%} de las veces en contra"]
     h = rep["tables"].get("health")
     if h:
         lines.append(f"Salud: {h['errors_24h']} errores y {h['restarts_24h']} reinicios en 24 h")

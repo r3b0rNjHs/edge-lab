@@ -31,7 +31,8 @@ def test_audit_finds_weak_point_big_loss_and_stale(tmp_path):
     kinds = [(f["kind"], f["importance"]) for f in rep["findings"]]
     assert ("pérdida grande", "alta") in kinds
     weak = [f for f in rep["findings"] if f["kind"] == "punto débil"]
-    assert any(f["data"]["dim"] == "motivo de cierre" and f["data"]["group"] == "taker-stop" for f in weak)
+    assert any("motivo de cierre = taker-stop" in f["text"] for f in weak)
+    assert not any(f["kind"] == "punto fuerte" and f["data"]["dim"] == "motivo de cierre" for f in rep["findings"])
     assert any("no apunta su capital" in f["text"] for f in rep["findings"])
     assert any(f["kind"] == "salud" and "errores" in f["text"] for f in rep["findings"])
     assert rep["findings"][0]["importance"] == "alta"
@@ -42,6 +43,21 @@ def test_audit_finds_weak_point_big_loss_and_stale(tmp_path):
     assert lines[0].startswith("🔎 Auditor") and len(lines) <= 6
     assert summary_lines(tmp_path, NOW + 40 * 3600) == []  # auditoría vieja: no se muestra
     assert "🔎 Auditor" in build_summary({"strategies": {}}, led, NOW, audit=lines)
+
+
+def test_audit_groups_versions(tmp_path):
+    led = Ledger(tmp_path / "ledger.sqlite")
+    for s in ("market_maker_v4", "market_maker_v5", "market_maker_v6"):
+        for i in range(30):
+            trip(led, s, "AAA-USDT-SWAP", NOW - 20 * 3600 + i * 60, 0.001, "buy maker")
+        trip(led, s, "BBB-USDT-SWAP", NOW - 600, -0.09, "sell taker-stop")
+        led.record_equity(s, NOW - 60, 100, 100, 0)
+    fs = run(tmp_path, NOW)["findings"]
+    big = [f for f in fs if f["kind"] == "pérdida grande"]
+    assert len(big) == 1 and big[0]["n"] == 3
+    common = [f for f in fs if f["kind"] == "patrón común"]
+    assert any(f["data"]["group"] == "taker-stop" for f in common)
+    assert not any(f["kind"] == "punto débil" and "taker-stop" in f["text"] for f in fs)
 
 
 def test_audit_lab_stopped(tmp_path):
