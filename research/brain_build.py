@@ -88,7 +88,10 @@ def from_history(datos: Path, days: int, coins: list[str], mem: Memory) -> None:
     ctx = load_context(datos / "news.sqlite", datos / "ledger.sqlite")
 
     def bars_of(inst):
+        t = time.time()
+        print(f"  {inst}: descargando velas (o leyendo la caché)…")
         c = R.fetch(inst, days, cache)
+        print(f"  {inst}: {len(c)} velas en {time.time() - t:.0f} s; calculando…")
         ts = c.index.to_numpy(dtype=float)
         return F.Bars(ts, *(c[k].to_numpy(dtype=float) for k in ("o", "h", "l", "c", "usd"))), c
 
@@ -122,6 +125,7 @@ def from_history(datos: Path, days: int, coins: list[str], mem: Memory) -> None:
 
 
 def main() -> None:
+    sys.stdout.reconfigure(line_buffering=True)  # que cada línea salga en cuanto se escribe (también con sudo o nohup)
     ap = argparse.ArgumentParser()
     ap.add_argument("fuente", choices=["grabadora", "historial"])
     ap.add_argument("--datos", default="data")
