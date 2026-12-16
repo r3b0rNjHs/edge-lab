@@ -290,6 +290,13 @@ mejora → v4 en papel en paralelo; la v3 no se toca.
   (2) **v10** = v4 con todo el capital repartido entre las monedas activas y con lo ganado; (3) en el panel, capital
   en uso de media y rentabilidad sobre lo usado. Ojo: desde el 16-12 las versiones en marcha se simulan con ejecución
   parcial; con ~30 $ el efecto esperado es pequeño, pero en la revisión se compara antes y después.
+- **Primera pérdida grande de la v4 (16-12):** 52 operaciones ganadoras (+1,4 $) y una de −10,2 % (−3,07 $, stop de
+  catástrofe): corto en JELLYJELLY mientras subía durante horas; a las 10:46 abrió otro corto en la misma moneda que
+  iba −8,4 %. La v7 igual. La adaptativa se llevó la primera, pero su freno por moneda la paró a las 09:39 y evitó la
+  segunda. Con ~0,09 % por operación, la v4 necesita ~110 ganadoras por cada pérdida del 10 %.
+  Preparado `research/mm_trend.py`: filtro de tendencia de 1, 2 y 4 h (no ir contra un movimiento de X %) y límite de
+  pérdida por moneda (tras perder > 2 % o > 5 %, 2, 6 o 24 h fuera), con el método de `mm_cooldown.py`. Muy pocas
+  pérdidas grandes: orienta, no prueba. **Pendiente:** ejecutarlo en el VPS (mejor cuando cierre el segundo corto).
 
 ## Capa adaptativa (propuesta, 15-12-2026)
 
