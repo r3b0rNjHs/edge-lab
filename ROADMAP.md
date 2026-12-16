@@ -324,6 +324,10 @@ mejora → v4 en papel en paralelo; la v3 no se toca.
   atravesando nuestro precio (selección adversa incluida), salida de la v4, y las 13 variables de `mm_features.py`
   antes de entrar. Terciles con dos mitades y el modelo validado hacia delante. Ejecutar ahora para un primer vistazo
   y otra vez hacia el 22-12 con una semana grabada.
+  - **Primer vistazo (VPS 16-12, 24 h, 168 entradas ejecutadas, solo 4 MAL, casi todo JELLYJELLY):** sin
+    conclusiones. Lo único estable en las dos mitades: entrar cuando el precio de los últimos 5 min venía en contra
+    (`ret_300` bajo) da más MAL (5 % frente a 0 %), pero son 4 casos. El modelo aún no puede entrenarse. Repetir el
+    22-12 con `--cada 30` (4 veces más entradas).
 
 ## Capa adaptativa (propuesta, 15-12-2026)
 
