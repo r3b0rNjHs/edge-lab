@@ -37,7 +37,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("data")
-STRATEGIES = ("market_maker_v2", "market_maker_v3", "market_maker_v4", "market_maker_v5", "market_maker_v6", "market_maker_v7", "market_maker_v8", "market_maker_v9", "market_maker_adapt")
+STRATEGIES = ("market_maker_v2", "market_maker_v3", "market_maker_v4", "market_maker_v5", "market_maker_v6", "market_maker_v7", "market_maker_v8", "market_maker_v9", "market_maker_v10", "market_maker_adapt")
 FEATURES = ["spread_bp", "imb_l1", "ofi_10", "ofi_60", "flow_10", "flow_60", "ret_60", "ret_300", "ret_900",
             "vol_60", "vol_300", "n_60", "hour"]
 LOOKBACK = 900  # segundos de historia antes de cada entrada

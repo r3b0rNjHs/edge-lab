@@ -246,3 +246,66 @@ def test_v7_to_v9_have_no_cooldown_after_a_loss(tmp_path):
     v5.tick(T0 + 40); v8.tick(T0 + 40)
     assert not v5.orders.get(X)  # v5: 5 min de pausa
     assert v8.orders[X]["buy"] and v8.orders[X]["sell"]  # v8: vuelve a cotizar al momento
+
+
+def test_partial_fills_entry_keeps_what_filled_and_exit_accumulates(tmp_path):
+    ledger, market, scanner, mm = setup(tmp_path)
+    q(market, 100.0, 100.5, T0)
+    mm.tick(T0)
+    lot = mm.orders[X]["buy"].qty  # ~0,3 monedas (30 $ / 100)
+    market.on_trade(Trade(X, 100.01, 0.1, "sell", T0 + 1))  # solo 0,1 a nuestro precio
+    assert mm.account.positions[X] == pytest.approx(0.1) and "buy" not in mm.orders[X]
+    assert lot > 0.1
+    mm.tick(T0 + 2)
+    target = mm.orders[X]["sell"].px
+    market.on_trade(Trade(X, target, 0.04, "buy", T0 + 3))  # cierre parcial
+    assert mm.account.positions[X] == pytest.approx(0.06) and not ledger.round_trips(mm.name)
+    mm.tick(T0 + 4)
+    assert mm.orders[X]["sell"].qty == pytest.approx(0.06)
+    market.on_trade(Trade(X, target, 1.0, "buy", T0 + 5))  # el resto
+    trip = ledger.round_trips(mm.name)[0]
+    assert X not in mm.account.positions and trip["qty"] == pytest.approx(0.1)
+    assert trip["exit_px"] == pytest.approx(target) and trip["note"] == "long maker"
+    fees = 0.1 * 100.01 * FEE_M + 0.1 * target * FEE_M
+    assert trip["net_ret"] == pytest.approx((0.1 * (target - 100.01) - fees) / (0.1 * 100.01))
+
+
+def test_partial_exit_then_stop_uses_average_exit_price(tmp_path):
+    ledger, market, scanner, mm = setup(tmp_path)
+    q(market, 100.0, 100.5, T0)
+    mm.tick(T0)
+    market.on_trade(Trade(X, 100.01, 0.2, "sell", T0 + 1))
+    mm.tick(T0 + 2)
+    target = mm.orders[X]["sell"].px
+    market.on_trade(Trade(X, target, 0.1, "buy", T0 + 3))  # mitad en el objetivo
+    q(market, 98.0, 98.2, T0 + 10)  # cae más del 1 %: stop de la v2 con la otra mitad
+    mm.tick(T0 + 10)
+    trip = ledger.round_trips(mm.name)[0]
+    assert trip["note"] == "long taker-stop" and trip["qty"] == pytest.approx(0.2)
+    assert trip["exit_px"] == pytest.approx((0.1 * target + 0.1 * 98.0) / 0.2)
+
+
+def test_v10_sizes_with_all_capital_split_by_active_coins(tmp_path):
+    from edge_lab.strategies.market_maker_v2 import MarketMakerV10
+    ledger, market, scanner, _ = setup(tmp_path)
+    v10 = MarketMakerV10(ledger, market, scanner, 100.0, FEE_M, FEE_T)
+    assert scanner.selected == [X] or list(scanner.selected) == [X]
+    assert v10._lot_usd(X) == pytest.approx(90.0)  # una moneda activa: 0,9 × 100
+    scanner.selected = [X, "B-USDT-SWAP", "C-USDT-SWAP"]
+    assert v10._lot_usd(X) == pytest.approx(30.0)  # tres: un tercio cada una
+    # nunca más del capital en total: con 80 $ ya dentro de otra moneda, a esta solo le caben 10 $
+    scanner.selected = [X]
+    v10.account.positions["B-USDT-SWAP"] = 0.8
+    market.on_quote(Quote("B-USDT-SWAP", 99.9, 100.1, 1.0, 1.0, T0))
+    v10.account.cash = 100.0 - 80.0
+    assert v10._lot_usd(X) == pytest.approx(10.0)
+
+
+def test_capital_use_reports_share_of_capital_in_trades(tmp_path):
+    ledger, market, scanner, mm = setup(tmp_path)
+    t0 = float(ledger.conn.execute("SELECT created_ts FROM accounts WHERE strategy=?", (mm.name,)).fetchone()[0])
+    ledger.record_round_trip(strategy=mm.name, inst=X, day="2026-12-16", status="closed", entry_ts=t0,
+                             entry_px=100.0, exit_ts=t0 + 500, exit_px=100.1, qty=0.3, gross_ret=0.001,
+                             net_ret=0.0006, fees=0.0, ideal_ret=0.001, note="long maker")
+    u = mm.capital_use(t0 + 1000)  # 30 $ dentro la mitad del tiempo: 15 % de media
+    assert u["avg_share"] == pytest.approx(0.15)

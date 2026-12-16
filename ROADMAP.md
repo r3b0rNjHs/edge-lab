@@ -284,6 +284,12 @@ mejora → v4 en papel en paralelo; la v3 no se toca.
 - **Decisión del usuario (15-12):** no tocar las versiones en marcha y crear otras nuevas («estamos muy al
   principio, no descartar nada»): **v7, v8 y v9** = v4, v5 y v6 sin pausa. La adaptativa puede elegir también sus
   reglas, y ahora aplica la pausa de la versión elegida. Repetir `mm_cooldown.py` en la revisión del 14-01.
+- **Capital quieto (duda del usuario, 16-12):** cada entrada usaba un tercio del capital y casi siempre hay una sola
+  moneda: ~70 $ quietos. Hecho: (1) **ejecución parcial** en todas las versiones desde la v2, porque con órdenes
+  grandes el simulador era optimista (daba por ejecutada la orden entera con cualquier operación a nuestro precio);
+  (2) **v10** = v4 con todo el capital repartido entre las monedas activas y con lo ganado; (3) en el panel, capital
+  en uso de media y rentabilidad sobre lo usado. Ojo: desde el 16-12 las versiones en marcha se simulan con ejecución
+  parcial; con ~30 $ el efecto esperado es pequeño, pero en la revisión se compara antes y después.
 
 ## Capa adaptativa (propuesta, 15-12-2026)
 

@@ -131,8 +131,8 @@ class MarketMakerAdaptive(MarketMakerV2):
             return
         super()._quote_flat(inst, q, orders, now)
 
-    def _fill(self, inst: str, o, ts: float) -> None:
-        super()._fill(inst, o, ts)
+    def _fill(self, inst: str, o, ts: float, qty: float | None = None) -> None:
+        super()._fill(inst, o, ts, qty)
         inv = self.inv.get(inst)
         if inv is not None and "ver" not in inv:
             inv["ver"] = self.choice.get(inst) or "v4"

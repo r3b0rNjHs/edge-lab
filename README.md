@@ -30,6 +30,7 @@ Pendiente y fechas de revisión: [ROADMAP.md](ROADMAP.md).
 | 🔁 **Microtransacciones v5** | La v4 pero cerrando a mercado en cuanto el precio medio queda en contra de la entrada ("cerrar al primer negativo") |
 | 🔁 **Microtransacciones v6** | La v4 con stop al 0,2 %: corta pronto las pérdidas con un pequeño margen |
 | 🔁 **Microtransacciones v7, v8 y v9** | La v4, la v5 y la v6 sin la pausa de 5 min tras una operación con pérdidas |
+| 🔁 **Microtransacciones v10** | La v4 usando todo el capital (con lo ganado) repartido entre las monedas activas, en vez de un tercio fijo por entrada |
 | 🧠 **Microtransacciones adaptativa** | Entra como la v2/v3/v4, pero en cada moneda elige con qué reglas salir (las de la versión que mejor va últimamente) o no opera, y se pausa sola si deja de funcionar. Diseño en `docs/capa_adaptativa.md` |
 | 🔁 Microtransacciones v1 (parada) | Detenida por el freno (−20 %) el 14-12-2026; se queda como referencia. *Market making* en ADA, WLD y PI (perpetuos con spread ancho): orden de compra en el bid y de venta en el ask para ganar el spread. Modelo de cola pesimista, inventario máximo de un lote, cierre a mercado a los 3 min o con −0,3 % |
 | 💧 **Proveedor de liquidez** | Uniswap v3 WETH/USDC 0,05 % en Base, simulado con los datos reales del fondo leídos de la blockchain cada 30 s. Dos variantes: rango ±20 % sin cubrir, y ±10 % con un corto en OKX que quita el riesgo de precio |
@@ -102,6 +103,15 @@ la v5 más que la v6. Se comparan con la v4 en los mismos días y monedas.
 **Microtransacciones v7, v8 y v9** (fijadas el 15-12-2026, antes de arrancarlas) — cuentas nuevas de 100 $, mismas
 reglas que la v2/v3/v4. Son la v4, la v5 y la v6 sin pausa tras pérdidas. Expectativa declarada (research/mm_cooldown.py):
 diferencia pequeña con su pareja; la v7 casi igual que la v4 (la v4 casi nunca pierde), la v8 la que más cambia.
+
+**Microtransacciones v10** (fijada el 16-12-2026, antes de arrancarla) — cuenta nueva de 100 $, mismas reglas que la
+v2/v3/v4. Expectativa declarada: el mismo resultado por operación que la v4 y, sobre la cuenta, unas 2-3 veces su
+rentabilidad y también sus caídas. Si una sola operación mala pesa mucho más que en la v4, se revisa.
+
+**Ejecución parcial (16-12-2026, todas las microtransacciones desde la v2):** una operación del mercado a nuestro
+precio solo nos ejecuta la cantidad que movió; antes se daba por ejecutada la orden entera. Una entrada parcial se
+queda con lo ejecutado; un cierre parcial deja el resto en la cola. Hace el papel más conservador, sobre todo con
+órdenes grandes como las de la v10.
 
 **Microtransacciones adaptativa** (fijada el 15-12-2026, antes de arrancarla) — cuenta nueva de 100 $, mismas
 reglas que la v2/v3/v4 (30 días, 200 operaciones, ganar después de comisiones). Parámetros fijos: vida media de 50

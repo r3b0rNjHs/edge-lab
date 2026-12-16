@@ -53,6 +53,8 @@ class MMv2Config:
     kill_drawdown: float = 0.20
     breakeven_after_secs: float | None = None  # pasado este tiempo, el cierre baja al precio de empate (v4)
     stop_on_mid: bool = False  # el stop mira el precio medio en vez del precio al que se cerraría (v5)
+    partial_fills: bool = True  # una operación del mercado solo nos ejecuta lo que mide (16-12-2026)
+    size_by_active: bool = False  # todo el capital repartido entre las monedas activas, con lo ganado (v10)
 
 
 def inner_spread_bp(bid: float, ask: float, tick: float) -> float:
@@ -155,6 +157,36 @@ class MarketMakerV2:
         """Instrumentos que necesitan datos en vivo: los elegidos y los que tienen posición u órdenes."""
         return set(self.scanner.selected) | set(self.account.positions) | {i for i, o in self.orders.items() if o}
 
+    def _lot_usd(self, inst: str) -> float:
+        """Tamaño de cada entrada en USDT. Por defecto, un tercio del capital inicial (pensado para 3 monedas a la
+        vez). Con size_by_active (v10): el capital de ahora, con lo ganado o perdido, repartido entre las monedas
+        activas, sin pasar nunca del capital en total."""
+        base = self.account.start_capital * self.cfg.lot_fraction
+        if not self.cfg.size_by_active:
+            return base / self.cfg.max_instruments
+        prices = self.prices()
+        if all(i in prices for i in self.account.positions):
+            base = max(self.account.equity(prices), 0.0) * self.cfg.lot_fraction
+        active = set(self.scanner.selected) | set(self.account.positions) | {inst}
+        used = sum(abs(q) * prices.get(i, 0.0) for i, q in self.account.positions.items() if i != inst)
+        return max(0.0, min(base / max(len(active), 1), base - used))
+
+    def capital_use(self, now: float) -> dict | None:
+        """Qué parte del capital estuvo de verdad operando (media en el tiempo) y la rentabilidad sobre esa parte."""
+        created = self.ledger.conn.execute("SELECT created_ts FROM accounts WHERE strategy=?", (self.name,)).fetchone()
+        t0 = float(created["created_ts"]) if created else now
+        if now - t0 < 60:
+            return None
+        used = sum(t["qty"] * t["entry_px"] * (min(t["exit_ts"], now) - max(t["entry_ts"], t0))
+                   for t in self.ledger.round_trips(self.name) if t.get("exit_ts"))
+        used += sum(v["qty"] * v["entry_px"] * (now - max(v["entry_ts"], t0)) for v in self.inv.values())
+        share = used / ((now - t0) * self.account.start_capital)
+        prices = self.prices()
+        if not all(i in prices for i in self.account.positions):
+            return {"avg_share": share, "return_on_used": None}
+        ret = self.account.equity(prices) / self.account.start_capital - 1
+        return {"avg_share": share, "return_on_used": ret / share if share > 1e-6 else None}
+
     def _exit_cfg(self, inst: str) -> MMv2Config:
         """Reglas de salida de la operación abierta en inst (la adaptativa las elige por moneda)."""
         return self.cfg
@@ -217,7 +249,10 @@ class MarketMakerV2:
             orders.clear()
             return
         self._count(f"quoted_secs.{inst}")
-        lot = self.account.start_capital / self.cfg.max_instruments * self.cfg.lot_fraction / q.mid
+        lot = self._lot_usd(inst) / q.mid
+        if lot <= 0:
+            orders.clear()
+            return
         for side, px in (("buy", q.bid + tick), ("sell", q.ask - tick)):
             o = orders.get(side)
             # Se mantiene si sigue siendo el mejor precio: un tick por delante, o el mismo precio si otros se han
@@ -275,14 +310,26 @@ class MarketMakerV2:
             else:
                 hit = t.px > o.px + 1e-12 or (abs(t.px - o.px) <= 1e-12 and t.side == "buy")
             if hit:
-                orders.pop(side)
-                self._fill(t.inst, o, t.ts)
+                # Una operación del mercado solo puede ejecutarnos lo que mide (t.sz va en contratos). Antes se daba
+                # por ejecutada la orden entera, que con órdenes grandes es optimista.
+                qty = o.qty
+                if self.cfg.partial_fills:
+                    qty = min(o.qty, t.sz * self._spec(t.inst).get("ct", 1.0))
+                if qty <= 0:
+                    return
+                flat = self.account.positions.get(t.inst, 0.0) == 0
+                if qty >= o.qty * (1 - 1e-9) or flat:
+                    orders.pop(side)  # entera, o entrada parcial: nos quedamos con lo ejecutado y se retira el resto
+                else:
+                    o.qty -= qty  # cierre parcial: el resto sigue en la cola al mismo precio
+                self._fill(t.inst, o, t.ts, qty)
                 return
 
-    def _fill(self, inst: str, o: MMOrder, ts: float) -> None:
+    def _fill(self, inst: str, o: MMOrder, ts: float, qty: float | None = None) -> None:
+        qty = o.qty if qty is None else qty
         pos = self.account.positions.get(inst, 0.0)
-        fee = self.account.apply_fill(o.side, inst, o.qty, o.px, self.maker_fee)
-        self.ledger.record_fill(self.name, inst, o.side, o.qty, o.px, fee, "maker", ts)
+        fee = self.account.apply_fill(o.side, inst, qty, o.px, self.maker_fee)
+        self.ledger.record_fill(self.name, inst, o.side, qty, o.px, fee, "maker", ts)
         if pos == 0:
             other = self.orders[inst].get("sell" if o.side == "buy" else "buy")
             # objetivo de cierre: la otra orden (lado opuesto del spread), y nunca peor que cubrir las comisiones
@@ -293,11 +340,16 @@ class MarketMakerV2:
             else:
                 cap = o.px * (1 - min_gap)
                 target = min(other.px, cap) if other else cap
-            self.inv[inst] = {"side": "long" if o.side == "buy" else "short", "qty": o.qty, "entry_px": o.px,
+            self.inv[inst] = {"side": "long" if o.side == "buy" else "short", "qty": qty, "entry_px": o.px,
                               "entry_ts": ts, "fee": fee, "target": target,
                               "spread": abs(target / o.px - 1)}
             self.orders[inst].pop("sell" if o.side == "buy" else "buy", None)
             self._count("opens")
+        elif inst in self.account.positions and inst in self.inv:  # cierre parcial: se acumula hasta cerrar del todo
+            inv = self.inv[inst]
+            inv["x_qty"] = inv.get("x_qty", 0.0) + qty
+            inv["x_val"] = inv.get("x_val", 0.0) + qty * o.px
+            inv["x_fee"] = inv.get("x_fee", 0.0) + fee
         else:
             self._close_trip(inst, o.px, ts, fee, "maker-empate" if self.inv.get(inst, {}).get("even") else "maker")
         self._dirty = True
@@ -319,12 +371,16 @@ class MarketMakerV2:
             return
         sign = 1 if inv["side"] == "long" else -1
         notional = inv["qty"] * inv["entry_px"]
-        gross = sign * (px / inv["entry_px"] - 1)
-        net = (sign * inv["qty"] * (px - inv["entry_px"]) - inv["fee"] - fee) / notional
+        # precio medio de salida si se cerró en varias partes (lo último, a px)
+        rest = max(inv["qty"] - inv.get("x_qty", 0.0), 0.0)
+        exit_px = (inv.get("x_val", 0.0) + rest * px) / inv["qty"]
+        fees = inv["fee"] + inv.get("x_fee", 0.0) + fee
+        gross = sign * (exit_px / inv["entry_px"] - 1)
+        net = (sign * inv["qty"] * (exit_px - inv["entry_px"]) - fees) / notional
         self.ledger.record_round_trip(
             strategy=self.name, inst=inst, day=utc_day(ts), status="closed", entry_ts=inv["entry_ts"],
-            entry_px=inv["entry_px"], exit_ts=ts, exit_px=px, qty=inv["qty"], gross_ret=gross, net_ret=net,
-            fees=inv["fee"] + fee, ideal_ret=inv.get("spread"), note=f"{inv['side']} {how}",
+            entry_px=inv["entry_px"], exit_ts=ts, exit_px=exit_px, qty=inv["qty"], gross_ret=gross, net_ret=net,
+            fees=fees, ideal_ret=inv.get("spread"), note=f"{inv['side']} {how}",
         )
         if net < 0 and cooldown > 0:
             self.cooldown[inst] = ts + cooldown
@@ -367,6 +423,7 @@ class MarketMakerV2:
             "maker_exit_rate": maker / len(trips) if trips else None,
             "by_inst": {k: {"n": v["n"], "avg": v["sum"] / v["n"]} for k, v in by_inst.items()},
             "inventory": self.inv,
+            "capital_use": self.capital_use(now),
             "halted": self.halted,
             "scanner": self.scanner.summary(),
             "round_trips": trips[:20],
@@ -475,3 +532,20 @@ class MarketMakerV9(MarketMakerV4):
     TITLE = "🔁 Microtransacciones v9"
     SUBTITLE = "La v6 (stop al 0,2 %) sin pausa tras pérdidas"
     DEFAULT_CFG = MMv2Config(stop_bp=20.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, cooldown_secs=0.0)
+
+
+class MarketMakerV10(MarketMakerV4):
+    """Microtransacciones v10 (16-12-2026): la v4 usando todo el capital.
+
+    Las demás versiones ponen un tercio del capital inicial en cada entrada (pensado para 3 monedas a la vez) y, como
+    el escáner casi siempre encuentra una moneda o ninguna, unos 70 $ se quedan quietos. La v10 reparte el capital de
+    cada momento (con lo ganado o perdido) entre las monedas activas: con una, ~90 $; con tres, ~30 $ cada una; nunca
+    más del capital en total. La rentabilidad de cada operación es la misma que la v4; lo que cambia es cuánto pesa
+    cada una en la cuenta, para bien y para mal. Pedida por el usuario el 16-12-2026.
+    """
+
+    name = "market_maker_v10"
+    TITLE = "🔁 Microtransacciones v10"
+    SUBTITLE = "La v4 usando todo el capital (con lo ganado) repartido entre las monedas activas"
+    DEFAULT_CFG = MMv2Config(stop_bp=1000.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0,
+                             size_by_active=True)
