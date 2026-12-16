@@ -96,7 +96,10 @@ def test_investigator_rebuilds_data_from_backup(tmp_path):
             {"filled": 1, "net": 0.001, "how": "maker", "bad": 0, "big": 0, "fill_ts": NOW})
     mem.close()
     write(lab, run(lab, NOW))
-    backup_run(lab, tmp_path / "backup")
+    pub = tmp_path / "public"
+    pub.mkdir()
+    (pub / "state.json").write_text('{"strategies": {}}')
+    backup_run(lab, tmp_path / "backup", pub)
     spec = importlib.util.spec_from_file_location(
         "datos", Path(__file__).resolve().parents[1] / "research" / "investigador" / "datos.py")
     mod = importlib.util.module_from_spec(spec)
@@ -107,6 +110,7 @@ def test_investigator_rebuilds_data_from_backup(tmp_path):
     m2 = Memory(tmp_path / "data" / "brain" / "memory.sqlite")
     assert m2.counts()[0]["src"] == "vivo_v4"
     assert list((tmp_path / "data" / "audit").glob("*.md"))
+    assert (tmp_path / "data" / "public" / "state.json").read_text() == '{"strategies": {}}'
 
 
 def test_lab_view_for_dashboard(tmp_path):

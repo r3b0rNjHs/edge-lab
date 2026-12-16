@@ -20,7 +20,8 @@ ninguna regla. Lees y escribes en español, como el resto del proyecto (`CLAUDE.
    la sesión, añádelos con la herramienta de repositorios y clónalos con `--depth 1`.
 2. Entorno: `python -m venv .venv && .venv/bin/pip install -e . pytest` (más `lightgbm` si hace falta).
 3. Datos: `python research/investigador/datos.py ../edge-lab-backup /tmp/datos` y después
-   `export EDGE_DATA_DIR=/tmp/datos`.
+   `export EDGE_DATA_DIR=/tmp/datos EDGE_PUBLIC_DIR=/tmp/datos/public` (sin la segunda, `report` y `analizar` no
+   encuentran el estado del panel). El estado del panel es la foto de las 04:20 UTC.
 4. Rama: `git checkout -b investigador/AAAA-MM-DD` (fecha UTC de hoy).
 
 ## 2. Leer (≈ 10 min)

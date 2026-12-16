@@ -136,7 +136,7 @@ def main() -> None:
     if args.cmd == "backup":
         from .backup import run as backup_run
 
-        for line in backup_run(settings.data_dir, args.dest):
+        for line in backup_run(settings.data_dir, args.dest, settings.public_dir):
             print(line)
         return
 

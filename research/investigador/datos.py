@@ -2,7 +2,7 @@
 que el investigador (docs/investigador.md) trabaje con los mismos comandos que en el VPS.
 
 Uso: python research/investigador/datos.py ../edge-lab-backup data
-     EDGE_DATA_DIR=data python -m edge_lab report | analizar … | comparar | cerebro sombra | ideas
+     EDGE_DATA_DIR=data EDGE_PUBLIC_DIR=data/public python -m edge_lab report | analizar … | comparar | cerebro sombra | ideas
 No incluye la grabadora de mercado (no va en la copia): lo que la necesite se propone como script para el VPS.
 """
 
@@ -50,6 +50,11 @@ def build(backup: Path, data: Path) -> list[str]:
             n += len(rows)
         mem.close()
         done.append(f"cerebro: {n} oportunidades en vivo")
+    state = backup / "state" / "state.json"
+    if state.exists():  # para `report` y `analizar`: EDGE_PUBLIC_DIR=<data>/public
+        (data / "public").mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(state, data / "public" / "state.json")
+        done.append(f"estado del panel: {data / 'public' / 'state.json'} (export EDGE_PUBLIC_DIR={data / 'public'})")
     audit = backup / "audit"
     if audit.exists():
         shutil.copytree(audit, data / "audit", dirs_exist_ok=True)

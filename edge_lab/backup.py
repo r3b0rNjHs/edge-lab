@@ -77,10 +77,15 @@ def export_brain(db: Path, out: Path, now: float, redo_days: int = 3) -> int:
     return n
 
 
-def run(data_dir: Path, repo: Path) -> list[str]:
+def run(data_dir: Path, repo: Path, public_dir: Path | None = None) -> list[str]:
     import time
 
     done = []
+    state = public_dir / "state.json" if public_dir else None
+    if state and state.exists():  # foto del panel: la usan `report` y `analizar` (también el investigador)
+        (repo / "state").mkdir(parents=True, exist_ok=True)
+        (repo / "state" / "state.json").write_bytes(state.read_bytes())
+        done.append("estado del panel: copiado")
     brain = data_dir / "brain" / "memory.sqlite"
     if brain.exists():
         done.append(f"cerebro: {export_brain(brain, repo / 'brain', time.time())} días actualizados")
