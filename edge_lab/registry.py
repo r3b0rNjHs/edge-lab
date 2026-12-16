@@ -65,6 +65,8 @@ DATA: list[tuple[str, str]] = [
     ("2026-12-16 19:30", "memoria del cerebro en vivo (vivo_muestra cada 60 s y vivo_v4 en cada entrada real); empieza al desplegar"),
     ("2026-12-17 00:00", "cerebro a la sombra: predicción de cada modelo en cada oportunidad en vivo (_p_*); empieza al "
                          "desplegar la fase 3"),
+    ("2026-12-17 00:00", "grabadora ampliada: también las 10 monedas candidatas del escáner (volumen ≥ 5 M$ y spread "
+                         "por dentro ≥ 6 pb), sin operarlas; empieza al desplegar"),
 ]
 
 

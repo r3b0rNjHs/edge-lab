@@ -45,6 +45,9 @@ class MMv2Config:
     min_inner_bp: float = 12.0
     min_volume_usd: float = 5e6
     max_instruments: int = 3
+    # candidatas: solo se graban (no se operan) para que el cerebro vea los momentos en que el spread se abre
+    candidates: int = 10
+    candidate_min_bp: float = 6.0
     max_hold_secs: float = 600.0
     stop_bp: float = 100.0
     cooldown_secs: float = 300.0
@@ -72,6 +75,7 @@ class SpreadScanner:
         self.specs: dict[str, dict] = {}
         self.specs_ts = 0.0
         self.selected: list[str] = []
+        self.candidates: list[str] = []  # las que más se acercan a la regla: se graban, no se operan
         self.stats: dict = ledger.kv_get(f"{NAME}.scanner", {}) or {}
         self.stats.setdefault("scans", 0)
         self.stats.setdefault("scans_with_any", 0)
@@ -90,6 +94,16 @@ class SpreadScanner:
             if inner >= self.cfg.min_inner_bp and t["vol_usd"] >= self.cfg.min_volume_usd:
                 ok.append({"inst": t["inst"], "inner_bp": round(inner, 1), "vol_musd": round(t["vol_usd"] / 1e6, 1)})
         ok.sort(key=lambda r: -r["vol_musd"])
+        near = []
+        for t in tickers:
+            spec = self.specs.get(t["inst"])
+            if spec is None or t["bid"] <= 0 or t["ask"] <= t["bid"] or t["vol_usd"] < self.cfg.min_volume_usd:
+                continue
+            inner = inner_spread_bp(t["bid"], t["ask"], spec["tick"])
+            if inner >= self.cfg.candidate_min_bp:
+                near.append((inner, t["inst"]))
+        near.sort(reverse=True)
+        self.candidates = [i for _, i in near[: self.cfg.candidates]]
         st = self.stats
         st["scans"] += 1
         st["qualifying_total"] += len(ok)
@@ -120,6 +134,7 @@ class SpreadScanner:
             "top": [{"inst": i, "minutes": m} for i, m in top],
             "now": self.last[:5],
             "selected": self.selected,
+            "candidates": self.candidates,
         }
 
 

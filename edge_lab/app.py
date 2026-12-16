@@ -201,7 +201,7 @@ class App:
             await asyncio.sleep(300)
 
     def dynamic_instruments(self) -> set[str]:
-        """Monedas que elige el escáner de la v2, y las que eligió en las últimas 24 h: se siguen recibiendo y grabando
+        """Monedas que elige el escáner de la v2, y las que eligió en las últimas 24 h, más las 10 candidatas (spread ≥ 6 pb) de la última hora: se siguen recibiendo y grabando
         aunque salgan y entren de la selección, para poder diagnosticar la estrategia con su libro completo."""
         now = time.time()
         seen = self.__dict__.setdefault("_dyn_seen", {})
@@ -209,7 +209,13 @@ class App:
             seen[inst] = now
         for inst in [i for i, t in seen.items() if now - t > 86400]:
             del seen[inst]
-        return set(seen)
+        # candidatas del escáner: solo para grabar; se mantienen 1 h para no suscribirse y darse de baja cada minuto
+        near = self.__dict__.setdefault("_near_seen", {})
+        for inst in self.scanner.candidates:
+            near[inst] = now
+        for inst in [i for i, t in near.items() if now - t > 3600]:
+            del near[inst]
+        return set(seen) | set(near)
 
     async def scanner_loop(self) -> None:
         """Cada minuto: qué perpetuos cumplen la regla de la v2 (spread ≥ 0,12 % y volumen ≥ 5 M$)."""

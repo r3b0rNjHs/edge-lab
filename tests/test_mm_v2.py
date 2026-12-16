@@ -309,3 +309,17 @@ def test_capital_use_reports_share_of_capital_in_trades(tmp_path):
                              net_ret=0.0006, fees=0.0, ideal_ret=0.001, note="long maker")
     u = mm.capital_use(t0 + 1000)  # 30 $ dentro la mitad del tiempo: 15 % de media
     assert u["avg_share"] == pytest.approx(0.15)
+
+
+def test_scanner_candidates_are_near_misses_by_spread(tmp_path):
+    ledger, market, scanner, _ = setup(tmp_path)
+    scanner.specs = {f"C{i}": {"tick": 0.0001} for i in range(14)}
+    tickers = [{"inst": f"C{i}", "bid": 1.0, "ask": 1.0 + (0.0002 + i * 0.0002), "vol_usd": 6e6} for i in range(14)]
+    tickers.append({"inst": "C13", "bid": 1.0, "ask": 1.01, "vol_usd": 1e5})  # poco volumen: nunca candidata
+    scanner.evaluate(tickers[:13] + tickers[14:], 0)
+    assert len(scanner.candidates) <= 10
+    # ordenadas por spread, todas con spread por dentro ≥ 6 pb
+    sp = {t["inst"]: inner_spread_bp(t["bid"], t["ask"], 0.0001) for t in tickers[:13]}
+    assert all(sp[i] >= 6 for i in scanner.candidates)
+    assert scanner.candidates == sorted(scanner.candidates, key=lambda i: -sp[i])
+    assert "C0" not in scanner.candidates and "C13" not in scanner.candidates
