@@ -14,7 +14,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 |---|---|---|
 | 22-12-2026 | Pieza C con una semana grabada; comparar v4 con v10 | `python research/mm_book.py --cada 30 · luego python research/mm_features.py` |
 | 13-01-2027 | 🔁 Microtransacciones v2 (30 días) | `python -m edge_lab analizar market_maker_v2` |
-| 14-01-2027 | 🔁 Microtransacciones v3-v10 y adaptativa (expectativa fijada: v4 > v6 > v5; pares con y sin pausa parecidos; v10 = % por operación de la v4 con 2-3× rentabilidad y caídas; antes/después de la ejecución parcial) + repetir mm_cooldown.py y mm_trend.py | `python -m edge_lab analizar market_maker_vN` |
+| 14-01-2027 | 🔁 Microtransacciones v3-v10 y adaptativa (expectativa fijada: v4 > v6 > v5; pares con y sin pausa parecidos; v10 = % por operación de la v4 con 2-3× rentabilidad y caídas; antes/después de la ejecución parcial) + repetir mm_cooldown.py y mm_trend.py | `python -m edge_lab comparar · y analizar market_maker_vN` |
 | 14-01-2027 | 🔀 Arbitraje (30 días desde el reinicio) | `python -m edge_lab analizar arbitrage` |
 | 15-01-2027 | 💥 Liquidaciones (método fijado en RESULTS) | `python -m edge_lab liquidations` |
 | 15-01-2027 | 📰 Noticias: ¿algún tipo de noticia anticipa el precio? | `estudio de eventos` |
@@ -358,6 +358,13 @@ mejora → v4 en papel en paralelo; la v3 no se toca.
     conclusiones. Lo único estable en las dos mitades: entrar cuando el precio de los últimos 5 min venía en contra
     (`ret_300` bajo) da más MAL (5 % frente a 0 %), pero son 4 casos. El modelo aún no puede entrenarse. Repetir el
     22-12 con `--cada 30` (4 veces más entradas).
+
+- **Comparador para la revisión del 14-01 (16-12):** `python -m edge_lab comparar`. Cada comparación solo usa las
+  horas en que todas sus versiones estaban en marcha, y se repite en las dos mitades. Umbrales fijados hoy, antes de
+  ver los datos: v4 > v6 > v5 en rentabilidad de la cuenta; pares con/sin pausa (v4/v7, v5/v8, v6/v9) a menos de
+  1 punto; v10 con la media por operación de la v4 a menos de 0,05 puntos y rentabilidad y caída de 1,5× a 4× las de
+  la v4. También: antes/después de la ejecución parcial (corte 16-12 13:00 UTC, `--corte` para cambiarlo) y la
+  adaptativa frente a cada versión fija (sin regla, orientativo).
 
 ## Capa adaptativa (propuesta, 15-12-2026)
 

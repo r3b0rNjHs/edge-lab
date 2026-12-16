@@ -19,7 +19,7 @@ REVIEWS: list[tuple[date, str, str]] = [
     (date(2027, 1, 14), "🔁 Microtransacciones v3-v10 y adaptativa (expectativa fijada: v4 > v6 > v5; "
      "pares con y sin pausa parecidos; v10 = % por operación de la v4 con 2-3× rentabilidad y caídas; "
      "antes/después de la ejecución parcial) + repetir mm_cooldown.py y mm_trend.py",
-     "python -m edge_lab analizar market_maker_vN"),
+     "python -m edge_lab comparar · y analizar market_maker_vN"),
     (date(2027, 1, 14), "🔀 Arbitraje (30 días desde el reinicio)", "python -m edge_lab analizar arbitrage"),
     (date(2027, 1, 15), "💥 Liquidaciones (método fijado en RESULTS)", "python -m edge_lab liquidations"),
     (date(2027, 1, 15), "📰 Noticias: ¿algún tipo de noticia anticipa el precio?", "estudio de eventos"),

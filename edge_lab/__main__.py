@@ -34,6 +34,8 @@ def main() -> None:
     an.add_argument("--eventos", type=int, default=25)
     sub.add_parser("liquidations")
     sub.add_parser("calendario", help="fechas de revisión pendientes")
+    cmp_ = sub.add_parser("comparar", help="compara las versiones de microtransacciones (revisión del 14-01)")
+    cmp_.add_argument("--corte", help="despliegue de la ejecución parcial, AAAA-MM-DDTHH:MM en UTC")
     bk = sub.add_parser("backup")
     bk.add_argument("dest", type=Path)
     sm = sub.add_parser("summary")
@@ -63,6 +65,14 @@ def main() -> None:
 
         from .reviews import table
         print(table(_t.time()))
+        return
+    if args.cmd == "comparar":
+        import time as _t
+        from datetime import datetime as _dt, timezone as _tz
+
+        from .compare import PARTIAL_CUTOFF, report as compare_report
+        cut = (_dt.fromisoformat(args.corte).replace(tzinfo=_tz.utc).timestamp() if args.corte else PARTIAL_CUTOFF)
+        print("\n".join(compare_report(settings.data_dir / "ledger.sqlite", _t.time(), cut)))
         return
     if args.cmd == "analizar":
         from .analyze import report as analyze_report
