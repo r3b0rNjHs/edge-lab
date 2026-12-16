@@ -107,3 +107,18 @@ def test_investigator_rebuilds_data_from_backup(tmp_path):
     m2 = Memory(tmp_path / "data" / "brain" / "memory.sqlite")
     assert m2.counts()[0]["src"] == "vivo_v4"
     assert list((tmp_path / "data" / "audit").glob("*.md"))
+
+
+def test_lab_view_for_dashboard(tmp_path):
+    from edge_lab.lab_view import build
+    from edge_lab.summary import LABELS
+
+    led = Ledger(tmp_path / "ledger.sqlite")
+    trip(led, "market_maker_v4", "AAA-USDT-SWAP", NOW, 0.001, "buy maker")
+    write(tmp_path, run(tmp_path, NOW))
+    lab = build(tmp_path, NOW, names=list(LABELS))
+    for k in ("calendar", "registry", "ideas", "audit", "brain", "diaries", "compare", "reviews"):
+        assert lab.get(k) is not None, k
+    assert lab["reviews"]["market_maker_v4"]["date"] == "2027-01-14"
+    assert lab["reviews"]["ibs_hl_intc"]["date"] == "2027-09-15"
+    json.dumps(lab, default=float)

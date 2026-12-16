@@ -70,7 +70,7 @@
     #tabs-mobile { display: flex; position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; justify-content: space-around;
                    background: rgba(13,17,23,.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
                    border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
-    #tabs-mobile a { flex-direction: column; gap: 2px; font-size: 10.5px; padding: 5px 4px; min-width: 62px; }
+    #tabs-mobile a { flex-direction: column; gap: 2px; font-size: 10.5px; padding: 5px 2px; min-width: 54px; }
     #tabs-mobile a svg.i { width: 20px; height: 20px; }
     #tabs-mobile a[aria-current="page"] { background: transparent; box-shadow: none; color: var(--accent); }
     #tabs-mobile .count { position: absolute; top: 0; right: 10px; }
@@ -248,6 +248,46 @@
   .loading { color: var(--muted); padding: 40px 0; text-align: center; }
   footer { color: var(--faint); font-size: 12px; text-align: center; padding: 6px 16px 26px; max-width: 1240px; margin: 0 auto; }
   footer a { color: var(--muted); }
+  /* Laboratorio que piensa: auditor, cerebro, investigación */
+  .finds { display: flex; flex-direction: column; }
+  .find { display: grid; grid-template-columns: 22px 1fr; gap: 4px 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .find:first-child { border-top: 0; }
+  .find svg { margin-top: 2px; } .find.alta svg { color: var(--down); } .find.media svg { color: var(--warn); } .find.baja svg { color: var(--faint); }
+  .find .meta { grid-column: 2; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 11.5px; color: var(--muted); }
+  .tag.ev { color: var(--up); border-color: rgba(38,181,160,.35); } .tag.in { color: var(--muted); }
+  .tag.bad { color: var(--down); border-color: rgba(240,112,60,.4); } .tag.info { color: var(--accent); border-color: rgba(88,166,255,.35); }
+  .cal { display: flex; flex-direction: column; }
+  .cal .it { display: grid; grid-template-columns: 92px 1fr; gap: 2px 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .cal .it:first-child { border-top: 0; }
+  .cal .d { font: 600 12.5px var(--mono); white-space: nowrap; } .cal .d small { display: block; font: 500 11px var(--sans); color: var(--muted); }
+  .cal .it.late .d { color: var(--down); } .cal .it.today .d { color: var(--warn); } .cal .it.soon .d { color: var(--accent); }
+  .cal .how { grid-column: 2; font: 11.5px var(--mono); color: var(--faint); overflow-wrap: anywhere; }
+  .ideas .it { padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  .ideas .it:first-child { border-top: 0; }
+  .ideas .top { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; }
+  .ideas .top b { font-weight: 560; } .ideas .res { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .ideas .src { font: 11px var(--mono); color: var(--faint); margin-top: 2px; overflow-wrap: anywhere; }
+  .ideas .rule { font-size: 12px; color: var(--muted); margin-top: 3px; } .ideas .rule b { color: var(--text); font-weight: 550; }
+  .bars { display: grid; gap: 7px; margin: 6px 0 4px; }
+  .bars .r { display: grid; grid-template-columns: 74px 1fr; gap: 10px; align-items: center; font-size: 12px; }
+  .bars .lab { color: var(--muted); font: 11.5px var(--mono); text-align: right; }
+  .bars .pair { display: grid; gap: 3px; }
+  .bars .b { display: flex; align-items: center; gap: 8px; height: 10px; font: 11px var(--mono); color: var(--muted); }
+  .bars .b span { display: block; height: 8px; border-radius: 0 4px 4px 0; min-width: 2px; }
+  .bars .b.say span { background: var(--accent); } .bars .b.got span { background: #8b949e; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin: 4px 0 2px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  pre.out { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: 11.5px/1.45 var(--mono);
+            color: var(--muted); overflow-x: auto; margin: 6px 0 0; white-space: pre; }
+  .diary { font-size: 13px; color: var(--text); white-space: pre-wrap; background: var(--bg); border: 1px solid var(--line);
+           border-radius: 10px; padding: 10px 12px; margin-top: 6px; max-height: 420px; overflow: auto; }
+  .c-dates { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11.5px; color: var(--faint); margin-top: 6px; }
+  .c-dates span { display: inline-flex; gap: 5px; align-items: center; } .c-dates svg { width: 12px; height: 12px; }
+  .c-dates .soon { color: var(--accent); } .c-dates .late { color: var(--down); }
+  .steps { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin: 4px 0 2px; }
+  .step { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: var(--muted); }
+  .step b { display: flex; align-items: center; gap: 7px; color: var(--text); font-weight: 600; font-size: 13px; margin-bottom: 3px; }
+  .step .t { font: 600 11px var(--mono); color: var(--accent); }
 </style>
 </head>
 <body>
@@ -292,7 +332,7 @@ const HAS_CHARTS = typeof LightweightCharts !== "undefined";
 const icon = (n, c = "") => `<svg class="i ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_SET[n] || ""}</svg>`;
 
 /* ---------- catálogo de estrategias ---------- */
-const GROUPS = { bolsa: "Bolsa e índices", cripto: "Cripto", defi: "Liquidez DeFi" };
+const GROUPS = { bolsa: "Bolsa e índices", cripto: "Cripto", micro: "Microtransacciones", defi: "Liquidez DeFi" };
 const META = {
   overnight:       { t: "Deriva nocturna (CME)", i: "sunrise", g: "bolsa" },
   world_overnight: { t: "Deriva nocturna internacional", i: "earth", g: "bolsa" },
@@ -306,17 +346,17 @@ const META = {
   night_hour:      { t: "Hora mágica", i: "moon", g: "cripto", s: "Largo BTC/ETH en perpetuos de 21:00 a 23:00 UTC con órdenes límite" },
   trend:           { t: "Tendencia multi-activo", i: "trending-up", g: "cripto", s: "14 monedas al contado · control de volatilidad · revisión diaria, rebalanceo semanal" },
   breakout:        { t: "Ruptura", i: "zap", g: "cripto" },
-  market_maker_v2: { t: "Microtransacciones v2", i: "repeat", g: "cripto" },
-  market_maker_v3: { t: "Microtransacciones v3", i: "repeat", g: "cripto" },
-  market_maker_v4: { t: "Microtransacciones v4", i: "repeat", g: "cripto" },
-  market_maker_v5: { t: "Microtransacciones v5", i: "repeat", g: "cripto" },
-  market_maker_v6: { t: "Microtransacciones v6", i: "repeat", g: "cripto" },
-  market_maker_v7: { t: "Microtransacciones v7", i: "repeat", g: "cripto" },
-  market_maker_v8: { t: "Microtransacciones v8", i: "repeat", g: "cripto" },
-  market_maker_v9: { t: "Microtransacciones v9", i: "repeat", g: "cripto" },
-  market_maker_v10: { t: "Microtransacciones v10", i: "repeat", g: "cripto" },
-  market_maker_adapt: { t: "Microtransacciones adaptativa", i: "activity", g: "cripto" },
-  market_maker:    { t: "Microtransacciones v1", i: "repeat", g: "cripto" },
+  market_maker_v2: { t: "Microtransacciones v2", i: "repeat", g: "micro" },
+  market_maker_v3: { t: "Microtransacciones v3", i: "repeat", g: "micro" },
+  market_maker_v4: { t: "Microtransacciones v4", i: "repeat", g: "micro" },
+  market_maker_v5: { t: "Microtransacciones v5", i: "repeat", g: "micro" },
+  market_maker_v6: { t: "Microtransacciones v6", i: "repeat", g: "micro" },
+  market_maker_v7: { t: "Microtransacciones v7", i: "repeat", g: "micro" },
+  market_maker_v8: { t: "Microtransacciones v8", i: "repeat", g: "micro" },
+  market_maker_v9: { t: "Microtransacciones v9", i: "repeat", g: "micro" },
+  market_maker_v10: { t: "Microtransacciones v10", i: "repeat", g: "micro" },
+  market_maker_adapt: { t: "Microtransacciones adaptativa", i: "activity", g: "micro" },
+  market_maker:    { t: "Microtransacciones v1", i: "repeat", g: "micro" },
   grid:            { t: "Rejilla", i: "grid-3x3", g: "cripto" },
   arbitrage:       { t: "Arbitraje", i: "arrow-left-right", g: "cripto" },
   lp_wide:         { t: "Liquidez ±20 %", i: "droplets", g: "defi" },
@@ -331,9 +371,10 @@ const STATUS = { "aprobada": ["good", "circle-check"], "revisar": ["warn", "tria
 const pill = st => { const [c, i] = STATUS[st] || ["", "clock"]; return `<span class="pill ${c}">${icon(i)}${esc(st)}</span>`; };
 
 /* ---------- estado de la interfaz (se conserva entre refrescos) ---------- */
-const TABS = [["resumen", "Resumen", "layout-dashboard"], ["estrategias", "Estrategias", "chart-line"],
-              ["dinero", "Dinero real", "wallet"], ["mercados", "Mercados", "globe"], ["registro", "Registro", "scroll-text"]];
-const ui = { filter: "todas", logLevel: "todo", open: new Set(), ST: null };
+const TABS = [["resumen", "Resumen", "layout-dashboard", "Resumen"], ["estrategias", "Estrategias", "chart-line", "Estrategias"],
+              ["cerebro", "Cerebro", "brain", "Cerebro"], ["investigacion", "Investigación", "microscope", "Investigar"],
+              ["dinero", "Dinero real", "wallet", "Dinero"], ["sistema", "Sistema", "activity", "Sistema"]];
+const ui = { filter: "todas", logLevel: "todo", inv: "auditoria", ideaState: "todas", findImp: "importantes", open: new Set(), ST: null };
 const tab = () => { const h = location.hash.slice(1); return TABS.some(t => t[0] === h) ? h : "resumen"; };
 
 /* ---------- piezas comunes ---------- */
@@ -586,7 +627,7 @@ function cardHead(k, s, dir) {
       <div><b class="${isNum(s.max_drawdown) && s.max_drawdown < 0 ? "down" : "muted"}">${fmtPct(s.max_drawdown)}</b><span class="lbl">peor caída</span></div>
       <div><b>${ops ?? "—"}</b><span class="lbl">operac.</span></div>
     </div>
-    ${splitLine(s)}${useLine(s)}<div class="c-state"><span class="now ${n.on ? "on" : ""}">${icon(n.i)}${esc(n.txt)}</span>${rulesDots(s.criteria)}</div>`;
+    ${splitLine(s)}${useLine(s)}<div class="c-state"><span class="now ${n.on ? "on" : ""}">${icon(n.i)}${esc(n.txt)}</span>${rulesDots(s.criteria)}</div>${cardDates(k)}`;
 }
 function robNote(k) {
   const r = ui.ROB && ui.ROB.estrategias && ui.ROB.estrategias[k];
@@ -637,6 +678,20 @@ function viewResumen(st) {
   const counts = {}; keys.forEach(k => { const x = statusOf(k, S[k], D); counts[x] = (counts[x] || 0) + 1; });
   const plural = { "aprobada": ["aprobada", "aprobadas"], "en prueba": ["en prueba", "en prueba"], "revisar": ["a revisar", "a revisar"], "detenida": ["detenida", "detenidas"] };
   const ex = st.execution || {}, al = alerts(st), d = st.director || {};
+  const L = LAB(st), A = L.audit, aF = A ? A.findings.filter(f => f.importance !== "baja") : [], aHigh = aF.filter(f => f.importance === "alta").length;
+  const cal = (L.calendar || []).filter(r => r.days <= 0).concat((L.calendar || []).filter(r => r.days > 0).slice(0, 4));
+  const sh = ((L.brain || {}).shadow || {}), shk = sh.lightgbm ? "lightgbm" : Object.keys(sh)[0], she = shk && sh[shk];
+  const today = `<h3 class="sec">Hoy</h3><div class="grid2">
+    <div class="panel"><h4>${icon("search")}Lo que ha visto el auditor</h4><div class="sub">${A ? "Auditoría del " + dayFmt(A.date) + " · lo más importante" : "Todavía no hay auditoría"}</div>
+      <div class="finds">${aF.slice(0, 5).map(findRow).join("") || "<p class='note'>Nada que señalar.</p>"}</div>
+      ${aF.length > 5 ? `<p class="note"><a href="#investigacion">Ver los ${aF.length} hallazgos</a></p>` : ""}</div>
+    <div class="stack"><div class="panel"><h4>${icon("calendar-days")}Próximas revisiones</h4><div class="cal">${cal.map(calRow).join("") || "<p class='note'>Ninguna.</p>"}</div>
+        <p class="note"><a href="#investigacion" data-inv-go="calendario">Calendario completo</a></p></div>
+      <div class="panel"><h4>${icon("brain")}Cerebro e investigador</h4>
+        <p class="note" style="margin-top:4px">${she ? `A la sombra (${esc(shk)}): ${she.n} oportunidades con resultado · habría evitado ${pctInt(she.evita)} de las pérdidas grandes y perdido ${pctInt(she.quita)} de las ganadoras.` : "El cerebro está a la sombra: todavía sin oportunidades valoradas con resultado."}
+          <a href="#cerebro">Detalle</a></p>
+        <p class="note">Investigador diario: ${esc((L.investigator || {}).schedule || "—")}. ${(L.diaries || []).length ? `Último diario aprobado: ${dayFmt(L.diaries[0].date)}.` : "Sus propuestas llegan como PR en borrador."}
+          <a href="#investigacion" data-inv-go="investigador">Ver</a></p></div></div></div>`;
   const tiles = `<div class="hero">
     <div class="tile"><div class="k">${icon("wallet")}Capital ficticio total</div><div class="v">${fmtUsd(eq)}</div>
       <div class="d">${delta(start ? eq / start - 1 : null)} <span class="faint">· ${keys.length} × 100 $</span></div></div>
@@ -644,8 +699,8 @@ function viewResumen(st) {
       <div class="d">${Object.keys(plural).filter(x => counts[x]).map(x => `${counts[x]} ${plural[x][counts[x] === 1 ? 0 : 1]}`).join(" · ")}</div></div>
     <div class="tile"><div class="k">${icon("shield-check")}Dinero real</div><div class="v word ${ex.halted ? "down" : ""}">${ex.halted ? "Parado" : ({ ensayo: "Ensayo", real: "Real", papel: "Papel" }[ex.mode] || "—")}</div>
       <div class="d">${ex.mode === "real" ? "envía órdenes de verdad" : "0 € en riesgo"} · ${(ex.orders || []).length} ${(ex.orders || []).length === 1 ? "orden" : "órdenes"}</div></div>
-    <div class="tile"><div class="k">${icon("triangle-alert")}Avisos 24 h</div><div class="v ${al.length ? "warn" : ""}">${al.length}</div>
-      <div class="d">${al.length ? esc(al[0].message) : "sin avisos ni errores"}</div></div></div>`;
+    <div class="tile"><div class="k">${icon("search")}Auditor</div><div class="v ${aHigh ? "warn" : ""}">${A ? aHigh : "—"}</div>
+      <div class="d">${A ? `importantes · ${aF.length - aHigh} a mirar · ${dayFmt(A.date)}` : "primera auditoría esta noche (04:20)"}${al.length ? ` · ${al.length} avisos 24 h` : ""}</div></div></div>`;
 
   const holds = keys.map(k => [k, nowLine(k, S[k])]).filter(([k, n]) => n.on && k !== "arbitrage");
   const holdHtml = holds.length ? `<div class="holdlist">${holds.map(([k, n]) => `<span class="hold" data-go="${k}" role="button" tabindex="0">
@@ -665,6 +720,7 @@ function viewResumen(st) {
     <p class="lead">Cada estrategia opera con 100 $ ficticios. Solo pasa a dinero real si cumple <b>todas</b> sus reglas, fijadas antes de ver resultados.</p>
     ${ex.halted ? `<div class="banner bad">${icon("octagon-x")}<span><b>Parada de emergencia activa.</b> No se envía ninguna orden hasta que la quites (/reanudar en Telegram).</span></div>` : ""}
     ${tiles}
+    ${today}
     <h3 class="sec">Abiertas ahora</h3>${holdHtml}
     <h3 class="sec">Todas las estrategias</h3>
     <div class="panel slist" style="padding:0"><div class="srow hd"><span>estrategia</span><span>estado</span><span class="r">rentab.</span><span></span><span class="r">peor caída</span><span class="r">operac.</span><span>reglas</span></div>${rows}</div>
@@ -678,9 +734,14 @@ function viewEstrategias(st, view) {
   const cnt = g => keys.filter(k => g === "todas" || meta(k, S[k]).group === g).length;
   if (!view.querySelector("#cards")) view.innerHTML = `<h2 class="view">Estrategias</h2>
     <p class="lead">Toca «Detalles» para ver las reglas y las operaciones. En cada gráfico, la línea discontinua marca los 100 $ iniciales: por encima la curva es turquesa y por debajo, naranja.</p>
-    <div class="filters" id="filters"></div><div class="cards" id="cards"></div>`;
+    <div class="filters" id="filters"></div><div id="extra"></div><div class="cards" id="cards"></div>`;
   view.querySelector("#filters").innerHTML = [["todas", "Todas"], ...Object.entries(GROUPS)].map(([g, l]) =>
     `<button class="chip" data-filter="${g}" aria-pressed="${ui.filter === g}">${esc(l)} <span class="c">${cnt(g)}</span></button>`).join("");
+  const cmp = LAB(st).compare, ex = view.querySelector("#extra");
+  const extra = ui.filter === "micro" && cmp ? `<details class="panel" style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:600">${icon("arrow-left-right")} Comparador de versiones (expectativas fijadas el 15/16-12)</summary>
+    <p class="note">Cada comparación usa solo las horas en que todas sus versiones estaban en marcha, y se repite en las dos mitades. Revisión el 14-01-2027.</p>
+    <pre class="out">${esc(cmp.join("\n"))}</pre></details>` : "";
+  if (ex._h !== extra) { ex.innerHTML = extra; ex._h = extra; }
   patchCards(view.querySelector("#cards"), keys.filter(k => ui.filter === "todas" || meta(k, S[k]).group === ui.filter).map(k => ({ k, s: S[k], dir: D[k] })));
 }
 
@@ -733,7 +794,7 @@ function viewMercados(st) {
   const latest = (n && n.latest || []).map(x => `<div class="row info"><span class="t">${time(x.pub_ts || x.seen_ts).replace(",", "")}</span>${icon("newspaper")}
     <span><span class="who">${esc(x.source)}</span><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a>${x.tags ? ` <span class="faint">#${esc(x.tags.replaceAll(",", " #"))}</span>` : ""}</span></div>`).join("");
   const errs = Object.keys((n && n.errors) || {});
-  return `<h2 class="view">Mercados</h2><p class="lead">Conexiones, precios en vivo, el radar de Hyperliquid y las noticias que se graban para analizarlas.</p>
+  return `<h2 class="view">Sistema</h2><p class="lead">Cómo está el laboratorio por dentro: conexiones, grabadora, precios en vivo, el radar de Hyperliquid, las noticias que se graban y el registro de lo que pasa.</p>
     <div class="grid2">
       <div class="stack">
         <div class="panel"><h4>${icon("activity")}Sistema</h4><div class="sub">en marcha desde ${time(st.started_ts)}</div>
@@ -764,15 +825,141 @@ function viewRegistro(st) {
   const ic = { info: "circle-check", warn: "triangle-alert", error: "octagon-x" };
   const rows = ev.filter(lv[ui.logLevel]).map(e => `<div class="row ${esc(e.level)}"><span class="t">${time(e.ts).replace(",", "")}</span>${icon(ic[e.level] || "circle-check")}
     <span><span class="who">${esc(meta(e.strategy).title)}</span>${esc(e.message)}</span></div>`).join("");
-  return `<h2 class="view">Registro</h2><p class="lead">Lo que han hecho las estrategias, lo más reciente primero. Lo importante también te llega por Telegram.</p>
+  return `<h3 class="sec">Registro</h3><p class="lead">Lo que han hecho las estrategias, lo más reciente primero. Lo importante también te llega por Telegram.</p>
     <div class="filters">${chips}</div><div class="panel"><div class="log">${rows || "<p class='note'>Sin eventos.</p>"}</div></div>`;
+}
+
+/* ---------- el laboratorio que piensa: auditor, cerebro, investigación ---------- */
+const LAB = st => st.lab || {};
+const IMP = { alta: ["bad", "triangle-alert", "importante"], media: ["warn", "circle-pause", "a mirar"], baja: ["info", "radio", "informativo"] };
+const findRow = f => { const [c, i, l] = IMP[f.importance] || IMP.baja;
+  return `<div class="find ${esc(f.importance)}">${icon(i)}<span>${esc(f.text)}</span>
+    <span class="meta"><span class="tag ${c}">${esc(l)}</span><span class="tag">${esc(f.kind)}</span>
+    ${f.n ? `<span class="tag ${f.level === "evidencia" ? "ev" : "in"}">${f.n} ${f.n === 1 ? "caso" : "casos"}${f.level ? " · " + esc(f.level) : ""}</span>` : ""}</span></div>`; };
+const dayFmt = iso => { const [y, m, d] = String(iso).split("-"); return `${d}/${m}/${y}`; };
+const whenTxt = d => d < 0 ? `atrasada ${-d} d` : d === 0 ? "hoy" : d === 1 ? "mañana" : `en ${d} días`;
+const calRow = r => `<div class="it ${r.days < 0 ? "late" : r.days === 0 ? "today" : r.days <= 7 ? "soon" : ""}">
+  <span class="d">${dayFmt(r.date)}<small>${whenTxt(r.days)}</small></span><span>${esc(r.what)}</span><span class="how">${esc(r.how)}</span></div>`;
+const STATE_TAG = { pendiente: "info", probando: "warn", probada: "", papel: "ev", aprobada: "ev", descartada: "bad", reabierta: "warn" };
+const ideaRow = i => `<div class="it"><div class="top"><b>${esc(i.idea)}</b><span class="tag ${STATE_TAG[i.estado] || ""}">${esc(i.estado)}</span></div>
+  <div class="res">${esc(i.resultado)}</div>${i.regla ? `<div class="rule"><b>Regla:</b> ${esc(i.regla)}</div>` : ""}
+  <div class="src">${esc(dayFmt(i.fecha))} · ${esc(i.familia)} · ${esc(i.origen)}${i.donde ? " · " + esc(i.donde) : ""}</div></div>`;
+const created = (L, k) => { const c = ((L.registry || {}).created || {})[k]; return c ? c.ts.slice(0, 10) : null; };
+function cardDates(k) {
+  const L = LAB(ui.ST || {}), c = created(L, k), r = (L.reviews || {})[k];
+  const ch = ((L.registry || {}).changes || []).filter(x => x.strategies.includes(k));
+  if (!c && !r) return "";
+  return `<div class="c-dates">${c ? `<span title="Fecha de creación (registro)">${icon("history")}desde ${dayFmt(c)}</span>` : ""}
+    ${r ? `<span class="${r.days < 0 ? "late" : r.days <= 7 ? "soon" : ""}" title="${esc(r.what)}">${icon("calendar-days")}revisión ${dayFmt(r.date)} · ${whenTxt(r.days)}</span>` : ""}
+    ${ch.length ? `<span title="${esc(ch.map(x => x.ts + ": " + x.what).join("\n"))}">${icon("repeat")}${ch.length} ${ch.length === 1 ? "cambio" : "cambios"}</span>` : ""}</div>`;
+}
+
+function shadowBlock(kind, e) {
+  const maxv = Math.max(0.0001, ...e.calib.map(c => Math.max(c[0], c[1])));
+  const bars = e.calib.map((c, i) => `<div class="r"><span class="lab">grupo ${i + 1}</span><div class="pair">
+      <div class="b say"><span style="width:${c[0] / maxv * 80}%"></span>${nf(c[0] * 100, 1)} %</div>
+      <div class="b got"><span style="width:${c[1] / maxv * 80}%"></span>${nf(c[1] * 100, 1)} %</div></div></div>`).join("");
+  const weeks = (e.weeks || []).map(w => `<tr><td>${w.semana}</td><td class="n">${w.n}</td><td class="n">${w.grandes}</td><td class="n">${pctInt(w.entra)}</td>
+    <td class="n ${cls(w.v4_sola)}">${fmtPct(w.v4_sola, 2)}</td><td class="n ${cls(w.con_cerebro)}">${fmtPct(w.con_cerebro, 2)}</td></tr>`).join("");
+  return `<div class="panel"><h4>${icon("brain")}${esc(kind)}</h4><div class="sub">${esc((e.models || []).join(", "))} · ${e.n} oportunidades con resultado
+      (${e.by_src.vivo_v4} entradas reales, ${e.by_src.vivo_muestra} muestras) · ${e.grandes} pérdidas grandes</div>
+    <div class="kpis">${kpi(pctInt(e.entra), "habría entrado")}${kpi(pctInt(e.evita), "pérdidas grandes evitadas", isNum(e.evita) && e.evita >= .5 ? "up" : "")}
+      ${kpi(pctInt(e.quita), "ganadoras perdidas", isNum(e.quita) && e.quita > .4 ? "down" : "")}${kpi(isNum(e.auc) ? nf(e.auc) : "—", "AUC (0,5 = azar)")}</div>
+    <p class="note"><b>${esc(e.verdict)}</b></p>
+    <h5>¿Acierta cuando dice un riesgo? (de menos a más riesgo predicho)</h5>
+    <div class="legend"><span><i style="background:var(--accent)"></i>lo que dice</span><span><i style="background:#8b949e"></i>lo que pasó</span></div>
+    <div class="bars">${bars}</div>
+    ${weeks ? "<h5>Por semana</h5>" + table(["semana", "oport.#", "grandes#", "entra#", "v4 sola#", "con cerebro#"], weeks) : ""}</div>`;
+}
+
+function viewCerebro(st) {
+  const B = LAB(st).brain || {}, mem = B.memory || [], models = B.models || [], sh = B.shadow || {}, live = B.live_24h || {};
+  const tot = src => (mem.find(r => r.src === src) || {});
+  const liveN = (live.vivo_muestra || 0) + (live.vivo_v4 || 0);
+  const memRows = mem.map(r => `<tr><td>${esc(r.src)}</td><td class="n">${nf(r.n, 0)}</td><td class="n">${nf(r.labeled || 0, 0)}</td>
+    <td class="n">${nf(r.filled || 0, 0)}</td><td class="n">${nf(r.big || 0, 0)}</td><td class="mono">${time(r.t0)} → ${time(r.t1)}</td></tr>`).join("");
+  const modRows = models.map(m => `<tr><td class="mono">${esc(m.file)}</td><td>${m.valid ? '<span class="tag ev">válido</span>' : '<span class="tag bad">no válido</span>'}</td>
+    <td class="n">${m.rows ? nf(m.rows, 0) : "—"}</td><td>${esc(m.sources || "")}</td><td class="wrap">${esc(m.verdict || "")}</td></tr>`).join("");
+  const shadow = Object.entries(sh).map(([k, e]) => shadowBlock(k, e)).join("");
+  return `<h2 class="view">Cerebro</h2>
+    <p class="lead">Aprende de lo que pasó para ver venir las pérdidas grandes de Microtransacciones. Ahora está <b>a la sombra</b>: opina en cada
+      oportunidad pero no decide nada. Solo podrá decidir (en papel) si pasa la regla fijada el 16-12: revisión el 14-01-2027.</p>
+    <div class="steps">
+      <div class="step"><span class="t">1 · MEMORIA</span><b>${icon("hard-drive")}Apunta lo que ve</b>Cada minuto, en las monedas del escáner, y en cada entrada real de la v4: libro, flujo, velas, noticias.</div>
+      <div class="step"><span class="t">2 · APRENDER</span><b>${icon("lightbulb")}Busca qué avisa</b>Entrena con lo apuntado y se valida hacia delante. Con velas solas no pasó; el 22-12 se prueba con el libro de órdenes.</div>
+      <div class="step"><span class="t">3 · SOMBRA</span><b>${icon("brain")}Opina sin decidir</b>Dice «yo no habría entrado» antes de saber el resultado; cada noche se comprueba si acertó.</div>
+      <div class="step"><span class="t">4 · PAPEL</span><b>${icon("target")}Decide en papel</b>Solo si la sombra pasa su regla: «Microtransacciones con cerebro» como versión nueva.</div></div>
+    <div class="hero" style="margin-top:14px">
+      <div class="tile"><div class="k">${icon("radio")}Apuntado en vivo (24 h)</div><div class="v">${nf(liveN, 0)}</div><div class="d">${live.vivo_v4 || 0} entradas reales · ${live.vivo_muestra || 0} muestras${liveN ? "" : " · el escáner no ha elegido monedas"}</div></div>
+      <div class="tile"><div class="k">${icon("hard-drive")}Memoria</div><div class="v">${nf(mem.reduce((a, r) => a + r.n, 0), 0)}</div><div class="d">oportunidades · ${nf(mem.reduce((a, r) => a + (r.big || 0), 0), 0)} pérdidas grandes</div></div>
+      <div class="tile"><div class="k">${icon("lightbulb")}Modelos</div><div class="v">${models.length}</div><div class="d">${models.filter(m => m.valid).length} válidos · a la sombra: ${esc((B.shadow_models || []).join(", ") || "—")}</div></div>
+      <div class="tile"><div class="k">${icon("calendar-days")}Revisión de la sombra</div><div class="v word">14/01/2027</div><div class="d">≥ 4 semanas; evita ≥ 50 % de las grandes y quita ≤ 40 % de las ganadoras</div></div></div>
+    <h3 class="sec">A la sombra</h3>
+    ${shadow ? `<div class="grid2">${shadow}</div>` : `<div class="panel"><p class="note" style="margin:0">Todavía no hay oportunidades valoradas con resultado. Aparecerán cuando el escáner elija monedas y pase la etiqueta nocturna (04:20).</p></div>`}
+    <h3 class="sec">Memoria y modelos</h3>
+    <div class="grid2"><div class="panel"><h4>${icon("hard-drive")}Memoria por fuente</h4><div class="sub">historial = velas de 30 días (optimista: da por ejecutadas todas las órdenes) · vivo = lo apuntado en el VPS</div>
+        ${memRows ? table(["fuente", "oport.#", "con resultado#", "ejecutadas#", "grandes#", "desde → hasta"], memRows) : "<p class='note'>Vacía.</p>"}</div>
+      <div class="panel"><h4>${icon("lightbulb")}Modelos entrenados</h4><div class="sub">Un modelo «no válido» no decide nada, pero sí opina a la sombra como referencia</div>
+        ${modRows ? table(["archivo", "estado", "filas#", "datos", "veredicto"], modRows) : "<p class='note'>Ninguno todavía.</p>"}</div></div>`;
+}
+
+function viewInvestigacion(st) {
+  const L = LAB(st), A = L.audit, cal = L.calendar || [], ideas = L.ideas || [], R = L.registry || {}, inv = L.investigator || {};
+  const sub = [["auditoria", "Auditoría", "search"], ["calendario", "Calendario", "calendar-days"], ["ideas", "Ideas", "lightbulb"],
+               ["investigador", "Investigador", "sparkles"], ["fechas", "Fechas", "history"]];
+  const late = cal.filter(r => r.days <= 0).length;
+  const chips = sub.map(([k, l, i]) => `<button class="chip" data-inv="${k}" aria-pressed="${ui.inv === k}">${icon(i)}${l}${k === "calendario" && late ? ` <span class="c warn">${late}</span>` : k === "ideas" ? ` <span class="c">${ideas.length}</span>` : ""}</button>`).join("");
+  let body = "";
+  if (ui.inv === "auditoria") {
+    const F = A ? A.findings : [], shown = F.filter(f => ui.findImp === "todas" || f.importance !== "baja");
+    const fchips = [["importantes", "Importantes y a mirar"], ["todas", "Todo"]].map(([k, l]) =>
+      `<button class="chip" data-imp="${k}" aria-pressed="${ui.findImp === k}">${l}</button>`).join("");
+    const adv = A && A.adverse, h = A && A.health;
+    body = A ? `<div class="grid2"><div class="panel"><h4>${icon("search")}Hallazgos del ${dayFmt(A.date)}</h4>
+        <div class="sub">Reglas fijas (edge_lab/audit.py), cada noche a las 04:20. «evidencia» = ≥ 30 casos y diferencia clara; si no, «indicio».</div>
+        <div class="filters">${fchips}</div><div class="finds">${shown.map(findRow).join("") || "<p class='note'>Nada que señalar.</p>"}</div></div>
+      <div class="stack"><div class="panel"><h4>${icon("activity")}Ejecución de microtransacciones (24 h)</h4>
+        ${adv ? `<dl class="kv"><dt>Ejecuciones medidas</dt><dd>${adv.n}</dd><dt>Precio 60 s después</dt><dd class="${cls(adv.mean_bp)}">${adv.mean_bp > 0 ? "+" : ""}${nf(adv.mean_bp, 1)} pb</dd>
+          <dt>Veces en contra</dt><dd>${pctInt(adv.share_against)}</dd></dl><p class="note">Positivo = a nuestro favor. Si fuera muy negativo, nos estarían ejecutando justo antes de que el precio se gire (selección adversa).</p>` : "<p class='note'>Sin ejecuciones en 24 h.</p>"}</div>
+        <div class="panel"><h4>${icon("shield-check")}Salud</h4>${h ? `<dl class="kv"><dt>Errores 24 h</dt><dd class="${h.errors_24h ? "down" : ""}">${h.errors_24h}</dd><dt>Reinicios 24 h</dt><dd>${h.restarts_24h}</dd></dl>
+          <p class="note">Cada despliegue cuenta como un reinicio.</p>` : "—"}</div></div></div>`
+      : `<div class="panel"><p class="note" style="margin:0">Aún no hay auditoría. La primera sale esta noche a las 04:20 (o con <span class="mono">python -m edge_lab auditar</span>).</p></div>`;
+  } else if (ui.inv === "calendario") {
+    body = `<div class="panel"><h4>${icon("calendar-days")}Todas las revisiones</h4><div class="sub">La misma lista que el resumen diario y <span class="mono">python -m edge_lab calendario</span>. Cuando una se hace, se quita y su resultado va al ROADMAP.</div>
+      <div class="cal">${cal.map(calRow).join("")}</div></div>`;
+  } else if (ui.inv === "ideas") {
+    const states = ["todas", ...new Set(ideas.map(i => i.estado))];
+    const ichips = states.map(k => `<button class="chip" data-idea="${esc(k)}" aria-pressed="${ui.ideaState === k}">${esc(k)} <span class="c">${k === "todas" ? ideas.length : ideas.filter(i => i.estado === k).length}</span></button>`).join("");
+    body = `<div class="panel"><h4>${icon("lightbulb")}Registro de ideas</h4><div class="sub">Todo lo probado y lo pendiente (research/ideas.json). Antes de probar algo se apunta con su regla: así no se repite lo descartado y se sabe cuántas cosas se han probado.</div>
+      <div class="filters">${ichips}</div><div class="ideas">${ideas.filter(i => ui.ideaState === "todas" || i.estado === ui.ideaState).map(ideaRow).join("")}</div></div>`;
+  } else if (ui.inv === "investigador") {
+    const D = L.diaries || [];
+    body = `<div class="panel"><h4>${icon("sparkles")}Investigador diario</h4>
+      <div class="sub">Claude en la nube, ${esc(inv.schedule || "cada día")}. Lee la auditoría, elige 1-3 ideas, fija su regla antes de probar, prueba y te deja una propuesta (PR en borrador). Nunca despliega ni toca lo que está en marcha.</div>
+      <div class="steps"><div class="step"><span class="t">04:20</span><b>${icon("search")}Auditoría</b>Reglas fijas en el VPS; la copia sube a GitHub.</div>
+        <div class="step"><span class="t">05:43</span><b>${icon("sparkles")}Investigador</b>Prueba ideas y escribe el diario.</div>
+        <div class="step"><span class="t">AL TERMINAR</span><b>${icon("bell")}Aviso al móvil</b>3 líneas: lo importante y qué hacer.</div>
+        <div class="step"><span class="t">TÚ</span><b>${icon("git-pull-request")}Apruebas o no</b><a href="${esc(inv.repo || "#")}" target="_blank" rel="noopener">Ver propuestas ${icon("external-link")}</a></div></div>
+      <h5>Diarios aprobados</h5>${D.length ? D.map(d => `<details><summary class="mono">${dayFmt(d.date)}</summary><div class="diary">${esc(d.text)}</div></details>`).join("")
+        : "<p class='note'>Ninguno todavía: los diarios llegan aquí cuando apruebas (fusionas) su propuesta. Mientras, están en sus PR.</p>"}</div>`;
+  } else {
+    const C = Object.entries(R.created || {}).sort((a, b) => a[1].ts < b[1].ts ? 1 : -1).map(([k, v]) => `<tr><td>${esc(meta(k).title)}</td><td class="mono">${esc(v.ts)}</td><td class="wrap">${esc(v.what)}</td></tr>`).join("");
+    const Ch = (R.changes || []).slice().reverse().map(x => `<tr><td class="mono">${esc(x.ts)}</td><td class="wrap">${esc(x.strategies.map(k => meta(k).title).join(", "))}</td><td class="wrap">${esc(x.what)}</td></tr>`).join("");
+    const Da = (R.data || []).slice().reverse().map(x => `<tr><td class="mono">${esc(x.ts)}</td><td class="wrap">${esc(x.what)}</td></tr>`).join("");
+    body = `<div class="panel"><h4>${icon("history")}Desde cuándo existe cada cosa</h4><div class="sub">edge_lab/registry.py, en UTC. Para no mezclar datos de antes y después de un cambio.</div>
+      <h5>Cambios que afectan a resultados</h5>${table(["cuándo", "a qué", "qué"], Ch)}
+      <h5>Datos grabados</h5>${table(["desde", "qué"], Da)}<h5>Estrategias</h5>${table(["estrategia", "creada", "qué es"], C)}</div>`;
+  }
+  return `<h2 class="view">Investigación</h2>
+    <p class="lead">Lo que el laboratorio piensa de sí mismo: el auditor busca puntos débiles y fuertes, el calendario dice qué toca revisar, el registro guarda todo lo probado y el investigador propone mejoras cada día.</p>
+    <div class="filters">${chips}</div>${body}`;
 }
 
 /* ---------- cabecera y navegación ---------- */
 function renderChrome(st) {
   const cur = tab(), al = st ? alerts(st).length : 0;
-  const links = TABS.map(([id, l, i]) => `<a href="#${id}" ${id === cur ? 'aria-current="page"' : ""}>${icon(i)}<span>${l}</span>${id === "registro" && al ? `<span class="count">${al}</span>` : ""}</a>`).join("");
-  for (const id of ["tabs-desktop", "tabs-mobile"]) { const el = document.getElementById(id); if (el._l !== links) { el.innerHTML = links; el._l = links; } }
+  const mk = m => TABS.map(([id, l, i, sl]) => `<a href="#${id}" ${id === cur ? 'aria-current="page"' : ""}>${icon(i)}<span>${m ? sl : l}</span>${id === "sistema" && al ? `<span class="count">${al}</span>` : ""}</a>`).join("");
+  for (const [id, m] of [["tabs-desktop", false], ["tabs-mobile", true]]) { const el = document.getElementById(id), links = mk(m); if (el._l !== links) { el.innerHTML = links; el._l = links; } }
   if (!st) return;
   const f = st.feed || {}, age = Date.now() / 1000 - st.generated_ts;
   const live = f.connected && f.last_message_age != null && f.last_message_age < 30 && age < 60;
@@ -790,7 +977,8 @@ function render() {
   if (view.dataset.tab !== cur) { view.innerHTML = ""; view._html = null; view.dataset.tab = cur; }
   if (cur === "estrategias") viewEstrategias(st, view);
   else {
-    const html = { resumen: viewResumen, dinero: viewDinero, mercados: viewMercados, registro: viewRegistro }[cur](st);
+    const html = { resumen: viewResumen, cerebro: viewCerebro, investigacion: viewInvestigacion, dinero: viewDinero,
+                   sistema: x => viewMercados(x) + viewRegistro(x) }[cur](st);
     if (view._html !== html) { view.innerHTML = html; view._html = html; }
   }
   pruneCharts();
@@ -814,6 +1002,10 @@ function go(k) {
 document.addEventListener("click", e => {
   const f = e.target.closest("[data-filter]"); if (f) { ui.filter = f.dataset.filter; render(); return; }
   const l = e.target.closest("[data-level]"); if (l) { ui.logLevel = l.dataset.level; render(); return; }
+  const iv = e.target.closest("[data-inv]"); if (iv) { ui.inv = iv.dataset.inv; render(); return; }
+  const ig = e.target.closest("[data-inv-go]"); if (ig) { ui.inv = ig.dataset.invGo; }
+  const im = e.target.closest("[data-imp]"); if (im) { ui.findImp = im.dataset.imp; render(); return; }
+  const id_ = e.target.closest("[data-idea]"); if (id_) { ui.ideaState = id_.dataset.idea; render(); return; }
   const g = e.target.closest("[data-go]"); if (g) go(g.dataset.go);
 });
 document.addEventListener("keydown", e => { const g = e.target.closest && e.target.closest("[data-go]"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); go(g.dataset.go); } });

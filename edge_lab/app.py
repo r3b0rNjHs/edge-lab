@@ -21,6 +21,7 @@ from .okx import OkxError, OkxRest
 from .recorder import MarketRecorder
 from .summary import build_summary, next_run
 from .audit import summary_lines as audit_lines
+from .lab_view import EVERY as LAB_EVERY, build as lab_build
 from .brain.shadow import Shadow, summary_line as shadow_line
 from . import hyperliquid as hl, venues
 from .news import NewsRecorder
@@ -364,6 +365,14 @@ class App:
                                  "upcoming": self.news.upcoming(now, hours=36)}
             except Exception:  # noqa: BLE001
                 log.exception("error leyendo noticias")
+        if now - getattr(self, "_lab_ts", 0) > LAB_EVERY or getattr(self, "_lab", None) is None:
+            try:
+                self._lab = lab_build(self.s.data_dir, now, self.s.timezone, self.brain, names=list(self.strategies))
+            except Exception:  # noqa: BLE001
+                log.exception("panel: no se pudo preparar el laboratorio")
+                self._lab = None
+            self._lab_ts = now
+        extra["lab"] = self._lab
         extra["director"] = self.director_view
         extra["execution"] = self.executor.summary()
         return build_state(self.ledger, self.market, self.recorder, self.strategies, self.s.feed_mode, self.started,

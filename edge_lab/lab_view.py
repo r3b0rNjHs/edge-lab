@@ -1,0 +1,129 @@
+"""Lo que el panel necesita del «laboratorio que piensa»: auditoría, cerebro, calendario, ideas, fechas y
+comparador. Es caro de calcular (lee varias bases), así que el panel lo pide cada `EVERY` segundos y no cada 15 s."""
+
+from __future__ import annotations
+
+import json
+import logging
+import time
+from pathlib import Path
+
+log = logging.getLogger(__name__)
+EVERY = 300
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def calendar(now: float, tz: str) -> list[dict]:
+    from .reviews import REVIEWS, today
+
+    d = today(now, tz)
+    return [{"date": w.isoformat(), "what": what, "how": how, "days": (w - d).days} for w, what, how in REVIEWS]
+
+
+def reviews_by_strategy(cal: list[dict], names) -> dict:
+    """Primera revisión de cada estrategia, sacada del comando «analizar …» del calendario."""
+    import re
+
+    out: dict = {}
+    for r in sorted(cal, key=lambda x: x["date"]):
+        m = re.search(r"analizar ([\w /]+)", r["how"])
+        if not m:
+            continue
+        for tok in [t for t in re.split(r"[ /]+", m.group(1)) if t]:
+            hits = ([n for n in names if re.fullmatch(r"market_maker_v\d+", n) or n == "market_maker_adapt"]
+                    if tok == "market_maker_vN" else [tok] if tok in names else [])
+            for n in hits:
+                out.setdefault(n, {"date": r["date"], "days": r["days"], "what": r["what"]})
+    return out
+
+
+def registry() -> dict:
+    from .registry import CHANGES, CREATED, DATA
+
+    return {"created": {k: {"ts": v[0], "what": v[1]} for k, v in CREATED.items()},
+            "changes": [{"ts": t, "strategies": list(s), "what": w} for t, s, w in CHANGES],
+            "data": [{"ts": t, "what": w} for t, w in DATA]}
+
+
+def ideas() -> list[dict]:
+    from .ideas import load
+
+    return [{k: i.get(k, "") for k in ("id", "fecha", "familia", "idea", "regla", "estado", "resultado", "donde",
+                                        "origen")} for i in load()]
+
+
+def audit(data_dir: Path) -> dict | None:
+    p = data_dir / "audit" / "latest.json"
+    if not p.exists():
+        return None
+    rep = json.loads(p.read_text(encoding="utf-8"))
+    t = rep.get("tables", {})
+    return {"date": rep.get("date"), "ts": rep.get("ts"), "findings": rep.get("findings", []),
+            "adverse": t.get("adverse_selection"), "health": t.get("health"),
+            "strategies": {k: {x: v.get(x) for x in ("n", "mean", "wins", "account", "n_24h", "sum_24h")}
+                           for k, v in (t.get("strategies") or {}).items()}}
+
+
+def brain(data_dir: Path, engine=None) -> dict:
+    from .brain.memory import Memory
+    from .brain.shadow import evaluate, kinds, load_rows
+
+    out: dict = {"live": engine.summary()["counts"] if engine else None, "models": [], "memory": [], "shadow": {}}
+    if engine is not None:
+        out["shadow_models"] = engine.summary().get("shadow_models", [])
+    for f in sorted((data_dir / "brain" / "models").glob("*_*.json")):
+        try:
+            m = json.loads(f.read_text())
+            out["models"].append({"file": f.name, "kind": m.get("kind"), "valid": bool(m.get("valid")),
+                                  "verdict": m.get("verdict"), "trained": m.get("trained"), "rows": m.get("rows"),
+                                  "sources": m.get("sources"), "threshold": m.get("threshold")})
+        except (OSError, ValueError):
+            continue
+    db = data_dir / "brain" / "memory.sqlite"
+    if db.exists():
+        mem = Memory(db)
+        try:
+            out["memory"] = mem.counts()
+            rows = load_rows(mem)
+            for k in kinds(rows):
+                e = evaluate(rows, k)
+                if e:
+                    out["shadow"][k] = e
+            out["live_24h"] = {r[0]: r[1] for r in mem.conn.execute(
+                "SELECT src, COUNT(*) FROM opportunities WHERE ts>=? AND src LIKE 'vivo%' GROUP BY src",
+                (time.time() - 86400,))}
+        finally:
+            mem.close()
+    return out
+
+
+def diaries(limit: int = 10) -> list[dict]:
+    out = []
+    for f in sorted((ROOT / "docs" / "investigador" / "diario").glob("20*.md"), reverse=True)[:limit]:
+        text = f.read_text(encoding="utf-8")
+        out.append({"date": f.stem, "text": text[:4000]})
+    return out
+
+
+def compare_lines(data_dir: Path, now: float) -> list[str] | None:
+    from .compare import PARTIAL_CUTOFF, report
+
+    db = data_dir / "ledger.sqlite"
+    return report(db, now, PARTIAL_CUTOFF) if db.exists() else None
+
+
+def build(data_dir: Path, now: float, tz: str = "Atlantic/Canary", engine=None, names=()) -> dict:
+    out: dict = {"ts": now, "investigator": {"schedule": "cada día a las 05:43 UTC (después de la auditoría de las "
+                                                          "04:20)", "repo": "https://github.com/r3b0rNjHs/edge-lab/pulls"}}
+    parts = {"calendar": lambda: calendar(now, tz), "registry": registry, "ideas": ideas,
+             "audit": lambda: audit(data_dir), "brain": lambda: brain(data_dir, engine),
+             "diaries": diaries, "compare": lambda: compare_lines(data_dir, now)}
+    for k, fn in parts.items():
+        try:
+            out[k] = fn()
+        except Exception:  # noqa: BLE001 — una pieza rota no deja al panel sin las demás
+            log.exception("panel: no se pudo preparar %s", k)
+            out[k] = None
+    if out.get("calendar"):
+        out["reviews"] = reviews_by_strategy(out["calendar"], list(names))
+    return out
