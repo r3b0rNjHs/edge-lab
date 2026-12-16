@@ -1,0 +1,74 @@
+"""Calendario único de revisiones: qué toca mirar y cuándo.
+
+Es la fuente que usan el resumen diario de Telegram (lo que toca hoy, lo atrasado y lo de los próximos días)
+y el comando `python -m edge_lab calendario`. La tabla «Calendario de revisiones» del ROADMAP debe tener las
+mismas fechas (lo comprueba un test). Cuando una revisión se hace, se quita de aquí y se apunta en el ROADMAP;
+mientras no se quite, el resumen diario la sigue mostrando como atrasada.
+"""
+
+from __future__ import annotations
+
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
+
+# (fecha, qué, cómo). Las fechas con «~» en el ROADMAP son aproximadas: aquí se fija un día concreto.
+REVIEWS: list[tuple[date, str, str]] = [
+    (date(2026, 12, 22), "Pieza C con una semana grabada; comparar v4 con v10",
+     "python research/mm_book.py --cada 30 · luego python research/mm_features.py"),
+    (date(2027, 1, 13), "🔁 Microtransacciones v2 (30 días)", "python -m edge_lab analizar market_maker_v2"),
+    (date(2027, 1, 14), "🔁 Microtransacciones v3-v10 y adaptativa (expectativa fijada: v4 > v6 > v5; "
+     "pares con y sin pausa parecidos; v10 = % por operación de la v4 con 2-3× rentabilidad y caídas; "
+     "antes/después de la ejecución parcial) + repetir mm_cooldown.py y mm_trend.py",
+     "python -m edge_lab analizar market_maker_vN"),
+    (date(2027, 1, 14), "🔀 Arbitraje (30 días desde el reinicio)", "python -m edge_lab analizar arbitrage"),
+    (date(2027, 1, 15), "💥 Liquidaciones (método fijado en RESULTS)", "python -m edge_lab liquidations"),
+    (date(2027, 1, 15), "📰 Noticias: ¿algún tipo de noticia anticipa el precio?", "estudio de eventos"),
+    (date(2027, 1, 15), "🧠 Pieza C: ¿hay ~2.000 operaciones para decidir el modelo de entrada?",
+     "research/mm_features.py y research/mm_book.py"),
+    (date(2027, 1, 23), "🌙 Hora mágica (40 días)", "python -m edge_lab analizar night_hour"),
+    (date(2027, 1, 31), "👤 Tú: abrir y verificar la cuenta de OKX EU (sin ingresar dinero)", "antes de febrero"),
+    (date(2027, 2, 12), "⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días)",
+     "python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid"),
+    (date(2027, 3, 10), "🌃🌏 Derivas nocturnas CME, internacional y Asia (60 noches)",
+     "python -m edge_lab analizar overnight / world_overnight / asia_overnight"),
+    (date(2027, 3, 15), "🌐 Radar de Hyperliquid: repetir el funding con más meses", "RESULTS §18"),
+    (date(2027, 4, 15), "📊 IBS EE. UU., IBS Nasdaq-100 y Corea en Hyperliquid (30 operaciones; antes si llegan)",
+     "python -m edge_lab analizar ibs / ibs_hl / ibs_hl_ewy"),
+    (date(2027, 9, 15), "📊 IBS Intel en Hyperliquid (20 operaciones)", "python -m edge_lab analizar ibs_hl_intc"),
+    (date(2027, 10, 15), "↩️ Reversión Tesla en Hyperliquid (12 operaciones)", "python -m edge_lab analizar rev_hl_tsla"),
+    (date(2027, 12, 15), "📉 RSI(2) S&P 500 (10 operaciones)", "python -m edge_lab analizar rsi2"),
+]
+
+
+def today(now: float, tz: str = "Atlantic/Canary") -> date:
+    return datetime.fromtimestamp(now, ZoneInfo(tz)).date()
+
+
+def split(now: float, ahead_days: int = 7, tz: str = "Atlantic/Canary"):
+    """Devuelve (atrasadas, hoy, próximas en `ahead_days` días)."""
+    d = today(now, tz)
+    late = [r for r in REVIEWS if r[0] < d]
+    due = [r for r in REVIEWS if r[0] == d]
+    soon = [r for r in REVIEWS if 0 < (r[0] - d).days <= ahead_days]
+    return late, due, soon
+
+
+def summary_lines(now: float, ahead_days: int = 7, tz: str = "Atlantic/Canary") -> list[str]:
+    late, due, soon = split(now, ahead_days, tz)
+    if not (late or due or soon):
+        nxt = next((r for r in REVIEWS if r[0] > today(now, tz)), None)
+        return [f"🗓️ Próxima revisión: {nxt[0]:%d/%m/%Y} · {nxt[1]}"] if nxt else []
+    out = ["🗓️ Calendario de revisiones:"]
+    out += [f"  ⏰ ATRASADA ({r[0]:%d/%m}) · {r[1]}" for r in late]
+    out += [f"  📌 HOY · {r[1]}" for r in due]
+    out += [f"  {r[0]:%d/%m} · {r[1]}" for r in soon]
+    return out
+
+
+def table(now: float, tz: str = "Atlantic/Canary") -> str:
+    d = today(now, tz)
+    rows = []
+    for when, what, how in REVIEWS:
+        mark = "⏰" if when < d else ("📌" if when == d else "  ")
+        rows.append(f"{mark} {when:%d/%m/%Y} · {what}\n      {how}")
+    return "\n".join(rows)

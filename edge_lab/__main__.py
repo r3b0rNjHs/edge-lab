@@ -33,6 +33,7 @@ def main() -> None:
     an.add_argument("estrategia", nargs="?", default="")
     an.add_argument("--eventos", type=int, default=25)
     sub.add_parser("liquidations")
+    sub.add_parser("calendario", help="fechas de revisión pendientes")
     bk = sub.add_parser("backup")
     bk.add_argument("dest", type=Path)
     sm = sub.add_parser("summary")
@@ -57,6 +58,12 @@ def main() -> None:
             print("Parada quitada: las órdenes vuelven a funcionar.")
         return
 
+    if args.cmd == "calendario":
+        import time as _t
+
+        from .reviews import table
+        print(table(_t.time()))
+        return
     if args.cmd == "analizar":
         from .analyze import report as analyze_report
 

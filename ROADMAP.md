@@ -1,7 +1,37 @@
 # Hoja de ruta
 
 Lista única de lo hecho, lo pendiente y las fechas de revisión, para no perder nada por el camino.
-Se actualiza en cada cambio. Las reglas de éxito de cada estrategia están en el README (fijadas de antemano).
+Se actualiza en cada cambio. Las fechas están juntas en «Calendario de revisiones». Las reglas de éxito de cada estrategia están en el README (fijadas de antemano).
+
+## Calendario de revisiones (lista única)
+
+Todo lo que hay que mirar en una fecha está aquí y en `edge_lab/reviews.py` (un test comprueba que coinciden).
+El resumen diario de Telegram muestra lo que toca hoy, lo atrasado y lo de los próximos 7 días (el semanal, 30);
+`python -m edge_lab calendario` lo lista entero. Al hacer una revisión: quitarla de los dos sitios y apuntar el
+resultado en su sección. Las fechas por número de operaciones son orientativas: se adelantan si se llega antes.
+
+| Fecha | Qué | Cómo |
+|---|---|---|
+| 22-12-2026 | Pieza C con una semana grabada; comparar v4 con v10 | `python research/mm_book.py --cada 30 · luego python research/mm_features.py` |
+| 13-01-2027 | 🔁 Microtransacciones v2 (30 días) | `python -m edge_lab analizar market_maker_v2` |
+| 14-01-2027 | 🔁 Microtransacciones v3-v10 y adaptativa (expectativa fijada: v4 > v6 > v5; pares con y sin pausa parecidos; v10 = % por operación de la v4 con 2-3× rentabilidad y caídas; antes/después de la ejecución parcial) + repetir mm_cooldown.py y mm_trend.py | `python -m edge_lab analizar market_maker_vN` |
+| 14-01-2027 | 🔀 Arbitraje (30 días desde el reinicio) | `python -m edge_lab analizar arbitrage` |
+| 15-01-2027 | 💥 Liquidaciones (método fijado en RESULTS) | `python -m edge_lab liquidations` |
+| 15-01-2027 | 📰 Noticias: ¿algún tipo de noticia anticipa el precio? | `estudio de eventos` |
+| 15-01-2027 | 🧠 Pieza C: ¿hay ~2.000 operaciones para decidir el modelo de entrada? | `research/mm_features.py y research/mm_book.py` |
+| 23-01-2027 | 🌙 Hora mágica (40 días) | `python -m edge_lab analizar night_hour` |
+| 31-01-2027 | 👤 Tú: abrir y verificar la cuenta de OKX EU (sin ingresar dinero) | `antes de febrero` |
+| 12-02-2027 | ⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días) | `python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid` |
+| 10-03-2027 | 🌃🌏 Derivas nocturnas CME, internacional y Asia (60 noches) | `python -m edge_lab analizar overnight / world_overnight / asia_overnight` |
+| 15-03-2027 | 🌐 Radar de Hyperliquid: repetir el funding con más meses | `RESULTS §18` |
+| 15-04-2027 | 📊 IBS EE. UU., IBS Nasdaq-100 y Corea en Hyperliquid (30 operaciones; antes si llegan) | `python -m edge_lab analizar ibs / ibs_hl / ibs_hl_ewy` |
+| 15-09-2027 | 📊 IBS Intel en Hyperliquid (20 operaciones) | `python -m edge_lab analizar ibs_hl_intc` |
+| 15-10-2027 | ↩️ Reversión Tesla en Hyperliquid (12 operaciones) | `python -m edge_lab analizar rev_hl_tsla` |
+| 15-12-2027 | 📉 RSI(2) S&P 500 (10 operaciones) | `python -m edge_lab analizar rsi2` |
+
+Vigilancia continua (sin fecha): cualquier operación de microtransacciones peor que −6 % sale en el resumen
+diario con 🚨 para revisarla (fijado al lanzar la v4). Retraso de los datos por exchange: cada semana, en el
+resumen semanal.
 
 ## En marcha en el laboratorio (papel, 100 $ ficticios cada una)
 

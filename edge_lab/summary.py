@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from .ledger import Ledger
+from .reviews import summary_lines as review_lines
 
 LABELS = {
     "night_hour": "🌙 Hora mágica",
@@ -98,6 +99,16 @@ def build_summary(state: dict, ledger: Ledger, now: float, weekly: bool = False,
         if weekly:
             for c in crit:
                 lines.append(f"   {'✅' if c.get('ok') else '⏳'} {c['label']}: {_crit_value(c)}")
+    # aviso fijado al lanzar la v4: cualquier operación de microtransacciones peor que −6 % se revisa
+    big = [(name, t) for name in sorted(state.get("strategies", {})) if name.startswith("market_maker")
+           for t in period_trades(ledger, name, since) if (t.get("net_ret") or 0) < -0.06]
+    if big:
+        lines += ["", "🚨 Operaciones de microtransacciones peores que −6 % (revisar):"]
+        for name, t in big[:8]:
+            when = datetime.fromtimestamp(t["exit_ts"], ZoneInfo(tz))
+            lines.append(f"  {LABELS.get(name, name)} · {t['inst']} · {_pct(t['net_ret'])} · {when:%d/%m %H:%M}")
+    lines.append("")
+    lines += review_lines(now, 30 if weekly else 7, tz)
     lines.append("")
 
     # salud del laboratorio
