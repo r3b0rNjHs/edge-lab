@@ -1,0 +1,320 @@
+"""El auditor (docs/investigador.md §3.1): cada noche busca puntos débiles y fuertes con reglas FIJAS, sin IA.
+
+Siempre mira lo mismo y de la misma forma, para que lo que diga no dependa de cómo se pregunte:
+
+1. Resultado de cada estrategia (últimas 24 h y total).
+2. Atribución: dónde se gana y dónde se pierde (motivo de cierre, moneda, hora, lado y duración).
+3. Cambio de comportamiento: últimos 7 días frente a lo anterior.
+4. Pérdidas grandes del día.
+5. Selección adversa en las microtransacciones: cómo se mueve el precio justo después de cada ejecución.
+6. Salud: errores, reinicios, estrategias que dejaron de apuntar su capital, cerebro.
+
+Cada hallazgo lleva su número de casos y la etiqueta «evidencia» (≥ 30 casos y |t| ≥ 2) o «indicio». Escribe
+data/audit/AAAA-MM-DD.json y .md (van a la copia de seguridad, y de ahí al investigador) y latest.json, que lee el
+resumen diario. Los umbrales se fijaron el 16-12-2026 y no se cambian a la vista de lo que salga.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import sqlite3
+import statistics
+from collections import defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+
+DAY = 86400
+MIN_TRIPS = 10              # operaciones mínimas para atribuir
+CONCENTRATED = 0.5          # un grupo con ≥ 50 % de lo perdido …
+CONC_MAX_SHARE = 0.3        # … con ≤ 30 % de las operaciones es un punto débil
+BIG_LOSS = -0.06            # operación peor que −6 % (el aviso fijado con la v4)
+ADVERSE_SECS = 60           # selección adversa: precio 60 s después de ejecutar
+ADVERSE_MIN = 20            # ejecuciones mínimas para medirla
+ADVERSE_BAD_BP = 5.0        # en contra más de 5 pb de media
+STALE_SECS = 12 * 3600      # una estrategia que no apunta su capital en 12 h (con mercado cerrado y posición
+                            # abierta no hay precio y no se apunta: el fin de semana puede saltar sin ser un fallo)
+EVIDENCE_N, EVIDENCE_T = 30, 2.0
+
+
+def _t(xs: list[float]) -> float:
+    if len(xs) < 2:
+        return 0.0
+    sd = statistics.pstdev(xs)
+    return statistics.mean(xs) / (sd / math.sqrt(len(xs))) if sd > 0 else 0.0
+
+
+def _level(n: int, t: float) -> str:
+    return "evidencia" if n >= EVIDENCE_N and abs(t) >= EVIDENCE_T else "indicio"
+
+
+def _hold_bucket(secs: float) -> str:
+    for lim, name in ((60, "< 1 min"), (600, "1-10 min"), (1800, "10-30 min"), (4 * 3600, "30 min-4 h")):
+        if secs < lim:
+            return name
+    return "> 4 h"
+
+
+def _reason(note: str | None) -> str:
+    parts = (note or "").split()
+    return " ".join(parts[1:]) if len(parts) > 1 and parts[0] in ("buy", "sell", "long", "short") else (note or "—")
+
+
+def _side(note: str | None) -> str:
+    p = (note or "").split()
+    return p[0] if p and p[0] in ("buy", "sell", "long", "short") else "—"
+
+
+DIMENSIONS = {
+    "motivo de cierre": lambda r: _reason(r["note"]),
+    "moneda": lambda r: r["inst"],
+    "hora UTC": lambda r: f"{datetime.fromtimestamp(r['entry_ts'], timezone.utc).hour:02d} h",
+    "lado": lambda r: _side(r["note"]),
+    "duración": lambda r: _hold_bucket((r["exit_ts"] or r["entry_ts"]) - r["entry_ts"]),
+}
+
+
+def attribution(trips: list[dict]) -> list[dict]:
+    """Para cada dimensión, el grupo que más pierde y el que más gana."""
+    out = []
+    loss_total = -sum(r["net_ret"] for r in trips if r["net_ret"] < 0)
+    for dim, key in DIMENSIONS.items():
+        groups: dict[str, list[float]] = defaultdict(list)
+        for r in trips:
+            groups[key(r)].append(r["net_ret"])
+        if len(groups) < 2:
+            continue
+        stats = {g: (sum(v), len(v), -sum(x for x in v if x < 0)) for g, v in groups.items()}
+        worst = min(stats, key=lambda g: stats[g][0])
+        best = max(stats, key=lambda g: stats[g][0])
+        s, n, lost = stats[worst]
+        share_loss = lost / loss_total if loss_total > 0 else 0.0
+        out.append({"dim": dim, "worst": worst, "worst_sum": s, "worst_n": n, "worst_share_loss": share_loss,
+                    "worst_share_n": n / len(trips), "worst_t": _t(groups[worst]),
+                    "best": best, "best_sum": stats[best][0], "best_n": stats[best][1], "best_t": _t(groups[best])})
+    return out
+
+
+def adverse_selection(market_dir: Path, fills: list[dict]) -> dict | None:
+    """Movimiento del precio medio ADVERSE_SECS después de cada ejecución maker, en pb y con signo: < 0 = en contra."""
+    if not fills or not market_dir.exists():
+        return None
+    from .brain.data import load_micro
+
+    moves = []
+    by_inst: dict[str, list[dict]] = defaultdict(list)
+    for f in fills:
+        by_inst[f["inst"]].append(f)
+    for inst, fs in by_inst.items():
+        t0, t1 = min(f["ts"] for f in fs), max(f["ts"] for f in fs) + ADVERSE_SECS + 5
+        try:
+            m = load_micro(market_dir, inst, t0 - 5, t1)
+        except sqlite3.Error:
+            continue
+        if not len(m.b_ts):
+            continue
+        mid = (m.bid + m.ask) / 2
+        for f in fs:
+            k = np.searchsorted(m.b_ts, f["ts"] + ADVERSE_SECS)
+            if k >= len(m.b_ts) or m.b_ts[k] - (f["ts"] + ADVERSE_SECS) > 5:
+                continue
+            sign = 1 if f["side"] == "buy" else -1
+            moves.append(sign * (mid[k] / f["px"] - 1) * 1e4)
+    if not moves:
+        return None
+    return {"n": len(moves), "mean_bp": float(np.mean(moves)), "t": _t(moves),
+            "share_against": float(np.mean(np.array(moves) < 0))}
+
+
+def _f(kind: str, importance: str, strategy: str | None, text: str, n: int | None = None,
+       level: str | None = None, **data) -> dict:
+    return {"kind": kind, "importance": importance, "strategy": strategy, "text": text, "n": n, "level": level,
+            "data": data}
+
+
+def run(data_dir: Path, now: float, labels: dict | None = None) -> dict:
+    labels = labels or {}
+    lab = lambda s: labels.get(s, s)  # noqa: E731
+    db = data_dir / "ledger.sqlite"
+    findings: list[dict] = []
+    tables: dict = {"strategies": {}}
+    if not db.exists():
+        return {"date": _day(now), "ts": now, "findings": [], "tables": tables}
+    c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    c.row_factory = sqlite3.Row
+    trips_all = [dict(r) for r in c.execute(
+        "SELECT strategy, inst, entry_ts, exit_ts, net_ret, note FROM round_trips "
+        "WHERE status='closed' AND net_ret IS NOT NULL ORDER BY exit_ts")]
+    by_strat: dict[str, list[dict]] = defaultdict(list)
+    for r in trips_all:
+        by_strat[r["strategy"]].append(r)
+
+    for s, trips in sorted(by_strat.items()):
+        day = [r for r in trips if r["exit_ts"] >= now - DAY]
+        nets = [r["net_ret"] for r in trips]
+        row = {"n": len(trips), "sum": sum(nets), "mean": statistics.mean(nets), "wins": sum(x > 0 for x in nets),
+               "n_24h": len(day), "sum_24h": sum(r["net_ret"] for r in day)}
+        tables["strategies"][s] = row
+        # 4. pérdidas grandes del día
+        for r in day:
+            if r["net_ret"] < BIG_LOSS:
+                findings.append(_f("pérdida grande", "alta", s,
+                                   f"{lab(s)}: {r['inst']} {r['net_ret']:+.2%} ({_reason(r['note'])}, "
+                                   f"{_hold_bucket(r['exit_ts'] - r['entry_ts'])})", 1, "indicio",
+                                   inst=r["inst"], net=r["net_ret"], exit_ts=r["exit_ts"]))
+        if len(trips) < MIN_TRIPS:
+            continue
+        # 2. atribución
+        att = attribution(trips)
+        row["attribution"] = att
+        for a in att:
+            if (a["worst_sum"] < 0 and a["worst_share_loss"] >= CONCENTRATED and a["worst_share_n"] <= CONC_MAX_SHARE):
+                findings.append(_f("punto débil", "media", s,
+                                   f"{lab(s)}: el {a['worst_share_loss']:.0%} de lo perdido viene de {a['dim']} = "
+                                   f"{a['worst']} ({a['worst_n']} de {len(trips)} operaciones, suma "
+                                   f"{a['worst_sum']:+.2%})", a["worst_n"], _level(a["worst_n"], a["worst_t"]),
+                                   dim=a["dim"], group=a["worst"]))
+            if a["best_sum"] > 0 and row["sum"] <= 0 and a["best_n"] >= MIN_TRIPS:
+                findings.append(_f("punto fuerte", "media", s,
+                                   f"{lab(s)}: pierde en total ({row['sum']:+.2%}) pero gana con {a['dim']} = "
+                                   f"{a['best']} ({a['best_n']} operaciones, suma {a['best_sum']:+.2%})",
+                                   a["best_n"], _level(a["best_n"], a["best_t"]), dim=a["dim"], group=a["best"]))
+        # 3. cambio de comportamiento
+        recent = [r["net_ret"] for r in trips if r["exit_ts"] >= now - 7 * DAY]
+        before = [r["net_ret"] for r in trips if r["exit_ts"] < now - 7 * DAY]
+        if len(recent) >= MIN_TRIPS and len(before) >= MIN_TRIPS:
+            diff = statistics.mean(recent) - statistics.mean(before)
+            se = math.sqrt(statistics.pvariance(recent) / len(recent) + statistics.pvariance(before) / len(before))
+            t = diff / se if se > 0 else 0.0
+            if abs(t) >= EVIDENCE_T:
+                findings.append(_f("cambio", "media", s,
+                                   f"{lab(s)}: en los últimos 7 días gana {statistics.mean(recent):+.3%} por operación "
+                                   f"frente a {statistics.mean(before):+.3%} antes ({'mejor' if diff > 0 else 'peor'})",
+                                   len(recent), _level(len(recent), t), t=t))
+
+    # 5. selección adversa (microtransacciones, ejecuciones maker de las últimas 24 h)
+    fills = [dict(r) for r in c.execute(
+        "SELECT ts, strategy, inst, side, px FROM fills WHERE ts>=? AND liquidity='maker' AND strategy LIKE "
+        "'market_maker%'", (now - DAY,))]
+    seen: dict[tuple, dict] = {}
+    for f in fills:  # varias versiones ejecutan a la vez en la misma moneda: contar cada ejecución de mercado una vez
+        seen.setdefault((f["inst"], f["side"], round(f["ts"]), f["px"]), f)
+    adv = adverse_selection(data_dir / "market", list(seen.values()))
+    tables["adverse_selection"] = adv
+    if adv and adv["n"] >= ADVERSE_MIN and adv["mean_bp"] <= -ADVERSE_BAD_BP:
+        findings.append(_f("selección adversa", "alta", None,
+                           f"Microtransacciones: {ADVERSE_SECS} s después de cada ejecución el precio va en contra "
+                           f"{-adv['mean_bp']:.1f} pb de media ({adv['share_against']:.0%} de las veces en contra)",
+                           adv["n"], _level(adv["n"], adv["t"]), **adv))
+
+    # 6. salud
+    ev = [dict(r) for r in c.execute("SELECT ts, level, strategy, message FROM events WHERE ts>=? ORDER BY ts",
+                                     (now - DAY,))]
+    errors = [e for e in ev if e["level"] == "error"]
+    starts = [e for e in ev if "laboratorio iniciado" in (e["message"] or "")]
+    tables["health"] = {"errors_24h": len(errors), "restarts_24h": len(starts)}
+    if errors:
+        findings.append(_f("salud", "alta", None, f"{len(errors)} errores en 24 h. Último: {errors[-1]['message'][:140]}",
+                           len(errors)))
+    if len(starts) >= 3:
+        findings.append(_f("salud", "media", None, f"{len(starts)} reinicios del laboratorio en 24 h", len(starts)))
+    last_eq = {r[0]: r[1] for r in c.execute("SELECT strategy, MAX(ts) FROM equity GROUP BY strategy")}
+    halted = {e["strategy"] for e in c.execute("SELECT strategy FROM events WHERE message LIKE 'detenido%'")}
+    live = {s: ts for s, ts in last_eq.items() if s not in halted and now - ts < 30 * DAY}
+    newest = max(live.values(), default=now)
+    if live and now - newest > 3600:  # nada apunta desde hace más de 1 h: el laboratorio está parado
+        findings.append(_f("salud", "alta", None, f"El laboratorio no apunta nada desde hace "
+                                                  f"{(now - newest) / 3600:.0f} h: ¿está parado?", None))
+    else:
+        for s, ts in sorted(live.items()):
+            if now - ts > STALE_SECS:
+                findings.append(_f("salud", "media", s, f"{lab(s)}: no apunta su capital desde hace "
+                                                        f"{(now - ts) / 3600:.0f} h", None))
+    c.close()
+
+    # cerebro
+    brain = data_dir / "brain" / "memory.sqlite"
+    if brain.exists():
+        from .brain.memory import Memory
+        from .brain.shadow import summary_line
+
+        mem = Memory(brain)
+        rows = mem.conn.execute("SELECT src, COUNT(*) FROM opportunities WHERE ts>=? AND src LIKE 'vivo%' GROUP BY src",
+                                (now - DAY,)).fetchall()
+        tables["brain"] = {r[0]: r[1] for r in rows}
+        line = summary_line(mem, now, now - 7 * DAY)
+        mem.close()
+        if line:
+            findings.append(_f("cerebro", "baja", None, line.removeprefix("🧠 ")))
+
+    order = {"alta": 0, "media": 1, "baja": 2}
+    findings.sort(key=lambda f: (order[f["importance"]], f["kind"]))
+    return {"date": _day(now), "ts": now, "findings": findings, "tables": tables}
+
+
+def _day(ts: float) -> str:
+    return datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d")
+
+
+def to_markdown(rep: dict, labels: dict | None = None) -> str:
+    labels = labels or {}
+    lines = [f"# Auditoría {rep['date']}", "",
+             "Reglas fijas (edge_lab/audit.py). «evidencia» = ≥ 30 casos y |t| ≥ 2; si no, «indicio».", ""]
+    lines.append("## Hallazgos")
+    if not rep["findings"]:
+        lines.append("- Nada que señalar.")
+    for f in rep["findings"]:
+        extra = f" · {f['n']} casos · {f['level']}" if f.get("n") and f.get("level") else ""
+        lines.append(f"- **{f['importance']}** · {f['kind']}: {f['text']}{extra}")
+    lines += ["", "## Estrategias", "", "| Estrategia | Operaciones | Suma | Media | Ganadoras | 24 h | Suma 24 h |",
+              "|---|---|---|---|---|---|---|"]
+    for s, r in sorted(rep["tables"].get("strategies", {}).items(), key=lambda x: -x[1]["sum"]):
+        lines.append(f"| {labels.get(s, s)} | {r['n']} | {r['sum']:+.2%} | {r['mean']:+.3%} | "
+                     f"{r['wins'] / r['n']:.0%} | {r['n_24h']} | {r['sum_24h']:+.2%} |")
+    adv = rep["tables"].get("adverse_selection")
+    if adv:
+        lines += ["", f"Selección adversa (microtransacciones, 24 h): {adv['n']} ejecuciones · precio a los "
+                      f"{ADVERSE_SECS} s {adv['mean_bp']:+.1f} pb de media · {adv['share_against']:.0%} en contra"]
+    h = rep["tables"].get("health")
+    if h:
+        lines.append(f"Salud: {h['errors_24h']} errores y {h['restarts_24h']} reinicios en 24 h")
+    if rep["tables"].get("brain") is not None:
+        lines.append(f"Cerebro (24 h): {rep['tables']['brain'] or 'sin oportunidades en vivo'}")
+    return "\n".join(lines) + "\n"
+
+
+def write(data_dir: Path, rep: dict, labels: dict | None = None) -> Path:
+    out = data_dir / "audit"
+    out.mkdir(parents=True, exist_ok=True)
+    js = json.dumps(rep, ensure_ascii=False, indent=1, default=float)
+    (out / f"{rep['date']}.json").write_text(js, encoding="utf-8")
+    (out / "latest.json").write_text(js, encoding="utf-8")
+    p = out / f"{rep['date']}.md"
+    p.write_text(to_markdown(rep, labels), encoding="utf-8")
+    return p
+
+
+def summary_lines(data_dir: Path, now: float, max_items: int = 4) -> list[str]:
+    """Para el resumen diario: lo más importante de la última auditoría (si es de las últimas 30 h)."""
+    p = data_dir / "audit" / "latest.json"
+    if not p.exists():
+        return []
+    try:
+        rep = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    if now - rep.get("ts", 0) > 30 * 3600:
+        return []
+    fs = [f for f in rep["findings"] if f["importance"] != "baja"]
+    if not fs:
+        return [f"🔎 Auditor ({rep['date']}): nada que señalar."]
+    alta = sum(1 for f in fs if f["importance"] == "alta")
+    out = [f"🔎 Auditor ({rep['date']}): {len(fs)} hallazgos, {alta} importantes"]
+    for f in fs[:max_items]:
+        tag = f" ({f['n']} casos, {f['level']})" if f.get("n") and f.get("level") else ""
+        out.append(f"  • {f['text'][:170]}{tag}")
+    if len(fs) > max_items:
+        out.append(f"  … y {len(fs) - max_items} más: python -m edge_lab auditar")
+    return out

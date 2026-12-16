@@ -20,6 +20,7 @@ from .notify import Notifier
 from .okx import OkxError, OkxRest
 from .recorder import MarketRecorder
 from .summary import build_summary, next_run
+from .audit import summary_lines as audit_lines
 from .brain.shadow import Shadow, summary_line as shadow_line
 from . import hyperliquid as hl, venues
 from .news import NewsRecorder
@@ -444,9 +445,15 @@ class App:
                 except Exception:  # noqa: BLE001 — sin la línea del cerebro el resumen sigue
                     log.exception("cerebro: no se pudo resumir la sombra")
                     brain = None
-                self.notifier(build_summary(state, self.ledger, now, tz=self.s.timezone, brain=brain))
+                try:
+                    audit = audit_lines(self.s.data_dir, now)
+                except Exception:  # noqa: BLE001
+                    log.exception("auditor: no se pudo leer la última auditoría")
+                    audit = None
+                self.notifier(build_summary(state, self.ledger, now, tz=self.s.timezone, brain=brain, audit=audit))
                 if day.weekday() == self.s.weekly_day:
-                    self.notifier(build_summary(state, self.ledger, now, weekly=True, tz=self.s.timezone, brain=brain))
+                    self.notifier(build_summary(state, self.ledger, now, weekly=True, tz=self.s.timezone, brain=brain,
+                                                audit=audit))
                 self.ledger.kv_set("summary.last_day", day.strftime("%Y-%m-%d"))
             except Exception:  # noqa: BLE001
                 log.exception("error generando el resumen")

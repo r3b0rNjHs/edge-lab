@@ -23,6 +23,8 @@ textos, logs y documentación en español).
 - `edge_lab/brain/`: el cerebro (`docs/cerebro.md`). `features.py` es el ÚNICO código de variables para vivo,
   grabadora e historial: no calcular variables en otro sitio.
 - `research/` contiene los backtests que justifican cada estrategia (`RESULTS.md`).
+- `research/ideas.json`: registro de TODO lo probado y pendiente (`docs/investigador.md`). Apuntar cada idea con su regla
+  antes de probarla. `edge_lab/audit.py`: el auditor nocturno con reglas fijas.
 - `ROADMAP.md`: lo pendiente y las fechas de revisión. Actualizarlo en cada cambio.
 - `edge_lab/registry.py`: fecha de creación de cada estrategia y de cada cambio que afecte a sus resultados (y
   desde cuándo hay cada dato grabado). Apuntar ahí toda estrategia nueva y todo cambio. Las fechas de revisión van en

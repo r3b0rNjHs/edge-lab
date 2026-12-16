@@ -43,7 +43,7 @@ Hay dos piezas, porque el VPS tiene los datos y el plan de Claude tiene la intel
 cosas.
 
 ```
-VPS (cada noche, sin IA, gratis)              Nube (cada semana, Claude con el plan del usuario)
+VPS (cada noche, sin IA, gratis)              Nube (cada día, Claude con el plan del usuario)
 ┌──────────────────────────────┐              ┌──────────────────────────────────────────────┐
 │ Auditor                      │   copia de   │ Investigador                                 │
 │ · reglas fijas que buscan    │  seguridad   │ · lee el auditor, el diario y las ideas      │
@@ -77,10 +77,10 @@ El auditor escribe `audit/AAAA-MM-DD.json` (cifras) y `.md` (texto), que van a l
 Telegram solo lo que salta un umbral fijado. Cada hallazgo lleva un **tamaño de muestra** y la etiqueta «indicio» o
 «evidencia», para no confundir el ruido con la señal.
 
-### 3.2 El investigador (nube, cada semana, Claude)
+### 3.2 El investigador (nube, cada día, Claude)
 
 Una **tarea programada de Claude Code** (un tipo de sesión en la nube como esta), con el plan del usuario y sin
-pagar API. Cada semana:
+pagar API. Cada día (decisión del usuario del 16-12; el diseño proponía cada semana), después de la auditoría:
 
 1. **Lee:** el repositorio, la copia de seguridad (registro, noticias, memoria del cerebro y auditorías), el diario
    anterior y el **registro de ideas**.
@@ -137,9 +137,9 @@ y por eso estas reglas son la parte más importante del diseño:
 
 - **No crea rentabilidad de la nada.** Si el mercado no tiene un hueco aprovechable con nuestros costes, lo que hará
   es demostrarlo antes y mejor. Eso también ahorra dinero.
-- **El plan Pro tiene límites de uso.** Una sesión semanal larga es razonable; una diaria puede chocar con el uso
-  normal del usuario. Por eso lo diario lo hace el auditor sin IA, y la IA trabaja una vez a la semana. Se puede
-  ajustar.
+- **El plan Pro tiene límites de uso.** El usuario eligió una sesión diaria (16-12). Para que no choque con su uso
+  normal, la sesión es acotada (1-3 ideas, sin rehacer lo que ya hizo) y a una hora en que no la usa; si se queda
+  corta o molesta, se pasa a días alternos o semanal.
 - **No ve la grabadora entera** (no cabe en la copia de seguridad): ve lo que el auditor resume y la memoria del
   cerebro. Si una idea necesita la grabadora, la propuesta incluye el script para ejecutarlo en el VPS.
 - **Puede equivocarse programando:** por eso todo pasa por tests, por PR y por el usuario.
@@ -151,10 +151,17 @@ y por eso estas reglas son la parte más importante del diseño:
 | **A. Auditor** | `edge_lab/audit.py` con las reglas de la §3.1; lo lanza la copia nocturna; `python -m edge_lab auditar`; avisos por Telegram | Puntos débiles y fuertes cada mañana, sin IA |
 | **B. Registro de ideas** | `research/ideas.json` con las ideas ya probadas en estas semanas (para que no se repitan) y las pendientes | Memoria de la investigación |
 | **C. Instrucciones del investigador** | `docs/investigador/INSTRUCCIONES.md`: el ciclo, las reglas de la §4 y qué puede y qué no puede tocar | Un investigador predecible |
-| **D. Tarea programada** | Sesión semanal en la nube con este repositorio y el de copias; aviso al móvil | El ciclo en marcha |
+| **D. Tarea programada** | Sesión diaria en la nube con este repositorio y el de copias; aviso al móvil | El ciclo en marcha |
 | **E. Marcador** | Sección en el panel y en el resumen semanal: ideas probadas, versiones propuestas y cuáles ganan en papel | Saber si el investigador sirve |
 
 Orden: A → B → C → D → E. A y B son útiles por sí solos, aunque D no llegue a funcionar.
+
+**Hecho (16-12-2026):**
+- **A. Auditor:** `edge_lab/audit.py`. Lo lanza `deploy/backup.sh` cada noche antes de la copia; también
+  `python -m edge_lab auditar`. Escribe `data/audit/AAAA-MM-DD.json` y `.md` (van a la copia en `audit/`) y
+  `latest.json`, del que el resumen diario saca la línea 🔎 con lo más importante. Umbrales fijados en el código.
+- **B. Registro de ideas:** `research/ideas.json` con 39 ideas (15 descartadas, 12 en papel, 3 probadas, 3 en
+  prueba y 6 pendientes); `python -m edge_lab ideas [estado]`. Un test comprueba que es válido.
 
 **Criterio para juzgar al investigador** (fijado hoy): a los 3 meses de estar en marcha, al menos una versión
 propuesta por él gana en papel a la versión de la que salió, con su regla de revisión. Si no, se revisa el

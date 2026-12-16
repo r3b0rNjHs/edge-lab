@@ -405,7 +405,7 @@ sección 7.
   monedas del escáner y lo que se veía en cada entrada real de la v4, sin decidir nada. Se etiqueta y se copia cada
   noche. `research/brain_build.py` reconstruye desde la grabadora y desde 30 días de velas. Detalle en
   `docs/cerebro.md` §12. Fase 2 (16-12): `research/brain_train.py`; con el historial (solo velas) **no pasa**: LightGBM evita el 76 % de las pérdidas grandes pero quita el 73 % de las ganadoras (AUC ≈ 0,5). **Siguiente:** repetir con la grabadora el 22-12 (`brain_train.py --fuente grabadora`). Fase 3 (16-12): el cerebro opina a la sombra en cada oportunidad en vivo con el último modelo de cada tipo, sin decidir; `python -m edge_lab cerebro sombra` y una línea 🧠 en el resumen diario; revisión el 14-01-2027.
-- **Investigador** (`docs/investigador.md`, 16-12): que el laboratorio haga el ciclo de investigación solo. Auditor nocturno en el VPS (sin IA) más una tarea semanal de Claude en la nube que propone versiones nuevas en un PR; el usuario aprueba. Pasos A-E; pendiente de que el usuario dé el visto bueno.
+- **Investigador** (`docs/investigador.md`, 16-12): que el laboratorio haga el ciclo de investigación solo. Auditor nocturno en el VPS (sin IA) más una tarea semanal de Claude en la nube que propone versiones nuevas en un PR; el usuario aprueba. El usuario lo quiere **diario** (16-12). Hechos A (auditor: `python -m edge_lab auditar`, cada noche con la copia, línea 🔎 en el resumen) y B (registro de ideas: `research/ideas.json`, `python -m edge_lab ideas`). Siguiente: C (instrucciones) y D (tarea diaria en la nube).
 
 ## Capa adaptativa (propuesta, 15-12-2026)
 

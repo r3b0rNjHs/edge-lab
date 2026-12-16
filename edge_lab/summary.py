@@ -65,7 +65,8 @@ def period_trades(ledger: Ledger, name: str, since: float) -> list[dict]:
 
 
 def build_summary(state: dict, ledger: Ledger, now: float, weekly: bool = False,
-                  tz: str = "Atlantic/Canary", brain: str | None = None) -> str:
+                  tz: str = "Atlantic/Canary", brain: str | None = None,
+                  audit: list[str] | None = None) -> str:
     days = 7 if weekly else 1
     since = now - days * 86400
     local = datetime.fromtimestamp(now, ZoneInfo(tz))
@@ -107,6 +108,8 @@ def build_summary(state: dict, ledger: Ledger, now: float, weekly: bool = False,
         for name, t in big[:8]:
             when = datetime.fromtimestamp(t["exit_ts"], ZoneInfo(tz))
             lines.append(f"  {LABELS.get(name, name)} · {t['inst']} · {_pct(t['net_ret'])} · {when:%d/%m %H:%M}")
+    if audit:
+        lines += ["", *audit]
     if brain:
         lines += ["", brain]
     lines.append("")

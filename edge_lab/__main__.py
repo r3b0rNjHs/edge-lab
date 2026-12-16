@@ -36,6 +36,9 @@ def main() -> None:
     sub.add_parser("calendario", help="fechas de revisión pendientes")
     br = sub.add_parser("cerebro", help="memoria del cerebro: estado, etiquetar lo pendiente o medir la sombra")
     br.add_argument("accion", nargs="?", default="estado", choices=["estado", "etiquetar", "sombra"])
+    sub.add_parser("auditar", help="auditoría con reglas fijas: puntos débiles y fuertes (la lanza la copia nocturna)")
+    ideas_ = sub.add_parser("ideas", help="registro de ideas: lo probado y lo pendiente")
+    ideas_.add_argument("estado", nargs="?", help="filtrar por estado (pendiente, probada, papel, descartada…)")
     cmp_ = sub.add_parser("comparar", help="compara las versiones de microtransacciones (revisión del 14-01)")
     cmp_.add_argument("--corte", help="despliegue de la ejecución parcial, AAAA-MM-DDTHH:MM en UTC")
     bk = sub.add_parser("backup")
@@ -67,6 +70,20 @@ def main() -> None:
 
         from .reviews import table
         print(table(_t.time()))
+        return
+    if args.cmd == "auditar":
+        import time as _t
+
+        from .audit import run as audit_run, write as audit_write
+        from .summary import LABELS as _L
+        rep = audit_run(settings.data_dir, _t.time(), _L)
+        p = audit_write(settings.data_dir, rep, _L)
+        print(p.read_text(encoding="utf-8"))
+        print(f"Guardado en {p}")
+        return
+    if args.cmd == "ideas":
+        from .ideas import load as ideas_load, table as ideas_table
+        print(ideas_table(ideas_load(), args.estado))
         return
     if args.cmd == "cerebro":
         import time as _t

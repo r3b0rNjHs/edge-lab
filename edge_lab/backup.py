@@ -84,6 +84,18 @@ def run(data_dir: Path, repo: Path) -> list[str]:
     brain = data_dir / "brain" / "memory.sqlite"
     if brain.exists():
         done.append(f"cerebro: {export_brain(brain, repo / 'brain', time.time())} días actualizados")
+    audit = data_dir / "audit"
+    if audit.exists():  # auditorías del auditor nocturno (las lee el investigador)
+        import shutil
+
+        (repo / "audit").mkdir(parents=True, exist_ok=True)
+        n = 0
+        for f in audit.glob("20*.*"):
+            dst = repo / "audit" / f.name
+            if not dst.exists() or dst.read_bytes() != f.read_bytes():
+                shutil.copyfile(f, dst)
+                n += 1
+        done.append(f"auditorías: {n} archivos nuevos o cambiados")
     for name in DATABASES:
         db = data_dir / name
         if db.exists():
