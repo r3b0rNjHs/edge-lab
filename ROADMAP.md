@@ -296,7 +296,15 @@ mejora → v4 en papel en paralelo; la v3 no se toca.
   segunda. Con ~0,09 % por operación, la v4 necesita ~110 ganadoras por cada pérdida del 10 %.
   Preparado `research/mm_trend.py`: filtro de tendencia de 1, 2 y 4 h (no ir contra un movimiento de X %) y límite de
   pérdida por moneda (tras perder > 2 % o > 5 %, 2, 6 o 24 h fuera), con el método de `mm_cooldown.py`. Muy pocas
-  pérdidas grandes: orienta, no prueba. **Pendiente:** ejecutarlo en el VPS (mejor cuando cierre el segundo corto).
+  pérdidas grandes: orienta, no prueba.
+- **Resultado (VPS 16-12, 525 entradas, 6 pérdidas grandes con las reglas de la v4, suma +0,033):**
+  - ❌ No ir contra un movimiento de horas: empeora casi siempre. Las entradas contra un movimiento > 5 % en 4 h son
+    de las mejores (+0,10 % de media, 0 pérdidas grandes).
+  - Sorpresa (vista después de mirar, hipótesis): 4 de las 6 pérdidas grandes llegan cuando el precio venía A FAVOR
+    > 2 % en 4 h (media −0,08 %, 205 entradas): el golpe llega cuando el movimiento se da la vuelta.
+  - Límite por moneda «pierde > 2 % → 24 h fuera»: suma +0,345 frente a +0,033, evita 5 de 6 pérdidas grandes, las
+    que quita perdían −0,21 % de media. No pasa la regla de las dos mitades por muy poco (mitad 1: 0,2203 frente a
+    0,2222) porque todas las pérdidas grandes cayeron en la mitad 2 (16-12): en la mitad 1 casi no actúa.
 
 ## Capa adaptativa (propuesta, 15-12-2026)
 
