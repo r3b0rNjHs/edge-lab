@@ -427,6 +427,11 @@ Resultado con el historial local (9 monedas, 30 días, 54.538 oportunidades, 1.3
 | Logística | — | — | — | — | ~0,5 | ❌ |
 | LightGBM | 4/4 | −4,43 / −16,51 | 76 % | 73 % (límite 40 %) | 0,50-0,57 | ❌ |
 
+En el VPS (16-12, 10 monedas, 57.666 oportunidades, 1.399 grandes), lo mismo: logística 4/4 bloques, −1,10 frente a
+−17,83, evita el 96 % y quita el 95 %; LightGBM 4/4, −2,07, evita el 84 % y quita el 80 %; AUC 0,49-0,58. Los dos
+❌. Prueba sencilla: si evita casi el mismo porcentaje de pérdidas grandes que de ganadoras, se comporta como no entrar
+al azar.
+
 Lectura: **con velas solas no se ven venir las pérdidas grandes.** El modelo apenas separa (AUC ≈ 0,5; la
 calibración es casi plana: lo que más riesgo predice pasa un 2,8 % frente a un 1,8 % de lo que menos). «Gana» porque
 deja de entrar en ~3 de cada 4 ocasiones y el historial es negativo incluso para la v4 sola, no porque acierte. Coincide
