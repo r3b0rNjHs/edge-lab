@@ -1,0 +1,91 @@
+"""Desde cuándo existe cada estrategia y qué cambios importantes ha tenido (para saber qué datos son comparables).
+
+Fechas en UTC, del código (commit). En el VPS una estrategia empieza a contar cuando se despliega: el informe
+`python -m edge_lab analizar <estrategia>` muestra las dos (creada en el código y primer dato real en el registro).
+Regla: toda estrategia nueva y todo cambio que afecte a sus resultados se apunta aquí (un test lo exige para las
+estrategias). Al comparar periodos, no mezclar datos de antes y después de un cambio sin decirlo.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+
+CREATED: dict[str, tuple[str, str]] = {
+    # nombre: (creada, qué es / commit)
+    "night_hour": ("2026-12-14 10:37", "v1 del laboratorio (2b794d2)"),
+    "trend": ("2026-12-14 10:37", "v1 del laboratorio (2b794d2)"),
+    "breakout": ("2026-12-14 11:37", "da6ebde"),
+    "market_maker": ("2026-12-14 11:37", "Microtransacciones v1 (da6ebde); detenida por su freno el 14-12"),
+    "lp_wide": ("2026-12-14 12:05", "01cf4ea"),
+    "lp_hedged": ("2026-12-14 12:05", "01cf4ea"),
+    "grid": ("2026-12-14 12:48", "702b1e8"),
+    "arbitrage": ("2026-12-14 12:48", "702b1e8; medición reiniciada el 15-12 12:37"),
+    "market_maker_v2": ("2026-12-14 15:29", "escáner de spreads y cierre fijo (e0cc7ec)"),
+    "overnight": ("2026-12-14 15:49", "af7031a"),
+    "world_overnight": ("2026-12-14 17:10", "85dc22d"),
+    "rsi2": ("2026-12-14 17:10", "85dc22d"),
+    "ibs": ("2026-12-14 17:27", "c17ef1a"),
+    "asia_overnight": ("2026-12-14 17:27", "c17ef1a"),
+    "ibs_hl": ("2026-12-14 17:36", "7697b47"),
+    "ibs_hl_ewy": ("2026-12-14 17:52", "9caab46"),
+    "ibs_hl_intc": ("2026-12-14 22:39", "5ada331"),
+    "rev_hl_tsla": ("2026-12-14 22:39", "5ada331"),
+    "market_maker_v3": ("2026-12-15 12:20", "v2 con stop 3 % y 30 min (f80b920)"),
+    "market_maker_v4": ("2026-12-15 17:48", "empate a los 30 min, 4 h, stop de catástrofe 10 % (0eeb6a6)"),
+    "market_maker_adapt": ("2026-12-15 17:58", "elige versión por moneda y se frena sola (a9feac6)"),
+    "market_maker_v5": ("2026-12-15 18:20", "v4 cerrando al primer negativo (d105031)"),
+    "market_maker_v6": ("2026-12-15 18:20", "v4 con stop 0,2 % (d105031)"),
+    "market_maker_v7": ("2026-12-15 18:35", "v4 sin pausa tras pérdidas (f6379a7)"),
+    "market_maker_v8": ("2026-12-15 18:35", "v5 sin pausa tras pérdidas (f6379a7)"),
+    "market_maker_v9": ("2026-12-15 18:35", "v6 sin pausa tras pérdidas (f6379a7)"),
+    "market_maker_v10": ("2026-12-16 12:00", "v4 con todo el capital repartido (e6e8a20)"),
+}
+
+_MM_RUNNING = ("market_maker_v2", "market_maker_v3", "market_maker_v4", "market_maker_v5", "market_maker_v6",
+               "market_maker_v7", "market_maker_v8", "market_maker_v9", "market_maker_adapt")
+
+# (cuándo, a qué estrategias, qué cambió). Solo lo que puede cambiar resultados.
+CHANGES: list[tuple[str, tuple[str, ...], str]] = [
+    ("2026-12-14 12:58", ("market_maker",), "corrige la parada falsa al reiniciar (0da0777)"),
+    ("2026-12-14 17:52", ("ibs_hl", "ibs_hl_ewy"), "el papel respeta el freno de precio frente al oráculo (9caab46)"),
+    ("2026-12-15 12:29", ("grid",), "guarda la hora de compra de cada escalón (01d1a9e)"),
+    ("2026-12-15 12:37", ("arbitrage",), "ignora exchanges parados o sin operaciones; medición reiniciada (1e763c5)"),
+    ("2026-12-15 12:40", ("overnight",), "reserva la comisión al comprar (b9fe53e)"),
+    ("2026-12-15 18:20", ("market_maker_adapt",), "puede elegir también v5 y v6 (d105031)"),
+    ("2026-12-15 18:35", ("market_maker_adapt",), "puede elegir v7-v9 y aplica la pausa de la versión elegida (f6379a7)"),
+    ("2026-12-16 12:00", _MM_RUNNING, "ejecución parcial de las órdenes (e6e8a20; desplegada ~13:00)"),
+]
+
+# Datos grabados: desde cuándo hay cada cosa (para saber qué periodo puede usar un estudio)
+DATA: list[tuple[str, str]] = [
+    ("2026-12-14 10:37", "grabadora de libro y operaciones de BTC/ETH y las monedas fijas"),
+    ("2026-12-14 12:48", "liquidaciones de OKX"),
+    ("2026-12-14 16:28", "noticias, anuncios, calendario macro y radar de Hyperliquid"),
+    ("2026-12-15 12:11", "grabadora del libro de las monedas que elige el escáner (pieza C)"),
+]
+
+
+def ts(s: str) -> float:
+    return datetime.strptime(s, "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc).timestamp()
+
+
+def created(name: str) -> tuple[str, str] | None:
+    return CREATED.get(name)
+
+
+def changes(name: str) -> list[tuple[str, str]]:
+    return [(when, what) for when, names, what in CHANGES if name in names]
+
+
+def lines(name: str, first_data_ts: float | None, now: float) -> list[str]:
+    c = created(name)
+    out = []
+    if c:
+        out.append(f"Creada: {c[0]} UTC ({c[1]})")
+    if first_data_ts:
+        days = (now - first_data_ts) / 86400
+        out.append(f"En marcha en el VPS desde: {datetime.fromtimestamp(first_data_ts, timezone.utc):%Y-%m-%d %H:%M} "
+                   f"UTC · {days:.1f} días")
+    for when, what in changes(name):
+        out.append(f"  Cambio {when} UTC: {what}")
+    return out

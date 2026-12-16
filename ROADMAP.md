@@ -33,6 +33,10 @@ Vigilancia continua (sin fecha): cualquier operación de microtransacciones peor
 diario con 🚨 para revisarla (fijado al lanzar la v4). Retraso de los datos por exchange: cada semana, en el
 resumen semanal.
 
+Fechas de creación y cambios: `edge_lab/registry.py` (creada, cambios que afectan a los resultados y desde cuándo
+hay cada dato grabado). `analizar <estrategia>` muestra la fecha del código, el primer dato real en el VPS, los días
+que lleva y sus cambios.
+
 ## En marcha en el laboratorio (papel, 100 $ ficticios cada una)
 
 | Estrategia | Desde | Revisión (reglas del README) |

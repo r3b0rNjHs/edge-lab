@@ -9,6 +9,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import sqlite3
+import time
 import statistics
 from pathlib import Path
 
@@ -36,6 +37,12 @@ def report(name: str, state: dict, db: Path, robust: dict | None = None, n_event
                f"peor caída {s.get('max_drawdown', 0):.2%} · comisiones {s.get('fees_paid', 0) or 0:.3f}")
     if s.get("halted"):
         out.append("⛔ DETENIDA por su freno")
+    if db.exists():
+        from .registry import lines as reg_lines
+
+        with sqlite3.connect(f"file:{db}?mode=ro", uri=True) as c0:
+            first = c0.execute("select min(ts) from equity where strategy=?", (name,)).fetchone()[0]
+        out += reg_lines(name, first, time.time())
     r = ((robust or {}).get("estrategias") or {}).get(name)
     if r:
         out.append(f"Robustez histórica: {r.get('nota')} · " + "; ".join(r.get("detalle", [])))

@@ -22,3 +22,6 @@ textos, logs y documentación en español).
 - `edge_lab/dashboard.py` define las reglas de éxito que muestra el panel.
 - `research/` contiene los backtests que justifican cada estrategia (`RESULTS.md`).
 - `ROADMAP.md`: lo pendiente y las fechas de revisión. Actualizarlo en cada cambio.
+- `edge_lab/registry.py`: fecha de creación de cada estrategia y de cada cambio que afecte a sus resultados (y
+  desde cuándo hay cada dato grabado). Apuntar ahí toda estrategia nueva y todo cambio. Las fechas de revisión van en
+  `edge_lab/reviews.py` y en la tabla del ROADMAP.
