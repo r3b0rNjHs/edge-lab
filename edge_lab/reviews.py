@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 REVIEWS: list[tuple[date, str, str]] = [
     (date(2026, 12, 22), "Pieza C con una semana grabada; comparar v4 con v10; llenar la memoria del cerebro con "
      "la grabadora", "python research/mm_book.py --cada 30 · luego python research/mm_features.py · "
-     "python research/brain_build.py grabadora"),
+     "python research/brain_build.py grabadora · python research/brain_train.py --fuente grabadora"),
     (date(2027, 1, 13), "🔁 Microtransacciones v2 (30 días)", "python -m edge_lab analizar market_maker_v2"),
     (date(2027, 1, 14), "🔁 Microtransacciones v3-v10 y adaptativa (expectativa fijada: v4 > v6 > v5; "
      "pares con y sin pausa parecidos; v10 = % por operación de la v4 con 2-3× rentabilidad y caídas; "

@@ -12,7 +12,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 
 | Fecha | Qué | Cómo |
 |---|---|---|
-| 22-12-2026 | Pieza C con una semana grabada; comparar v4 con v10; llenar la memoria del cerebro con la grabadora | `python research/mm_book.py --cada 30 · luego python research/mm_features.py · python research/brain_build.py grabadora` |
+| 22-12-2026 | Pieza C con una semana grabada; comparar v4 con v10; llenar la memoria del cerebro con la grabadora | `python research/mm_book.py --cada 30 · luego python research/mm_features.py · python research/brain_build.py grabadora · python research/brain_train.py --fuente grabadora` |
 | 13-01-2027 | 🔁 Microtransacciones v2 (30 días) | `python -m edge_lab analizar market_maker_v2` |
 | 14-01-2027 | 🔁 Microtransacciones v3-v10 y adaptativa (expectativa fijada: v4 > v6 > v5; pares con y sin pausa parecidos; v10 = % por operación de la v4 con 2-3× rentabilidad y caídas; antes/después de la ejecución parcial) + repetir mm_cooldown.py y mm_trend.py | `python -m edge_lab comparar · y analizar market_maker_vN` |
 | 14-01-2027 | 🔀 Arbitraje (30 días desde el reinicio) | `python -m edge_lab analizar arbitrage` |
@@ -403,7 +403,7 @@ sección 7.
   comprueba que vivo = grabadora); memoria `data/brain/memory.sqlite`. En vivo apunta cada 60 s compra y venta en las
   monedas del escáner y lo que se veía en cada entrada real de la v4, sin decidir nada. Se etiqueta y se copia cada
   noche. `research/brain_build.py` reconstruye desde la grabadora y desde 30 días de velas. Detalle en
-  `docs/cerebro.md` §12. **Siguiente:** fase 2 (aprender), con la memoria llena (historial ya; grabadora el 22-12).
+  `docs/cerebro.md` §12. Fase 2 (16-12): `research/brain_train.py`; con el historial (solo velas) **no pasa**: LightGBM evita el 76 % de las pérdidas grandes pero quita el 73 % de las ganadoras (AUC ≈ 0,5). **Siguiente:** repetir con la grabadora el 22-12 (`brain_train.py --fuente grabadora`).
 
 ## Capa adaptativa (propuesta, 15-12-2026)
 

@@ -413,5 +413,25 @@ Límites conocidos:
 - En el historial no hay spread real (se supone 0,14 %).
 - Las noticias y el calendario solo existen desde el 14-12: antes, esas variables quedan vacías, no a cero.
 
-**Siguiente:** fase 2 (aprender). En el VPS, primero llenar la memoria:
-`research/brain_build.py historial --dias 30` y, hacia el 22-12, `research/brain_build.py grabadora --cada 60`.
+### Fase 2, aprender (primer intento el 16-12-2026, con el historial)
+
+| Pieza | Dónde | Qué hace |
+|---|---|---|
+| Modelos | `edge_lab/brain/model.py` | Logística (solo numpy) y LightGBM (opcional, parámetros fijos). Umbral `g/(g+L)` medido en el entrenamiento; se guardan en JSON |
+| Validación | `research/brain_train.py [--fuente historial]` | Bloques de 5 días hacia delante, cada uno entrenado solo con lo anterior y con purga de 4 h; aplica los criterios de la §7 y guarda el modelo en `data/brain/models/` marcado válido o no |
+
+Resultado con el historial local (9 monedas, 30 días, 54.538 oportunidades, 1.334 pérdidas grandes; 4 bloques de prueba):
+
+| Modelo | Bloques ganados | Total con cerebro / v4 sola | Evita grandes | Quita ganadoras | AUC | Veredicto |
+|---|---|---|---|---|---|---|
+| Logística | — | — | — | — | ~0,5 | ❌ |
+| LightGBM | 4/4 | −4,43 / −16,51 | 76 % | 73 % (límite 40 %) | 0,50-0,57 | ❌ |
+
+Lectura: **con velas solas no se ven venir las pérdidas grandes.** El modelo apenas separa (AUC ≈ 0,5; la
+calibración es casi plana: lo que más riesgo predice pasa un 2,8 % frente a un 1,8 % de lo que menos). «Gana» porque
+deja de entrar en ~3 de cada 4 ocasiones y el historial es negativo incluso para la v4 sola, no porque acierte. Coincide
+con `mm_regime.py`. Lo que falta es lo que las velas no tienen: libro de órdenes, flujo y liquidaciones (grabadora) y la
+selección adversa real (en vivo). No se ha cambiado ninguna regla ni ningún parámetro a la vista de esto.
+
+**Siguiente:** el 22-12, `research/brain_build.py grabadora --cada 60` y `research/brain_train.py --fuente grabadora`
+(misma regla, mismos modelos). Mientras, el motor en vivo sigue apuntando y la fase 3 (sombra) puede prepararse.
