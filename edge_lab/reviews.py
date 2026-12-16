@@ -22,7 +22,7 @@ REVIEWS: list[tuple[date, str, str]] = [
      "python -m edge_lab comparar · y analizar market_maker_vN"),
     (date(2027, 1, 14), "🔀 Arbitraje (30 días desde el reinicio)", "python -m edge_lab analizar arbitrage"),
     (date(2027, 1, 15), "💥 Liquidaciones (método fijado en RESULTS)", "python -m edge_lab liquidations"),
-    (date(2027, 1, 15), "📰 Noticias: ¿algún tipo de noticia anticipa el precio?", "estudio de eventos"),
+    (date(2027, 1, 15), "📰 Noticias: ¿algún tipo de noticia anticipa el precio? (H1-H4 fijadas)", "python research/news_study.py"),
     (date(2027, 1, 15), "🧠 Pieza C: ¿hay ~2.000 operaciones para decidir el modelo de entrada?",
      "research/mm_features.py y research/mm_book.py"),
     (date(2027, 1, 23), "🌙 Hora mágica (40 días)", "python -m edge_lab analizar night_hour"),

@@ -17,7 +17,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 14-01-2027 | 🔁 Microtransacciones v3-v10 y adaptativa (expectativa fijada: v4 > v6 > v5; pares con y sin pausa parecidos; v10 = % por operación de la v4 con 2-3× rentabilidad y caídas; antes/después de la ejecución parcial) + repetir mm_cooldown.py y mm_trend.py | `python -m edge_lab comparar · y analizar market_maker_vN` |
 | 14-01-2027 | 🔀 Arbitraje (30 días desde el reinicio) | `python -m edge_lab analizar arbitrage` |
 | 15-01-2027 | 💥 Liquidaciones (método fijado en RESULTS) | `python -m edge_lab liquidations` |
-| 15-01-2027 | 📰 Noticias: ¿algún tipo de noticia anticipa el precio? | `estudio de eventos` |
+| 15-01-2027 | 📰 Noticias: ¿algún tipo de noticia anticipa el precio? (H1-H4 fijadas) | `python research/news_study.py` |
 | 15-01-2027 | 🧠 Pieza C: ¿hay ~2.000 operaciones para decidir el modelo de entrada? | `research/mm_features.py y research/mm_book.py` |
 | 23-01-2027 | 🌙 Hora mágica (40 días) | `python -m edge_lab analizar night_hour` |
 | 31-01-2027 | 👤 Tú: abrir y verificar la cuenta de OKX EU (sin ingresar dinero) | `antes de febrero` |
@@ -62,7 +62,7 @@ resumen semanal.
 |---|---|---|
 | 💥 Liquidaciones (OKX) | 14-12-2026 | 15-01-2027: `python -m edge_lab liquidations` (método fijado en RESULTS) |
 | 🌐 Radar de Hyperliquid (~160 mercados/min + 12 en vivo) | 14-12-2026 | Funding ya probado con el histórico (RESULTS §18: descartado por ahora); repetir hacia marzo con más meses |
-| 📰 Noticias, anuncios y calendario macro | 14-12-2026 | ~mediados de enero: ¿algún tipo de noticia anticipa el precio? |
+| 📰 Noticias, anuncios y calendario macro | 14-12-2026 | 15-01-2027: `research/news_study.py` (método fijado el 16-12, abajo) |
 | ⏱️ Retraso de los datos por exchange | 14-12-2026 | Revisión semanal |
 
 ## Pendiente de construir (en orden)
@@ -365,6 +365,20 @@ mejora → v4 en papel en paralelo; la v3 no se toca.
   1 punto; v10 con la media por operación de la v4 a menos de 0,05 puntos y rentabilidad y caída de 1,5× a 4× las de
   la v4. También: antes/después de la ejecución parcial (corte 16-12 13:00 UTC, `--corte` para cambiarlo) y la
   adaptativa frente a cada versión fija (sin regla, orientativo).
+
+## Estudio de noticias (preparado el 16-12-2026, se ejecuta el 15-01-2027)
+
+`research/news_study.py`. Método fijado antes de mirar: se opera al minuto siguiente de VER la noticia, con velas
+de 1 min de OKX, 0,10 % de coste ida y vuelta, y solo noticias frescas (≤ 60 min de retraso; sin la primera lectura,
+que trae titulares atrasados). Cuatro hipótesis deciden; lo demás es exploratorio:
+- **H1** datos macro de impacto alto de EE. UU.: BTC/ETH se mueven ≥ 1,5× lo normal a esa hora en los 15 min
+  siguientes, en las dos mitades y con ≥ 10 datos → proponer una versión de microtransacciones que no abra de −5 a
+  +15 min alrededor de esos datos (la utilidad más probable: evitar la selección adversa, no adivinar la dirección).
+- **H2** hackeo → la moneda cae en 1 h; **H3** listado en Binance → la moneda (con perpetuo en OKX) sube en 1 h;
+  **H4** retirada (OKX/Binance) → cae en 1 h. Regla: ≥ 20 casos en la mitad 2, media neta > 0 con t ≥ 2, y > 0 en
+  la mitad 1.
+- También mide cuánto tarda en llegarnos cada fuente y si el precio ya se había movido la hora anterior (si es así,
+  llegamos tarde). Probado en local con 177 titulares de las pruebas: funciona; sin resultados todavía.
 
 ## Capa adaptativa (propuesta, 15-12-2026)
 
