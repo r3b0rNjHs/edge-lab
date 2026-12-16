@@ -163,6 +163,13 @@ Orden: A → B → C → D → E. A y B son útiles por sí solos, aunque D no l
 - **B. Registro de ideas:** `research/ideas.json` con 39 ideas (15 descartadas, 12 en papel, 3 probadas, 3 en
   prueba y 6 pendientes); `python -m edge_lab ideas [estado]`. Un test comprueba que es válido.
 
+- **C. Instrucciones:** `docs/investigador/INSTRUCCIONES.md` (lo que nunca hace, preparar, leer, elegir 1-3 ideas,
+  fijar la regla con un commit antes de probar, probar, proponer como versión nueva en papel, diario y PR en
+  borrador). `research/investigador/datos.py` reconstruye los datos del laboratorio desde la copia.
+- **D. Tarea diaria:** sesión en la nube cada día a las 05:43 UTC (después de la auditoría y la copia de las 04:20 y
+  antes del resumen de las 09:00), con aviso al móvil al terminar. Trabaja en ramas `investigador/AAAA-MM-DD` y abre
+  un PR en borrador; el usuario aprueba.
+
 **Criterio para juzgar al investigador** (fijado hoy): a los 3 meses de estar en marcha, al menos una versión
 propuesta por él gana en papel a la versión de la que salió, con su regla de revisión. Si no, se revisa el
 diseño.

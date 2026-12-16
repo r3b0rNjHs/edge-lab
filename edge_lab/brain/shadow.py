@@ -92,7 +92,7 @@ def load_rows(memory, since: float = 0.0) -> list[dict]:
 
 
 def evaluate(rows: list[dict], kind: str) -> dict | None:
-    rows = [r for r in rows if f"_p_{kind}" in r]
+    rows = [r for r in rows if f"_p_{kind}" in r and f"_thr_{kind}" in r]
     if not rows:
         return None
     ts = np.array([r["ts"] for r in rows], dtype=float)

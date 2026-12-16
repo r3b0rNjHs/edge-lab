@@ -78,3 +78,32 @@ def test_ideas_registry_is_valid():
     assert validate(ideas) == []
     assert len(ideas) >= 30 and {i["estado"] for i in ideas} <= set(STATES)
     assert "Registro de ideas" in table(ideas) and "== descartada" in table(ideas, "descartada")
+
+
+def test_investigator_rebuilds_data_from_backup(tmp_path):
+    import importlib.util
+    from pathlib import Path
+
+    from edge_lab.backup import run as backup_run
+    from edge_lab.brain import features as F
+    from edge_lab.brain.memory import Memory
+
+    lab = tmp_path / "lab"
+    led = Ledger(lab / "ledger.sqlite")
+    trip(led, "ibs", "QQQ", NOW, 0.01, "long close")
+    mem = Memory(lab / "brain" / "memory.sqlite")
+    mem.add(int(NOW), "X-USDT-SWAP", 1, "vivo_v4", "market_maker_v4", F.VERSION, {"b_ret_5": 0.1, "_p_logistica": 0.02},
+            {"filled": 1, "net": 0.001, "how": "maker", "bad": 0, "big": 0, "fill_ts": NOW})
+    mem.close()
+    write(lab, run(lab, NOW))
+    backup_run(lab, tmp_path / "backup")
+    spec = importlib.util.spec_from_file_location(
+        "datos", Path(__file__).resolve().parents[1] / "research" / "investigador" / "datos.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    done = mod.build(tmp_path / "backup", tmp_path / "data")
+    assert any("cerebro: 1" in d for d in done)
+    assert Ledger(tmp_path / "data" / "ledger.sqlite").round_trips("ibs")[0]["net_ret"] == 0.01
+    m2 = Memory(tmp_path / "data" / "brain" / "memory.sqlite")
+    assert m2.counts()[0]["src"] == "vivo_v4"
+    assert list((tmp_path / "data" / "audit").glob("*.md"))

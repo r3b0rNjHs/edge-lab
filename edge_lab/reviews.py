@@ -35,6 +35,8 @@ REVIEWS: list[tuple[date, str, str]] = [
     (date(2027, 3, 10), "🌃🌏 Derivas nocturnas CME, internacional y Asia (60 noches)",
      "python -m edge_lab analizar overnight / world_overnight / asia_overnight"),
     (date(2027, 3, 15), "🌐 Radar de Hyperliquid: repetir el funding con más meses", "RESULTS §18"),
+    (date(2027, 3, 16), "🔬 Investigador diario: ¿alguna versión propuesta por él gana en papel a la versión de la que "
+     "salió? Si no, revisar el diseño", "docs/investigador/diario/ · python -m edge_lab ideas · comparar"),
     (date(2027, 4, 15), "📊 IBS EE. UU., IBS Nasdaq-100 y Corea en Hyperliquid (30 operaciones; antes si llegan)",
      "python -m edge_lab analizar ibs / ibs_hl / ibs_hl_ewy"),
     (date(2027, 9, 15), "📊 IBS Intel en Hyperliquid (20 operaciones)", "python -m edge_lab analizar ibs_hl_intc"),

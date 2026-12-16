@@ -25,6 +25,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 12-02-2027 | ⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días) | `python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid` |
 | 10-03-2027 | 🌃🌏 Derivas nocturnas CME, internacional y Asia (60 noches) | `python -m edge_lab analizar overnight / world_overnight / asia_overnight` |
 | 15-03-2027 | 🌐 Radar de Hyperliquid: repetir el funding con más meses | `RESULTS §18` |
+| 16-03-2027 | 🔬 Investigador diario: ¿alguna versión propuesta por él gana en papel a la versión de la que salió? Si no, revisar el diseño | `docs/investigador/diario/ · python -m edge_lab ideas · comparar` |
 | 15-04-2027 | 📊 IBS EE. UU., IBS Nasdaq-100 y Corea en Hyperliquid (30 operaciones; antes si llegan) | `python -m edge_lab analizar ibs / ibs_hl / ibs_hl_ewy` |
 | 15-09-2027 | 📊 IBS Intel en Hyperliquid (20 operaciones) | `python -m edge_lab analizar ibs_hl_intc` |
 | 15-10-2027 | ↩️ Reversión Tesla en Hyperliquid (12 operaciones) | `python -m edge_lab analizar rev_hl_tsla` |
@@ -405,7 +406,7 @@ sección 7.
   monedas del escáner y lo que se veía en cada entrada real de la v4, sin decidir nada. Se etiqueta y se copia cada
   noche. `research/brain_build.py` reconstruye desde la grabadora y desde 30 días de velas. Detalle en
   `docs/cerebro.md` §12. Fase 2 (16-12): `research/brain_train.py`; con el historial (solo velas) **no pasa**: LightGBM evita el 76 % de las pérdidas grandes pero quita el 73 % de las ganadoras (AUC ≈ 0,5). **Siguiente:** repetir con la grabadora el 22-12 (`brain_train.py --fuente grabadora`). Fase 3 (16-12): el cerebro opina a la sombra en cada oportunidad en vivo con el último modelo de cada tipo, sin decidir; `python -m edge_lab cerebro sombra` y una línea 🧠 en el resumen diario; revisión el 14-01-2027.
-- **Investigador** (`docs/investigador.md`, 16-12): que el laboratorio haga el ciclo de investigación solo. Auditor nocturno en el VPS (sin IA) más una tarea semanal de Claude en la nube que propone versiones nuevas en un PR; el usuario aprueba. El usuario lo quiere **diario** (16-12). Hechos A (auditor: `python -m edge_lab auditar`, cada noche con la copia, línea 🔎 en el resumen) y B (registro de ideas: `research/ideas.json`, `python -m edge_lab ideas`). Siguiente: C (instrucciones) y D (tarea diaria en la nube).
+- **Investigador** (`docs/investigador.md`, 16-12): que el laboratorio haga el ciclo de investigación solo. Auditor nocturno en el VPS (sin IA) más una tarea semanal de Claude en la nube que propone versiones nuevas en un PR; el usuario aprueba. El usuario lo quiere **diario** (16-12). Hechos A (auditor: `python -m edge_lab auditar`, cada noche con la copia, línea 🔎 en el resumen) y B (registro de ideas: `research/ideas.json`, `python -m edge_lab ideas`). Hechos también C (`docs/investigador/INSTRUCCIONES.md`) y D (tarea diaria en la nube a las 05:43 UTC: diario en `docs/investigador/diario/`, PR en borrador en ramas `investigador/AAAA-MM-DD`, aviso al móvil). Siguiente: E (marcador) y revisar el investigador el 16-03-2027 (criterio: ≥ 1 versión suya gana en papel a la versión de la que salió).
 
 ## Capa adaptativa (propuesta, 15-12-2026)
 
