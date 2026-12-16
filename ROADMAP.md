@@ -305,6 +305,20 @@ mejora → v4 en papel en paralelo; la v3 no se toca.
   - Límite por moneda «pierde > 2 % → 24 h fuera»: suma +0,345 frente a +0,033, evita 5 de 6 pérdidas grandes, las
     que quita perdían −0,21 % de media. No pasa la regla de las dos mitades por muy poco (mitad 1: 0,2203 frente a
     0,2222) porque todas las pérdidas grandes cayeron en la mitad 2 (16-12): en la mitad 1 casi no actúa.
+- **Estudio con el historial (idea del usuario, 16-12): «que el bot vea cómo se mueve la moneda y sepa cuándo
+  parar».** `research/mm_regime.py`: velas de 1 min de OKX de 30 días y 9 monedas del escáner, 53.500 entradas
+  simuladas (cada 5 min, largo y corto, reglas de la v4; optimista en absoluto porque supone que todas se ejecutan),
+  709 pérdidas grandes. Resultados:
+  - ❌ Estado del mercado antes de entrar (volatilidad frente a la normal, movimiento de 1 y 4 h, posición en el rango
+    del día, volumen, rotura de máximos/mínimos): ninguna variable separa bien las pérdidas grandes (1 %-1,7 % en
+    todos los quintiles). La regla elegida con el pasado empeora el bloque siguiente en los 4 bloques de 5 días.
+  - ❌ Límite por moneda tras una pérdida (2 % o 5 %, 1-24 h fuera): empeora; las entradas que quita ganaban de media.
+    El buen resultado del día 16 era un solo día con pérdidas seguidas en JELLYJELLY.
+  - Salidas: stop 10 % con 2-4 h es lo mejor; cuanto más ajustado el stop, peor (1 %: −6,8 frente a +8,3). Confirma
+    con 30 días lo visto con la v2 y apunta a que v5/v6/v8/v9 perderán a la larga. 2 h frente a 4 h: empate.
+  - Conclusión: con precios y volumen no se ve venir la operación complicada; es el coste de la estrategia. Lo que
+    las velas no ven es el libro de órdenes (quién empuja): pieza C con la grabadora. **No se lanzan v11 ni v12**
+    (propuesta, pendiente del usuario).
 
 ## Capa adaptativa (propuesta, 15-12-2026)
 
