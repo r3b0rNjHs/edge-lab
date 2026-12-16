@@ -392,6 +392,15 @@ que trae titulares atrasados). Cuatro hipótesis deciden; lo demás es explorato
 - También mide cuánto tarda en llegarnos cada fuente y si el precio ya se había movido la hora anterior (si es así,
   llegamos tarde). Probado en local con 177 titulares de las pruebas: funciona; sin resultados todavía.
 
+## El cerebro: aprender antes de que pase (diseño, 16-12-2026) — núcleo del proyecto
+
+Idea del usuario: un bot que aprenda con conocimiento previo (historial, libro, noticias…) a ver venir lo que puede
+pasar y que tome las decisiones. Investigación y diseño completos en `docs/cerebro.md`: meta-etiquetado para la
+entrada, riesgo de catástrofe para la salida, bandidos para el reparto y un agente analista (tarea programada de
+Claude, sin API de pago) que investiga y propone; el usuario aprueba. Criterios de éxito y de abandono fijados en la
+sección 7. **Pendiente:** que el usuario revise el diseño y las 3 decisiones abiertas (sección 11) antes de
+construir la fase 1 (memoria).
+
 ## Capa adaptativa (propuesta, 15-12-2026)
 
 Idea del usuario: que el sistema aprenda de las operaciones en vivo en vez de depender de reglas fijas y del freno.
