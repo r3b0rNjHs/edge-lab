@@ -45,8 +45,45 @@ def restore(sql_dir: Path, db: Path) -> None:
     conn.close()
 
 
+def export_brain(db: Path, out: Path, now: float, redo_days: int = 3) -> int:
+    """Memoria del cerebro de lo apuntado en VIVO, un CSV comprimido por día UTC (brain/AAAA-MM-DD.csv.gz).
+    Los días ya copiados no se reescriben, salvo los últimos `redo_days` (cuyos resultados llegan después). Lo que
+    se reconstruye desde la grabadora o el historial no se copia: se puede volver a calcular."""
+    import csv
+    import gzip
+    import io
+    from datetime import datetime, timezone
+
+    out.mkdir(parents=True, exist_ok=True)
+    c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    cols = [r[1] for r in c.execute("PRAGMA table_info(opportunities)")]
+    days = [r[0] for r in c.execute("SELECT DISTINCT ts/86400 FROM opportunities WHERE src LIKE 'vivo%' ORDER BY 1")]
+    today = int(now // 86400)
+    n = 0
+    for d in days:
+        f = out / f"{datetime.fromtimestamp(d * 86400, timezone.utc):%Y-%m-%d}.csv.gz"
+        if f.exists() and today - d > redo_days:
+            continue
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        w.writerow(cols)
+        w.writerows(c.execute("SELECT * FROM opportunities WHERE src LIKE 'vivo%' AND ts/86400=? "
+                              "ORDER BY src, inst, side, ts", (d,)))
+        data = gzip.compress(buf.getvalue().encode(), mtime=0)  # mtime fijo: mismo contenido, mismo archivo
+        if not f.exists() or f.read_bytes() != data:
+            f.write_bytes(data)
+            n += 1
+    c.close()
+    return n
+
+
 def run(data_dir: Path, repo: Path) -> list[str]:
+    import time
+
     done = []
+    brain = data_dir / "brain" / "memory.sqlite"
+    if brain.exists():
+        done.append(f"cerebro: {export_brain(brain, repo / 'brain', time.time())} días actualizados")
     for name in DATABASES:
         db = data_dir / name
         if db.exists():

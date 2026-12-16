@@ -12,7 +12,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 
 | Fecha | Qué | Cómo |
 |---|---|---|
-| 22-12-2026 | Pieza C con una semana grabada; comparar v4 con v10 | `python research/mm_book.py --cada 30 · luego python research/mm_features.py` |
+| 22-12-2026 | Pieza C con una semana grabada; comparar v4 con v10; llenar la memoria del cerebro con la grabadora | `python research/mm_book.py --cada 30 · luego python research/mm_features.py · python research/brain_build.py grabadora` |
 | 13-01-2027 | 🔁 Microtransacciones v2 (30 días) | `python -m edge_lab analizar market_maker_v2` |
 | 14-01-2027 | 🔁 Microtransacciones v3-v10 y adaptativa (expectativa fijada: v4 > v6 > v5; pares con y sin pausa parecidos; v10 = % por operación de la v4 con 2-3× rentabilidad y caídas; antes/después de la ejecución parcial) + repetir mm_cooldown.py y mm_trend.py | `python -m edge_lab comparar · y analizar market_maker_vN` |
 | 14-01-2027 | 🔀 Arbitraje (30 días desde el reinicio) | `python -m edge_lab analizar arbitrage` |
@@ -398,8 +398,12 @@ Idea del usuario: un bot que aprenda con conocimiento previo (historial, libro, 
 pasar y que tome las decisiones. Investigación y diseño completos en `docs/cerebro.md`: meta-etiquetado para la
 entrada, riesgo de catástrofe para la salida, bandidos para el reparto y un agente analista (tarea programada de
 Claude, sin API de pago) que investiga y propone; el usuario aprueba. Criterios de éxito y de abandono fijados en la
-sección 7. **Pendiente:** que el usuario revise el diseño y las 3 decisiones abiertas (sección 11) antes de
-construir la fase 1 (memoria).
+sección 7.
+- **Fase 1, memoria (hecha el 16-12):** variables con un solo código para vivo, grabadora e historial (un test
+  comprueba que vivo = grabadora); memoria `data/brain/memory.sqlite`. En vivo apunta cada 60 s compra y venta en las
+  monedas del escáner y lo que se veía en cada entrada real de la v4, sin decidir nada. Se etiqueta y se copia cada
+  noche. `research/brain_build.py` reconstruye desde la grabadora y desde 30 días de velas. Detalle en
+  `docs/cerebro.md` §12. **Siguiente:** fase 2 (aprender), con la memoria llena (historial ya; grabadora el 22-12).
 
 ## Capa adaptativa (propuesta, 15-12-2026)
 

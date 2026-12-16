@@ -73,6 +73,8 @@ class MarketRecorder:
         self._pending: dict[str, list[tuple]] = defaultdict(list)
         self.rows_written = 0
         self.rows_last_minute: list[tuple[float, int]] = []
+        # quien quiera las filas en cuanto se forman (el cerebro): listener(tabla, filas)
+        self.listeners: list[Callable[[str, list[tuple]], None]] = []
         state.subscribe_trades(self.on_trade)
         state.subscribe_liquidations(self.on_liquidation)
         state.subscribe_funding(self.on_funding)
@@ -82,8 +84,17 @@ class MarketRecorder:
         if t.inst in self.instruments or t.inst in self.extra():
             self._buckets[(int(t.ts), t.inst)].add(t)
 
+    def _emit(self, table: str, rows: list[tuple]) -> None:
+        for fn in self.listeners:
+            try:
+                fn(table, rows)
+            except Exception:  # noqa: BLE001 — un oyente no debe parar la grabadora
+                log.exception("grabadora: fallo en un oyente")
+
     def on_liquidation(self, liq: Liquidation) -> None:
-        self._pending["liquidations"].append((liq.ts, liq.inst, liq.side, liq.pos_side, liq.px, liq.sz))
+        row = (liq.ts, liq.inst, liq.side, liq.pos_side, liq.px, liq.sz)
+        self._pending["liquidations"].append(row)
+        self._emit("liquidations", [row])
 
     def on_funding(self, f: Funding) -> None:
         self._pending["funding"].append((f.ts, f.inst, f.rate, f.next_ts))
@@ -91,10 +102,27 @@ class MarketRecorder:
     def sample_quotes(self, now: float | None = None) -> None:
         """Llamar una vez por segundo: guarda la foto del mejor precio de cada instrumento."""
         now = now or time.time()
+        rows: list[tuple] = []
         for inst in (*self.instruments, *sorted(set(self.extra()) - set(self.instruments))):
             q = self.state.quote(inst, max_age=5, now=now)
             if q:
-                self._pending["bbo_1s"].append((int(now), inst, q.bid, q.ask, q.bid_sz, q.ask_sz))
+                rows.append((int(now), inst, q.bid, q.ask, q.bid_sz, q.ask_sz))
+        self._pending["bbo_1s"].extend(rows)
+        self._emit("bbo_1s", rows)
+
+    def close_seconds(self, now: float | None = None) -> None:
+        """Cierra los segundos ya terminados de operaciones (llamar cada segundo; flush también lo hace)."""
+        now = now or time.time()
+        done = sorted(k for k in self._buckets if k[0] < int(now))
+        rows = []
+        for key in done:
+            b = self._buckets.pop(key)
+            vol = b.buy + b.sell
+            vwap = b.notional / vol if vol else 0.0
+            rows.append((key[0], key[1], b.buy, b.sell, b.n, vwap, b.hi, b.lo))
+        if rows:
+            self._pending["trades_1s"].extend(rows)
+            self._emit("trades_1s", rows)
 
     def add_rows(self, table: str, rows: list[tuple]) -> None:
         """Filas ya formadas (la primera columna es el ts) que se escriben en el próximo flush."""
@@ -112,13 +140,7 @@ class MarketRecorder:
 
     def flush(self, now: float | None = None) -> int:
         now = now or time.time()
-        # cerrar los segundos ya terminados
-        done = [k for k in self._buckets if k[0] < int(now)]
-        for key in done:
-            b = self._buckets.pop(key)
-            vol = b.buy + b.sell
-            vwap = b.notional / vol if vol else 0.0
-            self._pending["trades_1s"].append((key[0], key[1], b.buy, b.sell, b.n, vwap, b.hi, b.lo))
+        self.close_seconds(now)
         total = 0
         by_day: dict[str, dict[str, list[tuple]]] = defaultdict(lambda: defaultdict(list))
         for table, rows in self._pending.items():

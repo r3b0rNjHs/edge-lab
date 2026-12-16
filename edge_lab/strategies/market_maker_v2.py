@@ -345,6 +345,9 @@ class MarketMakerV2:
                               "spread": abs(target / o.px - 1)}
             self.orders[inst].pop("sell" if o.side == "buy" else "buy", None)
             self._count("opens")
+            hook = getattr(self, "on_entry", None)  # el cerebro apunta lo que se veía al entrar
+            if hook:
+                hook(inst, 1 if o.side == "buy" else -1, ts)
         elif inst in self.account.positions and inst in self.inv:  # cierre parcial: se acumula hasta cerrar del todo
             inv = self.inv[inst]
             inv["x_qty"] = inv.get("x_qty", 0.0) + qty

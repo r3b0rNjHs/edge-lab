@@ -34,6 +34,8 @@ def main() -> None:
     an.add_argument("--eventos", type=int, default=25)
     sub.add_parser("liquidations")
     sub.add_parser("calendario", help="fechas de revisión pendientes")
+    br = sub.add_parser("cerebro", help="memoria del cerebro: estado o etiquetar lo pendiente")
+    br.add_argument("accion", nargs="?", default="estado", choices=["estado", "etiquetar"])
     cmp_ = sub.add_parser("comparar", help="compara las versiones de microtransacciones (revisión del 14-01)")
     cmp_.add_argument("--corte", help="despliegue de la ejecución parcial, AAAA-MM-DDTHH:MM en UTC")
     bk = sub.add_parser("backup")
@@ -65,6 +67,25 @@ def main() -> None:
 
         from .reviews import table
         print(table(_t.time()))
+        return
+    if args.cmd == "cerebro":
+        import time as _t
+
+        from .brain.labeler import label_entries, label_samples
+        from .brain.memory import Memory
+
+        mem = Memory(settings.data_dir / "brain" / "memory.sqlite")
+        if args.accion == "etiquetar":
+            a = label_samples(mem, settings.data_dir / "market", _t.time())
+            b = label_entries(mem, settings.data_dir / "ledger.sqlite")
+            print(f"Etiquetadas: {a} muestras y {b} entradas reales de la v4")
+        print("Memoria del cerebro (fuente · oportunidades · con resultado · ejecutadas · MAL · grandes · desde → hasta UTC)")
+        for r in mem.counts():
+            span = (f"{_t.strftime('%d/%m %H:%M', _t.gmtime(r['t0']))} → {_t.strftime('%d/%m %H:%M', _t.gmtime(r['t1']))}"
+                    if r["t0"] else "")
+            print(f"  {r['src']:<13} {r['n']:>7} · {r['labeled'] or 0:>7} · {r['filled'] or 0:>6} · {r['bad'] or 0:>5} · "
+                  f"{r['big'] or 0:>4} · {span}")
+        mem.close()
         return
     if args.cmd == "comparar":
         import time as _t

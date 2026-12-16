@@ -1,6 +1,6 @@
 # El cerebro: un sistema que aprende antes de que pase y decide
 
-Documento de diseño (16-12-2026). Estado: **propuesta para revisar con el usuario; no hay nada construido todavía.**
+Documento de diseño (16-12-2026). Estado: **fase 1 (memoria) construida el 16-12-2026**; el resto, pendiente (§12).
 Es el núcleo del proyecto: aquí se decide cómo pasamos de reglas fijas a decisiones aprendidas.
 
 Relacionado: `docs/capa_adaptativa.md` (piezas A y B ya en papel, pieza C preparada), `research/mm_regime.py`,
@@ -376,3 +376,42 @@ El analista (fase 5) va antes que el papel (fase 4) porque necesita poco y ayuda
    Telegram? Propuesta: las dos cosas. Escribe en `docs/analista/` en una rama, y el usuario decide qué se incorpora.
 3. ¿Ampliamos la copia de seguridad para incluir la memoria del cerebro (comprimida, unos MB al día)? Es necesario para
    el analista. Propuesta: sí.
+
+
+## 12. Estado de la construcción
+
+### Fase 1, memoria (hecha el 16-12-2026)
+
+Decisiones abiertas de la §11: el usuario eligió empezar; se aplican las propuestas (Microtransacciones primero;
+analista en una rama y con resumen por Telegram; la memoria en vivo va a la copia de seguridad).
+
+| Pieza | Dónde | Qué hace |
+|---|---|---|
+| Variables | `edge_lab/brain/features.py` | 39 variables en 4 familias (velas, libro y operaciones, contexto, derivadas). Funciones puras, con el mismo código en vivo, grabadora e historial. `VERSION` se guarda con cada fila |
+| Resultado | `edge_lab/brain/label.py` | Reglas de la v4 con la grabadora (solo se ejecuta si alguien atraviesa el precio) y con velas (optimista) |
+| Memoria | `edge_lab/brain/memory.py` | `data/brain/memory.sqlite`: una fila por oportunidad con variables y resultado. El contexto (macro, noticias, anuncios y nuestras pérdidas) se lee igual en vivo y en investigación |
+| En vivo | `edge_lab/brain/engine.py` | Recibe de la grabadora cada fila en cuanto se forma y guarda la última hora de las monedas del escáner y de BTC. Cada 60 s apunta compra y venta en las monedas elegidas (`vivo_muestra`) y, en cada entrada real de la v4, lo que se veía (`vivo_v4`). No decide nada |
+| Etiquetar | `python -m edge_lab cerebro etiquetar` | Pone el resultado cuando ya ha pasado (muestras: con la grabadora; entradas reales: con el registro). Lo lanza la copia nocturna antes de copiar |
+| Copia | `backup.py` | Lo apuntado en vivo, un CSV comprimido por día en `brain/` del repositorio de copias (lo necesitará el analista) |
+| Reconstruir | `research/brain_build.py grabadora|historial` | Llena la memoria con la grabadora (todas las variables) y con 30 días de velas de OKX (solo velas y contexto) |
+| Estado | `python -m edge_lab cerebro` | Cuántas oportunidades hay por fuente, con resultado, ejecutadas, MAL y grandes |
+
+Comprobaciones con tests:
+- Lo que calcula el motor en vivo, fila a fila, es **idéntico** a lo que se calcula desde los archivos de la
+  grabadora.
+- Cambiar lo que pasa después de t1 no cambia ninguna variable (sin mirar al futuro).
+- El constructor de la grabadora da lo mismo que habría visto el motor en ese segundo.
+
+Prueba real en local (16-12): con datos de OKX por REST apunta oportunidades con todas las variables. Las de velas se
+rellenan a los 16 min de tener la moneda.
+
+Historial en local (3 monedas, 30 días): 9.544 oportunidades, 166 pérdidas grandes (1,7 %, como `mm_regime.py`).
+
+Límites conocidos:
+- Las velas que se construyen desde la grabadora usan el precio medio y los máximos y mínimos de las operaciones; las
+  del historial son de precio de operación.
+- En el historial no hay spread real (se supone 0,14 %).
+- Las noticias y el calendario solo existen desde el 14-12: antes, esas variables quedan vacías, no a cero.
+
+**Siguiente:** fase 2 (aprender). En el VPS, primero llenar la memoria:
+`research/brain_build.py historial --dias 30` y, hacia el 22-12, `research/brain_build.py grabadora --cada 60`.

@@ -73,6 +73,13 @@ class App:
             self.market, settings.data_dir / "market", settings.live_instruments + external, settings.retention_days,
             extra=self.dynamic_instruments,
         )
+        from .brain.engine import BrainEngine
+        from .brain.memory import Memory
+
+        self.brain = BrainEngine(Memory(settings.data_dir / "brain" / "memory.sqlite"),
+                                 settings.data_dir / "news.sqlite", settings.data_dir / "ledger.sqlite",
+                                 strategy=None, watch=self.dynamic_instruments)
+        self.recorder.listeners.append(self.brain.on_rows)
         self.hl_radar: dict | None = None
         self.director = Director(self.ledger, settings.real_capital, notify=self.notifier)
         self.director_view: dict | None = None
@@ -109,6 +116,8 @@ class App:
             self.ledger, self.market, self.scanner, settings.paper_capital,
             settings.perp_maker_fee, settings.perp_taker_fee, notify=self.notifier,
         )
+        self.brain.strategy = self.scanner      # muestras en las monedas que tiene elegidas el escáner
+        self.mm4.on_entry = self.brain.on_entry  # y lo que se veía en cada entrada real de la v4
         self.mm5 = MarketMakerV5(
             self.ledger, self.market, self.scanner, settings.paper_capital,
             settings.perp_maker_fee, settings.perp_taker_fee, notify=self.notifier,
@@ -225,6 +234,11 @@ class App:
             now = time.time()
             try:
                 self.recorder.sample_quotes(now)
+                self.recorder.close_seconds(now)
+                try:
+                    self.brain.tick(now)
+                except Exception:  # noqa: BLE001 — el cerebro nunca para el laboratorio
+                    log.exception("cerebro: error en tick")
                 for strat in self.ticking:
                     try:
                         strat.tick(now)

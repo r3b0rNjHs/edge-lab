@@ -20,6 +20,8 @@ textos, logs y documentación en español).
 
 - `edge_lab/app.py` orquesta los bucles; `strategies/` contiene la lógica de cada estrategia.
 - `edge_lab/dashboard.py` define las reglas de éxito que muestra el panel.
+- `edge_lab/brain/`: el cerebro (`docs/cerebro.md`). `features.py` es el ÚNICO código de variables para vivo,
+  grabadora e historial: no calcular variables en otro sitio.
 - `research/` contiene los backtests que justifican cada estrategia (`RESULTS.md`).
 - `ROADMAP.md`: lo pendiente y las fechas de revisión. Actualizarlo en cada cambio.
 - `edge_lab/registry.py`: fecha de creación de cada estrategia y de cada cambio que afecte a sus resultados (y

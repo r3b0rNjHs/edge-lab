@@ -62,6 +62,7 @@ DATA: list[tuple[str, str]] = [
     ("2026-12-14 12:48", "liquidaciones de OKX"),
     ("2026-12-14 16:28", "noticias, anuncios, calendario macro y radar de Hyperliquid"),
     ("2026-12-15 12:11", "grabadora del libro de las monedas que elige el escáner (pieza C)"),
+    ("2026-12-16 19:30", "memoria del cerebro en vivo (vivo_muestra cada 60 s y vivo_v4 en cada entrada real); empieza al desplegar"),
 ]
 
 
