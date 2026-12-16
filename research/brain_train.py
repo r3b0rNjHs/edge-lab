@@ -149,7 +149,7 @@ def main() -> None:
     print(f"Variables usadas ({len(cols)}): {', '.join(cols)}")
     models = [("logística", Logistic)] + ([("LightGBM", Boosted)] if lightgbm_available() else [])
     if not lightgbm_available():
-        print("(LightGBM no está instalado: solo la logística. Para instalarlo: .venv/bin/pip install lightgbm)")
+        print("(LightGBM no está disponible: solo la logística. Para instalarlo: sudo apt install libgomp1 y .venv/bin/pip install lightgbm)")
     print(f"Modelos probados: {len(models)} (cuenta para no engañarnos: con más modelos, más fácil acertar por azar)")
 
     best = None
