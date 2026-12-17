@@ -768,3 +768,30 @@ de 1 h del 13-06 al 17-12-2026 (corte 15-09). Cada 6 h, a favor (momento) o en c
 **Conclusión:** el patrón de horas existe, pero es más pequeño que los costes de minorista y se da la vuelta según el
 régimen, así que no se puede operar por sí solo. Coincide con la literatura (momento en unos estudios, reversión en
 otros). Detalle y siguientes pasos en `docs/flujo_corto_plazo.md`.
+
+## 38. Listados ampliados: Binance + Bybit con precios de Binance/Bybit (17-12-2026) — `research/listing_wide.py`
+
+Idea `listados-ampliado`, regla fijada antes (commit 81c4ca0). Primer anuncio de cada moneda en cada exchange: Binance
+(catálogo 48, 460) y Bybit (historial recogido por el VPS, 943). Precio del perpetuo de Binance (data.binance.vision)
+o, si no había, de Bybit (public.bybit.com), solo si ya cotizaba 10 min antes. **362 medidos** (304 Binance, 58 Bybit),
+2021-2026; corte 30-09-2025. Entrada 2 min después del anuncio; costes ×1 20 pb.
+
+| Config | Mitad 1: media neta · mediana · t | Mitad 2: media neta · mediana · t |
+|---|---|---|
+| largo 15 min | −0,01 % · −0,20 % · −0,2 | +0,08 % · −0,19 % · +0,7 |
+| largo 1 h | +0,31 % · −0,11 % · +0,4 | +0,18 % · −0,21 % · +0,9 |
+| largo 4 h | −1,02 % · −1,34 % · −1,3 | −0,62 % · −0,53 % · −0,2 |
+| corto 4 h | +0,62 % · +0,94 % · +0,9 | +0,22 % · +0,13 % · −0,2 |
+| corto 24 h | +0,82 % · +2,94 % · +0,4 | −0,58 % · +0,31 % · −0,4 |
+
+1→2: elegida corto 24 h → −0,58 % (t −0,42). 2→1: elegida corto 4 h → +0,62 % (t +0,86). **No pasa.**
+
+- Casi todo (326) son **listados de perpetuos de Bybit de monedas que ya se negociaban en Binance**: no mueven nada
+  (largo 15 min +0,02 %, 1 h +0,07 %). Sin fuga previa (60 min antes: +0,09 %).
+- Solo 16 anuncios de Binance tenían ya perpetuo en Binance (las monedas que anuncia Binance son nuevas allí): para
+  Binance, §33 con precios de OKX sigue siendo la prueba buena.
+- Indicio: **contado** (n=36) largo 1 h +1,84 %, 24 h +3,84 %; en §33 el contado también iba mejor. Idea nueva
+  `listado-contado-grande`.
+
+**Conclusión:** que un exchange añada otro perpetuo de una moneda que ya cotiza no es noticia. Lo que podría mover el
+precio es abrir el **contado** a clientes nuevos; hacen falta más casos para saberlo.
