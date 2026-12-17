@@ -36,6 +36,7 @@ from .strategies.market_maker_v2 import MarketMakerV2, MarketMakerV3, MarketMake
 from .strategies.mm_adaptive import MarketMakerAdaptive
 from .strategies.overnight import OvernightStrategy
 from .strategies.rsi2 import Rsi2Strategy
+from .strategies.funding_extreme import FundingExtremeStrategy
 from .strategies.world_overnight import WorldOvernightStrategy
 from .strategies.asia_overnight import AsiaOvernightStrategy
 from .strategies.ibs import IbsStrategy
@@ -144,6 +145,8 @@ class App:
         self.rsi2 = Rsi2Strategy(self.ledger, self.yahoo, settings.paper_capital, notify=self.notifier)
         self.asia = AsiaOvernightStrategy(self.ledger, self.yahoo, settings.paper_capital, notify=self.notifier)
         self.ibs = IbsStrategy(self.ledger, self.yahoo, settings.paper_capital, notify=self.notifier)
+        self.fext = FundingExtremeStrategy(self.ledger, self.http, settings.paper_capital, settings.perp_taker_fee,
+                                           notify=self.notifier)
         self.executor = HlExecutor(
             self.ledger, self.http, settings.data_dir, mode=settings.exec_mode, key=settings.hl_api_key,
             account=settings.hl_account, max_usd=settings.exec_max_usd, max_daily_loss=settings.exec_max_daily_loss,
@@ -181,7 +184,8 @@ class App:
                            "world_overnight": self.world, "rsi2": self.rsi2,
                            "asia_overnight": self.asia, "ibs": self.ibs, "ibs_hl": self.ibs_hl,
                            "ibs_hl_ewy": self.ibs_hl_ewy,
-                           "ibs_hl_intc": self.ibs_hl_intc, "rev_hl_tsla": self.rev_hl_tsla}
+                           "ibs_hl_intc": self.ibs_hl_intc, "rev_hl_tsla": self.rev_hl_tsla,
+                           "funding_extreme": self.fext}
         self.ticking = [self.night, self.breakout, self.mm, self.mm2, self.mm3, self.mm4, self.mm5, self.mm6, self.mm7, self.mm8, self.mm9, self.mm10, self.mma, self.grid, self.arb]
         # genoma (docs/autonomia.md §4): variantes en papel que entran solas; el torneo las juzga cada noche
         self.genome: dict = self.ledger.kv_get("genome.variants", {}) or {}
@@ -370,6 +374,15 @@ class App:
                     await strat.step(time.time())
                 except Exception:  # noqa: BLE001
                     log.exception("error en %s", strat.account.strategy)
+            await asyncio.sleep(300)
+
+    async def funding_extreme_loop(self) -> None:
+        """Funding extremo: cada 5 min mira qué perpetuos han liquidado funding (solo pide los que tocan)."""
+        while True:
+            try:
+                await self.fext.step(time.time())
+            except Exception:  # noqa: BLE001
+                log.exception("error en funding_extreme")
             await asyncio.sleep(300)
 
     def dynamic_instruments(self) -> set[str]:
@@ -681,7 +694,7 @@ class App:
         tasks = [
             asyncio.create_task(c())
             for c in (self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
-                      self.breakout_loop, self.contract_values_loop, self.scanner_loop, self.overnight_loop, self.pool_loop,
+                      self.breakout_loop, self.contract_values_loop, self.scanner_loop, self.overnight_loop, self.funding_extreme_loop, self.pool_loop,
                       self.venues_loop, self.hl_loop, self.hl_radar_loop, self.news_loop, self.ibs_hl.run, self.ibs_hl_ewy.run, self.ibs_hl_intc.run, self.rev_hl_tsla.run, self.executor.run,
                       self.dashboard_loop, self.genome_loop, self.watcher_loop, self.maintenance_loop, self.summary_loop, self.notifier.run)
         ]
