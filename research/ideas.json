@@ -486,6 +486,17 @@
    "resultado": "No pasa, y con claridad (17-12, 25 monedas grabadas del 15-12 al 17-12, corte 16-12 08:17 UTC). Las 24 configuraciones pierden en las dos mitades: entre −10 y −18 pb netos por operación con comisión ×1 (t de −3 a −105, miles de operaciones). Las elegidas pierden en prueba −17 pb (n 336) y −14 pb (n 105), con 0 monedas positivas. Restando los 10 pb de comisión, la operación media pierde unos 2-8 pb antes de comisiones: lo que paga de spread, sin que la ráfaga continúe lo bastante 1 s después. Revelación: a escala de segundos la información ya está en el precio cuando llegamos, y los costes de taker (≥ 10 pb + spread) no los cubre ningún movimiento de esos segundos.",
    "donde": "research/flow_follow.py · research/RESULTS.md §31",
    "origen": "conversación"
+  },
+  {
+   "id": "funding-extremo",
+   "fecha": "2026-12-17",
+   "familia": "sucesos",
+   "idea": "Funding extremo como señal (no como cobro): un funding muy positivo = demasiados largos apalancados → vender esperando que el precio se dé la vuelta en las horas siguientes (y al revés con funding muy negativo). Revelación §31: buscar movimientos de horas mucho mayores que los costes",
+   "regla": "research/funding_extreme.py con datos públicos de OKX: perpetuos USDT con volumen 24 h ≥ 5 M$ hoy (sesgo de supervivencia: las retiradas no están; se dice en el resultado), funding liquidado de los últimos ~90 días y velas de 1 h. Suceso en cada liquidación T: funding normalizado a 8 h ≥ +X (corto) o ≤ −X (largo), X ∈ {0,05 %, 0,1 %, 0,2 %}. Entrada a la apertura de la vela de 1 h que empieza en T; salida al cierre a las H ∈ {8, 24, 72} h. Resultado = movimiento del precio + funding cobrado o pagado mientras se mantiene − costes: ×1 = 10 pb de comisión taker + 10 pb de deslizamiento ida y vuelta (20 pb); ×2 = 40 pb. Una posición a la vez por moneda. 9 configuraciones (contadas). Corte por la mediana de la fecha de los sucesos; se elige la mejor (media neta ×1) en una mitad y se prueba sin tocar en la otra, en los dos sentidos. Pasa si en los DOS: media neta > 0 con ×1 y ×2; t ≥ 2 sobre la media de CADA DÍA (los sucesos de un mismo día no son independientes); ≥ 100 sucesos y ≥ 30 días con sucesos; positiva en ≥ la mitad de las monedas con ≥ 3 sucesos; ninguna moneda aporta más del 30 % de la ganancia. Si pasa: estrategia nueva en papel (familia sucesos).",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/funding_extreme.py",
+   "origen": "conversación"
   }
  ]
 }
