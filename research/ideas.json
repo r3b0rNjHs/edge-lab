@@ -530,6 +530,17 @@
       "resultado": "",
       "donde": "edge_lab/strategies/listing_binance.py",
       "origen": "revelación §33"
+    },
+    {
+      "id": "desbloqueos",
+      "fecha": "2026-12-17",
+      "familia": "sucesos",
+      "idea": "Antes de un desbloqueo grande de tokens (cliff), los que saben que llegará nueva oferta venden: la moneda cae frente al mercado en los días previos y el propio día. Corto en el perpetuo de OKX cubierto con largo en BTC.",
+      "regla": "research/token_unlocks.py. Sucesos: eventos 'cliff' de metadata.events en los calendarios públicos de DefiLlama (defillama-datasets.llama.fi/emissions/<protocolo>), sumados por moneda y día UTC; tamaño = tokens / maxSupply ≥ 1 % (se informa también ≥ 0,5 % y ≥ 2 %, sin decidir). Se excluye el primer cliff de cada moneda (suele ser el lanzamiento). Moneda: símbolo de CoinGecko (gecko_id, o el contrato de metadata.token) con perpetuo USDT en OKX que tenga vela diaria 8 días antes. Días con varios cliffs de la misma moneda cuentan como uno. Operación: corto en la moneda y largo en BTC del mismo importe, entrando a la apertura del día D−k (D = día UTC del desbloqueo) y saliendo al cierre del día D+m, con k ∈ {7, 3, 1} y m ∈ {−1, 0, 2} (9 configuraciones, contadas). Resultado = −(ret moneda) + ret BTC. Costes: ×1 30 pb (20 la moneda + 10 BTC, ida y vuelta), ×2 60 pb; sin funding (se avisa como límite). Velas diarias de OKX. Periodo: todo el que haya; corte por la mediana de la fecha; mejor configuración en una mitad, probada sin tocar en la otra, en los dos sentidos. Pasa si en los DOS: media neta > 0 con ×1 y ×2, t ≥ 2 sobre medias por día de entrada, ≥ 40 sucesos en la mitad de prueba, mediana > 0 y ningún suceso aporta más del 25 % de la ganancia. Se informa aparte la mitad más reciente sola (lección de §33) y el resultado sin cubrir con BTC, sin decidir con ello.",
+      "estado": "probando",
+      "resultado": "",
+      "donde": "research/token_unlocks.py",
+      "origen": "MAPA: territorio desbloqueos"
     }
   ]
 }
