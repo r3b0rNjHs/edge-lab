@@ -719,3 +719,20 @@ mitad 1 y +0,9 pp en la mitad 2 (7 → 0: +3,1 y +1,2). Sin cubrir con BTC: 7 �
 el último año y la mitad reciente tiene colas grandes (unas pocas subidas fuertes hunden la media). Es el mejor indicio
 de la familia «sucesos». Límites: DefiLlama puede haber documentado calendarios a posteriori; solo monedas con perpetuo
 en OKX hoy; sin el funding de los cortos; hora del desbloqueo redondeada al día.
+
+## 35. Desbloqueos por tipo y tamaño relativo (17-12-2026) — `research/token_unlocks_type.py`
+
+Idea `desbloqueos-tipo`, regla fijada antes (commit a1c8f93), **mismos datos que §34**: solo puede dar un indicio.
+Configuración fija D−7 → D+2 (corto moneda + largo BTC, 30 pb), mismo corte (10-11-2025).
+
+| Grupo | Mitad 1: n · media · mediana · t | Mitad 2: n · media · mediana · t |
+|---|---|---|
+| A: inversores y equipo ≥ 1 % del máximo | 128 · +5,44 % · +6,65 % · +4,4 | 163 · +1,00 % · +4,43 % · +0,4 |
+| B: inversores y equipo ≥ 5 % de lo desbloqueado | 88 · +4,77 % · +6,08 % · +2,8 | 43 · +2,84 % · +5,38 % · +0,4 |
+| Otros tipos ≥ 1 % del máximo | 62 · +5,26 % · +5,69 % · +2,3 | 74 · +4,32 % · +3,04 % · +1,7 |
+
+**Conclusión:** no pasa, y la hipótesis sale al revés: los desbloqueos de inversores y equipo no pesan más que el
+resto. Lo que se repite en todos los grupos es que en la mitad reciente la mediana es de +3 a +5 % y la media mucho
+menor: unas pocas subidas fuertes de la moneda atrapan al corto y se comen la ganancia. El problema está en la cola, no
+en el tipo de desbloqueo. Idea nueva `desbloqueos-stop` (pendiente, solo hacia delante: estos datos ya se han mirado tres
+veces).
