@@ -508,6 +508,17 @@
    "resultado": "No confirma (17-12): en Hyperliquid del 30-05 al 08-09-2026 (24 perpetuos con ≥ 5 M$; solo hay ~5.000 velas por moneda) apenas hay sucesos: 30 en 18 días. Media neta ×1 −0,28 % (precio −0,48 %, funding +0,41 %), t diario −0,75; mitades +0,36 % y −0,92 %; los cortos ganan (+0,37 %, n 22) y los largos pierden (−2,06 %, n 8); XMR solo pierde −26 %. Con 30 sucesos no confirma ni descarta: el funding extremo es mucho más raro en Hyperliquid. La prueba que queda es hacia delante en OKX.",
    "donde": "research/funding_extreme_hl.py · research/RESULTS.md §32",
    "origen": "conversación"
+  },
+  {
+   "id": "listado-binance",
+   "fecha": "2026-12-17",
+   "familia": "sucesos",
+   "idea": "Cuando Binance anuncia que lista una moneda (contado) o lanza su perpetuo, el precio de esa moneda en OKX, donde ya cotiza, sube en los minutos u horas siguientes: comprarla en OKX nada más salir el anuncio",
+   "regla": "research/listing_binance.py. Sucesos: anuncios de Binance del catálogo 48 cuyo título empieza por 'Binance Will List' (contado) o 'Binance Futures Will Launch' (perpetuo), con su hora de publicación; monedas sacadas del título ('(XXX)' o 'XXXUSDT'). Solo monedas con perpetuo USDT en OKX que ya cotizaba (vela de 1 min 10 min antes del anuncio). Un suceso por moneda y anuncio; si un anuncio trae varias monedas, cuentan todas. Entrada: largo a la apertura de la vela de 1 min que empieza 2 min después del anuncio (retraso realista de un sondeo). Salida al cierre a H ∈ {15 min, 1 h, 4 h, 24 h} (4 configuraciones, contadas). Costes: ×1 20 pb ida y vuelta, ×2 40 pb. Periodo: todo el que tenga velas de 1 min en OKX; corte por la mediana de la fecha; se elige la mejor H en una mitad y se prueba sin tocar en la otra, en los dos sentidos. Pasa si en los DOS: media neta > 0 con ×1 y ×2, t ≥ 2 sobre medias diarias, ≥ 40 sucesos en la mitad de prueba, mediana > 0 y ningún suceso aporta más del 25 % de la ganancia. Se informa aparte, sin decidir nada con ello, de la deriva de los 60 min ANTERIORES al anuncio (si se filtra antes). Si pasa: estrategia nueva en papel con el sondeo de anuncios cada minuto.",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/listing_binance.py",
+   "origen": "conversación"
   }
  ]
 }
