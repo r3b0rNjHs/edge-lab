@@ -475,6 +475,17 @@
    "resultado": "Mirada temprana (17-12, 424 entradas con libro del 15-12 12:23 al 17-12 12:16, 114 tóxicas: 49 y 65 por mitad): NO PASA, sin cambiar la regla. Logística con todo: AUC 0,56 y 0,54 (velas en las mismas entradas: 0,46 y 0,45). La mejor variable sola sale la misma en las dos mitades, rush_10 (ráfaga de operaciones en los 10 s previos frente a lo normal): AUC 0,60 y 0,69; entre lo que quitaría hay un 40 % y un 61 % de tóxicas frente al 31 % y 23 % de base. Falla solo en (b): mejora +0,77 y +0,38, por debajo del p95 de quitar al azar (+0,90 y +0,53), que es alto porque una sola pérdida del −10 % mueve mucho. Indicio a seguir. Revisión el 22-12 y la que cuenta el 06-01-2027.",
    "donde": "research/mm_entry_book.py",
    "origen": "conversación"
+  },
+  {
+   "id": "seguir-rafagas",
+   "fecha": "2026-12-17",
+   "familia": "flujo",
+   "idea": "Revelación del 17-12 al revés: en vez de esquivar las ráfagas de operaciones (rush_10 anticipa los stops de las microtransacciones), ir CON ellas: tras una ráfaga con flujo claramente comprador (vendedor), comprar (vender) como taker y salir a los pocos segundos o minutos",
+   "regla": "Se ejecuta en el VPS con la grabadora: research/flow_follow.py. Todas las monedas grabadas (fijas y del escáner), cada segundo. Señal con las variables de edge_lab/brain/features.py (micro_features en t, con datos de antes de t): rush_10 ≥ R y |flow_10| ≥ Q; lado = signo de flow_10. Entrada taker al precio del libro en t+1 s (compra al ask, venta al bid); salida taker a los H segundos al lado contrario del libro (compra→bid, venta→ask). Comisión taker 0,05 % por lado (×1) y 0,10 % (×2). Una posición a la vez por moneda. Rejilla (24 configuraciones, contadas): R ∈ {3, 5, 10}, Q ∈ {0,5, 0,8}, H ∈ {10, 30, 60, 300} s. Protocolo: corte por la mediana de la fecha; se elige la mejor configuración (media neta ×1) en una mitad y se prueba SIN TOCAR en la otra, en los dos sentidos. Pasa si en los DOS sentidos la configuración elegida, en la mitad de prueba: media neta > 0 con ×1 y ×2, t ≥ 2 (errores por días agrupados no: t simple por operación), ≥ 100 operaciones, y positiva en al menos la mitad de las monedas con ≥ 20 operaciones. Con < 100 operaciones en una mitad: indicio. Si pasa, se propone como estrategia nueva en papel (familia flujo); no cambia nada en marcha.",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/flow_follow.py",
+   "origen": "conversación"
   }
  ]
 }
