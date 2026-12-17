@@ -43,4 +43,6 @@ El objetivo es la rentabilidad y la autonomía: proponer las mejoras sin esperar
 proponer el siguiente paso, revisar `docs/palancas.md` (las decisiones de base: exchanges, comisiones, datos,
 instrumentos). **Un límite del contenedor de Claude no es un límite del proyecto:** Binance y Bybit están bloqueados
 aquí (sus APIs), pero el VPS sí llega, y sus archivos públicos de historial se descargan desde aquí con
-`research/externos.py` (comprobado el 17-12-2026). Antes de dar algo por imposible, buscar otra vía.
+`research/externos.py` (comprobado el 17-12-2026). Antes de dar algo por imposible, buscar otra vía. Si
+solo el VPS llega, añadir un subcomando a `research/recolectar.py` (lo ejecuta la copia de cada noche) y pedirle al
+usuario que lo lance una vez si corre prisa.

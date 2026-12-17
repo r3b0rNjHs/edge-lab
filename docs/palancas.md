@@ -71,14 +71,15 @@ Hyperliquid: maker 0,015 % y bajando con volumen. Microtransacciones en papel co
 
 | | Hoy | Hueco |
 |---|---|---|
-| Historial para probar ideas | OKX, Hyperliquid, DefiLlama, CoinGecko, Coinbase, **Binance y Bybit (archivos públicos)** | Historial de anuncios de Bybit (su API está bloqueada en el contenedor) |
+| Historial para probar ideas | OKX, Hyperliquid, DefiLlama, CoinGecko, Coinbase, **Binance y Bybit (archivos públicos)** | — (los anuncios de Bybit los recoge el VPS cada noche) |
 | En vivo (VPS) | OKX (WebSocket), Hyperliquid, anuncios de Binance, Coinbase, Bybit | — |
 
 **3a. HECHA (17-12), sin relevo por el VPS:** las APIs de Binance y Bybit están bloqueadas en el contenedor, pero sus
 **archivos públicos no**: `data.binance.vision` (1.094 perpetuos de Binance, también los retirados: velas de 1 m a 1 d,
 funding…) y `public.bybit.com` (todas las operaciones de cada perpetuo de Bybit, por día). `research/externos.py` los
-descarga con caché: `binance_symbols`, `binance_klines`, `binance_funding`, `bybit_trades`. Lo único que sigue sin
-historial es la lista de anuncios de Bybit (solo hacia delante, desde el VPS).
+descarga con caché: `binance_symbols`, `binance_klines`, `binance_funding`, `bybit_trades`. La lista de anuncios de Bybit no
+tiene archivo: la recoge el VPS cada noche (`research/recolectar.py bybit-anuncios`, en `edge-lab-backup/externos/`)
+y se lee con `bybit_announcements`.
 
 ## 4. Qué instrumentos
 

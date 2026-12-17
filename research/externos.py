@@ -154,3 +154,22 @@ def bybit_trades(sym: str, day: str, cache: Path = CACHE) -> pd.DataFrame:
     if not data:
         return pd.DataFrame()
     return pd.read_csv(io.BytesIO(data), compression="gzip")
+
+
+def bybit_announcements(backup: Path | str = "../edge-lab-backup") -> pd.DataFrame:
+    """Historial de anuncios de listados de Bybit que recoge el VPS (research/recolectar.py) en la copia.
+    Columnas: t (UTC), title, tags, tipo y monedas según edge_lab.events.parse_bybit."""
+    import json
+
+    from edge_lab.events import parse_bybit
+
+    f = Path(backup) / "externos" / "bybit_anuncios.jsonl"
+    if not f.exists():
+        raise FileNotFoundError(f"{f}: el VPS todavía no lo ha recogido (research/recolectar.py bybit-anuncios)")
+    rows = [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines() if x.strip()]
+    df = pd.DataFrame(rows)
+    df["t"] = pd.to_datetime(df["t"], unit="ms", utc=True)
+    parsed = df["title"].map(parse_bybit)
+    df["tipo"] = parsed.map(lambda x: x[0])
+    df["monedas"] = parsed.map(lambda x: x[1])
+    return df

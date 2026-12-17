@@ -7,6 +7,8 @@ cd "$APP_DIR"
 # antes de copiar: poner el resultado a las oportunidades del cerebro que ya lo tienen (no para la copia si falla)
 nice -n 10 .venv/bin/python -m edge_lab cerebro etiquetar || echo "cerebro: no se pudo etiquetar" >&2
 nice -n 10 .venv/bin/python -m edge_lab auditar > /dev/null || echo "auditor: falló" >&2
+# lo que el contenedor del investigador no puede descargar (research/recolectar.py); si falla, la copia sigue
+nice -n 10 .venv/bin/python research/recolectar.py bybit-anuncios "$BK_DIR/externos" > /dev/null || echo "recolector: falló" >&2
 .venv/bin/python -m edge_lab backup "$BK_DIR"
 cd "$BK_DIR"
 git add -A
