@@ -91,7 +91,7 @@ y se lee con `bybit_announcements`.
 todo lo que Hyperliquid liste de acciones, índices y materias primas. Los TradFi de Bybit y Binance no se pueden operar
 desde España (1b).
 
-**4a, primer paso (17-12):** xyz:SMH pasa (RESULTS §40) y queda en papel como `ibs_hl_smh`. Ronda 4 del escáner (RESULTS §41): 4 robustas nuevas en papel (IBS SOXL, IBS Alibaba, VIX alto en SOXL y en Lumentum). Las materias primas, XLE y TLT ya fallaron en la ronda 2. Queda: divisas (EUR, JPY, GBP en xyz) con una fuente de datos mejor que Yahoo, y la deriva nocturna en los perpetuos 24 h (JP225, KR200).
+**4a, primer paso (17-12):** xyz:SMH pasa (RESULTS §40) y queda en papel como `ibs_hl_smh`. Ronda 4 del escáner (RESULTS §41): 4 robustas nuevas en papel (IBS SOXL, IBS Alibaba, VIX alto en SOXL y en Lumentum). Las materias primas, XLE y TLT ya fallaron en la ronda 2. Queda: divisas (EUR, JPY, GBP en xyz) con una fuente de datos mejor que Yahoo, (la deriva nocturna en perpetuos, cerrada: §42).
 
 ## 5. El dinero que no trabaja
 

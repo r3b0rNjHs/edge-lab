@@ -671,8 +671,8 @@
       "donde": "research/hl_overnight_asia.py",
       "idea": "La deriva nocturna del Nikkei y del KOSPI (robustas en §24) en los perpetuos xyz:JP225 y xyz:KR200, ahora con modo crecimiento (comisión 0,009 %).",
       "regla": "Noches de bolsa desde que hay datos horarios (≥ 05-2026). Perpetuo: comprar en la vela horaria del cierre (JP225 06:00 UTC, KR200 06:00 UTC) y vender en la de la apertura siguiente (00:00 UTC); funding real de esas horas. Coste: 2 × (comisión actual del mercado + medio diferencial medido ahora). Pasa si, en las dos mitades por fecha, la media neta por noche > 0, y en total t > 2 con ≥ 100 noches y la media neta del perpetuo ≥ 50 % de la deriva del índice (^N225 / ^KS11) esas mismas noches. Si no pasa, queda cerrada la deriva nocturna con perpetuos.",
-      "estado": "pendiente",
-      "resultado": null
+      "estado": "descartada",
+      "resultado": "No pasa (§42): JP225 neto −15,5 pb/noche, KR200 −3,6 pb (el funding nocturno se come la deriva). Cerrada la deriva nocturna con perpetuos."
     }
   ]
 }

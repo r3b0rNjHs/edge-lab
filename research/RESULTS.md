@@ -870,3 +870,17 @@ Funding de estos perpetuos: +12 a +15 % anual, incluido (solo se paga los días 
 - Comprobado que el código en vivo da la misma señal que el escáner (VIX: 39 de 40 días; el día distinto es por
   datos locales viejos; BABA: 60 de 60).
 - Revelación: los ETF apalancados (SOXL, TQQQ, KORU) no aportan una idea nueva, solo más tamaño sobre la misma.
+
+## 42. Deriva nocturna de Asia en los perpetuos xyz:JP225 y xyz:KR200 (17-12-2026) — `research/hl_overnight_asia.py`
+
+Idea `deriva-nocturna-asia-hl`, regla fijada antes (commit 2a1f2c7). 139 noches (05-2026 → 12-2026), compra a las
+07:00 UTC y venta a las 00:00 UTC, funding real, coste medido (comisión de modo crecimiento + medio diferencial).
+
+| Perpetuo | Índice (pb/noche) | Perpetuo bruto | Funding | Neto | Mitades |
+|---|---|---|---|---|---|
+| xyz:JP225 (Nikkei) | +0,6 | −6,5 | +0,5 | −15,5 (t −1,1) | −1,5 / −29,3 |
+| xyz:KR200 (KOSPI) | +6,3 | +9,0 | +10,7 | −3,6 (t −0,1) | +13,9 / −20,8 |
+
+**No pasa ninguno.** Como en §19 con EE. UU.: el perpetuo cotiza toda la noche y no recoge el salto de apertura
+como el índice, y en el KOSPI el funding nocturno (+10,7 pb) se come lo que había. **Puerta cerrada:** la deriva
+nocturna solo vale con futuros (CME, OSE, KRX), no con perpetuos de 24 h.
