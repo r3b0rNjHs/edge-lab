@@ -27,7 +27,8 @@ textos, logs y documentación en español).
 - `research/ideas.json`: registro de TODO lo probado y pendiente (`docs/investigador.md`). Apuntar cada idea con su regla
   antes de probarla. `edge_lab/audit.py`: el auditor nocturno con reglas fijas. `edge_lab/scoreboard.py`: el marcador del investigador.
 - `docs/autonomia.md`: hacia dónde va todo (torneo, escalera de dinero real, IA por eventos).
-  `edge_lab/genome.py` (variantes como datos) y `edge_lab/tournament.py` (reglas fijas del torneo).
+  `edge_lab/genome.py` (variantes como datos) y `edge_lab/tournament.py` (reglas fijas del torneo), `edge_lab/watcher.py`
+  (vigilante: oyente, despertador de la IA y buzón de acciones; `docs/investigador/VIGILANTE.md`).
 - `ROADMAP.md`: lo pendiente y las fechas de revisión. Actualizarlo en cada cambio.
 - `edge_lab/registry.py`: fecha de creación de cada estrategia y de cada cambio que afecte a sus resultados (y
   desde cuándo hay cada dato grabado). Apuntar ahí toda estrategia nueva y todo cambio. Las fechas de revisión van en

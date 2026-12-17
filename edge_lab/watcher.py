@@ -1,0 +1,220 @@
+"""El vigilante (docs/autonomia.md §6): un oyente con reglas en el VPS que despierta a la IA cuando pasa algo serio,
+y un buzón por el que la IA actúa sin entrar en el servidor.
+
+1. Oyente: cada minuto mira el registro. Sucesos: una operación que pierde más de BIG_LOSS, un aviso de error de una
+   estrategia (p. ej. detenida por su freno), un cambio de estado del director, la parada del dinero real, una racha
+   de errores. Lo urgente ya lo hicieron los frenos; esto es para pensar.
+2. Despertador: llama a la tarea «Vigilante» de Claude Code (POST …/routines/{id}/fire con un token que solo puede
+   disparar esa tarea) con el suceso y una foto del laboratorio. Topes: MAX_PER_DAY al día y una vez cada
+   COOLDOWN_SECS por tipo de suceso; nunca reintenta (cada llamada crea una sesión). Sin token: solo lo apunta.
+3. Buzón: la IA añade acciones a `acciones.json` en la rama `acciones`. El VPS lo lee cada 2 min y ejecuta solo
+   acciones de ACTIONS (todas quitan riesgo o deshacen una pausa suya), recientes (≤ MAX_AGE_SECS) y una sola vez.
+   Cada una se apunta y se avisa por Telegram; `/deshacer <id>` la revierte.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import time
+from datetime import datetime, timezone
+
+log = logging.getLogger(__name__)
+
+BIG_LOSS = -0.06
+MAX_PER_DAY = 6
+COOLDOWN_SECS = 3 * 3600
+ERROR_BURST = 5          # errores en una hora que cuentan como suceso por sí mismos
+MAX_AGE_SECS = 6 * 3600  # una acción más vieja que esto ya no se ejecuta
+MAX_COIN_PAUSE_H = 24
+PAYLOAD_MAX = 60_000
+BRANCH = "acciones"
+FILE = "acciones.json"
+ACTIONS = {
+    "pausar": "deja de abrir operaciones nuevas (gestiona y cierra lo que tenga). Solo microtransacciones y variantes",
+    "reanudar": "quita una pausa puesta por el vigilante (nunca la de un freno)",
+    "pausar_moneda": "no abre en esa moneda durante `horas` (≤ 24)",
+    "cerrar": "cierra a mercado la posición en papel de esa moneda",
+    "parar_real": "parada de emergencia del dinero real (solo el usuario la quita con /reanudar)",
+    "avisar": "solo manda el mensaje al usuario",
+}
+NOISE = ("radar de Hyperliquid",)  # errores de fuentes externas que no merecen despertar a nadie
+
+
+# --- oyente ----------------------------------------------------------------------------------------------------
+def detect(ledger, since: float, now: float) -> list[dict]:
+    """Sucesos desde `since`. Cada uno: kind (para el tope por tipo), strategy, text."""
+    out = []
+    rows = ledger.conn.execute("SELECT strategy, inst, net_ret, exit_ts FROM round_trips WHERE exit_ts > ? AND "
+                               "exit_ts <= ? AND net_ret < ?", (since, now, BIG_LOSS)).fetchall()
+    for r in rows:
+        out.append({"kind": f"perdida:{r['strategy']}", "strategy": r["strategy"],
+                    "text": f"{r['strategy']} perdió {r['net_ret']:.1%} en {r['inst']}"})
+    ev = ledger.conn.execute("SELECT ts, level, strategy, message FROM events WHERE ts > ? AND ts <= ? ORDER BY ts",
+                             (since, now)).fetchall()
+    errors = [e for e in ev if e["level"] == "error" and not any(n in e["message"] for n in NOISE)]
+    for e in errors:
+        if "detenid" in e["message"] or "PARADA" in e["message"]:
+            out.append({"kind": f"freno:{e['strategy']}", "strategy": e["strategy"],
+                        "text": f"{e['strategy']}: {e['message']}"})
+    for e in ev:
+        if e["strategy"] == "director" and "→" in e["message"]:
+            out.append({"kind": "director", "strategy": "director", "text": f"director: {e['message']}"})
+    hour = ledger.conn.execute("SELECT COUNT(*) FROM events WHERE level='error' AND ts > ?", (now - 3600,)).fetchone()[0]
+    if hour >= ERROR_BURST:
+        out.append({"kind": "errores", "strategy": None, "text": f"{hour} errores en la última hora"})
+    return out
+
+
+def throttle(ledger, events: list[dict], now: float) -> list[dict]:
+    """Los sucesos que pueden despertar ahora (tope diario y uno por tipo cada COOLDOWN_SECS)."""
+    st = ledger.kv_get("watcher.state", {}) or {}
+    day = time.strftime("%Y-%m-%d", time.gmtime(now))
+    fired_today = st.get("fired", {}).get(day, 0)
+    last = st.get("last_by_kind", {})
+    ok = [e for e in events if now - last.get(e["kind"], 0) >= COOLDOWN_SECS]
+    seen, uniq = set(), []
+    for e in ok:
+        if e["kind"] not in seen:
+            seen.add(e["kind"])
+            uniq.append(e)
+    return uniq if fired_today < MAX_PER_DAY else []
+
+
+def mark_fired(ledger, events: list[dict], now: float) -> None:
+    st = ledger.kv_get("watcher.state", {}) or {}
+    day = time.strftime("%Y-%m-%d", time.gmtime(now))
+    st.setdefault("fired", {})
+    st["fired"] = {d: n for d, n in st["fired"].items() if d >= time.strftime("%Y-%m-%d", time.gmtime(now - 7 * 86400))}
+    st["fired"][day] = st["fired"].get(day, 0) + 1
+    st.setdefault("last_by_kind", {}).update({e["kind"]: now for e in events})
+    ledger.kv_set("watcher.state", st)
+
+
+# --- foto del laboratorio para la IA -----------------------------------------------------------------------------
+def payload(ledger, state: dict, events: list[dict], now: float, audit_lines: list[str] | None = None) -> str:
+    strategies = state.get("strategies") or {}
+    involved = {e["strategy"] for e in events if e.get("strategy") in strategies}
+    lines = [f"SUCESOS ({datetime.fromtimestamp(now, timezone.utc):%Y-%m-%d %H:%M} UTC):"]
+    lines += [f"- {e['text']}" for e in events]
+    lines += ["", "ESTRATEGIAS (cuenta en papel, % total, peor caída, detenida/pausada):"]
+    for name, s in sorted(strategies.items()):
+        lines.append(f"- {name}: {s.get('equity', 0):.2f} $ · {(s.get('return') or 0):+.2%} · caída "
+                     f"{(s.get('max_drawdown') or 0):+.2%}" + (" · DETENIDA" if s.get("halted") else "") +
+                     (" · PAUSADA por el vigilante" if s.get("paused") else ""))
+    for name in sorted(involved):
+        lines += ["", f"DETALLE {name}:"]
+        for t in ledger.round_trips(name)[:15]:
+            lines.append(f"  {t['inst']} {t.get('note') or ''} neto {(t['net_ret'] or 0):+.3%} "
+                         f"salida {datetime.fromtimestamp(t['exit_ts'] or 0, timezone.utc):%d/%m %H:%M}")
+        pos = (strategies[name].get("positions") or strategies[name].get("inventory") or {})
+        lines.append(f"  abierto: {json.dumps(pos, default=str)[:800]}")
+    lines += ["", "ÚLTIMOS EVENTOS:"]
+    for e in ledger.events(40):
+        lines.append(f"  {datetime.fromtimestamp(e['ts'], timezone.utc):%d/%m %H:%M} {e['level']} {e['strategy']}: "
+                     f"{e['message'][:200]}")
+    if audit_lines:
+        lines += ["", "AUDITORÍA DE ESTA NOCHE:", *audit_lines]
+    lines += ["", "ACCIONES PERMITIDAS: " + "; ".join(f"{k} ({v})" for k, v in ACTIONS.items())]
+    text = "\n".join(lines)
+    return text[:PAYLOAD_MAX]
+
+
+def fire(http_post, url: str, token: str, text: str) -> dict:
+    """Despierta a la tarea «Vigilante». `http_post` es httpx.post o uno falso en los tests. Nunca reintenta."""
+    r = http_post(url, headers={"Authorization": f"Bearer {token}", "anthropic-version": "2026-10-21",
+                                "anthropic-beta": "experimental-cc-routine-2026-04-01",
+                                "Content-Type": "application/json"},
+                  json={"text": text}, timeout=30)
+    r.raise_for_status()
+    return r.json()
+
+
+# --- buzón -------------------------------------------------------------------------------------------------------
+def parse_actions(text: str | None) -> list[dict]:
+    if not text:
+        return []
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return []
+    acts = data.get("acciones") if isinstance(data, dict) else None
+    return [a for a in acts if isinstance(a, dict)] if isinstance(acts, list) else []
+
+
+def _ts(a: dict) -> float | None:
+    try:
+        return datetime.fromisoformat(str(a.get("ts")).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+
+def check(a: dict, strategies: dict, now: float) -> str | None:
+    """Motivo por el que NO se ejecuta (None = se puede)."""
+    kind = a.get("accion")
+    if kind not in ACTIONS:
+        return f"acción no permitida {kind!r}"
+    ts = _ts(a)
+    if ts is None or not (now - MAX_AGE_SECS <= ts <= now + 300):
+        return "sin fecha válida o demasiado vieja"
+    if not str(a.get("motivo") or "").strip():
+        return "sin motivo"
+    if kind in ("avisar", "parar_real"):
+        return None
+    s = strategies.get(a.get("objetivo"))
+    if s is None or not hasattr(s, "paused"):
+        return f"estrategia {a.get('objetivo')!r} desconocida o sin pausa (solo microtransacciones y variantes)"
+    if kind in ("pausar_moneda", "cerrar") and not a.get("moneda"):
+        return "falta la moneda"
+    if kind == "pausar_moneda" and not 0 < float(a.get("horas") or 0) <= MAX_COIN_PAUSE_H:
+        return f"horas fuera de rango (0-{MAX_COIN_PAUSE_H})"
+    if kind == "reanudar" and not s.paused:
+        return "no está pausada por el vigilante (las paradas de un freno no se quitan)"
+    return None
+
+
+def apply(a: dict, strategies: dict, ledger, market, executor, now: float) -> str:
+    """Ejecuta una acción ya comprobada. Devuelve la frase para el aviso."""
+    kind, name = a["accion"], a.get("objetivo")
+    s = strategies.get(name)
+    if kind == "pausar":
+        s.paused = True
+        ledger.kv_set(f"{name}.paused", True)
+        return f"{name} en pausa (no abre nuevas)"
+    if kind == "reanudar":
+        s.paused = False
+        ledger.kv_set(f"{name}.paused", False)
+        return f"{name} reanudada"
+    if kind == "pausar_moneda":
+        inst = a["moneda"]
+        s.cooldown[inst] = max(s.cooldown.get(inst, 0), now + float(a["horas"]) * 3600)
+        return f"{name}: {inst} en pausa {float(a['horas']):g} h"
+    if kind == "cerrar":
+        inst = a["moneda"]
+        q = market.quote(inst)
+        if not s.account.positions.get(inst) or q is None:
+            return f"{name}: nada que cerrar en {inst}"
+        s._taker_close(inst, q, now, "vigilante")
+        return f"{name}: posición de {inst} cerrada a mercado"
+    if kind == "parar_real":
+        executor.halt(f"vigilante: {a['motivo'][:120]}")
+        return "dinero real PARADO (quítalo tú con /reanudar)"
+    return "aviso"
+
+
+def undo(a: dict, strategies: dict, ledger) -> str | None:
+    """Revierte una acción (para /deshacer). None si no tiene vuelta atrás."""
+    kind, name = a["accion"], a.get("objetivo")
+    s = strategies.get(name)
+    if kind == "pausar" and s is not None:
+        s.paused = False
+        ledger.kv_set(f"{name}.paused", False)
+        return f"{name} reanudada"
+    if kind == "reanudar" and s is not None:
+        s.paused = True
+        ledger.kv_set(f"{name}.paused", True)
+        return f"{name} vuelve a estar en pausa"
+    if kind == "pausar_moneda" and s is not None:
+        s.cooldown.pop(a["moneda"], None)
+        return f"{name}: {a['moneda']} sin pausa"
+    return None

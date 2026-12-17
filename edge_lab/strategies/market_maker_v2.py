@@ -163,6 +163,8 @@ class MarketMakerV2:
         self.counters: dict = ledger.kv_get(f"{self.name}.counters", {}) or {}
         self.cooldown: dict[str, float] = {}
         self.halted = bool(ledger.kv_get(f"{self.name}.halted", False))
+        # pausa del vigilante (docs/autonomia.md §6): no abre operaciones nuevas, pero gestiona y cierra lo abierto
+        self.paused = bool(ledger.kv_get(f"{self.name}.paused", False))
         self.last_prices: dict[str, float] = {}
         self._dirty = False
         state.subscribe_trades(self.on_trade)
@@ -257,7 +259,7 @@ class MarketMakerV2:
 
     def _quote_flat(self, inst: str, q, orders: dict, now: float) -> None:
         tick = self._spec(inst)["tick"]
-        ok = (not self.halted and inst in self.scanner.selected and tick > 0
+        ok = (not self.halted and not self.paused and inst in self.scanner.selected and tick > 0
               and now >= self.cooldown.get(inst, 0)
               and inner_spread_bp(q.bid, q.ask, tick) >= self.cfg.min_inner_bp)
         if not ok:
@@ -443,6 +445,7 @@ class MarketMakerV2:
             "inventory": self.inv,
             "capital_use": self.capital_use(now),
             "halted": self.halted,
+            "paused": self.paused,
             "scanner": self.scanner.summary(),
             "round_trips": trips[:20],
             "criteria": [

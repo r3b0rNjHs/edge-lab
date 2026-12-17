@@ -65,6 +65,8 @@ class Settings:
     exec_max_usd: float  # tope por orden real
     exec_max_daily_loss: float  # pérdida diaria máxima de la cuenta real antes de parar (fracción)
     exec_allowed: tuple[str, ...]  # mercados autorizados para órdenes reales
+    watch_url: str | None = None  # URL para despertar a la tarea «Vigilante» de Claude Code (docs/autonomia.md §6)
+    watch_token: str | None = None  # su token: solo puede lanzar esa tarea
 
     @classmethod
     def from_env(cls, root: Path | None = None) -> "Settings":
@@ -114,6 +116,8 @@ class Settings:
             exec_max_usd=float(env("EDGE_EXEC_MAX_USD", "100")),
             exec_max_daily_loss=float(env("EDGE_EXEC_MAX_DAILY_LOSS", "0.05")),
             exec_allowed=tuple(x.strip() for x in env("EDGE_EXEC_ALLOWED", "xyz:XYZ100,xyz:EWY,xyz:INTC,xyz:TSLA").split(",") if x.strip()),
+            watch_url=env("EDGE_WATCH_URL") or None,
+            watch_token=env("EDGE_WATCH_TOKEN") or None,
         )
 
     @property

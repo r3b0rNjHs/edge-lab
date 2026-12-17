@@ -85,17 +85,24 @@ def validate(v: dict) -> list[str]:
     return errs
 
 
-def read_remote(repo: Path = ROOT, timeout: float = 60) -> str | None:
-    """research/genoma.json de la rama `genoma` (None si no existe o no hay red)."""
+def read_branch_file(branch: str, path: str, repo: Path = ROOT, timeout: float = 60) -> str | None:
+    """Un archivo de una rama de origin (None si la rama no existe o no hay red). Usa una referencia propia para no
+    pisar FETCH_HEAD de otras lecturas."""
+    ref = f"refs/edge-lab/{branch}"
     try:
-        subprocess.run(["git", "-C", str(repo), "fetch", "-q", "origin", BRANCH], check=True, timeout=timeout,
-                       capture_output=True)
-        out = subprocess.run(["git", "-C", str(repo), "show", "FETCH_HEAD:research/genoma.json"], check=True,
-                             timeout=timeout, capture_output=True)
+        subprocess.run(["git", "-C", str(repo), "fetch", "-q", "origin", f"+{branch}:{ref}"], check=True,
+                       timeout=timeout, capture_output=True)
+        out = subprocess.run(["git", "-C", str(repo), "show", f"{ref}:{path}"], check=True, timeout=timeout,
+                             capture_output=True)
         return out.stdout.decode("utf-8")
     except (subprocess.SubprocessError, OSError) as e:  # rama inexistente, sin red…
-        log.info("genoma: no se pudo leer la rama %s (%s)", BRANCH, type(e).__name__)
+        log.info("no se pudo leer %s de la rama %s (%s)", path, branch, type(e).__name__)
         return None
+
+
+def read_remote(repo: Path = ROOT, timeout: float = 60) -> str | None:
+    """research/genoma.json de la rama `genoma`."""
+    return read_branch_file(BRANCH, "research/genoma.json", repo, timeout)
 
 
 def parse(text: str | None) -> list[dict]:

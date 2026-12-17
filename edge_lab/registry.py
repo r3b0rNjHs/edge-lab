@@ -69,6 +69,8 @@ DATA: list[tuple[str, str]] = [
                          "por dentro ≥ 6 pb), sin operarlas; empieza al desplegar"),
     ("2026-12-17 02:00", "genoma y torneo: las variantes de research/genoma.json (rama genoma) entran solas en papel; "
                          "el torneo las juzga cada noche (docs/autonomia.md §4); empieza al desplegar"),
+    ("2026-12-17 12:00", "vigilante: puede pausar microtransacciones, variantes o monedas por el buzón (eventos «vigilante»); "
+                         "empieza al desplegar con el token puesto"),
 ]
 
 

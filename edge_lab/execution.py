@@ -80,6 +80,7 @@ class HlExecutor:
         self.max_daily_loss = max_daily_loss
         self.allowed = tuple(allowed)
         self.tg_token, self.tg_chat = telegram
+        self.on_command: Callable[[str], bool] | None = None  # otros comandos de Telegram (vigilante)
         self.capital = capital
         self.batch_wait = batch_wait
         self._pending: list[dict] = []
@@ -427,6 +428,8 @@ class HlExecutor:
                         self.halt("pedida por Telegram")
                     elif text.startswith("/reanudar"):
                         self.resume()
+                    elif text.startswith("/") and self.on_command is not None and self.on_command(text):
+                        pass  # comandos de otras piezas (p. ej. /deshacer del vigilante)
                     elif text.startswith("/estado"):
                         self.notify(f"💶 modo {self.mode} · {'PARADO' if self.halted else 'activo'} · "
                                     f"órdenes registradas {len(self.st['orders'])} · bloqueadas {self.st['blocked']}")

@@ -116,7 +116,7 @@ platform.claude.com/docs/en/api/claude-code/routines-fire.
    comprueba que está en la lista y que es reciente, la ejecuta, la apunta con su motivo y avisa por Telegram con
    `/deshacer <id>`. La IA nunca entra en el servidor.
 
-Pendiente: aprobación del usuario; crear la tarea «Vigilante» y su token (lo hace el usuario en la web).
+**Construido el 17-12-2026:** `edge_lab/watcher.py` (oyente, despertador y buzón), bucle `watcher_loop` en la app (oyente cada minuto, buzón cada 2 min), `/deshacer <id>` por Telegram, instrucciones en `docs/investigador/VIGILANTE.md` y la tarea «Vigilante edge-lab» (`trig_015RmuTmcV1bEtuSmP9biYKH`, sin horario). Las pausas del vigilante solo existen en las microtransacciones y sus variantes (`paused`: no abre nuevas). Falta que el usuario le añada el disparador por API en la web y ponga `EDGE_WATCH_URL` y `EDGE_WATCH_TOKEN` en el `.env`; sin ellos, el oyente solo apunta en el registro cuándo habría despertado a la IA.
 
 ## 7. Lo que no cambia
 
@@ -133,6 +133,6 @@ Pendiente: aprobación del usuario; crear la tarea «Vigilante» y su token (lo 
 | 1 ✅ (17-12) | Genoma + torneo de microtransacciones (variantes como datos, entran solas en papel, retiro y victoria automáticos): `edge_lab/genome.py`, `edge_lab/tournament.py`, `python -m edge_lab genoma` | Nada nuevo; reutiliza la familia market_maker_v2 |
 | 2 | Cerebro: reentreno nocturno automático y sustitución solo si valida | La grabadora con días suficientes (06-01) |
 | 3 ⏸ (decisión del usuario, 17-12: no por ahora; basta el director con un capital inicial pequeño fijado por él y los frenos de `execution.py`) | Escalera de dinero real con las cifras fijadas por escrito | Que alguna estrategia esté aprobada; el usuario activa el modo real y fija el techo |
-| 4 | Oyente + IA por eventos + buzón de acciones | Investigado (§6.1): se puede con el plan Pro y un token que solo dispara esa tarea |
+| 4 ✅ (17-12) | Oyente + IA por eventos + buzón de acciones | Falta el token de la tarea en el `.env` del VPS (§6) |
 
 El paso 1 es el que hace que el sistema empiece a evolucionar solo, y se puede construir ya.

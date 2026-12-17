@@ -1,0 +1,124 @@
+import json
+from datetime import datetime, timezone
+
+from edge_lab import watcher as W
+
+NOW = 1_800_000_000.0
+
+
+def iso(ts):
+    return datetime.fromtimestamp(ts, timezone.utc).isoformat()
+
+
+def make_app(tmp_path, monkeypatch, token=True):
+    from edge_lab.app import App
+    from edge_lab.config import Settings
+
+    monkeypatch.setenv("EDGE_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("EDGE_PUBLIC_DIR", str(tmp_path / "public"))
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "")
+    if token:
+        monkeypatch.setenv("EDGE_WATCH_URL", "https://api.anthropic.com/v1/claude_code/routines/trig_x/fire")
+        monkeypatch.setenv("EDGE_WATCH_TOKEN", "sk-ant-oat01-prueba")
+    return App(Settings.from_env(tmp_path))
+
+
+def loss(led, name, ts, net=-0.08):
+    led.record_round_trip(strategy=name, inst="X-USDT-SWAP", day="d", status="closed", entry_ts=ts - 60, exit_ts=ts,
+                          entry_px=1, exit_px=1 + net, qty=1, gross_ret=net, net_ret=net, fees=0, ideal_ret=None,
+                          note="sell taker-stop")
+
+
+def test_detects_big_losses_brakes_and_director_and_throttles(tmp_path):
+    from edge_lab.ledger import Ledger
+
+    led = Ledger(tmp_path / "l.sqlite")
+    loss(led, "market_maker_v4", NOW - 30)
+    loss(led, "market_maker_v4", NOW - 20, -0.01)          # pequeña: no cuenta
+    led.event("error", "market_maker_v5", "detenido: la cuenta ha caído un 20%", NOW - 10)
+    led.event("error", "radar", "radar de Hyperliquid: 429", NOW - 10)  # ruido
+    led.event("info", "director", "ibs_hl: en prueba → aprobada (…)", NOW - 5)
+    ev = W.detect(led, NOW - 60, NOW)
+    assert sorted(e["kind"] for e in ev) == ["director", "freno:market_maker_v5", "perdida:market_maker_v4"]
+    ok = W.throttle(led, ev, NOW)
+    W.mark_fired(led, ok, NOW)
+    assert W.throttle(led, ev, NOW + 3600) == []            # mismo tipo antes de 3 h: no
+    assert len(W.throttle(led, ev, NOW + 4 * 3600)) == 3
+    for k in range(W.MAX_PER_DAY):
+        W.mark_fired(led, [], NOW + 10 + k)
+    assert W.throttle(led, ev, NOW + 4 * 3600) == []        # tope diario
+
+
+def test_fire_sends_token_text_and_never_retries():
+    calls = []
+
+    class R:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"claude_code_session_url": "https://claude.ai/code/session_x"}
+
+    def post(url, headers, json, timeout):
+        calls.append((url, headers, json))
+        return R()
+
+    res = W.fire(post, "https://u/fire", "tok", "hola")
+    assert res["claude_code_session_url"].endswith("session_x") and len(calls) == 1
+    assert calls[0][1]["Authorization"] == "Bearer tok" and calls[0][2] == {"text": "hola"}
+
+
+def test_app_wakes_ai_with_snapshot_and_runs_mailbox(tmp_path, monkeypatch):
+    app = make_app(tmp_path, monkeypatch)
+    assert app.watch_prepare(NOW) is None                   # primera vez: solo marca el punto de partida
+    loss(app.ledger, "market_maker_v4", NOW + 30)
+    why, text = app.watch_prepare(NOW + 60)
+    assert "market_maker_v4 perdió" in why and "SUCESOS" in text and "ACCIONES PERMITIDAS" in text
+    assert len(text) <= W.PAYLOAD_MAX
+    msg = app.watch_record(why, {"claude_code_session_url": "https://claude.ai/code/s"}, None, NOW + 60)
+    assert "claude.ai/code/s" in msg
+
+    t = NOW + 120
+    acts = {"acciones": [
+        {"id": "a001", "ts": iso(t), "accion": "pausar", "objetivo": "market_maker_v4", "motivo": "racha de stops"},
+        {"id": "a002", "ts": iso(t), "accion": "pausar_moneda", "objetivo": "market_maker_v5",
+         "moneda": "X-USDT-SWAP", "horas": 6, "motivo": "moneda rota"},
+        {"id": "a003", "ts": iso(t), "accion": "borrar_todo", "objetivo": "market_maker_v4", "motivo": "x"},
+        {"id": "a004", "ts": iso(t - 7 * 3600), "accion": "avisar", "motivo": "vieja"},
+        {"id": "a005", "ts": iso(t), "accion": "pausar", "objetivo": "night_hour", "motivo": "x"},
+        {"id": "a006", "ts": iso(t), "accion": "reanudar", "objetivo": "market_maker_v6", "motivo": "x"},
+        {"id": "a007", "ts": iso(t), "accion": "pausar_moneda", "objetivo": "market_maker_v5",
+         "moneda": "X-USDT-SWAP", "horas": 48, "motivo": "demasiado"},
+        {"id": "a008", "ts": iso(t), "accion": "avisar", "motivo": "todo en orden"}]}
+    out = app.mailbox_step(json.dumps(acts), t)
+    assert app.mm4.paused and app.mm5.cooldown["X-USDT-SWAP"] == t + 6 * 3600
+    assert sum("rechazada" in m for m in out) == 5 and any("todo en orden" in m for m in out)
+    assert app.mailbox_step(json.dumps(acts), t + 60) == []  # cada acción una sola vez
+    assert app.ledger.kv_get("market_maker_v4.paused") is True
+    # /deshacer y la pausa sobrevive a un reinicio
+    assert app.watcher_command("/deshacer a001") and not app.mm4.paused
+    app.mailbox_step(json.dumps({"acciones": [{"id": "a009", "ts": iso(t), "accion": "pausar",
+                                               "objetivo": "market_maker_v7", "motivo": "x"}]}), t)
+    app2 = make_app(tmp_path, monkeypatch)
+    assert app2.mm7.paused and not app2.mm4.paused
+
+
+def test_without_token_only_records(tmp_path, monkeypatch):
+    app = make_app(tmp_path, monkeypatch, token=False)
+    app.watch_prepare(NOW)
+    loss(app.ledger, "market_maker_v4", NOW + 30)
+    assert app.watch_prepare(NOW + 60) is None
+    assert any("(sin token)" in e["message"] for e in app.ledger.events(5))
+
+
+def test_paused_mm_does_not_open_but_manages_inventory(tmp_path):
+    from tests.test_mm_v2 import X, q, setup
+    from edge_lab.market import Trade
+
+    ledger, market, scanner, mm = setup(tmp_path)
+    mm.paused = True
+    q(market, 100.0, 100.5, 1_000.0)
+    mm.tick(1_000.0)
+    assert not mm.orders.get(X)
+    market.on_trade(Trade(X, 100.01, 1.0, "sell", 1_001.0))
+    assert not mm.account.positions.get(X)

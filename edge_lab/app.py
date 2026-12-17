@@ -149,6 +149,7 @@ class App:
             account=settings.hl_account, max_usd=settings.exec_max_usd, max_daily_loss=settings.exec_max_daily_loss,
             allowed=settings.exec_allowed, notify=self.notifier, capital=settings.real_capital,
             telegram=(settings.telegram_token, settings.telegram_chat_id))
+        self.executor.on_command = self.watcher_command  # /deshacer del vigilante
         self.ibs_hl = IbsHlStrategy(self.ledger, self.market, self.yahoo, self.http, settings.paper_capital,
                                     notify=self.notifier, executor=self.executor)
         self.ibs_hl_ewy = IbsHlKoreaStrategy(self.ledger, self.market, self.yahoo, self.http, settings.paper_capital,
@@ -233,6 +234,107 @@ class App:
             self.ledger.kv_set("genome.last_tournament", day)
         self.ledger.kv_set("genome.variants", self.genome)
         return out
+
+    # --- vigilante (docs/autonomia.md §6) -------------------------------------------------------------------------
+    def watch_prepare(self, now: float) -> tuple[str, str] | None:
+        """Oyente: (motivo, foto) si hay que despertar a la IA; None si no. Sin token, solo lo apunta."""
+        from . import watcher as W
+
+        since = self.ledger.kv_get("watcher.since")
+        self.ledger.kv_set("watcher.since", now)
+        if since is None:
+            return None  # la primera vez solo marca el punto de partida: no despierta por lo antiguo
+        events = W.throttle(self.ledger, W.detect(self.ledger, since, now), now)
+        if not events:
+            return None
+        W.mark_fired(self.ledger, events, now)
+        why = "; ".join(e["text"] for e in events)[:300]
+        if not (self.s.watch_url and self.s.watch_token):
+            self.ledger.event("info", "vigilante", f"(sin token) habría despertado a la IA: {why}", now)
+            return None
+        try:
+            audit = audit_lines(self.s.data_dir, now)
+        except Exception:  # noqa: BLE001
+            audit = None
+        return why, W.payload(self.ledger, self._state(), events, now, audit)
+
+    def watch_record(self, why: str, res: dict | None, err: Exception | None, now: float) -> str:
+        if err is None:
+            url = (res or {}).get("claude_code_session_url", "")
+            self.ledger.event("info", "vigilante", f"IA despertada: {why} · {url}", now)
+            return f"🛰️ Vigilante despierto: {why}\n{url}"
+        # sin reintentos: cada llamada crearía otra sesión
+        self.ledger.event("error", "vigilante", f"no se pudo despertar a la IA ({type(err).__name__}): {why}", now)
+        return f"⚠️ Vigilante: no se pudo despertar a la IA ({type(err).__name__}). Motivo: {why}"
+
+    def mailbox_step(self, text: str | None, now: float) -> list[str]:
+        """Buzón: ejecuta una sola vez las acciones nuevas y permitidas de la IA."""
+        from . import watcher as W
+
+        done = self.ledger.kv_get("watcher.done", {}) or {}
+        out = []
+        for a in W.parse_actions(text):
+            aid = str(a.get("id") or "")
+            if not aid or aid in done:
+                continue
+            err = W.check(a, self.strategies, now)
+            if err:
+                done[aid] = {**a, "result": f"rechazada: {err}"}
+                self.ledger.event("warning", "vigilante", f"acción {aid} rechazada: {err}", now)
+                out.append(f"🛰️ Vigilante: acción {aid} rechazada ({err})")
+                continue
+            res = W.apply(a, self.strategies, self.ledger, self.market, self.executor, now)
+            done[aid] = {**a, "result": res}
+            self.ledger.event("info", "vigilante", f"acción {aid}: {res} · motivo: {a['motivo'][:300]}", now)
+            msg = a["motivo"] if a["accion"] == "avisar" else f"{res}\nMotivo: {a['motivo']}"
+            out.append(f"🛰️ Vigilante ({aid}): {msg[:900]}" + (f"\nPara deshacer: /deshacer {aid}"
+                                                                 if a["accion"] in ("pausar", "reanudar", "pausar_moneda") else ""))
+        self.ledger.kv_set("watcher.done", done)
+        return out
+
+    def watcher_command(self, text: str) -> bool:
+        """/deshacer <id> desde Telegram."""
+        from . import watcher as W
+
+        if not text.startswith("/deshacer"):
+            return False
+        aid = text.split()[1] if len(text.split()) > 1 else ""
+        done = self.ledger.kv_get("watcher.done", {}) or {}
+        a = done.get(aid)
+        res = W.undo(a, self.strategies, self.ledger) if a and not a.get("undone") else None
+        if res:
+            a["undone"] = True
+            self.ledger.kv_set("watcher.done", done)
+            self.ledger.event("info", "vigilante", f"deshecha {aid}: {res}")
+        self.notifier(f"↩️ {res}" if res else f"↩️ No hay nada que deshacer con {aid!r}")
+        return True
+
+    async def watcher_loop(self) -> None:
+        from .genome import read_branch_file
+        from .watcher import BRANCH, FILE
+
+        n = 0
+        while True:
+            try:
+                from .watcher import fire
+
+                now = time.time()
+                wake = self.watch_prepare(now)
+                if wake:
+                    res, err = None, None
+                    try:
+                        res = await asyncio.to_thread(fire, httpx.post, self.s.watch_url, self.s.watch_token, wake[1])
+                    except Exception as e:  # noqa: BLE001
+                        err = e
+                    self.notifier(self.watch_record(wake[0], res, err, now))
+                if n % 2 == 0:
+                    text = await asyncio.to_thread(read_branch_file, BRANCH, FILE)
+                    for m in self.mailbox_step(text, time.time()):
+                        self.notifier(m)
+            except Exception:  # noqa: BLE001
+                log.exception("error en el vigilante")
+            n += 1
+            await asyncio.sleep(60)
 
     async def genome_loop(self) -> None:
         from .genome import LOCAL, read_remote
@@ -576,7 +678,7 @@ class App:
             for c in (self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
                       self.breakout_loop, self.contract_values_loop, self.scanner_loop, self.overnight_loop, self.pool_loop,
                       self.venues_loop, self.hl_loop, self.hl_radar_loop, self.news_loop, self.ibs_hl.run, self.ibs_hl_ewy.run, self.ibs_hl_intc.run, self.rev_hl_tsla.run, self.executor.run,
-                      self.dashboard_loop, self.genome_loop, self.maintenance_loop, self.summary_loop, self.notifier.run)
+                      self.dashboard_loop, self.genome_loop, self.watcher_loop, self.maintenance_loop, self.summary_loop, self.notifier.run)
         ]
         stop = asyncio.Event()
         loop = asyncio.get_running_loop()
