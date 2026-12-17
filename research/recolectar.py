@@ -55,50 +55,84 @@ def bybit_anuncios(out: Path, max_pages: int = 500) -> int:
     return len(rows)
 
 
-def upbit_anuncios(out: Path, max_pages: int = 400) -> int:
-    """Avisos de la categoría «거래» (operaciones) de Upbit: ahí están las altas de monedas («디지털 자산 추가»).
-    Se guardan todos tal cual (id, título, fechas): el filtro de listados se hace al leerlos."""
+def upbit_anuncios(out: Path, budget_s: float = 1200, pause: float = 10.0) -> int:
+    """Avisos de la categoría «거래» (operaciones) de Upbit: ahí están las altas de monedas («신규 거래지원 안내»,
+    «디지털 자산 추가»). Se guardan todos tal cual (id, título, fechas): el filtro de listados se hace al leerlos.
+
+    Upbit deja muy pocas peticiones seguidas (429), así que cada pasada hace dos cosas dentro de `budget_s` segundos:
+    1. lo nuevo: desde la página 1 hasta encontrar avisos ya guardados;
+    2. el relleno hacia atrás: sigue desde la página donde se quedó la pasada anterior (upbit_estado.json).
+    Noche a noche completa el historial sin repetir páginas."""
     seen: dict[str, dict] = {}
     old = out / "upbit_avisos.jsonl"
-    if old.exists():  # lo ya descargado se conserva: cada pasada solo añade
+    if old.exists():
         for line in old.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 x = json.loads(line)
                 seen[str(x.get("id"))] = x
-    known = len(seen)
+    st_file = out / "upbit_estado.json"
+    st = json.loads(st_file.read_text()) if st_file.exists() else {"next_page": None, "done": False, "per_page": 100}
+    t0 = time.time()
+
+    def fetch(c, page: int) -> list[dict] | None:
+        """Una página; None si Upbit sigue limitando tras esperar o se acaba el tiempo."""
+        for wait in (15, 30, 60, 120, 0):
+            r = c.get(UPBIT, params={"os": "web", "page": page, "per_page": st["per_page"], "category": "trade"})
+            if r.status_code != 429:
+                break
+            if not wait or time.time() - t0 + wait > budget_s:
+                return None
+            wait = max(wait, int(r.headers.get("Retry-After") or 0))
+            print(f"  Upbit pide esperar: {wait} s", flush=True)
+            time.sleep(wait)
+        if r.status_code == 429:
+            return None
+        if r.status_code == 400 and st["per_page"] > 20:  # no acepta páginas grandes: volver a 20
+            st["per_page"] = 20
+            return fetch(c, page)
+        r.raise_for_status()
+        d = r.json()
+        data = d.get("data") or {}
+        items = data["notices"] if "notices" in data else data.get("list")
+        if items is None:
+            raise SystemExit(f"Upbit: respuesta inesperada: {str(d)[:300]}")
+        for a in items:
+            seen[str(a.get("id"))] = {"id": a.get("id"), "title": a.get("title", ""),
+                                      "listed_at": a.get("listed_at"), "first_listed_at": a.get("first_listed_at"),
+                                      "category": a.get("category")}
+        return items
+
     with httpx.Client(timeout=30, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"}) as c:
-        for page in range(1, max_pages + 1):
-            for wait in (5, 15, 30, 60, 120, 0):  # Upbit limita el ritmo (429): esperar y reintentar
-                r = c.get(UPBIT, params={"os": "web", "page": page, "per_page": 20, "category": "trade"})
-                if r.status_code != 429 or not wait:
-                    break
-                wait = max(wait, int(r.headers.get("Retry-After") or 0))
-                print(f"  Upbit pide esperar: {wait} s", flush=True)
-                time.sleep(wait)
-            if r.status_code == 429:
-                print(f"  Upbit sigue limitando en la página {page}: se guarda lo que hay", flush=True)
+        page = 1
+        while time.time() - t0 < budget_s:  # 1. lo nuevo
+            before = len(seen)
+            items = fetch(c, page)
+            if items is None:
                 break
-            r.raise_for_status()
-            d = r.json()
-            data = d.get("data") or {}
-            items = data.get("notices") or data.get("list") or []
-            if page == 1 and not items:
-                raise SystemExit(f"Upbit: respuesta inesperada: {str(d)[:300]}")
+            print(f"  nuevo, página {page}: {len(items)} avisos (total {len(seen)})", flush=True)
+            if st["next_page"] is None:  # primera vez: el relleno empieza justo después de lo leído
+                st["next_page"] = page + 1
+            if not items or len(seen) == before:
+                break
+            st["next_page"] = max(st["next_page"], page + 1)
+            page += 1
+            time.sleep(pause)
+        while not st["done"] and st["next_page"] and time.time() - t0 < budget_s:  # 2. relleno hacia atrás
+            time.sleep(pause)
+            items = fetch(c, st["next_page"])
+            if items is None:
+                print(f"  Upbit sigue limitando: el relleno sigue la próxima vez en la página {st['next_page']}",
+                      flush=True)
+                break
+            print(f"  relleno, página {st['next_page']}: {len(items)} avisos (total {len(seen)})", flush=True)
             if not items:
+                st["done"] = True
                 break
-            new = sum(str(a.get("id")) not in seen for a in items)
-            for a in items:
-                seen[str(a.get("id"))] = {"id": a.get("id"), "title": a.get("title", ""),
-                                          "listed_at": a.get("listed_at"), "first_listed_at": a.get("first_listed_at"),
-                                          "category": a.get("category")}
-            print(f"  página {page}: {len(items)} avisos (total {len(seen)})", flush=True)
-            if known and not new:
-                break  # ya teníamos esta página y las anteriores: la pasada diaria acaba aquí
-            if page % 10 == 0:
-                _save_upbit(out, seen)
-            if data.get("total_pages") and page >= int(data["total_pages"]):
-                break
-            time.sleep(2.0)
+            st["next_page"] += 1
+            _save_upbit(out, seen)
+            st_file.write_text(json.dumps(st))
+    st_file.parent.mkdir(parents=True, exist_ok=True)
+    st_file.write_text(json.dumps(st))
     return _save_upbit(out, seen)
 
 
