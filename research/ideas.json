@@ -629,6 +629,17 @@
       "regla": "research/listing_spot.py. Sucesos: altas de CONTADO, el PRIMER aviso de cada moneda en cada exchange: (a) Binance 'Binance Will List' (catálogo 48); (b) Bybit: parse_bybit con tipo contado (historial del VPS); (c) OKX: avisos 'announcements-new-listings' cuyo título dice 'to list' o 'will launch' y 'spot' (solo desde 06-2025, lo que da su API), sin Brasil, migraciones ni pares de USDC; (d) Upbit: avisos con '신규 거래지원 안내' o '디지털 자산 추가', hora first_listed_at, monedas entre paréntesis (lo recogido por el VPS hasta hoy). Fuera las monedas estables. Precio: perpetuo USDT que ya cotizaba 10 min antes del aviso, por orden Binance (data.binance.vision), Bybit (public.bybit.com), OKX (API). Entrada a la apertura del minuto que empieza 2 min después. Solo LARGO (la hipótesis es la llegada de dinero de minoristas), salida a H ∈ {15 min, 1 h, 4 h, 24 h}: 4 configuraciones, contadas. Costes ×1 20 pb, ×2 40 pb. Corte por la mediana de la fecha; mejor H en una mitad, probada en la otra, en los dos sentidos. Pasa si en los DOS: media neta > 0 con ×1 y ×2, t ≥ 2 sobre medias diarias, ≥ 40 sucesos en la mitad de prueba, mediana > 0 y ningún suceso aporta más del 25 % de la ganancia. Informativo, sin decidir: por exchange, Upbit con KRW frente a sin KRW, por año, y el corto. Confirmación fijada: cuando el recolector tenga el historial de Upbit completo (upbit_estado.json done), se aplica la H elegida con TODOS los datos de hoy solo a los sucesos de Upbit que hoy no estaban; pasa con media neta > 0 con ×2, mediana > 0 y t ≥ 2 con ≥ 40 sucesos. Si pasa: variante de sucesos con exchange hyperliquid y una fuente nueva de avisos de contado.",
       "estado": "probada",
       "resultado": "No pasa, pero es el mejor indicio hasta hoy (RESULTS §39). 715 sucesos, 182 medidos (Binance 56, Bybit 56, OKX 34, Upbit 36), 2020-2026, corte 26-10-2025. Largo 1 h elegido en las DOS mitades: 1→2 +1,03 % ×1 / +0,83 % ×2, mediana +0,13 %, t 1,04 (no llega a 2); 2→1 +3,27 % / +3,07 %, mediana +0,26 %, t 2,94 (cumple). Por exchange (1 h): Binance +4,94 %, Upbit +3,35 % (con KRW +2,56 %, sin KRW +3,85 %), OKX +0,33 %, Bybit −0,32 %. 2026 (n=83): 1 h +1,69 %. 24 h negativo: el efecto se devuelve. Deriva 60 min antes +0,63 % (mediana +0,13 %): poca fuga. Pendiente la confirmación fijada con el resto del historial de Upbit (H = 1 h)."
+    },
+    {
+      "id": "contado-papel",
+      "fecha": "2026-12-17",
+      "familia": "sucesos",
+      "origen": "indicio de listado-contado-grande (§39)",
+      "donde": "research/genoma.json (rama genoma): s001 y s002",
+      "idea": "Prueba hacia delante de §39 donde se podría operar: largo 1 h en Hyperliquid cuando Binance anuncia un alta de contado (s001) o Upbit da de alta una moneda (s002). Solo cuentan avisos publicados después de admitir la variante.",
+      "regla": "Las reglas fijas del torneo para la familia sucesos (docs/autonomia.md §4, edge_lab/tournament.py judge_event): mínimo 14 días y 20 sucesos; se retira con media ≤ 0 en todo o en una mitad, con el freno o a los 120 días; gana con ≥ 40 sucesos, mediana > 0 y t por días ≥ 2 + 0,5·log2(N). Costes: comisión taker de Hyperliquid + 5 pb de deslizamiento por lado. Si la moneda no está en Hyperliquid, el suceso cuenta como perdido.",
+      "estado": "papel",
+      "resultado": null
     }
   ]
 }

@@ -271,3 +271,49 @@ def test_parse_bybit_old_formats():
     assert parse_bybit("New Arrivals: SOL3L/USDT and SOL3S/USDT Leveraged Tokens")[0] is None
     assert parse_bybit("Now Live: Nulink (NLK) on Bybit Web3 IDO")[0] is None
     assert parse_bybit("New Listing: USDE/USDT")[0] is None
+
+
+def test_parse_upbit_titles():
+    from edge_lab.events import parse_upbit
+    assert parse_upbit("클러스터프로토콜(CP) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)") == ["CP"]
+    assert parse_upbit("바이프로스트(BFC) KRW, USDT 마켓 디지털 자산 추가") == ["BFC"]
+    assert parse_upbit("헤미(HEMI), 유즈리스(USELESS) 신규 거래지원 안내 (BTC, USDT 마켓) (헤미(HEMI) 거래지원 취소 안내)") \
+        == ["HEMI", "USELESS"]
+    assert parse_upbit("페이팔유에스디(PYUSD), 제이피와이코인(JPYC) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)") == []
+    assert parse_upbit("신세틱스(SNX) 거래지원 종료 안내 (9/28 15:00)") == []
+
+
+def test_upbit_source_polls_and_backs_off(tmp_path):
+    import asyncio
+
+    from edge_lab.events import UPBIT_BACKOFF, EventHub
+
+    class R:
+        def __init__(self, d, code=200):
+            self.d, self.status_code = d, code
+
+        def json(self):
+            return self.d
+
+    notices = [{"id": 1, "title": "낫코인(NOT) 신규 거래지원 안내", "first_listed_at": "2026-12-17T16:50:00+09:00"}]
+    state = {"code": 200}
+
+    class Http:
+        async def get(self, url, **kw):
+            if "okx" in url:
+                return R({"data": []})
+            return R({"data": {"notices": list(notices)}}, state["code"])
+
+    hub = EventHub(Ledger(tmp_path / "l.sqlite"), Http())
+    assert asyncio.run(hub.step(T, {"upbit"}, set())) == []          # primera lectura: solo apunta
+    notices.insert(0, {"id": 2, "title": "버블맵스(BMT) KRW 마켓 디지털 자산 추가",
+                       "first_listed_at": "2026-12-17T20:00:00+09:00"})
+    assert asyncio.run(hub.step(T + 60, {"upbit"}, set())) == []     # todavía no toca (cada 2 min)
+    ev = asyncio.run(hub.step(T + 130, {"upbit"}, set()))
+    assert [(e["kind"], e["sym"], e["krw"]) for e in ev] == [("upbit", "BMT", True)]
+    assert ev[0]["t"] == 1797505200.0  # 20:00 de Seúl = 11:00 UTC
+    state["code"] = 429
+    asyncio.run(hub.step(T + 300, {"upbit"}, set()))
+    assert hub.st["upbit_next"] == T + 300 + UPBIT_BACKOFF
+    p = {"fuente": "upbit", "lado": "largo", "entrada_h": 0, "plazo_h": 1, "exchange": "hyperliquid"}
+    assert validate_params(p) == []

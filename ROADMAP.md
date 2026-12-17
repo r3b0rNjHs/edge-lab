@@ -85,7 +85,10 @@ Cuello de botella: la evidencia llega despacio (pocos sucesos al mes) y los cost
 `docs/palancas.md` recoge las decisiones de base (exchanges, comisiones, datos, instrumentos, dinero parado) con sus
 propuestas, y el investigador revisa una en cada tanda. **1b hecha el mismo día:** Binance cierra las cuentas de España el 31-12-2026, Bybit EU no ofrece perpetuos y MEXC
 está fuera; Hyperliquid sigue usable. Binance y Bybit quedan como fuentes de datos y sucesos, no para operar.
-**1a hecha (17-12):** parámetro `exchange: hyperliquid` en la plantilla de sucesos. **2a en medición:** una foto
+**Altas de contado (17-12, §39):** el mejor indicio hasta hoy (largo 1 h tras un alta de contado en Binance o Upbit
+gana en las dos mitades; no pasa por t en una). En papel hacia delante como variantes del genoma s001 (Binance) y s002
+(Upbit), en Hyperliquid, juzgadas por el torneo. Confirmación fijada con el resto del historial de Upbit cuando el
+recolector lo complete. **1a hecha (17-12):** parámetro `exchange: hyperliquid` en la plantilla de sucesos. **2a en medición:** una foto
 mostró spreads estrechos en Hyperliquid (0 de 25 mercados grandes con ≥ 6 pb; 5 de 30 medianos con ≥ 9 pb); el VPS
 mide los spreads cada 10 min y se decide el 24-12 con la regla `mm-hyperliquid`. **3a hecha (17-12):** el historial de Binance y Bybit sale de sus archivos públicos (`research/externos.py`), sin
 relevo. Siguientes: **4a** IBS en

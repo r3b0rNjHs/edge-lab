@@ -22,6 +22,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+from datetime import datetime
 from typing import Callable
 
 import numpy as np
@@ -43,16 +44,20 @@ DAY = 86400
 MIN_VOL = 5e6
 SLIP = 0.0005          # por lado en la moneda (BTC: solo comisión)
 HALT_DD = -0.20        # freno del torneo
-ENTRY_WINDOW = {"funding": 3600, "listado": 300, "desbloqueo": 12 * 3600, "coinbase": 300, "bybit": 300}
+ENTRY_WINDOW = {"funding": 3600, "listado": 300, "desbloqueo": 12 * 3600, "coinbase": 300, "bybit": 300, "upbit": 300}
 COINBASE = "https://api.exchange.coinbase.com/products"
 BYBIT = "https://api.bybit.com/v5/announcements/index"
+UPBIT = "https://api-manager.upbit.com/api/v1/announcements"
+UPBIT_EVERY, UPBIT_BACKOFF = 120, 600   # Upbit limita el ritmo: una lectura cada 2 min; si pide parar, 10 min
+UPBIT_STABLES = {"PYUSD", "JPYC", "OUSD", "FDUSD", "USDS", "USD0", "TUSD", "USDP", "GUSD", "BUSD", "USDD", "PAXG", "XAUT"}
 INSIDER = {"insiders", "privateSale"}
 MIN_UNLOCK = 0.002     # desbloqueos menores no se guardan (el umbral mínimo de una variante es este)
 
 # parámetro -> (tipo, mínimo, máximo) o (str, valores permitidos)
 PARAMS: dict[str, tuple] = {
-    "fuente": (str, ("funding", "listado", "desbloqueo", "coinbase", "bybit")),  # coinbase: moneda nueva en Coinbase;
-                                                       # bybit: anuncio de listado de Bybit
+    "fuente": (str, ("funding", "listado", "desbloqueo", "coinbase", "bybit", "upbit")),  # coinbase: moneda nueva en Coinbase;
+                                                       # bybit: anuncio de listado de Bybit;
+                                                       # upbit: alta de una moneda en Upbit (§39)
     "lado": (str, ("largo", "corto", "contra")),       # contra: solo funding, en contra del lado que paga
     "umbral": (float, 0.0005, 0.2),                    # funding: |tasa por 8 h|; desbloqueo: tamaño / maxSupply (≥ 0,002)
     "grupo": (str, ("todos", "insiders", "otros")),    # desbloqueo
@@ -146,6 +151,16 @@ def parse_bybit(title: str) -> tuple[str | None, list[str]]:
     return ("perpetuo" if re.search(r"perpetual|futures|contract", t, re.I) else "contado"), syms
 
 
+def parse_upbit(title: str) -> list[str]:
+    """Aviso de Upbit: monedas dadas de alta («신규 거래지원 안내» o «디지털 자산 추가»), sin monedas estables.
+    Mismo criterio que research/listing_spot.py (§39)."""
+    if "신규 거래지원 안내" not in title and "디지털 자산 추가" not in title:
+        return []
+    head = title.split("안내")[0] if "신규 거래지원 안내" in title else title
+    syms = list(dict.fromkeys(re.findall(r"\(([A-Z0-9]{1,15})\)", head)))
+    return [s for s in syms if s not in STABLES and s not in UPBIT_STABLES]
+
+
 # --- el concentrador de fuentes -----------------------------------------------------------------------------------
 class EventHub:
     def __init__(self, ledger: Ledger, http):
@@ -153,7 +168,8 @@ class EventHub:
         self.http = http
         self.st: dict = ledger.kv_get("events.hub", {}) or {}
         for k, v in (("fund_seen", {}), ("next_check", {}), ("list_seen", []), ("unlocks", []), ("cb_seen", []),
-                     ("unlock_refresh", 0), ("started", False), ("bybit_seen", [])):
+                     ("unlock_refresh", 0), ("started", False), ("bybit_seen", []), ("upbit_seen", []),
+                     ("upbit_next", 0)):
             self.st.setdefault(k, v)
         self.prices: dict[str, float] = {}
         self.funding: dict[str, tuple[int, float, float]] = {}   # inst -> (hora, tasa, horas entre liquidaciones)
@@ -266,6 +282,36 @@ class EventHub:
                 self.st["bybit_seen"] = self.st["bybit_seen"][-300:]
             except Exception as e:  # noqa: BLE001
                 log.info("sucesos: anuncios de Bybit no disponibles (%s)", type(e).__name__)
+        if "upbit" in needs and now >= self.st["upbit_next"]:
+            self.st["upbit_next"] = now + UPBIT_EVERY
+            try:
+                r = await self.http.get(UPBIT, params={"os": "web", "page": 1, "per_page": 20, "category": "trade"},
+                                        headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"},
+                                        timeout=30)
+                if r.status_code == 429:
+                    self.st["upbit_next"] = now + UPBIT_BACKOFF
+                    log.info("sucesos: Upbit pide esperar; vuelve a mirar en %d min", UPBIT_BACKOFF // 60)
+                else:
+                    items = (r.json().get("data") or {}).get("notices") or []
+                    seen = set(self.st["upbit_seen"])
+                    first = not seen
+                    for a in items:
+                        nid = str(a.get("id"))
+                        if nid in seen:
+                            continue
+                        seen.add(nid)
+                        self.st["upbit_seen"].append(nid)
+                        syms = parse_upbit(a.get("title", ""))
+                        when = a.get("first_listed_at") or a.get("listed_at")
+                        if first or not syms or not when:  # la primera lectura solo apunta lo que ya hay
+                            continue
+                        t = datetime.fromisoformat(when).timestamp()
+                        for sym in syms:
+                            events.append({"key": f"upbit|{sym}|{nid}", "kind": "upbit", "sym": sym, "t": t,
+                                           "krw": "KRW" in a.get("title", ""), "title": a["title"][:100]})
+                    self.st["upbit_seen"] = self.st["upbit_seen"][-300:]
+            except Exception as e:  # noqa: BLE001
+                log.info("sucesos: avisos de Upbit no disponibles (%s)", type(e).__name__)
         if "desbloqueo" in needs and now - self.st["unlock_refresh"] > DAY:
             try:
                 self.st["unlocks"] = await self._read_unlocks(now)

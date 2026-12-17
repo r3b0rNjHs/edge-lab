@@ -135,7 +135,8 @@ pruebas (`edge_lab/events.py`). Una variante dice:
   o `coinbase` (una moneda aparece por primera vez en la lista de productos de Coinbase; se mira cada minuto; sin
   prueba histórica: es una prueba hacia delante pura, apúntala así en `ideas.json`) o `bybit` (anuncios de la sección
   «New Listings» de Bybit, con `tipo_listado`; se mira cada minuto; desde tu contenedor Bybit está bloqueado, así que
-  tampoco tiene prueba histórica: hacia delante pura).
+  tampoco tiene prueba histórica: hacia delante pura) o `upbit` (altas de monedas en Upbit, «신규 거래지원 안내» o
+  «디지털 자산 추가»; se mira cada 2 min; historial en `edge-lab-backup/externos/upbit_avisos.jsonl`, §39).
 - `lado`: `largo`, `corto` o `contra` (solo funding: en contra del lado que paga).
 - `umbral`: funding, |tasa por 8 h| (0,0005-0,02); desbloqueo, tamaño mínimo (≥ 0,002). `grupo` (desbloqueo):
   `todos`, `insiders` (inversores y equipo) u `otros`. `tipo_listado`: `contado`, `perpetuo` o `ambos`.
