@@ -26,6 +26,8 @@ textos, logs y documentación en español).
 - `research/` contiene los backtests que justifican cada estrategia (`RESULTS.md`).
 - `research/ideas.json`: registro de TODO lo probado y pendiente (`docs/investigador.md`). Apuntar cada idea con su regla
   antes de probarla. `edge_lab/audit.py`: el auditor nocturno con reglas fijas. `edge_lab/scoreboard.py`: el marcador del investigador.
+- `docs/investigador/MAPA.md`: territorios por explorar y revelaciones. El objetivo es encontrar la táctica ganadora, no
+  solo pulir lo que hay: cada fracaso se apunta como revelación y abre una puerta nueva.
 - `docs/autonomia.md`: hacia dónde va todo (torneo, escalera de dinero real, IA por eventos).
   `edge_lab/genome.py` (variantes como datos) y `edge_lab/tournament.py` (reglas fijas del torneo), `edge_lab/watcher.py`
   (vigilante: oyente, despertador de la IA y buzón de acciones; `docs/investigador/VIGILANTE.md`).

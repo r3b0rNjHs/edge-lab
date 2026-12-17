@@ -1,0 +1,44 @@
+# Mapa de territorios
+
+El objetivo no es arreglar las estrategias que ya tenemos, sino **encontrar la táctica ganadora**, venga de donde venga.
+Este mapa lo mantienen el investigador y Claude: qué terrenos hay, cuáles se han pisado y qué ha revelado cada fracaso.
+**Solo se añade**: un territorio descartado se queda con su motivo, por si un dato nuevo lo reabre.
+
+Límites que no cambian: 100 € para empezar, un VPS pequeño, datos públicos o gratuitos, claves sin permiso de retiro,
+nada de matched betting, sin API de Claude de pago.
+
+## Revelaciones (lo que nos han enseñado los fracasos y qué puerta abren)
+
+| Fecha | Revelación | Puerta que abre |
+|---|---|---|
+| 17-12 | En microtransacciones **somos la parte desinformada**: los stops pierden más de lo que ganan los cierres maker en todas las versiones. El spread ancho de las monedas pequeñas no es dinero gratis: es lo que cobra el mercado por el riesgo de que te llene alguien que sabe más (§29). | Dejar de ser la presa: **seguir** a la parte informada en vez de ofrecerle liquidez. |
+| 17-12 | Las velas de 1 min no anticipan nada (AUC ≈ 0,5 en tres pruebas), pero una **ráfaga de operaciones** en los 10 s previos sí lo hace (rush_10, AUC 0,60-0,69 en las dos mitades, §30 y mirada temprana del libro). La información está en el flujo de segundos, no en el precio de minutos. | Estrategias de **flujo**: entrar a favor tras una ráfaga (taker), o cotizar solo del lado contrario a la ráfaga. |
+| 15-12 | Las estrategias diarias clásicas (IBS, RSI(2), deriva nocturna) aguantan en datos largos de índices, pero dan pocas operaciones al año. | Más mercados con la misma lógica (Hyperliquid tiene acciones e índices 24/7) antes que más reglas. |
+
+## Territorios
+
+Estado: ⬜ sin explorar · 🔍 explorando · 📄 en papel · ❌ descartado (motivo en `research/ideas.json`).
+
+| Territorio | Estado | Idea de entrada | Datos que hacen falta |
+|---|---|---|---|
+| Provisión de liquidez (microtransacciones) | 📄 | v2-v10 en papel; pierden por selección adversa | grabadora |
+| **Seguir el flujo informado** (ráfagas, desequilibrio del libro) | ⬜ | Tras una ráfaga fuerte, entrar a favor como taker y salir en segundos-minutos | grabadora (ya existe) |
+| **Adelanto entre exchanges** (lead-lag) | ⬜ | Binance o Hyperliquid se mueven antes que OKX en monedas pequeñas: operar el rezagado | precios de 2-3 exchanges por segundo |
+| Listados y anuncios de exchanges | ⬜ | Reacción del precio en las horas tras un anuncio de listado o de retirada | anuncios (ya se graban) + velas |
+| Desbloqueos de tokens (unlocks) | ⬜ | Presión vendedora antes y después de un desbloqueo grande | calendario público de unlocks |
+| Funding extremo como señal (no como cobro) | ⬜ | Un funding muy alto = demasiados largos apalancados: reversión | funding (ya se graba) |
+| Cascadas de liquidaciones | 🔍 | Rebote tras una cascada | grabadora (en papel desde el 14-12) |
+| Pares y arbitraje estadístico entre perpetuos | ⬜ | Dos monedas que se mueven juntas y se separan | velas |
+| Estacionalidad intradía de cripto | ⬜ | Horas o días con deriva sistemática | velas |
+| Régimen de volatilidad | ⬜ | Cambiar de táctica según el mercado esté tranquilo o nervioso | velas |
+| Noticias y sentimiento | 🔍 | Titulares etiquetados (cerebro) | noticias (ya se graban) |
+| Diarias sobre índices y acciones (IBS, RSI, deriva) | 📄 | Ampliar a más mercados de Hyperliquid | velas diarias |
+| Tendencia y ruptura | 📄 | En papel | velas |
+| Liquidez concentrada en DEX (LP) | 📄 | En papel | precios on-chain |
+| Arbitraje entre exchanges (precio) | 📄 | En papel | precios |
+| Funding y basis (cobro) | ❌ | Rentabilidad menor que los costes con 100 € | — |
+| Opciones (prima de volatilidad) | ❌ | Sin acceso a opciones con este capital | — |
+| Análisis técnico de corto plazo, ICT | ❌ | Sin ventaja tras costes | — |
+| Rotación por momentum, miedo y codicia, Polymarket | ❌ | Sin ventaja tras costes | — |
+
+Cada idea nueva de un territorio va también a `research/ideas.json` con su regla antes de probarla.

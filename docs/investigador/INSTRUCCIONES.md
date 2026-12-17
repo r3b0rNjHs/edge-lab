@@ -39,15 +39,24 @@ En este orden:
 
 ## 3. Elegir (1 a 3 ideas, nunca más)
 
-Prioridad:
-1. Algo **roto o peligroso** de la auditoría (salud, una pérdida grande sin explicar): diagnosticarlo.
-2. Un **patrón común** o un punto débil con «evidencia»: una idea para corregirlo.
-3. Una **revisión del calendario** que toque hoy o esté atrasada: prepararla (cifras y propuesta de decisión), sin
-   decidir por el usuario.
-4. Ideas **pendientes** del registro o de la literatura (puedes buscar en la web).
+El objetivo es **encontrar la táctica ganadora**, no pulir las que hay. Las estrategias actuales son una fuente de
+pistas, no una jaula. Lee `docs/investigador/MAPA.md` (territorios y revelaciones) antes de elegir.
 
-No repitas una idea **descartada** salvo que haya un motivo nuevo: en ese caso pasa a «reabierta» y se explica.
-Si no hay nada que valga la pena, dilo y termina: un día sin propuesta también es un buen resultado.
+Reparto de cada sesión:
+1. **Primero, lo urgente:** algo roto o peligroso de la auditoría (salud, una pérdida grande sin explicar). Si lo hay,
+   diagnosticarlo va antes que nada.
+2. **Al menos una idea de explorar:** un territorio ⬜ del mapa, uno nuevo que añadas tú (literatura, web, lo que
+   veas en los datos), o una **revelación**: darle la vuelta a un fracaso (si somos la presa, ¿cómo ser el cazador?;
+   si una variable predice una pérdida, ¿predice también una ganancia en otra táctica?).
+3. **Como mucho una idea de mejorar** lo que ya está en papel (un punto débil con «evidencia», una revisión del
+   calendario que toque hoy o esté atrasada: prepararla sin decidir por el usuario).
+
+No repitas una idea **descartada** salvo que haya un motivo nuevo: en ese caso pasa a «reabierta» y se explica. Si
+llevas varios días en el mismo territorio sin avances, cambia de territorio. Si no hay nada que valga la pena, dilo y
+termina: un día sin propuesta también es un buen resultado.
+
+Para explorar barato: primero una prueba rápida con datos que ya existen (copia, velas públicas, grabadora en el VPS)
+que diga si vale la pena seguir; solo si da señal, la prueba completa con su regla.
 
 ## 4. Fijar la regla ANTES de mirar
 
@@ -111,6 +120,8 @@ genoma y el VPS la arranca sola en papel en menos de 30 min (`docs/autonomia.md`
    - **Lo importante** (3 líneas como mucho: es lo que llega al móvil).
    - Lo que vi (auditoría y cambios desde ayer).
    - Lo que probé: regla, resultado y conclusión de cada idea.
+   - **Revelaciones:** qué ha enseñado hoy sobre el mercado (sobre todo lo que falló) y qué puerta abre. Añádelo a
+     `docs/investigador/MAPA.md` (solo añadir; actualiza el estado de los territorios que toques).
    - **Límites de la prueba:** qué sesgos tiene la simulación y hacia qué lado empujan (minuto de entrada, calibración,
      pocos casos que explican la diferencia…). Si no ves ninguno, dilo.
    - Lo que propongo y qué tiene que hacer el usuario (aprobar el PR, ejecutar un comando en el VPS, decidir algo).
