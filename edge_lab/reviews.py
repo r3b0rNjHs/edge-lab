@@ -50,6 +50,7 @@ REVIEWS: list[tuple[date, str, str]] = [
      "salió? Si no, revisar el diseño", "docs/investigador/diario/ · python -m edge_lab ideas · comparar"),
     (date(2027, 4, 15), "📊 IBS EE. UU., IBS Nasdaq-100 y Corea en Hyperliquid (30 operaciones; antes si llegan)",
      "python -m edge_lab analizar ibs / ibs_hl / ibs_hl_ewy"),
+    (date(2027, 6, 17), "📊 IBS semiconductores en Hyperliquid (30 operaciones)", "python -m edge_lab analizar ibs_hl_smh"),
     (date(2027, 6, 17), "📣 Listados de Binance: mirada intermedia (sin decidir; ~15-20 sucesos)",
      "python -m edge_lab analizar listing_binance"),
     (date(2027, 9, 15), "📊 IBS Intel en Hyperliquid (20 operaciones)", "python -m edge_lab analizar ibs_hl_intc"),

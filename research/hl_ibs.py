@@ -50,7 +50,9 @@ def main() -> None:
     cases = [("Nasdaq-100 IBS < 0,3", "QQQ", "xyz_XYZ100", lambda df: ibs(df, 0.3, False)),
              ("S&P 500 RSI(2) < 10 con filtro", "SPY", "xyz_SP500", lambda df: rsi2(df, 10, True)),
              # único otro par aprobado en el escáner con perpetuo equivalente en xyz (RESULTS §23)
-             ("Corea (EWY) IBS < 0,3", "EWY", "xyz_EWY", lambda df: ibs(df, 0.3, False))]
+             ("Corea (EWY) IBS < 0,3", "EWY", "xyz_EWY", lambda df: ibs(df, 0.3, False)),
+             # §24: 2.º más robusto del escáner; xyz:SMH existe desde 06-2026 (idea ibs-smh-hl, §40)
+             ("Semiconductores (SMH) IBS < 0,3", "SMH", "xyz_SMH", lambda df: ibs(df, 0.3, False))]
     for name, sym, perp, sig in cases:
         if only and sym not in only:
             continue
@@ -93,6 +95,8 @@ def main() -> None:
             ppy = R.periods_per_year(df.index)
             print(f"     {lbl:34s} anual {R.ann(v, ppy):+.1%} · Sharpe {R.sharpe(v, ppy):.2f} · caída {R.maxdd(v):.0%} · t {t:.2f}")
         tr = turn[split:].sum() / ((df.index[-1] - split).days / 365.25)
+        bh = idx_ret.fillna(0)[split:]
+        print(f"     {'mantener el índice':34s} anual {R.ann(bh, ppy):+.1%} · Sharpe {R.sharpe(bh, ppy):.2f} · caída {R.maxdd(bh):.0%}")
         print(f"     (cambios de posición al año: {tr:.0f}; días comprado: {held[split:].mean():.0%})")
 
 

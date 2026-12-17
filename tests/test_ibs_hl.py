@@ -94,3 +94,12 @@ def test_tesla_live_signal_buys_after_big_drop(tmp_path):
     assert day == "2026-12-14" and z < -1.5 and s.wants(z)
     assert s.apply(day, z, 380.4, 380.6, H.FEE_GROWTH, now) == "buy"
     assert s.summary(0)["signal"]["15:58"]["name"] == "caída en σ"
+
+
+def test_semis_variant_trades_xyz_smh(tmp_path):
+    led = Ledger(tmp_path / "l.sqlite")
+    s = H.IbsHlSemisStrategy(led, MarketState(), None, None, 100.0)
+    assert s.apply("2026-12-17", 0.35, 460.0, 460.3, H.FEE_GROWTH, t("2026-12-17", 15, 58, 30)) is None
+    assert s.apply("2026-12-18", 0.2, 455.0, 455.3, H.FEE_GROWTH, t("2026-12-18", 15, 58, 30)) == "buy"
+    assert "HL:xyz:SMH" in s.account.positions
+    assert s.summary(0)["title"] == "📊 IBS semiconductores en Hyperliquid"

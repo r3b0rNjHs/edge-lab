@@ -31,6 +31,7 @@ LABELS = {
     "ibs_hl": "📊 IBS Nasdaq-100 en Hyperliquid",
     "ibs_hl_ewy": "📊 IBS Corea en Hyperliquid",
     "ibs_hl_intc": "📊 IBS Intel en Hyperliquid",
+    "ibs_hl_smh": "📊 IBS semiconductores en Hyperliquid",
     "rev_hl_tsla": "↩️ Reversión Tesla en Hyperliquid",
     "funding_extreme": "🔥 Funding extremo",
     "listing_binance": "📣 Listados de Binance",

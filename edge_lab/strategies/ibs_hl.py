@@ -313,6 +313,20 @@ class IbsHlKoreaStrategy(IbsHlStrategy):
     TITLE = "📊 IBS Corea en Hyperliquid"
 
 
+class IbsHlSemisStrategy(IbsHlStrategy):
+    """IBS < 0,3 en semiconductores: señal con el ETF SMH y ejecución en el perpetuo xyz:SMH (RESULTS §24, §40)."""
+    NAME = "ibs_hl_smh"
+    COIN = "xyz:SMH"
+    INST = "HL:xyz:SMH"
+    SIGNAL_SYM = "SMH"
+    LABEL = "Semiconductores SMH (perpetuo)"
+    TITLE = "📊 IBS semiconductores en Hyperliquid"
+    MIN_TRADES = 30
+    MAX_DD = -0.35
+    DD_HIST = "−21 %"
+    TRADES_HINT = "~7 meses; unas 52 al año"
+
+
 def reversal_z(closes: list[float], last: float, window: int = 20) -> float | None:
     """Rentabilidad de hoy (último precio frente al cierre de ayer) en desviaciones de las últimas `window`
     rentabilidades diarias, hoy incluida (igual que `reversal` en research/scanner/strategies.py)."""

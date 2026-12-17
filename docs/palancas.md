@@ -91,6 +91,8 @@ y se lee con `bybit_announcements`.
 todo lo que Hyperliquid liste de acciones, índices y materias primas. Los TradFi de Bybit y Binance no se pueden operar
 desde España (1b).
 
+**4a, primer paso (17-12):** xyz:SMH pasa (RESULTS §40) y queda en papel como `ibs_hl_smh`. Siguiente: el escáner robusto sobre los mercados nuevos de xyz con historia suficiente (oro, plata, petróleo, gas, cobre, XLE, TLT, divisas y acciones nuevas), mismo método.
+
 ## 5. El dinero que no trabaja
 
 En papel no cuenta; con dinero real, el capital parado en el exchange no gana nada. Toda estrategia debe ganar más que

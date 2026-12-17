@@ -30,6 +30,7 @@ CREATED: dict[str, tuple[str, str]] = {
     "ibs_hl_ewy": ("2026-12-14 17:52", "9caab46"),
     "ibs_hl_intc": ("2026-12-14 22:39", "5ada331"),
     "rev_hl_tsla": ("2026-12-14 22:39", "5ada331"),
+    "ibs_hl_smh": ("2026-12-17 22:30", "IBS < 0,3 en xyz:SMH (RESULTS §40)"),
     "market_maker_v3": ("2026-12-15 12:20", "v2 con stop 3 % y 30 min (f80b920)"),
     "market_maker_v4": ("2026-12-15 17:48", "empate a los 30 min, 4 h, stop de catástrofe 10 % (0eeb6a6)"),
     "market_maker_adapt": ("2026-12-15 17:58", "elige versión por moneda y se frena sola (a9feac6)"),

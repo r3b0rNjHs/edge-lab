@@ -820,3 +820,21 @@ positiva: el mejor indicio del laboratorio hasta hoy.
 
 **Siguiente paso fijado:** la confirmación con el resto del historial de Upbit (H = 1 h) cuando el recolector lo
 complete, y una variante en papel hacia delante (Binance y Upbit, largo 1 h, en Hyperliquid).
+
+## 40. IBS de semiconductores en el perpetuo xyz:SMH (17-12-2026) — `research/hl_ibs.py`
+
+Idea `ibs-smh-hl`, regla fijada antes (commit f3a5621). Palanca 4a: en §24 el IBS < 0,3 de SMH fue el 2.º más
+robusto del escáner, pero no había perpetuo; Hyperliquid lista xyz:SMH desde el 15-06-2026 (4,6 M$/día, modo
+crecimiento activo, solo margen aislado).
+
+- **Réplica** (129 días de bolsa, 16-06 → 17-12-2026): correlación 0,999, error 18 pb/día, diferencia media −0,3 pb/día.
+  Funding medio +4,85 pb/día (+17,7 % anual): alto, pero solo se paga los días comprado (28 %).
+- **En el periodo** (31 entradas): índice +17,8 %, perpetuo neto +13,8 % con el coste actual, +8,9 % sin modo crecimiento.
+- **Validación histórica (40 % final, 26 años del ETF)** con los costes del perpetuo (comisión + medio diferencial +
+  funding medio − deriva): Sharpe **1,17** (anual +24,9 %, caída −21 %, t 4,32) frente a **0,97** manteniendo
+  SMH (+31,3 %, caída −45 %). Sin modo crecimiento (0,09 %/lado): Sharpe 0,77 (> 0).
+- Diferencial: 7 pb con el mercado cerrado (22:13 UTC); al cierre de Nueva York se espera menos.
+
+**Veredicto: pasa** las tres condiciones. En papel como `ibs_hl_smh` (misma lógica que Nasdaq-100, Corea e Intel).
+Revisión con 30 operaciones el 17-06-2027. Riesgo apuntado: si el funding sube o quitan el modo crecimiento, la ventaja
+frente a mantener se estrecha (con 0,09 %/lado ya queda por debajo de mantener en Sharpe).
