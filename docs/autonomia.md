@@ -113,7 +113,7 @@ parte de pensar, y los frenos la de reaccionar.
 |---|---|---|
 | 1 ✅ (17-12) | Genoma + torneo de microtransacciones (variantes como datos, entran solas en papel, retiro y victoria automáticos): `edge_lab/genome.py`, `edge_lab/tournament.py`, `python -m edge_lab genoma` | Nada nuevo; reutiliza la familia market_maker_v2 |
 | 2 | Cerebro: reentreno nocturno automático y sustitución solo si valida | La grabadora con días suficientes (06-01) |
-| 3 | Escalera de dinero real con las cifras fijadas por escrito | Que alguna estrategia esté aprobada; el usuario activa el modo real y fija el techo |
+| 3 ⏸ (decisión del usuario, 17-12: no por ahora; basta el director con un capital inicial pequeño fijado por él y los frenos de `execution.py`) | Escalera de dinero real con las cifras fijadas por escrito | Que alguna estrategia esté aprobada; el usuario activa el modo real y fija el techo |
 | 4 | Oyente + IA por eventos + buzón de acciones | Investigar cómo despertarla (§6) |
 
 El paso 1 es el que hace que el sistema empiece a evolucionar solo, y se puede construir ya.
