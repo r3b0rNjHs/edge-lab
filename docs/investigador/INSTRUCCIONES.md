@@ -122,7 +122,9 @@ genoma y el VPS la arranca sola en papel en menos de 30 min (`docs/autonomia.md`
 Es el camino para llevar a papel, **sin PR y sin que el usuario haga nada**, cualquier idea de sucesos que salga de tus
 pruebas (`edge_lab/events.py`). Una variante dice:
 - `fuente`: `funding` (cada liquidación de funding de un perpetuo de OKX con ≥ 5 M$ de volumen), `listado` (anuncios
-  «Binance Will List» / «Binance Futures Will Launch») o `desbloqueo` (cliffs de DefiLlama, tamaño frente al maxSupply).
+  «Binance Will List» / «Binance Futures Will Launch»), `desbloqueo` (cliffs de DefiLlama, tamaño frente al maxSupply)
+  o `coinbase` (una moneda aparece por primera vez en la lista de productos de Coinbase; se mira cada minuto; sin
+  prueba histórica: es una prueba hacia delante pura, apúntala así en `ideas.json`).
 - `lado`: `largo`, `corto` o `contra` (solo funding: en contra del lado que paga).
 - `umbral`: funding, |tasa por 8 h| (0,0005-0,02); desbloqueo, tamaño mínimo (≥ 0,002). `grupo` (desbloqueo):
   `todos`, `insiders` (inversores y equipo) u `otros`. `tipo_listado`: `contado`, `perpetuo` o `ambos`.

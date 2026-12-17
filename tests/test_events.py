@@ -158,3 +158,11 @@ def test_volatility_sizing_and_daily_loss(tmp_path):
     assert evs[2]["key"] not in s.st["open"]
     s.process(evs[1:2], {**px, "AAA-USDT-SWAP": 1.5}, {}, now + 60, vols)  # el corto en AAA pierde 2,5 $ ese día
     assert evs[1]["key"] not in s.st["open"]  # límite de pérdida diaria: ya no abre
+
+
+def test_coinbase_source_variant(tmp_path):
+    p = {"fuente": "coinbase", "lado": "largo", "entrada_h": 0, "plazo_h": 1}
+    assert validate_params(p) == []
+    s = variant(tmp_path, p)
+    s.process([{"key": "coinbase|AAA|1", "kind": "coinbase", "sym": "AAA", "t": T}], {I: 1.0}, {}, T + 30)
+    assert list(s.st["open"].values())[0]["side"] == 1

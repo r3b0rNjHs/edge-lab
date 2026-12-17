@@ -41,13 +41,14 @@ DAY = 86400
 MIN_VOL = 5e6
 SLIP = 0.0005          # por lado en la moneda (BTC: solo comisión)
 HALT_DD = -0.20        # freno del torneo
-ENTRY_WINDOW = {"funding": 3600, "listado": 300, "desbloqueo": 12 * 3600}
+ENTRY_WINDOW = {"funding": 3600, "listado": 300, "desbloqueo": 12 * 3600, "coinbase": 300}
+COINBASE = "https://api.exchange.coinbase.com/products"
 INSIDER = {"insiders", "privateSale"}
 MIN_UNLOCK = 0.002     # desbloqueos menores no se guardan (el umbral mínimo de una variante es este)
 
 # parámetro -> (tipo, mínimo, máximo) o (str, valores permitidos)
 PARAMS: dict[str, tuple] = {
-    "fuente": (str, ("funding", "listado", "desbloqueo")),
+    "fuente": (str, ("funding", "listado", "desbloqueo", "coinbase")),  # coinbase: moneda nueva en Coinbase
     "lado": (str, ("largo", "corto", "contra")),       # contra: solo funding, en contra del lado que paga
     "umbral": (float, 0.0005, 0.2),                    # funding: |tasa por 8 h|; desbloqueo: tamaño / maxSupply (≥ 0,002)
     "grupo": (str, ("todos", "insiders", "otros")),    # desbloqueo
@@ -120,7 +121,7 @@ class EventHub:
         self.ledger = ledger
         self.http = http
         self.st: dict = ledger.kv_get("events.hub", {}) or {}
-        for k, v in (("fund_seen", {}), ("next_check", {}), ("list_seen", []), ("unlocks", []),
+        for k, v in (("fund_seen", {}), ("next_check", {}), ("list_seen", []), ("unlocks", []), ("cb_seen", []),
                      ("unlock_refresh", 0), ("started", False)):
             self.st.setdefault(k, v)
         self.prices: dict[str, float] = {}
@@ -182,6 +183,21 @@ class EventHub:
                 self.st["list_seen"] = self.st["list_seen"][-300:]
             except Exception as e:  # noqa: BLE001
                 log.info("sucesos: anuncios de Binance no disponibles (%s)", type(e).__name__)
+        if "coinbase" in needs:
+            try:
+                prods = await self._get(COINBASE)
+                seen = set(self.st["cb_seen"])
+                first = not seen
+                for x in prods:
+                    base = (x.get("base_currency") or "").upper()
+                    if base and base not in seen:
+                        seen.add(base)
+                        self.st["cb_seen"].append(base)
+                        if not first:  # la primera lectura solo apunta lo que ya hay
+                            events.append({"key": f"coinbase|{base}|{int(now)}", "kind": "coinbase", "sym": base,
+                                           "t": now, "producto": x.get("id")})
+            except Exception as e:  # noqa: BLE001
+                log.info("sucesos: productos de Coinbase no disponibles (%s)", type(e).__name__)
         if "desbloqueo" in needs and now - self.st["unlock_refresh"] > DAY:
             try:
                 self.st["unlocks"] = await self._read_unlocks(now)
