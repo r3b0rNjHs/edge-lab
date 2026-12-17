@@ -177,7 +177,7 @@ def build_strategy(v: dict, ledger, state, scanner, capital: float, maker_fee: f
         params = ", ".join(f"{k}={x}" for k, x in v["params"].items())
         return EventVariant(name_of(v["id"]), f"🧬 Suceso {v['id']}",
                             f"Variante del genoma ({v['fecha']}): {v['idea'][:120]} · {params}", dict(v["params"]),
-                            ledger, capital, taker_fee, notify=notify)
+                            ledger, capital, taker_fee, notify=notify, maker_fee=maker_fee)
     from .strategies.market_maker_v2 import MarketMakerV4
 
     base_cfg = MarketMakerV4.DEFAULT_CFG

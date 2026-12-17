@@ -108,3 +108,35 @@ def test_tournament_event_rules(tmp_path):
     st, why, _ = judge_event(led, v, False, 1, start + 21 * DAY)
     assert st == "ganadora", why
     assert judge_event(led, v, True, 1, start + 21 * DAY)[0] == "retirada"
+
+
+def test_limit_entry_and_exit(tmp_path):
+    p = {"fuente": "desbloqueo", "lado": "corto", "umbral": 0.01, "entrada_h": -168, "plazo_h": 24,
+         "orden": "limite", "espera_limite_h": 2}
+    assert validate_params(p) == []
+    s = variant(tmp_path, p)
+    ev = {"key": f"desbloqueo|AAA|{T}", "kind": "desbloqueo", "sym": "AAA", "t": T,
+          "size": {"todos": 0.02, "insiders": 0.0, "otros": 0.02}}
+    e0 = T - 7 * DAY + 60
+    s.process([ev], {I: 1.0}, {}, e0)
+    assert s.st["open"] == {} and ev["key"] in s.st["pending"]
+    s.process([ev], {I: 1.0003}, {}, e0 + 60)  # toca el precio pero no lo atraviesa: no cuenta
+    assert s.st["open"] == {}
+    s.process([ev], {I: 1.001}, {}, e0 + 120)  # lo atraviesa: venta límite a 1,0 con comisión maker
+    pos = s.st["open"][ev["key"]]
+    assert pos["px"] == 1.0 and pos["in_cost"] == 0.0002
+    s.process([ev], {I: 0.95}, {}, e0 + 120 + 24 * 3600)  # plazo: pone la compra límite a 0,95
+    assert ev["key"] in s.st["open"]
+    s.process([ev], {I: 0.94}, {}, e0 + 180 + 24 * 3600)
+    trip = s.ledger.round_trips("suceso_s001")[0]
+    assert abs(trip["gross_ret"] - 0.05) < 1e-9 and abs(trip["fees"] - 0.004) < 1e-9
+
+
+def test_limit_entry_expires(tmp_path):
+    p = {"fuente": "listado", "lado": "corto", "entrada_h": 0, "plazo_h": 4, "orden": "limite",
+         "espera_limite_h": 0.5}
+    s = variant(tmp_path, p)
+    ev = {"key": "listado|AAA|1", "kind": "listado", "sym": "AAA", "t": T, "tipo": "contado"}
+    s.process([ev], {I: 1.0}, {}, T + 60)
+    s.process([ev], {I: 0.9}, {}, T + 1900)  # se va en contra y caduca sin ejecutarse
+    assert s.st["open"] == {} and s.st["pending"] == {} and s.st["missed"] == 1

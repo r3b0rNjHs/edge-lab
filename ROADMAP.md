@@ -83,7 +83,7 @@ Cuello de botella: la evidencia llega despacio (pocos sucesos al mes) y los cost
 | # | Mejora | Qué es | Estado |
 |---|---|---|---|
 | 1 | **Cartera de ventajas** | El director reparte entre varias estrategias que no se mueven juntas (reglas fijas), en vez de buscar una sola ganadora. | pendiente |
-| 2 | **Órdenes límite en sucesos** | Opción de entrar y salir con orden límite en la plantilla de sucesos (simulación prudente: solo se ejecuta si el precio la atraviesa); de ~20-30 pb a ~4-6 pb. | en curso |
+| 2 | **Órdenes límite en sucesos** | Opción de entrar y salir con orden límite en la plantilla de sucesos (simulación prudente: solo se ejecuta si el precio la atraviesa); de ~20-30 pb a ~4-6 pb. | **hecho 17-12** (`orden: limite`, `espera_limite_h`; el investigador ya puede usarlo) |
 | 3 | **Más casos: exchanges y fuentes** | Comprobar desde el VPS si Binance y Bybit responden (desde el contenedor están bloqueados); añadir monedas nuevas de Coinbase como fuente de sucesos. | pendiente (necesita un comando del usuario en el VPS) |
 | 4 | **Capa común de riesgo** | Tamaño según la volatilidad, stop de catástrofe y límite de pérdida diaria para todas las estrategias: las pérdidas extremas se comen la ganancia típica (§35, microtransacciones). | pendiente |
 | 5 | **Investigador dos veces al día** | Una segunda tanda por la tarde, dentro del plan Pro. | pendiente |

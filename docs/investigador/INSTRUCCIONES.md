@@ -127,6 +127,10 @@ pruebas (`edge_lab/events.py`). Una variante dice:
   funding, 5 min en listados, 12 h en desbloqueos; si se pasa, el suceso no cuenta.
 - `plazo_h` (0,25-720), `cubrir_btc` (largo/corto en BTC del mismo importe), `stop` de catástrofe sobre la pata de la
   moneda (0,03-0,5 o nulo) y `max_abiertas` (1-10; 10 $ por suceso). Costes: taker + 5 pb por lado y funding real.
+- `orden`: `mercado` (por defecto) o `limite`: orden límite al último precio, con comisión maker (0,02 %), que solo se
+  da por ejecutada si el precio la atraviesa en 5 pb; `espera_limite_h` (0,05-24, por defecto 1): en la entrada, si
+  no se ejecuta en ese tiempo el suceso no cuenta (y cuenta como perdido); en la salida, si no se ejecuta, cierra a
+  mercado. El stop y el freno, siempre a mercado. Úsala en sucesos lentos (desbloqueos, funding), no en listados.
 Ejemplo: `{"id": "s001", "familia": "sucesos", "fecha": "…", "idea": "…", "regla": "…", "params": {"fuente":
 "desbloqueo", "lado": "corto", "umbral": 0.01, "grupo": "todos", "entrada_h": -168, "plazo_h": 216, "cubrir_btc": true,
 "stop": 0.25, "max_abiertas": 5}}`.

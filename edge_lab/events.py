@@ -57,7 +57,11 @@ PARAMS: dict[str, tuple] = {
     "cubrir_btc": (bool,),
     "stop": (float, 0.03, 0.5),                        # stop de catástrofe sobre la pata de la moneda (nulo = sin)
     "max_abiertas": (int, 1, 10),                      # 10 $ por suceso
+    "orden": (str, ("mercado", "limite")),             # límite: comisión maker, solo si el precio la atraviesa
+    "espera_limite_h": (float, 0.05, 24.0),            # cuánto espera una orden límite (entrada: si no, no cuenta;
+                                                       # salida: si no, cierra a mercado)
 }
+CROSS = 0.0005         # una orden límite se da por ejecutada solo si el precio la atraviesa en 5 pb o más
 REQUIRED = ("fuente", "lado", "entrada_h", "plazo_h")
 NULLABLE = {"stop"}
 
@@ -200,18 +204,20 @@ class EventHub:
 # --- una variante -----------------------------------------------------------------------------------------------
 class EventVariant:
     def __init__(self, name: str, title: str, subtitle: str, params: dict, ledger: Ledger, capital: float,
-                 taker_fee: float, notify: Callable[[str], None] | None = None):
+                 taker_fee: float, notify: Callable[[str], None] | None = None, maker_fee: float = 0.0002):
         self.name = name
         self.title = title
         self.subtitle = subtitle
         self.p = params
         self.ledger = ledger
         self.fee = taker_fee
+        self.maker_fee = maker_fee
         self.notify = notify or (lambda msg: None)
         self.account = ledger.account(name, capital)
         self.account.allow_short = True
         self.st: dict = ledger.kv_get(f"{name}.state", {}) or {}
-        for k, v in (("open", {}), ("done", []), ("missed", 0), ("last_px", {}), ("born", time.time())):
+        for k, v in (("open", {}), ("done", []), ("missed", 0), ("last_px", {}), ("born", time.time()),
+                     ("pending", {})):
             self.st.setdefault(k, v)
         self.halted = bool(ledger.kv_get(f"{name}.halted", False))
 
@@ -240,6 +246,7 @@ class EventVariant:
 
     def watch(self) -> set[str]:
         out = {f"{x['sym']}-USDT-SWAP" for x in self.st["open"].values()}
+        out |= {f"{x['ev']['sym']}-USDT-SWAP" for x in self.st["pending"].values()}
         if any(x.get("btc_qty") for x in self.st["open"].values()):
             out.add(BTC)
         return out
@@ -248,8 +255,19 @@ class EventVariant:
         self._funding(px, funding)
         done = set(self.st["done"])
         cap = int(self.p.get("max_abiertas", 5))
+        limit = self.p.get("orden") == "limite"
+        wait = self.p.get("espera_limite_h", 1.0) * 3600
+        for key, pe in list(self.st["pending"].items()):  # entradas límite esperando
+            inst = f"{pe['ev']['sym']}-USDT-SWAP"
+            if self.halted or now > pe["until"]:
+                self.st["pending"].pop(key)
+                self.st["missed"] += 0 if self.halted else 1
+            elif inst in px and pe["side"] * (pe["limit"] - px[inst]) >= pe["limit"] * CROSS \
+                    and (not self.p.get("cubrir_btc") or BTC in px):
+                self.st["pending"].pop(key)
+                self._open(pe["ev"], pe["side"], px, now, fill=pe["limit"])
         for ev in sorted(events, key=lambda e: e["t"]):
-            if ev["key"] in done or ev["key"] in self.st["open"]:
+            if ev["key"] in done or ev["key"] in self.st["open"] or ev["key"] in self.st["pending"]:
                 continue
             side = self.wants(ev)
             if side is None:
@@ -260,13 +278,18 @@ class EventVariant:
             inst = f"{ev['sym']}-USDT-SWAP"
             late = now - entry_t > ENTRY_WINDOW[ev["kind"]]
             hedge = bool(self.p.get("cubrir_btc"))
-            if (self.halted or late or inst not in px or (hedge and BTC not in px) or len(self.st["open"]) >= cap):
+            busy = len(self.st["open"]) + len(self.st["pending"])
+            if (self.halted or late or inst not in px or (hedge and BTC not in px) or busy >= cap):
                 self.st["done"].append(ev["key"])
                 done.add(ev["key"])
                 if not self.halted and entry_t >= self.st["born"]:  # lo anterior a la variante no cuenta
                     self.st["missed"] += 1
                 continue
-            self._open(ev, side, px, now)
+            if limit:  # orden límite al último precio; se ejecuta si el precio la atraviesa
+                self.st["pending"][ev["key"]] = {"ev": ev, "side": side, "limit": px[inst], "until": now + wait}
+                self.st["done"].append(ev["key"])
+            else:
+                self._open(ev, side, px, now)
             done.add(ev["key"])
         for key, pos in list(self.st["open"].items()):
             inst = f"{pos['sym']}-USDT-SWAP"
@@ -276,8 +299,15 @@ class EventVariant:
             why = ("halt" if self.halted else
                    "stop" if self.p.get("stop") and move <= -self.p["stop"] else
                    "plazo" if now >= pos["t"] + self.p["plazo_h"] * 3600 else None)
-            if why:
-                self._close(key, px, now, why)
+            if why in ("halt", "stop") or (why and not limit):
+                self._close(key, px, now, why)  # el stop y el freno, siempre a mercado
+            elif why:
+                if "exit_limit" not in pos:
+                    pos["exit_limit"], pos["exit_until"] = px[inst], now + wait
+                elif -pos["side"] * (pos["exit_limit"] - px[inst]) >= pos["exit_limit"] * CROSS:
+                    self._close(key, px, now, "plazo (límite)", fill=pos["exit_limit"])
+                elif now > pos["exit_until"]:
+                    self._close(key, px, now, "plazo (límite sin ejecutar: a mercado)")
         for x in self.st["open"].values():
             for inst in (f"{x['sym']}-USDT-SWAP", BTC):
                 if inst in px:
@@ -303,35 +333,40 @@ class EventVariant:
                     pos["funding"] -= amount
                     pos["fund_t"][inst] = f[0]
 
-    def _open(self, ev: dict, side: int, px: dict, now: float) -> None:
+    def _open(self, ev: dict, side: int, px: dict, now: float, fill: float | None = None) -> None:
         inst = f"{ev['sym']}-USDT-SWAP"
         notional = 10.0
-        qty = notional / px[inst]
-        f1 = self.account.apply_fill("buy" if side > 0 else "sell", inst, qty, px[inst], self.fee + SLIP)
-        self.ledger.record_fill(self.name, inst, "buy" if side > 0 else "sell", qty, px[inst], f1, "taker", now,
-                                note=ev["key"][:80])
+        price = fill or px[inst]
+        rate = self.maker_fee if fill else self.fee + SLIP
+        qty = notional / price
+        f1 = self.account.apply_fill("buy" if side > 0 else "sell", inst, qty, price, rate)
+        self.ledger.record_fill(self.name, inst, "buy" if side > 0 else "sell", qty, price, f1,
+                                "maker" if fill else "taker", now, note=ev["key"][:80])
         bqty = 0.0
         if self.p.get("cubrir_btc"):
             bqty = notional / px[BTC]
             f2 = self.account.apply_fill("sell" if side > 0 else "buy", BTC, bqty, px[BTC], self.fee)
             self.ledger.record_fill(self.name, BTC, "sell" if side > 0 else "buy", bqty, px[BTC], f2, "taker", now,
                                     note=f"cobertura {ev['sym']}")
-        self.st["open"][ev["key"]] = {"sym": ev["sym"], "side": side, "t": now, "px": px[inst], "qty": qty,
+        self.st["open"][ev["key"]] = {"sym": ev["sym"], "side": side, "t": now, "px": price, "qty": qty,
+                                      "in_cost": rate,
                                       "btc_px": px.get(BTC) if bqty else None, "btc_qty": bqty, "funding": 0.0,
                                       "fund_t": {}, "ev_t": ev["t"]}
         self.st["done"].append(ev["key"])
         self._event(f"{'largo' if side > 0 else 'corto'} {inst}{' + BTC' if bqty else ''} por {ev['kind']} "
                     f"({ev['key'].split('|')[-1] if ev['kind'] != 'desbloqueo' else utc_day(ev['t'])})", now)
 
-    def _close(self, key: str, px: dict, now: float, why: str) -> None:
+    def _close(self, key: str, px: dict, now: float, why: str, fill: float | None = None) -> None:
         pos = self.st["open"].pop(key)
         inst = f"{pos['sym']}-USDT-SWAP"
         side = pos["side"]
-        f1 = self.account.apply_fill("sell" if side > 0 else "buy", inst, pos["qty"], px[inst], self.fee + SLIP)
-        self.ledger.record_fill(self.name, inst, "sell" if side > 0 else "buy", pos["qty"], px[inst], f1, "taker",
-                                now, note=why)
-        gross = side * (px[inst] / pos["px"] - 1)
-        cost = 2 * (self.fee + SLIP)
+        price = fill or px[inst]
+        rate = self.maker_fee if fill else self.fee + SLIP
+        f1 = self.account.apply_fill("sell" if side > 0 else "buy", inst, pos["qty"], price, rate)
+        self.ledger.record_fill(self.name, inst, "sell" if side > 0 else "buy", pos["qty"], price, f1,
+                                "maker" if fill else "taker", now, note=why)
+        gross = side * (price / pos["px"] - 1)
+        cost = pos.get("in_cost", self.fee + SLIP) + rate
         if pos["btc_qty"]:
             f2 = self.account.apply_fill("buy" if side > 0 else "sell", BTC, pos["btc_qty"], px[BTC], self.fee)
             self.ledger.record_fill(self.name, BTC, "buy" if side > 0 else "sell", pos["btc_qty"], px[BTC], f2,
@@ -341,7 +376,7 @@ class EventVariant:
         net = gross - cost + pos["funding"] / 10.0
         self.ledger.record_round_trip(
             strategy=self.name, inst=inst, day=utc_day(pos["t"]), status="closed", entry_ts=pos["t"], exit_ts=now,
-            entry_px=pos["px"], exit_px=px[inst], qty=pos["qty"], gross_ret=gross, net_ret=net, fees=cost * 10.0,
+            entry_px=pos["px"], exit_px=price, qty=pos["qty"], gross_ret=gross, net_ret=net, fees=cost * 10.0,
             ideal_ret=gross, note=f"{why} · {key[:60]}")
         for i in (inst, BTC):
             if i not in self.account.positions:
