@@ -90,6 +90,8 @@ class App:
         self.hl_radar: dict | None = None
         self.director = Director(self.ledger, settings.real_capital, notify=self.notifier)
         self.director_view: dict | None = None
+        from .portfolio import PaperPortfolio
+        self.portfolio = PaperPortfolio(self.ledger, notify=self.notifier)
         self.http = httpx.AsyncClient(timeout=20)
         self.news = NewsRecorder(settings.data_dir / "news.sqlite") if settings.news_enabled else None
         self.funding_insts = tuple(dict.fromkeys(FUNDING_INSTS + tuple(
@@ -672,6 +674,12 @@ class App:
                     state["director"] = self.director_view
                 except Exception:  # noqa: BLE001
                     log.exception("error en el director")
+                try:
+                    from .genome import name_of
+                    gs = {name_of(k): v.get("status", "viva") for k, v in self.genome.items()}
+                    state["portfolio"] = self.portfolio.step(state, time.time(), gs)
+                except Exception:  # noqa: BLE001
+                    log.exception("error en la cartera de ventajas")
                 write_state(path, state)
             except Exception:  # noqa: BLE001
                 log.exception("error generando el panel")

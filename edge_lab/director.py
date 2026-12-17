@@ -7,7 +7,8 @@ No opera: propone un reparto y avisa cuando cambia algo. Reglas:
 2. Solo reciben capital las aprobadas que se pueden operar con el capital disponible (cada una tiene un
    mínimo realista según dónde se opera: con 100 € no se pueden operar futuros del CME).
 3. Reparto por paridad de riesgo: peso inversamente proporcional a la volatilidad diaria de su cuenta en
-   papel (la que se mueve el doble recibe la mitad), con un máximo del 50 % por estrategia. Si al repartir
+   papel (la que se mueve el doble recibe la mitad), con un máximo del 50 % por estrategia. Las que se mueven
+   juntas (correlación diaria ≥ 0,7) se reparten el peso de una sola (docs/autonomia.md §4, 17-12-2026). Si al repartir
    alguna se queda por debajo de su mínimo, sale y se reparte de nuevo.
 4. Lo no asignado queda en efectivo. Lo que no está aprobado se sigue vigilando en papel.
 """
@@ -83,7 +84,7 @@ def allocate(candidates: dict[str, dict], capital: float) -> dict[str, float]:
     """candidates: nombre -> {"vol", "min"}. Devuelve nombre -> € asignados (paridad de riesgo con mínimos)."""
     pool = dict(candidates)
     while pool:
-        inv = {k: 1 / (v["vol"] or 0.01) for k, v in pool.items()}
+        inv = {k: 1 / ((v["vol"] or 0.01) * v.get("group", 1)) for k, v in pool.items()}
         tot = sum(inv.values())
         w = {k: x / tot for k, x in inv.items()}
         # tope por estrategia: el exceso se reparte entre las demás
@@ -120,7 +121,10 @@ class Director:
         prev: dict = self.ledger.kv_get("director.status", {}) or {}
         ever: dict = self.ledger.kv_get("director.ever_approved", {}) or {}
         rows, candidates = [], {}
-        genome = {f"market_maker_{k}": v for k, v in (self.ledger.kv_get("genome.variants", {}) or {}).items()}
+        from .genome import name_of
+        from .portfolio import clusters, daily_returns
+
+        genome = {name_of(k): v for k, v in (self.ledger.kv_get("genome.variants", {}) or {}).items()}
         for name, block in (state.get("strategies") or {}).items():
             if name in NOT_ALLOCATABLE:
                 continue
@@ -136,7 +140,12 @@ class Director:
                          "criteria_n": len(block.get("criteria") or [])})
             if st == "aprobada":
                 ever[name] = True
-                candidates[name] = {"vol": vol, "min": min_cap}
+                candidates[name] = {"vol": vol, "min": min_cap,
+                                    "rets": daily_returns(block.get("equity_series") or [])}
+        # regla 1 de la cartera de ventajas: las que se mueven juntas (correlación ≥ 0,7) se reparten el peso de una
+        grp = clusters({k: v.pop("rets") for k, v in candidates.items()})
+        for k, v in candidates.items():
+            v["group"] = grp.get(k, 1)
         alloc = allocate(candidates, self.capital)
         for r in rows:
             r["allocation"] = round(alloc.get(r["name"], 0.0), 2)
