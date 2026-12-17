@@ -482,9 +482,9 @@
    "familia": "flujo",
    "idea": "Revelación del 17-12 al revés: en vez de esquivar las ráfagas de operaciones (rush_10 anticipa los stops de las microtransacciones), ir CON ellas: tras una ráfaga con flujo claramente comprador (vendedor), comprar (vender) como taker y salir a los pocos segundos o minutos",
    "regla": "Se ejecuta en el VPS con la grabadora: research/flow_follow.py. Todas las monedas grabadas (fijas y del escáner), cada segundo. Señal con las variables de edge_lab/brain/features.py (micro_features en t, con datos de antes de t): rush_10 ≥ R y |flow_10| ≥ Q; lado = signo de flow_10. Entrada taker al precio del libro en t+1 s (compra al ask, venta al bid); salida taker a los H segundos al lado contrario del libro (compra→bid, venta→ask). Comisión taker 0,05 % por lado (×1) y 0,10 % (×2). Una posición a la vez por moneda. Rejilla (24 configuraciones, contadas): R ∈ {3, 5, 10}, Q ∈ {0,5, 0,8}, H ∈ {10, 30, 60, 300} s. Protocolo: corte por la mediana de la fecha; se elige la mejor configuración (media neta ×1) en una mitad y se prueba SIN TOCAR en la otra, en los dos sentidos. Pasa si en los DOS sentidos la configuración elegida, en la mitad de prueba: media neta > 0 con ×1 y ×2, t ≥ 2 (errores por días agrupados no: t simple por operación), ≥ 100 operaciones, y positiva en al menos la mitad de las monedas con ≥ 20 operaciones. Con < 100 operaciones en una mitad: indicio. Si pasa, se propone como estrategia nueva en papel (familia flujo); no cambia nada en marcha.",
-   "estado": "probando",
-   "resultado": "",
-   "donde": "research/flow_follow.py",
+   "estado": "descartada",
+   "resultado": "No pasa, y con claridad (17-12, 25 monedas grabadas del 15-12 al 17-12, corte 16-12 08:17 UTC). Las 24 configuraciones pierden en las dos mitades: entre −10 y −18 pb netos por operación con comisión ×1 (t de −3 a −105, miles de operaciones). Las elegidas pierden en prueba −17 pb (n 336) y −14 pb (n 105), con 0 monedas positivas. Restando los 10 pb de comisión, la operación media pierde unos 2-8 pb antes de comisiones: lo que paga de spread, sin que la ráfaga continúe lo bastante 1 s después. Revelación: a escala de segundos la información ya está en el precio cuando llegamos, y los costes de taker (≥ 10 pb + spread) no los cubre ningún movimiento de esos segundos.",
+   "donde": "research/flow_follow.py · research/RESULTS.md §31",
    "origen": "conversación"
   }
  ]

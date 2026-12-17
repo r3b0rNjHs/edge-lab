@@ -634,3 +634,23 @@ tomar el 20 % más tóxico.
 tres pruebas dicen lo mismo: **la selección adversa no se ve en las velas**. Si se ve en algún sitio, es en el libro y el
 flujo de operaciones de los segundos de antes (grabadora): revisión del 22-12 (indicio) y 06-01 (prueba).
 
+## 31. Seguir las ráfagas de operaciones (17-12-2026) — `research/flow_follow.py`
+
+Idea `seguir-rafagas` (primera exploración del mapa), regla fijada antes (commit af61b22). 25 monedas grabadas del 15-12
+al 17-12; señal rush_10 ≥ R y |flow_10| ≥ Q de `features.py`; entrada y salida taker con el libro real, 1 s de retraso.
+
+| | Mitad 1 | Mitad 2 |
+|---|---|---|
+| Rango de las 24 configuraciones (pb netos ×1) | −12 a −18 | −10 a −17 |
+| Elegida en la otra mitad, probada aquí | −14,1 pb (n 105, t −4,2) | −17,1 pb (n 336, t −12,1) |
+| Monedas positivas | 0 de 3 | 0 de 7 |
+
+**Conclusión:** no pasa, sin ninguna configuración cerca. Antes de comisiones la operación media ya pierde unos 2-8 pb
+(el spread que se cruza), y la ráfaga no continúa lo bastante después de 1 s para pagarlo.
+
+**Revelación:** junto con §29-30, el terreno de los segundos es de los más rápidos. Cuando una ráfaga nos llena como
+maker, el precio se mueve en ese mismo segundo (perdemos); si la seguimos como taker, llegamos tarde (perdemos también).
+Con comisiones de cliente minorista (≥ 10 pb ida y vuelta) la ventaja tiene que estar en movimientos mucho mayores que
+los costes: horas o días, sucesos (anuncios, listados, desbloqueos, funding extremo) o mercados a los que los rápidos no
+van.
+
