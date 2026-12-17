@@ -44,3 +44,16 @@ def test_dukascopy_fx_resumes(tmp_path, monkeypatch):
     assert "2025-00" in st["USDJPY"]
     assert R.dukascopy_fx(tmp_path, pairs=("EURUSD",), pause=0, get=get) == 0  # 404: no se da por hecho
     assert "EURUSD" not in json.loads((tmp_path / "fx" / "estado.json").read_text())
+
+
+def test_dukascopy_fx_stops_after_repeated_failures(tmp_path, monkeypatch):
+    monkeypatch.setattr(R, "FX_START", 2025)
+    monkeypatch.setattr(R.time, "sleep", lambda s: None)
+    calls = []
+
+    def get(url):
+        calls.append(url)
+        return Resp(503)
+
+    assert R.dukascopy_fx(tmp_path, pairs=("EURUSD",), pause=0, get=get, max_fail=2) == 0
+    assert len(calls) == 6  # 2 meses × 3 intentos y para

@@ -47,55 +47,70 @@ def decode_candles(raw: bytes, base: float, point: float) -> list[tuple]:
     return out
 
 
-def dukascopy_fx(out: Path, pairs=FX_PAIRS, pause: float = 0.3, get=None) -> int:
-    """Baja los meses que faltan; devuelve cuántos meses nuevos ha guardado."""
+def dukascopy_fx(out: Path, pairs=FX_PAIRS, pause: float = 1.0, get=None, budget_s: float = 2400,
+                 max_fail: int = 6) -> int:
+    """Baja los meses que faltan y guarda tras cada mes (se puede cortar y reanudar). Para tras `budget_s`
+    segundos o tras `max_fail` meses fallidos seguidos (Dukascopy limitando): la copia de la noche sigue."""
     out = out / "fx"
     out.mkdir(parents=True, exist_ok=True)
     st_path = out / "estado.json"
     st = json.loads(st_path.read_text()) if st_path.exists() else {}
     now = datetime.now(timezone.utc)
-    get = get or (lambda url: httpx.get(url, timeout=60, headers={"User-Agent": "Mozilla/5.0"}))
-    new = 0
-    for pair in pairs:
-        point = 1e-3 if pair.endswith("JPY") else 1e-5
-        done = set(st.get(pair, []))
-        for y in range(FX_START, now.year + 1):
-            rows, todo = [], [m for m in range(12) if (y, m) < (now.year, now.month - 1) and f"{y}-{m:02d}" not in done]
-            if not todo:
-                continue
-            path = out / f"{pair}_{y}.csv"
-            if path.exists():
-                rows = [tuple(float(x) for x in ln.split(",")) for ln in path.read_text().splitlines()[1:]]
-            for m in todo:
-                r = None
-                for k in range(5):
-                    try:
-                        r = get(DUKASCOPY.format(pair=pair, y=y, m=m))
-                        if r.status_code in (200, 404):
-                            break
-                    except httpx.HTTPError:
-                        pass
-                    time.sleep(2 ** k)
-                if r is None or r.status_code != 200:  # un 404 tampoco cuenta: se reintenta en la próxima pasada
-                    print(f"  {pair} {y}-{m + 1:02d}: {'sin respuesta' if r is None else r.status_code}; se reintentará")
+    client = None
+    if get is None:
+        client = httpx.Client(timeout=30, headers={"User-Agent": "Mozilla/5.0"})
+        get = client.get
+    t0, new, fails = time.monotonic(), 0, 0
+    try:
+        for pair in pairs:
+            point = 1e-3 if pair.endswith("JPY") else 1e-5
+            done = set(st.get(pair, []))
+            for y in range(FX_START, now.year + 1):
+                todo = [m for m in range(12) if (y, m) < (now.year, now.month - 1) and f"{y}-{m:02d}" not in done]
+                if not todo:
                     continue
-                base = datetime(y, m + 1, 1, tzinfo=timezone.utc).timestamp()
-                got = decode_candles(r.content, base, point)
-                if got and not new:
-                    print(f"  primera vela {pair}: {datetime.fromtimestamp(got[0][0], timezone.utc):%Y-%m-%d %H:%M} "
-                          f"apertura {got[0][1]:.5g} cierre {got[0][4]:.5g}", flush=True)
-                rows += got
-                done.add(f"{y}-{m:02d}")
-                new += 1
-                time.sleep(pause)
-            rows = sorted({int(r[0]): r for r in rows}.values())
-            if not rows:
-                continue
-            path.write_text("t,open,high,low,close,volume\n" + "".join(
-                f"{int(r[0])},{r[1]:.6g},{r[2]:.6g},{r[3]:.6g},{r[4]:.6g},{r[5]:g}\n" for r in rows))
-            st[pair] = sorted(done)
-            st_path.write_text(json.dumps(st))
-            print(f"  {pair} {y}: {len(rows)} velas horarias", flush=True)
+                path = out / f"{pair}_{y}.csv"
+                rows = ([tuple(float(x) for x in ln.split(",")) for ln in path.read_text().splitlines()[1:]]
+                        if path.exists() else [])
+                for m in todo:
+                    if time.monotonic() - t0 > budget_s:
+                        print(f"  tiempo agotado: {new} meses nuevos en esta pasada; sigue en la próxima", flush=True)
+                        return new
+                    r, why = None, ""
+                    for k in range(3):
+                        try:
+                            r = get(DUKASCOPY.format(pair=pair, y=y, m=m))
+                            why = str(r.status_code)
+                            if r.status_code in (200, 404):
+                                break
+                        except httpx.HTTPError as e:
+                            r, why = None, type(e).__name__
+                        time.sleep(5 * (k + 1))
+                    if r is None or r.status_code != 200:  # un 404 tampoco cuenta: se reintenta en la próxima pasada
+                        fails += 1
+                        print(f"  {pair} {y}-{m + 1:02d}: {why}; se reintentará", flush=True)
+                        if fails >= max_fail:
+                            print(f"  {fails} fallos seguidos: Dukascopy no responde; sigue en la próxima pasada", flush=True)
+                            return new
+                        continue
+                    fails = 0
+                    base = datetime(y, m + 1, 1, tzinfo=timezone.utc).timestamp()
+                    got = decode_candles(r.content, base, point)
+                    if got and not new:
+                        print(f"  primera vela {pair}: {datetime.fromtimestamp(got[0][0], timezone.utc):%Y-%m-%d %H:%M} "
+                              f"apertura {got[0][1]:.5g} cierre {got[0][4]:.5g}", flush=True)
+                    rows = sorted({int(x[0]): x for x in rows + got}.values())
+                    done.add(f"{y}-{m:02d}")
+                    new += 1
+                    path.write_text("t,open,high,low,close,volume\n" + "".join(
+                        f"{int(x[0])},{x[1]:.6g},{x[2]:.6g},{x[3]:.6g},{x[4]:.6g},{x[5]:g}\n" for x in rows))
+                    st[pair] = sorted(done)
+                    st_path.write_text(json.dumps(st))
+                    print(f"  {pair} {y}-{m + 1:02d}: {len(got)} velas ({time.monotonic() - t0:.0f} s)", flush=True)
+                    time.sleep(pause)
+    finally:
+        if client is not None:
+            client.close()
     return new
 
 
