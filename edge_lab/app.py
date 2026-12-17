@@ -420,7 +420,8 @@ class App:
                         self.event_hub = EventHub(self.ledger, self.http)
                     needs = {s.source for s in live if not s.halted}
                     watch = set().union(*(s.watch() for s in live))
-                    evs = await self.event_hub.step(time.time(), needs, watch)
+                    hl = any(s.p.get("exchange") == "hyperliquid" for s in live)
+                    evs = await self.event_hub.step(time.time(), needs, watch, hl)
                     for inst in set().union(*(s.due(evs, time.time()) for s in live)):
                         await self.event_hub.daily_vol(inst, time.time())
                     for s in live:

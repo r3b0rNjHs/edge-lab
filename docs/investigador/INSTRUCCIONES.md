@@ -146,6 +146,10 @@ pruebas (`edge_lab/events.py`). Una variante dice:
 - Riesgo: `tamano` `fijo` (10 $, por defecto) o `volatilidad` (10 $ × 4 % / volatilidad diaria de los últimos 20 días,
   entre 2,5 y 10 $: menos dinero en las monedas que más se mueven) y `perdida_dia_max` (0,01-0,2: si la cuenta pierde
   eso en el día UTC, no abre más ese día). Junto con `stop`, son la capa de riesgo para las pérdidas extremas.
+- `exchange`: `okx` (por defecto) o `hyperliquid`: dónde se simula la operación (precios, comisiones 0,045 % taker y
+  0,015 % maker, funding cada hora). **Prefiere `hyperliquid`** en las variantes nuevas: es donde se podría operar con
+  dinero desde España (`docs/palancas.md`, 1b). Si la moneda no está en Hyperliquid, el suceso cuenta como perdido. El
+  suceso en sí puede venir de cualquier fuente (el funding de `funding` es el de OKX).
 Ejemplo: `{"id": "s001", "familia": "sucesos", "fecha": "…", "idea": "…", "regla": "…", "params": {"fuente":
 "desbloqueo", "lado": "corto", "umbral": 0.01, "grupo": "todos", "entrada_h": -168, "plazo_h": 216, "cubrir_btc": true,
 "stop": 0.25, "max_abiertas": 5}}`.

@@ -42,7 +42,7 @@ Fuentes: [guiafiscal](https://guiafiscal.es/irpf/exchanges-cripto-regulados-espa
 debe parecerse a donde se puede cobrar: **Hyperliquid** (y OKX Europe cuando se compruebe qué ofrece).
 
 **Propuestas:**
-- **1a (cambiada tras 1b). Hyperliquid como exchange de papel para las variantes de sucesos** (parámetro `exchange`):
+- **1a. HECHA (17-12): Hyperliquid como exchange de papel para las variantes de sucesos** (parámetro `exchange`):
   los listados y desbloqueos se simularían donde de verdad se podría operar, y Hyperliquid lista muchas monedas
   nuevas pronto. ~~Binance como segundo exchange de papel~~: descartado, no se puede operar desde España.
 - **1a-antigua. Binance como segundo exchange de papel** para las variantes de sucesos (parámetro `exchange`): casi 7 de cada

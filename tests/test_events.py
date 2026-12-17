@@ -214,3 +214,48 @@ def test_bybit_source_first_read_only_records(tmp_path):
     s = variant(tmp_path, p)
     s.process(ev, {"NEW-USDT-SWAP": 1.0}, {}, T + 60)
     assert len(s.st["open"]) == 1
+
+
+def test_hyperliquid_exchange_prices_fees_and_hourly_funding(tmp_path):
+    import asyncio
+
+    from edge_lab.events import HL_TAKER, EventHub
+
+    class R:
+        def __init__(self, d):
+            self.d = d
+
+        def json(self):
+            return self.d
+
+        def raise_for_status(self):
+            pass
+
+    meta = {"universe": [{"name": "AAA"}, {"name": "BTC"}, {"name": "kPEPE"}]}
+    ctxs = [{"markPx": "2.0", "midPx": "2.0", "funding": "0.0001"},
+            {"markPx": "100000", "midPx": "100000", "funding": "0.00001"},
+            {"markPx": "0.01", "midPx": "0.01", "funding": "0.0002"}]
+
+    class Http:
+        async def get(self, url, **kw):
+            return R({"data": []})
+
+        async def post(self, url, json=None, **kw):
+            return R([meta, ctxs])
+
+    hub = EventHub(Ledger(tmp_path / "h.sqlite"), Http())
+    asyncio.run(hub.step(T, set(), {"HL:AAA"}, hl=True))
+    assert hub.prices["HL:AAA"] == 2.0 and abs(hub.prices["HL:PEPE"] - 0.00001) < 1e-15
+    assert hub.funding["HL:AAA"] == (T // 3600 * 3600, 0.0001, 1.0)
+
+    p = {"fuente": "coinbase", "lado": "largo", "entrada_h": 0, "plazo_h": 2, "exchange": "hyperliquid"}
+    assert validate_params(p) == []
+    s = variant(tmp_path, p)
+    assert s.fee == HL_TAKER and s.watch() == set()
+    s.process([{"key": "coinbase|AAA|1", "kind": "coinbase", "sym": "AAA", "t": T}], hub.prices, hub.funding, T + 30)
+    pos = list(s.st["open"].values())[0]
+    assert pos["px"] == 2.0 and "HL:AAA" in s.account.positions and s.watch() == {"HL:AAA"}
+    s.process([], {"HL:AAA": 2.0}, {"HL:AAA": (T + 3600, 0.0001, 1.0)}, T + 3700)
+    assert abs(pos["funding"] + 10.0 * 0.0001) < 1e-9  # el largo paga una hora de funding
+    s.process([], {"HL:AAA": 2.2}, {}, T + 2 * 3600 + 60)
+    assert not s.st["open"]
