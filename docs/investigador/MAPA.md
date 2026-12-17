@@ -22,7 +22,7 @@ Estado: ⬜ sin explorar · 🔍 explorando · 📄 en papel · ❌ descartado (
 | Territorio | Estado | Idea de entrada | Datos que hacen falta |
 |---|---|---|---|
 | Provisión de liquidez (microtransacciones) | 📄 | v2-v10 en papel; pierden por selección adversa | grabadora |
-| **Seguir el flujo informado** (ráfagas, desequilibrio del libro) | ⬜ | Tras una ráfaga fuerte, entrar a favor como taker y salir en segundos-minutos | grabadora (ya existe) |
+| **Seguir el flujo informado** (ráfagas, desequilibrio del libro) | 🔍 | Tras una ráfaga fuerte, entrar a favor como taker y salir en segundos-minutos | grabadora (ya existe) |
 | **Adelanto entre exchanges** (lead-lag) | ⬜ | Binance o Hyperliquid se mueven antes que OKX en monedas pequeñas: operar el rezagado | precios de 2-3 exchanges por segundo |
 | Listados y anuncios de exchanges | ⬜ | Reacción del precio en las horas tras un anuncio de listado o de retirada | anuncios (ya se graban) + velas |
 | Desbloqueos de tokens (unlocks) | ⬜ | Presión vendedora antes y después de un desbloqueo grande | calendario público de unlocks |
