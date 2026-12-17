@@ -662,6 +662,17 @@
       "regla": "Mismo protocolo que §24 sin tocar nada: todas las familias, 60 % diseño / 40 % validación, coste «accion» 0,04 %/lado (todas tienen modo crecimiento el 17-12), Benjamini-Hochberg al 10 % sobre TODOS los pares confirmatorios de las rondas 1-4 juntas (más exigente), aprobado = FDR + diseño > 0 + validación > mantener; después robust.py (t de momento > 2, costes ×3 > mantener y > 0, Sharpe > 0 en los tres tercios). Pares con < 3 años de validación: solo exploratorios, no pasan. Un robusto de la ronda 4 pasa a papel solo si además: perpetuo xyz ≥ 1 M$/día, y réplica como §40 (correlación diaria ≥ 0,99 —0,98 para acciones de Asia por el desfase horario—, diferencia media en ±2 pb/día, ≥ 60 días de bolsa) y validación con los costes reales del perpetuo con Sharpe > mantener y > 0. Sesgo de supervivencia: son las acciones que hoy cotizan; por eso cuenta la prueba de momento.",
       "estado": "papel",
       "resultado": "§41: 16 aprobados, 4 robustos; los 4 pasan réplica y costes del perpetuo → papel: ibs_hl_soxl, vix_hl_soxl, vix_hl_lite, ibs_hl_baba. SOXL repite la idea de SMH con ×3; las dos de VIX comparten señal."
+    },
+    {
+      "id": "deriva-nocturna-asia-hl",
+      "fecha": "2026-12-17",
+      "familia": "índices",
+      "origen": "palanca 4a; §19 descartó EE. UU. con comisiones antiguas",
+      "donde": "research/hl_overnight_asia.py",
+      "idea": "La deriva nocturna del Nikkei y del KOSPI (robustas en §24) en los perpetuos xyz:JP225 y xyz:KR200, ahora con modo crecimiento (comisión 0,009 %).",
+      "regla": "Noches de bolsa desde que hay datos horarios (≥ 05-2026). Perpetuo: comprar en la vela horaria del cierre (JP225 06:00 UTC, KR200 06:00 UTC) y vender en la de la apertura siguiente (00:00 UTC); funding real de esas horas. Coste: 2 × (comisión actual del mercado + medio diferencial medido ahora). Pasa si, en las dos mitades por fecha, la media neta por noche > 0, y en total t > 2 con ≥ 100 noches y la media neta del perpetuo ≥ 50 % de la deriva del índice (^N225 / ^KS11) esas mismas noches. Si no pasa, queda cerrada la deriva nocturna con perpetuos.",
+      "estado": "pendiente",
+      "resultado": null
     }
   ]
 }
