@@ -674,3 +674,24 @@ indicio de la familia «sucesos» y el más fuerte hasta ahora. Se confirma sin 
 allí): −0,28 % de media neta (t diario −0,75), mitades +0,36 % y −0,92 %, cortos +0,37 % (n 22) y largos −2,06 % (n 8).
 Con tan pocos sucesos no confirma ni descarta. La única prueba limpia que queda es hacia delante en OKX.
 
+
+## 33. Listados de Binance como señal en OKX (17-12-2026) — `research/listing_binance.py`
+
+Idea `listado-binance`, regla fijada antes (commit a462272). Anuncios de Binance del catálogo 48 («Binance Will List» y
+«Binance Futures Will Launch»): 414 anuncios y 509 monedas desde 2018. Solo **75** tenían perpetuo en OKX que ya cotizaba
+10 min antes (desde 10-2020). Largo a la apertura del minuto que empieza 2 min después del anuncio; costes ×1 = 20 pb.
+Corte de mitades: 12-01-2026.
+
+| H | Mitad 1 (2020 → 01-2026): media neta · mediana · t diario | Mitad 2 (2026): media neta · mediana · t diario |
+|---|---|---|
+| 15 min | +2,29 % · +1,53 % · +1,7 | −0,16 % · −0,27 % · −0,3 |
+| 1 h | +5,25 % · +1,44 % · +2,3 | −0,33 % · −0,41 % · −0,5 |
+| 4 h | +5,87 % · +1,55 % · +1,5 | −2,80 % · −2,06 % · −2,4 |
+| 24 h | +3,14 % · −5,71 % · +0,7 | −4,02 % · −0,28 % · −1,8 |
+
+1→2: elegida 4 h → −2,80 % (t −2,38). 2→1: elegida 15 min → +2,29 % (t 1,72, n 38 < 40). **No pasa.** Contado mejor
+que perpetuo (1 h +4,40 % frente a +0,83 %). Deriva de los 60 min previos: media +0,50 %, mediana −0,03 % (sin fuga clara).
+
+**Conclusión:** la ventaja existió hasta 2025 y desapareció en 2026: ahora el precio ya ha reaccionado antes de que
+podamos entrar a los 2 min, y lo que sigue es devolución. Límites: solo monedas que hoy tienen perpetuo en OKX (las
+retiradas no están), ~38 sucesos por mitad, deslizamiento real tras un anuncio probablemente mayor de lo supuesto.
