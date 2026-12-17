@@ -504,9 +504,9 @@
    "familia": "sucesos",
    "idea": "Confirmar funding-extremo fuera de muestra: misma regla en Hyperliquid y en un periodo que no hemos mirado",
    "regla": "research/funding_extreme_hl.py. Configuración ÚNICA, elegida en OKX y sin tocar: funding normalizado a 8 h (horario × 8) ≥ +0,2 % → corto; ≤ −0,2 % → largo; entrada a la apertura de la vela de 1 h de la liquidación; salida a las 72 h; resultado = precio + funding cobrado/pagado − costes (×1 20 pb, ×2 40 pb); una posición a la vez por moneda. Datos: perpetuos de Hyperliquid con volumen diario ≥ 5 M$ hoy (supervivencia, se dice), SOLO hasta el 14-09-2026 (antes de lo visto en OKX), desde el inicio de su historial de funding. Pasa si: media > 0 con ×1 y ×2; t ≥ 2 sobre medias diarias; ≥ 100 sucesos y ≥ 30 días; positiva en ≥ la mitad de las monedas con ≥ 3 sucesos; ninguna moneda > 30 % de la ganancia; y además media > 0 en cada mitad del periodo. Si pasa: estrategia nueva en papel en Hyperliquid y OKX.",
-   "estado": "probando",
-   "resultado": "",
-   "donde": "research/funding_extreme_hl.py",
+   "estado": "probada",
+   "resultado": "No confirma (17-12): en Hyperliquid del 30-05 al 08-09-2026 (24 perpetuos con ≥ 5 M$; solo hay ~5.000 velas por moneda) apenas hay sucesos: 30 en 18 días. Media neta ×1 −0,28 % (precio −0,48 %, funding +0,41 %), t diario −0,75; mitades +0,36 % y −0,92 %; los cortos ganan (+0,37 %, n 22) y los largos pierden (−2,06 %, n 8); XMR solo pierde −26 %. Con 30 sucesos no confirma ni descarta: el funding extremo es mucho más raro en Hyperliquid. La prueba que queda es hacia delante en OKX.",
+   "donde": "research/funding_extreme_hl.py · research/RESULTS.md §32",
    "origen": "conversación"
   }
  ]

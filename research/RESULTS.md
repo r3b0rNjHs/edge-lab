@@ -669,4 +669,8 @@ liquidado y velas de 1 h del 15-09 al 17-12-2026 (corte 15-11). Costes ×1 = 20 
 corto 72 h) gana en las dos mitades: mitad por el funding cobrado y mitad porque el precio se da la vuelta. Es el primer
 indicio de la familia «sucesos» y el más fuerte hasta ahora. Se confirma sin tocar en Hyperliquid antes del 15-09-2026
 (`funding-extremo-hl`).
+**Confirmación en Hyperliquid (`funding_extreme_hl.py`, regla fijada antes, commit dd46715): no confirma.** Del 30-05 al
+08-09-2026 solo hay 30 sucesos en 24 perpetuos (Hyperliquid sirve ~5.000 velas por moneda y el funding extremo es raro
+allí): −0,28 % de media neta (t diario −0,75), mitades +0,36 % y −0,92 %, cortos +0,37 % (n 22) y largos −2,06 % (n 8).
+Con tan pocos sucesos no confirma ni descarta. La única prueba limpia que queda es hacia delante en OKX.
 
