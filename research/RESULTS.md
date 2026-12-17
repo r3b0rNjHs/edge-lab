@@ -751,3 +751,20 @@ en OKX, ~3,5 días de velas de 1 min (lo que sirve Hyperliquid), corte el 15-12 
 **Conclusión:** con velas de 1 min y costes de minorista no hay nada. Lo poco que adelanta OKX se absorbe en segundos:
 confirma la revelación de §31 (los segundos son de los rápidos). Como mucho, OKX sirve de referencia de precio para lo
 que se opere en Hyperliquid.
+
+## 37. Momento y reversión en tramos de 6 h (17-12-2026) — `research/momentum_6h.py`
+
+Idea `momento-6h` (mejora 6 del plan), regla fijada antes (commit 06779b1). 30 perpetuos de OKX con más volumen, velas
+de 1 h del 13-06 al 17-12-2026 (corte 15-09). Cada 6 h, a favor (momento) o en contra (reversión) del movimiento de las
+últimas 6, 24 o 72 h, mantenido 6 o 24 h; 20 pb por operación.
+
+- **Las 24 configuraciones pierden** después de costes, entre −5 y −35 pb por operación. **No pasa.**
+- En bruto hay algo, pero pequeño (±5 a ±15 pb) y **cambia de signo con el periodo**: de junio a septiembre ganaba la
+  reversión (24 h → 24 h: +15 pb), de septiembre a diciembre el momento (+9 pb). Elegir en una mitad y aplicar en la
+  otra pierde en los dos sentidos (−29 y −35 pb).
+- Informativo: tras el 10 % de peores 24 h del mercado (−6,7 % de media), las 24 h siguientes van **+0,11 %**, frente a
+  −0,36 % el resto de horas. Las caídas no continúan: salirse después de una caída no evita pérdidas.
+
+**Conclusión:** el patrón de horas existe, pero es más pequeño que los costes de minorista y se da la vuelta según el
+régimen, así que no se puede operar por sí solo. Coincide con la literatura (momento en unos estudios, reversión en
+otros). Detalle y siguientes pasos en `docs/flujo_corto_plazo.md`.
