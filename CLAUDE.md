@@ -28,6 +28,7 @@ textos, logs y documentación en español).
   antes de probarla. `edge_lab/audit.py`: el auditor nocturno con reglas fijas. `edge_lab/scoreboard.py`: el marcador del investigador.
 - `docs/investigador/MAPA.md`: territorios por explorar y revelaciones. El objetivo es encontrar la táctica ganadora, no
   solo pulir lo que hay: cada fracaso se apunta como revelación y abre una puerta nueva.
+- `docs/palancas.md`: decisiones de base (exchanges, comisiones, datos, instrumentos) y sus propuestas.
 - `docs/autonomia.md`: hacia dónde va todo (torneo, escalera de dinero real, IA por eventos).
   `edge_lab/genome.py` (variantes como datos; la familia «sucesos» usa `edge_lab/events.py`) y `edge_lab/tournament.py` (reglas fijas del torneo), `edge_lab/portfolio.py` (cartera de ventajas en papel), `edge_lab/watcher.py`
   (vigilante: oyente, despertador de la IA y buzón de acciones; `docs/investigador/VIGILANTE.md`).
@@ -35,3 +36,10 @@ textos, logs y documentación en español).
 - `edge_lab/registry.py`: fecha de creación de cada estrategia y de cada cambio que afecte a sus resultados (y
   desde cuándo hay cada dato grabado). Apuntar ahí toda estrategia nueva y todo cambio. Las fechas de revisión van en
   `edge_lab/reviews.py` y en la tabla del ROADMAP.
+
+## Proponer, no esperar
+
+El objetivo es la rentabilidad y la autonomía: proponer las mejoras sin esperar a que el usuario las pida. Antes de
+proponer el siguiente paso, revisar `docs/palancas.md` (las decisiones de base: exchanges, comisiones, datos,
+instrumentos). **Un límite del contenedor de Claude no es un límite del proyecto:** Binance y Bybit están bloqueados
+aquí, pero el VPS sí llega (comprobado el 17-12-2026).

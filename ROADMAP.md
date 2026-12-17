@@ -80,6 +80,12 @@ que lleva y sus cambios.
 
 Cuello de botella: la evidencia llega despacio (pocos sucesos al mes) y los costes se comen los indicios.
 
+**Palancas de base (17-12-2026):** el usuario avisó de que nadie había propuesto operar en Binance. Desde entonces,
+`docs/palancas.md` recoge las decisiones de base (exchanges, comisiones, datos, instrumentos, dinero parado) con sus
+propuestas, y el investigador revisa una en cada tanda. Siguientes, por orden: **3a** el VPS descarga los datos de
+Binance y Bybit para el investigador · **1a** Binance como exchange de papel para los sucesos · **1b** qué exchanges
+se pueden usar desde España · **2a** microtransacciones con maker 0 % · **4a** IBS en perpetuos TradFi.
+
 | # | Mejora | Qué es | Estado |
 |---|---|---|---|
 | 1 | **Cartera de ventajas** | El director reparte entre varias estrategias que no se mueven juntas (reglas fijas), en vez de buscar una sola ganadora. | **hecho 17-12** (reglas en docs/autonomia.md §4): el director agrupa las que se mueven juntas (correlación ≥ 0,7); `edge_lab/portfolio.py` mide en papel, hacia delante, una cartera de las que van bien (miembros cada lunes; pasa con ≥ 60 días, > 0 en las dos mitades, t ≥ 2, caída > −15 %). Primer reparto: lunes 21-12. Pendiente: mostrarla en el panel. |
@@ -87,7 +93,7 @@ Cuello de botella: la evidencia llega despacio (pocos sucesos al mes) y los cost
 | 3 | **Más casos: exchanges y fuentes** | Comprobar desde el VPS si Binance y Bybit responden (desde el contenedor están bloqueados); añadir monedas nuevas de Coinbase como fuente de sucesos. | **hecho 17-12**: fuentes `coinbase` y `bybit` (anuncios de listados) en la plantilla de sucesos. Desde el VPS responden Binance y Bybit (200); desde el contenedor del investigador siguen bloqueados, así que lo de Bybit solo se prueba hacia delante |
 | 4 | **Capa común de riesgo** | Tamaño según la volatilidad, stop de catástrofe y límite de pérdida diaria para todas las estrategias: las pérdidas extremas se comen la ganancia típica (§35, microtransacciones). | **hecho 17-12** en la plantilla de sucesos (`tamano: volatilidad`, `perdida_dia_max`, `stop`); las estrategias en marcha no se tocan (regla: versiones nuevas), las microtransacciones ya tienen `stop_bp` y `lot_fraction` en su genoma |
 | 5 | **Investigador dos veces al día** | Una segunda tanda por la tarde, dentro del plan Pro. | **hecho 17-12**: 05:43 y 17:43 UTC (misma tarea; por la tarde rama `investigador/AAAA-MM-DD-tarde` y lee antes lo de la mañana) |
-| 6 | **Flujo a corto plazo** | Documentarse e investigar si el movimiento de los últimos minutos y horas de cada moneda muestra patrones que sirvan para entrar mejor y, sobre todo, para evitar las caídas (filtro de régimen). Partir de lo ya probado (§30, §31, `mm-cuando-cotizar-libro`, cerebro) y de la literatura (desequilibrio del libro, momento intradía, volatilidad). | pendiente |
+| 6 | **Flujo a corto plazo** | Documentarse e investigar si el movimiento de los últimos minutos y horas de cada moneda muestra patrones que sirvan para entrar mejor y, sobre todo, para evitar las caídas (filtro de régimen). Partir de lo ya probado (§30, §31, `mm-cuando-cotizar-libro`, cerebro) y de la literatura (desequilibrio del libro, momento intradía, volatilidad). | **primera prueba hecha 17-12**: `momento-6h` no pasa (§37); documento en `docs/flujo_corto_plazo.md` con los siguientes pasos (filtro dentro de otras estrategias, órdenes límite) |
 
 Más adelante: aviso inmediato del oyente si el laboratorio se reinicia más de 3 veces en una hora.
 

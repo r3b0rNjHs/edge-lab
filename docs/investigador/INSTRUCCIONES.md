@@ -38,6 +38,7 @@ En este orden:
 3. El **registro de ideas**: `python -m edge_lab ideas`.
 4. `ROADMAP.md` (sobre todo las decisiones del usuario) y `python -m edge_lab calendario`.
 5. Tu marcador: `python -m edge_lab marcador` (cómo van en papel tus propuestas anteriores).
+5 bis. `docs/palancas.md`: las decisiones de base (exchanges, comisiones, datos, instrumentos, dinero parado).
 6. Lo que haga falta de: `python -m edge_lab report`, `analizar <estrategia>`, `comparar`, `cerebro sombra`.
 
 ## 3. Elegir (1 a 3 ideas, nunca más)
@@ -51,7 +52,11 @@ Reparto de cada sesión:
 2. **Al menos una idea de explorar:** un territorio ⬜ del mapa, uno nuevo que añadas tú (literatura, web, lo que
    veas en los datos), o una **revelación**: darle la vuelta a un fracaso (si somos la presa, ¿cómo ser el cazador?;
    si una variable predice una pérdida, ¿predice también una ganancia en otra táctica?).
-3. **Como mucho una idea de mejorar** lo que ya está en papel (un punto débil con «evidencia», una revisión del
+3. **Revisar una palanca** de `docs/palancas.md` (la de revisión más antigua): ¿ha cambiado algo (comisiones,
+   exchanges que llegan desde España, instrumentos nuevos, datos)? ¿Hay una decisión de base mejor que la actual?
+   Apunta la revisión en su tabla y, si sale algo, una idea en `ideas.json`. **Un límite de tu contenedor no es un
+   límite del proyecto:** si algo está bloqueado aquí (Binance, Bybit), el VPS puede llegar; propónlo para el VPS.
+4. **Como mucho una idea de mejorar** lo que ya está en papel (un punto débil con «evidencia», una revisión del
    calendario que toque hoy o esté atrasada: prepararla sin decidir por el usuario).
 
 No repitas una idea **descartada** salvo que haya un motivo nuevo: en ese caso pasa a «reabierta» y se explica. Si
