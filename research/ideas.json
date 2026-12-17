@@ -607,6 +607,17 @@
       "resultado": null,
       "donde": null,
       "origen": null
+    },
+    {
+      "id": "listados-ampliado",
+      "fecha": "2026-12-17",
+      "familia": "sucesos",
+      "origen": "palanca 3a (docs/palancas.md): historial de Binance y Bybit ya accesible",
+      "donde": "research/listing_wide.py",
+      "idea": "Repetir §33 con muchos más casos: anuncios de listados de Binance (catálogo 48) y de Bybit (historial recogido por el VPS, 1.097 listados únicos 2022-2026), con precios de los perpetuos de Binance (data.binance.vision) o, si no hay, de Bybit (public.bybit.com). §33 vio la ventaja hasta 2025 y su desaparición en 2026 con solo ~38 casos por mitad: ¿es real la desaparición? ¿hay ventaja en el sentido contrario (devolución)?",
+      "regla": "research/listing_wide.py. Sucesos: (a) Binance: títulos 'Binance Will List' (contado) o 'Binance Futures Will Launch' (perpetuo), como en §33; (b) Bybit: edge_lab.events.parse_bybit sobre bybit_anuncios.jsonl. Un suceso por moneda y exchange: el PRIMER anuncio de esa moneda en ese exchange (los avisos repetidos no cuentan). Precio: perpetuo USDT de Binance (SYMUSDT o 1000SYMUSDT) con velas de 1 min; si no hay, perpetuo de Bybit (operaciones agregadas a 1 min). Solo si ese perpetuo ya cotizaba 10 min antes del anuncio. Entrada a la apertura del minuto que empieza 2 min después del anuncio. Dos sentidos: LARGO y CORTO (devolución). Salida al cierre a H ∈ {15 min, 1 h, 4 h, 24 h}: 8 configuraciones, contadas. Costes ×1 20 pb, ×2 40 pb ida y vuelta. Corte por la mediana de la fecha de los sucesos; se elige la mejor configuración en una mitad y se prueba sin tocar en la otra, en los dos sentidos. Pasa si en los DOS: media neta > 0 con ×1 y ×2, t ≥ 2 sobre medias diarias, ≥ 40 sucesos en la mitad de prueba, mediana > 0 y ningún suceso aporta más del 25 % de la ganancia. Informativo, sin decidir: resultado por año (¿desaparece la ventaja?), por exchange que anuncia y por contado/perpetuo, y la deriva de los 60 min previos. Si pasa: variante de sucesos con exchange hyperliquid (fuente listado o bybit) en el genoma. Límite: los precios son de Binance/Bybit, no de Hyperliquid; el deslizamiento tras un anuncio en monedas pequeñas puede ser mayor que 5 pb.",
+      "estado": "pendiente",
+      "resultado": null
     }
   ]
 }

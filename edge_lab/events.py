@@ -125,17 +125,22 @@ STABLES = {"USDT", "USDC", "USD", "USDG", "USDE", "FDUSD", "PYUSD", "DAI", "USD1
 
 def parse_bybit(title: str) -> tuple[str | None, list[str]]:
     """Anuncio de Bybit de la sección «New Listings»: tipo y monedas. Solo cuenta un listado de cripto dicho claro:
-    fuera los perpetuos TradFi (acciones, materias primas), los de pre-mercado, las conversiones, el margen y las
-    monedas estables (títulos reales vistos en el VPS el 17-12-2026)."""
+    fuera los perpetuos TradFi (acciones, materias primas), pre-mercado, conversiones, margen, IDO, tokens apalancados
+    y monedas estables. Reconoce los formatos de 2022 a 2026 (títulos reales recogidos por el VPS el 17-12-2026)."""
     t = title.strip()
-    if re.search(r"tradfi|pre-market|convert|margin|loan|delist|earn|launchpool|stock", t, re.I):
+    if re.search(r"tradfi|pre-market|convert|margin|loan|delist|launchpool|stock|postpone|web3|\bido\b|savings|"
+                 r"leveraged|trading zone|usdc perpetual", t, re.I):
         return None, []
-    if not re.search(r"\b(new (?:spot )?listing|to list|will list|now available)\b", t, re.I):
+    if not re.search(r"\b(new (?:spot )?listings?|to list|will list|now available|now live|coming soon|"
+                     r"upcoming listing|new arrivals?|just landed|listing of|will launch|has listed|"
+                     r"new\b.*\bcontracts?)\b", t, re.I):
         return None, []
-    syms = list(dict.fromkeys(re.findall(r"\b([A-Z0-9]{2,15})/?USDT\b", t)))
+    syms = list(dict.fromkeys(re.findall(r"\b([A-Z0-9]{1,15})/?USDT\b", t)))
     if not syms:
-        syms = list(dict.fromkeys(re.findall(r"\(([A-Z0-9]{2,15})\)", t)))
-    syms = [x for x in syms if x not in STABLES and not x.isdigit()]
+        syms = list(dict.fromkeys(re.findall(r"\(([A-Z0-9]{1,15})\)", t)))
+    if not syms:
+        syms = re.findall(r"(?i:to list|now live:|has listed)\s+\$?([A-Z0-9]{2,15})\s+on\b", t)
+    syms = [x for x in syms if x not in STABLES and not x.isdigit() and not re.search(r"\d[LS]$", x)]
     if not syms:
         return None, []
     return ("perpetuo" if re.search(r"perpetual|futures|contract", t, re.I) else "contado"), syms

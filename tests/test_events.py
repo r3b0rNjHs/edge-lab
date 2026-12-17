@@ -259,3 +259,15 @@ def test_hyperliquid_exchange_prices_fees_and_hourly_funding(tmp_path):
     assert abs(pos["funding"] + 10.0 * 0.0001) < 1e-9  # el largo paga una hora de funding
     s.process([], {"HL:AAA": 2.2}, {}, T + 2 * 3600 + 60)
     assert not s.st["open"]
+
+
+def test_parse_bybit_old_formats():
+    from edge_lab.events import parse_bybit
+    assert parse_bybit("Bybit to List RLTM on Spot") == ("contado", ["RLTM"])
+    assert parse_bybit("Coming Soon: WLKN/USDT Listing") == ("contado", ["WLKN"])
+    assert parse_bybit("🔥 New IDUSDT Contract") == ("perpetuo", ["ID"])
+    assert parse_bybit("Bybit Will Launch IGUUSDT Perpetual Contract With up to 25x") == ("perpetuo", ["IGU"])
+    assert parse_bybit("New Listing: WUSDT Perpetual Contract") == ("perpetuo", ["W"])
+    assert parse_bybit("New Arrivals: SOL3L/USDT and SOL3S/USDT Leveraged Tokens")[0] is None
+    assert parse_bybit("Now Live: Nulink (NLK) on Bybit Web3 IDO")[0] is None
+    assert parse_bybit("New Listing: USDE/USDT")[0] is None
