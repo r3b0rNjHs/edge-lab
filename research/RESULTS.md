@@ -736,3 +736,18 @@ resto. Lo que se repite en todos los grupos es que en la mitad reciente la media
 menor: unas pocas subidas fuertes de la moneda atrapan al corto y se comen la ganancia. El problema está en la cola, no
 en el tipo de desbloqueo. Idea nueva `desbloqueos-stop` (pendiente, solo hacia delante: estos datos ya se han mirado tres
 veces).
+
+## 36. Adelanto entre OKX y Hyperliquid (17-12-2026) — `research/lead_lag.py`
+
+Idea `adelanto-exchanges`, regla fijada antes (commit 4729760). 20 monedas de más volumen en Hyperliquid con perpetuo
+en OKX, ~3,5 días de velas de 1 min (lo que sirve Hyperliquid), corte el 15-12 21:43 UTC.
+
+- En el mismo minuto los dos exchanges se mueven casi igual: correlación de 0,84 a 0,99.
+- OKX va ligeramente delante: la correlación de OKX con el minuto siguiente de Hyperliquid es de +0,02 a +0,09; al revés,
+  casi 0.
+- Pero operar el que va detrás pierde en **las 36 configuraciones**, entre −6 y −27 pb netos por operación y en las dos
+  mitades: lo que queda para el minuto siguiente es mucho menor que los 13-14 pb de costes. **No pasa.**
+
+**Conclusión:** con velas de 1 min y costes de minorista no hay nada. Lo poco que adelanta OKX se absorbe en segundos:
+confirma la revelación de §31 (los segundos son de los rápidos). Como mucho, OKX sirve de referencia de precio para lo
+que se opere en Hyperliquid.

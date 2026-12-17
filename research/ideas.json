@@ -581,8 +581,8 @@
       "familia": "microestructura",
       "idea": "Si OKX se mueve antes que Hyperliquid (o al revés) en la misma moneda, el que va detrás se puede operar con la señal del que va delante.",
       "regla": "research/lead_lag.py. Monedas: las 20 de más volumen en Hyperliquid que también tienen perpetuo USDT en OKX. Datos: velas de 1 min de las dos (lo que sirva Hyperliquid, ~3,5 días), alineadas por minuto. Señal: el que va delante se mueve ≥ X en el minuto t (X ∈ {20, 40, 80} pb). Operación en el otro, en el mismo sentido, a la apertura del minuto t+1, salida al cierre del minuto t+H (H ∈ {1, 3, 5}). Los dos sentidos (OKX→HL y HL→OKX): 18 configuraciones, contadas. Costes ×1: 13 pb ida y vuelta en Hyperliquid y 14 pb en OKX (taker + 2 pb de deslizamiento por lado); ×2 el doble. Mitades por fecha; mejor configuración en una mitad, probada en la otra, en los dos sentidos. Pasa si en las DOS: media neta > 0 con ×1 y ×2, t ≥ 2 sobre medias por hora, ≥ 40 operaciones, mediana > 0, ninguna operación > 25 % de la ganancia. Se informa también la correlación del minuto siguiente (sin decidir con ella).",
-      "estado": "probando",
-      "resultado": "",
+      "estado": "descartada",
+      "resultado": "No pasa (RESULTS §36): las 36 configuraciones pierden, entre −6 y −27 pb netos, en las dos mitades (20 monedas, ~3,5 días de velas de 1 min). Los dos exchanges se mueven juntos en el mismo minuto (correlación 0,84-0,99). OKX va ligeramente delante (correlación con el minuto siguiente de HL +0,02 a +0,09, al revés casi 0), pero lo que queda para el minuto siguiente no cubre ni los costes.",
       "donde": "research/lead_lag.py",
       "origen": "MAPA: territorio adelanto entre exchanges"
     }
