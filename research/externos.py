@@ -173,3 +173,20 @@ def bybit_announcements(backup: Path | str = "../edge-lab-backup") -> pd.DataFra
     df["tipo"] = parsed.map(lambda x: x[0])
     df["monedas"] = parsed.map(lambda x: x[1])
     return df
+
+
+def fx_hourly(backup: str | Path, pair: str) -> pd.DataFrame:
+    """Velas horarias de Dukascopy que recoge el VPS (research/recolectar.py dukascopy-fx), índice UTC."""
+    files = sorted(Path(backup, "externos", "fx").glob(f"{pair}_*.csv"))
+    df = pd.concat([pd.read_csv(f) for f in files]) if files else pd.DataFrame(columns=["t", "open", "high", "low", "close", "volume"])
+    df.index = pd.to_datetime(df.pop("t"), unit="s", utc=True)
+    return df.sort_index()[lambda d: ~d.index.duplicated()]
+
+
+def fx_daily(hourly: pd.DataFrame, cut_hour: int = 21) -> pd.DataFrame:
+    """Velas diarias de lunes a viernes con corte a las `cut_hour` UTC: el día D va de D−1 cut_hour a D cut_hour."""
+    h = hourly[hourly.volume > 0] if "volume" in hourly else hourly
+    day = (h.index - pd.Timedelta(hours=cut_hour)).normalize() + pd.Timedelta(days=1)
+    d = h.groupby(day.tz_localize(None)).agg(open=("open", "first"), high=("high", "max"), low=("low", "min"),
+                                             close=("close", "last"))
+    return d[d.index.weekday < 5]

@@ -1,0 +1,46 @@
+import json
+import lzma
+import struct
+from datetime import datetime, timezone
+
+from research import recolectar as R
+
+
+class Resp:
+    def __init__(self, code, content=b""):
+        self.status_code, self.content = code, content
+
+
+def bi5(rows):
+    return lzma.compress(b"".join(struct.pack(">5if", *r) for r in rows))
+
+
+def test_decode_candles_scales_points_and_time():
+    base = datetime(2024, 1, 1, tzinfo=timezone.utc).timestamp()
+    out = R.decode_candles(bi5([(3600, 110000, 110050, 109900, 110100, 12.5)]), base, 1e-5)
+    t, o, h, l, c, v = out[0]
+    assert t == base + 3600 and abs(o - 1.1) < 1e-9 and abs(h - 1.101) < 1e-9 and abs(l - 1.099) < 1e-9
+    assert abs(c - 1.1005) < 1e-9 and v == 12.5
+    assert R.decode_candles(b"", base, 1e-5) == []
+
+
+def test_dukascopy_fx_resumes(tmp_path, monkeypatch):
+    monkeypatch.setattr(R, "FX_START", 2025)
+    calls = []
+
+    def get(url):
+        calls.append(url)
+        return Resp(200, bi5([(0, 150000, 150100, 149900, 150200, 1.0)])) if "USDJPY" in url else Resp(404)
+
+    monkeypatch.setattr(R.time, "sleep", lambda s: None)
+    n1 = R.dukascopy_fx(tmp_path, pairs=("USDJPY",), pause=0, get=get)
+    assert n1 >= 12 and (tmp_path / "fx" / "USDJPY_2025.csv").exists()
+    first = (tmp_path / "fx" / "USDJPY_2025.csv").read_text().splitlines()
+    assert first[0] == "t,open,high,low,close,volume" and len(first) == 13
+    assert abs(float(first[1].split(",")[1]) - 150.0) < 1e-9
+    calls.clear()
+    assert R.dukascopy_fx(tmp_path, pairs=("USDJPY",), pause=0, get=get) == 0 and not calls
+    st = json.loads((tmp_path / "fx" / "estado.json").read_text())
+    assert "2025-00" in st["USDJPY"]
+    assert R.dukascopy_fx(tmp_path, pairs=("EURUSD",), pause=0, get=get) == 0  # 404: no se da por hecho
+    assert "EURUSD" not in json.loads((tmp_path / "fx" / "estado.json").read_text())

@@ -10,6 +10,7 @@ nice -n 10 .venv/bin/python -m edge_lab auditar > /dev/null || echo "auditor: fa
 # lo que el contenedor del investigador no puede descargar (research/recolectar.py); si falla, la copia sigue
 nice -n 10 .venv/bin/python research/recolectar.py bybit-anuncios "$BK_DIR/externos" > /dev/null || echo "recolector: falló" >&2
 nice -n 10 .venv/bin/python research/recolectar.py upbit-avisos "$BK_DIR/externos" > /dev/null || echo "recolector Upbit: falló" >&2
+nice -n 10 .venv/bin/python research/recolectar.py dukascopy-fx "$BK_DIR/externos" > /dev/null || echo "recolector divisas: falló" >&2
 .venv/bin/python -m edge_lab backup "$BK_DIR"
 cd "$BK_DIR"
 git add -A

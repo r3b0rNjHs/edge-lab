@@ -9,20 +9,94 @@ Después, subir la copia (o esperar a la copia de las 04:20 UTC, que hace `git a
 - `bybit-anuncios`: todo el historial de la sección «New Listings» de Bybit (su API está bloqueada en el contenedor y
   no hay archivo público). Escribe bybit_anuncios.jsonl (una línea por anuncio, ordenadas por fecha) y lo reescribe
   entero en cada pasada (unos cientos de KB): git solo guarda lo nuevo.
-El investigador lo lee con `research/externos.py` (`bybit_announcements`).
+- `dukascopy-fx`: velas horarias (BID) de EURUSD, USDJPY y GBPUSD desde 2004 (Dukascopy no responde al contenedor).
+  Escribe fx/<PAR>_<AÑO>.csv (hora UTC, apertura, máximo, mínimo, cierre, volumen) y fx/estado.json con los meses
+  ya bajados: cada pasada solo pide los meses que faltan (el mes en curso no existe hasta que acaba).
+El investigador lo lee con `research/externos.py` (`bybit_announcements`, `fx_hourly`).
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import lzma
+import struct
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 import httpx
 
 BYBIT = "https://api.bybit.com/v5/announcements/index"
 UPBIT = "https://api-manager.upbit.com/api/v1/announcements"
+DUKASCOPY = "https://datafeed.dukascopy.com/datafeed/{pair}/{y}/{m:02d}/BID_candles_hour_1.bi5"  # mes desde 0
+FX_PAIRS = ("EURUSD", "USDJPY", "GBPUSD")
+FX_START = 2004
+
+
+def decode_candles(raw: bytes, base: float, point: float) -> list[tuple]:
+    """Velas de Dukascopy (.bi5 = LZMA): registros de 24 bytes big-endian: segundos desde `base`, apertura,
+    cierre, mínimo, máximo (enteros en puntos) y volumen (float)."""
+    if not raw:
+        return []
+    data = lzma.decompress(raw)
+    out = []
+    for i in range(0, len(data) - 23, 24):
+        t, o, c, lo, hi, v = struct.unpack(">5if", data[i:i + 24])
+        out.append((int(base + t), o * point, hi * point, lo * point, c * point, round(v, 2)))
+    return out
+
+
+def dukascopy_fx(out: Path, pairs=FX_PAIRS, pause: float = 0.3, get=None) -> int:
+    """Baja los meses que faltan; devuelve cuántos meses nuevos ha guardado."""
+    out = out / "fx"
+    out.mkdir(parents=True, exist_ok=True)
+    st_path = out / "estado.json"
+    st = json.loads(st_path.read_text()) if st_path.exists() else {}
+    now = datetime.now(timezone.utc)
+    get = get or (lambda url: httpx.get(url, timeout=60, headers={"User-Agent": "Mozilla/5.0"}))
+    new = 0
+    for pair in pairs:
+        point = 1e-3 if pair.endswith("JPY") else 1e-5
+        done = set(st.get(pair, []))
+        for y in range(FX_START, now.year + 1):
+            rows, todo = [], [m for m in range(12) if (y, m) < (now.year, now.month - 1) and f"{y}-{m:02d}" not in done]
+            if not todo:
+                continue
+            path = out / f"{pair}_{y}.csv"
+            if path.exists():
+                rows = [tuple(float(x) for x in ln.split(",")) for ln in path.read_text().splitlines()[1:]]
+            for m in todo:
+                r = None
+                for k in range(5):
+                    try:
+                        r = get(DUKASCOPY.format(pair=pair, y=y, m=m))
+                        if r.status_code in (200, 404):
+                            break
+                    except httpx.HTTPError:
+                        pass
+                    time.sleep(2 ** k)
+                if r is None or r.status_code != 200:  # un 404 tampoco cuenta: se reintenta en la próxima pasada
+                    print(f"  {pair} {y}-{m + 1:02d}: {'sin respuesta' if r is None else r.status_code}; se reintentará")
+                    continue
+                base = datetime(y, m + 1, 1, tzinfo=timezone.utc).timestamp()
+                got = decode_candles(r.content, base, point)
+                if got and not new:
+                    print(f"  primera vela {pair}: {datetime.fromtimestamp(got[0][0], timezone.utc):%Y-%m-%d %H:%M} "
+                          f"apertura {got[0][1]:.5g} cierre {got[0][4]:.5g}", flush=True)
+                rows += got
+                done.add(f"{y}-{m:02d}")
+                new += 1
+                time.sleep(pause)
+            rows = sorted({int(r[0]): r for r in rows}.values())
+            if not rows:
+                continue
+            path.write_text("t,open,high,low,close,volume\n" + "".join(
+                f"{int(r[0])},{r[1]:.6g},{r[2]:.6g},{r[3]:.6g},{r[4]:.6g},{r[5]:g}\n" for r in rows))
+            st[pair] = sorted(done)
+            st_path.write_text(json.dumps(st))
+            print(f"  {pair} {y}: {len(rows)} velas horarias", flush=True)
+    return new
 
 
 def bybit_anuncios(out: Path, max_pages: int = 500) -> int:
@@ -147,9 +221,13 @@ def _save_upbit(out: Path, seen: dict) -> int:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("que", choices=["bybit-anuncios", "upbit-avisos"])
+    ap.add_argument("que", choices=["bybit-anuncios", "upbit-avisos", "dukascopy-fx"])
     ap.add_argument("destino", type=Path)
     a = ap.parse_args()
+    if a.que == "dukascopy-fx":
+        n = dukascopy_fx(a.destino)
+        print(f"Hecho: {n} meses nuevos → {a.destino / 'fx'}")
+        return
     if a.que == "upbit-avisos":
         n = upbit_anuncios(a.destino)
         lines = (a.destino / "upbit_avisos.jsonl").read_text(encoding="utf-8").splitlines()
