@@ -1,4 +1,35 @@
 {
-  "_nota": "Genoma (docs/autonomia.md §4). El VPS lee este archivo de la rama «genoma» cada 30 min; aquí (main) solo hay la plantilla. Cada variante: id g000-g999 (nunca reutilizar), familia, fecha, idea, regla (qué tiene que salir) y params dentro de los rangos de edge_lab/genome.py. Una variante se congela al admitirse: para cambiar un parámetro, crear otra con id nuevo. Comandos: python -m edge_lab genoma.",
-  "variantes": []
+  "variantes": [
+    {
+      "id": "s001",
+      "familia": "sucesos",
+      "fecha": "2026-12-17",
+      "idea": "§39: tras un alta de contado en Binance, largo 1 h (el mejor indicio del laboratorio: +3,3 % y +1,0 % en las dos mitades). Prueba hacia delante en Hyperliquid.",
+      "regla": "ideas.json contado-papel: reglas fijas del torneo para sucesos (≥ 40 sucesos, mediana > 0, t por días ≥ 2 + 0,5·log2(N); retirada con media ≤ 0 o freno). Fijada el 17-12-2026 antes de ver ningún suceso.",
+      "params": {
+        "fuente": "listado",
+        "tipo_listado": "contado",
+        "lado": "largo",
+        "entrada_h": 0,
+        "plazo_h": 1,
+        "exchange": "hyperliquid",
+        "max_abiertas": 5
+      }
+    },
+    {
+      "id": "s002",
+      "familia": "sucesos",
+      "fecha": "2026-12-17",
+      "idea": "§39: tras un alta de contado en Upbit, largo 1 h (el mejor indicio del laboratorio: +3,3 % y +1,0 % en las dos mitades). Prueba hacia delante en Hyperliquid.",
+      "regla": "ideas.json contado-papel: reglas fijas del torneo para sucesos (≥ 40 sucesos, mediana > 0, t por días ≥ 2 + 0,5·log2(N); retirada con media ≤ 0 o freno). Fijada el 17-12-2026 antes de ver ningún suceso.",
+      "params": {
+        "fuente": "upbit",
+        "lado": "largo",
+        "entrada_h": 0,
+        "plazo_h": 1,
+        "exchange": "hyperliquid",
+        "max_abiertas": 5
+      }
+    }
+  ]
 }
