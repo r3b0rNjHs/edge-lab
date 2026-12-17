@@ -58,3 +58,9 @@ def test_brain_train_runs(tmp_path):
     assert out.returncode == 0, out.stderr
     assert "logística" in out.stdout and "bloques" in out.stdout
     assert list((tmp_path / "brain" / "models").glob("logistica_*.json"))
+
+
+def test_auc_ties_count_half():
+    y = np.array([1, 0, 1, 0, 0])
+    assert auc(np.zeros(5), y) == 0.5  # una variable constante no predice nada
+    assert np.isclose(auc(np.array([1.0, 0, 1, 0, 1]), y), 5 / 6)  # 4 parejas ganadas y 2 empates de 6
