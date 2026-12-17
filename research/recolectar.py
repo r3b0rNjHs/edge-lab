@@ -4,6 +4,8 @@ Uso (VPS):
     .venv/bin/python research/recolectar.py bybit-anuncios ~/edge-lab-backup/externos
 Después, subir la copia (o esperar a la copia de las 04:20 UTC, que hace `git add -A`).
 
+- `upbit-avisos`: avisos de operaciones de Upbit (altas de monedas en wones, BTC y USDT; su web está tras
+  Cloudflare para el contenedor). Escribe upbit_avisos.jsonl.
 - `bybit-anuncios`: todo el historial de la sección «New Listings» de Bybit (su API está bloqueada en el contenedor y
   no hay archivo público). Escribe bybit_anuncios.jsonl (una línea por anuncio, ordenadas por fecha) y lo reescribe
   entero en cada pasada (unos cientos de KB): git solo guarda lo nuevo.
@@ -20,6 +22,7 @@ from pathlib import Path
 import httpx
 
 BYBIT = "https://api.bybit.com/v5/announcements/index"
+UPBIT = "https://api-manager.upbit.com/api/v1/announcements"
 
 
 def bybit_anuncios(out: Path, max_pages: int = 500) -> int:
@@ -52,11 +55,50 @@ def bybit_anuncios(out: Path, max_pages: int = 500) -> int:
     return len(rows)
 
 
+def upbit_anuncios(out: Path, max_pages: int = 400) -> int:
+    """Avisos de la categoría «거래» (operaciones) de Upbit: ahí están las altas de monedas («디지털 자산 추가»).
+    Se guardan todos tal cual (id, título, fechas): el filtro de listados se hace al leerlos."""
+    seen: dict[str, dict] = {}
+    with httpx.Client(timeout=30, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"}) as c:
+        for page in range(1, max_pages + 1):
+            r = c.get(UPBIT, params={"os": "web", "page": page, "per_page": 20, "category": "trade"})
+            r.raise_for_status()
+            d = r.json()
+            data = d.get("data") or {}
+            items = data.get("notices") or data.get("list") or []
+            if page == 1 and not items:
+                raise SystemExit(f"Upbit: respuesta inesperada: {str(d)[:300]}")
+            if not items:
+                break
+            for a in items:
+                seen[str(a.get("id"))] = {"id": a.get("id"), "title": a.get("title", ""),
+                                          "listed_at": a.get("listed_at"), "first_listed_at": a.get("first_listed_at"),
+                                          "category": a.get("category")}
+            print(f"  página {page}: {len(items)} avisos (total {len(seen)})", flush=True)
+            if data.get("total_pages") and page >= int(data["total_pages"]):
+                break
+            time.sleep(0.5)
+    rows = sorted(seen.values(), key=lambda x: str(x.get("first_listed_at") or x.get("listed_at") or ""))
+    out.mkdir(parents=True, exist_ok=True)
+    with open(out / "upbit_avisos.jsonl", "w", encoding="utf-8") as f:
+        for x in rows:
+            f.write(json.dumps(x, ensure_ascii=False) + "\n")
+    return len(rows)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("que", choices=["bybit-anuncios"])
+    ap.add_argument("que", choices=["bybit-anuncios", "upbit-avisos"])
     ap.add_argument("destino", type=Path)
     a = ap.parse_args()
+    if a.que == "upbit-avisos":
+        n = upbit_anuncios(a.destino)
+        lines = (a.destino / "upbit_avisos.jsonl").read_text(encoding="utf-8").splitlines()
+        f0 = json.loads(lines[0]) if lines else {}
+        f1 = json.loads(lines[-1]) if lines else {}
+        print(f"Hecho: {n} avisos, del {f0.get('first_listed_at') or f0.get('listed_at')} al "
+              f"{f1.get('first_listed_at') or f1.get('listed_at')} → {a.destino / 'upbit_avisos.jsonl'}")
+        return
     n = bybit_anuncios(a.destino)
     first = last = None
     with open(a.destino / "bybit_anuncios.jsonl", encoding="utf-8") as f:
