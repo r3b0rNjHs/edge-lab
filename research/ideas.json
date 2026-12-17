@@ -525,10 +525,10 @@
       "fecha": "2026-12-17",
       "familia": "sucesos",
       "idea": "Darle la vuelta a §33: en 2026 el precio ya ha subido antes de que entremos y luego lo devuelve; probar un corto en OKX tras el anuncio. OJO: la idea sale de ver la mitad 2 de §33, así que solo vale con datos nuevos (anuncios posteriores al 17-12-2026) o con otro exchange.",
-      "regla": "",
-      "estado": "pendiente",
+      "regla": "Solo hacia delante, en papel (edge_lab/strategies/listing_binance.py), con anuncios publicados después del arranque. Cada 60 s se lee la primera página del catálogo 48 de Binance; cuentan los títulos que empiezan por 'Binance Will List' o 'Binance Futures Will Launch', con las monedas del título ('(XXX)' o 'XXXUSDT') que tengan perpetuo USDT en OKX con precio. Si el anuncio se ve más de 5 min después de su hora de publicación, no se entra. Entrada al precio last de OKX en el momento de verlo. Apuesta principal (la única que mueve el capital): CORTO 4 h, 10 $ por moneda, como mucho 10 a la vez. A la sombra, sin capital, se apuntan también largo y corto a 15 min, 1 h y 4 h, solo para informar. Costes: comisión taker de OKX + 5 pb de deslizamiento por lado (~20 pb). Pasa si la apuesta principal, con ≥ 40 sucesos: media neta > 0, mediana > 0, t ≥ 2 sobre medias diarias y peor caída mejor que −25 %. Las sombras no deciden nada: si alguna destaca, es una idea nueva con su propia prueba.",
+      "estado": "papel",
       "resultado": "",
-      "donde": "",
+      "donde": "edge_lab/strategies/listing_binance.py",
       "origen": "revelación §33"
     }
   ]
