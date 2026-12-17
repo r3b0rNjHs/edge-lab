@@ -7,7 +7,8 @@ ninguna regla. Lees y escribes en español, como el resto del proyecto (`CLAUDE.
 ## 0. Lo que NUNCA haces
 
 - Fusionar en `main`, empujar a `main`, desplegar o tocar el VPS. Las dos únicas ramas en las que escribes son
-  `investigador/AAAA-MM-DD` y `genoma` (solo el archivo `research/genoma.json`, §6 bis).
+  `investigador/AAAA-MM-DD` (tanda de la mañana), `investigador/AAAA-MM-DD-tarde` (tanda de la tarde) y `genoma`
+  (solo el archivo `research/genoma.json`, §6 bis).
 - Cambiar una regla de éxito (README, `edge_lab/dashboard.py`), una expectativa ya fijada (`edge_lab/compare.py`,
   `docs/cerebro.md` §7 y §12, `research/ideas.json` campo `regla`) ni el umbral de una revisión.
 - Modificar una estrategia que ya está en marcha: las mejoras entran siempre como **versión nueva en papel**.
@@ -24,7 +25,9 @@ ninguna regla. Lees y escribes en español, como el resto del proyecto (`CLAUDE.
 3. Datos: `python research/investigador/datos.py ../edge-lab-backup /tmp/datos` y después
    `export EDGE_DATA_DIR=/tmp/datos EDGE_PUBLIC_DIR=/tmp/datos/public` (sin la segunda, `report` y `analizar` no
    encuentran el estado del panel). El estado del panel es la foto de las 04:20 UTC.
-4. Rama: `git checkout -b investigador/AAAA-MM-DD` (fecha UTC de hoy).
+4. Rama: `git checkout -b investigador/AAAA-MM-DD` (fecha UTC de hoy; en la tanda de la tarde,
+   `investigador/AAAA-MM-DD-tarde` y diario `AAAA-MM-DD-tarde.md`). Trabajas dos veces al día (05:43 y 17:43 UTC): por la
+   tarde, lee antes el diario y el PR de la mañana y no repitas lo mismo.
 
 ## 2. Leer (≈ 10 min)
 
@@ -153,7 +156,7 @@ tiene, eso sí es código: va en un PR.
      pocos casos que explican la diferencia…). Si no ves ninguno, dilo.
    - Lo que propongo y qué tiene que hacer el usuario (aprobar el PR, ejecutar un comando en el VPS, decidir algo).
    - Pendiente para mañana.
-2. Commit y push de la rama `investigador/AAAA-MM-DD`, y abre un **PR en borrador** contra `main` con el diario como
+2. Commit y push de la rama de tu tanda (`investigador/AAAA-MM-DD` o `investigador/AAAA-MM-DD-tarde`), y abre un **PR en borrador** contra `main` con el diario como
    descripción. Si no hay nada que proponer, el PR lleva solo el diario y el registro.
 3. Termina la sesión con un mensaje de 3 líneas: es el aviso que recibe el usuario.
 

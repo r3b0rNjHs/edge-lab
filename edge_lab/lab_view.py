@@ -138,7 +138,7 @@ def compare_lines(data_dir: Path, now: float) -> list[str] | None:
 
 
 def build(data_dir: Path, now: float, tz: str = "Atlantic/Canary", engine=None, names=()) -> dict:
-    out: dict = {"ts": now, "investigator": {"schedule": "cada día a las 05:43 UTC (después de la auditoría de las "
+    out: dict = {"ts": now, "investigator": {"schedule": "cada día a las 05:43 y a las 17:43 UTC (la de la mañana, después de la auditoría de las "
                                                           "04:20)", "repo": "https://github.com/r3b0rNjHs/edge-lab/pulls"}}
     parts = {"calendar": lambda: calendar(now, tz), "registry": registry, "ideas": ideas,
              "audit": lambda: audit(data_dir), "brain": lambda: brain(data_dir, engine),
