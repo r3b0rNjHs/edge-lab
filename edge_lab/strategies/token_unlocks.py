@@ -13,7 +13,12 @@ primera comprobación entre las 00:00 y las 12:00 UTC: corto 10 $ en la moneda +
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
+import sys
+import time
+import urllib.parse
+import urllib.request
 from typing import Callable
 
 import numpy as np
@@ -84,35 +89,17 @@ class TokenUnlocksStrategy:
         return r.json()
 
     async def refresh_schedule(self, now: float) -> None:
-        protos = await self._json(f"{DL}/emissionsProtocolsList")
-        cg = await self._json(CG, include_platform="true")
-        by_id = {c["id"]: c["symbol"].upper() for c in cg}
-        by_addr: dict[str, str] = {}
-        for c in cg:
-            for a in (c.get("platforms") or {}).values():
-                if a:
-                    by_addr.setdefault(a.lower(), c["symbol"].upper())
-        del cg
-        perps = {x["instId"] for x in (await self._json(f"{OKX}/public/instruments", instType="SWAP"))["data"]}
-        up = {}
-        for pr in protos:
-            try:
-                d = await self._json(f"{DL}/emissions/{pr}")
-            except Exception as e:  # noqa: BLE001 — un calendario roto no para los demás
-                log.debug("calendario %s: %s", pr, e)
-                continue
-            sym, cl = cliffs_from_emission(d, by_id, by_addr)
-            del d
-            if sym and f"{sym}-USDT-SWAP" in perps:
-                for day, size in cl:
-                    if now - 3 * DAY < day < now + 30 * DAY:
-                        key = f"{sym}|{day}"
-                        if key not in up or size > up[key]["size"]:
-                            up[key] = {"sym": sym, "day": day, "size": size}
-            await asyncio.sleep(0.3)
-        self.st["upcoming"] = up
+        """Lee los calendarios en un proceso aparte: hay calendarios de 17 MB y leerlos aquí subiría la memoria del
+        laboratorio por encima del límite de PM2 (400 MB). El proceso hijo suelta toda su memoria al terminar."""
+        proc = await asyncio.create_subprocess_exec(
+            sys.executable, "-m", "edge_lab.strategies.token_unlocks", str(int(now)),
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+        out, err = await asyncio.wait_for(proc.communicate(), timeout=1800)
+        if proc.returncode != 0:
+            raise RuntimeError(f"calendario de desbloqueos: {err.decode()[-300:]}")
+        self.st["upcoming"] = json.loads(out)
         self.st["last_refresh"] = now
-        log.info("[%s] calendario: %d cliffs ≥ 1 %% en los próximos 30 días", NAME, len(up))
+        log.info("[%s] calendario: %d cliffs ≥ 1 %% en los próximos 30 días", NAME, len(self.st["upcoming"]))
 
     async def okx_prices(self) -> dict[str, float]:
         d = await self._json(f"{OKX}/market/tickers", instType="SWAP")
@@ -133,7 +120,11 @@ class TokenUnlocksStrategy:
 
     async def step(self, now: float) -> None:
         if now - self.st["last_refresh"] > DAY:
-            await self.refresh_schedule(now)
+            try:
+                await self.refresh_schedule(now)
+            except Exception:  # noqa: BLE001 — sin calendario nuevo se siguen gestionando las abiertas
+                log.exception("[%s] no se pudo leer el calendario; se reintenta en 1 h", NAME)
+                self.st["last_refresh"] = now - DAY + 3600
         px = await self.okx_prices()
         fund = await self.funding()
         self.process(px, fund, now)
@@ -257,3 +248,44 @@ class TokenUnlocksStrategy:
                 {"label": "Peor caída mejor que −25 %", "ok": dd > MAX_DD, "value": dd},
             ],
         }
+
+
+# --- proceso hijo: lectura del calendario (python -m edge_lab.strategies.token_unlocks <ahora>) -----------------------
+def _get(url: str, **params):
+    q = urllib.parse.urlencode(params)
+    req = urllib.request.Request(f"{url}?{q}" if q else url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.load(r)
+
+
+def read_schedule(now: float) -> dict:
+    protos = _get(f"{DL}/emissionsProtocolsList")
+    cg = _get(CG, include_platform="true")
+    by_id = {c["id"]: c["symbol"].upper() for c in cg}
+    by_addr: dict[str, str] = {}
+    for c in cg:
+        for a in (c.get("platforms") or {}).values():
+            if a:
+                by_addr.setdefault(a.lower(), c["symbol"].upper())
+    del cg
+    perps = {x["instId"] for x in _get(f"{OKX}/public/instruments", instType="SWAP")["data"]}
+    up: dict = {}
+    for pr in protos:
+        try:
+            d = _get(f"{DL}/emissions/{pr}")
+        except Exception:  # noqa: BLE001 — un calendario roto no para los demás
+            continue
+        sym, cl = cliffs_from_emission(d, by_id, by_addr)
+        del d
+        if sym and f"{sym}-USDT-SWAP" in perps:
+            for day, size in cl:
+                if now - 3 * DAY < day < now + 30 * DAY:
+                    key = f"{sym}|{day}"
+                    if key not in up or size > up[key]["size"]:
+                        up[key] = {"sym": sym, "day": day, "size": size}
+        time.sleep(0.3)
+    return up
+
+
+if __name__ == "__main__":
+    print(json.dumps(read_schedule(float(sys.argv[1]) if len(sys.argv) > 1 else time.time())))
