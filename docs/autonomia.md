@@ -74,6 +74,19 @@ solo. La solución: separar **la familia** (código revisado una vez) de **sus v
   5. Plazo: si a los 120 días no ha ganado, se retira.
   Las ganadoras son candidatas del director, como las demás. Las tres estrategias de sucesos ya en marcha
   (`funding_extreme`, `listing_binance`, `token_unlocks`) siguen como están: el genoma no las toca.
+- **Cartera de ventajas (reglas fijadas el 17-12-2026, antes de construirla):** el objetivo deja de ser «una
+  ganadora» y pasa a ser una cartera de ventajas modestas que no se mueven juntas.
+  1. Director: al repartir entre las aprobadas, dos estrategias cuyas rentabilidades diarias tengan correlación
+     ≥ 0,7 (con ≥ 20 días en común) cuentan como un grupo y se reparten el peso de una sola.
+  2. Cartera en papel (`edge_lab/portfolio.py`), para tener evidencia de la combinación antes que de cada pieza: cada
+     lunes (UTC) elige sus miembros entre las estrategias del panel que no estén detenidas, con ≥ 10 operaciones
+     cerradas y media por operación > 0 y ≥ 10 días de serie (las variantes del genoma solo si ganaron el torneo, y
+     nunca las mediciones). Pesos: inversos a la volatilidad diaria, con el mismo agrupamiento por correlación, como
+     mucho un 30 % cada una. Cada día suma la rentabilidad diaria de cada miembro por su peso. Solo cuenta hacia
+     delante: los días anteriores a que un miembro entre no cuentan.
+  3. La cartera «pasa» con ≥ 60 días de serie, rentabilidad > 0 en todo y en las dos mitades, t ≥ 2 sobre las
+     rentabilidades diarias y peor caída mejor que −15 %. Pasar no da dinero real por sí solo: el director sigue
+     exigiendo que cada pieza cumpla sus reglas; pasar dice que la combinación funciona y que conviene priorizarla.
 - **El cerebro** se reentrena solo cada noche con la ventana más reciente; un modelo nuevo solo sustituye al
   anterior si pasa la validación hacia delante (`research/brain_train.py`) y, para decidir, la sombra (§7 de
   `docs/cerebro.md`).
