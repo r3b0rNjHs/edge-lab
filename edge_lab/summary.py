@@ -75,7 +75,10 @@ def build_summary(state: dict, ledger: Ledger, now: float, weekly: bool = False,
     lines = [f"{head} · {local:%d/%m/%Y} ({period})", "Papel: 100 $ ficticios por estrategia.", ""]
 
     rows = []
+    genome = [(n, s) for n, s in state.get("strategies", {}).items() if n.startswith("market_maker_g")]
     for name, s in state.get("strategies", {}).items():
+        if name.startswith("market_maker_g"):
+            continue  # variantes del genoma: una sola línea al final, para no llenar el resumen
         label = LABELS.get(name, name)
         chg = period_change(ledger, name, s["equity"], since)
         trips = period_trades(ledger, name, since)
@@ -93,6 +96,10 @@ def build_summary(state: dict, ledger: Ledger, now: float, weekly: bool = False,
             extra.append(f"reglas {ok}/{len(crit)}")
         rows.append((s["return"], line, extra, crit))
 
+    if genome:
+        best = max(genome, key=lambda x: x[1].get("return") or 0)
+        rows.append((-1e9, f"🧬 Genoma: {len(genome)} variantes en papel · mejor {best[0].replace('market_maker_', '')} "
+                     f"({_pct(best[1].get('return'))})", ["detalle: python -m edge_lab genoma"], []))
     for _, line, extra, crit in sorted(rows, key=lambda r: -r[0]):
         lines.append(line)
         if extra:

@@ -181,7 +181,72 @@ class App:
                            "asia_overnight": self.asia, "ibs": self.ibs, "ibs_hl": self.ibs_hl,
                            "ibs_hl_ewy": self.ibs_hl_ewy,
                            "ibs_hl_intc": self.ibs_hl_intc, "rev_hl_tsla": self.rev_hl_tsla}
-        self.ticking = (self.night, self.breakout, self.mm, self.mm2, self.mm3, self.mm4, self.mm5, self.mm6, self.mm7, self.mm8, self.mm9, self.mm10, self.mma, self.grid, self.arb)
+        self.ticking = [self.night, self.breakout, self.mm, self.mm2, self.mm3, self.mm4, self.mm5, self.mm6, self.mm7, self.mm8, self.mm9, self.mm10, self.mma, self.grid, self.arb]
+        # genoma (docs/autonomia.md §4): variantes en papel que entran solas; el torneo las juzga cada noche
+        self.genome: dict = self.ledger.kv_get("genome.variants", {}) or {}
+        self.variants: dict = {}
+        for v in self.genome.values():
+            self._add_variant(v)
+
+    # --- genoma y torneo ---------------------------------------------------------------------------------------
+    def _add_variant(self, v: dict) -> None:
+        from .genome import build_strategy
+
+        try:
+            strat = build_strategy(v, self.ledger, self.market, self.scanner, self.s.paper_capital,
+                                   self.s.perp_maker_fee, self.s.perp_taker_fee, notify=self.notifier)
+        except Exception:  # noqa: BLE001 — una variante rota no para el laboratorio
+            log.exception("genoma: no se pudo crear %s", v.get("id"))
+            return
+        if v.get("status") == "retirada" and not strat.halted:
+            strat.halted = True  # retirada: no abre más operaciones y cierra lo que tenga
+            self.ledger.kv_set(f"{strat.name}.halted", True)
+        self.variants[v["id"]] = strat
+        self.strategies[strat.name] = strat
+        self.ticking.append(strat)
+
+    def genome_step(self, text: str | None, now: float) -> list[str]:
+        """Admite las variantes nuevas del genoma y, una vez al día, pasa el torneo. Devuelve los avisos."""
+        from .genome import admit, parse
+        from .tournament import run as tournament_run
+
+        day = time.strftime("%Y-%m-%d", time.gmtime(now))
+        before = set(self.genome)
+        self.genome, msgs = admit(self.genome, parse(text), day)
+        seen = set(self.ledger.kv_get("genome.msgs_seen", []) or [])
+        out = [m for m in msgs if m not in seen]  # cada aviso (rechazo, espera) una sola vez
+        self.ledger.kv_set("genome.msgs_seen", sorted(seen | set(msgs))[-500:])
+        for vid in sorted(set(self.genome) - before):
+            self._add_variant(self.genome[vid])
+            self.ledger.event("info", "genoma", f"variante {vid} admitida en papel: {self.genome[vid]['idea']}", now)
+        if self.ledger.kv_get("genome.last_tournament") != day and time.gmtime(now).tm_hour >= 3:
+            halted = {vid: s.halted for vid, s in self.variants.items()}
+            changes = tournament_run(self.ledger, self.genome, halted, now)
+            for c in changes:
+                vid = c.split(" ")[0]
+                st = self.variants.get(vid)
+                if st is not None and self.genome[vid]["status"] == "retirada":
+                    st.halted = True
+                    self.ledger.kv_set(f"{st.name}.halted", True)
+                self.ledger.event("info", "torneo", c, now)
+            out += [f"torneo: {c}" for c in changes]
+            self.ledger.kv_set("genome.last_tournament", day)
+        self.ledger.kv_set("genome.variants", self.genome)
+        return out
+
+    async def genome_loop(self) -> None:
+        from .genome import LOCAL, read_remote
+
+        while True:
+            try:
+                text = await asyncio.to_thread(read_remote)
+                if text is None and LOCAL.exists():
+                    text = LOCAL.read_text(encoding="utf-8")
+                for m in self.genome_step(text, time.time()):
+                    self.notifier(f"🧬 Genoma: {m}")
+            except Exception:  # noqa: BLE001
+                log.exception("error en el genoma")
+            await asyncio.sleep(1800)
 
     # --- bucles ----------------------------------------------------------
     async def feed_loop(self) -> None:
@@ -205,7 +270,7 @@ class App:
         aunque salgan y entren de la selección, para poder diagnosticar la estrategia con su libro completo."""
         now = time.time()
         seen = self.__dict__.setdefault("_dyn_seen", {})
-        for inst in self.mm2.wanted() | self.mm3.wanted() | self.mm4.wanted() | self.mm5.wanted() | self.mm6.wanted() | self.mm7.wanted() | self.mm8.wanted() | self.mm9.wanted() | self.mm10.wanted() | self.mma.wanted():
+        for inst in self.mm2.wanted() | self.mm3.wanted() | self.mm4.wanted() | self.mm5.wanted() | self.mm6.wanted() | self.mm7.wanted() | self.mm8.wanted() | self.mm9.wanted() | self.mm10.wanted() | self.mma.wanted() | set().union(*(v.wanted() for v in self.variants.values())):
             seen[inst] = now
         for inst in [i for i, t in seen.items() if now - t > 86400]:
             del seen[inst]
@@ -511,7 +576,7 @@ class App:
             for c in (self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
                       self.breakout_loop, self.contract_values_loop, self.scanner_loop, self.overnight_loop, self.pool_loop,
                       self.venues_loop, self.hl_loop, self.hl_radar_loop, self.news_loop, self.ibs_hl.run, self.ibs_hl_ewy.run, self.ibs_hl_intc.run, self.rev_hl_tsla.run, self.executor.run,
-                      self.dashboard_loop, self.maintenance_loop, self.summary_loop, self.notifier.run)
+                      self.dashboard_loop, self.genome_loop, self.maintenance_loop, self.summary_loop, self.notifier.run)
         ]
         stop = asyncio.Event()
         loop = asyncio.get_running_loop()

@@ -6,7 +6,8 @@ ninguna regla. Lees y escribes en español, como el resto del proyecto (`CLAUDE.
 
 ## 0. Lo que NUNCA haces
 
-- Fusionar en `main`, empujar a `main`, desplegar o tocar el VPS.
+- Fusionar en `main`, empujar a `main`, desplegar o tocar el VPS. Las dos únicas ramas en las que escribes son
+  `investigador/AAAA-MM-DD` y `genoma` (solo el archivo `research/genoma.json`, §6 bis).
 - Cambiar una regla de éxito (README, `edge_lab/dashboard.py`), una expectativa ya fijada (`edge_lab/compare.py`,
   `docs/cerebro.md` §7 y §12, `research/ideas.json` campo `regla`) ni el umbral de una revisión.
 - Modificar una estrategia que ya está en marcha: las mejoras entran siempre como **versión nueva en papel**.
@@ -80,6 +81,20 @@ Si una idea pasa su regla:
 - Apúntala en `edge_lab/registry.py` (creación), en el panel/resumen (`LABELS`), en el ROADMAP y con fecha de
   revisión en `edge_lab/reviews.py` y la tabla del ROADMAP (un test comprueba que coinciden).
 - `python -m pytest -q` tiene que pasar. Si no pasa, no propongas la versión: déjala descrita en el diario.
+
+## 6 bis. Variantes del genoma (entran solas, sin PR)
+
+Si la idea es una variación de **parámetros** de una familia que ya existe, no hace falta código ni PR: añádela al
+genoma y el VPS la arranca sola en papel en menos de 30 min (`docs/autonomia.md` §4, `edge_lab/genome.py`).
+- Rangos permitidos: `python -m edge_lab genoma`. Fuera de rango, el VPS la rechaza.
+- Rama `genoma` (créala desde `main` si no existe). Solo cambias `research/genoma.json` y **solo añades** al final de
+  `variantes`: nunca borres ni modifiques una existente (el VPS las congela al admitirlas; cambiar un parámetro es otra
+  variante con id nuevo). Ids `g001`, `g002`…, sin reutilizar.
+- Cada variante: `id`, `familia`, `fecha`, `idea`, **`regla`** (qué esperas y por qué) y `params`. Como mucho 3 nuevas
+  al día y 12 vivas por familia: elige las que tengan una razón en la auditoría o en una prueba, no barridos a ciegas.
+- Commit «Genoma: <id> <idea>» y push de la rama `genoma`. Apúntalo en el diario.
+- El torneo (`edge_lab/tournament.py`, reglas fijas) decide cada noche cuáles se retiran y cuáles ganan; tú no
+  decides. Su estado está en el estado del panel (`lab.genome`) y en `python -m edge_lab genoma`.
 
 ## 7. Escribir el diario y avisar
 

@@ -37,6 +37,7 @@ def main() -> None:
     br = sub.add_parser("cerebro", help="memoria del cerebro: estado, etiquetar lo pendiente o medir la sombra")
     br.add_argument("accion", nargs="?", default="estado", choices=["estado", "etiquetar", "sombra"])
     sub.add_parser("auditar", help="auditoría con reglas fijas: puntos débiles y fuertes (la lanza la copia nocturna)")
+    sub.add_parser("genoma", help="genoma y torneo: variantes en papel y su estado")
     sub.add_parser("marcador", help="marcador del investigador: sus propuestas y si ganan a su base")
     ideas_ = sub.add_parser("ideas", help="registro de ideas: lo probado y lo pendiente")
     ideas_.add_argument("estado", nargs="?", help="filtrar por estado (pendiente, probada, papel, descartada…)")
@@ -87,7 +88,30 @@ def main() -> None:
 
         from .ideas import load as ideas_load
         from .scoreboard import build as sb_build, report as sb_report
-        print(sb_report(sb_build(ideas_load(), settings.data_dir / "ledger.sqlite", _t.time())))
+        from .genome import as_ideas
+        from .lab_view import genome_known
+
+        print(sb_report(sb_build(ideas_load() + as_ideas(genome_known(settings.data_dir)),
+                                 settings.data_dir / "ledger.sqlite", _t.time())))
+        return
+    if args.cmd == "genoma":
+        from .lab_view import genome as genome_view
+
+        g = genome_view(settings.data_dir)
+        print("===== Genoma y torneo")
+        print(f"Reglas (fijadas el 17-12-2026): {g['rule']}")
+        print(f"Límites: {g['max_alive']} vivas por familia · {g['max_new_per_day']} nuevas al día · siempre en papel")
+        for fam, f in g["families"].items():
+            print(f"Familia {fam} (base {f['base']}): " + ", ".join(
+                f"{p} [{lo}-{hi}]" if lo is not None else f"{p} (sí/no)" for p, (_, lo, hi) in f["params"].items()))
+        if not g["variants"]:
+            print("Todavía no hay variantes. El investigador las añade en research/genoma.json de la rama «genoma».")
+        for v in g["variants"]:
+            d = v.get("detail") or {}
+            print(f"  {v['id']} · {v['status']} · {v['idea']}")
+            print(f"     {', '.join(f'{k}={x}' for k, x in v['params'].items())}")
+            if v.get("why"):
+                print(f"     {v['why']}" + (f" · {d['days']:.0f} días, {d['trips']} operaciones" if 'days' in d else ""))
         return
     if args.cmd == "ideas":
         from .ideas import load as ideas_load, table as ideas_table

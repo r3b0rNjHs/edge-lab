@@ -120,10 +120,14 @@ class Director:
         prev: dict = self.ledger.kv_get("director.status", {}) or {}
         ever: dict = self.ledger.kv_get("director.ever_approved", {}) or {}
         rows, candidates = [], {}
+        genome = {f"market_maker_{k}": v for k, v in (self.ledger.kv_get("genome.variants", {}) or {}).items()}
         for name, block in (state.get("strategies") or {}).items():
             if name in NOT_ALLOCATABLE:
                 continue
-            venue, min_cap, evidence = META.get(name, ("—", 100, "—"))
+            if name in genome and genome[name].get("status") != "ganadora":
+                continue  # variantes del genoma: solo las que ganan el torneo optan a capital (docs/autonomia.md)
+            venue, min_cap, evidence = META.get(name, ("OKX perpetuos", 100, "Variante del genoma que ganó el torneo")
+                                                if name in genome else ("—", 100, "—"))
             st, why = status_of(block, bool(ever.get(name)))
             vol = daily_vol(block.get("equity_series") or [])
             rows.append({"name": name, "status": st, "why": why, "venue": venue, "min_capital": min_cap,

@@ -1,0 +1,4 @@
+{
+  "_nota": "Genoma (docs/autonomia.md §4). El VPS lee este archivo de la rama «genoma» cada 30 min; aquí (main) solo hay la plantilla. Cada variante: id g000-g999 (nunca reutilizar), familia, fecha, idea, regla (qué tiene que salir) y params dentro de los rangos de edge_lab/genome.py. Una variante se congela al admitirse: para cambiar un parámetro, crear otra con id nuevo. Comandos: python -m edge_lab genoma.",
+  "variantes": []
+}

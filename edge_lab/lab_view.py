@@ -105,11 +105,29 @@ def diaries(limit: int = 10) -> list[dict]:
     return out
 
 
+def genome_known(data_dir: Path) -> dict:
+    from .ledger import Ledger
+
+    db = data_dir / "ledger.sqlite"
+    return (Ledger(db).kv_get("genome.variants", {}) or {}) if db.exists() else {}
+
+
 def scoreboard(data_dir: Path, now: float) -> dict:
+    from .genome import as_ideas
     from .ideas import load
     from .scoreboard import build
 
-    return build(load(), data_dir / "ledger.sqlite", now)
+    return build(load() + as_ideas(genome_known(data_dir)), data_dir / "ledger.sqlite", now)
+
+
+def genome(data_dir: Path) -> dict:
+    from .genome import FAMILIES, MAX_ALIVE, MAX_NEW_PER_DAY
+    from .tournament import MIN_RULE
+
+    fams = {k: {"base": f["base"], "params": {p: [t.__name__, lo, hi] for p, (t, lo, hi) in f["params"].items()}}
+            for k, f in FAMILIES.items()}
+    return {"variants": sorted(genome_known(data_dir).values(), key=lambda v: v["id"]), "families": fams,
+            "max_alive": MAX_ALIVE, "max_new_per_day": MAX_NEW_PER_DAY, "rule": MIN_RULE()}
 
 
 def compare_lines(data_dir: Path, now: float) -> list[str] | None:
@@ -125,7 +143,7 @@ def build(data_dir: Path, now: float, tz: str = "Atlantic/Canary", engine=None, 
     parts = {"calendar": lambda: calendar(now, tz), "registry": registry, "ideas": ideas,
              "audit": lambda: audit(data_dir), "brain": lambda: brain(data_dir, engine),
              "diaries": diaries, "compare": lambda: compare_lines(data_dir, now),
-             "scoreboard": lambda: scoreboard(data_dir, now)}
+             "scoreboard": lambda: scoreboard(data_dir, now), "genome": lambda: genome(data_dir)}
     for k, fn in parts.items():
         try:
             out[k] = fn()

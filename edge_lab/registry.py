@@ -67,6 +67,8 @@ DATA: list[tuple[str, str]] = [
                          "desplegar la fase 3"),
     ("2026-12-17 00:00", "grabadora ampliada: también las 10 monedas candidatas del escáner (volumen ≥ 5 M$ y spread "
                          "por dentro ≥ 6 pb), sin operarlas; empieza al desplegar"),
+    ("2026-12-17 02:00", "genoma y torneo: las variantes de research/genoma.json (rama genoma) entran solas en papel; "
+                         "el torneo las juzga cada noche (docs/autonomia.md §4); empieza al desplegar"),
 ]
 
 

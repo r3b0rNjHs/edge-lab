@@ -364,7 +364,8 @@ const META = {
 };
 const ORDER = Object.keys(META);
 const meta = (k, s = {}) => {
-  const m = META[k] || { t: strip(s.title) || k, i: String(k).startsWith("lp_") ? "droplets" : "flask-conical", g: String(k).startsWith("lp_") ? "defi" : "cripto" };
+  const gen = String(k).startsWith("market_maker_g");
+  const m = META[k] || { t: strip(s.title) || k, i: gen ? "repeat" : String(k).startsWith("lp_") ? "droplets" : "flask-conical", g: gen ? "micro" : String(k).startsWith("lp_") ? "defi" : "cripto" };
   return { title: m.t, sub: s.subtitle || m.s || "", icon: m.i, group: m.g };
 };
 const STATUS = { "aprobada": ["good", "circle-check"], "revisar": ["warn", "triangle-alert"], "en prueba": ["info", "flask-conical"], "detenida": ["bad", "octagon-x"] };
@@ -955,6 +956,14 @@ function viewInvestigacion(st) {
       <div class="sub">Con esto se decide el 16-03-2027 si el investigador sirve. Regla fijada el 16-12-2026: ${esc(SB ? SB.rule : "")}. Objetivo: ${esc(SB ? SB.goal : "")}.</div>
       ${T ? `<div class="kpis">${kpi(T.ideas, "ideas suyas")}${kpi(T.propuestas, "propuestas")}${kpi(T.papel, "en papel")}${kpi(T.ganan, "ganan a su base", T.ganan ? "up" : "")}</div>` : ""}
       ${rows ? `<div class="ideas">${rows}</div>` : "<p class='note'>Todavía no hay ideas del investigador. Su primera sesión es cada día a las 05:43 UTC.</p>"}</div>`;
+    const G = L.genome, GV = G ? G.variants : [];
+    const vtag = { viva: "info", ganadora: "up", retirada: "bad" };
+    body += `<div class="panel"><h4>${icon("repeat")}Genoma y torneo</h4>
+      <div class="sub">Variantes de microtransacciones definidas como datos: el investigador las añade, entran solas en papel y el torneo decide cada noche con reglas fijas (17-12-2026). ${esc(G ? G.rule : "")} Como mucho ${G ? G.max_alive : 12} vivas y ${G ? G.max_new_per_day : 3} nuevas al día.</div>
+      ${GV.length ? `<div class="ideas">${GV.map(v => `<div class="it"><div class="top"><b>${esc(v.id)} · ${esc(v.idea)}</b><span class="tag ${vtag[v.status] || ""}">${esc(v.status)}</span></div>
+        <div class="res">${esc(v.why || "esperando datos")}</div><div class="rule"><b>Regla:</b> ${esc(v.regla)}</div>
+        <div class="src">${esc(Object.entries(v.params).map(([a, b]) => a + "=" + b).join(" · "))} · desde ${esc(dayFmt(v.admitted_day))}</div></div>`).join("")}</div>`
+        : "<p class='note'>Todavía no hay variantes. El investigador las añade en research/genoma.json de la rama «genoma».</p>"}</div>`;
   } else {
     const C = Object.entries(R.created || {}).sort((a, b) => a[1].ts < b[1].ts ? 1 : -1).map(([k, v]) => `<tr><td>${esc(meta(k).title)}</td><td class="mono">${esc(v.ts)}</td><td class="wrap">${esc(v.what)}</td></tr>`).join("");
     const Ch = (R.changes || []).slice().reverse().map(x => `<tr><td class="mono">${esc(x.ts)}</td><td class="wrap">${esc(x.strategies.map(k => meta(k).title).join(", "))}</td><td class="wrap">${esc(x.what)}</td></tr>`).join("");
