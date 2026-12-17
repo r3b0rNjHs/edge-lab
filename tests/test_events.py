@@ -166,3 +166,44 @@ def test_coinbase_source_variant(tmp_path):
     s = variant(tmp_path, p)
     s.process([{"key": "coinbase|AAA|1", "kind": "coinbase", "sym": "AAA", "t": T}], {I: 1.0}, {}, T + 30)
     assert list(s.st["open"].values())[0]["side"] == 1
+
+
+def test_parse_bybit_titles():
+    from edge_lab.events import parse_bybit
+    assert parse_bybit("New Listing: FOOUSDT Perpetual Contract, with up to 25x leverage") == ("perpetuo", ["FOO"])
+    assert parse_bybit("New Spot Listing: BAR/USDT") == ("contado", ["BAR"])
+    assert parse_bybit("Baz Token (BAZ) is now available on Bybit Spot!") == ("contado", ["BAZ"])
+    assert parse_bybit("Bybit Will Delist XYZUSDT Perpetual Contract")[0] is None
+    assert parse_bybit("Maintenance notice") == (None, [])
+
+
+def test_bybit_source_first_read_only_records(tmp_path):
+    import asyncio
+
+    from edge_lab.events import EventHub
+
+    class R:
+        def __init__(self, d):
+            self.d = d
+
+        def json(self):
+            return self.d
+
+    items = [{"title": "New Listing: OLDUSDT Perpetual Contract", "publishTime": 1_000}]
+
+    class Http:
+        async def get(self, url, **kw):
+            if "okx" in url:
+                return R({"data": []})
+            return R({"retCode": 0, "result": {"list": list(items)}})
+
+    hub = EventHub(Ledger(tmp_path / "l.sqlite"), Http())
+    assert asyncio.run(hub.step(T, {"bybit"}, set())) == []
+    items.insert(0, {"title": "New Listing: NEWUSDT Perpetual Contract", "publishTime": T * 1000})
+    ev = asyncio.run(hub.step(T + 60, {"bybit"}, set()))
+    assert [(e["kind"], e["sym"], e["tipo"]) for e in ev] == [("bybit", "NEW", "perpetuo")]
+    p = {"fuente": "bybit", "lado": "largo", "tipo_listado": "perpetuo", "entrada_h": 0, "plazo_h": 4}
+    assert validate_params(p) == []
+    s = variant(tmp_path, p)
+    s.process(ev, {"NEW-USDT-SWAP": 1.0}, {}, T + 60)
+    assert len(s.st["open"]) == 1

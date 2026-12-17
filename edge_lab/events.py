@@ -41,18 +41,20 @@ DAY = 86400
 MIN_VOL = 5e6
 SLIP = 0.0005          # por lado en la moneda (BTC: solo comisión)
 HALT_DD = -0.20        # freno del torneo
-ENTRY_WINDOW = {"funding": 3600, "listado": 300, "desbloqueo": 12 * 3600, "coinbase": 300}
+ENTRY_WINDOW = {"funding": 3600, "listado": 300, "desbloqueo": 12 * 3600, "coinbase": 300, "bybit": 300}
 COINBASE = "https://api.exchange.coinbase.com/products"
+BYBIT = "https://api.bybit.com/v5/announcements/index"
 INSIDER = {"insiders", "privateSale"}
 MIN_UNLOCK = 0.002     # desbloqueos menores no se guardan (el umbral mínimo de una variante es este)
 
 # parámetro -> (tipo, mínimo, máximo) o (str, valores permitidos)
 PARAMS: dict[str, tuple] = {
-    "fuente": (str, ("funding", "listado", "desbloqueo", "coinbase")),  # coinbase: moneda nueva en Coinbase
+    "fuente": (str, ("funding", "listado", "desbloqueo", "coinbase", "bybit")),  # coinbase: moneda nueva en Coinbase;
+                                                       # bybit: anuncio de listado de Bybit
     "lado": (str, ("largo", "corto", "contra")),       # contra: solo funding, en contra del lado que paga
     "umbral": (float, 0.0005, 0.2),                    # funding: |tasa por 8 h|; desbloqueo: tamaño / maxSupply (≥ 0,002)
     "grupo": (str, ("todos", "insiders", "otros")),    # desbloqueo
-    "tipo_listado": (str, ("contado", "perpetuo", "ambos")),  # listado
+    "tipo_listado": (str, ("contado", "perpetuo", "ambos")),  # listado y bybit
     "entrada_h": (float, -336.0, 24.0),                # horas respecto al suceso; negativo solo en desbloqueo
     "plazo_h": (float, 0.25, 720.0),                   # horas desde la entrada
     "cubrir_btc": (bool,),
@@ -115,6 +117,20 @@ def parse_listing(title: str) -> tuple[str | None, list[str]]:
     return None, []
 
 
+def parse_bybit(title: str) -> tuple[str | None, list[str]]:
+    """Anuncio de Bybit de la sección «New Listings»: tipo y monedas. Solo cuenta si el título lo dice claro."""
+    t = title.strip()
+    if not re.search(r"\b(new|will list|listing|launch(?:es|ing)?|now available)\b", t, re.I):
+        return None, []
+    syms = list(dict.fromkeys(re.findall(r"\b([A-Z0-9]{2,15})(?:/)?USDT\b", t)))
+    if not syms:
+        syms = list(dict.fromkeys(re.findall(r"\(([A-Z0-9]{2,15})\)", t)))
+    syms = [x for x in syms if x not in ("USDT", "USDC", "USD", "BTC", "ETH") and not x.isdigit()]
+    if not syms:
+        return None, []
+    return ("perpetuo" if re.search(r"perpetual|futures|contract", t, re.I) else "contado"), syms
+
+
 # --- el concentrador de fuentes -----------------------------------------------------------------------------------
 class EventHub:
     def __init__(self, ledger: Ledger, http):
@@ -122,7 +138,7 @@ class EventHub:
         self.http = http
         self.st: dict = ledger.kv_get("events.hub", {}) or {}
         for k, v in (("fund_seen", {}), ("next_check", {}), ("list_seen", []), ("unlocks", []), ("cb_seen", []),
-                     ("unlock_refresh", 0), ("started", False)):
+                     ("unlock_refresh", 0), ("started", False), ("bybit_seen", [])):
             self.st.setdefault(k, v)
         self.prices: dict[str, float] = {}
         self.funding: dict[str, tuple[int, float, float]] = {}   # inst -> (hora, tasa, horas entre liquidaciones)
@@ -198,6 +214,26 @@ class EventHub:
                                            "t": now, "producto": x.get("id")})
             except Exception as e:  # noqa: BLE001
                 log.info("sucesos: productos de Coinbase no disponibles (%s)", type(e).__name__)
+        if "bybit" in needs:
+            try:
+                d = await self._get(BYBIT, locale="en-US", type="new_crypto", limit=20)
+                seen = set(self.st["bybit_seen"])
+                first = not seen
+                for a in ((d.get("result") or {}).get("list") or []):
+                    t_ms = int(a.get("publishTime") or a.get("dateTimestamp") or 0)
+                    key = f"{t_ms}|{a.get('title', '')}"
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    self.st["bybit_seen"].append(key)
+                    kind, syms = parse_bybit(a.get("title", ""))
+                    if not first and kind and t_ms:  # la primera lectura solo apunta lo que ya hay
+                        for sym in syms:
+                            events.append({"key": f"bybit|{sym}|{t_ms}", "kind": "bybit", "sym": sym,
+                                           "t": t_ms / 1000, "tipo": kind, "title": a["title"][:100]})
+                self.st["bybit_seen"] = self.st["bybit_seen"][-300:]
+            except Exception as e:  # noqa: BLE001
+                log.info("sucesos: anuncios de Bybit no disponibles (%s)", type(e).__name__)
         if "desbloqueo" in needs and now - self.st["unlock_refresh"] > DAY:
             try:
                 self.st["unlocks"] = await self._read_unlocks(now)
@@ -271,7 +307,7 @@ class EventVariant:
                 return None
             if p["lado"] == "contra":
                 return -1 if ev["rate8"] > 0 else 1
-        elif ev["kind"] == "listado":
+        elif ev["kind"] in ("listado", "bybit"):
             if p.get("tipo_listado", "ambos") not in ("ambos", ev["tipo"]):
                 return None
         elif ev["kind"] == "desbloqueo":
