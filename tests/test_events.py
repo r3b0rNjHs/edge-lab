@@ -140,3 +140,21 @@ def test_limit_entry_expires(tmp_path):
     s.process([ev], {I: 1.0}, {}, T + 60)
     s.process([ev], {I: 0.9}, {}, T + 1900)  # se va en contra y caduca sin ejecutarse
     assert s.st["open"] == {} and s.st["pending"] == {} and s.st["missed"] == 1
+
+
+def test_volatility_sizing_and_daily_loss(tmp_path):
+    p = {**UNLOCK, "cubrir_btc": False, "stop": None, "tamano": "volatilidad", "perdida_dia_max": 0.01}
+    assert validate_params(p) == []
+    s = variant(tmp_path, p)
+    evs = [{"key": f"desbloqueo|{c}|{T}", "kind": "desbloqueo", "sym": c, "t": T,
+            "size": {"todos": 0.02, "insiders": 0.0, "otros": 0.02}} for c in ("AAA", "BBB", "CCC")]
+    now = T - 7 * DAY + 60
+    assert s.due(evs, now) == {"AAA-USDT-SWAP", "BBB-USDT-SWAP", "CCC-USDT-SWAP"}
+    vols = {"AAA-USDT-SWAP": (0, 0.08), "BBB-USDT-SWAP": (0, 0.01)}  # CCC sin dato: no entra
+    px = {"AAA-USDT-SWAP": 1.0, "BBB-USDT-SWAP": 1.0, "CCC-USDT-SWAP": 1.0}
+    s.process(evs[:1], px, {}, now, vols)
+    assert abs(s.st["open"][evs[0]["key"]]["qty"] - 5.0) < 1e-9  # 10 $ × 4 % / 8 % = 5 $
+    s.process(evs[2:], px, {}, now, vols)
+    assert evs[2]["key"] not in s.st["open"]
+    s.process(evs[1:2], {**px, "AAA-USDT-SWAP": 1.5}, {}, now + 60, vols)  # el corto en AAA pierde 2,5 $ ese día
+    assert evs[1]["key"] not in s.st["open"]  # límite de pérdida diaria: ya no abre

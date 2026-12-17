@@ -419,8 +419,10 @@ class App:
                     needs = {s.source for s in live if not s.halted}
                     watch = set().union(*(s.watch() for s in live))
                     evs = await self.event_hub.step(time.time(), needs, watch)
+                    for inst in set().union(*(s.due(evs, time.time()) for s in live)):
+                        await self.event_hub.daily_vol(inst, time.time())
                     for s in live:
-                        s.process(evs, self.event_hub.prices, self.event_hub.funding, time.time())
+                        s.process(evs, self.event_hub.prices, self.event_hub.funding, time.time(), self.event_hub.vols)
             except Exception:  # noqa: BLE001
                 log.exception("error en los sucesos del genoma")
             await asyncio.sleep(60)

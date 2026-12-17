@@ -134,6 +134,9 @@ pruebas (`edge_lab/events.py`). Una variante dice:
   da por ejecutada si el precio la atraviesa en 5 pb; `espera_limite_h` (0,05-24, por defecto 1): en la entrada, si
   no se ejecuta en ese tiempo el suceso no cuenta (y cuenta como perdido); en la salida, si no se ejecuta, cierra a
   mercado. El stop y el freno, siempre a mercado. Úsala en sucesos lentos (desbloqueos, funding), no en listados.
+- Riesgo: `tamano` `fijo` (10 $, por defecto) o `volatilidad` (10 $ × 4 % / volatilidad diaria de los últimos 20 días,
+  entre 2,5 y 10 $: menos dinero en las monedas que más se mueven) y `perdida_dia_max` (0,01-0,2: si la cuenta pierde
+  eso en el día UTC, no abre más ese día). Junto con `stop`, son la capa de riesgo para las pérdidas extremas.
 Ejemplo: `{"id": "s001", "familia": "sucesos", "fecha": "…", "idea": "…", "regla": "…", "params": {"fuente":
 "desbloqueo", "lado": "corto", "umbral": 0.01, "grupo": "todos", "entrada_h": -168, "plazo_h": 216, "cubrir_btc": true,
 "stop": 0.25, "max_abiertas": 5}}`.
