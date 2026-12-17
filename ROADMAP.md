@@ -82,9 +82,11 @@ Cuello de botella: la evidencia llega despacio (pocos sucesos al mes) y los cost
 
 **Palancas de base (17-12-2026):** el usuario avisó de que nadie había propuesto operar en Binance. Desde entonces,
 `docs/palancas.md` recoge las decisiones de base (exchanges, comisiones, datos, instrumentos, dinero parado) con sus
-propuestas, y el investigador revisa una en cada tanda. Siguientes, por orden: **3a** el VPS descarga los datos de
-Binance y Bybit para el investigador · **1a** Binance como exchange de papel para los sucesos · **1b** qué exchanges
-se pueden usar desde España · **2a** microtransacciones con maker 0 % · **4a** IBS en perpetuos TradFi.
+propuestas, y el investigador revisa una en cada tanda. **1b hecha el mismo día:** Binance cierra las cuentas de España el 31-12-2026, Bybit EU no ofrece perpetuos y MEXC
+está fuera; Hyperliquid sigue usable. Binance y Bybit quedan como fuentes de datos y sucesos, no para operar.
+Siguientes, por orden: **1a** Hyperliquid como exchange de papel para los sucesos · **2a** microtransacciones con precios
+y comisiones de Hyperliquid · **3a** el VPS descarga los datos de Binance y Bybit para el investigador · **4a** IBS en
+todo lo TradFi de Hyperliquid · confirmar qué ofrece OKX Europe.
 
 | # | Mejora | Qué es | Estado |
 |---|---|---|---|

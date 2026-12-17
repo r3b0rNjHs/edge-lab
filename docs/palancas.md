@@ -19,11 +19,35 @@ Las propuestas van de más a menos impacto esperado en la rentabilidad o la auto
 | Papel | OKX en casi todo; Hyperliquid para IBS y Tesla | Binance, Bybit, Bitget, MEXC, Gate | Binance y Bybit responden desde el VPS (200, 17-12) |
 | Dinero real | Hyperliquid (API wallet sin retiro) | Binance, Bybit… | Sin mirar qué permite cada uno a residentes en España (MiCA, futuros) |
 
+**Qué se puede usar desde España (búsqueda del 17-12-2026; casi todo son blogs y comparadores, no la CNMV: verificar
+en el registro de la CNMV/ESMA antes de meter dinero):**
+
+| Exchange | Desde España | Perpetuos para particulares |
+|---|---|---|
+| **Binance** | **Cierra las cuentas de España el 31-12-2026**; sin licencia MiCA, desde el 1-7 solo retirar, vender y reducir | No |
+| **Bybit** | Bybit EU tiene licencia MiCA (Austria) | **No**: solo contado; los perpetuos necesitan MiFID II, pendiente |
+| **MEXC** | Aviso de la CNMV (abril 2024); pidió a los usuarios de la UE retirar antes del 1-7-2026 | No |
+| **OKX** | OKX Europe con licencia MiCA (Malta) y en la lista de la CNMV | Con permiso MiFID II, pero con productos propios para la UE («X-Perps» con vencimiento, poco apalancamiento): a comprobar cuáles son |
+| **Hyperliquid** | Descentralizado: sin licencia, pero sin aviso de la CNMV y España no está en sus países restringidos | Sí (es lo que ya está preparado para el dinero real) |
+
+Fuentes: [guiafiscal](https://guiafiscal.es/irpf/exchanges-cripto-regulados-espana/) ·
+[qualebroker](https://www.qualebroker.com/es/blog/noticias/binance-deja-espana-que-hacer) ·
+[comparadorfinanciero](https://comparadorfinanciero.com/blog/mejores-exchanges-cripto) ·
+[perpfinder Bybit](https://perpfinder.com/mica/bybit) · [eumica Bybit](https://eumica.com/exchange/bybit) ·
+[coinperps MEXC](https://www.coinperps.com/learn/mexc-restricted-countries) ·
+[coinperps España](https://www.coinperps.com/learn/best-crypto-exchanges-spain) ·
+[airdropalert Hyperliquid](https://airdropalert.com/blogs/hyperliquid-restricted-countries/)
+
+**Consecuencia:** Binance, Bybit y MEXC sirven como **fuentes de datos y de sucesos**, no como sitio donde operar. El papel
+debe parecerse a donde se puede cobrar: **Hyperliquid** (y OKX Europe cuando se compruebe qué ofrece).
+
 **Propuestas:**
-- **1a. Binance como segundo exchange de papel** para las variantes de sucesos (parámetro `exchange`): casi 7 de cada
+- **1a (cambiada tras 1b). Hyperliquid como exchange de papel para las variantes de sucesos** (parámetro `exchange`):
+  los listados y desbloqueos se simularían donde de verdad se podría operar, y Hyperliquid lista muchas monedas
+  nuevas pronto. ~~Binance como segundo exchange de papel~~: descartado, no se puede operar desde España.
+- **1a-antigua. Binance como segundo exchange de papel** para las variantes de sucesos (parámetro `exchange`): casi 7 de cada
   8 monedas anunciadas por Binance no tienen perpetuo en OKX (§33). Más casos y más volumen.
-- **1b. Comprobar qué exchanges son legales y usables desde España** para dinero real, con futuros. Tabla con
-  fecha y fuente. Sin esto, una ventaja encontrada en otro exchange no se puede cobrar.
+- **1b. HECHA (17-12):** tabla de arriba. Falta confirmar en el registro de la CNMV qué ofrece OKX Europe.
 - **1c. Medir cada estrategia en el exchange donde le sale más barata o tiene más liquidez**, no solo en OKX.
 
 ## 2. Comisiones
@@ -36,12 +60,12 @@ Nivel base de perpetuos (a comprobar en la web de cada exchange antes de usarlas
 | Hyperliquid | 0,015 % | 0,045 % | Bajan con el volumen; con mucho volumen el maker cobra |
 | Binance | 0,020 % | 0,050 % | 10 % de descuento pagando en BNB |
 | Bybit | 0,020 % | 0,055 % | |
-| MEXC | 0 % (históricamente) | 0,02 % | A comprobar, también si es legal en España |
+| MEXC | 0 % (históricamente) | 0,02 % | **No usable desde España** (ver 1b) |
 
 **Por qué importa tanto:** las microtransacciones pagan dos veces la comisión de maker (0,04 %) y por eso exigen un
 spread ≥ 12 pb. Con maker a 0 %, el mínimo bajaría mucho y habría muchas más oportunidades; buena parte de las
-pérdidas de la v1 y la v2 fueron comisiones. **Propuesta 2a:** una versión de microtransacciones en papel con las
-comisiones de un exchange de maker 0 %, solo si 1b lo confirma como usable.
+pérdidas de la v1 y la v2 fueron comisiones. **Propuesta 2a (cambiada tras 1b):** MEXC queda fuera. La vía es
+Hyperliquid: maker 0,015 % y bajando con volumen. Microtransacciones en papel con precios y comisiones de Hyperliquid.
 
 ## 3. Datos
 
@@ -61,7 +85,8 @@ Así las ideas de Binance y Bybit también se pueden probar con historial, no so
 | Perpetuos cripto; perpetuos de acciones en Hyperliquid (IBS Intel, Corea, Tesla) | Bybit lista perpetuos «TradFi» nuevos (IVV, KRE, platino, paladio, cobre, gas natural… vistos el 17-12) |
 
 **Propuesta 4a:** IBS y RSI(2) funcionan en índices y acciones (§12, §22). Ampliar la idea pendiente `ibs-more-hl` a
-los perpetuos TradFi de Bybit y Binance, si 1b los permite y hay historial suficiente (3a).
+todo lo que Hyperliquid liste de acciones, índices y materias primas. Los TradFi de Bybit y Binance no se pueden operar
+desde España (1b).
 
 ## 5. El dinero que no trabaja
 
@@ -83,3 +108,4 @@ con ese mínimo.
 | Fecha | Palanca | Qué se vio | Qué se propuso |
 |---|---|---|---|
 | 17-12-2026 | Todas | Primera versión, tras el aviso del usuario sobre Binance | 1a, 1b, 2a, 3a, 4a, 5a |
+| 17-12-2026 | 1 y 2 | Binance cierra en España el 31-12; Bybit EU sin perpetuos; MEXC fuera; OKX Europe con MiCA y MiFID II; Hyperliquid usable | 1a y 2a pasan a Hyperliquid |
