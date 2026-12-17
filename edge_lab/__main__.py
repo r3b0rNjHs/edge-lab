@@ -48,6 +48,8 @@ def main() -> None:
     sm = sub.add_parser("summary")
     sm.add_argument("--weekly", action="store_true")
     sm.add_argument("--send", action="store_true", help="enviarlo también por Telegram")
+    ay = sub.add_parser("ayuda", help="chuleta de comandos (Telegram y VPS)")
+    ay.add_argument("--send", action="store_true", help="mandarla también por Telegram")
     sub.add_parser("parar", help="parada de emergencia de las órdenes reales (cierra posiciones en modo real)")
     sub.add_parser("reanudar", help="quita la parada de emergencia")
     args = p.parse_args()
@@ -65,6 +67,21 @@ def main() -> None:
         else:
             stop.unlink(missing_ok=True)
             print("Parada quitada: las órdenes vuelven a funcionar.")
+        return
+
+    if args.cmd == "ayuda":
+        import httpx
+
+        from .help_text import HELP
+
+        print(HELP)
+        if args.send:
+            if not (settings.telegram_token and settings.telegram_chat_id):
+                raise SystemExit("Telegram no está configurado en .env")
+            r = httpx.post(f"https://api.telegram.org/bot{settings.telegram_token}/sendMessage",
+                           data={"chat_id": settings.telegram_chat_id, "text": HELP}, timeout=15)
+            r.raise_for_status()
+            print("\n(enviado a Telegram)")
         return
 
     if args.cmd == "calendario":

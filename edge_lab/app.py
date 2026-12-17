@@ -293,9 +293,14 @@ class App:
         return out
 
     def watcher_command(self, text: str) -> bool:
-        """/deshacer <id> desde Telegram."""
+        """/ayuda y /deshacer <id> desde Telegram."""
         from . import watcher as W
 
+        if text.startswith(("/ayuda", "/help", "/start")):
+            from .help_text import HELP
+
+            self.notifier(HELP)
+            return True
         if not text.startswith("/deshacer"):
             return False
         aid = text.split()[1] if len(text.split()) > 1 else ""
