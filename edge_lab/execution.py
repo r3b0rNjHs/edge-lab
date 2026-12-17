@@ -410,7 +410,7 @@ class HlExecutor:
                 self._event(f"REAL: no se pudo cerrar {coin}: {e}. ¡Ciérrala a mano en la web de Hyperliquid!")
 
     async def _telegram_commands(self) -> None:
-        """/parar, /reanudar y /estado desde tu chat de Telegram (solo se atiende ese chat)."""
+        """/parar, /reanudar, /estado (y /ayuda, /deshacer vía on_command) desde tu chat de Telegram (solo se atiende ese chat)."""
         if not (self.tg_token and self.tg_chat):
             return
         base = f"https://api.telegram.org/bot{self.tg_token}"
