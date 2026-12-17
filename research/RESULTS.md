@@ -654,3 +654,19 @@ Con comisiones de cliente minorista (≥ 10 pb ida y vuelta) la ventaja tiene qu
 los costes: horas o días, sucesos (anuncios, listados, desbloqueos, funding extremo) o mercados a los que los rápidos no
 van.
 
+## 32. Funding extremo como señal en OKX (17-12-2026) — `research/funding_extreme.py`
+
+Idea `funding-extremo`, regla fijada antes (commit 6d38ce9). 117 perpetuos USDT de OKX con ≥ 5 M$ de volumen hoy, funding
+liquidado y velas de 1 h del 15-09 al 17-12-2026 (corte 15-11). Costes ×1 = 20 pb ida y vuelta.
+
+| Funding ≥ | Horas | Mitad 1: n · media neta · t diario | Mitad 2: n · media neta · t diario |
+|---|---|---|---|
+| 0,05 % | 8 / 24 / 72 | 684 · −0,39 % · −1,5 / 488 · +0,40 % · −0,4 / 335 · +1,25 % · +0,1 | 682 · +0,01 % / 427 · +0,01 % / 246 · +0,10 % |
+| 0,1 % | 8 / 24 / 72 | 303 · −0,38 % / 214 · +0,09 % / 162 · +2,35 % · +1,7 | 398 · −0,30 % / 234 · +1,39 % / 140 · −1,71 % |
+| **0,2 %** | **72** | **65 · +3,13 % · +1,9** | **77 · +3,66 % · +0,5** |
+
+**Conclusión:** no pasa (t < 2, < 100 sucesos, 5 de 10 monedas positivas), pero la misma configuración (≥ 0,2 % por 8 h,
+corto 72 h) gana en las dos mitades: mitad por el funding cobrado y mitad porque el precio se da la vuelta. Es el primer
+indicio de la familia «sucesos» y el más fuerte hasta ahora. Se confirma sin tocar en Hyperliquid antes del 15-09-2026
+(`funding-extremo-hl`).
+

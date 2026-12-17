@@ -27,7 +27,7 @@ Estado: ⬜ sin explorar · 🔍 explorando · 📄 en papel · ❌ descartado (
 | **Adelanto entre exchanges** (lead-lag) | ⬜ | Binance o Hyperliquid se mueven antes que OKX en monedas pequeñas: operar el rezagado | precios de 2-3 exchanges por segundo |
 | Listados y anuncios de exchanges | ⬜ | Reacción del precio en las horas tras un anuncio de listado o de retirada | anuncios (ya se graban) + velas |
 | Desbloqueos de tokens (unlocks) | ⬜ | Presión vendedora antes y después de un desbloqueo grande | calendario público de unlocks |
-| Funding extremo como señal (no como cobro) | ⬜ | Un funding muy alto = demasiados largos apalancados: reversión | funding (ya se graba) |
+| Funding extremo como señal (no como cobro) | 🔍 | Un funding muy alto = demasiados largos apalancados: reversión | funding (ya se graba) |
 | Cascadas de liquidaciones | 🔍 | Rebote tras una cascada | grabadora (en papel desde el 14-12) |
 | Pares y arbitraje estadístico entre perpetuos | ⬜ | Dos monedas que se mueven juntas y se separan | velas |
 | Estacionalidad intradía de cripto | ⬜ | Horas o días con deriva sistemática | velas |
