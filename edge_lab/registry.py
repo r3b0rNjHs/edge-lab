@@ -74,6 +74,8 @@ DATA: list[tuple[str, str]] = [
                          "el torneo las juzga cada noche (docs/autonomia.md §4); empieza al desplegar"),
     ("2026-12-17 12:00", "vigilante: puede pausar microtransacciones, variantes o monedas por el buzón (eventos «vigilante»); "
                          "empieza al desplegar con el token puesto"),
+    ("2026-12-17 19:00", "medidor de spreads de Hyperliquid (tabla hl_spread, cada 10 min, cripto con ≥ 1 M$/día) para la "
+                         "idea mm-hyperliquid; empieza al desplegar"),
 ]
 
 

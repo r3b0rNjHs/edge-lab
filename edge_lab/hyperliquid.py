@@ -55,6 +55,27 @@ async def contexts(client: httpx.AsyncClient, dex: str = "") -> list[dict]:
     return out
 
 
+SPREAD_MIN_VLM = 1e6  # medidor de spreads (idea mm-hyperliquid): perpetuos de cripto con ≥ 1 M$/día
+
+
+async def spreads(client: httpx.AsyncClient, rows: list[dict], pause: float = 0.2) -> list[tuple]:
+    """Mejor compra y venta de los perpetuos de cripto con volumen: filas para la tabla hl_spread."""
+    out = []
+    for r in rows:
+        if r["vlm"] < SPREAD_MIN_VLM or ":" in r["coin"]:
+            continue
+        try:
+            resp = await client.post(INFO_URL, json={"type": "l2Book", "coin": r["coin"]})
+            bids, asks = resp.json()["levels"]
+            if bids and asks:
+                out.append((int(time.time()), r["coin"], float(bids[0]["px"]), float(asks[0]["px"]),
+                            float(bids[0]["sz"]), float(asks[0]["sz"]), r["vlm"]))
+        except Exception as e:  # noqa: BLE001
+            log.debug("spread %s: %s", r["coin"], e)
+        await asyncio.sleep(pause)
+    return out
+
+
 def radar_summary(rows: list[dict], min_volume: float, top: int = 5) -> dict:
     """Resumen para el panel: cuántos mercados hay y cuáles destacan (funding extremo, mayores movimientos)."""
     liquid = [r for r in rows if r["vlm"] >= min_volume and r.get("mark")]

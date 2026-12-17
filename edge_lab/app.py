@@ -645,6 +645,10 @@ class App:
                     (ts, r["coin"], r["mark"], r["mid"], r["oracle"], r["funding"], r["oi"], r["vlm"], r["ib"], r["ia"])
                     for r in rows if r["vlm"] >= self.s.hl_radar_min_volume])
                 self.hl_radar = {**hl.radar_summary(rows, self.s.hl_radar_min_volume), "ts": t0}
+                if t0 - self.__dict__.get("_hl_spread_t", 0) >= 600:  # medidor de spreads cada 10 min
+                    self._hl_spread_t = t0
+                    crypto = [r for r in rows if ":" not in r["coin"]]
+                    self.recorder.add_rows("hl_spread", await hl.spreads(self.http, crypto))
             except Exception as e:  # noqa: BLE001
                 log.warning("radar de Hyperliquid: %s", e)
             await asyncio.sleep(max(5.0, 60 - (time.time() - t0)))

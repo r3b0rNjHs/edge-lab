@@ -17,6 +17,9 @@ REVIEWS: list[tuple[date, str, str]] = [
      "la grabadora", "python research/mm_book.py --cada 30 · luego python research/mm_features.py · "
      "python research/brain_build.py grabadora · python research/brain_train.py --fuente grabadora · "
      "python research/mm_entry_book.py (indicio)"),
+    (date(2026, 12, 24), "🔁 ¿Microtransacciones en Hyperliquid? Spreads de una semana (regla fijada el 17-12 en "
+     "ideas.json, mm-hyperliquid: ≥ 3 monedas con spread ≥ 9 pb en ≥ 30 % de las fotos)",
+     "python research/hl_mm_spreads.py"),
     (date(2027, 1, 6), "🧠 Cerebro con la grabadora ampliada (~20 días): la prueba que cuenta de la fase 2 con libro",
      "python research/recorder_coverage.py · python research/brain_build.py grabadora · "
      "python research/brain_train.py --fuente grabadora · python research/mm_entry_book.py (la que cuenta)"),

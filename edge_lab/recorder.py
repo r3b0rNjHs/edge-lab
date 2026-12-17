@@ -30,6 +30,8 @@ CREATE TABLE IF NOT EXISTS liquidations (ts REAL, inst TEXT, side TEXT, pos_side
 CREATE TABLE IF NOT EXISTS funding (ts REAL, inst TEXT, rate REAL, next_ts REAL);
 CREATE TABLE IF NOT EXISTS hl_ctx_1m (ts INTEGER, coin TEXT, mark REAL, mid REAL, oracle REAL, funding REAL,
                                       oi REAL, day_vlm REAL, impact_bid REAL, impact_ask REAL);
+CREATE TABLE IF NOT EXISTS hl_spread (ts INTEGER, coin TEXT, bid REAL, ask REAL, bid_sz REAL, ask_sz REAL,
+                                      day_vlm REAL);
 """
 
 

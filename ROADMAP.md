@@ -13,6 +13,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | Fecha | Qué | Cómo |
 |---|---|---|
 | 22-12-2026 | Pieza C con una semana grabada; comparar v4 con v10; llenar la memoria del cerebro con la grabadora | `python research/mm_book.py --cada 30 · luego python research/mm_features.py · python research/brain_build.py grabadora · python research/brain_train.py --fuente grabadora · python research/mm_entry_book.py` |
+| 24-12-2026 | 🔁 ¿Microtransacciones en Hyperliquid? Spreads de una semana (regla fijada el 17-12 en ideas.json, mm-hyperliquid: ≥ 3 monedas con spread ≥ 9 pb en ≥ 30 % de las fotos) | `python research/hl_mm_spreads.py` |
 | 06-01-2027 | 🧠 Cerebro con la grabadora ampliada (~20 días): la prueba que cuenta de la fase 2 con libro | `python research/recorder_coverage.py · python research/brain_build.py grabadora · python research/brain_train.py --fuente grabadora · python research/mm_entry_book.py` |
 | 13-01-2027 | 🔁 Microtransacciones v2 (30 días) | `python -m edge_lab analizar market_maker_v2` |
 | 14-01-2027 | 🔁 Microtransacciones v3-v10 y adaptativa (expectativa fijada: v4 > v6 > v5; pares con y sin pausa parecidos; v10 = % por operación de la v4 con 2-3× rentabilidad y caídas; antes/después de la ejecución parcial) + repetir mm_cooldown.py y mm_trend.py | `python -m edge_lab comparar · y analizar market_maker_vN` |
@@ -84,8 +85,9 @@ Cuello de botella: la evidencia llega despacio (pocos sucesos al mes) y los cost
 `docs/palancas.md` recoge las decisiones de base (exchanges, comisiones, datos, instrumentos, dinero parado) con sus
 propuestas, y el investigador revisa una en cada tanda. **1b hecha el mismo día:** Binance cierra las cuentas de España el 31-12-2026, Bybit EU no ofrece perpetuos y MEXC
 está fuera; Hyperliquid sigue usable. Binance y Bybit quedan como fuentes de datos y sucesos, no para operar.
-**1a hecha (17-12):** parámetro `exchange: hyperliquid` en la plantilla de sucesos. Siguientes: **2a** microtransacciones con precios
-y comisiones de Hyperliquid · **3a** el VPS descarga los datos de Binance y Bybit para el investigador · **4a** IBS en
+**1a hecha (17-12):** parámetro `exchange: hyperliquid` en la plantilla de sucesos. **2a en medición:** una foto
+mostró spreads estrechos en Hyperliquid (0 de 25 mercados grandes con ≥ 6 pb; 5 de 30 medianos con ≥ 9 pb); el VPS
+mide los spreads cada 10 min y se decide el 24-12 con la regla `mm-hyperliquid`. Siguientes: **3a** el VPS descarga los datos de Binance y Bybit para el investigador · **4a** IBS en
 todo lo TradFi de Hyperliquid · confirmar qué ofrece OKX Europe.
 
 | # | Mejora | Qué es | Estado |
