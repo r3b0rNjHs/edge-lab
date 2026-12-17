@@ -795,3 +795,28 @@ o, si no había, de Bybit (public.bybit.com), solo si ya cotizaba 10 min antes. 
 
 **Conclusión:** que un exchange añada otro perpetuo de una moneda que ya cotiza no es noticia. Lo que podría mover el
 precio es abrir el **contado** a clientes nuevos; hacen falta más casos para saberlo.
+
+## 39. Altas de contado en exchanges grandes (17-12-2026) — `research/listing_spot.py`
+
+Idea `listado-contado-grande`, regla fijada antes (commit a806d0e). Primer aviso de alta de contado de cada moneda:
+Binance 231, Bybit 389, OKX 47 (su API solo da desde 06-2025), Upbit 48 (lo recogido hasta hoy). **182 medidos** con
+perpetuo que ya cotizaba (precios de Binance 139, OKX 24, Bybit 19), 2020-2026; corte 26-10-2025. Solo largo.
+
+| H | Mitad 1: media neta · mediana · t | Mitad 2: media neta · mediana · t |
+|---|---|---|
+| 15 min | +1,44 % · +0,08 % · +1,9 | +0,68 % · −0,20 % · +1,2 |
+| **1 h** | **+3,27 % · +0,26 % · +2,9** | **+1,03 % · +0,13 % · +1,0** |
+| 4 h | +2,64 % · +0,13 % · +1,5 | −0,33 % · −0,92 % · −0,3 |
+| 24 h | +0,92 % · −1,09 % · +0,8 | −0,87 % · −3,85 % · −0,1 |
+
+1→2: elegida 1 h → +1,03 % (×2 +0,83 %, mediana +0,13 %, t 1,04): **no cumple** (t < 2). 2→1: elegida 1 h → +3,27 %
+(t 2,94, mayor suceso 12 %): cumple. **No pasa**, pero la misma H gana en las dos mitades, con costes dobles y mediana
+positiva: el mejor indicio del laboratorio hasta hoy.
+
+- Por exchange (1 h): **Binance +4,94 %** (n=56), **Upbit +3,35 %** (n=36; con KRW +2,56 %, sin KRW +3,85 %), OKX
+  +0,33 %, Bybit −0,32 %. Lo que mueve el precio es el contado en Binance y Upbit.
+- 2026 (n=83): 1 h +1,69 %. A 24 h se devuelve (Upbit −5,5 %).
+- Poca fuga previa: 60 min antes +0,63 % de media, +0,13 % de mediana.
+
+**Siguiente paso fijado:** la confirmación con el resto del historial de Upbit (H = 1 h) cuando el recolector lo
+complete, y una variante en papel hacia delante (Binance y Upbit, largo 1 h, en Hyperliquid).
