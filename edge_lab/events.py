@@ -117,15 +117,22 @@ def parse_listing(title: str) -> tuple[str | None, list[str]]:
     return None, []
 
 
+STABLES = {"USDT", "USDC", "USD", "USDG", "USDE", "FDUSD", "PYUSD", "DAI", "USD1", "RLUSD", "EURC", "BTC", "ETH"}
+
+
 def parse_bybit(title: str) -> tuple[str | None, list[str]]:
-    """Anuncio de Bybit de la sección «New Listings»: tipo y monedas. Solo cuenta si el título lo dice claro."""
+    """Anuncio de Bybit de la sección «New Listings»: tipo y monedas. Solo cuenta un listado de cripto dicho claro:
+    fuera los perpetuos TradFi (acciones, materias primas), los de pre-mercado, las conversiones, el margen y las
+    monedas estables (títulos reales vistos en el VPS el 17-12-2026)."""
     t = title.strip()
-    if not re.search(r"\b(new|will list|listing|launch(?:es|ing)?|now available)\b", t, re.I):
+    if re.search(r"tradfi|pre-market|convert|margin|loan|delist|earn|launchpool|stock", t, re.I):
         return None, []
-    syms = list(dict.fromkeys(re.findall(r"\b([A-Z0-9]{2,15})(?:/)?USDT\b", t)))
+    if not re.search(r"\b(new (?:spot )?listing|to list|will list|now available)\b", t, re.I):
+        return None, []
+    syms = list(dict.fromkeys(re.findall(r"\b([A-Z0-9]{2,15})/?USDT\b", t)))
     if not syms:
         syms = list(dict.fromkeys(re.findall(r"\(([A-Z0-9]{2,15})\)", t)))
-    syms = [x for x in syms if x not in ("USDT", "USDC", "USD", "BTC", "ETH") and not x.isdigit()]
+    syms = [x for x in syms if x not in STABLES and not x.isdigit()]
     if not syms:
         return None, []
     return ("perpetuo" if re.search(r"perpetual|futures|contract", t, re.I) else "contado"), syms

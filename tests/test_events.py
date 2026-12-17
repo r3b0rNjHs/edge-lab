@@ -175,6 +175,13 @@ def test_parse_bybit_titles():
     assert parse_bybit("Baz Token (BAZ) is now available on Bybit Spot!") == ("contado", ["BAZ"])
     assert parse_bybit("Bybit Will Delist XYZUSDT Perpetual Contract")[0] is None
     assert parse_bybit("Maintenance notice") == (None, [])
+    # títulos reales del 17-12-2026
+    assert parse_bybit("New listing: Listing of IVVUSDT on Bybit TradFi Perpetual on Dec 17, 2026, 11:00AM UTC")[0] is None
+    assert parse_bybit("New listing: XPDUSDT TradFi Perpetual Contract, with up to 100x leverage")[0] is None
+    assert parse_bybit("Bybit to List Global Dollar (USDG) on Spot")[0] is None
+    assert parse_bybit("Bybit to List Foo Network (FOO) on Spot") == ("contado", ["FOO"])
+    assert parse_bybit("Bybit to convert PREDICTUSDT Pre-Market Perpetual Contract to Standard Perpetual Contract")[0] is None
+    assert parse_bybit("4 New Assets Available on Margin Trading, Crypto Loans, BNPL, Institutional Loan")[0] is None
 
 
 def test_bybit_source_first_read_only_records(tmp_path):
