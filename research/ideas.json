@@ -541,6 +541,17 @@
       "resultado": "No pasa (RESULTS §34), pero es el indicio más fuerte de la familia «sucesos». 489 cliffs ≥ 1 % en 95 monedas (10-2020 → 12-2026, corte 10-11-2025). D−7 → D+2 (corto moneda + largo BTC) sale elegida en los dos sentidos: mitad 1 +5,06 % (mediana +5,85 %, t 5,2); mitad 2 +0,75 % (mediana +3,77 %, t 0,66) → falla t en la mitad reciente. Control con días al azar de las mismas monedas: el desbloqueo añade +3,7 pp (mitad 1) y +0,9 pp (mitad 2) sobre la caída normal de las altcoins frente a BTC. El efecto es real pero se ha estrechado, y la media de la mitad 2 la hunden unas pocas subidas fuertes (media muy por debajo de la mediana).",
       "donde": "research/token_unlocks.py",
       "origen": "MAPA: territorio desbloqueos"
+    },
+    {
+      "id": "desbloqueos-papel",
+      "fecha": "2026-12-17",
+      "familia": "sucesos",
+      "idea": "Prueba hacia delante de `desbloqueos` (RESULTS §34) con la configuración elegida en los dos sentidos: D−7 → D+2.",
+      "regla": "edge_lab/strategies/token_unlocks.py, en papel, sin tocar la regla de §34. Una vez al día se leen los calendarios públicos de DefiLlama (mismo filtro: cliffs sumados por moneda y día UTC, ≥ 1 % del maxSupply, nunca el primer cliff de la moneda; símbolo por CoinGecko; perpetuo USDT en OKX). Entrada: el día D−7 (UTC), en la primera comprobación entre las 00:00 y las 12:00 UTC (si no, ese suceso no cuenta): corto 10 $ en la moneda y largo 10 $ en BTC, al precio last de OKX. Salida: en la primera comprobación a partir de las 00:00 UTC del día D+3 (cierre de D+2). Como mucho 5 sucesos abiertos a la vez (100 $ de capital). Costes: comisión taker en las 4 patas + 5 pb de deslizamiento por lado en la moneda (≈ 30 pb ida y vuelta, como §34) y, a diferencia de §34, se cobra o paga el funding real de las dos patas. Pasa con ≥ 40 sucesos cerrados si: media neta > 0, mediana > 0, t ≥ 2 sobre medias por día de entrada y peor caída mejor que −25 %.",
+      "estado": "papel",
+      "resultado": "",
+      "donde": "edge_lab/strategies/token_unlocks.py",
+      "origen": "§34"
     }
   ]
 }
