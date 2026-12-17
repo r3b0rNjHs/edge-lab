@@ -590,3 +590,26 @@ entradas reales únicas de v4 y v7 (15-12 18:04 → 17-12 04:15 UTC), con la sal
 **Conclusión:** no pasa la regla (ninguno llega a t ≥ 2). Indicio de que cualquier stop más ajustado pierde menos que
 el 10 %, pero ninguno convierte la v4 en ganadora. La prueba de verdad ya está en papel: v5 (stop 0) y v6 (20 pb),
 revisión del 14-01-2027.
+
+## 29. Microtransacciones sin monedas nuevas o de poco volumen (17-12-2026) — `research/mm_coin_filter.py`
+
+Idea `mm-filtro-monedas-nuevas` (propuesta del investigador el 17-12), regla fijada antes en `research/ideas.json`
+(commit e66a890). Operaciones reales cerradas de v2-v10 y adaptativa (1.792, 10 monedas, copia del 17-12 04:20 UTC), sin
+simular salidas: se quitan las que cumple el filtro.
+
+| Filtro | Quita | Pérdidas < −5 % quitadas | Ganancia quitada | v4 (todas −0,415) | Veredicto |
+|---|---|---|---|---|---|
+| listado < 7 / 14 / 30 días | 8 (0,4 %) | 0 de 14 | 0,4 % | −0,415 | no pasa |
+| volumen 24 h < 10 M$ | 807 (45 %) | 0 de 14 | 47 % | −0,473 | no pasa |
+| volumen 24 h < 20 M$ | 1.289 (72 %) | 5 de 14 | 75 % | −0,289 | no pasa (c) |
+| volumen 24 h < 50 M$ | 1.426 (80 %) | 8 de 14 | 83 % | −0,198 | no pasa (c) |
+
+**Conclusión:** no pasa. Las pérdidas grandes (5 sucesos distintos) caen en monedas con 139-630 días de listado y
+11-78 M$ de volumen: ni nuevas ni pequeñas. Filtrar por volumen es casi dejar de operar.
+
+**Hallazgo aparte (importante):** en el conjunto, los cierres maker ganan +1,21 (1.232) y los taker-stop pierden −4,34
+(556). Con stop ancho (v4, v7, v10) la pérdida se concentra en pocas operaciones del −10 % (la v4 sin ellas: +0,095);
+con stop ajustado (v2, v3, v5, v8, v9) se reparte en muchas pequeñas y tampoco llega a positivo. Es la misma selección
+adversa vista de dos maneras: ninguna regla de salida ni de moneda la quita. Lo que falta es decidir **cuándo** cotizar
+(el cerebro, revisión de la sombra el 14-01-2027, y la grabadora ampliada el 06-01).
+

@@ -447,9 +447,11 @@
    "familia": "microtransacciones",
    "idea": "No operar en monedas recién listadas o con poco volumen: el investigador (diario 17-12) ve que los −10 % caen en monedas pequeñas (GRVT, JELLYJELLY, O)",
    "regla": "Sobre las operaciones REALES cerradas de todas las versiones de microtransacciones (v2-v10, adaptativa y variantes), sin simular salidas: se quitan las que cumplen el filtro y se compara la suma neta de las que quedan con la de todas (research/mm_coin_filter.py). Filtros (6 contados): antigüedad del listado en OKX al entrar < 7, < 14 o < 30 días; volumen en USDT de las 24 h ANTERIORES a la entrada (velas de 1 h de OKX) < 10, < 20 o < 50 M$. Pasa un filtro si: (a) en la v4 mejora la suma en las DOS mitades (corte por fecha de entrada) con comisiones ×1 y ×2; (b) mejora en las dos mitades en al menos 2/3 de las versiones con ≥ 30 operaciones; (c) quita al menos la mitad de las pérdidas < −5 % y como mucho el 30 % de la ganancia bruta de las ganadoras (todas las versiones juntas). Con menos de 30 pérdidas < −5 % es un indicio. Si pasa, como mucho 2 variantes al genoma o una versión nueva; no cambia ninguna versión en marcha.",
-   "estado": "probando",
-   "resultado": "",
-   "donde": "research/mm_coin_filter.py",
+   "estado": "descartada",
+   "resultado": [
+    "No pasa (indicio: 14 pérdidas < −5 %, que son solo 5 sucesos distintos repetidos en v4/v7/v10/adaptativa). Las monedas de las pérdidas grandes NO son nuevas (O 182 días, GRVT 139, JELLYJELLY 630) ni de poco volumen (11-78 M$ en las 24 h previas; O es de las de más volumen). Antigüedad: solo quita 8 operaciones (STRN) y 0 pérdidas grandes. Volumen < 20-50 M$: quita el 72-80 % de las operaciones y el 75-83 % de la ganancia; falla (c). Hallazgo aparte: en TODAS las versiones lo que pierden los cierres taker-stop (556, −4,34) supera lo que ganan los maker (1232, +1,21). Con stop ancho (v4/v7/v10) son pocas pérdidas grandes (la v4 sin ellas: +0,095); con stop ajustado (v2/v3/v5/v8/v9) son muchas pequeñas y ninguna versión llega a positivo. El problema es la selección adversa al entrar, no la salida ni la moneda: lo que falta es decidir CUÁNDO cotizar (cerebro, sombra 14-01)."
+   ],
+   "donde": "research/mm_coin_filter.py · research/RESULTS.md §29",
    "origen": "investigador"
   }
  ]
