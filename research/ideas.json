@@ -596,6 +596,17 @@
       "resultado": "No pasa (RESULTS §37): las 24 configuraciones pierden después de costes. Lo que hay en bruto (±5 a ±15 pb por operación) es menor que los 20 pb de costes y CAMBIA DE SIGNO según el periodo: de junio a septiembre ganaba la reversión (24 h → 24 h +15 pb en bruto), de septiembre a diciembre el momento (+9 pb). Tras el 10 % de peores 24 h del mercado (−6,7 % de media), las 24 h siguientes van +0,11 % frente a −0,36 % del resto: las caídas no siguen; salirse tras una caída no evita nada.",
       "donde": "research/momentum_6h.py",
       "origen": "mejora 6 del plan (17-12)"
+    },
+    {
+      "id": "mm-hyperliquid",
+      "fecha": "2026-12-17",
+      "familia": "microtransacciones",
+      "idea": "Palanca 2a (docs/palancas.md): microtransacciones donde se podría operar desde España. Hyperliquid cobra 0,015 % de maker (OKX 0,02 %), así que el spread mínimo baja de 12 a 9 pb (3× las dos comisiones de maker). Una foto del 17-12 a las ~18 UTC: de 25 mercados con ≥ 5 M$/día ninguno tenía spread ≥ 6 pb; de 30 con 1-5 M$/día, 5 tenían ≥ 9 pb (NOT 31, EIGEN 13, PURR 11, CASHCAT 10, MON 9,5). Medir una semana antes de construir nada.",
+      "regla": "Medidor en el VPS (tabla hl_spread de la grabadora): cada 10 min, mejor compra y venta de los perpetuos de cripto de Hyperliquid con ≥ 1 M$/día. Revisión el 24-12-2026 con research/hl_mm_spreads.py sobre los días completos grabados (≥ 5). Una moneda «sirve» si tiene ≥ 1 M$/día de media y spread ≥ 9 pb en ≥ 30 % de las fotos. Se construye una versión de microtransacciones en papel para Hyperliquid solo si sirven ≥ 3 monedas. Si no, descartada y se apunta en el MAPA. Fijada antes de tener datos.",
+      "estado": "pendiente",
+      "resultado": null,
+      "donde": null,
+      "origen": null
     }
   ]
 }
