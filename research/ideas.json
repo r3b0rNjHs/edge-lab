@@ -464,6 +464,17 @@
    "resultado": "No pasa: con las velas no se distingue qué entradas acabarán en stop. AUC de prueba 0,42-0,56 en los dos sentidos (regla ≥ 0,58); la logística y la mejor variable sola, ≈ 0,49. La suma 'mejora' algo al quitar el 20 % de las entradas, pero solo porque la entrada media pierde (quitar al azar también mejoraría): por eso la regla exigía el AUC. 155 tóxicas de 729 entradas (106 y 49 por mitad): evidencia en la mitad 2, indicio en la 1. Cuadra con brain-bars (AUC ≈ 0,5 con 30 días de velas): la selección adversa no se ve en las velas de 1 min. Lo siguiente es el libro y el flujo (OFI, desequilibrio, VPIN) con la grabadora: 22-12 indicio, 06-01 la prueba (brain-book, mm-toxic-flow).",
    "donde": "research/mm_entry_timing.py · research/RESULTS.md §30",
    "origen": "conversación"
+  },
+  {
+   "id": "mm-cuando-cotizar-libro",
+   "fecha": "2026-12-17",
+   "familia": "microtransacciones",
+   "idea": "Lo mismo que mm-cuando-cotizar-velas pero con el libro de órdenes y el flujo de los segundos anteriores (grabadora): ¿se ve antes de entrar qué entradas reales acabarán en stop?",
+   "regla": "Se ejecuta en el VPS (la grabadora no se copia): research/mm_entry_book.py. Datos: entradas reales únicas (moneda, lado, tramo de 5 s) de todas las versiones de microtransacciones con libro grabado en los 900 s anteriores; 'tóxica' = acabó en taker-stop en la mayoría de las versiones que la tomaron. Variables SOLO de edge_lab/brain/features.py (snapshot sin contexto: velas construidas desde la grabadora + libro y flujo + derivadas), calculadas en t = entrada − 2 s (lo que se habría visto a tiempo de retirar la orden). Corte por la mediana de la fecha; entrenar en una mitad y probar en la otra, en los dos sentidos. Modelos (2, contados): la logística de edge_lab/brain/model.py con todas las variables, y la mejor variable de libro/flujo sola elegida en la mitad de entrenamiento. Referencia: la misma logística solo con las variables de velas, sobre las mismas entradas. En prueba no se toma el 20 % más tóxico (umbral de entrenamiento). Pasa un modelo si en los DOS sentidos: (a) AUC ≥ 0,58 y mayor que el de la referencia de velas; (b) la suma neta real de todas las versiones en la mitad de prueba mejora con comisiones ×1 y ×2 y MÁS que el percentil 95 de quitar el mismo número de entradas al azar (500 sorteos); (c) mejora en ≥ 2/3 de las versiones con ≥ 30 operaciones en esa mitad; (d) quita ≤ 30 % de la ganancia de las ganadoras. Sin decisión si hay < 200 entradas con libro o < 30 tóxicas en alguna mitad: entonces dice 'esperar'. Primera mirada el 22-12 (indicio); la que cuenta, el 06-01-2027. Si pasa, no cambia nada en marcha: se propone como versión nueva en papel que deja de cotizar cuando el modelo lo marca.",
+   "estado": "pendiente",
+   "resultado": "Revisión el 22-12-2026 (indicio) y el 06-01-2027",
+   "donde": "research/mm_entry_book.py",
+   "origen": "conversación"
   }
  ]
 }
