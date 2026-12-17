@@ -695,3 +695,27 @@ que perpetuo (1 h +4,40 % frente a +0,83 %). Deriva de los 60 min previos: media
 **Conclusión:** la ventaja existió hasta 2025 y desapareció en 2026: ahora el precio ya ha reaccionado antes de que
 podamos entrar a los 2 min, y lo que sigue es devolución. Límites: solo monedas que hoy tienen perpetuo en OKX (las
 retiradas no están), ~38 sucesos por mitad, deslizamiento real tras un anuncio probablemente mayor de lo supuesto.
+
+## 34. Desbloqueos de tokens (17-12-2026) — `research/token_unlocks.py`
+
+Idea `desbloqueos`, regla fijada antes (commit dccca2d). Cliffs de los calendarios públicos de DefiLlama (367
+protocolos), con tamaño ≥ 1 % del suministro máximo y perpetuo en OKX: 489 sucesos en 95 monedas (10-2020 → 12-2026,
+corte 10-11-2025). Corto en la moneda + largo en BTC del mismo importe, costes ×1 = 30 pb.
+
+| D−k → D+m | Mitad 1: media · mediana · t | Mitad 2: media · mediana · t |
+|---|---|---|
+| 7 → +2 | **+5,06 % · +5,85 % · +5,2** | **+0,75 % · +3,77 % · +0,7** |
+| 7 → 0 | +4,30 % · +4,67 % · +5,0 | +0,61 % · +2,37 % · +0,8 |
+| 3 → 0 | +2,38 % · +3,00 % · +3,7 | +0,49 % · +1,73 % · +1,3 |
+| 1 → 0 | +1,49 % · +1,76 % · +3,2 | −0,32 % · +0,33 % · +0,4 |
+
+D−7 → D+2 sale elegida en los dos sentidos; en la mitad 2 la media es positiva también con ×2 (+0,45 %) y la mediana
+alta, pero t = 0,66: **no pasa**. Cuanto antes se entra, mejor (k = 7 > 3 > 1): el efecto empieza días antes.
+**Control (informativo, `token_unlocks_control.py`):** la misma ventana en días al azar de las mismas monedas (±180 d,
+sin desbloqueos a menos de 15 d) también gana, porque las altcoins caen frente a BTC; el desbloqueo añade +3,7 pp en la
+mitad 1 y +0,9 pp en la mitad 2 (7 → 0: +3,1 y +1,2). Sin cubrir con BTC: 7 → +2 +3,42 % en todo el periodo.
+
+**Conclusión:** el efecto existe y no lo explica solo la caída general de las altcoins, pero se ha estrechado mucho en
+el último año y la mitad reciente tiene colas grandes (unas pocas subidas fuertes hunden la media). Es el mejor indicio
+de la familia «sucesos». Límites: DefiLlama puede haber documentado calendarios a posteriori; solo monedas con perpetuo
+en OKX hoy; sin el funding de los cortos; hora del desbloqueo redondeada al día.
