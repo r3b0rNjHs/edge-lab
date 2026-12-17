@@ -46,6 +46,10 @@ META = {
     "ibs_hl_ewy": ("Hyperliquid: perpetuo xyz:EWY", 50, "26 años del ETF + réplica del perpetuo (RESULTS §21, §23)"),
     "ibs_hl_intc": ("Hyperliquid: perpetuo xyz:INTC", 50, "45 años de la acción, robustez (RESULTS §24)"),
     "ibs_hl_smh": ("Hyperliquid: perpetuo xyz:SMH", 50, "26 años del ETF + réplica del perpetuo (RESULTS §24, §40)"),
+    "ibs_hl_soxl": ("Hyperliquid: perpetuo xyz:SOXL", 50, "16 años del ETF ×3 + réplica del perpetuo (RESULTS §41)"),
+    "ibs_hl_baba": ("Hyperliquid: perpetuo xyz:BABA", 50, "12 años de la acción + réplica del perpetuo (RESULTS §41)"),
+    "vix_hl_soxl": ("Hyperliquid: perpetuo xyz:SOXL", 50, "16 años del ETF ×3 + réplica del perpetuo (RESULTS §41)"),
+    "vix_hl_lite": ("Hyperliquid: perpetuo xyz:LITE", 50, "11 años de la acción + réplica del perpetuo (RESULTS §41)"),
     "rev_hl_tsla": ("Hyperliquid: perpetuo xyz:TSLA", 50, "16 años de la acción, robustez (RESULTS §24)"),
     "ibs": ("Interactive Brokers: micro futuro MNQ (+ CFD/UCITS para SMH)", 3000, "26 años (RESULTS §21)"),
 }

@@ -103,3 +103,23 @@ def test_semis_variant_trades_xyz_smh(tmp_path):
     assert s.apply("2026-12-18", 0.2, 455.0, 455.3, H.FEE_GROWTH, t("2026-12-18", 15, 58, 30)) == "buy"
     assert "HL:xyz:SMH" in s.account.positions
     assert s.summary(0)["title"] == "📊 IBS semiconductores en Hyperliquid"
+
+
+def test_vix_ratio_and_vix_strategy(tmp_path):
+    assert H.vix_ratio([20.0] * 9, 22.0) == 22.0 / ((20 * 9 + 22) / 10)
+    assert H.vix_ratio([20.0] * 5, 22.0) is None
+    led = Ledger(tmp_path / "l.sqlite")
+    s = H.VixHlSoxlStrategy(led, MarketState(), None, None, 100.0)
+    assert not s.wants(1.05) and s.wants(1.15)
+    assert s.apply("2026-12-18", 1.15, 99.9, 100.0, H.FEE_GROWTH, t("2026-12-18", 15, 58, 30)) == "buy"
+    assert "HL:xyz:SOXL" in s.account.positions
+    bars = [(t(f"2026-12-{d:02d}", 16, 0, 0), 0, 0, 0, 20.0 if d < 17 else 25.0) for d in range(1, 18)]
+    sig = s.official_signals(bars)
+    assert s.wants(sig["2026-12-17"]) and not s.wants(sig["2026-12-16"])
+
+
+def test_baba_trend_filter():
+    s = H.IbsHlBabaStrategy.__new__(H.IbsHlBabaStrategy)
+    assert s.filtered(0.1, [100.0] * 199, 110.0) == 0.1   # sobre la media: vale el IBS
+    assert s.filtered(0.1, [100.0] * 199, 90.0) == 1.0    # bajo la media: no compra
+    assert s.filtered(0.1, [100.0] * 50, 110.0) is None   # sin historia suficiente

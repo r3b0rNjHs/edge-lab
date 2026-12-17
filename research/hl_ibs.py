@@ -11,13 +11,15 @@ Uso: python -m research.hl_ibs <carpeta con los JSON de Hyperliquid> [carpeta de
 from __future__ import annotations
 
 import json
+import os
 import sys
 from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
 
-from research.scanner.strategies import ibs, rsi2
+from research.scanner import strategies as S
+from research.scanner.strategies import ibs, rsi2, vix_spike
 from research.scanner import run as R
 
 NY = ZoneInfo("America/New_York")
@@ -52,7 +54,14 @@ def main() -> None:
              # único otro par aprobado en el escáner con perpetuo equivalente en xyz (RESULTS §23)
              ("Corea (EWY) IBS < 0,3", "EWY", "xyz_EWY", lambda df: ibs(df, 0.3, False)),
              # §24: 2.º más robusto del escáner; xyz:SMH existe desde 06-2026 (idea ibs-smh-hl, §40)
-             ("Semiconductores (SMH) IBS < 0,3", "SMH", "xyz_SMH", lambda df: ibs(df, 0.3, False))]
+             ("Semiconductores (SMH) IBS < 0,3", "SMH", "xyz_SMH", lambda df: ibs(df, 0.3, False)),
+             # robustos de la ronda 4 del escáner (idea escaner-ronda4-xyz, §41)
+             ("SOXL IBS < 0,1", "SOXL", "xyz_SOXL", lambda df: ibs(df, 0.1, False)),
+             ("SOXL VIX alto (k 0,1)", "SOXL", "xyz_SOXL", lambda df: vix_spike(df, 0.1)),
+             ("LITE VIX alto (k 0,2)", "LITE", "xyz_LITE", lambda df: vix_spike(df, 0.2)),
+             ("BABA IBS < 0,2 con filtro", "BABA", "xyz_BABA", lambda df: ibs(df, 0.2, True))]
+    if os.path.exists(f"{yf}/_VIX.csv"):
+        S.VIX = pd.read_csv(f"{yf}/_VIX.csv", index_col=0, parse_dates=True).close
     for name, sym, perp, sig in cases:
         if only and sym not in only:
             continue

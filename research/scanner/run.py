@@ -41,6 +41,9 @@ COST = {"indice": 0.00003, "sector": 0.0001, "bonos": 0.0001, "materia": 0.00015
         # ronda 3: acciones en el perpetuo de Hyperliquid con modo crecimiento (0,009 %) + medio diferencial
         # de impacto medido el 14-12-2026 (1-9 pb) -> 0,04 % por lado; MSTR sin modo crecimiento -> 0,10 %
         "accion": 0.0004}
+ROUND4_MARKETS = {"MRNA", "PANW", "BE", "WDC", "BABA", "BB", "LITE", "LLY", "AAOI", "NFLX", "CRWD", "GME", "IBM",
+                  "COST", "IREN", "RKLB", "HIMS", "ARM", "SOXL", "SOXS", "TQQQ", "KORU", "000660.KS", "005930.KS",
+                  "005380.KS", "9984.T"}
 US_MARKETS = {"SPY", "QQQ", "IWM", "DIA", "XLE", "XLF", "XLK", "XLV", "XLU", "VNQ", "XLI", "XLP", "XLY", "XLB",
               "SMH", "IBB", "KRE", "GDX"}
 ETF_INDEX = {"EEM", "EWZ", "FXI", "EWY"}  # índices de países que solo se operan con ETF
@@ -176,7 +179,7 @@ def main() -> None:
                 "anual_mantener_valid": round(ann(bh[split:], ppy), 4), "t_valid": round(t, 2), "p_valid": p,
                 "exposicion": round(float((best_r[split:] != 0).mean()), 2),
                 "valid_años": round((df.index[-1] - split).days / 365.25, 1),
-                "ronda": 3 if (fam in ROUND3 or m["class"] == "accion") else
+                "ronda": 4 if sym in ROUND4_MARKETS else 3 if (fam in ROUND3 or m["class"] == "accion") else
                          1 if (sym in ROUND1_MARKETS or m["source"] != "yahoo") and fam not in ROUND2 else 2,
             })
     res = pd.DataFrame(rows)
@@ -188,10 +191,10 @@ def main() -> None:
     res["aprobado"] = res.fdr_ok & (res.sharpe_diseño > 0) & (res.sharpe_valid > res.sharpe_mantener_valid.clip(lower=0))
     res = res.sort_values(["aprobado", "fdr_ok", "t_valid"], ascending=False)
     res.to_csv(os.path.join(D, "resultados.csv"), index=False)
-    for rnd in (1, 2, 3):
+    for rnd in (1, 2, 3, 4):
         sub = res[res.ronda == rnd]
         print(f"Ronda {rnd}: {len(sub)} pares, {int(sub.fdr_ok.sum())} significativos y {int(sub.aprobado.sum())} aprobados "
-              "con la corrección sobre TODO (rondas 1-3)")
+              "con la corrección sobre TODO (rondas 1-4)")
     print("10 menores p de validación:", ", ".join(f"{r.mercado}/{r.familia} p={r.p_valid:.4f}"
                                                for r in res[res.confirmatorio].nsmallest(10, "p_valid").itertuples()))
 

@@ -81,6 +81,7 @@ class IbsHlStrategy:
     MAX_DD = MAX_DD
     DD_HIST = "−16 %"
     TRADES_HINT = "~4 meses"
+    OFFICIAL_RNG = "3mo"  # velas diarias para la señal oficial
 
     # --- señal (se redefine en las variantes) ---
     def wants(self, x: float) -> bool:
@@ -250,7 +251,7 @@ class IbsHlStrategy:
         if not pending:
             return
         try:
-            bars = await self.yahoo.bars(self.SIGNAL_SYM, interval="1d", rng="3mo")
+            bars = await self.yahoo.bars(self.SIGNAL_SYM, interval="1d", rng=self.OFFICIAL_RNG)
         except Exception as e:  # noqa: BLE001
             log.warning("[%s] velas diarias: %s", self.NAME, e)
             return
@@ -392,3 +393,125 @@ class ReversalHlTeslaStrategy(IbsHlStrategy):
                 out[datetime.fromtimestamp(ts, NY).date().isoformat()] = z
             closes.append(c)
         return out
+
+
+class IbsHlSoxlStrategy(IbsHlStrategy):
+    """IBS < 0,1 en SOXL (semiconductores ×3): señal con el ETF SOXL y ejecución en xyz:SOXL (RESULTS §41)."""
+    NAME = "ibs_hl_soxl"
+    COIN = "xyz:SOXL"
+    INST = "HL:xyz:SOXL"
+    SIGNAL_SYM = "SOXL"
+    LABEL = "SOXL ×3 (perpetuo)"
+    TITLE = "📊 IBS SOXL en Hyperliquid"
+    THR = 0.1
+    MIN_TRADES = 20
+    MAX_DD = -0.6
+    DD_HIST = "−43 %"
+    TRADES_HINT = "~9 meses; unas 26 al año"
+
+
+class IbsHlBabaStrategy(IbsHlStrategy):
+    """IBS < 0,2 en Alibaba solo con el cierre sobre su media de 200 sesiones: señal con BABA y ejecución en
+    xyz:BABA (RESULTS §41). Fuera de la tendencia la señal vale 1 (no compra)."""
+    NAME = "ibs_hl_baba"
+    COIN = "xyz:BABA"
+    INST = "HL:xyz:BABA"
+    SIGNAL_SYM = "BABA"
+    LABEL = "Alibaba (perpetuo)"
+    TITLE = "📊 IBS Alibaba en Hyperliquid"
+    THR = 0.2
+    SMA = 200
+    MIN_TRADES = 12
+    MAX_DD = -0.2
+    DD_HIST = "−11 %"
+    TRADES_HINT = "~9 meses; unas 16 al año"
+    OFFICIAL_RNG = "2y"
+
+    def filtered(self, x: float, closes: list[float], last: float) -> float | None:
+        if len(closes) < self.SMA - 1:
+            return None
+        sma = (sum(closes[-(self.SMA - 1):]) + last) / self.SMA
+        return x if last > sma else 1.0
+
+    async def live_signal(self, now: float) -> tuple[str, float] | None:
+        minute = await self.yahoo.bars(self.SIGNAL_SYM, interval="1m", rng="1d")
+        s = session_ibs(minute, now)
+        if s is None:
+            return None
+        daily = await self.yahoo.bars(self.SIGNAL_SYM, interval="1d", rng="2y")
+        closes = [b[4] for b in daily if datetime.fromtimestamp(b[0], NY).date().isoformat() < s[0]]
+        x = self.filtered(s[1], closes, minute[-1][4])
+        return (s[0], x) if x is not None else None
+
+    def official_signals(self, bars: list) -> dict[str, float]:
+        out, closes = {}, []
+        for ts, _o, h, l, c in bars:
+            if h > l:
+                x = self.filtered((c - l) / (h - l), closes, c)
+                if x is not None:
+                    out[datetime.fromtimestamp(ts, NY).date().isoformat()] = x
+            closes.append(c)
+        return out
+
+
+def vix_ratio(closes: list[float], last: float, n: int = 10) -> float | None:
+    """VIX de ahora entre su media de n cierres (hoy incluido), como `vix_spike` en research/scanner/strategies.py."""
+    px = list(closes[-(n - 1):]) + [last]
+    if len(px) < n:
+        return None
+    return last / (sum(px) / n)
+
+
+class VixHlStrategy(IbsHlStrategy):
+    """«VIX alto»: comprado mientras el VIX esté más de k por encima de su media de 10 días (miedo que suele
+    revertir). Señal con el VIX a las 15:58 y ejecución en el perpetuo (RESULTS §41)."""
+    SIGNAL_SYM = "^VIX"
+    SIG = "VIX/media 10 d"
+
+    def wants(self, x: float) -> bool:
+        return x > self.THR
+
+    async def live_signal(self, now: float) -> tuple[str, float] | None:
+        minute = await self.yahoo.bars(self.SIGNAL_SYM, interval="1m", rng="1d")
+        s = session_ibs(minute, now)  # solo para saber si hay sesión hoy con datos recientes
+        if s is None:
+            return None
+        daily = await self.yahoo.bars(self.SIGNAL_SYM, interval="1d", rng="3mo")
+        closes = [b[4] for b in daily if datetime.fromtimestamp(b[0], NY).date().isoformat() < s[0]]
+        r = vix_ratio(closes, minute[-1][4])
+        return (s[0], r) if r is not None else None
+
+    def official_signals(self, bars: list) -> dict[str, float]:
+        out, closes = {}, []
+        for ts, _o, _h, _l, c in bars:
+            r = vix_ratio(closes, c)
+            if r is not None:
+                out[datetime.fromtimestamp(ts, NY).date().isoformat()] = r
+            closes.append(c)
+        return out
+
+
+class VixHlSoxlStrategy(VixHlStrategy):
+    NAME = "vix_hl_soxl"
+    COIN = "xyz:SOXL"
+    INST = "HL:xyz:SOXL"
+    LABEL = "SOXL ×3 con VIX alto (perpetuo)"
+    TITLE = "😨 VIX alto → SOXL en Hyperliquid"
+    THR = 1.1
+    MIN_TRADES = 12
+    MAX_DD = -0.6
+    DD_HIST = "−54 %"
+    TRADES_HINT = "~10 meses; unas 15 al año"
+
+
+class VixHlLiteStrategy(VixHlStrategy):
+    NAME = "vix_hl_lite"
+    COIN = "xyz:LITE"
+    INST = "HL:xyz:LITE"
+    LABEL = "Lumentum con VIX alto (perpetuo)"
+    TITLE = "😨 VIX alto → Lumentum en Hyperliquid"
+    THR = 1.2
+    MIN_TRADES = 10
+    MAX_DD = -0.25
+    DD_HIST = "−14 %"
+    TRADES_HINT = "~17 meses; unas 7 al año"

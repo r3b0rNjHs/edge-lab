@@ -660,8 +660,8 @@
       "donde": "research/scanner/ (data.py, run.py, robust.py) + research/hl_ibs.py",
       "idea": "Ronda 4 del escáner universal con los subyacentes de los mercados xyz de Hyperliquid con ≥ 1 M$/día que el escáner aún no tenía: MRNA, PANW, BE, WDC, BABA, BB, LITE, LLY, AAOI, NFLX, CRWD, GME, IBM, COST, IREN, RKLB, HIMS, ARM, SK Hynix (000660.KS), Samsung (005930.KS), Hyundai (005380.KS), SoftBank (9984.T), SOXL, SOXS, TQQQ, KORU. Las materias primas, XLE, TLT y EWZ ya pasaron por la ronda 2 y no fueron robustas; las divisas siguen excluidas (Yahoo desfasado).",
       "regla": "Mismo protocolo que §24 sin tocar nada: todas las familias, 60 % diseño / 40 % validación, coste «accion» 0,04 %/lado (todas tienen modo crecimiento el 17-12), Benjamini-Hochberg al 10 % sobre TODOS los pares confirmatorios de las rondas 1-4 juntas (más exigente), aprobado = FDR + diseño > 0 + validación > mantener; después robust.py (t de momento > 2, costes ×3 > mantener y > 0, Sharpe > 0 en los tres tercios). Pares con < 3 años de validación: solo exploratorios, no pasan. Un robusto de la ronda 4 pasa a papel solo si además: perpetuo xyz ≥ 1 M$/día, y réplica como §40 (correlación diaria ≥ 0,99 —0,98 para acciones de Asia por el desfase horario—, diferencia media en ±2 pb/día, ≥ 60 días de bolsa) y validación con los costes reales del perpetuo con Sharpe > mantener y > 0. Sesgo de supervivencia: son las acciones que hoy cotizan; por eso cuenta la prueba de momento.",
-      "estado": "pendiente",
-      "resultado": null
+      "estado": "papel",
+      "resultado": "§41: 16 aprobados, 4 robustos; los 4 pasan réplica y costes del perpetuo → papel: ibs_hl_soxl, vix_hl_soxl, vix_hl_lite, ibs_hl_baba. SOXL repite la idea de SMH con ×3; las dos de VIX comparten señal."
     }
   ]
 }

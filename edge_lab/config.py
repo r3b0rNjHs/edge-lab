@@ -105,7 +105,7 @@ class Settings:
             summary_hour=int(env("EDGE_SUMMARY_HOUR", "9")),
             weekly_day=int(env("EDGE_WEEKLY_DAY", "6")),
             hl_live=_csv(env("EDGE_HL_LIVE", "BTC,ETH,SOL,HYPE,xyz:XYZ100,xyz:SP500,xyz:GOLD,xyz:SILVER,xyz:CL,"
-                                             "xyz:JP225,xyz:NVDA,xyz:TSLA,xyz:EWY,xyz:INTC,xyz:SMH")),
+                                             "xyz:JP225,xyz:NVDA,xyz:TSLA,xyz:EWY,xyz:INTC,xyz:SMH,xyz:SOXL,xyz:BABA,xyz:LITE")),
             hl_radar_min_volume=float(env("EDGE_HL_RADAR_MIN_VOLUME", "500000")),
             news_enabled=env("EDGE_NEWS", "1") not in ("0", "false", "no"),
             disk_min_free_gb=float(env("EDGE_DISK_MIN_FREE_GB", "5")),

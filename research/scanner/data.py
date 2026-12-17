@@ -23,6 +23,10 @@ import pandas as pd
 OUT = os.path.join(os.path.dirname(__file__), "..", "work", "scanner")
 
 # símbolo de Yahoo -> (nombre, clase de activo, cómo se operaría)
+ROUND4 = [(t, t, t) for t in ("MRNA", "PANW", "BE", "WDC", "BABA", "BB", "LITE", "LLY", "AAOI", "NFLX", "CRWD",
+                                "GME", "IBM", "COST", "IREN", "RKLB", "HIMS", "ARM", "SOXL", "SOXS", "TQQQ", "KORU")] + [
+    ("000660.KS", "SK Hynix", "SKHX"), ("005930.KS", "Samsung", "SMSN"), ("005380.KS", "Hyundai", "HYUNDAI"),
+    ("9984.T", "SoftBank", "SOFTBANK")]
 YAHOO = {
     # índices de EE. UU. y sectores (ETF como referencia; se operaría con micro futuros del CME o el ETF)
     "SPY": ("S&P 500", "indice", "CME MES / ETF"), "QQQ": ("Nasdaq-100", "indice", "CME MNQ / ETF"),
@@ -67,6 +71,8 @@ YAHOO = {
     **{t: (t, "accion", "Hyperliquid xyz:" + t) for t in (
         "NVDA", "MU", "GOOGL", "META", "TSLA", "AAPL", "INTC", "ORCL", "AMD", "MSFT", "AMZN", "MSTR", "MRVL",
         "TSM", "AVGO", "COIN", "PLTR", "HOOD", "DELL", "NET")},
+    # ronda 4 (17-12-2026, idea escaner-ronda4-xyz): subyacentes nuevos de xyz con >= 1 M$/día
+    **{t: (n, "accion", "Hyperliquid xyz:" + x) for t, n, x in ROUND4},
     # índice de volatilidad: solo como señal para la familia «VIX alto» (no se opera)
     "^VIX": ("VIX", "señal", "—"),
     # divisas

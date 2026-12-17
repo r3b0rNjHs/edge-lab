@@ -838,3 +838,35 @@ crecimiento activo, solo margen aislado).
 **Veredicto: pasa** las tres condiciones. En papel como `ibs_hl_smh` (misma lógica que Nasdaq-100, Corea e Intel).
 Revisión con 30 operaciones el 17-06-2027. Riesgo apuntado: si el funding sube o quitan el modo crecimiento, la ventaja
 frente a mantener se estrecha (con 0,09 %/lado ya queda por debajo de mantener en Sharpe).
+
+## 41. Escáner universal, ronda 4: mercados nuevos de Hyperliquid (17-12-2026) — `research/scanner/` + `hl_ibs.py`
+
+Idea `escaner-ronda4-xyz`, regla fijada antes (commit c607a63). 26 subyacentes nuevos con perpetuo xyz de ≥ 1 M$/día
+(MRNA, PANW, BE, WDC, BABA, BB, LITE, LLY, AAOI, NFLX, CRWD, GME, IBM, COST, IREN, RKLB, HIMS, ARM, SOXL, SOXS, TQQQ,
+KORU, SK Hynix, Samsung, Hyundai, SoftBank). Coste 0,04 %/lado. Benjamini-Hochberg sobre las rondas 1-4 juntas.
+
+- Ronda 4: 432 pares (363 confirmatorios), 38 significativos, **16 aprobados, 4 robustos**. Las 19 robustas de
+  antes siguen siéndolo (23 en total).
+- Caen en las pruebas extra: TQQQ IBS (t de momento 1,92), AAOI IBS y KORU VIX (un tercio negativo), volatilidad
+  objetivo (COST, SK Hynix, Samsung, LLY: tamaño, no ventaja), medias y momentum de NFLX/WDC (t < 1).
+- Exploratorio (< 3 años de validación, no cuenta): ARM con VIX alto, Sharpe 1,43.
+
+| Mercado | Estrategia | Sharpe valid. (mantener) | t momento | Costes ×3 | Réplica xyz | Sharpe con costes del perpetuo |
+|---|---|---|---|---|---|---|
+| SOXL | IBS < 0,1 | 1,12 (0,84) | 2,39 | 1,04 | 0,999 · +0,3 pb/día · 93 días | 1,14 (sin modo crecimiento 1,05) |
+| LITE | VIX alto (k 0,2) | 1,09 (1,01) | 2,17 | 1,03 | 1,000 · −0,4 pb/día · 143 días | 1,09 (1,03) |
+| SOXL | VIX alto (k 0,1) | 1,08 (0,84) | 2,19 | 1,04 | igual que arriba | 1,08 (1,04) |
+| BABA | IBS < 0,2 con media de 200 | 0,86 (0,07) | 2,04 | 0,64 | 0,999 · +0,1 pb/día · 143 días | 0,88 (0,66) |
+
+**Las cuatro pasan** y entran en papel: `ibs_hl_soxl`, `vix_hl_soxl`, `vix_hl_lite`, `ibs_hl_baba`.
+Funding de estos perpetuos: +12 a +15 % anual, incluido (solo se paga los días comprado: 4-13 %).
+
+**Cautelas:**
+- SOXL es SMH ×3: `ibs_hl_soxl` repite en buena parte la señal de `ibs_hl_smh` (§40), con el triple de riesgo
+  (caída histórica −43 %, −54 % la de VIX). Las dos de VIX usan la misma señal: suelen comprar los mismos días.
+  Para el director cuentan como una apuesta correlacionada, no como cuatro.
+- «VIX alto» es nueva en el laboratorio: 2 de 26 mercados la pasan en esta ronda y ninguno en la 3. Es la idea
+  más débil de las cuatro aunque los números sean buenos.
+- Comprobado que el código en vivo da la misma señal que el escáner (VIX: 39 de 40 días; el día distinto es por
+  datos locales viejos; BABA: 60 de 60).
+- Revelación: los ETF apalancados (SOXL, TQQQ, KORU) no aportan una idea nueva, solo más tamaño sobre la misma.

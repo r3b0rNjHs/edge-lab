@@ -34,9 +34,12 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 17-06-2027 | 📊 IBS semiconductores en Hyperliquid (30 operaciones) | `python -m edge_lab analizar ibs_hl_smh` |
 | 17-06-2027 | 📣 Listados de Binance: mirada intermedia, sin decidir | `python -m edge_lab analizar listing_binance` |
 | 15-09-2027 | 📊 IBS Intel en Hyperliquid (20 operaciones) | `python -m edge_lab analizar ibs_hl_intc` |
+| 17-09-2027 | 📊 IBS SOXL y Alibaba en Hyperliquid (20 y 12 operaciones) | `python -m edge_lab analizar ibs_hl_soxl / ibs_hl_baba` |
 | 15-10-2027 | ↩️ Reversión Tesla en Hyperliquid (12 operaciones) | `python -m edge_lab analizar rev_hl_tsla` |
+| 17-10-2027 | 😨 VIX alto → SOXL en Hyperliquid (12 operaciones) | `python -m edge_lab analizar vix_hl_soxl` |
 | 15-12-2027 | 📉 RSI(2) S&P 500 (10 operaciones) | `python -m edge_lab analizar rsi2` |
 | 17-12-2027 | 📣 Listados de Binance (≥ 40 sucesos; regla de ideas.json sin tocar) | `python -m edge_lab analizar listing_binance` |
+| 17-05-2028 | 😨 VIX alto → Lumentum en Hyperliquid (10 operaciones) | `python -m edge_lab analizar vix_hl_lite` |
 
 Vigilancia continua (sin fecha): cualquier operación de microtransacciones peor que −6 % sale en el resumen
 diario con 🚨 para revisarla (fijado al lanzar la v4). Retraso de los datos por exchange: cada semana, en el
@@ -252,6 +255,7 @@ compra en la rejilla y comisión reservada en la deriva del CME.
 - 14-12-2026: director (propone el reparto del capital real entre las estrategias aprobadas; panel y
   resumen diario). Hoy: ninguna aprobada, todo en efectivo.
 - 14-12-2026: deriva nocturna internacional y RSI(2) del S&P 500 en papel.
+- 17-12-2026: **Ronda 4 del escáner** (RESULTS §41, mercados nuevos de Hyperliquid): 4 robustas y en papel: `ibs_hl_soxl`, `vix_hl_soxl`, `vix_hl_lite`, `ibs_hl_baba`. SOXL es SMH ×3 y las dos de VIX comparten señal: una apuesta correlacionada. Revisiones: 17-09-2027, 17-10-2027 y 17-05-2028.
 - 17-12-2026: **IBS semiconductores en Hyperliquid en papel** (`ibs_hl_smh`, RESULTS §40, palanca 4a): Hyperliquid lista xyz:SMH desde 06-2026; réplica 0,999 y Sharpe de validación 1,17 con costes del perpetuo frente a 0,97 manteniendo SMH (caída −21 % frente a −45 %). Revisión con 30 operaciones el 17-06-2027.
 - 14-12-2026: cruce de lo aprobado con perpetuos de Hyperliquid (RESULTS §23): solo Corea (EWY) IBS es operable además del Nasdaq-100 (+15,5 % anual con costes del perpetuo; juntos, Sharpe 1,29 y caída −12 %).
 - 14-12-2026: módulo de dinero real (`execution.py`) en modo ensayo, conectado al IBS en Hyperliquid: firma verificada contra la red de pruebas de Hyperliquid, frenos y parada de emergencia (archivo, CLI y /parar por Telegram).

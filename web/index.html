@@ -324,7 +324,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const strip = s => String(s ?? "").replace(/^[\p{Extended_Pictographic}️‍\s]+/u, "");
 const NAMES = { "NQ=F": "Nasdaq (MNQ)", "RTY=F": "Russell 2000 (M2K)", "GC=F": "Oro (MGC)", "^GDAXI": "DAX", "^IBEX": "IBEX 35",
   "^N225": "Nikkei 225", "^HSI": "Hang Seng", "^KS11": "KOSPI", "^NSEI": "Nifty 50", QQQ: "Nasdaq-100 (QQQ)", SMH: "Semiconductores (SMH)",
-  SPY: "S&P 500 (SPY)", "xyz:XYZ100": "Nasdaq-100", "xyz:EWY": "Corea (EWY)", "xyz:INTC": "Intel", "xyz:SMH": "Semiconductores (SMH)", "xyz:TSLA": "Tesla" };
+  SPY: "S&P 500 (SPY)", "xyz:XYZ100": "Nasdaq-100", "xyz:EWY": "Corea (EWY)", "xyz:INTC": "Intel", "xyz:SMH": "Semiconductores (SMH)", "xyz:SOXL": "SOXL ×3", "xyz:BABA": "Alibaba", "xyz:LITE": "Lumentum", "xyz:TSLA": "Tesla" };
 const short = i => NAMES[i] || String(i ?? "").replace("-USDT-SWAP", "").replace("HL:", "").replace("xyz:", "");
 // Si falta algún archivo de vendor/, el panel sigue funcionando (sin iconos o sin gráficos)
 const ICON_SET = typeof ICONS !== "undefined" ? ICONS : {};
@@ -343,6 +343,10 @@ const META = {
   ibs_hl_ewy:      { t: "IBS Corea en Hyperliquid", i: "chart-column", g: "bolsa" },
   ibs_hl_intc:     { t: "IBS Intel en Hyperliquid", i: "chart-column", g: "bolsa" },
   ibs_hl_smh:      { t: "IBS semiconductores en Hyperliquid", i: "chart-column", g: "bolsa" },
+  ibs_hl_soxl: { t: "IBS SOXL en Hyperliquid", i: "chart-column", g: "bolsa" },
+  ibs_hl_baba: { t: "IBS Alibaba en Hyperliquid", i: "chart-column", g: "bolsa" },
+  vix_hl_soxl: { t: "VIX alto → SOXL en Hyperliquid", i: "activity", g: "bolsa" },
+  vix_hl_lite: { t: "VIX alto → Lumentum en Hyperliquid", i: "activity", g: "bolsa" },
   rev_hl_tsla:     { t: "Reversión Tesla en Hyperliquid", i: "undo-2", g: "bolsa" },
   night_hour:      { t: "Hora mágica", i: "moon", g: "cripto", s: "Largo BTC/ETH en perpetuos de 21:00 a 23:00 UTC con órdenes límite" },
   trend:           { t: "Tendencia multi-activo", i: "trending-up", g: "cripto", s: "14 monedas al contado · control de volatilidad · revisión diaria, rebalanceo semanal" },
@@ -544,7 +548,7 @@ const BODY = {
       ${criteria(s.criteria)}`;
   },
 };
-BODY.asia_overnight = BODY.world_overnight; BODY.ibs_hl = BODY.ibs; BODY.ibs_hl_ewy = BODY.ibs; BODY.ibs_hl_intc = BODY.ibs; BODY.ibs_hl_smh = BODY.ibs; BODY.rev_hl_tsla = BODY.ibs;
+BODY.asia_overnight = BODY.world_overnight; BODY.ibs_hl = BODY.ibs; BODY.ibs_hl_ewy = BODY.ibs; BODY.ibs_hl_intc = BODY.ibs; BODY.ibs_hl_smh = BODY.ibs; BODY.ibs_hl_soxl = BODY.ibs; BODY.ibs_hl_baba = BODY.ibs; BODY.vix_hl_soxl = BODY.ibs; BODY.vix_hl_lite = BODY.ibs; BODY.rev_hl_tsla = BODY.ibs;
 BODY.market_maker_v2 = BODY.market_maker; BODY.market_maker_v3 = BODY.market_maker; BODY.market_maker_v4 = BODY.market_maker; BODY.market_maker_v5 = BODY.market_maker; BODY.market_maker_v6 = BODY.market_maker; BODY.market_maker_v7 = BODY.market_maker; BODY.market_maker_v8 = BODY.market_maker; BODY.market_maker_v9 = BODY.market_maker; BODY.market_maker_v10 = BODY.market_maker; BODY.market_maker_adapt = BODY.market_maker; BODY.lp_wide = BODY.lp; BODY.lp_hedged = BODY.lp;
 const body = (k, s) => (BODY[k] || (k.startsWith("lp_") ? BODY.lp : x => criteria(x.criteria)))(s);
 
