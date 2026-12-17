@@ -570,3 +570,23 @@ por lado. La t se calcula con la media de cada fin de semana, porque todos los m
 primera y la segunda mitad de los datos. Las ganancias medias del «seguir» vienen de pocas semanas con movimientos
 grandes. Se puede repetir con más fines de semana (el script descarga y analiza en unos minutos), pero no se
 lleva al laboratorio.
+
+## 28. La v4 con un stop intermedio (17-12-2026, investigador) — `research/mm_stop_v4.py`
+
+Idea `mm-v4-stop-intermedio`, regla fijada antes en `research/ideas.json`. La auditoría del 17-12 atribuye a los stops
+al −10 % entre el 93 % y el 100 % de lo perdido por v4, v7 y v10. Simulación con velas de 1 min de OKX sobre las 110
+entradas reales únicas de v4 y v7 (15-12 18:04 → 17-12 04:15 UTC), con la salida de la v4 y el método conservador de
+`mm2_diagnose`. Calibración: el 1000 pb simulado da −0,516 de suma frente a −0,413 real (un stop más que en la realidad).
+
+| Stop | Suma (×1) | Mitad 1 | Mitad 2 | Suma (×2) | Stops | Diferencia con 1000 (t) |
+|---|---|---|---|---|---|---|
+| 50 pb | −0,066 | −0,013 | −0,053 | −0,116 | 21 | +0,450 (1,94) |
+| 100 pb | −0,158 | −0,040 | −0,118 | −0,208 | 20 | +0,358 (1,60) |
+| 200 pb | −0,289 | −0,087 | −0,202 | −0,338 | 17 | +0,227 (1,08) |
+| 300 pb | −0,261 | −0,081 | −0,181 | −0,309 | 11 | +0,254 (1,37) |
+| 500 pb | −0,323 | −0,161 | −0,162 | −0,369 | 8 | +0,193 (1,35) |
+| 1000 pb (v4) | −0,516 | −0,258 | −0,258 | −0,561 | 6 | — |
+
+**Conclusión:** no pasa la regla (ninguno llega a t ≥ 2). Indicio de que cualquier stop más ajustado pierde menos que
+el 10 %, pero ninguno convierte la v4 en ganadora. La prueba de verdad ya está en papel: v5 (stop 0) y v6 (20 pb),
+revisión del 14-01-2027.

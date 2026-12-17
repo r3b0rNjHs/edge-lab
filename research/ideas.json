@@ -429,6 +429,17 @@
    "resultado": "Parte del investigador (docs/investigador.md)",
    "donde": "docs/investigador.md",
    "origen": "conversación"
+  },
+  {
+   "id": "mm-v4-stop-intermedio",
+   "fecha": "2026-12-17",
+   "familia": "microtransacciones",
+   "idea": "La v4 con un stop intermedio (entre 0,5 % y 5 %) en vez del 10 %: la auditoría del 17-12 dice que el 93-100 % de lo perdido por v4/v7/v10 viene de taker-stop al −10 %",
+   "regla": "Simulación con velas de 1 min de OKX (research/mm_stop_v4.py) sobre las entradas reales únicas de v4 y v7, con la salida de la v4 (objetivo maker hasta 30 min, empate de 30 min a 4 h, cierre taker a las 4 h) y método conservador de mm2_diagnose (si en el mismo minuto se tocan objetivo y stop, gana el stop; deslizamiento de los stops reales). Se prueban 5 stops: 50, 100, 200, 300 y 500 pb frente al 1000 de la base (6 configuraciones contadas). Pasa un stop si: suma neta mejor que la del 1000 en las DOS mitades (corte por fecha de entrada) y con comisiones ×1 y ×2, y diferencia emparejada con t ≥ 2 en el total. Con < 30 entradas por mitad es solo un indicio. Si pasa, como mucho 2 variantes al genoma (el mejor y su vecino); no cambia ninguna versión en marcha.",
+   "estado": "probada",
+   "resultado": "No pasa (indicio): con 110 entradas únicas de v4+v7 (55 por mitad), los 5 stops pierden menos que el 10 % en las dos mitades y con comisiones ×2, pero la diferencia emparejada no llega a t 2 (la mejor, 50 pb: +0,45 de suma, t 1,94). Y con todos los stops la suma sigue negativa (50 pb: −0,066). No se propone variante; lo que cuenta es la v5/v6 en papel (revisión 14-01-2027). Repetir con más entradas sería una idea nueva.",
+   "donde": "research/mm_stop_v4.py · research/RESULTS.md §28 · docs/investigador/diario/2026-12-17.md",
+   "origen": "investigador"
   }
  ]
 }
