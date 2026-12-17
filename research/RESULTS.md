@@ -613,3 +613,24 @@ con stop ajustado (v2, v3, v5, v8, v9) se reparte en muchas pequeñas y tampoco 
 adversa vista de dos maneras: ninguna regla de salida ni de moneda la quita. Lo que falta es decidir **cuándo** cotizar
 (el cerebro, revisión de la sombra el 14-01-2027, y la grabadora ampliada el 06-01).
 
+## 30. ¿Se ve en las velas qué entradas acabarán en stop? (17-12-2026) — `research/mm_entry_timing.py`
+
+Idea `mm-cuando-cotizar-velas`, regla fijada antes (commit 7cfff22). 729 entradas reales únicas de v2-v10 y adaptativa;
+155 «tóxicas» (acabaron en stop en la mayoría de las versiones que las tomaron). Variables de `features.py` (velas de
+1 min de OKX y BTC antes de la entrada, con signo). Entrenar en una mitad y probar en la otra, en los dos sentidos; no
+tomar el 20 % más tóxico.
+
+| Sentido | Modelo | AUC | Tóxicas quitadas | Suma todas → con filtro | Ganancia quitada |
+|---|---|---|---|---|---|
+| 1→2 | logística | 0,49 | 17 de 62 quitadas | −2,85 → −2,65 | 16 % |
+| 1→2 | LightGBM | 0,56 | 22 de 79 | −2,85 → −2,63 | 22 % |
+| 1→2 | sola (b_maxbar_15) | 0,50 | 8 de 30 | −2,85 → −2,74 | 12 % |
+| 2→1 | logística | 0,49 | 6 de 47 | −0,31 → −0,28 | 12 % |
+| 2→1 | LightGBM | 0,49 | 9 de 69 | −0,31 → −0,27 | 19 % |
+| 2→1 | sola (b_range_5) | 0,42 | 2 de 7 | −0,31 → −0,28 | 1 % |
+
+**Conclusión:** no pasa (AUC < 0,58 en todos). La proporción de tóxicas entre las quitadas es la misma que en el total
+(≈ 21-29 %): el filtro quita al azar. La suma mejora un poco solo porque la entrada media pierde. Con §29 y `brain-bars`,
+tres pruebas dicen lo mismo: **la selección adversa no se ve en las velas**. Si se ve en algún sitio, es en el libro y el
+flujo de operaciones de los segundos de antes (grabadora): revisión del 22-12 (indicio) y 06-01 (prueba).
+

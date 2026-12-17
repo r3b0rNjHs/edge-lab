@@ -460,9 +460,9 @@
    "familia": "microtransacciones",
    "idea": "Decidir CUÁNDO entrar: predecir con las velas de antes de la entrada qué entradas reales acaban en stop (selección adversa) y no tomarlas. Sale de §29: en todas las versiones los stops pierden más de lo que ganan los cierres maker",
    "regla": "Datos: entradas reales únicas (moneda, lado, mismo tramo de 5 s) de v2-v10 y adaptativa en la copia del 17-12 04:20 UTC (729). Etiqueta: 'tóxica' si acabó en taker-stop en la mayoría de las versiones que la tomaron. Variables: SOLO edge_lab/brain/features.py (bar_features con velas de 1 min de OKX y BTC, con signo de la posición vía signed()); nada posterior a la entrada. Corte por la mediana de la fecha de entrada; se entrena en una mitad y se prueba en la otra, en los DOS sentidos. Modelos (3, contados): regresión logística estandarizada (C=1), LightGBM pequeño (100 árboles, profundidad 3, mín. 20 por hoja) y la mejor variable sola elegida en la mitad de entrenamiento. En la mitad de prueba se dejan de tomar las entradas con el 20 % de puntuación más tóxica (umbral fijado en la de entrenamiento). Pasa un modelo si, en los DOS sentidos: (a) AUC de prueba ≥ 0,58; (b) la suma neta real de las operaciones de todas las versiones en la mitad de prueba mejora con comisiones ×1 y ×2; (c) mejora en ≥ 2/3 de las versiones con ≥ 30 operaciones en esa mitad; (d) se quita como mucho el 30 % de la ganancia de las operaciones ganadoras. Con < 30 tóxicas en una mitad de prueba: indicio. Si pasa, no cambia nada en marcha: alimenta al cerebro y a la revisión del 06-01.",
-   "estado": "probando",
-   "resultado": "",
-   "donde": "research/mm_entry_timing.py",
+   "estado": "descartada",
+   "resultado": "No pasa: con las velas no se distingue qué entradas acabarán en stop. AUC de prueba 0,42-0,56 en los dos sentidos (regla ≥ 0,58); la logística y la mejor variable sola, ≈ 0,49. La suma 'mejora' algo al quitar el 20 % de las entradas, pero solo porque la entrada media pierde (quitar al azar también mejoraría): por eso la regla exigía el AUC. 155 tóxicas de 729 entradas (106 y 49 por mitad): evidencia en la mitad 2, indicio en la 1. Cuadra con brain-bars (AUC ≈ 0,5 con 30 días de velas): la selección adversa no se ve en las velas de 1 min. Lo siguiente es el libro y el flujo (OFI, desequilibrio, VPIN) con la grabadora: 22-12 indicio, 06-01 la prueba (brain-book, mm-toxic-flow).",
+   "donde": "research/mm_entry_timing.py · research/RESULTS.md §30",
    "origen": "conversación"
   }
  ]
