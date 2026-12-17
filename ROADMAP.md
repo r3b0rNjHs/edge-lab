@@ -87,7 +87,8 @@ propuestas, y el investigador revisa una en cada tanda. **1b hecha el mismo día
 está fuera; Hyperliquid sigue usable. Binance y Bybit quedan como fuentes de datos y sucesos, no para operar.
 **1a hecha (17-12):** parámetro `exchange: hyperliquid` en la plantilla de sucesos. **2a en medición:** una foto
 mostró spreads estrechos en Hyperliquid (0 de 25 mercados grandes con ≥ 6 pb; 5 de 30 medianos con ≥ 9 pb); el VPS
-mide los spreads cada 10 min y se decide el 24-12 con la regla `mm-hyperliquid`. Siguientes: **3a** el VPS descarga los datos de Binance y Bybit para el investigador · **4a** IBS en
+mide los spreads cada 10 min y se decide el 24-12 con la regla `mm-hyperliquid`. **3a hecha (17-12):** el historial de Binance y Bybit sale de sus archivos públicos (`research/externos.py`), sin
+relevo. Siguientes: **4a** IBS en
 todo lo TradFi de Hyperliquid · confirmar qué ofrece OKX Europe.
 
 | # | Mejora | Qué es | Estado |

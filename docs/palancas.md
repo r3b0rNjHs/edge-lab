@@ -71,12 +71,14 @@ Hyperliquid: maker 0,015 % y bajando con volumen. Microtransacciones en papel co
 
 | | Hoy | Hueco |
 |---|---|---|
-| Historial para probar ideas | OKX, Hyperliquid, DefiLlama, CoinGecko, Coinbase | Binance y Bybit bloqueados en el contenedor del investigador |
+| Historial para probar ideas | OKX, Hyperliquid, DefiLlama, CoinGecko, Coinbase, **Binance y Bybit (archivos públicos)** | Historial de anuncios de Bybit (su API está bloqueada en el contenedor) |
 | En vivo (VPS) | OKX (WebSocket), Hyperliquid, anuncios de Binance, Coinbase, Bybit | — |
 
-**Propuesta 3a (la más importante para la autonomía): que el VPS descargue lo que el investigador no puede** (velas,
-funding e historial de anuncios de Binance y Bybit) y lo deje en `edge-lab-backup`, que el investigador ya lee.
-Así las ideas de Binance y Bybit también se pueden probar con historial, no solo hacia delante.
+**3a. HECHA (17-12), sin relevo por el VPS:** las APIs de Binance y Bybit están bloqueadas en el contenedor, pero sus
+**archivos públicos no**: `data.binance.vision` (1.094 perpetuos de Binance, también los retirados: velas de 1 m a 1 d,
+funding…) y `public.bybit.com` (todas las operaciones de cada perpetuo de Bybit, por día). `research/externos.py` los
+descarga con caché: `binance_symbols`, `binance_klines`, `binance_funding`, `bybit_trades`. Lo único que sigue sin
+historial es la lista de anuncios de Bybit (solo hacia delante, desde el VPS).
 
 ## 4. Qué instrumentos
 
@@ -108,4 +110,5 @@ con ese mínimo.
 | Fecha | Palanca | Qué se vio | Qué se propuso |
 |---|---|---|---|
 | 17-12-2026 | Todas | Primera versión, tras el aviso del usuario sobre Binance | 1a, 1b, 2a, 3a, 4a, 5a |
+| 17-12-2026 | 3 | Los archivos públicos de Binance y Bybit se descargan desde el contenedor | 3a hecha con `research/externos.py`, sin relevo |
 | 17-12-2026 | 1 y 2 | Binance cierra en España el 31-12; Bybit EU sin perpetuos; MEXC fuera; OKX Europe con MiCA y MiFID II; Hyperliquid usable | 1a y 2a pasan a Hyperliquid |

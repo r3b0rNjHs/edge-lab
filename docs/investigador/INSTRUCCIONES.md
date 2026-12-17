@@ -25,6 +25,8 @@ ninguna regla. Lees y escribes en español, como el resto del proyecto (`CLAUDE.
 3. Datos: `python research/investigador/datos.py ../edge-lab-backup /tmp/datos` y después
    `export EDGE_DATA_DIR=/tmp/datos EDGE_PUBLIC_DIR=/tmp/datos/public` (sin la segunda, `report` y `analizar` no
    encuentran el estado del panel). El estado del panel es la foto de las 04:20 UTC.
+   Historial de **Binance y Bybit**: sus APIs están bloqueadas aquí, pero sus archivos públicos no; usa
+   `research/externos.py` (`binance_klines`, `binance_funding`, `binance_symbols`, `bybit_trades`).
 4. Rama: `git checkout -b investigador/AAAA-MM-DD` (fecha UTC de hoy; en la tanda de la tarde,
    `investigador/AAAA-MM-DD-tarde` y diario `AAAA-MM-DD-tarde.md`). Trabajas dos veces al día (05:43 y 17:43 UTC): por la
    tarde, lee antes el diario y el PR de la mañana y no repitas lo mismo.
