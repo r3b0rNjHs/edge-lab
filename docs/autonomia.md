@@ -60,6 +60,20 @@ solo. La solución: separar **la familia** (código revisado una vez) de **sus v
   - Una variante **gana** si va mejor que la base con la regla del marcador (`edge_lab/scoreboard.py`) y además
     supera una corrección por el número de variantes probadas (cuantas más se prueben, más tiene que ganar).
   - Las ganadoras pasan a ser candidatas para el director, con las reglas de éxito de su familia.
+- **Familia «sucesos» (17-12-2026):** estrategias de sucesos descritas como datos (`edge_lab/events.py`). Una variante
+  dice qué suceso mira (funding extremo, listado de Binance o desbloqueo de tokens), su filtro, cuándo entra respecto al
+  suceso, cuánto aguanta, en qué sentido, si se cubre con BTC y si lleva stop de catástrofe. No tiene versión base con
+  la que compararse, así que el torneo la juzga con **reglas absolutas, fijadas el 17-12-2026 antes de que exista
+  ninguna variante**:
+  1. Freno: si su cuenta cae un 20 %, se detiene y se retira.
+  2. Periodo mínimo: no se juzga antes de 14 días y 20 sucesos cerrados.
+  3. Retiro: pasado el mínimo, si la media neta por suceso es ≤ 0 en todo el periodo o en alguna de sus dos mitades
+     (por fecha de cierre).
+  4. Victoria: ≥ 40 sucesos cerrados; media neta > 0 en todo y en las dos mitades; mediana > 0; y t sobre las medias
+     por día ≥ 2 + 0,5·log2(N), con N = variantes de sucesos probadas.
+  5. Plazo: si a los 120 días no ha ganado, se retira.
+  Las ganadoras son candidatas del director, como las demás. Las tres estrategias de sucesos ya en marcha
+  (`funding_extreme`, `listing_binance`, `token_unlocks`) siguen como están: el genoma no las toca.
 - **El cerebro** se reentrena solo cada noche con la ventana más reciente; un modelo nuevo solo sustituye al
   anterior si pasa la validación hacia delante (`research/brain_train.py`) y, para decidir, la sombra (§7 de
   `docs/cerebro.md`).
