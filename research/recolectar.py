@@ -59,9 +59,25 @@ def upbit_anuncios(out: Path, max_pages: int = 400) -> int:
     """Avisos de la categoría «거래» (operaciones) de Upbit: ahí están las altas de monedas («디지털 자산 추가»).
     Se guardan todos tal cual (id, título, fechas): el filtro de listados se hace al leerlos."""
     seen: dict[str, dict] = {}
+    old = out / "upbit_avisos.jsonl"
+    if old.exists():  # lo ya descargado se conserva: cada pasada solo añade
+        for line in old.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                x = json.loads(line)
+                seen[str(x.get("id"))] = x
+    known = len(seen)
     with httpx.Client(timeout=30, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"}) as c:
         for page in range(1, max_pages + 1):
-            r = c.get(UPBIT, params={"os": "web", "page": page, "per_page": 20, "category": "trade"})
+            for wait in (5, 15, 30, 60, 120, 0):  # Upbit limita el ritmo (429): esperar y reintentar
+                r = c.get(UPBIT, params={"os": "web", "page": page, "per_page": 20, "category": "trade"})
+                if r.status_code != 429 or not wait:
+                    break
+                wait = max(wait, int(r.headers.get("Retry-After") or 0))
+                print(f"  Upbit pide esperar: {wait} s", flush=True)
+                time.sleep(wait)
+            if r.status_code == 429:
+                print(f"  Upbit sigue limitando en la página {page}: se guarda lo que hay", flush=True)
+                break
             r.raise_for_status()
             d = r.json()
             data = d.get("data") or {}
@@ -70,14 +86,23 @@ def upbit_anuncios(out: Path, max_pages: int = 400) -> int:
                 raise SystemExit(f"Upbit: respuesta inesperada: {str(d)[:300]}")
             if not items:
                 break
+            new = sum(str(a.get("id")) not in seen for a in items)
             for a in items:
                 seen[str(a.get("id"))] = {"id": a.get("id"), "title": a.get("title", ""),
                                           "listed_at": a.get("listed_at"), "first_listed_at": a.get("first_listed_at"),
                                           "category": a.get("category")}
             print(f"  página {page}: {len(items)} avisos (total {len(seen)})", flush=True)
+            if known and not new:
+                break  # ya teníamos esta página y las anteriores: la pasada diaria acaba aquí
+            if page % 10 == 0:
+                _save_upbit(out, seen)
             if data.get("total_pages") and page >= int(data["total_pages"]):
                 break
-            time.sleep(0.5)
+            time.sleep(2.0)
+    return _save_upbit(out, seen)
+
+
+def _save_upbit(out: Path, seen: dict) -> int:
     rows = sorted(seen.values(), key=lambda x: str(x.get("first_listed_at") or x.get("listed_at") or ""))
     out.mkdir(parents=True, exist_ok=True)
     with open(out / "upbit_avisos.jsonl", "w", encoding="utf-8") as f:
