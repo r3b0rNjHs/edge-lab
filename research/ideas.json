@@ -440,6 +440,17 @@
    "resultado": "No pasa (indicio): con 110 entradas únicas de v4+v7 (55 por mitad), los 5 stops pierden menos que el 10 % en las dos mitades y con comisiones ×2, pero la diferencia emparejada no llega a t 2 (la mejor, 50 pb: +0,45 de suma, t 1,94). Y con todos los stops la suma sigue negativa (50 pb: −0,066). No se propone variante; lo que cuenta es la v5/v6 en papel (revisión 14-01-2027). Repetir con más entradas sería una idea nueva.",
    "donde": "research/mm_stop_v4.py · research/RESULTS.md §28 · docs/investigador/diario/2026-12-17.md",
    "origen": "investigador"
+  },
+  {
+   "id": "mm-filtro-monedas-nuevas",
+   "fecha": "2026-12-17",
+   "familia": "microtransacciones",
+   "idea": "No operar en monedas recién listadas o con poco volumen: el investigador (diario 17-12) ve que los −10 % caen en monedas pequeñas (GRVT, JELLYJELLY, O)",
+   "regla": "Sobre las operaciones REALES cerradas de todas las versiones de microtransacciones (v2-v10, adaptativa y variantes), sin simular salidas: se quitan las que cumplen el filtro y se compara la suma neta de las que quedan con la de todas (research/mm_coin_filter.py). Filtros (6 contados): antigüedad del listado en OKX al entrar < 7, < 14 o < 30 días; volumen en USDT de las 24 h ANTERIORES a la entrada (velas de 1 h de OKX) < 10, < 20 o < 50 M$. Pasa un filtro si: (a) en la v4 mejora la suma en las DOS mitades (corte por fecha de entrada) con comisiones ×1 y ×2; (b) mejora en las dos mitades en al menos 2/3 de las versiones con ≥ 30 operaciones; (c) quita al menos la mitad de las pérdidas < −5 % y como mucho el 30 % de la ganancia bruta de las ganadoras (todas las versiones juntas). Con menos de 30 pérdidas < −5 % es un indicio. Si pasa, como mucho 2 variantes al genoma o una versión nueva; no cambia ninguna versión en marcha.",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/mm_coin_filter.py",
+   "origen": "investigador"
   }
  ]
 }
