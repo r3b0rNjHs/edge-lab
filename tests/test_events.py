@@ -1,0 +1,110 @@
+"""Familia «sucesos» como datos: validación, variantes (entrada, stop, plazo, cobertura, funding) y torneo."""
+import time
+
+from edge_lab.events import BTC, DAY, EventVariant, unlock_events, validate_params
+from edge_lab.genome import admit, build_strategy, name_of, validate
+from edge_lab.ledger import Ledger
+from edge_lab.tournament import judge_event
+
+T = 1_798_761_600
+I = "AAA-USDT-SWAP"
+UNLOCK = {"fuente": "desbloqueo", "lado": "corto", "umbral": 0.01, "grupo": "todos", "entrada_h": -168,
+          "plazo_h": 216, "cubrir_btc": True, "stop": 0.2, "max_abiertas": 5}
+
+
+def variant(tmp_path, params):
+    v = EventVariant("suceso_s001", "t", "s", params, Ledger(tmp_path / "l.sqlite"), 100.0, 0.0005)
+    v.st["born"] = T - 30 * DAY
+    return v
+
+
+def test_validate_params():
+    assert validate_params(UNLOCK) == []
+    assert any("contra" in e for e in validate_params({**UNLOCK, "lado": "contra"}))
+    assert any("antes del suceso" in e for e in validate_params(
+        {"fuente": "listado", "lado": "corto", "entrada_h": -1, "plazo_h": 4}))
+    assert any("fuera de rango" in e for e in validate_params({**UNLOCK, "plazo_h": 5000}))
+    assert any("no permitido" in e for e in validate_params({**UNLOCK, "codigo": "rm -rf"}))
+    assert any("falta umbral" in e for e in validate_params(
+        {"fuente": "funding", "lado": "contra", "entrada_h": 0, "plazo_h": 72}))
+
+
+def test_genome_admits_event_variant_and_builds_it(tmp_path):
+    v = {"id": "s001", "familia": "sucesos", "fecha": "2026-12-17", "idea": "x", "regla": "y", "params": UNLOCK}
+    assert validate(v) == [] and validate({**v, "id": "g001"}) != []
+    known, msgs = admit({}, [v], "2026-12-17")
+    assert "s001" in known and known["s001"]["base"] is None and name_of("s001") == "suceso_s001"
+    s = build_strategy(known["s001"], Ledger(tmp_path / "l.sqlite"), None, None, 100.0, 0.0002, 0.0005)
+    assert isinstance(s, EventVariant) and s.source == "desbloqueo"
+
+
+def test_unlock_short_hedged_enters_before_and_exits_at_term(tmp_path):
+    s = variant(tmp_path, UNLOCK)
+    ev = {"key": f"desbloqueo|AAA|{T}", "kind": "desbloqueo", "sym": "AAA", "t": T,
+          "size": {"todos": 0.02, "insiders": 0.0, "otros": 0.02}}
+    px = {I: 1.0, BTC: 100.0}
+    s.process([ev], px, {}, T - 8 * DAY)
+    assert s.st["open"] == {}
+    s.process([ev], px, {}, T - 7 * DAY + 600)
+    pos = s.st["open"][ev["key"]]
+    assert pos["side"] == -1 and pos["btc_qty"] == 0.1
+    s.process([ev], px, {I: (int(T - 6 * DAY), 0.001, 8.0), BTC: (int(T - 6 * DAY), 0.0, 8.0)}, T - 6 * DAY + 60)
+    assert abs(pos["funding"] - 0.01) < 1e-9  # el corto cobra
+    s.process([ev], {I: 0.9, BTC: 110.0}, {}, T + 2 * DAY + 700)
+    trip = s.ledger.round_trips("suceso_s001")[0]
+    assert abs(trip["gross_ret"] - 0.2) < 1e-9  # corto: la moneda cae un 10 %; largo en BTC: sube un 10 %
+    assert abs(s.account.cash - (100 + trip["net_ret"] * 10)) < 0.01
+
+
+def test_stop_and_filters(tmp_path):
+    s = variant(tmp_path, {**UNLOCK, "grupo": "insiders", "cubrir_btc": False})
+    ev = {"key": f"desbloqueo|AAA|{T}", "kind": "desbloqueo", "sym": "AAA", "t": T,
+          "size": {"todos": 0.02, "insiders": 0.005, "otros": 0.015}}
+    s.process([ev], {I: 1.0, BTC: 100.0}, {}, T - 7 * DAY + 60)
+    assert s.st["open"] == {}  # los insiders no llegan al umbral
+    s2 = variant(tmp_path / "b", {**UNLOCK, "cubrir_btc": False}) if (tmp_path / "b").mkdir() is None else None
+    s2.process([ev], {I: 1.0, BTC: 100.0}, {}, T - 7 * DAY + 60)
+    s2.process([ev], {I: 1.25, BTC: 100.0}, {}, T - 6 * DAY)
+    trip = s2.ledger.round_trips("suceso_s001")[0]
+    assert "stop" in trip["note"] and abs(trip["gross_ret"] + 0.25) < 1e-9
+
+
+def test_funding_contra_and_late_listing(tmp_path):
+    s = variant(tmp_path, {"fuente": "funding", "lado": "contra", "umbral": 0.002, "entrada_h": 0, "plazo_h": 72})
+    s.process([{"key": "funding|AAA|1", "kind": "funding", "sym": "AAA", "t": T, "rate8": -0.003}],
+              {I: 1.0}, {}, T + 60)
+    assert list(s.st["open"].values())[0]["side"] == 1
+    li = variant(tmp_path / "c", {"fuente": "listado", "lado": "corto", "entrada_h": 0, "plazo_h": 4}) \
+        if (tmp_path / "c").mkdir() is None else None
+    li.process([{"key": "listado|AAA|1", "kind": "listado", "sym": "AAA", "t": T, "tipo": "contado"}],
+               {I: 1.0}, {}, T + 400)
+    assert li.st["open"] == {} and li.st["missed"] == 1
+
+
+def test_unlock_events_groups():
+    d = {"gecko_id": "aaa", "supplyMetrics": {"maxSupply": 1000}, "categories": {"insiders": ["Team"]},
+         "metadata": {"events": [
+             {"unlockType": "cliff", "timestamp": T - 300 * DAY, "noOfTokens": [100]},
+             {"unlockType": "cliff", "timestamp": T + 5 * DAY, "noOfTokens": [20],
+              "description": "A cliff of {tokens[0]} tokens was unlocked from Team on {timestamp}",
+              "category": "Uncategorized"},
+             {"unlockType": "cliff", "timestamp": T + 5 * DAY + 9, "noOfTokens": [10], "category": "farming"}]}}
+    ev = unlock_events(d, {"aaa": "AAA"}, {}, {I}, T)
+    assert len(ev) == 1 and ev[0]["size"] == {"todos": 0.03, "insiders": 0.02, "otros": 0.01}
+
+
+def test_tournament_event_rules(tmp_path):
+    led = Ledger(tmp_path / "l.sqlite")
+    day0 = "2026-12-01"
+    v = {"id": "s001", "familia": "sucesos", "admitted_day": day0, "base": None}
+    start = time.mktime(time.strptime(day0, "%Y-%m-%d")) - time.timezone
+    st, why, _ = judge_event(led, v, False, 1, start + 3 * DAY)
+    assert st == "viva" and "midiendo" in why
+    for i in range(40):
+        t = start + i * DAY // 2
+        led.record_round_trip(strategy="suceso_s001", inst=I, day=time.strftime("%Y-%m-%d", time.gmtime(t)),
+                              status="closed", entry_ts=t, exit_ts=t + 3600, entry_px=1, exit_px=1, qty=1,
+                              gross_ret=0.03, net_ret=0.02 + 0.001 * (i % 3), fees=0, ideal_ret=0.03, note="")
+    st, why, _ = judge_event(led, v, False, 1, start + 21 * DAY)
+    assert st == "ganadora", why
+    assert judge_event(led, v, True, 1, start + 21 * DAY)[0] == "retirada"

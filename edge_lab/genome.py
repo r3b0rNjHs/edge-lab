@@ -31,6 +31,7 @@ BRANCH = "genoma"
 MAX_ALIVE = 12
 MAX_NEW_PER_DAY = 3
 ID_RE = re.compile(r"^g\d{3}$")
+EVENT_ID_RE = re.compile(r"^s\d{3}$")  # variantes de la familia «sucesos»
 
 # familia -> base y parámetros que se pueden cambiar: (tipo, mínimo, máximo); None en mínimo = admite «nulo»
 FAMILIES: dict[str, dict] = {
@@ -47,19 +48,38 @@ FAMILIES: dict[str, dict] = {
             "size_by_active": (bool, None, None),        # todo el capital repartido entre las monedas activas
         },
     },
+    # estrategias de sucesos como datos (edge_lab/events.py): sin base; el torneo las juzga con reglas absolutas
+    "sucesos": {"base": None, "params": None},  # se rellena abajo con events.PARAMS
 }
 NULLABLE = {"breakeven_after_secs"}
 
 
+def _event_params() -> dict:
+    from .events import PARAMS
+    out = {}
+    for k, spec in PARAMS.items():
+        if spec[0] is str:
+            out[k] = (str, list(spec[1]), None)
+        elif spec[0] is bool:
+            out[k] = (bool, None, None)
+        else:
+            out[k] = (spec[0], spec[1], spec[2])
+    return out
+
+
+FAMILIES["sucesos"]["params"] = _event_params()
+
+
 def name_of(vid: str) -> str:
-    return f"market_maker_{vid}"
+    return f"suceso_{vid}" if EVENT_ID_RE.match(vid or "") else f"market_maker_{vid}"
 
 
 def validate(v: dict) -> list[str]:
     errs = []
     vid = v.get("id")
-    if not isinstance(vid, str) or not ID_RE.match(vid):
-        errs.append(f"id {vid!r} no válido (g000-g999)")
+    events = v.get("familia") == "sucesos"
+    if not isinstance(vid, str) or not (EVENT_ID_RE if events else ID_RE).match(vid):
+        errs.append(f"id {vid!r} no válido ({'s000-s999' if events else 'g000-g999'})")
     fam = FAMILIES.get(v.get("familia"))
     if fam is None:
         return errs + [f"{vid}: familia desconocida {v.get('familia')!r}"]
@@ -69,6 +89,9 @@ def validate(v: dict) -> list[str]:
     params = v.get("params")
     if not isinstance(params, dict) or not params:
         return errs + [f"{vid}: sin parámetros"]
+    if events:
+        from .events import validate_params
+        return errs + [f"{vid}: {e}" for e in validate_params(params)]
     for k, x in params.items():
         spec = fam["params"].get(k)
         if spec is None:
@@ -149,6 +172,12 @@ def admit(known: dict, candidates: list[dict], day: str) -> tuple[dict, list[str
 
 def build_strategy(v: dict, ledger, state, scanner, capital: float, maker_fee: float, taker_fee: float, notify=None):
     """Crea la estrategia en papel de una variante: la clase base de su familia con sus parámetros."""
+    if v["familia"] == "sucesos":
+        from .events import EventVariant
+        params = ", ".join(f"{k}={x}" for k, x in v["params"].items())
+        return EventVariant(name_of(v["id"]), f"🧬 Suceso {v['id']}",
+                            f"Variante del genoma ({v['fecha']}): {v['idea'][:120]} · {params}", dict(v["params"]),
+                            ledger, capital, taker_fee, notify=notify)
     from .strategies.market_maker_v2 import MarketMakerV4
 
     base_cfg = MarketMakerV4.DEFAULT_CFG

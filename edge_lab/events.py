@@ -1,0 +1,450 @@
+"""Familia «sucesos» como datos (docs/autonomia.md §4): una sola plantilla revisada y probada, y variantes descritas
+con parámetros que el investigador añade al genoma sin código.
+
+Piezas:
+- `EventHub`: lee las fuentes una vez para todas las variantes: funding de los perpetuos de OKX (cada liquidación),
+  anuncios de listado de Binance (cada 60 s) y desbloqueos de tokens de DefiLlama (una vez al día, en un proceso
+  aparte para no subir la memoria). Produce sucesos `{"key", "kind", "sym", "t", ...}`.
+- `EventVariant`: una variante en papel. Decide con sus parámetros qué sucesos le interesan, entra a la hora que dice
+  su regla, cobra o paga el funding, aplica el stop de catástrofe y cierra al plazo. Cuenta propia de 100 $.
+- `PARAMS` y `validate_params`: lo que se puede cambiar y en qué rango. Nada más.
+
+Las tres estrategias de sucesos que ya están en marcha (funding_extreme, listing_binance, token_unlocks) no usan esto.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+from typing import Callable
+
+import numpy as np
+
+from .ledger import Ledger
+from .metrics import trade_stats
+from .strategies.common import utc_day
+
+log = logging.getLogger(__name__)
+
+OKX = "https://www.okx.com/api/v5"
+BINANCE = "https://www.binance.com/bapi/composite/v1/public/cms/article/list/query"
+DL = "https://defillama-datasets.llama.fi"
+CG = "https://api.coingecko.com/api/v3/coins/list"
+BTC = "BTC-USDT-SWAP"
+DAY = 86400
+MIN_VOL = 5e6
+SLIP = 0.0005          # por lado en la moneda (BTC: solo comisión)
+HALT_DD = -0.20        # freno del torneo
+ENTRY_WINDOW = {"funding": 3600, "listado": 300, "desbloqueo": 12 * 3600}
+INSIDER = {"insiders", "privateSale"}
+MIN_UNLOCK = 0.002     # desbloqueos menores no se guardan (el umbral mínimo de una variante es este)
+
+# parámetro -> (tipo, mínimo, máximo) o (str, valores permitidos)
+PARAMS: dict[str, tuple] = {
+    "fuente": (str, ("funding", "listado", "desbloqueo")),
+    "lado": (str, ("largo", "corto", "contra")),       # contra: solo funding, en contra del lado que paga
+    "umbral": (float, 0.0005, 0.2),                    # funding: |tasa por 8 h|; desbloqueo: tamaño / maxSupply (≥ 0,002)
+    "grupo": (str, ("todos", "insiders", "otros")),    # desbloqueo
+    "tipo_listado": (str, ("contado", "perpetuo", "ambos")),  # listado
+    "entrada_h": (float, -336.0, 24.0),                # horas respecto al suceso; negativo solo en desbloqueo
+    "plazo_h": (float, 0.25, 720.0),                   # horas desde la entrada
+    "cubrir_btc": (bool,),
+    "stop": (float, 0.03, 0.5),                        # stop de catástrofe sobre la pata de la moneda (nulo = sin)
+    "max_abiertas": (int, 1, 10),                      # 10 $ por suceso
+}
+REQUIRED = ("fuente", "lado", "entrada_h", "plazo_h")
+NULLABLE = {"stop"}
+
+
+def validate_params(p: dict) -> list[str]:
+    errs = []
+    for k in REQUIRED:
+        if k not in p:
+            errs.append(f"falta {k}")
+    for k, x in p.items():
+        spec = PARAMS.get(k)
+        if spec is None:
+            errs.append(f"parámetro no permitido {k!r}")
+        elif x is None and k in NULLABLE:
+            continue
+        elif spec[0] is str:
+            if x not in spec[1]:
+                errs.append(f"{k}={x!r} no es uno de {list(spec[1])}")
+        elif spec[0] is bool:
+            if not isinstance(x, bool):
+                errs.append(f"{k} tiene que ser true/false")
+        elif isinstance(x, bool) or not isinstance(x, (int, float)) or not spec[1] <= x <= spec[2]:
+            errs.append(f"{k}={x!r} fuera de rango [{spec[1]}, {spec[2]}]")
+        elif spec[0] is int and int(x) != x:
+            errs.append(f"{k} tiene que ser entero")
+    if errs:
+        return errs
+    src = p["fuente"]
+    if p["lado"] == "contra" and src != "funding":
+        errs.append("lado «contra» solo vale con fuente funding")
+    if p["entrada_h"] < 0 and src != "desbloqueo":
+        errs.append("entrar antes del suceso solo es posible en desbloqueos (están anunciados de antemano)")
+    if src in ("funding", "desbloqueo") and "umbral" not in p:
+        errs.append(f"falta umbral para la fuente {src}")
+    if src == "funding" and p.get("umbral", 0) > 0.02:
+        errs.append("umbral de funding como mucho 0,02 (2 % por 8 h)")
+    if src == "desbloqueo" and p.get("umbral", 1) < MIN_UNLOCK:
+        errs.append(f"umbral de desbloqueo como mínimo {MIN_UNLOCK}")
+    return errs
+
+
+def parse_listing(title: str) -> tuple[str | None, list[str]]:
+    if title.startswith("Binance Will List"):
+        return "contado", list(dict.fromkeys(re.findall(r"\(([A-Z0-9]{2,15})\)", title)))
+    if title.startswith("Binance Futures Will Launch"):
+        return "perpetuo", list(dict.fromkeys(re.findall(r"\b([A-Z0-9]{2,20})USDT\b", title)))
+    return None, []
+
+
+# --- el concentrador de fuentes -----------------------------------------------------------------------------------
+class EventHub:
+    def __init__(self, ledger: Ledger, http):
+        self.ledger = ledger
+        self.http = http
+        self.st: dict = ledger.kv_get("events.hub", {}) or {}
+        for k, v in (("fund_seen", {}), ("next_check", {}), ("list_seen", []), ("unlocks", []),
+                     ("unlock_refresh", 0), ("started", False)):
+            self.st.setdefault(k, v)
+        self.prices: dict[str, float] = {}
+        self.funding: dict[str, tuple[int, float, float]] = {}   # inst -> (hora, tasa, horas entre liquidaciones)
+
+    async def _get(self, url: str, **params):
+        r = await self.http.get(url, params=params or None, headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
+        return r.json()
+
+    async def step(self, now: float, needs: set[str], watch: set[str]) -> list[dict]:
+        """Lee las fuentes que necesitan las variantes vivas (`needs`) y el funding de las monedas con posición
+        (`watch`). Devuelve los sucesos nuevos."""
+        tick = (await self._get(f"{OKX}/market/tickers", instType="SWAP"))["data"]
+        vols = {}
+        for x in tick:
+            if x["instId"].endswith("-USDT-SWAP") and x.get("last"):
+                self.prices[x["instId"]] = float(x["last"])
+                vols[x["instId"]] = float(x.get("volCcy24h") or 0) * float(x["last"])
+        events: list[dict] = []
+        insts = set(watch)
+        if "funding" in needs:
+            insts |= {i for i, v in vols.items() if v >= MIN_VOL}
+        for inst in sorted(insts):
+            if self.st["next_check"].get(inst, 0) > now:
+                continue
+            try:
+                d = (await self._get(f"{OKX}/public/funding-rate-history", instId=inst, limit=2))["data"]
+            except Exception as e:  # noqa: BLE001
+                log.debug("funding %s: %s", inst, e)
+                continue
+            if d:
+                t = int(d[0]["fundingTime"]) // 1000
+                gap = max(1.0, (t - int(d[1]["fundingTime"]) // 1000) / 3600) if len(d) > 1 else 8.0
+                rate = float(d[0]["realizedRate"] or d[0]["fundingRate"])
+                self.funding[inst] = (t, rate, gap)
+                self.st["next_check"][inst] = t + gap * 3600 + 60
+                if self.st["fund_seen"].get(inst, 0) < t:
+                    self.st["fund_seen"][inst] = t
+                    if self.st["started"] and vols.get(inst, 0) >= MIN_VOL:
+                        events.append({"key": f"funding|{inst}|{t}", "kind": "funding", "sym": inst[:-10], "t": t,
+                                       "rate8": rate * 8 / gap})
+            await asyncio.sleep(0.12)
+        if "listado" in needs:
+            try:
+                cats = ((await self._get(BINANCE, type=1, catalogId=48, pageNo=1, pageSize=20)).get("data")
+                        or {}).get("catalogs") or []
+                seen = set(self.st["list_seen"])
+                for a in (cats[0]["articles"] if cats else []):
+                    key = f"{a['releaseDate']}|{a['title']}"
+                    if key in seen:
+                        continue
+                    self.st["list_seen"].append(key)
+                    kind, syms = parse_listing(a["title"])
+                    if self.st["started"] and kind:
+                        for s in syms:
+                            events.append({"key": f"listado|{s}|{a['releaseDate']}", "kind": "listado", "sym": s,
+                                           "t": a["releaseDate"] / 1000, "tipo": kind, "title": a["title"][:100]})
+                self.st["list_seen"] = self.st["list_seen"][-300:]
+            except Exception as e:  # noqa: BLE001
+                log.info("sucesos: anuncios de Binance no disponibles (%s)", type(e).__name__)
+        if "desbloqueo" in needs and now - self.st["unlock_refresh"] > DAY:
+            try:
+                self.st["unlocks"] = await self._read_unlocks(now)
+                self.st["unlock_refresh"] = now
+            except Exception:  # noqa: BLE001
+                log.exception("sucesos: no se pudo leer el calendario de desbloqueos; se reintenta en 1 h")
+                self.st["unlock_refresh"] = now - DAY + 3600
+        if "desbloqueo" in needs:
+            events += [dict(u) for u in self.st["unlocks"]]  # programados: cada variante decide si toca
+        self.st["started"] = True
+        self.ledger.kv_set("events.hub", self.st)
+        return events
+
+    async def _read_unlocks(self, now: float) -> list[dict]:
+        proc = await asyncio.create_subprocess_exec(
+            sys.executable, "-m", "edge_lab.events", str(int(now)),
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+        out, err = await asyncio.wait_for(proc.communicate(), timeout=1800)
+        if proc.returncode != 0:
+            raise RuntimeError(err.decode()[-300:])
+        return json.loads(out)
+
+
+# --- una variante -----------------------------------------------------------------------------------------------
+class EventVariant:
+    def __init__(self, name: str, title: str, subtitle: str, params: dict, ledger: Ledger, capital: float,
+                 taker_fee: float, notify: Callable[[str], None] | None = None):
+        self.name = name
+        self.title = title
+        self.subtitle = subtitle
+        self.p = params
+        self.ledger = ledger
+        self.fee = taker_fee
+        self.notify = notify or (lambda msg: None)
+        self.account = ledger.account(name, capital)
+        self.account.allow_short = True
+        self.st: dict = ledger.kv_get(f"{name}.state", {}) or {}
+        for k, v in (("open", {}), ("done", []), ("missed", 0), ("last_px", {}), ("born", time.time())):
+            self.st.setdefault(k, v)
+        self.halted = bool(ledger.kv_get(f"{name}.halted", False))
+
+    @property
+    def source(self) -> str:
+        return self.p["fuente"]
+
+    def wants(self, ev: dict) -> int | None:
+        """Sentido (+1 largo, −1 corto) si el suceso le interesa; None si no."""
+        p = self.p
+        if ev["kind"] != p["fuente"]:
+            return None
+        if ev["kind"] == "funding":
+            if abs(ev["rate8"]) < p["umbral"]:
+                return None
+            if p["lado"] == "contra":
+                return -1 if ev["rate8"] > 0 else 1
+        elif ev["kind"] == "listado":
+            if p.get("tipo_listado", "ambos") not in ("ambos", ev["tipo"]):
+                return None
+        elif ev["kind"] == "desbloqueo":
+            size = ev["size"].get(p.get("grupo", "todos"), 0.0)
+            if size < p["umbral"]:
+                return None
+        return 1 if p["lado"] == "largo" else -1
+
+    def watch(self) -> set[str]:
+        out = {f"{x['sym']}-USDT-SWAP" for x in self.st["open"].values()}
+        if any(x.get("btc_qty") for x in self.st["open"].values()):
+            out.add(BTC)
+        return out
+
+    def process(self, events: list[dict], px: dict[str, float], funding: dict, now: float) -> None:
+        self._funding(px, funding)
+        done = set(self.st["done"])
+        cap = int(self.p.get("max_abiertas", 5))
+        for ev in sorted(events, key=lambda e: e["t"]):
+            if ev["key"] in done or ev["key"] in self.st["open"]:
+                continue
+            side = self.wants(ev)
+            if side is None:
+                continue
+            entry_t = ev["t"] + self.p["entrada_h"] * 3600
+            if now < entry_t:
+                continue  # todavía no toca (desbloqueos programados)
+            inst = f"{ev['sym']}-USDT-SWAP"
+            late = now - entry_t > ENTRY_WINDOW[ev["kind"]]
+            hedge = bool(self.p.get("cubrir_btc"))
+            if (self.halted or late or inst not in px or (hedge and BTC not in px) or len(self.st["open"]) >= cap):
+                self.st["done"].append(ev["key"])
+                done.add(ev["key"])
+                if not self.halted and entry_t >= self.st["born"]:  # lo anterior a la variante no cuenta
+                    self.st["missed"] += 1
+                continue
+            self._open(ev, side, px, now)
+            done.add(ev["key"])
+        for key, pos in list(self.st["open"].items()):
+            inst = f"{pos['sym']}-USDT-SWAP"
+            if inst not in px or (pos["btc_qty"] and BTC not in px):
+                continue
+            move = pos["side"] * (px[inst] / pos["px"] - 1)
+            why = ("halt" if self.halted else
+                   "stop" if self.p.get("stop") and move <= -self.p["stop"] else
+                   "plazo" if now >= pos["t"] + self.p["plazo_h"] * 3600 else None)
+            if why:
+                self._close(key, px, now, why)
+        for x in self.st["open"].values():
+            for inst in (f"{x['sym']}-USDT-SWAP", BTC):
+                if inst in px:
+                    self.st["last_px"][inst] = px[inst]
+        if not self.halted and self.account.equity(self.prices()) <= self.account.start_capital * (1 + HALT_DD):
+            self.halted = True
+            self.ledger.kv_set(f"{self.name}.halted", True)
+            self._event(f"freno: la cuenta ha caído un {-HALT_DD:.0%}; no abre más", now)
+        self.st["done"] = self.st["done"][-1000:]
+        self.ledger.kv_set(f"{self.name}.state", self.st)
+        self.ledger.save_account(self.account)
+
+    def _funding(self, px: dict, funding: dict) -> None:
+        for pos in self.st["open"].values():
+            legs = [(f"{pos['sym']}-USDT-SWAP", pos["side"] * pos["qty"])]
+            if pos["btc_qty"]:
+                legs.append((BTC, -pos["side"] * pos["btc_qty"]))
+            for inst, qty in legs:
+                f = funding.get(inst)
+                if f and f[0] > pos["fund_t"].get(inst, pos["t"]):
+                    amount = qty * px.get(inst, 0.0) * f[1]  # los largos pagan si la tasa es positiva
+                    self.account.charge(amount)
+                    pos["funding"] -= amount
+                    pos["fund_t"][inst] = f[0]
+
+    def _open(self, ev: dict, side: int, px: dict, now: float) -> None:
+        inst = f"{ev['sym']}-USDT-SWAP"
+        notional = 10.0
+        qty = notional / px[inst]
+        f1 = self.account.apply_fill("buy" if side > 0 else "sell", inst, qty, px[inst], self.fee + SLIP)
+        self.ledger.record_fill(self.name, inst, "buy" if side > 0 else "sell", qty, px[inst], f1, "taker", now,
+                                note=ev["key"][:80])
+        bqty = 0.0
+        if self.p.get("cubrir_btc"):
+            bqty = notional / px[BTC]
+            f2 = self.account.apply_fill("sell" if side > 0 else "buy", BTC, bqty, px[BTC], self.fee)
+            self.ledger.record_fill(self.name, BTC, "sell" if side > 0 else "buy", bqty, px[BTC], f2, "taker", now,
+                                    note=f"cobertura {ev['sym']}")
+        self.st["open"][ev["key"]] = {"sym": ev["sym"], "side": side, "t": now, "px": px[inst], "qty": qty,
+                                      "btc_px": px.get(BTC) if bqty else None, "btc_qty": bqty, "funding": 0.0,
+                                      "fund_t": {}, "ev_t": ev["t"]}
+        self.st["done"].append(ev["key"])
+        self._event(f"{'largo' if side > 0 else 'corto'} {inst}{' + BTC' if bqty else ''} por {ev['kind']} "
+                    f"({ev['key'].split('|')[-1] if ev['kind'] != 'desbloqueo' else utc_day(ev['t'])})", now)
+
+    def _close(self, key: str, px: dict, now: float, why: str) -> None:
+        pos = self.st["open"].pop(key)
+        inst = f"{pos['sym']}-USDT-SWAP"
+        side = pos["side"]
+        f1 = self.account.apply_fill("sell" if side > 0 else "buy", inst, pos["qty"], px[inst], self.fee + SLIP)
+        self.ledger.record_fill(self.name, inst, "sell" if side > 0 else "buy", pos["qty"], px[inst], f1, "taker",
+                                now, note=why)
+        gross = side * (px[inst] / pos["px"] - 1)
+        cost = 2 * (self.fee + SLIP)
+        if pos["btc_qty"]:
+            f2 = self.account.apply_fill("buy" if side > 0 else "sell", BTC, pos["btc_qty"], px[BTC], self.fee)
+            self.ledger.record_fill(self.name, BTC, "buy" if side > 0 else "sell", pos["btc_qty"], px[BTC], f2,
+                                    "taker", now, note=why)
+            gross -= side * (px[BTC] / pos["btc_px"] - 1)
+            cost += 2 * self.fee
+        net = gross - cost + pos["funding"] / 10.0
+        self.ledger.record_round_trip(
+            strategy=self.name, inst=inst, day=utc_day(pos["t"]), status="closed", entry_ts=pos["t"], exit_ts=now,
+            entry_px=pos["px"], exit_px=px[inst], qty=pos["qty"], gross_ret=gross, net_ret=net, fees=cost * 10.0,
+            ideal_ret=gross, note=f"{why} · {key[:60]}")
+        for i in (inst, BTC):
+            if i not in self.account.positions:
+                self.st["last_px"].pop(i, None)
+        self._event(f"cierre {inst} ({why}): {net:+.2%}", now)
+
+    def _event(self, msg: str, ts: float) -> None:
+        log.info("[%s] %s", self.name, msg)
+        self.ledger.event("info", self.name, msg, ts)
+        self.notify(f"🧬 {self.title}: {msg}")
+
+    def prices(self) -> dict[str, float]:
+        return {i: self.st["last_px"][i] for i in self.account.positions if i in self.st["last_px"]}
+
+    def summary(self, now: float) -> dict:
+        trips = self.ledger.round_trips(self.name)
+        stats = trade_stats([t["net_ret"] for t in reversed(trips)])
+        med = float(np.median([t["net_ret"] for t in trips])) if trips else None
+        return {
+            "title": self.title, "subtitle": self.subtitle, "trades": stats, "halted": self.halted,
+            "positions": [{"inst": f"{x['sym']}-USDT-SWAP", "side": "largo" if x["side"] > 0 else "corto",
+                           "px": x["px"], "cubierta": bool(x["btc_qty"])} for x in self.st["open"].values()],
+            "missed": self.st["missed"], "params": self.p, "round_trips": trips[:15],
+            "criteria": [
+                {"label": "≥ 40 sucesos cerrados", "ok": stats["n"] >= 40, "value": stats["n"], "fmt": "num"},
+                {"label": "Media neta por suceso > 0", "ok": stats["expectancy"] is not None
+                 and stats["expectancy"] > 0, "value": stats["expectancy"]},
+                {"label": "Mediana > 0", "ok": med is not None and med > 0, "value": med},
+            ],
+        }
+
+
+# --- proceso hijo: calendario de desbloqueos con su tipo (python -m edge_lab.events <ahora>) --------------------
+LABEL_RE = re.compile(r"from (.+?) on \{timestamp\}")
+
+
+def _get(url: str, **params):
+    q = urllib.parse.urlencode(params)
+    req = urllib.request.Request(f"{url}?{q}" if q else url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.load(r)
+
+
+def unlock_events(d: dict, by_id: dict, by_addr: dict, perps: set[str], now: float) -> list[dict]:
+    """Cliffs de un calendario de DefiLlama en los próximos 30 días (y los 14 anteriores), con el tamaño por grupo
+    respecto al maxSupply. Mismo filtro que research/token_unlocks.py: fuera el primer cliff de la moneda."""
+    md = d.get("metadata") or {}
+    sym = by_id.get(d.get("gecko_id") or "")
+    tok = md.get("token") or ""
+    if not sym and tok.startswith("coingecko:"):
+        sym = by_id.get(tok.split(":", 1)[1])
+    if not sym and ":" in tok:
+        sym = by_addr.get(tok.split(":", 1)[1].lower())
+    supply = (d.get("supplyMetrics") or {}).get("maxSupply") or 0
+    cl = [e for e in md.get("events", []) if e.get("unlockType") == "cliff" and e.get("timestamp")]
+    if not sym or not supply or not cl or f"{sym}-USDT-SWAP" not in perps:
+        return []
+    cats = d.get("categories") or {}
+    first = min(int(e["timestamp"]) // DAY * DAY for e in cl)
+    days: dict[int, dict[str, float]] = {}
+    for e in cl:
+        day = int(e["timestamp"]) // DAY * DAY
+        if day == first or not now - 14 * DAY < day < now + 30 * DAY:
+            continue
+        c = e.get("category")
+        if not c or c == "Uncategorized":
+            m = LABEL_RE.search(e.get("description") or "")
+            c = next((k for k, labels in cats.items() if m and m.group(1) in labels), None)
+        n = sum(e.get("noOfTokens") or [0]) / supply
+        g = days.setdefault(day, {"todos": 0.0, "insiders": 0.0, "otros": 0.0})
+        g["todos"] += n
+        if c in INSIDER:
+            g["insiders"] += n
+        elif c:
+            g["otros"] += n
+    return [{"key": f"desbloqueo|{sym}|{day}", "kind": "desbloqueo", "sym": sym, "t": day, "size": g}
+            for day, g in days.items() if g["todos"] >= MIN_UNLOCK]
+
+
+def read_unlocks(now: float) -> list[dict]:
+    protos = _get(f"{DL}/emissionsProtocolsList")
+    cg = _get(CG, include_platform="true")
+    by_id = {c["id"]: c["symbol"].upper() for c in cg}
+    by_addr: dict[str, str] = {}
+    for c in cg:
+        for a in (c.get("platforms") or {}).values():
+            if a:
+                by_addr.setdefault(a.lower(), c["symbol"].upper())
+    del cg
+    perps = {x["instId"] for x in _get(f"{OKX}/public/instruments", instType="SWAP")["data"]}
+    out: dict[str, dict] = {}
+    for pr in protos:
+        try:
+            d = _get(f"{DL}/emissions/{pr}")
+        except Exception:  # noqa: BLE001
+            continue
+        for ev in unlock_events(d, by_id, by_addr, perps, now):
+            if ev["key"] not in out or ev["size"]["todos"] > out[ev["key"]]["size"]["todos"]:
+                out[ev["key"]] = ev
+        del d
+        time.sleep(0.3)
+    return list(out.values())
+
+
+if __name__ == "__main__":
+    print(json.dumps(read_unlocks(float(sys.argv[1]) if len(sys.argv) > 1 else time.time())))

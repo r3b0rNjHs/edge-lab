@@ -114,6 +114,29 @@ genoma y el VPS la arranca sola en papel en menos de 30 min (`docs/autonomia.md`
 - El torneo (`edge_lab/tournament.py`, reglas fijas) decide cada noche cuáles se retiran y cuáles ganan; tú no
   decides. Su estado está en el estado del panel (`lab.genome`) y en `python -m edge_lab genoma`.
 
+### Sucesos como datos (familia `sucesos`, ids `s001`, `s002`…)
+
+Es el camino para llevar a papel, **sin PR y sin que el usuario haga nada**, cualquier idea de sucesos que salga de tus
+pruebas (`edge_lab/events.py`). Una variante dice:
+- `fuente`: `funding` (cada liquidación de funding de un perpetuo de OKX con ≥ 5 M$ de volumen), `listado` (anuncios
+  «Binance Will List» / «Binance Futures Will Launch») o `desbloqueo` (cliffs de DefiLlama, tamaño frente al maxSupply).
+- `lado`: `largo`, `corto` o `contra` (solo funding: en contra del lado que paga).
+- `umbral`: funding, |tasa por 8 h| (0,0005-0,02); desbloqueo, tamaño mínimo (≥ 0,002). `grupo` (desbloqueo):
+  `todos`, `insiders` (inversores y equipo) u `otros`. `tipo_listado`: `contado`, `perpetuo` o `ambos`.
+- `entrada_h`: horas respecto al suceso (negativo solo en desbloqueos, hasta −336). Ventana para entrar: 1 h en
+  funding, 5 min en listados, 12 h en desbloqueos; si se pasa, el suceso no cuenta.
+- `plazo_h` (0,25-720), `cubrir_btc` (largo/corto en BTC del mismo importe), `stop` de catástrofe sobre la pata de la
+  moneda (0,03-0,5 o nulo) y `max_abiertas` (1-10; 10 $ por suceso). Costes: taker + 5 pb por lado y funding real.
+Ejemplo: `{"id": "s001", "familia": "sucesos", "fecha": "…", "idea": "…", "regla": "…", "params": {"fuente":
+"desbloqueo", "lado": "corto", "umbral": 0.01, "grupo": "todos", "entrada_h": -168, "plazo_h": 216, "cubrir_btc": true,
+"stop": 0.25, "max_abiertas": 5}}`.
+Antes de añadirla: la idea tiene que venir de una prueba con la regla fijada (aunque no haya pasado: el papel es la
+prueba hacia delante) y estar en `ideas.json` con estado `papel` y `donde: genoma sNNN`. No dupliques lo que ya está en
+marcha (`funding_extreme`, `listing_binance`, `token_unlocks`). El torneo de sucesos tiene reglas absolutas
+(`docs/autonomia.md` §4): mínimo 14 días y 20 sucesos; fuera con media ≤ 0 en todo o en una mitad o a los 120 días;
+gana con ≥ 40 sucesos, mediana > 0 y t ≥ 2 + 0,5·log2(N). Si una idea necesita una fuente o una regla que la plantilla no
+tiene, eso sí es código: va en un PR.
+
 ## 7. Escribir el diario y avisar
 
 1. `docs/investigador/diario/AAAA-MM-DD.md`, corto y en lenguaje llano:

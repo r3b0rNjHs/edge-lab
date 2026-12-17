@@ -197,6 +197,8 @@ class App:
         # genoma (docs/autonomia.md §4): variantes en papel que entran solas; el torneo las juzga cada noche
         self.genome: dict = self.ledger.kv_get("genome.variants", {}) or {}
         self.variants: dict = {}
+        self.event_variants: list = []
+        self.event_hub = None  # se crea al primer uso (solo si hay variantes de sucesos)
         for v in self.genome.values():
             self._add_variant(v)
 
@@ -215,7 +217,10 @@ class App:
             self.ledger.kv_set(f"{strat.name}.halted", True)
         self.variants[v["id"]] = strat
         self.strategies[strat.name] = strat
-        self.ticking.append(strat)
+        if v["familia"] == "sucesos":
+            self.event_variants.append(strat)  # las mueve events_loop, no el bucle de segundos
+        else:
+            self.ticking.append(strat)
 
     def genome_step(self, text: str | None, now: float) -> list[str]:
         """Admite las variantes nuevas del genoma y, una vez al día, pasa el torneo. Devuelve los avisos."""
@@ -401,6 +406,25 @@ class App:
                 log.exception("error en listing_binance")
             await asyncio.sleep(60)
 
+    async def events_loop(self) -> None:
+        """Familia «sucesos» del genoma: una lectura de las fuentes por minuto para todas las variantes vivas."""
+        from .events import EventHub
+
+        while True:
+            try:
+                live = [s for s in self.event_variants if not s.halted or s.st["open"]]
+                if live:
+                    if self.event_hub is None:
+                        self.event_hub = EventHub(self.ledger, self.http)
+                    needs = {s.source for s in live if not s.halted}
+                    watch = set().union(*(s.watch() for s in live))
+                    evs = await self.event_hub.step(time.time(), needs, watch)
+                    for s in live:
+                        s.process(evs, self.event_hub.prices, self.event_hub.funding, time.time())
+            except Exception:  # noqa: BLE001
+                log.exception("error en los sucesos del genoma")
+            await asyncio.sleep(60)
+
     async def token_unlocks_loop(self) -> None:
         """Desbloqueos: cada 10 min mira entradas y salidas; el calendario de DefiLlama se relee una vez al día."""
         while True:
@@ -415,7 +439,7 @@ class App:
         aunque salgan y entren de la selección, para poder diagnosticar la estrategia con su libro completo."""
         now = time.time()
         seen = self.__dict__.setdefault("_dyn_seen", {})
-        for inst in self.mm2.wanted() | self.mm3.wanted() | self.mm4.wanted() | self.mm5.wanted() | self.mm6.wanted() | self.mm7.wanted() | self.mm8.wanted() | self.mm9.wanted() | self.mm10.wanted() | self.mma.wanted() | set().union(*(v.wanted() for v in self.variants.values())):
+        for inst in self.mm2.wanted() | self.mm3.wanted() | self.mm4.wanted() | self.mm5.wanted() | self.mm6.wanted() | self.mm7.wanted() | self.mm8.wanted() | self.mm9.wanted() | self.mm10.wanted() | self.mma.wanted() | set().union(*(v.wanted() for v in self.variants.values() if hasattr(v, "wanted"))):
             seen[inst] = now
         for inst in [i for i, t in seen.items() if now - t > 86400]:
             del seen[inst]
@@ -719,7 +743,7 @@ class App:
         tasks = [
             asyncio.create_task(c())
             for c in (self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
-                      self.breakout_loop, self.contract_values_loop, self.scanner_loop, self.overnight_loop, self.funding_extreme_loop, self.listing_binance_loop, self.token_unlocks_loop, self.pool_loop,
+                      self.breakout_loop, self.contract_values_loop, self.scanner_loop, self.overnight_loop, self.funding_extreme_loop, self.listing_binance_loop, self.token_unlocks_loop, self.events_loop, self.pool_loop,
                       self.venues_loop, self.hl_loop, self.hl_radar_loop, self.news_loop, self.ibs_hl.run, self.ibs_hl_ewy.run, self.ibs_hl_intc.run, self.rev_hl_tsla.run, self.executor.run,
                       self.dashboard_loop, self.genome_loop, self.watcher_loop, self.maintenance_loop, self.summary_loop, self.notifier.run)
         ]

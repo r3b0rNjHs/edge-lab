@@ -29,7 +29,7 @@ textos, logs y documentación en español).
 - `docs/investigador/MAPA.md`: territorios por explorar y revelaciones. El objetivo es encontrar la táctica ganadora, no
   solo pulir lo que hay: cada fracaso se apunta como revelación y abre una puerta nueva.
 - `docs/autonomia.md`: hacia dónde va todo (torneo, escalera de dinero real, IA por eventos).
-  `edge_lab/genome.py` (variantes como datos) y `edge_lab/tournament.py` (reglas fijas del torneo), `edge_lab/watcher.py`
+  `edge_lab/genome.py` (variantes como datos; la familia «sucesos» usa `edge_lab/events.py`) y `edge_lab/tournament.py` (reglas fijas del torneo), `edge_lab/watcher.py`
   (vigilante: oyente, despertador de la IA y buzón de acciones; `docs/investigador/VIGILANTE.md`).
 - `ROADMAP.md`: lo pendiente y las fechas de revisión. Actualizarlo en cada cambio.
 - `edge_lab/registry.py`: fecha de creación de cada estrategia y de cada cambio que afecte a sus resultados (y

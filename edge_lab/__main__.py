@@ -120,7 +120,8 @@ def main() -> None:
         print(f"Límites: {g['max_alive']} vivas por familia · {g['max_new_per_day']} nuevas al día · siempre en papel")
         for fam, f in g["families"].items():
             print(f"Familia {fam} (base {f['base']}): " + ", ".join(
-                f"{p} [{lo}-{hi}]" if lo is not None else f"{p} (sí/no)" for p, (_, lo, hi) in f["params"].items()))
+                f"{p} {lo}" if t == "str" else f"{p} [{lo}-{hi}]" if lo is not None else f"{p} (sí/no)"
+                for p, (t, lo, hi) in f["params"].items()))
         if not g["variants"]:
             print("Todavía no hay variantes. El investigador las añade en research/genoma.json de la rama «genoma».")
         for v in g["variants"]:
