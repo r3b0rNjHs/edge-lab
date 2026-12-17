@@ -85,19 +85,38 @@ de emergencia, tope por orden, pérdida diaria máxima y control de precio). Fal
 
 ## 6. La IA que vigila: despierta cuando pasa algo
 
-El oyente (reglas en el VPS, 24/7) detecta situaciones que merecen pensar: una pérdida grande, una estrategia que se
-rompe, un cambio brusco de mercado, una noticia fuerte sobre lo que hay abierto, real y papel que se separan. Entonces:
+### 6.1 Cómo se despierta (investigado el 17-12-2026)
 
-1. **Al instante**, los frenos automáticos hacen lo urgente (no depende de la IA).
-2. **Se despierta a la IA** con lo ocurrido. Razona y elige de una **lista cerrada de acciones**, todas para quitar
-   riesgo: pausar una estrategia o una moneda, bajar un peldaño, cerrar una posición, avisar con su explicación.
-3. **Actúa por un buzón:** escribe la acción; el VPS la lee, comprueba que está en la lista y la ejecuta. La IA nunca
-   entra en el servidor. Cada acción queda apuntada con su motivo y se puede deshacer desde Telegram.
+Claude Code permite lanzar una tarea programada desde fuera con una llamada HTTP (en vista previa: puede cambiar):
+`POST https://api.anthropic.com/v1/claude_code/routines/{trig_…}/fire` con `Authorization: Bearer <token>`,
+`anthropic-version`, y un campo `text` de hasta 64 KB que la sesión recibe dentro de `<routine-fire-payload>`.
+Responde con el enlace de la sesión creada. Fuentes: code.claude.com/docs/en/routines y
+platform.claude.com/docs/en/api/claude-code/routines-fire.
 
-Pendiente de investigar antes de construirlo: cómo despertar a la IA desde el VPS. Las opciones son lanzar una sesión
-en la nube con el plan Pro, si hay una forma segura y limitada (la credencial guardada en el VPS solo debería poder
-eso), o pagar la API con un modelo pequeño (calcular el coste antes). Mientras tanto, el investigador diario cubre la
-parte de pensar, y los frenos la de reaccionar.
+- **El token solo sirve para disparar ESA tarea**: no lee nada, no toca otras tareas ni la cuenta. Si se filtra, lo
+  peor que puede pasar es que alguien lance sesiones de esa tarea. Se regenera o se borra desde la web.
+- **Va con el plan del usuario, sin API de pago**: cada sesión gasta del uso del plan Pro, igual que una conversación.
+  Límites: 30 lanzamientos por hora por tarea y 100 por cuenta. Sin idempotencia: cada llamada crea una sesión, así que
+  el VPS no debe reintentar a ciegas.
+- **El token se crea en la web** (claude.ai/code/routines → la tarea → Trigger → API → Generate token); se ve una sola
+  vez. Se guarda en el `.env` del VPS.
+
+### 6.2 Diseño
+
+1. **Oyente (VPS, reglas, 24/7).** Detecta: una pérdida grande (< −6 % en una operación), una estrategia o variante
+   detenida por su freno, un cambio de estado del director, la parada del dinero real, una racha de errores. Lo urgente
+   ya lo hacen los frenos al instante.
+2. **Despertador.** Llama a una tarea **distinta** del investigador diario («Vigilante edge-lab», sin horario, solo por
+   API) con el suceso y una foto compacta del laboratorio en `text` (estado de las estrategias afectadas, últimas
+   operaciones y eventos, auditoría): así no depende de la copia de las 04:20. Topes para no gastar el plan: como mucho
+   6 al día y una vez cada 3 h por tipo de suceso; nunca reintenta.
+3. **La IA razona y elige** de una lista cerrada que solo quita riesgo: pausar o reanudar una estrategia o variante en
+   papel, pausar una moneda, cerrar una posición en papel, o solo avisar. Explica el porqué en 3 líneas.
+4. **Buzón.** Escribe la acción en `acciones.json` de la rama `acciones` (solo añadir). El VPS la lee cada 2 min,
+   comprueba que está en la lista y que es reciente, la ejecuta, la apunta con su motivo y avisa por Telegram con
+   `/deshacer <id>`. La IA nunca entra en el servidor.
+
+Pendiente: aprobación del usuario; crear la tarea «Vigilante» y su token (lo hace el usuario en la web).
 
 ## 7. Lo que no cambia
 
@@ -114,6 +133,6 @@ parte de pensar, y los frenos la de reaccionar.
 | 1 ✅ (17-12) | Genoma + torneo de microtransacciones (variantes como datos, entran solas en papel, retiro y victoria automáticos): `edge_lab/genome.py`, `edge_lab/tournament.py`, `python -m edge_lab genoma` | Nada nuevo; reutiliza la familia market_maker_v2 |
 | 2 | Cerebro: reentreno nocturno automático y sustitución solo si valida | La grabadora con días suficientes (06-01) |
 | 3 ⏸ (decisión del usuario, 17-12: no por ahora; basta el director con un capital inicial pequeño fijado por él y los frenos de `execution.py`) | Escalera de dinero real con las cifras fijadas por escrito | Que alguna estrategia esté aprobada; el usuario activa el modo real y fija el techo |
-| 4 | Oyente + IA por eventos + buzón de acciones | Investigar cómo despertarla (§6) |
+| 4 | Oyente + IA por eventos + buzón de acciones | Investigado (§6.1): se puede con el plan Pro y un token que solo dispara esa tarea |
 
 El paso 1 es el que hace que el sistema empiece a evolucionar solo, y se puede construir ya.
