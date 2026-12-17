@@ -38,6 +38,8 @@ REVIEWS: list[tuple[date, str, str]] = [
      "python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid"),
     (date(2027, 2, 17), "🔥 Funding extremo (~100 sucesos; regla de RESULTS §32 sin tocar)",
      "python -m edge_lab analizar funding_extreme"),
+    (date(2027, 2, 17), "🔓 Desbloqueos de tokens (≥ 40 sucesos; regla de ideas.json sin tocar)",
+     "python -m edge_lab analizar token_unlocks"),
     (date(2027, 3, 10), "🌃🌏 Derivas nocturnas CME, internacional y Asia (60 noches)",
      "python -m edge_lab analizar overnight / world_overnight / asia_overnight"),
     (date(2027, 3, 15), "🌐 Radar de Hyperliquid: repetir el funding con más meses", "RESULTS §18"),

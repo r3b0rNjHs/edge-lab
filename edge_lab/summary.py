@@ -34,6 +34,7 @@ LABELS = {
     "rev_hl_tsla": "↩️ Reversión Tesla en Hyperliquid",
     "funding_extreme": "🔥 Funding extremo",
     "listing_binance": "📣 Listados de Binance",
+    "token_unlocks": "🔓 Desbloqueos de tokens",
     "lp_wide": "💧 Liquidez ±20 %",
     "lp_hedged": "💧 Liquidez cubierta",
     "grid": "📊 Rejilla",

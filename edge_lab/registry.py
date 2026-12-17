@@ -40,6 +40,7 @@ CREATED: dict[str, tuple[str, str]] = {
     "market_maker_v9": ("2026-12-15 18:35", "v6 sin pausa tras pérdidas (f6379a7)"),
     "funding_extreme": ("2026-12-17 14:00", "prueba hacia delante de funding-extremo, RESULTS §32"),
     "listing_binance": ("2026-12-17 18:00", "prueba hacia delante de listado-binance-devolucion, RESULTS §33"),
+    "token_unlocks": ("2026-12-17 21:00", "prueba hacia delante de desbloqueos, RESULTS §34"),
     "market_maker_v10": ("2026-12-16 12:00", "v4 con todo el capital repartido (e6e8a20)"),
 }
 
