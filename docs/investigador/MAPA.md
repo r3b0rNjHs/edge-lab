@@ -26,7 +26,7 @@ Estado: ⬜ sin explorar · 🔍 explorando · 📄 en papel · ❌ descartado (
 | Provisión de liquidez (microtransacciones) | 📄 | v2-v10 en papel; pierden por selección adversa | grabadora |
 | **Seguir el flujo informado** (ráfagas, desequilibrio del libro) | ❌ | Tras una ráfaga fuerte, entrar a favor como taker y salir en segundos-minutos | grabadora (ya existe) |
 | **Adelanto entre exchanges** (lead-lag) | ⬜ | Binance o Hyperliquid se mueven antes que OKX en monedas pequeñas: operar el rezagado | precios de 2-3 exchanges por segundo |
-| Listados y anuncios de exchanges | ❌ listados (§33) | Comprar en OKX tras un listado de Binance funcionaba hasta 2025 y en 2026 pierde. Queda por mirar: retiradas (delist), anuncios de otros exchanges (Upbit, Coinbase) y el lado corto de la devolución | anuncios (ya se graban) + velas |
+| Listados y anuncios de exchanges | ❌ largo (§33) · 📄 corto en papel | Comprar en OKX tras un listado de Binance funcionaba hasta 2025 y en 2026 pierde. Queda por mirar: retiradas (delist), anuncios de otros exchanges (Upbit, Coinbase) y el lado corto de la devolución | anuncios (ya se graban) + velas |
 | Desbloqueos de tokens (unlocks) | ⬜ | Presión vendedora antes y después de un desbloqueo grande | calendario público de unlocks |
 | Funding extremo como señal (no como cobro) | 📄 | Un funding muy alto = demasiados largos apalancados: reversión | funding (ya se graba) |
 | Cascadas de liquidaciones | 🔍 | Rebote tras una cascada | grabadora (en papel desde el 14-12) |

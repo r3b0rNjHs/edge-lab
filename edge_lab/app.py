@@ -37,6 +37,7 @@ from .strategies.mm_adaptive import MarketMakerAdaptive
 from .strategies.overnight import OvernightStrategy
 from .strategies.rsi2 import Rsi2Strategy
 from .strategies.funding_extreme import FundingExtremeStrategy
+from .strategies.listing_binance import ListingBinanceStrategy
 from .strategies.world_overnight import WorldOvernightStrategy
 from .strategies.asia_overnight import AsiaOvernightStrategy
 from .strategies.ibs import IbsStrategy
@@ -147,6 +148,8 @@ class App:
         self.ibs = IbsStrategy(self.ledger, self.yahoo, settings.paper_capital, notify=self.notifier)
         self.fext = FundingExtremeStrategy(self.ledger, self.http, settings.paper_capital, settings.perp_taker_fee,
                                            notify=self.notifier)
+        self.listing = ListingBinanceStrategy(self.ledger, self.http, settings.paper_capital, settings.perp_taker_fee,
+                                              notify=self.notifier)
         self.executor = HlExecutor(
             self.ledger, self.http, settings.data_dir, mode=settings.exec_mode, key=settings.hl_api_key,
             account=settings.hl_account, max_usd=settings.exec_max_usd, max_daily_loss=settings.exec_max_daily_loss,
@@ -185,7 +188,7 @@ class App:
                            "asia_overnight": self.asia, "ibs": self.ibs, "ibs_hl": self.ibs_hl,
                            "ibs_hl_ewy": self.ibs_hl_ewy,
                            "ibs_hl_intc": self.ibs_hl_intc, "rev_hl_tsla": self.rev_hl_tsla,
-                           "funding_extreme": self.fext}
+                           "funding_extreme": self.fext, "listing_binance": self.listing}
         self.ticking = [self.night, self.breakout, self.mm, self.mm2, self.mm3, self.mm4, self.mm5, self.mm6, self.mm7, self.mm8, self.mm9, self.mm10, self.mma, self.grid, self.arb]
         # genoma (docs/autonomia.md §4): variantes en papel que entran solas; el torneo las juzga cada noche
         self.genome: dict = self.ledger.kv_get("genome.variants", {}) or {}
@@ -384,6 +387,15 @@ class App:
             except Exception:  # noqa: BLE001
                 log.exception("error en funding_extreme")
             await asyncio.sleep(300)
+
+    async def listing_binance_loop(self) -> None:
+        """Listados de Binance: cada 60 s lee los anuncios nuevos y cierra lo que haya cumplido su plazo."""
+        while True:
+            try:
+                await self.listing.step(time.time())
+            except Exception:  # noqa: BLE001
+                log.exception("error en listing_binance")
+            await asyncio.sleep(60)
 
     def dynamic_instruments(self) -> set[str]:
         """Monedas que elige el escáner de la v2, y las que eligió en las últimas 24 h, más las 10 candidatas (spread ≥ 6 pb) de la última hora: se siguen recibiendo y grabando
@@ -694,7 +706,7 @@ class App:
         tasks = [
             asyncio.create_task(c())
             for c in (self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
-                      self.breakout_loop, self.contract_values_loop, self.scanner_loop, self.overnight_loop, self.funding_extreme_loop, self.pool_loop,
+                      self.breakout_loop, self.contract_values_loop, self.scanner_loop, self.overnight_loop, self.funding_extreme_loop, self.listing_binance_loop, self.pool_loop,
                       self.venues_loop, self.hl_loop, self.hl_radar_loop, self.news_loop, self.ibs_hl.run, self.ibs_hl_ewy.run, self.ibs_hl_intc.run, self.rev_hl_tsla.run, self.executor.run,
                       self.dashboard_loop, self.genome_loop, self.watcher_loop, self.maintenance_loop, self.summary_loop, self.notifier.run)
         ]
