@@ -42,6 +42,7 @@ def main() -> None:
         cost = R.COST["sector"] if a.mercado in R.ETF_INDEX else R.COST[m["class"]]
         if a.mercado == "MSTR":
             cost = 0.0010
+        cost = R.FX_COST.get(a.mercado, cost)
         if m["class"] == "indice" and m["source"] == "yahoo" and a.mercado not in R.ROUND1_MARKETS:
             cost = 0.0001
         fn, _, kind = FAMILIES[a.familia]

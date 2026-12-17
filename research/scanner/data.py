@@ -165,5 +165,29 @@ def main() -> None:
     print(len(meta), "mercados")
 
 
+def add_fx(backup: str) -> None:
+    """Ronda 5 (idea divisas-hl): divisas de Dukascopy recogidas por el VPS, en velas diarias con corte a las
+    21:00 UTC. Uso: python -m research.scanner.data --fx ~/edge-lab-backup (añade a meta.json sin bajar lo demás)."""
+    from research.externos import fx_daily, fx_hourly
+    meta = json.load(open(os.path.join(OUT, "meta.json")))
+    names = {"EURUSD": "EUR/USD", "USDJPY": "USD/JPY", "GBPUSD": "GBP/USD"}
+    perps = {"EURUSD": "xyz:EUR", "USDJPY": "xyz:JPY", "GBPUSD": "xyz:GBP"}
+    for pair, name in names.items():
+        df = fx_daily(fx_hourly(backup, pair))
+        if df.empty:
+            print("sin datos:", pair)
+            continue
+        sym = "DK_" + pair
+        df.to_csv(os.path.join(OUT, sym + ".csv"))
+        meta[sym] = {"name": name + " (Dukascopy)", "class": "divisa_hl", "trade": "Hyperliquid " + perps[pair],
+                     "source": "dukascopy", "file": sym + ".csv"}
+        gap = (df.open / df.close.shift(1) - 1).abs().median() * 1e4
+        print(f"{sym:10s} {len(df):6d} días desde {df.index[0]:%Y-%m-%d} · hueco mediano apertura/cierre previo {gap:.2f} pb")
+    json.dump(meta, open(os.path.join(OUT, "meta.json"), "w"), indent=1, ensure_ascii=False)
+
+
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 2 and sys.argv[1] == "--fx":
+        add_fx(sys.argv[2])
+    else:
+        main()

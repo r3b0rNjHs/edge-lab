@@ -40,7 +40,11 @@ COST = {"indice": 0.00003, "sector": 0.0001, "bonos": 0.0001, "materia": 0.00015
         "cripto": 0.0010, "hyperliquid": 0.0009,
         # ronda 3: acciones en el perpetuo de Hyperliquid con modo crecimiento (0,009 %) + medio diferencial
         # de impacto medido el 14-12-2026 (1-9 pb) -> 0,04 % por lado; MSTR sin modo crecimiento -> 0,10 %
-        "accion": 0.0004}
+        "accion": 0.0004,
+        # ronda 5 (idea divisas-hl): perpetuos de divisas de Hyperliquid, 0,009 % + medio diferencial de impacto
+        # medido el 17-12-2026; el coste por par está en FX_COST
+        "divisa_hl": 0.00025}
+FX_COST = {"DK_EURUSD": 0.00022, "DK_USDJPY": 0.000225, "DK_GBPUSD": 0.00038}
 ROUND4_MARKETS = {"MRNA", "PANW", "BE", "WDC", "BABA", "BB", "LITE", "LLY", "AAOI", "NFLX", "CRWD", "GME", "IBM",
                   "COST", "IREN", "RKLB", "HIMS", "ARM", "SOXL", "SOXS", "TQQQ", "KORU", "000660.KS", "005930.KS",
                   "005380.KS", "9984.T"}
@@ -63,7 +67,7 @@ def close_ok(df: pd.DataFrame, cls: str) -> bool:
     """En un mercado de 24 h la apertura siguiente debe ser casi igual al cierre. En las divisas de Yahoo el
     hueco mediano es de 10-30 pb: el "cierre" es una foto desfasada y crea una reversión a la media falsa
     (descubierto en la ronda 2: IBS en divisas con Sharpe 5-7, todo dentro de ese hueco)."""
-    if cls != "divisa":
+    if cls not in ("divisa", "divisa_hl"):
         return True
     return bool((df.open / df.close.shift(1) - 1).abs().median() < 0.0005)
 
@@ -144,6 +148,7 @@ def main() -> None:
         cost = COST["sector"] if sym in ETF_INDEX else COST[m["class"]]
         if sym == "MSTR":
             cost = 0.0010
+        cost = FX_COST.get(sym, cost)
         if m["class"] == "indice" and m["source"] == "yahoo" and sym not in ROUND1_MARKETS:
             cost = 0.0001
         if not close_ok(df, m["class"]):
@@ -179,7 +184,7 @@ def main() -> None:
                 "anual_mantener_valid": round(ann(bh[split:], ppy), 4), "t_valid": round(t, 2), "p_valid": p,
                 "exposicion": round(float((best_r[split:] != 0).mean()), 2),
                 "valid_años": round((df.index[-1] - split).days / 365.25, 1),
-                "ronda": 4 if sym in ROUND4_MARKETS else 3 if (fam in ROUND3 or m["class"] == "accion") else
+                "ronda": 5 if m["class"] == "divisa_hl" else 4 if sym in ROUND4_MARKETS else 3 if (fam in ROUND3 or m["class"] == "accion") else
                          1 if (sym in ROUND1_MARKETS or m["source"] != "yahoo") and fam not in ROUND2 else 2,
             })
     res = pd.DataFrame(rows)
@@ -191,10 +196,10 @@ def main() -> None:
     res["aprobado"] = res.fdr_ok & (res.sharpe_diseño > 0) & (res.sharpe_valid > res.sharpe_mantener_valid.clip(lower=0))
     res = res.sort_values(["aprobado", "fdr_ok", "t_valid"], ascending=False)
     res.to_csv(os.path.join(D, "resultados.csv"), index=False)
-    for rnd in (1, 2, 3, 4):
+    for rnd in (1, 2, 3, 4, 5):
         sub = res[res.ronda == rnd]
         print(f"Ronda {rnd}: {len(sub)} pares, {int(sub.fdr_ok.sum())} significativos y {int(sub.aprobado.sum())} aprobados "
-              "con la corrección sobre TODO (rondas 1-4)")
+              "con la corrección sobre TODO (rondas 1-5)")
     print("10 menores p de validación:", ", ".join(f"{r.mercado}/{r.familia} p={r.p_valid:.4f}"
                                                for r in res[res.confirmatorio].nsmallest(10, "p_valid").itertuples()))
 
