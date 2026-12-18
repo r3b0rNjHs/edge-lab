@@ -266,7 +266,8 @@ def run(data_dir: Path, now: float, labels: dict | None = None) -> dict:
     starts = [e for e in ev if "laboratorio iniciado" in (e["message"] or "")]
     tables["health"] = {"errors_24h": len(errors), "restarts_24h": len(starts)}
     if errors:
-        findings.append(_f("salud", "alta", None, f"{len(errors)} errores en 24 h. Último: {errors[-1]['message'][:140]}",
+        findings.append(_f("salud", "alta", None, f"{len(errors)} errores en 24 h. Último: {lab(errors[-1]['strategy']) + ': ' if errors[-1]['strategy'] else ''}"
+                           f"{errors[-1]['message'][:140]}",
                            len(errors)))
     if len(starts) >= 3:
         findings.append(_f("salud", "media", None, f"{len(starts)} reinicios del laboratorio en 24 h", len(starts)))
