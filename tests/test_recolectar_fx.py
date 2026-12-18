@@ -90,3 +90,60 @@ def test_gdelt_tono_fills_gaps_and_never_writes_zero(tmp_path):
     gdelt_tono(tmp_path, get=get, pause=0, step_days=4000, waits=())  # segunda pasada: solo pide lo que falta
     assert "timelinevolraw" in calls
     assert (tmp_path / "gdelt_tono.csv").read_text().splitlines()[1] == "2026-01-01,-1.5,120"
+
+
+def test_gdelt_tono_stops_when_blocked(tmp_path, monkeypatch):
+    """Si GDELT bloquea, la pasada para enseguida (no recorre todos los tramos) y la copia nocturna sigue."""
+    from research import recolectar as R
+    monkeypatch.setattr(R.time, "sleep", lambda s: None)
+    calls = []
+
+    def get(url, params=None, timeout=None):
+        calls.append(params["mode"])
+        raise RuntimeError("429")
+
+    assert R.gdelt_tono(tmp_path, get=get, pause=0, waits=()) == 0
+    assert len(calls) == 1
+
+
+def test_bls_dates_from_archive_links(tmp_path):
+    from research import recolectar as R
+    html = ('<a href="/news.release/archives/cpi_01112024.htm">HTML</a> <a href="/news.release/archives/cpi_12122023.htm">x</a>'
+            '<a href="/news.release/archives/cpi_01112024.pdf">PDF</a>')
+    assert R.parse_bls_archive(html, "cpi") == ["2023-12-12", "2024-01-11"]
+
+    class Resp:
+        def __init__(self, t):
+            self.text = t
+
+        def raise_for_status(self):
+            pass
+
+    def get(url, **kw):
+        return Resp(html if "cpi" in url else '<a href="/news.release/archives/empsit_01052024.htm">x</a>')
+
+    assert R.bls_fechas(tmp_path, get=get) == 3
+    assert (tmp_path / "bls_fechas.csv").read_text().splitlines()[1] == "cpi,2023-12-12"
+
+
+def test_fred_dates(tmp_path):
+    from research import recolectar as R
+    seen = []
+
+    class Resp:
+        def __init__(self, d):
+            self.d = d
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return self.d
+
+    def get(url, params=None, timeout=None):
+        seen.append(params["release_id"])
+        return Resp({"release_dates": [{"date": "2024-01-11"}, {"date": "2099-01-01"}]})
+
+    assert R.fred_fechas(tmp_path, key="k", get=get) == 2  # la fecha futura no cuenta
+    assert seen == [10, 50]
+    assert (tmp_path / "bls_fechas.csv").read_text().splitlines() == ["tipo,dia", "cpi,2024-01-11", "empleo,2024-01-11"]

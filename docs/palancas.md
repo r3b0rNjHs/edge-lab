@@ -30,6 +30,19 @@ en el registro de la CNMV/ESMA antes de meter dinero):**
 | **OKX** | OKX Europe con licencia MiCA (Malta) y en la lista de la CNMV | Con permiso MiFID II, pero con productos propios para la UE («X-Perps» con vencimiento, poco apalancamiento): a comprobar cuáles son |
 | **Hyperliquid** | Descentralizado: sin licencia, pero sin aviso de la CNMV y España no está en sus países restringidos | Sí (es lo que ya está preparado para el dinero real) |
 
+
+**Comprobado el 18-12-2026 en fuentes oficiales:**
+- **Registro MiCA de ESMA** (`CASPS.csv`, actualizado el 28-11-2025): *OKX Europe Limited* (LEI 54930069NLWEIGLHXU42), autorizada
+  por la MFSA de Malta el 27-01-2025 (art. 63 MiCA), con pasaporte a **ES** y otros 28 países del EEE. Cubre custodia, plataforma de
+  negociación, cambio y transferencias de cripto: es decir, el contado. Ni OKX ni Hyperliquid están en la lista de no conformes (`NCASP.csv`).
+- **X-Perps:** las ofrece otra sociedad, *OKX Europe Markets Limited* (licencia MiFID II de la MFSA). **Confirmado por el usuario en la
+  CNMV el 18-12-2026:** inscrita como «Empresa de Servicios de Inversión del EEE en libre prestación», n.º de registro oficial 5024,
+  desde el 14-01-2021, país de origen Malta. Puede ofrecer servicios de inversión en España. Detalle opcional: la pestaña «Programa de
+  actividades» dice qué servicios exactos tiene notificados.
+- **Aviso antiguo de la CNMV (04-04-2022)** sobre okx.com (*OKX Aux Cayes Fintech* y *OKEX Malta*), anterior a MiCA y a otras
+  sociedades del grupo: hay que usar la web europea (my.okx.com / eea.okx.com) con la cuenta de *OKX Europe*, no la global.
+- **Conclusión:** OKX Europe es la vía regulada desde España para el contado (MiCA) y para las X-Perps (MiFID II), las dos confirmadas en registros oficiales.
+
 Fuentes: [guiafiscal](https://guiafiscal.es/irpf/exchanges-cripto-regulados-espana/) ·
 [qualebroker](https://www.qualebroker.com/es/blog/noticias/binance-deja-espana-que-hacer) ·
 [comparadorfinanciero](https://comparadorfinanciero.com/blog/mejores-exchanges-cripto) ·

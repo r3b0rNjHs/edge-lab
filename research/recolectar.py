@@ -14,7 +14,12 @@ Después, subir la copia (o esperar a la copia de las 04:20 UTC, que hace `git a
   ya bajados: cada pasada solo pide los meses que faltan (el mes en curso no existe hasta que acaba).
 - `gdelt-tono`: tono medio diario y número de artículos de la prensa en inglés sobre «bitcoin OR cryptocurrency»
   desde 2017-06 (API de GDELT; desde el contenedor responde que se pase de cinco en cinco segundos aunque se espere).
-  Escribe gdelt_tono.csv (dia, tono, articulos); cada pasada pide desde el último día completo.
+  Escribe gdelt_tono.csv (dia, tono, articulos); cada pasada pide solo los días que faltan y para en cuanto
+  GDELT bloquea (la copia de cada noche lo vuelve a lanzar, así los huecos se rellenan solos).
+- `bls-fechas`: fechas de publicación del IPC (cpi) y del empleo (empsit) de EE. UU. desde el archivo de BLS (cada
+  publicación lleva su fecha en el nombre del archivo; bls.gov da 403 al contenedor). Escribe bls_fechas.csv (tipo, día).
+- `fred-fechas`: las mismas fechas (IPC = release 10, empleo = release 50) desde la API oficial de FRED, para cuando
+  bls.gov da 403 también al VPS. Necesita una clave gratuita de FRED en el .env: EDGE_FRED_API_KEY. Escribe bls_fechas.csv.
 El investigador lo lee con `research/externos.py` (`bybit_announcements`, `fx_hourly`).
 """
 
@@ -293,7 +298,7 @@ def gdelt_tono(out: Path, get=None, pause: float = 10.0, step_days: int = 90, wa
                 return r
             except Exception:  # noqa: BLE001
                 continue
-        return {}
+        return None  # GDELT nos tiene bloqueados: se para y sigue la próxima pasada
 
     start = datetime(2017, 6, 1, tzinfo=timezone.utc)
     while start < today:
@@ -301,9 +306,13 @@ def gdelt_tono(out: Path, get=None, pause: float = 10.0, step_days: int = 90, wa
         days = [(start + timedelta(days=i)).strftime("%Y-%m-%d") for i in range((end - start).days)]
         days = [d for d in days if d < last]
         got = []
+        blocked = False
         for mode, store in (("timelinetone", tone), ("timelinevolraw", vol)):
             if any(d not in store for d in days):
                 vals = fetch(mode, start, end)
+                if vals is None:
+                    blocked = True
+                    break
                 for d, v in vals.items():
                     if d < last and (mode == "timelinetone" or v > 0):
                         store[d] = v
@@ -311,11 +320,80 @@ def gdelt_tono(out: Path, get=None, pause: float = 10.0, step_days: int = 90, wa
         if got:
             print(f"  {start:%Y-%m-%d} → {end:%Y-%m-%d}: " + ", ".join(got), flush=True)
             save()  # en cada tramo: si se corta, la siguiente pasada sigue
+        if blocked:
+            save()
+            print(f"  GDELT bloquea desde {start:%Y-%m-%d}: se guarda lo que hay y la copia de la noche sigue", flush=True)
+            break
         start = end
     miss_t = sum(1 for d in _days_between("2017-06-01", last) if d not in tone)
     print(f"  días sin tono: {miss_t} · sin número de artículos: "
           f"{sum(1 for d in _days_between('2017-06-01', last) if d not in vol)}", flush=True)
     return len(tone) + len(vol) - before
+
+
+BLS_PAGES = {"cpi": "https://www.bls.gov/bls/news-release/cpi.htm",
+             "empleo": "https://www.bls.gov/bls/news-release/empsit.htm"}
+BLS_HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",
+               "Accept": "text/html,application/xhtml+xml", "Accept-Language": "en-US,en;q=0.9"}
+
+
+def parse_bls_archive(html: str, prefix: str) -> list[str]:
+    """Días (AAAA-MM-DD) de publicación sacados de los enlaces del archivo: /news.release/archives/cpi_01112024.htm."""
+    import re
+    out = set()
+    for mm, dd, yyyy in re.findall(rf"archives/{prefix}_(\d{{2}})(\d{{2}})(\d{{4}})\.htm", html):
+        out.add(f"{yyyy}-{mm}-{dd}")
+    return sorted(out)
+
+
+def bls_fechas(out: Path, get=None) -> int:
+    import httpx
+    get = get or httpx.get
+    rows = []
+    for kind, url in BLS_PAGES.items():
+        r = get(url, headers=BLS_HEADERS, timeout=30, follow_redirects=True)
+        r.raise_for_status()
+        days = parse_bls_archive(r.text, "cpi" if kind == "cpi" else "empsit")
+        print(f"  {kind}: {len(days)} publicaciones ({days[0] if days else '-'} → {days[-1] if days else '-'})", flush=True)
+        rows += [(kind, d) for d in days]
+    if not rows:
+        raise SystemExit("BLS no devolvió ninguna fecha")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "bls_fechas.csv").write_text("tipo,dia\n" + "".join(f"{k},{d}\n" for k, d in sorted(rows, key=lambda x: x[1])))
+    return len(rows)
+
+
+FRED_RELEASES = {"cpi": 10, "empleo": 50}
+
+
+def fred_fechas(out: Path, key: str | None = None, get=None) -> int:
+    """Fechas de publicación pasadas del IPC y del empleo según FRED (API oficial, con clave gratuita)."""
+    import os
+
+    import httpx
+    if key is None:
+        from edge_lab.config import load_dotenv
+        load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+        key = os.environ.get("EDGE_FRED_API_KEY")
+    if not key:
+        raise SystemExit("Falta EDGE_FRED_API_KEY en el .env (clave gratuita: fredaccount.stlouisfed.org → API Keys)")
+    get = get or httpx.get
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    rows = []
+    for kind, rid in FRED_RELEASES.items():
+        r = get("https://api.stlouisfed.org/fred/release/dates",
+                params={"release_id": rid, "api_key": key, "file_type": "json", "realtime_start": "2015-01-01",
+                        "realtime_end": today, "limit": 10000, "sort_order": "asc",
+                        "include_release_dates_with_no_data": "false"}, timeout=30)
+        r.raise_for_status()
+        days = sorted({d["date"] for d in r.json().get("release_dates", []) if d["date"] <= today})
+        print(f"  {kind}: {len(days)} publicaciones ({days[0] if days else '-'} → {days[-1] if days else '-'})", flush=True)
+        rows += [(kind, d) for d in days]
+    if not rows:
+        raise SystemExit("FRED no devolvió ninguna fecha")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "bls_fechas.csv").write_text("tipo,dia\n" + "".join(f"{k},{d}\n" for k, d in sorted(rows, key=lambda x: x[1])))
+    return len(rows)
 
 
 def _days_between(a: str, b: str) -> list[str]:
@@ -326,9 +404,17 @@ def _days_between(a: str, b: str) -> list[str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("que", choices=["bybit-anuncios", "upbit-avisos", "dukascopy-fx", "gdelt-tono"])
+    ap.add_argument("que", choices=["bybit-anuncios", "upbit-avisos", "dukascopy-fx", "gdelt-tono", "bls-fechas", "fred-fechas"])
     ap.add_argument("destino", type=Path)
     a = ap.parse_args()
+    if a.que == "fred-fechas":
+        n = fred_fechas(a.destino)
+        print(f"Hecho: {n} fechas → {a.destino / 'bls_fechas.csv'}")
+        return
+    if a.que == "bls-fechas":
+        n = bls_fechas(a.destino)
+        print(f"Hecho: {n} fechas → {a.destino / 'bls_fechas.csv'}")
+        return
     if a.que == "gdelt-tono":
         n = gdelt_tono(a.destino)
         print(f"Hecho: {n} datos nuevos → {a.destino / 'gdelt_tono.csv'}")

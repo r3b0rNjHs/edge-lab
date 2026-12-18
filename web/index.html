@@ -366,6 +366,7 @@ const META = {
   market_maker_v8: { t: "Microtransacciones v8", i: "repeat", g: "micro" },
   market_maker_v9: { t: "Microtransacciones v9", i: "repeat", g: "micro" },
   market_maker_v10: { t: "Microtransacciones v10", i: "repeat", g: "micro" },
+  market_maker_v10_xp: { t: "Microtransacciones v10 en OKX Europe", i: "repeat", g: "micro" },
   market_maker_adapt: { t: "Microtransacciones adaptativa", i: "activity", g: "micro" },
   market_maker:    { t: "Microtransacciones v1", i: "repeat", g: "micro" },
   grid:            { t: "Rejilla", i: "grid-3x3", g: "cripto" },
@@ -552,7 +553,7 @@ const BODY = {
   },
 };
 BODY.asia_overnight = BODY.world_overnight; BODY.ibs_hl = BODY.ibs; BODY.ibs_hl_ewy = BODY.ibs; BODY.ibs_hl_intc = BODY.ibs; BODY.ibs_hl_smh = BODY.ibs; BODY.ibs_hl_soxl = BODY.ibs; BODY.ibs_xp_qqq = BODY.ibs; BODY.ibs_xp_soxl = BODY.ibs; BODY.vix_xp_soxl = BODY.ibs; BODY.ibs_hl_baba = BODY.ibs; BODY.vix_hl_soxl = BODY.ibs; BODY.vix_hl_lite = BODY.ibs; BODY.rev_hl_tsla = BODY.ibs;
-BODY.market_maker_v2 = BODY.market_maker; BODY.market_maker_v3 = BODY.market_maker; BODY.market_maker_v4 = BODY.market_maker; BODY.market_maker_v5 = BODY.market_maker; BODY.market_maker_v6 = BODY.market_maker; BODY.market_maker_v7 = BODY.market_maker; BODY.market_maker_v8 = BODY.market_maker; BODY.market_maker_v9 = BODY.market_maker; BODY.market_maker_v10 = BODY.market_maker; BODY.market_maker_adapt = BODY.market_maker; BODY.lp_wide = BODY.lp; BODY.lp_hedged = BODY.lp;
+BODY.market_maker_v2 = BODY.market_maker; BODY.market_maker_v3 = BODY.market_maker; BODY.market_maker_v4 = BODY.market_maker; BODY.market_maker_v5 = BODY.market_maker; BODY.market_maker_v6 = BODY.market_maker; BODY.market_maker_v7 = BODY.market_maker; BODY.market_maker_v8 = BODY.market_maker; BODY.market_maker_v9 = BODY.market_maker; BODY.market_maker_v10 = BODY.market_maker; BODY.market_maker_v10_xp = BODY.market_maker; BODY.market_maker_adapt = BODY.market_maker; BODY.lp_wide = BODY.lp; BODY.lp_hedged = BODY.lp;
 const body = (k, s) => (BODY[k] || (k.startsWith("lp_") ? BODY.lp : x => criteria(x.criteria)))(s);
 
 /* ---------- gráficos (TradingView Lightweight Charts) ---------- */
@@ -786,17 +787,13 @@ function portfolioPanel(st, full) {
     ${full ? criteria(p.criteria) : `<p class="note"><a href="#dinero">Detalle y reglas de éxito</a></p>`}</div>`;
 }
 
-function viewDinero(st) {
-  const e = st.execution, d = st.director;
-  let out = `<h2 class="view">Dinero real</h2><p class="lead">El módulo que enviaría órdenes al exchange. Solo tú puedes activar el modo real
-    (EDGE_EXEC_MODE=real con una clave sin permiso de retiro), y aun así solo opera las estrategias que el director haya aprobado.</p>`;
-  if (e && e.mode !== "papel") {
+function execPanel(e, venue) {
     const mode = { ensayo: ["info", "flask-conical", "Ensayo: firma las órdenes pero no las envía"], real: ["bad", "wallet", "Real: envía órdenes de verdad"] }[e.mode] || ["", "clock", e.mode];
     const rows = (e.orders || []).map(o => `<tr><td class="mono">${time(o.ts)}</td><td>${esc(meta(o.strategy).title)}</td>
       <td>${esc(o.side || "")} <span class="mono">${o.sz ?? ""}</span> ${esc(short(o.coin))}</td><td class="n">${o.limit ? fmtPx(o.limit) : ""}</td>
       <td class="n">${o.paper_px ? fmtPx(o.paper_px) : ""}</td><td class="wrap">${esc(o.status)}${o.why ? ": " + esc(o.why) : ""}${isNum(o.slip) ? " (" + fmtPct(o.slip, 3) + ")" : ""}</td></tr>`).join("");
-    out += `${e.halted ? `<div class="banner bad">${icon("octagon-x")}<span><b>Parada de emergencia activa.</b></span></div>` : ""}
-      <div class="grid2"><div class="panel"><h4>${icon("shield-check")}Módulo de ejecución</h4>
+    return `${e.halted ? `<div class="banner bad">${icon("octagon-x")}<span><b>Parada de emergencia activa.</b></span></div>` : ""}
+      <div class="grid2"><div class="panel"><h4>${icon("shield-check")}Módulo de ejecución · ${esc(venue)}</h4>
         <div style="margin:10px 0 14px"><span class="pill ${mode[0]}">${icon(mode[1])}${esc(mode[2])}</span></div>
         <dl class="kv"><dt>Mercados autorizados</dt><dd>${esc((e.allowed || []).map(short).join(", "))}</dd>
           <dt>Reparto</dt><dd>${isNum(e.capital) ? fmtUsd(e.capital) + " entre las que estén dentro, máx. " + nf((e.max_weight || 0.5) * 100, 0) + " % cada una" : "—"}</dd>
@@ -809,11 +806,19 @@ function viewDinero(st) {
         cancela todo y, en modo real, cierra las posiciones. <b>/reanudar</b> la quita y <b>/estado</b> te dice cómo está.</p></div></div>
       <div class="panel" style="margin-top:14px"><h4>${icon("scroll-text")}Órdenes</h4>
         ${rows ? table(["hora", "estrategia", "orden", "límite#", "papel#", "estado"], rows) : `<p class="note">Sin órdenes todavía.</p>`}</div>`;
-  }
+}
+
+function viewDinero(st) {
+  const e = st.execution, d = st.director;
+  let out = `<h2 class="view">Dinero real</h2><p class="lead">El módulo que enviaría órdenes al exchange. Solo tú puedes activar el modo real
+    (EDGE_EXEC_MODE=real con una clave sin permiso de retiro), y aun así solo opera las estrategias que el director haya aprobado.</p>`;
+  if (e && e.mode !== "papel") out += `<h3 class="sec">Hyperliquid</h3>` + execPanel(e, "Hyperliquid");
+  const eo = st.execution_okx;
+  if (eo && eo.mode !== "papel") out += `<h3 class="sec">OKX Europe (X-Perps, MiFID II · CNMV 5024)</h3>` + execPanel(eo, "OKX Europe");
   if (d && d.rows) {
     const rows = d.rows.map(r => `<div class="drow"><span class="nm"><span class="badge sm">${icon(meta(r.name).icon)}</span><span>${esc(meta(r.name).title)}</span></span>
       <span class="st">${pill(r.status)}</span><span class="cap mono">${r.allocation ? nf(r.allocation, 0) + " €" : "—"}</span>
-      <span class="why">${esc(r.venue)} · mínimo ${r.min_capital} € · ${esc(r.why)}</span></div>`).join("");
+      <span class="why">${esc(r.venue)} · mínimo ${r.min_capital} € · ${r.executor ? "módulo real: " + esc(r.executor) : "sin módulo de dinero real todavía"} · ${esc(r.why)}</span></div>`).join("");
     out += `<h3 class="sec">Director</h3><div class="panel"><h4>${icon("compass")}Reparto que propondría con ${d.capital} € reales</h4>
       <div class="sub">Invertido ${d.invested} € · efectivo ${d.cash} €. ${esc(d.note || "")} Peso inverso a la volatilidad, máximo 50 % por estrategia.
         No opera: propone y avisa por Telegram cuando algo cambia de estado.</div>

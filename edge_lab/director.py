@@ -34,6 +34,7 @@ META = {
     "market_maker_v8": ("OKX perpetuos", 100, "Experimento (v5 sin pausa tras pérdidas)"),
     "market_maker_v9": ("OKX perpetuos", 100, "Experimento (v6 sin pausa tras pérdidas)"),
     "market_maker_v10": ("OKX perpetuos", 100, "Experimento (v4 usando todo el capital)"),
+    "market_maker_v10_xp": ("OKX Europe: X-Perps (MiFID II)", 100, "Gemelo de la v10 en la cuenta regulada (idea mm-v10-xperps)"),
     "market_maker": ("OKX perpetuos", 100, "Experimento cerrado"),
     "lp_wide": ("Uniswap (Base)", 100, "Experimento"),
     "lp_hedged": ("Uniswap (Base) + OKX", 150, "Experimento"),
@@ -71,6 +72,15 @@ def daily_vol(series: list) -> float | None:
         return None
     m = sum(rets) / len(rets)
     return math.sqrt(sum((r - m) ** 2 for r in rets) / (len(rets) - 1)) or None
+
+
+def real_executor(venue: str) -> str | None:
+    """Qué módulo de dinero real la operaría si el director la aprueba (None: todavía no hay ninguno)."""
+    if venue.startswith("Hyperliquid"):
+        return "Hyperliquid"
+    if venue.startswith("OKX Europe"):
+        return "OKX Europe"
+    return None
 
 
 def status_of(block: dict, was_approved: bool) -> tuple[str, str]:
@@ -143,6 +153,7 @@ class Director:
             st, why = status_of(block, bool(ever.get(name)))
             vol = daily_vol(block.get("equity_series") or [])
             rows.append({"name": name, "status": st, "why": why, "venue": venue, "min_capital": min_cap,
+                         "executor": real_executor(venue),
                          "evidence": evidence, "return": block.get("return"), "max_drawdown": block.get("max_drawdown"),
                          "vol_daily": vol, "criteria_ok": sum(1 for c in block.get("criteria") or [] if c["ok"]),
                          "criteria_n": len(block.get("criteria") or [])})

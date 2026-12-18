@@ -50,6 +50,7 @@ CREATED: dict[str, tuple[str, str]] = {
     "listing_binance": ("2026-12-17 18:00", "prueba hacia delante de listado-binance-devolucion, RESULTS §33"),
     "token_unlocks": ("2026-12-17 21:00", "prueba hacia delante de desbloqueos, RESULTS §34"),
     "market_maker_v10": ("2026-12-16 12:00", "v4 con todo el capital repartido (e6e8a20)"),
+    "market_maker_v10_xp": ("2026-12-18 22:00", "gemelo de la v10 en las X-Perps de OKX Europe (idea mm-v10-xperps)"),
 }
 
 _MM_RUNNING = ("market_maker_v2", "market_maker_v3", "market_maker_v4", "market_maker_v5", "market_maker_v6",

@@ -99,6 +99,9 @@ Reglas mínimas para cualquier idea, salvo que haya una más estricta:
   atacar el porqué (dónde, cuándo o con qué se opera), no otro parámetro del mismo síntoma.
 - Toda idea nueva que se te ocurra y no pruebes hoy va al registro con `estado: "pendiente"` (y su regla si ya la
   tienes), no solo al diario: así no se pierde.
+- Toda **tarea** que propongas o dejes pendiente (una idea por probar, un dato que falta, algo que el usuario tiene que
+  hacer, una mejora del código) va también a «Tareas pendientes (lista única)» del `ROADMAP.md`, en tu PR, con la fecha y
+  de dónde sale. Lo que solo está en el diario se pierde. Si cierras una tarea de esa lista, táchala.
 
 ## 6. Proponer
 
@@ -176,7 +179,7 @@ tiene, eso sí es código: va en un PR.
    - **Límites de la prueba:** qué sesgos tiene la simulación y hacia qué lado empujan (minuto de entrada, calibración,
      pocos casos que explican la diferencia…). Si no ves ninguno, dilo.
    - Lo que propongo y qué tiene que hacer el usuario (aprobar el PR, ejecutar un comando en el VPS, decidir algo).
-   - Pendiente para mañana.
+   - Pendiente para mañana (y apuntado en la lista única del ROADMAP).
 2. Commit y push de la rama de tu tanda (`investigador/AAAA-MM-DD` o `investigador/AAAA-MM-DD-tarde`), y abre un **PR en borrador** contra `main` con el diario como
    descripción. Si no hay nada que proponer, el PR lleva solo el diario y el registro.
 3. Termina la sesión con un mensaje de 3 líneas: es el aviso que recibe el usuario.

@@ -1040,3 +1040,27 @@ pero en el último año solo +3,7 pb, por debajo de los 13 pb de costes: tampoco
 una de las dos monedas (un cambio de valoración que se queda). La correlación no es un ancla. Los pares solo tendrían
 sentido donde haya un **ancla mecánica** que obligue a volver (el mismo activo envuelto o en otro exchange, un token de
 staking frente a su base, un índice frente a sus componentes): eso es arbitraje, no estadística.
+
+## 49. Macro antes de los datos: IPC y empleo de EE. UU. (18-12-2026) — `research/macro_previa.py`
+
+(Numerada 49 porque el PR 3 del investigador, aún sin fusionar, usa la 48.) Regla fijada antes en `ideas.json`
+(`macro-previa-cripto`). Fechas oficiales de FRED (release 10 = IPC, 50 = empleo; `recolectar.py fred-fechas` desde el VPS,
+porque bls.gov da 403 también allí). Ventana de 24 h que acaba a las 8:00 de Nueva York, media hora antes del dato
+(velas de 1 h de Coinbase). Base: las mismas ventanas en 2.418 días laborables sin dato ni Fed. Coste 0,16 % ida y vuelta.
+
+| BTC, 24 h antes | n | bruta | base | neta | 2016-2020 neta | 2021-hoy neta | t frente a base | ETH |
+|---|---|---|---|---|---|---|---|---|
+| IPC | 138 | +0,50 % | +0,18 % | +0,34 % | +0,19 % | +0,47 % | +1,11 | +0,75 % (base +0,20 %) |
+| Empleo | 133 | −0,17 % | +0,18 % | −0,33 % | −0,04 % | −0,58 % | −1,13 | −0,49 % |
+| Los dos | 271 | +0,17 % | +0,18 % | +0,01 % | +0,08 % | −0,05 % | −0,02 | +0,14 % |
+
+**No pasa ninguna.** El IPC cumple todo menos el listón estadístico: gana neta en las dos mitades, supera a la base en las
+dos y ETH va igual (+0,75 %), pero t = 1,11 y no sobrevive a la corrección por pruebas múltiples: **indicio**, como la Fed
+(§47). Antes del empleo pasa lo contrario: baja, sobre todo desde 2021. Juntos se anulan. Informativo: SOL antes de los
+datos −0,49 %; BTC 24 h después del dato −0,13 % (t −0,5); IPC, empleo y Fed juntos +0,24 % (t +0,3).
+
+**Revelación:** no hay una «subida antes de cualquier dato»: depende de qué dato. Antes del IPC y de la Fed (los dos sobre
+la inflación y los tipos) BTC tiende a subir; antes del empleo, a bajar. Si es real, es algo propio de lo que el mercado
+espera de la inflación, no un efecto general de «evento conocido». Con ~12 IPC y 8 Fed al año, confirmarlo hacia delante
+tardaría años. Puerta: los dos indicios apuntan a la inflación; mirarlo con otros datos de inflación (PCE, IPP) o con la
+sorpresa del dato (lo publicado frente a lo esperado), que haría falta conseguir.

@@ -69,6 +69,8 @@ def inner_spread_bp(bid: float, ask: float, tick: float) -> float:
 class SpreadScanner:
     """Revisa todos los perpetuos y apunta cuántos cumplen la regla y durante cuánto tiempo."""
 
+    KEY = f"{NAME}.scanner"
+
     def __init__(self, ledger: Ledger, cfg: MMv2Config = MMv2Config()):
         self.ledger = ledger
         self.cfg = cfg
@@ -76,7 +78,7 @@ class SpreadScanner:
         self.specs_ts = 0.0
         self.selected: list[str] = []
         self.candidates: list[str] = []  # las que más se acercan a la regla: se graban, no se operan
-        self.stats: dict = ledger.kv_get(f"{NAME}.scanner", {}) or {}
+        self.stats: dict = ledger.kv_get(self.KEY, {}) or {}
         self.stats.setdefault("scans", 0)
         self.stats.setdefault("scans_with_any", 0)
         self.stats.setdefault("qualifying_total", 0)
@@ -115,7 +117,7 @@ class SpreadScanner:
             st["minutes_by_inst"][r["inst"]] = st["minutes_by_inst"].get(r["inst"], 0) + 1
         self.last = ok
         self.selected = [r["inst"] for r in ok[: self.cfg.max_instruments]]
-        self.ledger.kv_set(f"{NAME}.scanner", st)
+        self.ledger.kv_set(self.KEY, st)
         return self.selected
 
     async def scan(self, rest, now: float) -> list[str]:
@@ -570,3 +572,49 @@ class MarketMakerV10(MarketMakerV4):
     SUBTITLE = "La v4 usando todo el capital (con lo ganado) repartido entre las monedas activas"
     DEFAULT_CFG = MMv2Config(stop_bp=1000.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0,
                              size_by_active=True)
+
+
+XPERP_CFG = MMv2Config(stop_bp=1000.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, size_by_active=True,
+                       min_volume_usd=0.5e6)
+
+
+class XPerpScanner(SpreadScanner):
+    """La regla del escáner de la v2 aplicada a las X-Perps de OKX Europe (idea mm-v10-xperps): volumen ≥ 0,5 M$/día."""
+
+    KEY = "market_maker_v10_xp.scanner"
+
+    def __init__(self, ledger: Ledger, cfg: MMv2Config = XPERP_CFG):
+        super().__init__(ledger, cfg)
+
+    async def scan(self, rest, now: float) -> list[str]:
+        """`rest` es un OkxRest apuntando a eea.okx.com."""
+        from ..xperps import TAG
+        if now - self.specs_ts > 3600 or not self.specs:
+            data = await rest.get("/api/v5/public/instruments", {"instType": "FUTURES"})
+            self.specs = {d["instId"]: {"ct": float(d["ctVal"]), "tick": float(d["tickSz"])} for d in data
+                          if d.get("state") == "live" and TAG in d.get("instFamily", "") and d.get("ctVal")}
+            self.specs_ts = now
+        out = []
+        for d in await rest.get("/api/v5/market/tickers", {"instType": "FUTURES"}):
+            if d.get("instId") not in self.specs:
+                continue
+            try:
+                out.append({"inst": d["instId"], "bid": float(d["bidPx"]), "ask": float(d["askPx"]),
+                            "vol_usd": float(d["volCcy24h"]) * float(d["last"])})
+            except (KeyError, TypeError, ValueError):
+                continue
+        return self.evaluate(out, now)
+
+
+class MarketMakerV10XPerp(MarketMakerV10):
+    """Gemelo en papel de la v10 en las X-Perps de OKX Europe (18-12-2026, idea mm-v10-xperps).
+
+    Misma lógica que la v10; cambia dónde: libros y operaciones reales de las X-Perps (WebSocket de eea.okx.com), su
+    escáner propio (volumen ≥ 0,5 M$/día) y las comisiones de la cuenta estándar de X-Perps (0,02 % maker, 0,05 %
+    taker). Responde a si la ventaja de la v10 existe en la cuenta regulada del usuario. Pedida por el usuario.
+    """
+
+    name = "market_maker_v10_xp"
+    TITLE = "🔁 Microtransacciones v10 en OKX Europe"
+    SUBTITLE = "La v10 en las X-Perps de OKX Europe (MiFID II, CNMV 5024): libros reales, 0,02 % maker · 0,05 % taker"
+    DEFAULT_CFG = XPERP_CFG
