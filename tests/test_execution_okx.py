@@ -109,3 +109,35 @@ def test_xperp_scanner_uses_lower_volume_rule(tmp_path):
     sel = asyncio.run(sc.scan(Rest(), 1e9))  # 0,81 M$/día: no pasaría los 5 M$ de la v10, sí los 0,5 M$ del gemelo
     assert sel == ["GRVT-USD_UM_XPERP-310801"]
     assert sc.KEY == "market_maker_v10_xp.scanner" and sc.ledger.kv_get("market_maker_v2.scanner") is None
+
+
+def test_check_flags_withdraw_permission_and_real_falls_back(tmp_path):
+    class Priv(FakeOkx):
+        def __init__(self, perm):
+            super().__init__()
+            self.perm = perm
+
+        async def get(self, url, params=None, headers=None, timeout=None):
+            if headers:
+                if "account/config" in url:
+                    return R({"code": "0", "data": [{"perm": self.perm, "ip": "1.2.3.4", "posMode": "net_mode"}]})
+                if "account/balance" in url:
+                    return R({"code": "0", "data": [{"totalEq": "100"}]})
+                if "account/positions" in url:
+                    return R({"code": "0", "data": []})
+            return await super().get(url, params=params)
+
+    ok = OkxEuExecutor(Ledger(tmp_path / "a.sqlite"), Priv("read_only,trade"), tmp_path, mode="real",
+                       key="k", secret="s", passphrase="p")
+    assert all(x for x, _ in asyncio.run(ok.check()))
+    bad = OkxEuExecutor(Ledger(tmp_path / "b.sqlite"), Priv("read_only,trade,withdraw"), tmp_path, mode="real",
+                        key="k", secret="s", passphrase="p")
+    rows = asyncio.run(bad.check())
+    assert not rows[0][0]  # con permiso de retiro no pasa
+
+    async def start():
+        t = asyncio.create_task(bad.run())
+        await asyncio.sleep(0.05)
+        t.cancel()
+    asyncio.run(start())
+    assert bad.mode == "ensayo"

@@ -320,8 +320,33 @@ class OkxEuExecutor(HlExecutor):
             self._block(strategy, coin, f"error: {e}")
             return None
 
+    # --- comprobación de la clave (solo lee) ---
+    async def check(self) -> list[tuple[bool, str]]:
+        """Lo que se comprueba de la cuenta y la clave antes de dejarla operar. No envía ninguna orden."""
+        out: list[tuple[bool, str]] = []
+        cfg = (await self._private("GET", "account/config"))[0]
+        perm = set((cfg.get("perm") or "").split(","))
+        out.append(("withdraw" not in perm, f"permisos de la clave: {cfg.get('perm')} (no debe incluir withdraw)"))
+        out.append(("trade" in perm, "la clave puede operar (trade)"))
+        out.append((bool(cfg.get("ip")), f"atada a IP: {cfg.get('ip') or 'NO (caduca a los 14 días y es menos segura)'}"))
+        out.append((cfg.get("posMode") == "net_mode", f"modo de posición: {cfg.get('posMode')} (debe ser net_mode)"))
+        eq = await self.equity("real")
+        out.append((True, f"valor de la cuenta: {eq:,.2f} $"))
+        for coin in self.allowed:
+            i = await self.inst(coin)
+            out.append((True, f"{coin}: X-Perp {i['id']} · posición {await self.real_position(coin)} contratos"))
+        return out
+
     # --- parada y cuadre (Telegram lo atiende el ejecutor de Hyperliquid) ---
     async def run(self) -> None:
+        if self.mode == "real":
+            try:
+                bad = [m for ok, m in await self.check() if not ok]
+            except Exception as e:  # noqa: BLE001
+                bad = [f"no se pudo comprobar la clave: {e}"]
+            if bad:
+                self.mode = "ensayo"
+                self._event("modo real DESACTIVADO, se queda en ensayo: " + "; ".join(bad))
         await asyncio.gather(self._watch_stop(), self._reconcile_loop())
 
     async def close_all(self, why: str) -> None:

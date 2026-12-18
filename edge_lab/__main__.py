@@ -52,6 +52,7 @@ def main() -> None:
     ay.add_argument("--send", action="store_true", help="mandarla también por Telegram")
     av = sub.add_parser("avisar", help="manda un aviso por Telegram (lo usa la copia nocturna si algo falla)")
     av.add_argument("texto")
+    sub.add_parser("okx-comprobar", help="comprueba la clave de OKX Europe (solo lee: permisos, IP, modo, saldo)")
     sub.add_parser("parar", help="parada de emergencia de las órdenes reales (cierra posiciones en modo real)")
     sub.add_parser("reanudar", help="quita la parada de emergencia")
     args = p.parse_args()
@@ -69,6 +70,35 @@ def main() -> None:
         else:
             stop.unlink(missing_ok=True)
             print("Parada quitada: las órdenes vuelven a funcionar.")
+        return
+
+    if args.cmd == "okx-comprobar":
+        import asyncio
+
+        import httpx
+
+        from .execution_okx import OkxEuExecutor
+        from .ledger import Ledger
+
+        if not (settings.okx_api_key and settings.okx_api_secret and settings.okx_api_passphrase):
+            raise SystemExit("Faltan EDGE_OKX_API_KEY, EDGE_OKX_API_SECRET o EDGE_OKX_API_PASSPHRASE en .env")
+
+        async def _check():
+            async with httpx.AsyncClient() as h:
+                ex = OkxEuExecutor(Ledger(settings.data_dir / "ledger.sqlite"), h, settings.data_dir, mode="real",
+                                   key=settings.okx_api_key, secret=settings.okx_api_secret,
+                                   passphrase=settings.okx_api_passphrase, allowed=settings.okx_exec_allowed)
+                return await ex.check()
+
+        try:
+            rows = asyncio.run(_check())
+        except Exception as e:  # noqa: BLE001
+            raise SystemExit(f"❌ OKX Europe no acepta la clave: {e}")
+        for ok, msg in rows:
+            print(("✅ " if ok else "❌ ") + msg)
+        print("\nModo configurado: " + settings.okx_exec_mode + " (no se ha enviado ninguna orden)")
+        if not all(ok for ok, _ in rows):
+            raise SystemExit(1)
         return
 
     if args.cmd == "ayuda":

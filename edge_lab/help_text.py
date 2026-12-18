@@ -14,6 +14,7 @@ Antes de cada uno: sudo -u deploy bash -lc 'cd ~/edge-lab && .venv/bin/python -m
 report · resumen de todas las estrategias y sus reglas de éxito
 analizar <estrategia> [--eventos N] · informe completo de una estrategia
 summary [--weekly] [--send] · el resumen diario/semanal (--send lo manda aquí)
+okx-comprobar · comprueba la clave de OKX Europe sin operar (permisos, IP, modo, saldo)
 comparar · compara las versiones de microtransacciones
 calendario · fechas de revisión pendientes y qué ejecutar ese día
 cerebro [estado|etiquetar|sombra] · memoria del cerebro y su prueba a la sombra
