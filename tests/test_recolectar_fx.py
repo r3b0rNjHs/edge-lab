@@ -104,3 +104,23 @@ def test_gdelt_tono_stops_when_blocked(tmp_path, monkeypatch):
 
     assert R.gdelt_tono(tmp_path, get=get, pause=0, waits=()) == 0
     assert len(calls) == 1
+
+
+def test_bls_dates_from_archive_links(tmp_path):
+    from research import recolectar as R
+    html = ('<a href="/news.release/archives/cpi_01112024.htm">HTML</a> <a href="/news.release/archives/cpi_12122023.htm">x</a>'
+            '<a href="/news.release/archives/cpi_01112024.pdf">PDF</a>')
+    assert R.parse_bls_archive(html, "cpi") == ["2023-12-12", "2024-01-11"]
+
+    class Resp:
+        def __init__(self, t):
+            self.text = t
+
+        def raise_for_status(self):
+            pass
+
+    def get(url, **kw):
+        return Resp(html if "cpi" in url else '<a href="/news.release/archives/empsit_01052024.htm">x</a>')
+
+    assert R.bls_fechas(tmp_path, get=get) == 3
+    assert (tmp_path / "bls_fechas.csv").read_text().splitlines()[1] == "cpi,2023-12-12"

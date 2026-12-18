@@ -78,6 +78,13 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
   frente a componentes). Necesita precios de esos tokens.
 - Territorio ⬜ «régimen de volatilidad» y palancas 2, 3, 4 y 6 sin revisar desde el 17-12 (PR 3).
 
+**Sacar más partido a la v10 (ideas del 18-12, el usuario quiere mirarlas)**: opera solo el ~8 % del tiempo porque casi
+nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero está parado.
+- Buscar en más sitios: además del gemelo de OKX Europe y de Hyperliquid, Binance y Bybit desde el VPS.
+- Ser menos exigente: una versión aparte con spread ≥ 0,10 % (más ocasiones, menos margen), sin tocar la v10.
+- Más monedas a la vez (hoy máximo 3; casi nunca llega: poco efecto esperado).
+- Que el dinero parado haga algo mientras espera: otra estrategia, o el rendimiento del USDC (~3 %, palanca 5b).
+
 **Después**
 6. Ronda 6b del escáner: más acciones en X-Perps (INTC, AVGO…) midiendo el diferencial en horario de bolsa.
 7. Escáner universal: cada estrategia probada en cada mercado; aprobación por mercado.

@@ -16,6 +16,8 @@ Después, subir la copia (o esperar a la copia de las 04:20 UTC, que hace `git a
   desde 2017-06 (API de GDELT; desde el contenedor responde que se pase de cinco en cinco segundos aunque se espere).
   Escribe gdelt_tono.csv (dia, tono, articulos); cada pasada pide solo los días que faltan y para en cuanto
   GDELT bloquea (la copia de cada noche lo vuelve a lanzar, así los huecos se rellenan solos).
+- `bls-fechas`: fechas de publicación del IPC (cpi) y del empleo (empsit) de EE. UU. desde el archivo de BLS (cada
+  publicación lleva su fecha en el nombre del archivo; bls.gov da 403 al contenedor). Escribe bls_fechas.csv (tipo, día).
 El investigador lo lee con `research/externos.py` (`bybit_announcements`, `fx_hourly`).
 """
 
@@ -327,6 +329,38 @@ def gdelt_tono(out: Path, get=None, pause: float = 10.0, step_days: int = 90, wa
     return len(tone) + len(vol) - before
 
 
+BLS_PAGES = {"cpi": "https://www.bls.gov/bls/news-release/cpi.htm",
+             "empleo": "https://www.bls.gov/bls/news-release/empsit.htm"}
+BLS_HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",
+               "Accept": "text/html,application/xhtml+xml", "Accept-Language": "en-US,en;q=0.9"}
+
+
+def parse_bls_archive(html: str, prefix: str) -> list[str]:
+    """Días (AAAA-MM-DD) de publicación sacados de los enlaces del archivo: /news.release/archives/cpi_01112024.htm."""
+    import re
+    out = set()
+    for mm, dd, yyyy in re.findall(rf"archives/{prefix}_(\d{{2}})(\d{{2}})(\d{{4}})\.htm", html):
+        out.add(f"{yyyy}-{mm}-{dd}")
+    return sorted(out)
+
+
+def bls_fechas(out: Path, get=None) -> int:
+    import httpx
+    get = get or httpx.get
+    rows = []
+    for kind, url in BLS_PAGES.items():
+        r = get(url, headers=BLS_HEADERS, timeout=30, follow_redirects=True)
+        r.raise_for_status()
+        days = parse_bls_archive(r.text, "cpi" if kind == "cpi" else "empsit")
+        print(f"  {kind}: {len(days)} publicaciones ({days[0] if days else '-'} → {days[-1] if days else '-'})", flush=True)
+        rows += [(kind, d) for d in days]
+    if not rows:
+        raise SystemExit("BLS no devolvió ninguna fecha")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "bls_fechas.csv").write_text("tipo,dia\n" + "".join(f"{k},{d}\n" for k, d in sorted(rows, key=lambda x: x[1])))
+    return len(rows)
+
+
 def _days_between(a: str, b: str) -> list[str]:
     from datetime import date, timedelta
     d0, d1 = date.fromisoformat(a), date.fromisoformat(b)
@@ -335,9 +369,13 @@ def _days_between(a: str, b: str) -> list[str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("que", choices=["bybit-anuncios", "upbit-avisos", "dukascopy-fx", "gdelt-tono"])
+    ap.add_argument("que", choices=["bybit-anuncios", "upbit-avisos", "dukascopy-fx", "gdelt-tono", "bls-fechas"])
     ap.add_argument("destino", type=Path)
     a = ap.parse_args()
+    if a.que == "bls-fechas":
+        n = bls_fechas(a.destino)
+        print(f"Hecho: {n} fechas → {a.destino / 'bls_fechas.csv'}")
+        return
     if a.que == "gdelt-tono":
         n = gdelt_tono(a.destino)
         print(f"Hecho: {n} datos nuevos → {a.destino / 'gdelt_tono.csv'}")
