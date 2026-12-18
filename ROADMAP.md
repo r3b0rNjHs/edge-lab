@@ -91,7 +91,10 @@ nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero 
   X-Perps. Ya son las del gemelo de contado.
 - ~~Ser menos exigente: una versión aparte con spread ≥ 0,10 %~~: en marcha el 18-12 (`market_maker_v11`, revisión 18-01).
 - Más monedas a la vez (hoy máximo 3; casi nunca llega: poco efecto esperado).
-- Que el dinero parado haga algo mientras espera: otra estrategia, o el rendimiento del USDC (~3 %, palanca 5b).
+- ~~Que el dinero parado rinda (rendimiento del USDC)~~: mirado el 18-12 (palancas 5): OKX Europe lo ofrece (Simple Earn, USDC
+  ~4 %), pero fuera de las protecciones de MiCA, con riesgo de perder lo depositado y sin servir de margen. Con 100 € son
+  ~3,7 € al año: se retoma con dinero real y capital de miles (abajo, en Después). La otra vía (otra estrategia con ese
+  dinero) es la cartera de ventajas: revisión el 21-12.
 
 **Después**
 - `inflacion-previa-cripto` (§49): los indicios de la Fed y del IPC son de inflación; probar PCE e IPP, o la sorpresa del dato.
@@ -101,6 +104,8 @@ nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero 
 9. Mirar los reinicios del laboratorio (aviso ya montado; pedido el 17-12 «para futuro»).
 10. Interactive Brokers: cuando haya una estrategia de bolsa probada y varios miles de capital (ver más abajo).
 11. Informe fiscal cuando haya dinero real.
+12. Con dinero real y capital de miles: el saldo parado en Simple Earn de USDC, sacándolo por API antes de cada operación
+    (palancas 5). Antes, mirar en la app si a una cuenta española le aparece.
 
 ## En marcha en el laboratorio (papel, 100 $ ficticios cada una)
 

@@ -168,6 +168,14 @@ primaria (prensa y agregadores):
 - **OKX Europe:** Simple Earn para clientes del EEE; USDC rindió ≈ 3,5 % al año de media (un solo artículo, enero de
   2026), ligado al margen de contado de OKX. USDC y USDG son las monedas estables MiCA de OKX Europe (USDT no se puede
   operar desde el 1-7-2026).
+- **Comprobado el 18-12 (idea 8 de la v10, «que el dinero parado rinda»):** la API de OKX da USDC al 4 % y USDT al 3,2 %
+  hoy (dato general de OKX, no confirma que salga en una cuenta española). El contrato «EEA Simple Earn» de OKX Europe
+  dice que el servicio **queda fuera de MiCA**: no aplican sus protecciones (custodia separada de los activos) y se puede
+  perder parte o todo lo depositado (son préstamos). Además, el artículo 50 de MiCA prohíbe a los exchanges pagar
+  intereses por monedas de dinero electrónico (USDC lo es en la UE); cómo encaja Simple Earn con eso no está claro.
+  Lo depositado no sirve de margen: habría que sacarlo (por API) antes de cada operación. Con 100 € serían ~3,7 € al año.
+  **Decisión:** no se monta ahora; se retoma con dinero real y capital de miles, y antes el usuario mira en la app si le
+  aparece Simple Earn para USDC.
 Ninguna cambia nada en papel. **Propuesta 5b** (para cuando haya dinero real): mantener el saldo en USDC (no USDT) y
 comparar cada estrategia con ≈ 3-3,5 % al año, no con 0 %, que es lo que de verdad cuesta tener el dinero parado.
 Fuentes: [cryptoslate](https://cryptoslate.com/hyperliquid-opens-native-lending-as-hype-hits-new-ath-above-90/) ·
