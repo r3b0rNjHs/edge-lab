@@ -1064,3 +1064,35 @@ la inflación y los tipos) BTC tiende a subir; antes del empleo, a bajar. Si es 
 espera de la inflación, no un efecto general de «evento conocido». Con ~12 IPC y 8 Fed al año, confirmarlo hacia delante
 tardaría años. Puerta: los dos indicios apuntan a la inflación; mirarlo con otros datos de inflación (PCE, IPP) o con la
 sorpresa del dato (lo publicado frente a lo esperado), que haría falta conseguir.
+
+## 50. Altas de contado de Upbit y Binance en el contado de OKX Europe (18-12-2026) — `research/listing_spot_eea.py`
+
+Idea `listado-contado-okx-eea`, regla fijada antes (commit b77372b). Salió del repaso de descartes con las cuatro
+preguntas: el contado de OKX Europe es caro para microtransacciones, pero es legal en España (MiCA) y está en la cuenta
+del usuario. Sucesos de §39 (Upbit 269 con todo lo recogido, Binance 231); precio del par en USDT del contado de OKX que
+ya cotizaba 10 min antes y existe hoy. **132 medidos** (Upbit 95, Binance 37), 2019-2026. Largo 1 h, coste 0,70 %
+(taker los dos lados, comisiones Lv1 de la cuenta).
+
+| | n | Media neta | Mediana | t diario |
+|---|---|---|---|---|
+| Mitad 1 (hasta 06-02-2025) | 67 | +4,83 % | +0,76 % | +2,72 |
+| Mitad 2 | 65 | +1,12 % | +0,26 % | +0,98 |
+| **Total** | **132** | **+3,00 %** | **+0,47 %** | **+2,81** |
+
+**Pasa la regla fijada** (las dos mitades > 0, mediana > 0, t ≥ 2). El mayor suceso es el 11 % de las ganancias; sin las
+5 mejores la media sigue en +1,4 %; gana el 52 % de las veces.
+
+Matices que no deciden pero pesan:
+- **Se debilita:** desde 2025 (n=67) media +0,96 % y mediana −0,01 %; 2025 −1,55 %, 2026 +2,76 %.
+- **Binance mueve más que Upbit:** Binance +7,47 % (mediana +2,25 %), Upbit +1,26 % (mediana −0,25 %).
+- **Supervivencia:** solo cuentan los pares que existen hoy; los retirados (a menudo los que se hundieron) no están.
+- **USDT no se puede operar** en OKX Europe desde el 1-7-2026 (MiCA). 127 de las 132 monedas tienen hoy par en USDC o
+  EUR, pero son mucho más estrechos de liquidez: spread mediano USDT 12 pb, **USDC 44 pb, EUR 79 pb**. Cruzar el spread
+  del par en USDC dos veces cuesta ~0,4 % más: la media quedaría en torno a +2,3 % y la mediana alrededor de 0. Y en un
+  alta, con el precio disparándose, el spread de un par poco líquido puede abrirse más.
+
+**Lectura:** el indicio de §39 aguanta con precios y comisiones de OKX Europe, pero lo que de verdad se podría operar
+(pares en USDC) no está medido: las velas en USDT no dicen cuánto se abre el par en USDC en esos minutos.
+**Siguiente paso:** prueba hacia delante en papel en el contado de OKX Europe con el libro en vivo del par en USDC (el
+spread real de cada suceso), y antes, que el usuario confirme en la app que no puede operar pares en USDT.
+

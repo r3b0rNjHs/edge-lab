@@ -70,7 +70,7 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
 **Cuando haya datos**
 3. Módulo de órdenes reales de microtransacciones en OKX Europe (órdenes maker que se ponen, mueven y cancelan), cuando el
    gemelo `market_maker_v10_xp` lleve días midiendo cuántas órdenes se ejecutan de verdad.
-4. Cerrar el tono de noticias con GDELT completo (RESULTS §50, idea `tono-noticias-btc`) → recordatorio el 22-12.
+4. Cerrar el tono de noticias con GDELT completo (RESULTS §51, idea `tono-noticias-btc`) → recordatorio el 22-12.
 5. Confirmar §39 (altas de contado en Upbit) cuando la copia termine de bajar el historial de avisos.
 
 **Del investigador (apuntado por él o al revisar su PR)**
@@ -100,10 +100,11 @@ nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero 
 - **Binance como señal para las microtransacciones** (pregunta 2): Binance mueve mucho más volumen y suele adelantarse a
   OKX. Si su precio salta, retirar las órdenes de OKX antes de que nos ejecuten en el peor momento (lo que hundió la v1).
   Primero, estudio con datos (operaciones de Binance de data.binance.vision frente a las de OKX: ¿cuánto se adelanta?).
-- **Altas de Upbit en el contado de OKX Europe** (pregunta 1): s002 gana +3,3 % en 1 h y hoy se prueba en Hyperliquid (sin
-  licencia en España). En el contado de OKX Europe (MiCA, la cuenta del usuario) cuesta ~0,55 % ida y vuelta (maker al
-  entrar, taker al salir) o 0,70 % (taker los dos): quedaría > +2,5 %. Mirar cuántas de esas monedas hay en ese contado y
-  plantear una variante del genoma con `exchange=okx_eea_spot`.
+- **Altas de Upbit y Binance en el contado de OKX Europe** (pregunta 1): probado el 18-12 (RESULTS §50): **pasa la regla**
+  con precios en USDT (+3,00 % neto a 1 h, t 2,81), pero se debilita desde 2025 y USDT no se puede operar en OKX Europe;
+  los pares en USDC tienen ~44 pb de spread. Siguiente: (a) **tú:** mirar en la app si puedes comprar un par en USDT
+  (p. ej. BTC-USDT); (b) variante en papel hacia delante en el contado de OKX Europe con el libro en vivo del par que
+  sí se pueda operar.
 - **Acciones tokenizadas en contado de OKX Europe** (pregunta 1): pares como XCRCL-USDC para las estrategias de bolsa que
   buscan movimientos del 1-3 % (IBS, VIX), donde 0,4-0,7 % puede caber. Mirar qué acciones hay y con qué volumen.
 - **Rendimiento del USDC** (pregunta 3): no es «3,7 € al año» sino +3,7 % al año sobre toda la cuenta, encima de cada
