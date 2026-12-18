@@ -23,6 +23,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 15-01-2027 | 💥 Liquidaciones (método fijado en RESULTS) | `python -m edge_lab liquidations` |
 | 15-01-2027 | 📰 Noticias: ¿algún tipo de noticia anticipa el precio? (H1-H4 fijadas) | `python research/news_study.py` |
 | 15-01-2027 | 🧠 Pieza C: ¿hay ~2.000 operaciones para decidir el modelo de entrada? | `research/mm_features.py y research/mm_book.py` |
+| 17-01-2027 | 🇪🇺 Microtransacciones v10 en OKX Europe: el gemelo en las X-Perps (30 días; regla fijada el 18-12 en ideas.json, mm-v10-xperps) | `python -m edge_lab analizar market_maker_v10_xp` |
 | 23-01-2027 | 🌙 Hora mágica (40 días) | `python -m edge_lab analizar night_hour` |
 | 31-01-2027 | 👤 Tú: abrir y verificar la cuenta de OKX EU (sin ingresar dinero) | `antes de febrero` |
 | 12-02-2027 | ⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días) | `python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid` |
@@ -268,6 +269,12 @@ compra en la rejilla y comisión reservada en la deriva del CME.
 - 18-12-2026: **Ronda 6 del escáner: X-Perps de OKX Europe** (RESULTS §45): 90 mercados, 1.461 pares, 38 aprobados, 5 robustos. A papel `vix_xp_soxl`; el IBS de SOXL en X-Perp (ya en papel) queda confirmado. TTWO y NOW se repiten el 01-03-2027 (faltan días de X-Perp). Aviso: `ibs_xp_qqq` no es robusta a costes. Pendiente opcional: ronda 6b con el diferencial en sesión de la grabadora (INTC, AVGO).
 - 18-12-2026: **Flujo como filtro en marcha** (paso 1 de docs/flujo_corto_plazo.md): parámetros `flujo_h` y `flujo_contra_max` en la plantilla de sucesos; variantes s003-s006 en parejas con y sin filtro (desbloqueos y funding extremo). Regla fijada en ideas.json (`flujo-filtro-sucesos`): se decide cuando el control tenga ≥ 40 sucesos.
 - 18-12-2026: Microtransacciones **v8 detenida por su freno** (−20 %, 10:11 UTC): sin cambios, se juzga el 14-01. El auditor fallaba con operaciones antiguas de la rejilla sin hora de entrada (sin auditoría del 18-12 en la copia): corregido, y la copia nocturna avisa por Telegram si un paso falla.
+- 18-12-2026: **Gemelo de la v10 en OKX Europe** (`market_maker_v10_xp`, idea mm-v10-xperps, regla fijada antes). La v10 gana en
+  papel (+7 %, 330 operaciones; sin las 3 mejores sigue +6,7 €) y sus monedas existen como X-Perps en la cuenta regulada del usuario.
+  El gemelo usa la misma lógica sobre los libros y operaciones reales de las X-Perps (WebSocket de eea.okx.com, estado de mercado
+  propio), su escáner (≥ 0,5 M$/día) y sus comisiones (0,02 % / 0,05 %). Probado en vivo: elige CAP, O y PIEVERSE y opera. Revisión
+  el 17-01-2027. Es la base del futuro módulo de órdenes maker de OKX Europe (las órdenes reales de microtransacciones), que se
+  construye cuando el gemelo dé datos. No hace falta clave de API: todo es con datos públicos.
 - 18-12-2026: **Módulo de dinero real para OKX Europe** (`edge_lab/execution_okx.py`). Las X-Perps de OKX Europe Markets
   están inscritas en la CNMV (registro 5024, comprobado por el usuario): es la vía regulada. El módulo hereda los frenos y el
   reparto del de Hyperliquid, firma las órdenes como OKX (HMAC) y arranca en **ensayo**: firma sin enviar, y lo apunta en el panel

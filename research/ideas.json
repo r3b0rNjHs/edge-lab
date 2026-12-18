@@ -814,7 +814,7 @@
       "idea": "Gemelo en papel de la v10 operando sobre los libros y las operaciones reales de las X-Perps de OKX Europe (WebSocket de eea), con sus comisiones (0,02 % maker, 0,05 % taker) y su funding. Mide si la ventaja de la v10 en OKX global existe donde el usuario puede operar.",
       "regla": "Misma lógica y parámetros que la v10 salvo dos cambios fijados de antemano: (1) el escáner revisa solo las X-Perps de OKX Europe y exige ≥ 0,5 M$/día de volumen en vez de 5 M$ (el umbral de la palanca 1e: las X-Perps mueven ~10 veces menos); (2) comisiones de la cuenta estándar de X-Perps. Se juzga con las reglas del README de las microtransacciones (≥ 30 días, ≥ 200 operaciones completas, gana tras comisiones). Informativo: rentabilidad frente a la v10 en los mismos días. Si pasa, es la candidata para el primer dinero real de microtransacciones (módulo de órdenes maker de OKX Europe).",
       "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV10XPerp, XPerpScanner) · feed de eea en edge_lab/app.py",
-      "estado": "pendiente",
+      "estado": "papel",
       "resultado": null
     }
   ]

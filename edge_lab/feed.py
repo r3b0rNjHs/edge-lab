@@ -14,6 +14,7 @@ from .okx import OkxError, OkxRest
 log = logging.getLogger(__name__)
 
 WS_URL = "wss://ws.okx.com:8443/ws/v5/public"
+WS_EEA_URL = "wss://wseea.okx.com/ws/v5/public"  # OKX Europe (X-Perps); el 443, el 8443 no siempre llega
 
 
 def parse_ws_message(msg: dict, state: MarketState) -> None:
@@ -59,11 +60,11 @@ def parse_ws_message(msg: dict, state: MarketState) -> None:
 
 def _inst_args(insts) -> list[dict]:
     return ([{"channel": "bbo-tbt", "instId": i} for i in insts] + [{"channel": "trades", "instId": i} for i in insts]
-            + [{"channel": "funding-rate", "instId": i} for i in insts if i.endswith("-SWAP")])
+            + [{"channel": "funding-rate", "instId": i} for i in insts if i.endswith("-SWAP") or "_XPERP-" in i])
 
 
 async def run_ws(state: MarketState, instruments: tuple[str, ...], funding_insts: tuple[str, ...],
-                 extra: Callable[[], set[str]] | None = None) -> None:
+                 extra: Callable[[], set[str]] | None = None, url: str = WS_URL, liquidations: bool = True) -> None:
     """WebSocket público de OKX. `extra` devuelve instrumentos que cambian con el tiempo (p. ej. los que elige el
     escáner del market making v2): se suscriben y desuscriben sobre la marcha."""
     import websockets
@@ -71,16 +72,18 @@ async def run_ws(state: MarketState, instruments: tuple[str, ...], funding_insts
     args = [{"channel": "bbo-tbt", "instId": i} for i in instruments]
     args += [{"channel": "trades", "instId": i} for i in instruments]
     args += [{"channel": "funding-rate", "instId": i} for i in funding_insts]
-    args.append({"channel": "liquidation-orders", "instType": "SWAP"})
+    if liquidations:
+        args.append({"channel": "liquidation-orders", "instType": "SWAP"})
     fixed = set(instruments)
     backoff = 1.0
     while True:
         try:
-            async with websockets.connect(WS_URL, ping_interval=None, open_timeout=20, close_timeout=2, max_size=2**22) as ws:
-                await ws.send(json.dumps({"op": "subscribe", "args": args}))
+            async with websockets.connect(url, ping_interval=None, open_timeout=20, close_timeout=2, max_size=2**22) as ws:
+                if args:
+                    await ws.send(json.dumps({"op": "subscribe", "args": args}))
                 state.connected = True
                 backoff = 1.0
-                log.info("WebSocket conectado (%d canales)", len(args))
+                log.info("WebSocket %s conectado (%d canales)", url.split("/")[2], len(args))
                 dynamic: set[str] = set()
                 last_rx = last_check = time.time()
                 while True:
@@ -91,7 +94,7 @@ async def run_ws(state: MarketState, instruments: tuple[str, ...], funding_insts
                         add, drop = want - dynamic, dynamic - want
                         if add:
                             await ws.send(json.dumps({"op": "subscribe", "args": _inst_args(sorted(add))}))
-                            log.info("suscrito a %s", ", ".join(sorted(add)))
+                            log.info("WebSocket %s: suscrito a %s", url.split("/")[2], ", ".join(sorted(add)))
                         if drop:
                             await ws.send(json.dumps({"op": "unsubscribe", "args": _inst_args(sorted(drop))}))
                             for i in drop:
@@ -115,7 +118,7 @@ async def run_ws(state: MarketState, instruments: tuple[str, ...], funding_insts
         except asyncio.CancelledError:
             raise
         except Exception as e:  # noqa: BLE001 — reconectar siempre
-            log.warning("WebSocket caído: %s — reconectando en %.0fs", e, backoff)
+            log.warning("WebSocket %s caído: %s — reconectando en %.0fs", url.split("/")[2], e, backoff)
         state.connected = False
         await asyncio.sleep(backoff)
         backoff = min(backoff * 2, 60)

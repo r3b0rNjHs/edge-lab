@@ -34,6 +34,7 @@ META = {
     "market_maker_v8": ("OKX perpetuos", 100, "Experimento (v5 sin pausa tras pérdidas)"),
     "market_maker_v9": ("OKX perpetuos", 100, "Experimento (v6 sin pausa tras pérdidas)"),
     "market_maker_v10": ("OKX perpetuos", 100, "Experimento (v4 usando todo el capital)"),
+    "market_maker_v10_xp": ("OKX Europe: X-Perps (MiFID II)", 100, "Gemelo de la v10 en la cuenta regulada (idea mm-v10-xperps)"),
     "market_maker": ("OKX perpetuos", 100, "Experimento cerrado"),
     "lp_wide": ("Uniswap (Base)", 100, "Experimento"),
     "lp_hedged": ("Uniswap (Base) + OKX", 150, "Experimento"),

@@ -90,3 +90,22 @@ def test_director_marks_which_real_module_trades_each(tmp_path):
     assert real_executor("OKX Europe: X-Perp QQQ (MiFID II)") == "OKX Europe"
     assert real_executor("Hyperliquid: perpetuo xyz:SOXL") == "Hyperliquid"
     assert real_executor("Interactive Brokers: micro futuro MES") is None
+
+
+def test_xperp_scanner_uses_lower_volume_rule(tmp_path):
+    from edge_lab.strategies.market_maker_v2 import XPerpScanner
+
+    class Rest:
+        async def get(self, path, params=None):
+            if path.endswith("instruments"):
+                return [{"instId": "GRVT-USD_UM_XPERP-310801", "instFamily": "GRVT-USD_UM_XPERP", "state": "live",
+                         "ctVal": "1", "tickSz": "0.0001"},
+                        {"instId": "BTC-USD-251226", "instFamily": "BTC-USD", "state": "live", "ctVal": "100", "tickSz": "0.1"}]
+            return [{"instId": "GRVT-USD_UM_XPERP-310801", "bidPx": "0.1000", "askPx": "0.1020", "volCcy24h": "8000000",
+                     "last": "0.101"},
+                    {"instId": "BTC-USD-251226", "bidPx": "1", "askPx": "2", "volCcy24h": "1e9", "last": "1"}]
+
+    sc = XPerpScanner(Ledger(tmp_path / "l.sqlite"))
+    sel = asyncio.run(sc.scan(Rest(), 1e9))  # 0,81 M$/día: no pasaría los 5 M$ de la v10, sí los 0,5 M$ del gemelo
+    assert sel == ["GRVT-USD_UM_XPERP-310801"]
+    assert sc.KEY == "market_maker_v10_xp.scanner" and sc.ledger.kv_get("market_maker_v2.scanner") is None

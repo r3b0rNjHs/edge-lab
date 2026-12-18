@@ -14,7 +14,7 @@ from pathlib import Path
 
 from .config import Settings
 from .dashboard import build_state, write_state
-from .feed import run_rest, run_ws
+from .feed import WS_EEA_URL, run_rest, run_ws
 from .ledger import Ledger
 from .market import MarketState
 from .notify import Notifier
@@ -33,7 +33,7 @@ from .strategies.grid import GridStrategy
 from .chain import ChainError, UniV3PoolReader
 from .strategies.liquidity import VARIANTS, LiquidityStrategy
 from .strategies.market_maker import MarketMakerStrategy
-from .strategies.market_maker_v2 import MarketMakerV2, MarketMakerV3, MarketMakerV4, MarketMakerV5, MarketMakerV6, MarketMakerV7, MarketMakerV8, MarketMakerV9, MarketMakerV10, SpreadScanner
+from .strategies.market_maker_v2 import MarketMakerV10XPerp, XPerpScanner, MarketMakerV2, MarketMakerV3, MarketMakerV4, MarketMakerV5, MarketMakerV6, MarketMakerV7, MarketMakerV8, MarketMakerV9, MarketMakerV10, SpreadScanner
 from .strategies.mm_adaptive import MarketMakerAdaptive
 from .strategies.overnight import OvernightStrategy
 from .strategies.rsi2 import Rsi2Strategy
@@ -83,6 +83,9 @@ class App:
         self.market = MarketState()
         self.ledger = Ledger(settings.data_dir / "ledger.sqlite")
         self.rest = OkxRest()
+        # X-Perps de OKX Europe: su propio estado de mercado (libros y operaciones de eea) para el gemelo de la v10
+        self.xp_market = MarketState()
+        self.xp_rest = OkxRest(base_url="https://eea.okx.com")
         self.notifier = Notifier(settings.telegram_token, settings.telegram_chat_id)
         external = tuple(f"KRAKEN:{p}" for p in settings.arb_pairs) + tuple(
             f"BITVAVO:{p}" for p in settings.arb_pairs if p.endswith("-EUR"))
@@ -152,6 +155,10 @@ class App:
             self.ledger, self.market, self.scanner, settings.paper_capital,
             settings.perp_maker_fee, settings.perp_taker_fee, notify=self.notifier,
         ) for cls in (MarketMakerV7, MarketMakerV8, MarketMakerV9, MarketMakerV10))
+        from .xperps import FEE_MAKER as XP_MAKER, FEE_TAKER as XP_TAKER
+        self.xp_scanner = XPerpScanner(self.ledger)
+        self.mm10xp = MarketMakerV10XPerp(self.ledger, self.xp_market, self.xp_scanner, settings.paper_capital,
+                                          XP_MAKER, XP_TAKER, notify=self.notifier)
         self.mma = MarketMakerAdaptive(
             self.ledger, self.market, self.scanner, settings.paper_capital,
             settings.perp_maker_fee, settings.perp_taker_fee, notify=self.notifier,
@@ -222,7 +229,7 @@ class App:
             settings.paper_capital, notify=self.notifier,
         )
         self.strategies = {"night_hour": self.night, "trend": self.trend, "breakout": self.breakout,
-                           "market_maker": self.mm, "market_maker_v2": self.mm2, "market_maker_v3": self.mm3, "market_maker_v4": self.mm4, "market_maker_v5": self.mm5, "market_maker_v6": self.mm6, "market_maker_v7": self.mm7, "market_maker_v8": self.mm8, "market_maker_v9": self.mm9, "market_maker_v10": self.mm10, "market_maker_adapt": self.mma, **{lp.name: lp for lp in self.lps}, "grid": self.grid,
+                           "market_maker": self.mm, "market_maker_v2": self.mm2, "market_maker_v3": self.mm3, "market_maker_v4": self.mm4, "market_maker_v5": self.mm5, "market_maker_v6": self.mm6, "market_maker_v7": self.mm7, "market_maker_v8": self.mm8, "market_maker_v9": self.mm9, "market_maker_v10": self.mm10, "market_maker_v10_xp": self.mm10xp, "market_maker_adapt": self.mma, **{lp.name: lp for lp in self.lps}, "grid": self.grid,
                            "arbitrage": self.arb, "overnight": self.overnight,
                            "world_overnight": self.world, "rsi2": self.rsi2,
                            "asia_overnight": self.asia, "ibs": self.ibs, "ibs_hl": self.ibs_hl,
@@ -230,7 +237,7 @@ class App:
                            "ibs_hl_intc": self.ibs_hl_intc, "ibs_hl_smh": self.ibs_hl_smh, "ibs_hl_soxl": self.ibs_hl_soxl, "ibs_xp_qqq": self.ibs_xp_qqq, "ibs_xp_soxl": self.ibs_xp_soxl, "vix_xp_soxl": self.vix_xp_soxl, "ibs_hl_baba": self.ibs_hl_baba, "vix_hl_soxl": self.vix_hl_soxl, "vix_hl_lite": self.vix_hl_lite, "rev_hl_tsla": self.rev_hl_tsla,
                            "funding_extreme": self.fext, "listing_binance": self.listing,
                            "token_unlocks": self.unlocks}
-        self.ticking = [self.night, self.breakout, self.mm, self.mm2, self.mm3, self.mm4, self.mm5, self.mm6, self.mm7, self.mm8, self.mm9, self.mm10, self.mma, self.grid, self.arb]
+        self.ticking = [self.night, self.breakout, self.mm, self.mm2, self.mm3, self.mm4, self.mm5, self.mm6, self.mm7, self.mm8, self.mm9, self.mm10, self.mm10xp, self.mma, self.grid, self.arb]
         # genoma (docs/autonomia.md §4): variantes en papel que entran solas; el torneo las juzga cada noche
         self.genome: dict = self.ledger.kv_get("genome.variants", {}) or {}
         self.variants: dict = {}
@@ -414,6 +421,29 @@ class App:
             await run_rest(self.market, self.rest, self.s.live_instruments, self.funding_insts, extra=self.dynamic_instruments)
         else:
             await run_ws(self.market, self.s.live_instruments, self.funding_insts, extra=self.dynamic_instruments)
+
+    async def xp_feed_loop(self) -> None:
+        """Libro y operaciones de las X-Perps que quiere el gemelo de la v10 (WebSocket de OKX Europe)."""
+        if self.s.feed_mode == "rest":
+            await run_rest(self.xp_market, self.xp_rest, (), (), extra=self.mm10xp.wanted)
+        else:
+            await run_ws(self.xp_market, (), (), extra=self.mm10xp.wanted, url=WS_EEA_URL, liquidations=False)
+
+    async def xp_scanner_loop(self) -> None:
+        """Cada minuto: qué X-Perps de OKX Europe cumplen la regla del gemelo (diferencial ≥ 0,12 %, ≥ 0,5 M$/día)."""
+        last, fails = None, 0
+        while True:
+            try:
+                sel = await self.xp_scanner.scan(self.xp_rest, time.time())
+                fails = 0
+                if sel != last:
+                    log.info("[market_maker_v10_xp] escáner: %s", ", ".join(sel) if sel else "ninguna X-Perp cumple la regla")
+                    last = sel
+            except Exception as e:  # noqa: BLE001
+                fails += 1
+                if fails == 1:
+                    log.warning("[market_maker_v10_xp] escáner: OKX Europe no respondió (%s)", str(e)[:200])
+            await asyncio.sleep(60)
 
     async def overnight_loop(self) -> None:
         """Estrategias con datos de Yahoo (derivas nocturnas y RSI(2)): cada 5 min miran si ya hay vela publicada."""
@@ -818,7 +848,7 @@ class App:
         tasks = [
             asyncio.create_task(c())
             for c in (self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
-                      self.breakout_loop, self.contract_values_loop, self.scanner_loop, self.overnight_loop, self.funding_extreme_loop, self.listing_binance_loop, self.token_unlocks_loop, self.events_loop, self.pool_loop,
+                      self.breakout_loop, self.contract_values_loop, self.scanner_loop, self.xp_scanner_loop, self.xp_feed_loop, self.overnight_loop, self.funding_extreme_loop, self.listing_binance_loop, self.token_unlocks_loop, self.events_loop, self.pool_loop,
                       self.venues_loop, self.hl_loop, self.hl_radar_loop, self.xperp_loop, self.news_loop, self.ibs_hl.run, self.ibs_hl_ewy.run, self.ibs_hl_intc.run, self.ibs_hl_smh.run, self.ibs_hl_soxl.run, self.ibs_xp_qqq.run, self.ibs_xp_soxl.run, self.vix_xp_soxl.run, self.ibs_hl_baba.run, self.vix_hl_soxl.run, self.vix_hl_lite.run, self.rev_hl_tsla.run, self.executor.run, self.executor_okx.run,
                       self.dashboard_loop, self.genome_loop, self.watcher_loop, self.maintenance_loop, self.summary_loop, self.notifier.run)
         ]

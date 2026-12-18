@@ -366,6 +366,7 @@ const META = {
   market_maker_v8: { t: "Microtransacciones v8", i: "repeat", g: "micro" },
   market_maker_v9: { t: "Microtransacciones v9", i: "repeat", g: "micro" },
   market_maker_v10: { t: "Microtransacciones v10", i: "repeat", g: "micro" },
+  market_maker_v10_xp: { t: "Microtransacciones v10 en OKX Europe", i: "repeat", g: "micro" },
   market_maker_adapt: { t: "Microtransacciones adaptativa", i: "activity", g: "micro" },
   market_maker:    { t: "Microtransacciones v1", i: "repeat", g: "micro" },
   grid:            { t: "Rejilla", i: "grid-3x3", g: "cripto" },
@@ -552,7 +553,7 @@ const BODY = {
   },
 };
 BODY.asia_overnight = BODY.world_overnight; BODY.ibs_hl = BODY.ibs; BODY.ibs_hl_ewy = BODY.ibs; BODY.ibs_hl_intc = BODY.ibs; BODY.ibs_hl_smh = BODY.ibs; BODY.ibs_hl_soxl = BODY.ibs; BODY.ibs_xp_qqq = BODY.ibs; BODY.ibs_xp_soxl = BODY.ibs; BODY.vix_xp_soxl = BODY.ibs; BODY.ibs_hl_baba = BODY.ibs; BODY.vix_hl_soxl = BODY.ibs; BODY.vix_hl_lite = BODY.ibs; BODY.rev_hl_tsla = BODY.ibs;
-BODY.market_maker_v2 = BODY.market_maker; BODY.market_maker_v3 = BODY.market_maker; BODY.market_maker_v4 = BODY.market_maker; BODY.market_maker_v5 = BODY.market_maker; BODY.market_maker_v6 = BODY.market_maker; BODY.market_maker_v7 = BODY.market_maker; BODY.market_maker_v8 = BODY.market_maker; BODY.market_maker_v9 = BODY.market_maker; BODY.market_maker_v10 = BODY.market_maker; BODY.market_maker_adapt = BODY.market_maker; BODY.lp_wide = BODY.lp; BODY.lp_hedged = BODY.lp;
+BODY.market_maker_v2 = BODY.market_maker; BODY.market_maker_v3 = BODY.market_maker; BODY.market_maker_v4 = BODY.market_maker; BODY.market_maker_v5 = BODY.market_maker; BODY.market_maker_v6 = BODY.market_maker; BODY.market_maker_v7 = BODY.market_maker; BODY.market_maker_v8 = BODY.market_maker; BODY.market_maker_v9 = BODY.market_maker; BODY.market_maker_v10 = BODY.market_maker; BODY.market_maker_v10_xp = BODY.market_maker; BODY.market_maker_adapt = BODY.market_maker; BODY.lp_wide = BODY.lp; BODY.lp_hedged = BODY.lp;
 const body = (k, s) => (BODY[k] || (k.startsWith("lp_") ? BODY.lp : x => criteria(x.criteria)))(s);
 
 /* ---------- gráficos (TradingView Lightweight Charts) ---------- */
