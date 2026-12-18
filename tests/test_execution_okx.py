@@ -151,3 +151,13 @@ def test_estado_line_and_twin_summary(tmp_path):
     lines = twin_lines(st, ex.ledger, 0)
     assert "OKX Europe" in lines[1]
     assert lines[2] == "  🔁 Microtransacciones v10: +7.00% (0 op.) · en OKX Europe -1.00% (0 op.)"
+
+
+def test_team_lines_list_open_prs_and_vigilante_actions(tmp_path):
+    from edge_lab.team import team_lines
+    led = Ledger(tmp_path / "t.sqlite")
+    led.event("info", "vigilante", "acción a010: market_maker_v4: AXIS-USDT-SWAP en pausa 6 h · motivo: bandazos", 100.0)
+    led.event("info", "vigilante", "acción a011: market_maker_v5: AXIS-USDT-SWAP en pausa 6 h · motivo: bandazos", 100.0)
+    lines = team_lines(led, 0, [{"number": 3, "title": "Investigador 18-12 (tarde)", "created": ""}])
+    assert any("#3" in l for l in lines)
+    assert any("2 acciones" in l for l in lines)

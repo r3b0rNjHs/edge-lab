@@ -58,7 +58,8 @@ que lleva y sus cambios.
 ## Tareas pendientes (lista única)
 
 **Regla:** toda tarea que se proponga o se pida se apunta aquí en el mismo momento, aunque no se vaya a hacer ya. Al hacerla,
-se tacha aquí y se apunta en «Hecho recientemente». Las revisiones con fecha van en el calendario de arriba.
+se tacha aquí y se apunta en «Hecho recientemente». El investigador apunta aquí las suyas en cada PR, y el resumen diario de
+Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisiones con fecha van en el calendario de arriba.
 
 **Ahora**
 1. ~~Autonomía: `/estado` de Telegram con el módulo de OKX Europe, y el resumen diario comparando la v10 con su gemelo de OKX
@@ -71,6 +72,11 @@ se tacha aquí y se apunta en «Hecho recientemente». Las revisiones con fecha 
    gemelo `market_maker_v10_xp` lleve días midiendo cuántas órdenes se ejecutan de verdad.
 4. Cerrar el tono de noticias con GDELT completo (RESULTS §48, idea `tono-noticias-btc`) → recordatorio el 22-12.
 5. Confirmar §39 (altas de contado en Upbit) cuando la copia termine de bajar el historial de avisos.
+
+**Del investigador (apuntado por él o al revisar su PR)**
+- `pares-con-ancla` (PR 3, 18-12): pares solo con un ancla mecánica (token de staking frente a su base, envueltos, índice
+  frente a componentes). Necesita precios de esos tokens.
+- Territorio ⬜ «régimen de volatilidad» y palancas 2, 3, 4 y 6 sin revisar desde el 17-12 (PR 3).
 
 **Después**
 6. Ronda 6b del escáner: más acciones en X-Perps (INTC, AVGO…) midiendo el diferencial en horario de bolsa.

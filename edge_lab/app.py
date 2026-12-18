@@ -807,7 +807,10 @@ class App:
                 except Exception:  # noqa: BLE001
                     log.exception("auditor: no se pudo leer la última auditoría")
                     audit = None
-                self.notifier(build_summary(state, self.ledger, now, tz=self.s.timezone, brain=brain, audit=audit))
+                from .team import open_prs
+                prs = await open_prs(self.http)
+                self.notifier(build_summary(state, self.ledger, now, tz=self.s.timezone, brain=brain, audit=audit,
+                                            prs=prs))
                 if day.weekday() == self.s.weekly_day:
                     self.notifier(build_summary(state, self.ledger, now, weekly=True, tz=self.s.timezone, brain=brain,
                                                 audit=audit))
