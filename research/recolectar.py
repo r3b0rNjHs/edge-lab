@@ -255,45 +255,73 @@ def gdelt_series(get, mode: str, start: datetime, end: datetime) -> dict[str, fl
     return out
 
 
-def gdelt_tono(out: Path, get=None, pause: float = 6.0, step_days: int = 90) -> int:
-    """Tono y volumen diarios de GDELT en tramos de 90 días (una petición cada 6 s, como pide GDELT)."""
+def gdelt_tono(out: Path, get=None, pause: float = 10.0, step_days: int = 90, waits=(60, 120, 240, 300)) -> int:
+    """Tono y volumen diarios de GDELT en tramos de 90 días. Cada serie se pide por separado, con una pausa de 10 s
+    entre peticiones; si GDELT corta (429), se espera y se reintenta. Solo se piden los tramos con huecos, así que
+    cada pasada rellena lo que faltó en la anterior. Un dato que falta se guarda vacío, nunca como 0."""
     from datetime import timedelta
     get = get or httpx.get
     out.mkdir(parents=True, exist_ok=True)
     f = out / "gdelt_tono.csv"
-    have: dict[str, tuple[float, float]] = {}
+    tone: dict[str, float] = {}
+    vol: dict[str, float] = {}
     if f.exists():
         for line in f.read_text(encoding="utf-8").splitlines()[1:]:
-            d, t, n = line.split(",")
-            have[d] = (float(t), float(n))
+            d, t, n = (line.split(",") + ["", ""])[:3]
+            if t:
+                tone[d] = float(t)
+            if n and float(n) > 0:  # las pasadas antiguas guardaban 0 cuando faltaba el dato
+                vol[d] = float(n)
     today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    last = today.strftime("%Y-%m-%d")
+    before = len(tone) + len(vol)
+
+    def save() -> None:
+        days = sorted(set(tone) | set(vol))
+        f.write_text("dia,tono,articulos\n" + "".join(
+            f"{d},{tone.get(d, '')},{vol[d]:g}\n" if d in vol else f"{d},{tone.get(d, '')},\n" for d in days),
+            encoding="utf-8")
+
+    def fetch(mode: str, start: datetime, end: datetime) -> dict[str, float]:
+        for k, w in enumerate((0,) + tuple(waits)):
+            if w:
+                print(f"  GDELT {mode} {start:%Y-%m-%d}: corta; espero {w} s", flush=True)
+                time.sleep(w)
+            try:
+                r = gdelt_series(get, mode, start, end)
+                time.sleep(pause)
+                return r
+            except Exception:  # noqa: BLE001
+                continue
+        return {}
+
     start = datetime(2017, 6, 1, tzinfo=timezone.utc)
-    if have:
-        start = max(start, datetime.fromisoformat(max(have)).replace(tzinfo=timezone.utc) - timedelta(days=2))
-    new = 0
     while start < today:
         end = min(start + timedelta(days=step_days), today)
-        tone = vol = {}
-        for k in range(4):
-            try:
-                tone = gdelt_series(get, "timelinetone", start, end)
-                time.sleep(pause)
-                vol = gdelt_series(get, "timelinevolraw", start, end)
-                time.sleep(pause)
-                break
-            except Exception as e:  # noqa: BLE001
-                print(f"  GDELT {start:%Y-%m-%d}: {type(e).__name__}; espero {30 * (k + 1)} s", flush=True)
-                time.sleep(30 * (k + 1))
-        for d, t in tone.items():
-            if d < today.strftime("%Y-%m-%d"):
-                new += d not in have
-                have[d] = (t, vol.get(d, 0.0))
-        print(f"  {start:%Y-%m-%d} → {end:%Y-%m-%d}: {len(tone)} días", flush=True)
+        days = [(start + timedelta(days=i)).strftime("%Y-%m-%d") for i in range((end - start).days)]
+        days = [d for d in days if d < last]
+        got = []
+        for mode, store in (("timelinetone", tone), ("timelinevolraw", vol)):
+            if any(d not in store for d in days):
+                vals = fetch(mode, start, end)
+                for d, v in vals.items():
+                    if d < last and (mode == "timelinetone" or v > 0):
+                        store[d] = v
+                got.append(f"{mode[8:]} {len(vals)}")
+        if got:
+            print(f"  {start:%Y-%m-%d} → {end:%Y-%m-%d}: " + ", ".join(got), flush=True)
+            save()  # en cada tramo: si se corta, la siguiente pasada sigue
         start = end
-        if have:  # guarda en cada tramo: si se corta, la siguiente pasada sigue
-            f.write_text("dia,tono,articulos\n" + "".join(f"{d},{t},{n:g}\n" for d, (t, n) in sorted(have.items())),
-                         encoding="utf-8")
-    return new
+    miss_t = sum(1 for d in _days_between("2017-06-01", last) if d not in tone)
+    print(f"  días sin tono: {miss_t} · sin número de artículos: "
+          f"{sum(1 for d in _days_between('2017-06-01', last) if d not in vol)}", flush=True)
+    return len(tone) + len(vol) - before
+
+
+def _days_between(a: str, b: str) -> list[str]:
+    from datetime import date, timedelta
+    d0, d1 = date.fromisoformat(a), date.fromisoformat(b)
+    return [(d0 + timedelta(days=i)).isoformat() for i in range((d1 - d0).days)]
 
 
 def main() -> None:
@@ -303,7 +331,7 @@ def main() -> None:
     a = ap.parse_args()
     if a.que == "gdelt-tono":
         n = gdelt_tono(a.destino)
-        print(f"Hecho: {n} días nuevos → {a.destino / 'gdelt_tono.csv'}")
+        print(f"Hecho: {n} datos nuevos → {a.destino / 'gdelt_tono.csv'}")
         return
     if a.que == "dukascopy-fx":
         n = dukascopy_fx(a.destino)

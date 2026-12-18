@@ -59,15 +59,16 @@ def test_dukascopy_fx_stops_after_repeated_failures(tmp_path, monkeypatch):
     assert len(calls) == 6  # 2 meses × 3 intentos y para
 
 
-def test_gdelt_tono_writes_daily_csv(tmp_path):
+def test_gdelt_tono_fills_gaps_and_never_writes_zero(tmp_path):
     from research.recolectar import gdelt_tono
 
     class R:
-        def __init__(self, mode):
-            self.mode = mode
+        def __init__(self, mode, fail):
+            self.mode, self.fail = mode, fail
 
         def raise_for_status(self):
-            pass
+            if self.fail:
+                raise RuntimeError("429")
 
         def json(self):
             v = -1.5 if self.mode == "timelinetone" else 120
@@ -75,12 +76,17 @@ def test_gdelt_tono_writes_daily_csv(tmp_path):
                                                           {"date": "20260102T000000Z", "value": v}]}]}
 
     calls = []
+    fail_vol = [True]
 
     def get(url, params=None, timeout=None):
         calls.append(params["mode"])
-        return R(params["mode"])
+        return R(params["mode"], params["mode"] == "timelinevolraw" and fail_vol[0])
 
-    n = gdelt_tono(tmp_path, get=get, pause=0, step_days=4000)
+    gdelt_tono(tmp_path, get=get, pause=0, step_days=4000, waits=())  # el volumen falla: se guarda vacío
     lines = (tmp_path / "gdelt_tono.csv").read_text().splitlines()
-    assert lines[0] == "dia,tono,articulos" and lines[1] == "2026-01-01,-1.5,120" and n == 2
-    assert calls[:2] == ["timelinetone", "timelinevolraw"]
+    assert lines[0] == "dia,tono,articulos" and lines[1] == "2026-01-01,-1.5,"
+    fail_vol[0] = False
+    calls.clear()
+    gdelt_tono(tmp_path, get=get, pause=0, step_days=4000, waits=())  # segunda pasada: solo pide lo que falta
+    assert "timelinevolraw" in calls
+    assert (tmp_path / "gdelt_tono.csv").read_text().splitlines()[1] == "2026-01-01,-1.5,120"

@@ -59,7 +59,10 @@ def main() -> None:
     daily.index = daily.index.tz_localize(None)
     f1 = daily.shift(-1) / daily - 1
     f3 = daily.shift(-3) / daily - 1
-    zt, zv = zscore(g.tono), zscore(g.articulos)
+    g = g.reindex(pd.date_range(g.index.min(), g.index.max()))  # días sin dato: vacíos (no cuentan como suceso)
+    zt, zv = zscore(g.tono.dropna()).reindex(g.index), zscore(g.articulos.dropna()).reindex(g.index)
+    print(f"Días con tono: {int(g.tono.notna().sum())} de {len(g)} · con número de artículos: "
+          f"{int(g.articulos.notna().sum())}")
     print(f"GDELT: {len(g)} días ({g.index[0]:%Y-%m-%d} → {g.index[-1]:%Y-%m-%d}) · sucesos de tono: "
           f"{int((zt <= -Z).sum())} de miedo y {int((zt >= Z).sum())} de euforia\n")
     res = study(zt, f1, "Tono → BTC 1 día")
