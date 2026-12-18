@@ -45,6 +45,10 @@ COST = {"indice": 0.00003, "sector": 0.0001, "bonos": 0.0001, "materia": 0.00015
         # medido el 17-12-2026; el coste por par está en FX_COST
         "divisa_hl": 0.00025}
 FX_COST = {"DK_EURUSD": 0.00022, "DK_USDJPY": 0.000225, "DK_GBPUSD": 0.00038}
+# ronda 6 (idea escaner-ronda6-xperps): X-Perps de OKX Europe, comisión taker 0,05 % + medio diferencial de la foto
+# del 18-12-2026 (research/scanner/xperp_costs.json)
+_XP = os.path.join(os.path.dirname(__file__), "xperp_costs.json")
+XP_COST = {"XP_" + c: x["cost"] for c, x in json.load(open(_XP))["xperps"].items()} if os.path.exists(_XP) else {}
 ROUND4_MARKETS = {"MRNA", "PANW", "BE", "WDC", "BABA", "BB", "LITE", "LLY", "AAOI", "NFLX", "CRWD", "GME", "IBM",
                   "COST", "IREN", "RKLB", "HIMS", "ARM", "SOXL", "SOXS", "TQQQ", "KORU", "000660.KS", "005930.KS",
                   "005380.KS", "9984.T"}
@@ -149,6 +153,7 @@ def main() -> None:
         if sym == "MSTR":
             cost = 0.0010
         cost = FX_COST.get(sym, cost)
+        cost = XP_COST.get(sym, cost)
         if m["class"] == "indice" and m["source"] == "yahoo" and sym not in ROUND1_MARKETS:
             cost = 0.0001
         if not close_ok(df, m["class"]):
@@ -184,7 +189,7 @@ def main() -> None:
                 "anual_mantener_valid": round(ann(bh[split:], ppy), 4), "t_valid": round(t, 2), "p_valid": p,
                 "exposicion": round(float((best_r[split:] != 0).mean()), 2),
                 "valid_años": round((df.index[-1] - split).days / 365.25, 1),
-                "ronda": 5 if m["class"] == "divisa_hl" else 4 if sym in ROUND4_MARKETS else 3 if (fam in ROUND3 or m["class"] == "accion") else
+                "ronda": 6 if sym.startswith("XP_") else 5 if m["class"] == "divisa_hl" else 4 if sym in ROUND4_MARKETS else 3 if (fam in ROUND3 or m["class"] == "accion") else
                          1 if (sym in ROUND1_MARKETS or m["source"] != "yahoo") and fam not in ROUND2 else 2,
             })
     res = pd.DataFrame(rows)
@@ -196,10 +201,10 @@ def main() -> None:
     res["aprobado"] = res.fdr_ok & (res.sharpe_diseño > 0) & (res.sharpe_valid > res.sharpe_mantener_valid.clip(lower=0))
     res = res.sort_values(["aprobado", "fdr_ok", "t_valid"], ascending=False)
     res.to_csv(os.path.join(D, "resultados.csv"), index=False)
-    for rnd in (1, 2, 3, 4, 5):
+    for rnd in (1, 2, 3, 4, 5, 6):
         sub = res[res.ronda == rnd]
         print(f"Ronda {rnd}: {len(sub)} pares, {int(sub.fdr_ok.sum())} significativos y {int(sub.aprobado.sum())} aprobados "
-              "con la corrección sobre TODO (rondas 1-5)")
+              "con la corrección sobre TODO (rondas 1-6)")
     print("10 menores p de validación:", ", ".join(f"{r.mercado}/{r.familia} p={r.p_valid:.4f}"
                                                for r in res[res.confirmatorio].nsmallest(10, "p_valid").itertuples()))
 

@@ -13,19 +13,16 @@ from __future__ import annotations
 
 import math
 
+import logging
+
 from ..xperps import FEE_TAKER, XPerpClient
-from .ibs_hl import IbsHlStrategy
+from .ibs_hl import IbsHlStrategy, VixHlSoxlStrategy
+
+log = logging.getLogger(__name__)
 
 
-class IbsXPerpStrategy(IbsHlStrategy):
-    NAME = "ibs_xp_qqq"
-    COIN = "QQQ"  # moneda de la X-Perp en OKX
-    INST = "OKXEU:QQQ-XPERP"
-    SIGNAL_SYM = "QQQ"
-    LABEL = "Nasdaq-100 QQQ (X-Perp)"
-    TITLE = "📊 IBS Nasdaq-100 en OKX Europe"
-    THR = 0.3
-    MIN_TRADES = 30
+class XPerpExecution:
+    """Ejecución en una X-Perp de OKX Europe; se combina con cualquier estrategia de ibs_hl.py (va delante)."""
 
     def __init__(self, *a, **kw):
         super().__init__(*a, **kw)
@@ -58,8 +55,7 @@ class IbsXPerpStrategy(IbsHlStrategy):
         return await self.xp.funding_sum(since)
 
     def _warn(self, msg: str) -> None:
-        import logging
-        logging.getLogger(__name__).warning("[%s] %s", self.NAME, msg)
+        log.warning("[%s] %s", self.NAME, msg)
 
     def prices(self) -> dict[str, float]:
         mid = self.st.get("last_mid")
@@ -71,6 +67,19 @@ class IbsXPerpStrategy(IbsHlStrategy):
                            f"OKX Europe (MiFID II, vía regulada desde España) al precio real del libro, con funding "
                            f"real · comisión taker 0,05 % · solo papel")
         return out
+
+
+class IbsXPerpStrategy(XPerpExecution, IbsHlStrategy):
+    """Aviso (ronda 6, RESULTS §45): con los costes de la X-Perp ×3 el Sharpe de validación cae a −0,12; es la más
+    sensible al coste de las de X-Perps."""
+    NAME = "ibs_xp_qqq"
+    COIN = "QQQ"  # moneda de la X-Perp en OKX
+    INST = "OKXEU:QQQ-XPERP"
+    SIGNAL_SYM = "QQQ"
+    LABEL = "Nasdaq-100 QQQ (X-Perp)"
+    TITLE = "📊 IBS Nasdaq-100 en OKX Europe"
+    THR = 0.3
+    MIN_TRADES = 30
 
 
 class IbsXPerpSoxlStrategy(IbsXPerpStrategy):
@@ -85,3 +94,12 @@ class IbsXPerpSoxlStrategy(IbsXPerpStrategy):
     MAX_DD = -0.6
     DD_HIST = "−43 %"
     TRADES_HINT = "~9 meses; unas 26 al año"
+
+
+class VixXPerpSoxlStrategy(XPerpExecution, VixHlSoxlStrategy):
+    """VIX alto → SOXL en la X-Perp de OKX Europe (ronda 6 del escáner, RESULTS §45: robusta y con réplica 0,998)."""
+    NAME = "vix_xp_soxl"
+    COIN = "SOXL"
+    INST = "OKXEU:SOXL-XPERP"
+    LABEL = "SOXL ×3 con VIX alto (X-Perp)"
+    TITLE = "😨 VIX alto → SOXL en OKX Europe"

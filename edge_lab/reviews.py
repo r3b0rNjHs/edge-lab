@@ -46,6 +46,8 @@ REVIEWS: list[tuple[date, str, str]] = [
      "python -m edge_lab analizar funding_extreme"),
     (date(2027, 2, 17), "🔓 Desbloqueos de tokens (≥ 40 sucesos; regla de ideas.json sin tocar)",
      "python -m edge_lab analizar token_unlocks"),
+    (date(2027, 3, 1), "🇪🇺 Ronda 6: ¿TTWO (Bollinger y RSI(2)) y NOW (VIX alto) ya tienen ≥ 60 días de X-Perp para la "
+     "réplica? (RESULTS §45)", "python -m research.xperp_check"),
     (date(2027, 3, 10), "🌃🌏 Derivas nocturnas CME, internacional y Asia (60 noches)",
      "python -m edge_lab analizar overnight / world_overnight / asia_overnight"),
     (date(2027, 3, 15), "🌐 Radar de Hyperliquid: repetir el funding con más meses", "RESULTS §18"),
@@ -64,6 +66,8 @@ REVIEWS: list[tuple[date, str, str]] = [
      "python -m edge_lab analizar ibs_xp_soxl / ibs_hl_soxl"),
     (date(2027, 10, 15), "↩️ Reversión Tesla en Hyperliquid (12 operaciones)", "python -m edge_lab analizar rev_hl_tsla"),
     (date(2027, 10, 17), "😨 VIX alto → SOXL en Hyperliquid (12 operaciones)", "python -m edge_lab analizar vix_hl_soxl"),
+    (date(2027, 10, 17), "😨 VIX alto → SOXL en OKX Europe frente a Hyperliquid (12 operaciones; RESULTS §45)",
+     "python -m edge_lab analizar vix_xp_soxl / vix_hl_soxl"),
     (date(2027, 12, 15), "📉 RSI(2) S&P 500 (10 operaciones)", "python -m edge_lab analizar rsi2"),
     (date(2027, 12, 17), "📣 Listados de Binance (≥ 40 sucesos; regla de ideas.json sin tocar)",
      "python -m edge_lab analizar listing_binance"),

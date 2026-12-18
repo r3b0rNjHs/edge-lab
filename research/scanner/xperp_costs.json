@@ -1,0 +1,830 @@
+{
+ "foto_utc": "2026-12-18 02:23",
+ "comision_taker": 0.0005,
+ "xperps": {
+  "AAOI": {
+   "yahoo": "AAOI",
+   "cat": "3",
+   "inst": "AAOI-USD_UM_XPERP-310711",
+   "spread_bp": 16.89,
+   "cost": 0.001345,
+   "vlm_usd": 225047
+  },
+  "AAPL": {
+   "yahoo": "AAPL",
+   "cat": "3",
+   "inst": "AAPL-USD_UM_XPERP-310613",
+   "spread_bp": 14.86,
+   "cost": 0.001243,
+   "vlm_usd": 132405
+  },
+  "ADBE": {
+   "yahoo": "ADBE",
+   "cat": "3",
+   "inst": "ADBE-USD_UM_XPERP-311003",
+   "spread_bp": 33.69,
+   "cost": 0.002184,
+   "vlm_usd": 2826
+  },
+  "ALAB": {
+   "yahoo": "ALAB",
+   "cat": "3",
+   "inst": "ALAB-USD_UM_XPERP-311031",
+   "spread_bp": 53.33,
+   "cost": 0.003167,
+   "vlm_usd": 9711
+  },
+  "AMAT": {
+   "yahoo": "AMAT",
+   "cat": "3",
+   "inst": "AMAT-USD_UM_XPERP-310926",
+   "spread_bp": 38.26,
+   "cost": 0.002413,
+   "vlm_usd": 5386
+  },
+  "AMD": {
+   "yahoo": "AMD",
+   "cat": "3",
+   "inst": "AMD-USD_UM_XPERP-310711",
+   "spread_bp": 13.84,
+   "cost": 0.001192,
+   "vlm_usd": 129207
+  },
+  "AMZN": {
+   "yahoo": "AMZN",
+   "cat": "3",
+   "inst": "AMZN-USD_UM_XPERP-310613",
+   "spread_bp": 2.32,
+   "cost": 0.000616,
+   "vlm_usd": 102380
+  },
+  "ANTHROPIC": {
+   "yahoo": "ANTHROPIC",
+   "cat": "3",
+   "inst": "ANTHROPIC-USD_UM_XPERP-310912",
+   "spread_bp": 2.18,
+   "cost": 0.000609,
+   "vlm_usd": 9063036
+  },
+  "APP": {
+   "yahoo": "APP",
+   "cat": "3",
+   "inst": "APP-USD_UM_XPERP-311003",
+   "spread_bp": 51.51,
+   "cost": 0.003076,
+   "vlm_usd": 2229
+  },
+  "ARM": {
+   "yahoo": "ARM",
+   "cat": "3",
+   "inst": "ARM-USD_UM_XPERP-310822",
+   "spread_bp": 36.08,
+   "cost": 0.002304,
+   "vlm_usd": 12645
+  },
+  "ASML": {
+   "yahoo": "ASML",
+   "cat": "3",
+   "inst": "ASML-USD_UM_XPERP-311031",
+   "spread_bp": 54.68,
+   "cost": 0.003234,
+   "vlm_usd": 13718
+  },
+  "ASTS": {
+   "yahoo": "ASTS",
+   "cat": "3",
+   "inst": "ASTS-USD_UM_XPERP-310926",
+   "spread_bp": 19.72,
+   "cost": 0.001486,
+   "vlm_usd": 22697
+  },
+  "AVGO": {
+   "yahoo": "AVGO",
+   "cat": "3",
+   "inst": "AVGO-USD_UM_XPERP-310829",
+   "spread_bp": 15.96,
+   "cost": 0.001298,
+   "vlm_usd": 189591
+  },
+  "AXTI": {
+   "yahoo": "AXTI",
+   "cat": "3",
+   "inst": "AXTI-USD_UM_XPERP-310822",
+   "spread_bp": 2.69,
+   "cost": 0.000635,
+   "vlm_usd": 10539
+  },
+  "BE": {
+   "yahoo": "BE",
+   "cat": "3",
+   "inst": "BE-USD_UM_XPERP-310829",
+   "spread_bp": 15.67,
+   "cost": 0.001284,
+   "vlm_usd": 45332
+  },
+  "BMNR": {
+   "yahoo": "BMNR",
+   "cat": "3",
+   "inst": "BMNR-USD_UM_XPERP-310822",
+   "spread_bp": 16.75,
+   "cost": 0.001338,
+   "vlm_usd": 57121
+  },
+  "BRKB": {
+   "yahoo": "BRK-B",
+   "cat": "3",
+   "inst": "BRKB-USD_UM_XPERP-311205",
+   "spread_bp": 67.95,
+   "cost": 0.003897,
+   "vlm_usd": 0
+  },
+  "BSP": {
+   "yahoo": "BSP",
+   "cat": "3",
+   "inst": "BSP-USD_UM_XPERP-311017",
+   "spread_bp": 42.15,
+   "cost": 0.002607,
+   "vlm_usd": 1049
+  },
+  "BZ": {
+   "yahoo": "BZ=F",
+   "cat": "4",
+   "inst": "BZ-USD_UM_XPERP-310509",
+   "spread_bp": 2.29,
+   "cost": 0.000614,
+   "vlm_usd": 296109
+  },
+  "CBRS": {
+   "yahoo": "CBRS",
+   "cat": "3",
+   "inst": "CBRS-USD_UM_XPERP-310704",
+   "spread_bp": 18.48,
+   "cost": 0.001424,
+   "vlm_usd": 195794
+  },
+  "CL": {
+   "yahoo": "CL=F",
+   "cat": "4",
+   "inst": "CL-USD_UM_XPERP-310509",
+   "spread_bp": 1.24,
+   "cost": 0.000562,
+   "vlm_usd": 738087
+  },
+  "COHR": {
+   "yahoo": "COHR",
+   "cat": "3",
+   "inst": "COHR-USD_UM_XPERP-310919",
+   "spread_bp": 17.79,
+   "cost": 0.001389,
+   "vlm_usd": 6060
+  },
+  "COIN": {
+   "yahoo": "COIN",
+   "cat": "3",
+   "inst": "COIN-USD_UM_XPERP-310801",
+   "spread_bp": 22.27,
+   "cost": 0.001614,
+   "vlm_usd": 94834
+  },
+  "CRCL": {
+   "yahoo": "CRCL",
+   "cat": "3",
+   "inst": "CRCL-USD_UM_XPERP-310704",
+   "spread_bp": 9.26,
+   "cost": 0.000963,
+   "vlm_usd": 162605
+  },
+  "CRDO": {
+   "yahoo": "CRDO",
+   "cat": "3",
+   "inst": "CRDO-USD_UM_XPERP-310926",
+   "spread_bp": 51.59,
+   "cost": 0.00308,
+   "vlm_usd": 6659
+  },
+  "CRWD": {
+   "yahoo": "CRWD",
+   "cat": "3",
+   "inst": "CRWD-USD_UM_XPERP-311212",
+   "spread_bp": 81.41,
+   "cost": 0.004571,
+   "vlm_usd": 0
+  },
+  "CRWV": {
+   "yahoo": "CRWV",
+   "cat": "3",
+   "inst": "CRWV-USD_UM_XPERP-310822",
+   "spread_bp": 24.18,
+   "cost": 0.001709,
+   "vlm_usd": 151818
+  },
+  "CXMT": {
+   "yahoo": "CXMT",
+   "cat": "3",
+   "inst": "CXMT-USD_UM_XPERP-311017",
+   "spread_bp": 21.1,
+   "cost": 0.001555,
+   "vlm_usd": 6144
+  },
+  "DDOG": {
+   "yahoo": "DDOG",
+   "cat": "3",
+   "inst": "DDOG-USD_UM_XPERP-311114",
+   "spread_bp": 86.38,
+   "cost": 0.004819,
+   "vlm_usd": 0
+  },
+  "DELL": {
+   "yahoo": "DELL",
+   "cat": "3",
+   "inst": "DELL-USD_UM_XPERP-310822",
+   "spread_bp": 14.97,
+   "cost": 0.001249,
+   "vlm_usd": 20708
+  },
+  "DRAM": {
+   "yahoo": "DRAM",
+   "cat": "3",
+   "inst": "DRAM-USD_UM_XPERP-310627",
+   "spread_bp": 24.04,
+   "cost": 0.001702,
+   "vlm_usd": 23094
+  },
+  "EWY": {
+   "yahoo": "EWY",
+   "cat": "3",
+   "inst": "EWY-USD_UM_XPERP-310704",
+   "spread_bp": 25.84,
+   "cost": 0.001792,
+   "vlm_usd": 2966
+  },
+  "EWZ": {
+   "yahoo": "EWZ",
+   "cat": "3",
+   "inst": "EWZ-USD_UM_XPERP-311010",
+   "spread_bp": 64.55,
+   "cost": 0.003727,
+   "vlm_usd": 0
+  },
+  "FLNC": {
+   "yahoo": "FLNC",
+   "cat": "3",
+   "inst": "FLNC-USD_UM_XPERP-310919",
+   "spread_bp": 22.94,
+   "cost": 0.001647,
+   "vlm_usd": 9864
+  },
+  "GEV": {
+   "yahoo": "GEV",
+   "cat": "3",
+   "inst": "GEV-USD_UM_XPERP-311031",
+   "spread_bp": 51.58,
+   "cost": 0.003079,
+   "vlm_usd": 3223
+  },
+  "GLW": {
+   "yahoo": "GLW",
+   "cat": "3",
+   "inst": "GLW-USD_UM_XPERP-310926",
+   "spread_bp": 47.07,
+   "cost": 0.002853,
+   "vlm_usd": 548
+  },
+  "GOOGL": {
+   "yahoo": "GOOGL",
+   "cat": "3",
+   "inst": "GOOGL-USD_UM_XPERP-310613",
+   "spread_bp": 2.53,
+   "cost": 0.000627,
+   "vlm_usd": 501133
+  },
+  "GPRO": {
+   "yahoo": "GPRO",
+   "cat": "3",
+   "inst": "GPRO-USD_UM_XPERP-311107",
+   "spread_bp": 75.76,
+   "cost": 0.004288,
+   "vlm_usd": 2245
+  },
+  "HOOD": {
+   "yahoo": "HOOD",
+   "cat": "3",
+   "inst": "HOOD-USD_UM_XPERP-310801",
+   "spread_bp": 28.52,
+   "cost": 0.001926,
+   "vlm_usd": 10357
+  },
+  "IBM": {
+   "yahoo": "IBM",
+   "cat": "3",
+   "inst": "IBM-USD_UM_XPERP-311024",
+   "spread_bp": 20.71,
+   "cost": 0.001535,
+   "vlm_usd": 270
+  },
+  "INTC": {
+   "yahoo": "INTC",
+   "cat": "3",
+   "inst": "INTC-USD_UM_XPERP-310627",
+   "spread_bp": 5.27,
+   "cost": 0.000764,
+   "vlm_usd": 335274
+  },
+  "IONQ": {
+   "yahoo": "IONQ",
+   "cat": "3",
+   "inst": "IONQ-USD_UM_XPERP-310926",
+   "spread_bp": 85.0,
+   "cost": 0.00475,
+   "vlm_usd": 19786
+  },
+  "IREN": {
+   "yahoo": "IREN",
+   "cat": "3",
+   "inst": "IREN-USD_UM_XPERP-310926",
+   "spread_bp": 15.67,
+   "cost": 0.001284,
+   "vlm_usd": 59321
+  },
+  "KO": {
+   "yahoo": "KO",
+   "cat": "3",
+   "inst": "KO-USD_UM_XPERP-310912",
+   "spread_bp": 19.28,
+   "cost": 0.001464,
+   "vlm_usd": 467
+  },
+  "KORU": {
+   "yahoo": "KORU",
+   "cat": "3",
+   "inst": "KORU-USD_UM_XPERP-310919",
+   "spread_bp": 17.63,
+   "cost": 0.001381,
+   "vlm_usd": 31943
+  },
+  "LITE": {
+   "yahoo": "LITE",
+   "cat": "3",
+   "inst": "LITE-USD_UM_XPERP-310815",
+   "spread_bp": 24.1,
+   "cost": 0.001705,
+   "vlm_usd": 31010
+  },
+  "LLY": {
+   "yahoo": "LLY",
+   "cat": "3",
+   "inst": "LLY-USD_UM_XPERP-311024",
+   "spread_bp": 41.79,
+   "cost": 0.00259,
+   "vlm_usd": 10487
+  },
+  "LUNR": {
+   "yahoo": "LUNR",
+   "cat": "3",
+   "inst": "LUNR-USD_UM_XPERP-311114",
+   "spread_bp": 65.15,
+   "cost": 0.003758,
+   "vlm_usd": 1151
+  },
+  "MARA": {
+   "yahoo": "MARA",
+   "cat": "3",
+   "inst": "MARA-USD_UM_XPERP-311114",
+   "spread_bp": 72.78,
+   "cost": 0.004139,
+   "vlm_usd": 10658
+  },
+  "META": {
+   "yahoo": "META",
+   "cat": "3",
+   "inst": "META-USD_UM_XPERP-310613",
+   "spread_bp": 8.73,
+   "cost": 0.000937,
+   "vlm_usd": 86838
+  },
+  "MINIMAX": {
+   "yahoo": "MINIMAX",
+   "cat": "3",
+   "inst": "MINIMAX-USD_UM_XPERP-310919",
+   "spread_bp": 41.81,
+   "cost": 0.002591,
+   "vlm_usd": 11736
+  },
+  "MRNA": {
+   "yahoo": "MRNA",
+   "cat": "3",
+   "inst": "MRNA-USD_UM_XPERP-310905",
+   "spread_bp": 19.06,
+   "cost": 0.001453,
+   "vlm_usd": 448224
+  },
+  "MRVL": {
+   "yahoo": "MRVL",
+   "cat": "3",
+   "inst": "MRVL-USD_UM_XPERP-310627",
+   "spread_bp": 9.39,
+   "cost": 0.000969,
+   "vlm_usd": 40920
+  },
+  "MSFT": {
+   "yahoo": "MSFT",
+   "cat": "3",
+   "inst": "MSFT-USD_UM_XPERP-310613",
+   "spread_bp": 4.56,
+   "cost": 0.000728,
+   "vlm_usd": 76000
+  },
+  "MSTR": {
+   "yahoo": "MSTR",
+   "cat": "3",
+   "inst": "MSTR-USD_UM_XPERP-310704",
+   "spread_bp": 3.57,
+   "cost": 0.000678,
+   "vlm_usd": 2169589
+  },
+  "MU": {
+   "yahoo": "MU",
+   "cat": "3",
+   "inst": "MU-USD_UM_XPERP-310627",
+   "spread_bp": 3.63,
+   "cost": 0.000681,
+   "vlm_usd": 2676023
+  },
+  "MUU": {
+   "yahoo": "MUU",
+   "cat": "3",
+   "inst": "MUU-USD_UM_XPERP-310926",
+   "spread_bp": 11.36,
+   "cost": 0.001068,
+   "vlm_usd": 136378
+  },
+  "NBIS": {
+   "yahoo": "NBIS",
+   "cat": "3",
+   "inst": "NBIS-USD_UM_XPERP-310711",
+   "spread_bp": 5.1,
+   "cost": 0.000755,
+   "vlm_usd": 352078
+  },
+  "NFLX": {
+   "yahoo": "NFLX",
+   "cat": "3",
+   "inst": "NFLX-USD_UM_XPERP-311010",
+   "spread_bp": 60.74,
+   "cost": 0.003537,
+   "vlm_usd": 7808
+  },
+  "NOW": {
+   "yahoo": "NOW",
+   "cat": "3",
+   "inst": "NOW-USD_UM_XPERP-311031",
+   "spread_bp": 17.79,
+   "cost": 0.001389,
+   "vlm_usd": 101274
+  },
+  "NVDA": {
+   "yahoo": "NVDA",
+   "cat": "3",
+   "inst": "NVDA-USD_UM_XPERP-310613",
+   "spread_bp": 2.23,
+   "cost": 0.000612,
+   "vlm_usd": 7716926
+  },
+  "OKTA": {
+   "yahoo": "OKTA",
+   "cat": "3",
+   "inst": "OKTA-USD_UM_XPERP-310829",
+   "spread_bp": 135.05,
+   "cost": 0.007252,
+   "vlm_usd": 0
+  },
+  "ON": {
+   "yahoo": "ON",
+   "cat": "3",
+   "inst": "ON-USD_UM_XPERP-311031",
+   "spread_bp": 132.43,
+   "cost": 0.007122,
+   "vlm_usd": 348
+  },
+  "ONDS": {
+   "yahoo": "ONDS",
+   "cat": "3",
+   "inst": "ONDS-USD_UM_XPERP-311114",
+   "spread_bp": 72.29,
+   "cost": 0.004114,
+   "vlm_usd": 1944
+  },
+  "OPENAI": {
+   "yahoo": "OPENAI",
+   "cat": "3",
+   "inst": "OPENAI-USD_UM_XPERP-310905",
+   "spread_bp": 31.81,
+   "cost": 0.00209,
+   "vlm_usd": 6863
+  },
+  "ORCL": {
+   "yahoo": "ORCL",
+   "cat": "3",
+   "inst": "ORCL-USD_UM_XPERP-310912",
+   "spread_bp": 16.99,
+   "cost": 0.00135,
+   "vlm_usd": 249289
+  },
+  "OURA": {
+   "yahoo": "OURA",
+   "cat": "3",
+   "inst": "OURA-USD_UM_XPERP-311010",
+   "spread_bp": 82.15,
+   "cost": 0.004607,
+   "vlm_usd": 0
+  },
+  "PANW": {
+   "yahoo": "PANW",
+   "cat": "3",
+   "inst": "PANW-USD_UM_XPERP-311024",
+   "spread_bp": 68.97,
+   "cost": 0.003949,
+   "vlm_usd": 74374
+  },
+  "PENG": {
+   "yahoo": "PENG",
+   "cat": "3",
+   "inst": "PENG-USD_UM_XPERP-311010",
+   "spread_bp": 82.07,
+   "cost": 0.004603,
+   "vlm_usd": 3390
+  },
+  "PLTR": {
+   "yahoo": "PLTR",
+   "cat": "3",
+   "inst": "PLTR-USD_UM_XPERP-310801",
+   "spread_bp": 19.7,
+   "cost": 0.001485,
+   "vlm_usd": 22779
+  },
+  "PURR": {
+   "yahoo": "PURR",
+   "cat": "3",
+   "inst": "PURR-USD_UM_XPERP-311003",
+   "spread_bp": 23.31,
+   "cost": 0.001666,
+   "vlm_usd": 42567
+  },
+  "QCOM": {
+   "yahoo": "QCOM",
+   "cat": "3",
+   "inst": "QCOM-USD_UM_XPERP-310801",
+   "spread_bp": 33.36,
+   "cost": 0.002168,
+   "vlm_usd": 8442
+  },
+  "QQQ": {
+   "yahoo": "QQQ",
+   "cat": "3",
+   "inst": "QQQ-USD_UM_XPERP-310613",
+   "spread_bp": 2.73,
+   "cost": 0.000636,
+   "vlm_usd": 727900
+  },
+  "RKLB": {
+   "yahoo": "RKLB",
+   "cat": "3",
+   "inst": "RKLB-USD_UM_XPERP-310822",
+   "spread_bp": 25.25,
+   "cost": 0.001762,
+   "vlm_usd": 18298
+  },
+  "SAMSUNG": {
+   "yahoo": "005930.KS",
+   "cat": "3",
+   "inst": "SAMSUNG-USD_UM_XPERP-310704",
+   "spread_bp": 12.04,
+   "cost": 0.001102,
+   "vlm_usd": 36426
+  },
+  "SKDD": {
+   "yahoo": "SKDD",
+   "cat": "3",
+   "inst": "SKDD-USD_UM_XPERP-310926",
+   "spread_bp": 54.29,
+   "cost": 0.003214,
+   "vlm_usd": 15481
+  },
+  "SKHY": {
+   "yahoo": "000660.KS",
+   "cat": "3",
+   "inst": "SKHY-USD_UM_XPERP-310822",
+   "spread_bp": 23.11,
+   "cost": 0.001656,
+   "vlm_usd": 170380
+  },
+  "SKHYNIX": {
+   "yahoo": "000660.KS",
+   "cat": "3",
+   "inst": "SKHYNIX-USD_UM_XPERP-310704",
+   "spread_bp": 3.29,
+   "cost": 0.000665,
+   "vlm_usd": 465842
+  },
+  "SMCI": {
+   "yahoo": "SMCI",
+   "cat": "3",
+   "inst": "SMCI-USD_UM_XPERP-310926",
+   "spread_bp": 73.17,
+   "cost": 0.004159,
+   "vlm_usd": 6052
+  },
+  "SNDK": {
+   "yahoo": "SNDK",
+   "cat": "3",
+   "inst": "SNDK-USD_UM_XPERP-310627",
+   "spread_bp": 3.32,
+   "cost": 0.000666,
+   "vlm_usd": 1455338
+  },
+  "SNXX": {
+   "yahoo": "SNXX",
+   "cat": "3",
+   "inst": "SNXX-USD_UM_XPERP-310822",
+   "spread_bp": 24.48,
+   "cost": 0.001724,
+   "vlm_usd": 306029
+  },
+  "SOFTBANK": {
+   "yahoo": "9984.T",
+   "cat": "3",
+   "inst": "SOFTBANK-USD_UM_XPERP-310704",
+   "spread_bp": 68.42,
+   "cost": 0.003921,
+   "vlm_usd": 15453
+  },
+  "SOXL": {
+   "yahoo": "SOXL",
+   "cat": "3",
+   "inst": "SOXL-USD_UM_XPERP-310627",
+   "spread_bp": 4.84,
+   "cost": 0.000742,
+   "vlm_usd": 7264694
+  },
+  "SOXS": {
+   "yahoo": "SOXS",
+   "cat": "3",
+   "inst": "SOXS-USD_UM_XPERP-310912",
+   "spread_bp": 16.98,
+   "cost": 0.001349,
+   "vlm_usd": 470563
+  },
+  "SOXX": {
+   "yahoo": "SOXX",
+   "cat": "3",
+   "inst": "SOXX-USD_UM_XPERP-311212",
+   "spread_bp": 198.62,
+   "cost": 0.010431,
+   "vlm_usd": 5658
+  },
+  "SPCX": {
+   "yahoo": "SPCX",
+   "cat": "3",
+   "inst": "SPCX-USD_UM_XPERP-310613",
+   "spread_bp": 3.32,
+   "cost": 0.000666,
+   "vlm_usd": 1324698
+  },
+  "SPY": {
+   "yahoo": "SPY",
+   "cat": "3",
+   "inst": "SPY-USD_UM_XPERP-310613",
+   "spread_bp": 11.78,
+   "cost": 0.001089,
+   "vlm_usd": 306608
+  },
+  "TQQQ": {
+   "yahoo": "TQQQ",
+   "cat": "3",
+   "inst": "TQQQ-USD_UM_XPERP-311017",
+   "spread_bp": 16.03,
+   "cost": 0.001301,
+   "vlm_usd": 98750
+  },
+  "TSLA": {
+   "yahoo": "TSLA",
+   "cat": "3",
+   "inst": "TSLA-USD_UM_XPERP-310613",
+   "spread_bp": 2.95,
+   "cost": 0.000647,
+   "vlm_usd": 309056
+  },
+  "TSM": {
+   "yahoo": "TSM",
+   "cat": "3",
+   "inst": "TSM-USD_UM_XPERP-310926",
+   "spread_bp": 32.03,
+   "cost": 0.002102,
+   "vlm_usd": 241352
+  },
+  "TTWO": {
+   "yahoo": "TTWO",
+   "cat": "3",
+   "inst": "TTWO-USD_UM_XPERP-311121",
+   "spread_bp": 6.3,
+   "cost": 0.000815,
+   "vlm_usd": 29928
+  },
+  "UNITREE": {
+   "yahoo": "UNITREE",
+   "cat": "3",
+   "inst": "UNITREE-USD_UM_XPERP-311017",
+   "spread_bp": 11.79,
+   "cost": 0.001089,
+   "vlm_usd": 6175
+  },
+  "US100": {
+   "yahoo": "^NDX",
+   "cat": "3",
+   "inst": "US100-USD_UM_XPERP-311010",
+   "spread_bp": 14.38,
+   "cost": 0.001219,
+   "vlm_usd": 0
+  },
+  "US500": {
+   "yahoo": "^GSPC",
+   "cat": "3",
+   "inst": "US500-USD_UM_XPERP-311107",
+   "spread_bp": 31.27,
+   "cost": 0.002064,
+   "vlm_usd": 150324
+  },
+  "USAR": {
+   "yahoo": "USAR",
+   "cat": "3",
+   "inst": "USAR-USD_UM_XPERP-310926",
+   "spread_bp": 51.8,
+   "cost": 0.00309,
+   "vlm_usd": 2759
+  },
+  "WDC": {
+   "yahoo": "WDC",
+   "cat": "3",
+   "inst": "WDC-USD_UM_XPERP-310829",
+   "spread_bp": 13.87,
+   "cost": 0.001194,
+   "vlm_usd": 36766
+  },
+  "XAG": {
+   "yahoo": "SI=F",
+   "cat": "4",
+   "inst": "XAG-USD_UM_XPERP-310509",
+   "spread_bp": 2.32,
+   "cost": 0.000616,
+   "vlm_usd": 1607807
+  },
+  "XAU": {
+   "yahoo": "GC=F",
+   "cat": "4",
+   "inst": "XAU-USD_UM_XPERP-310502",
+   "spread_bp": 0.27,
+   "cost": 0.000514,
+   "vlm_usd": 3513949
+  },
+  "XCU": {
+   "yahoo": "HG=F",
+   "cat": "4",
+   "inst": "XCU-USD_UM_XPERP-311219",
+   "spread_bp": 25.21,
+   "cost": 0.001761,
+   "vlm_usd": 17399
+  },
+  "XIAOMI": {
+   "yahoo": "1810.HK",
+   "cat": "3",
+   "inst": "XIAOMI-USD_UM_XPERP-310919",
+   "spread_bp": 35.1,
+   "cost": 0.002255,
+   "vlm_usd": 476
+  },
+  "XPD": {
+   "yahoo": "PA=F",
+   "cat": "4",
+   "inst": "XPD-USD_UM_XPERP-311219",
+   "spread_bp": 77.13,
+   "cost": 0.004356,
+   "vlm_usd": 4727
+  },
+  "XPT": {
+   "yahoo": "PL=F",
+   "cat": "4",
+   "inst": "XPT-USD_UM_XPERP-311219",
+   "spread_bp": 24.06,
+   "cost": 0.001703,
+   "vlm_usd": 8249
+  },
+  "ZHIPU": {
+   "yahoo": "ZHIPU",
+   "cat": "3",
+   "inst": "ZHIPU-USD_UM_XPERP-310926",
+   "spread_bp": 18.75,
+   "cost": 0.001437,
+   "vlm_usd": 47879
+  }
+ }
+}

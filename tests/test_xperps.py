@@ -94,3 +94,13 @@ def test_ibs_xperp_skips_when_far_from_index(tmp_path):
     s = make(IbsXPerpSoxlStrategy, tmp_path, FakeXP(41.0, 41.02, 43.0), ("2026-12-18", 0.05))
     asyncio.run(s.decide(1000.0))
     assert s.st["open"] is None and s.st["skipped"] == 1
+
+
+def test_vix_xperp_soxl_buys_when_vix_high(tmp_path):
+    from edge_lab.strategies.ibs_xperp import VixXPerpSoxlStrategy
+    s = make(VixXPerpSoxlStrategy, tmp_path, FakeXP(41.0, 41.02, 41.01), ("2026-12-18", 1.15))
+    asyncio.run(s.decide(1000.0))
+    assert s.st["open"]["fee"] == FEE_TAKER and s.st["open"]["px"] == 41.02
+    s2 = make(VixXPerpSoxlStrategy, tmp_path / "b", FakeXP(41.0, 41.02, 41.01), ("2026-12-18", 1.05))
+    asyncio.run(s2.decide(1000.0))
+    assert s2.st["open"] is None

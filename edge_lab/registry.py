@@ -34,6 +34,7 @@ CREATED: dict[str, tuple[str, str]] = {
     "ibs_hl_soxl": ("2026-12-17 23:30", "ronda 4 del escáner (RESULTS §41)"),
     "ibs_xp_qqq": ("2026-12-18 12:00", "palanca 1d: IBS QQQ en la X-Perp de OKX Europe (ideas.json, ibs-xperps)"),
     "ibs_xp_soxl": ("2026-12-18 12:00", "palanca 1d: IBS SOXL en la X-Perp de OKX Europe (ideas.json, ibs-xperps)"),
+    "vix_xp_soxl": ("2026-12-18 12:00", "ronda 6 del escáner (RESULTS §45): VIX alto → SOXL en la X-Perp de OKX Europe"),
     "ibs_hl_baba": ("2026-12-17 23:30", "ronda 4 del escáner (RESULTS §41)"),
     "vix_hl_soxl": ("2026-12-17 23:30", "ronda 4 del escáner (RESULTS §41)"),
     "vix_hl_lite": ("2026-12-17 23:30", "ronda 4 del escáner (RESULTS §41)"),

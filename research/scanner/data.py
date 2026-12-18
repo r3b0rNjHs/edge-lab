@@ -165,6 +165,40 @@ def main() -> None:
     print(len(meta), "mercados")
 
 
+XPERP_COSTS = os.path.join(os.path.dirname(__file__), "xperp_costs.json")
+
+
+def add_xperps() -> None:
+    """Ronda 6 (idea escaner-ronda6-xperps): subyacentes de las X-Perps de OKX Europe como mercados XP_<moneda>,
+    con el coste de la foto guardada en xperp_costs.json. Reutiliza el CSV si el subyacente ya está descargado."""
+    meta_f = os.path.join(OUT, "meta.json")
+    meta = json.load(open(meta_f))
+    xp = json.load(open(XPERP_COSTS))["xperps"]
+    files = {s: m["file"] for s, m in meta.items() if m.get("source") == "yahoo"}
+    done = {}
+    for coin, x in sorted(xp.items()):
+        sym = x["yahoo"]
+        if sym not in files and sym not in done:
+            try:
+                df = yahoo(sym)
+            except RuntimeError:
+                print("sin datos en Yahoo:", coin, sym)
+                continue
+            if len(df) < 250:
+                print("historia corta:", coin, sym, len(df))
+                continue
+            fn = "xp_" + sym.replace("^", "_").replace("=", "_") + ".csv"
+            df.to_csv(os.path.join(OUT, fn))
+            done[sym] = fn
+        fn = files.get(sym) or done.get(sym)
+        if fn:
+            cls = "materia" if x["cat"] == "4" else "accion"
+            meta["XP_" + coin] = {"name": f"{coin} (X-Perp, {sym})", "class": cls, "source": "yahoo", "file": fn,
+                                  "trade": "OKX Europe " + x["inst"], "underlying": sym}
+    json.dump(meta, open(meta_f, "w"), indent=1, ensure_ascii=False)
+    print(sum(k.startswith("XP_") for k in meta), "mercados X-Perp")
+
+
 def add_fx(backup: str) -> None:
     """Ronda 5 (idea divisas-hl): divisas de Dukascopy recogidas por el VPS, en velas diarias con corte a las
     21:00 UTC. Uso: python -m research.scanner.data --fx ~/edge-lab-backup (añade a meta.json sin bajar lo demás)."""
@@ -189,5 +223,7 @@ def add_fx(backup: str) -> None:
 if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "--fx":
         add_fx(sys.argv[2])
+    elif len(sys.argv) > 1 and sys.argv[1] == "--xperps":
+        add_xperps()
     else:
         main()

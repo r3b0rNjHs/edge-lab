@@ -86,6 +86,9 @@ debe parecerse a donde se puede cobrar: **Hyperliquid** (y OKX Europe cuando se 
   (registro de la CNMV y comunicado de ESMA sobre perpetuos), que hay que mirar a mano en el navegador.
 - **1d. EN PAPEL (18-12, `ibs_xp_qqq` e `ibs_xp_soxl`): X-Perps de OKX Europe como vía regulada** para IBS (SOXL y QQQ caben por diferencial; SPY no):
   medir funding y comisión, y si cuadran, papel en paralelo al de Hyperliquid.
+- **Ronda 6 del escáner HECHA (18-12, RESULTS §45):** todas las familias en los 90 subyacentes de X-Perps con historia, con
+  sus costes. A papel `vix_xp_soxl`; SOXL es donde mejor viajan las ventajas; las acciones sueltas tienen diferenciales
+  de 10-40 pb en X-Perps. TTWO y NOW, a repetir el 01-03-2027.
 - **1e. MIDIENDO (18-12, tabla `xperp_spread`, revisión el 28-12): microtransacciones sobre X-Perps.** Grabar unos días el diferencial y el volumen de las X-Perps
   de monedas pequeñas (con la grabadora o un medidor como el de Hyperliquid) y, si el terreno aguanta, una versión de
   microtransacciones en papel sobre ellas: sería la única vía regulada desde España para la estrategia que más se mueve.

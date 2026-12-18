@@ -924,3 +924,40 @@ En las tres divisas grandes el diferencial es pequeño y el movimiento del cambi
 **Veredicto: no va a papel** (A no pasa). **Revelación:** el funding de los perpetuos de divisas de Hyperliquid paga
 un carry de 3-6 % al año, el doble del diferencial de tipos. Cobrarlo sin el riesgo del cambio exigiría cubrir el par en
 otro sitio (futuros del CME o un bróker): queda apuntado para cuando haya Interactive Brokers (ROADMAP).
+
+## 45. Escáner universal, ronda 6: las X-Perps de OKX Europe (18-12-2026) — `research/scanner/` (`data.py --xperps`) + `research/xperp_check.py`
+
+Idea `escaner-ronda6-xperps`, regla fijada antes (commit 15ad881). Las X-Perps son la vía regulada desde España
+(OKX Europe Markets, MiFID II). Universo: las X-Perps de acciones, ETF y materias primas de la API (96 + 7), con su
+subyacente en Yahoo; quedan **90 mercados** (sin historia: empresas privadas como ANTHROPIC u OPENAI; con < 250 días:
+BSP, CBRS, DRAM, SKDD, SNXX, SPCX). Coste por lado = taker 0,05 % + medio diferencial de la foto de las 02:23 UTC del
+18-12 (bolsa cerrada: prudente), mediana 15,5 pb (`research/scanner/xperp_costs.json`).
+
+- **1.461 pares nuevos**; Benjamini-Hochberg sobre los 2.858 confirmatorios de las rondas 1-6 juntas: 119 significativos
+  y **38 aprobados** en la ronda 6 (25 de ellos de «volatilidad objetivo», que es tamaño y no momento: no se llevan).
+- **5 robustos:**
+
+| Par | Sharpe valid. (mantener) | Anual valid. | Peor caída | t momento | Costes ×3 | Tercios |
+|---|---|---|---|---|---|---|
+| SOXL · IBS < 0,1 | 1,09 (0,84) | +51 % | −44 % | 2,39 | 0,93 | 0,20 / 1,32 / 1,01 |
+| SOXL · VIX alto (k 0,1) | 1,06 (0,84) | +55 % | −54 % | 2,19 | 0,99 | 0,86 / 0,09 / 1,08 |
+| TTWO · Bollinger (20, 2) | 0,94 (0,65) | +15 % | −26 % | 2,29 | 0,84 | 0,31 / 0,16 / 0,90 |
+| TTWO · RSI(2) < 5 | 0,89 (0,65) | +13 % | −18 % | 2,63 | 0,75 | 0,28 / 0,15 / 0,85 |
+| NOW · VIX alto (k 0,2) | 0,88 (0,11) | +11 % | −11 % | 2,54 | 0,54 | 0,33 / 0,48 / 1,05 |
+
+- **Réplica y funding** (`xperp_check.py`, velas de 1 h de la X-Perp al cierre de Nueva York frente a Yahoo):
+  - SOXL: 124 días, correlación 0,998, funding +14,6 %/año → neto +48 % (IBS) y +52 % (VIX) → **pasan**.
+  - TTWO (22 días) y NOW (36 días): correlación 0,997-0,998 y funding ~0, pero **faltan días** (≥ 60) → se repite
+    el 01-03-2027. Además mueven muy poco (TTWO 0,03 M$/día, NOW 0,1 M$/día).
+- **Aviso para `ibs_xp_qqq`:** el IBS de QQQ en X-Perp sale aprobado (Sharpe 0,84 frente a 0,80) pero **no robusto**:
+  con costes ×3 cae a −0,12. Opera mucho (exposición 46 %) y el margen sobre mantener es estrecho: es la de X-Perps
+  más sensible al coste. Sigue en papel como comparación con Hyperliquid (palanca 1d), sin ilusiones.
+- INTC (IBS) y AVGO (RSI(2)) también aprueban y caen solo por el coste o el momento: candidatos de una ronda 6b con el
+  diferencial medido en sesión por la grabadora.
+
+**Veredicto:** a papel **`vix_xp_soxl`** (VIX alto → SOXL en la X-Perp). El IBS de SOXL en X-Perp ya estaba en papel
+desde la mañana (`ibs_xp_soxl`, palanca 1d): la ronda lo confirma. **Revelación:** SOXL es el mercado donde mejor
+viajan nuestras ventajas de bolsa a la vía regulada (diferencial 2-5 pb, 7 M$/día); las acciones sueltas tienen
+diferenciales de 10-40 pb en X-Perps y se comen las estrategias que operan mucho. SOXL ya está en cuatro estrategias
+(dos en Hyperliquid y dos en X-Perps), todas sobre los semiconductores ×3: el director debe tratarlas como una sola
+apuesta (se mueven juntas).
