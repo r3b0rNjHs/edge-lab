@@ -918,8 +918,8 @@ En las tres divisas grandes el diferencial es pequeño y el movimiento del cambi
   USD/JPY; el diferencial es +2,4 %), xyz:EUR +3,30 % (cobran los cortos de EUR/USD; diferencial −1,7 %). Mismo
   signo que el carry clásico, el doble de tamaño. GBP sin relación clara (−3,05 %).
 - Cartera: +10,4 % al año, t 2,66, +10,4 % en las dos mitades; funding cobrado 3,3 % frente a 0,95 % de costes → **pasa**.
-  Pero la mayor parte de la ganancia es el movimiento del cambio en un solo año (EUR −16 %… a favor de estar corto),
-  no el funding: es un año, no una prima demostrada.
+  Pero la mayor parte de la ganancia es el movimiento del cambio en un solo año (la pata de EUR gana +16 %, casi todo
+  por estar corta mientras el euro bajaba), no el funding: es un año, no una prima demostrada.
 
 **Veredicto: no va a papel** (A no pasa). **Revelación:** el funding de los perpetuos de divisas de Hyperliquid paga
 un carry de 3-6 % al año, el doble del diferencial de tipos. Cobrarlo sin el riesgo del cambio exigiría cubrir el par en
