@@ -25,7 +25,6 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 15-01-2027 | 🧠 Pieza C: ¿hay ~2.000 operaciones para decidir el modelo de entrada? | `research/mm_features.py y research/mm_book.py` |
 | 17-01-2027 | 🇪🇺 Microtransacciones v10 en OKX Europe: el gemelo en las X-Perps (30 días; regla fijada el 18-12 en ideas.json, mm-v10-xperps) | `python -m edge_lab analizar market_maker_v10_xp` |
 | 23-01-2027 | 🌙 Hora mágica (40 días) | `python -m edge_lab analizar night_hour` |
-| 31-01-2027 | 👤 Tú: abrir y verificar la cuenta de OKX EU (sin ingresar dinero) | `antes de febrero` |
 | 12-02-2027 | ⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días) | `python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid` |
 | 17-02-2027 | 🔥 Funding extremo (~100 sucesos; regla de RESULTS §32 sin tocar) | `python -m edge_lab analizar funding_extreme` |
 | 17-02-2027 | 🔓 Desbloqueos de tokens (≥ 40 sucesos; regla de ideas.json sin tocar) | `python -m edge_lab analizar token_unlocks` |

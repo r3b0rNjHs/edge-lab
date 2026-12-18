@@ -41,7 +41,6 @@ REVIEWS: list[tuple[date, str, str]] = [
     (date(2027, 1, 17), "🇪🇺 Microtransacciones v10 en OKX Europe: el gemelo en las X-Perps (30 días; regla fijada el "
      "18-12 en ideas.json, mm-v10-xperps)", "python -m edge_lab analizar market_maker_v10_xp"),
     (date(2027, 1, 23), "🌙 Hora mágica (40 días)", "python -m edge_lab analizar night_hour"),
-    (date(2027, 1, 31), "👤 Tú: abrir y verificar la cuenta de OKX EU (sin ingresar dinero)", "antes de febrero"),
     (date(2027, 2, 12), "⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días)",
      "python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid"),
     (date(2027, 2, 17), "🔥 Funding extremo (~100 sucesos; regla de RESULTS §32 sin tocar)",
