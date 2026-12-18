@@ -11,6 +11,7 @@ nada de matched betting, sin API de Claude de pago.
 
 | Fecha | Revelación | Puerta que abre |
 |---|---|---|
+| 18-12 | **El calendario también caduca.** En 288 ventanas horarias por mercado (BTC, ETH, cesta de 8; 2020-2026) ninguna gana neta en las dos mitades (§46). La única deriva estable, largo de 21 a 23 h UTC (cierre de EE. UU.), da +6 a +9 pb en bruto, menos que los 13 pb de costes, y en el último año ha desaparecido (+1 pb). | La hora no es una señal propia; como mucho, el **momento de ejecutar** otra estrategia (evitar comprar a las 14 h UTC). Y otra confirmación de la regla de §33: lo que sale en los artículos deja de funcionar; buscar lo que pocos miran. |
 | 17-12 | En microtransacciones **somos la parte desinformada**: los stops pierden más de lo que ganan los cierres maker en todas las versiones. El spread ancho de las monedas pequeñas no es dinero gratis: es lo que cobra el mercado por el riesgo de que te llene alguien que sabe más (§29). | Dejar de ser la presa: **seguir** a la parte informada en vez de ofrecerle liquidez. |
 | 17-12 | Las velas de 1 min no anticipan nada (AUC ≈ 0,5 en tres pruebas), pero una **ráfaga de operaciones** en los 10 s previos sí lo hace (rush_10, AUC 0,60-0,69 en las dos mitades, §30 y mirada temprana del libro). La información está en el flujo de segundos, no en el precio de minutos. | Estrategias de **flujo**: entrar a favor tras una ráfaga (taker), o cotizar solo del lado contrario a la ráfaga. |
 | 17-12 | **El contado de Binance y Upbit sí mueve el precio.** Largo 1 h tras el aviso: +3,3 % y +1,0 % en las dos mitades (§39); Bybit y OKX no. Es el mejor indicio hasta hoy y no ha caducado en 2026 (+1,7 %). | No es «un listado cualquiera», es **dinero minorista nuevo** en los exchanges donde está. Seguir por ahí: Coinbase, Bithumb, Robinhood; la hora exacta del aviso (cuanto antes se vea, más se gana); y dónde se puede operar (Hyperliquid). |
@@ -36,7 +37,7 @@ Estado: ⬜ sin explorar · 🔍 explorando · 📄 en papel · ❌ descartado (
 | Funding extremo como señal (no como cobro) | 📄 | Un funding muy alto = demasiados largos apalancados: reversión | funding (ya se graba) |
 | Cascadas de liquidaciones | 🔍 | Rebote tras una cascada | grabadora (en papel desde el 14-12) |
 | Pares y arbitraje estadístico entre perpetuos | ⬜ | Dos monedas que se mueven juntas y se separan | velas |
-| Estacionalidad intradía de cripto | ⬜ | Horas o días con deriva sistemática | velas |
+| Estacionalidad intradía de cripto | ❌ (§46) | Horas o días con deriva sistemática: existe en bruto (21-23 h) pero no cubre costes y caducó en 2026 | velas |
 | Régimen de volatilidad | ⬜ | Cambiar de táctica según el mercado esté tranquilo o nervioso | velas |
 | Noticias y sentimiento | 🔍 | Titulares etiquetados (cerebro) | noticias (ya se graban) |
 | Diarias sobre índices y acciones (IBS, RSI, deriva) | 📄 | Ampliar a más mercados de Hyperliquid | velas diarias |
