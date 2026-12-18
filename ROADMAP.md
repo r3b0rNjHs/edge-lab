@@ -308,7 +308,7 @@ compra en la rejilla y comisión reservada en la deriva del CME.
 ## Lo que tiene que hacer el usuario
 
 - Abrir y verificar la cuenta de **OKX EU** (sin ingresar dinero) antes de febrero.
-- Interactive Brokers: solo cuando decidamos dar ese paso.
+- Interactive Brokers: solo cuando decidamos dar ese paso. Hablado el 18-12: hoy no compensa. Pegas: mínimo de ~1 $ por orden (un 1 % con 100 €), PRIIPs impide a un particular europeo comprar ETF de EE. UU. (SOXL, QQQ, SPY: habría que usar UCITS, micro futuros u opciones) y su pasarela gasta ~500 MB (más que el límite del VPS). Tiene sentido cuando una estrategia de bolsa esté probada y el capital sea de varios miles.
 
 ## Descartado (con datos; detalles en research/RESULTS.md)
 
