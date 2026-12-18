@@ -80,7 +80,9 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
 
 **Sacar más partido a la v10 (ideas del 18-12, el usuario quiere mirarlas)**: opera solo el ~8 % del tiempo porque casi
 nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero está parado.
-- Buscar en más sitios: además del gemelo de OKX Europe y de Hyperliquid, Binance y Bybit desde el VPS.
+- ~~Buscar en más sitios: Binance y Bybit desde el VPS~~: descartado el 18-12 (palancas 1b): Binance cierra las cuentas de
+  España el 31-12-2026 y Bybit EU solo ofrece contado; nunca se podrían operar con dinero real. Los sitios operables ya se
+  miden: X-Perps de OKX Europe (gemelo de la v10, spreads el 28-12) e Hyperliquid (spreads el 24-12).
 - Contado de OKX Europe (pregunta del usuario, 18-12): la v10 solo mira los 573 perpetuos de OKX global. En el contado de
   OKX Europe (1.082 pares) una foto del 18-12 daba 1 par con la regla de la v10 y 20 con ≥ 0,5 M$/día (24 en perpetuos).
   Pegas: comisión ~4× (≈ 0,16 % ida y vuelta, confirmar) y solo se vende lo que se tiene. ~~Gemelo en papel~~: en marcha el
