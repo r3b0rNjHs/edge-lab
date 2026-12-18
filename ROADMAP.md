@@ -85,8 +85,8 @@ nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero 
   OKX Europe (1.082 pares) una foto del 18-12 daba 1 par con la regla de la v10 y 20 con ≥ 0,5 M$/día (24 en perpetuos).
   Pegas: comisión ~4× (≈ 0,16 % ida y vuelta, confirmar) y solo se vende lo que se tiene. ~~Gemelo en papel~~: en marcha el
   18-12 (`market_maker_v10_spot`, revisión 18-01).
-- **Tú, tras desplegar:** lanzar `okx-comprobar` y pasarme las comisiones de contado que salgan; el gemelo de contado usa
-  0,10 % / 0,15 % (prudentes) hasta poner las reales en el `.env` (EDGE_SPOT_EEA_MAKER_FEE / TAKER_FEE).
+- ~~Confirmar las comisiones de contado~~: 18-12, `okx-comprobar` da 0,20 % maker y 0,35 % taker (Lv1), 10 veces las de
+  X-Perps. Ya son las del gemelo de contado.
 - ~~Ser menos exigente: una versión aparte con spread ≥ 0,10 %~~: en marcha el 18-12 (`market_maker_v11`, revisión 18-01).
 - Más monedas a la vez (hoy máximo 3; casi nunca llega: poco efecto esperado).
 - Que el dinero parado haga algo mientras espera: otra estrategia, o el rendimiento del USDC (~3 %, palanca 5b).

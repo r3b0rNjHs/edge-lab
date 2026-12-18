@@ -68,6 +68,7 @@ CHANGES: list[tuple[str, tuple[str, ...], str]] = [
     ("2026-12-15 18:20", ("market_maker_adapt",), "puede elegir también v5 y v6 (d105031)"),
     ("2026-12-15 18:35", ("market_maker_adapt",), "puede elegir v7-v9 y aplica la pausa de la versión elegida (f6379a7)"),
     ("2026-12-16 12:00", _MM_RUNNING, "ejecución parcial de las órdenes (e6e8a20; desplegada ~13:00)"),
+    ("2026-12-18 23:00", ("market_maker_v10_spot",), "comisiones reales de contado de la cuenta (0,20 % maker, 0,35 % taker) en vez de las prudentes 0,10/0,15 % de la primera hora; contar desde aquí")
 ]
 
 # Datos grabados: desde cuándo hay cada cosa (para saber qué periodo puede usar un estudio)

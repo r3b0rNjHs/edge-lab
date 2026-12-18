@@ -118,6 +118,8 @@ Nivel base de perpetuos (a comprobar en la web de cada exchange antes de usarlas
 | Binance | 0,020 % | 0,050 % | 10 % de descuento pagando en BNB |
 | Bybit | 0,020 % | 0,055 % | |
 | MEXC | 0 % (históricamente) | 0,02 % | **No usable desde España** (ver 1b) |
+| OKX Europe, X-Perps | 0,020 % | 0,050 % | Leído de la cuenta del usuario (`okx-comprobar`, 18-12-2026) |
+| OKX Europe, **contado** | **0,200 %** | **0,350 %** | Ídem, nivel Lv1: 10 veces las X-Perps. Las microtransacciones en contado necesitan spreads ≥ 0,5 % |
 
 **Por qué importa tanto:** las microtransacciones pagan dos veces la comisión de maker (0,04 %) y por eso exigen un
 spread ≥ 12 pb. Con maker a 0 %, el mínimo bajaría mucho y habría muchas más oportunidades; buena parte de las
