@@ -317,3 +317,24 @@ def test_upbit_source_polls_and_backs_off(tmp_path):
     assert hub.st["upbit_next"] == T + 300 + UPBIT_BACKOFF
     p = {"fuente": "upbit", "lado": "largo", "entrada_h": 0, "plazo_h": 1, "exchange": "hyperliquid"}
     assert validate_params(p) == []
+
+
+def test_flow_filter_skips_entry_against_recent_move(tmp_path):
+    """Filtro de flujo (docs/flujo_corto_plazo.md, paso 1): no corta una moneda que viene subiendo fuerte."""
+    p = {**UNLOCK, "flujo_h": 72, "flujo_contra_max": 0.10}
+    assert validate_params(p) == []
+    assert any("juntos" in e for e in validate_params({**UNLOCK, "flujo_h": 72}))
+    ev = {"key": f"desbloqueo|AAA|{T}", "kind": "desbloqueo", "sym": "AAA", "t": T,
+          "size": {"todos": 0.02, "insiders": 0.0, "otros": 0.02}}
+    px = {I: 1.0, BTC: 100.0}
+    now = T - 7 * DAY + 600
+    s = variant(tmp_path, p)
+    assert s.due([ev], now) == {I}  # pide el flujo aunque el tamaño sea fijo
+    s.process([ev], px, {}, now, moves={(I, 72): 0.15})  # +15 % en 72 h: en contra de un corto
+    assert s.st["open"] == {} and s.st["filtered"] == 1 and s.summary(now)["filtered"] == 1
+    s2 = variant(tmp_path / "b", p)
+    s2.process([ev], px, {}, now, moves={(I, 72): -0.05})  # a favor: entra
+    assert ev["key"] in s2.st["open"]
+    s3 = variant(tmp_path / "c", p)
+    s3.process([ev], px, {}, now, moves={})  # sin dato: entra
+    assert ev["key"] in s3.st["open"]

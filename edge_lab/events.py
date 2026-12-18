@@ -71,6 +71,10 @@ PARAMS: dict[str, tuple] = {
     "tamano": (str, ("fijo", "volatilidad")),          # volatilidad: 10 $ × (4 % / volatilidad diaria), entre 2,5 y 10 $
     "perdida_dia_max": (float, 0.01, 0.2),             # si la cuenta pierde esto en el día (UTC), no abre más ese día
     "exchange": (str, ("okx", "hyperliquid")),         # dónde se simula: precios, comisiones y funding
+    # filtro de flujo (docs/flujo_corto_plazo.md, paso 1): no entra si en las últimas `flujo_h` horas la moneda se ha
+    # movido en contra del lado más que `flujo_contra_max` (velas de 1 h cerradas de OKX; sin dato, entra)
+    "flujo_h": (float, 1.0, 72.0),
+    "flujo_contra_max": (float, 0.01, 0.5),
     "espera_limite_h": (float, 0.05, 24.0),            # cuánto espera una orden límite (entrada: si no, no cuenta;
                                                        # salida: si no, cierra a mercado)
 }
@@ -112,6 +116,8 @@ def validate_params(p: dict) -> list[str]:
         errs.append(f"falta umbral para la fuente {src}")
     if src == "funding" and p.get("umbral", 0) > 0.02:
         errs.append("umbral de funding como mucho 0,02 (2 % por 8 h)")
+    if ("flujo_h" in p) != ("flujo_contra_max" in p):
+        errs.append("el filtro de flujo necesita flujo_h y flujo_contra_max juntos")
     if src == "desbloqueo" and p.get("umbral", 1) < MIN_UNLOCK:
         errs.append(f"umbral de desbloqueo como mínimo {MIN_UNLOCK}")
     return errs
@@ -174,6 +180,8 @@ class EventHub:
         self.prices: dict[str, float] = {}
         self.funding: dict[str, tuple[int, float, float]] = {}   # inst -> (hora, tasa, horas entre liquidaciones)
         self.vols: dict[str, tuple[int, float | None]] = {}       # inst -> (día, volatilidad diaria)
+        self.moves: dict[tuple[str, int], float | None] = {}      # (inst, horas) -> rendimiento (filtro de flujo)
+        self.moves_t: dict[tuple[str, int], int] = {}
 
     async def _get(self, url: str, **params):
         r = await self.http.get(url, params=params or None, headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
@@ -341,6 +349,23 @@ class EventHub:
         self.vols[inst] = (day, vol)
         return vol
 
+    async def past_move(self, inst: str, now: float, hours: float) -> float | None:
+        """Rendimiento de las últimas `hours` horas con velas de 1 h cerradas de OKX (una vez por hora y moneda)."""
+        h = max(1, int(round(hours)))
+        key = (inst, h)
+        c = self.moves_t.get(key)
+        if c == int(now) // 3600:
+            return self.moves.get(key)
+        try:
+            d = (await self._get(f"{OKX}/market/history-candles", instId=inst, bar="1H", limit=h + 2))["data"]
+            closes = [float(x[4]) for x in d[1:]]  # sin la vela en curso; de la más nueva a la más vieja
+            mv = closes[0] / closes[h] - 1 if len(closes) > h else None
+        except Exception as e:  # noqa: BLE001
+            log.debug("flujo %s: %s", inst, e)
+            mv = None
+        self.moves[key], self.moves_t[key] = mv, int(now) // 3600
+        return mv
+
     async def _read_unlocks(self, now: float) -> list[dict]:
         proc = await asyncio.create_subprocess_exec(
             sys.executable, "-m", "edge_lab.events", str(int(now)),
@@ -407,7 +432,7 @@ class EventVariant:
 
     def due(self, events: list[dict], now: float) -> set[str]:
         """Monedas en las que puede entrar ahora (para pedir su volatilidad antes de `process`)."""
-        if self.p.get("tamano") != "volatilidad" or self.halted:
+        if (self.p.get("tamano") != "volatilidad" and "flujo_h" not in self.p) or self.halted:
             return set()
         done = set(self.st["done"])
         return {okx_inst(e['sym']) for e in events if e["key"] not in done and self.wants(e) is not None
@@ -437,10 +462,18 @@ class EventVariant:
             out.add(self.btc)
         return out
 
+    def flow_blocks(self, sym: str, side: int, moves: dict) -> bool:
+        """Filtro de flujo: True si la moneda se ha movido en contra del lado más de lo permitido (sin dato: False)."""
+        if "flujo_h" not in self.p:
+            return False
+        mv = moves.get((okx_inst(sym), max(1, int(round(self.p["flujo_h"])))))
+        return mv is not None and side * mv <= -self.p["flujo_contra_max"]
+
     def process(self, events: list[dict], px: dict[str, float], funding: dict, now: float,
-                vols: dict | None = None) -> None:
+                vols: dict | None = None, moves: dict | None = None) -> None:
         self._funding(px, funding)
         vols = vols or {}
+        moves = moves or {}
         stop_day = self.p.get("perdida_dia_max") and self.day_loss(now, px) <= -self.p["perdida_dia_max"]
         done = set(self.st["done"])
         cap = int(self.p.get("max_abiertas", 5))
@@ -469,6 +502,13 @@ class EventVariant:
             hedge = bool(self.p.get("cubrir_btc"))
             busy = len(self.st["open"]) + len(self.st["pending"])
             size = self.notional(okx_inst(ev['sym']), vols)
+            if not late and not self.halted and self.flow_blocks(ev["sym"], side, moves):
+                self.st["done"].append(ev["key"])
+                done.add(ev["key"])
+                self.st["filtered"] = self.st.get("filtered", 0) + 1  # apartado por el filtro de flujo
+                self.ledger.event("info", self.name, f"no entra en {ev['sym']}: el flujo de las últimas "
+                                  f"{self.p['flujo_h']:g} h va en contra", now)  # sin aviso por Telegram
+                continue
             if (self.halted or late or inst not in px or (hedge and self.btc not in px) or busy >= cap or stop_day
                     or size is None):
                 self.st["done"].append(ev["key"])
@@ -592,7 +632,7 @@ class EventVariant:
             "title": self.title, "subtitle": self.subtitle, "trades": stats, "halted": self.halted,
             "positions": [{"inst": self._i(x['sym']), "side": "largo" if x["side"] > 0 else "corto",
                            "px": x["px"], "cubierta": bool(x["btc_qty"])} for x in self.st["open"].values()],
-            "missed": self.st["missed"], "params": self.p, "round_trips": trips[:15],
+            "missed": self.st["missed"], "filtered": self.st.get("filtered", 0), "params": self.p, "round_trips": trips[:15],
             "criteria": [
                 {"label": "≥ 40 sucesos cerrados", "ok": stats["n"] >= 40, "value": stats["n"], "fmt": "num"},
                 {"label": "Media neta por suceso > 0", "ok": stats["expectancy"] is not None
