@@ -186,6 +186,7 @@ class App:
             secret=settings.okx_api_secret, passphrase=settings.okx_api_passphrase, max_usd=settings.exec_max_usd,
             max_daily_loss=settings.exec_max_daily_loss, allowed=settings.okx_exec_allowed, notify=self.notifier,
             capital=settings.real_capital)
+        self.executor.others = [self.executor_okx]  # /estado de Telegram responde por los dos
         self.ibs_hl = IbsHlStrategy(self.ledger, self.market, self.yahoo, self.http, settings.paper_capital,
                                     notify=self.notifier, executor=self.executor)
         self.ibs_hl_ewy = IbsHlKoreaStrategy(self.ledger, self.market, self.yahoo, self.http, settings.paper_capital,

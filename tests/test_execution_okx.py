@@ -141,3 +141,13 @@ def test_check_flags_withdraw_permission_and_real_falls_back(tmp_path):
         t.cancel()
     asyncio.run(start())
     assert bad.mode == "ensayo"
+
+
+def test_estado_line_and_twin_summary(tmp_path):
+    ex = make(tmp_path, FakeOkx())
+    assert ex.status_line().startswith("💶 OKX Europe: modo ensayo · activo")
+    from edge_lab.summary import twin_lines
+    st = {"strategies": {"market_maker_v10": {"return": 0.07}, "market_maker_v10_xp": {"return": -0.01}}}
+    lines = twin_lines(st, ex.ledger, 0)
+    assert "OKX Europe" in lines[1]
+    assert lines[2] == "  🔁 Microtransacciones v10: +7.00% (0 op.) · en OKX Europe -1.00% (0 op.)"

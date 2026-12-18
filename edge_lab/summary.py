@@ -52,6 +52,23 @@ LABELS = {
 MAX_LEN = 4000  # Telegram admite 4096 caracteres por mensaje
 
 
+# la misma estrategia en la cuenta regulada del usuario (OKX Europe) y donde nació: ¿se mantiene la ventaja?
+TWINS = {"market_maker_v10_xp": "market_maker_v10", "ibs_xp_soxl": "ibs_hl_soxl", "vix_xp_soxl": "vix_hl_soxl"}
+
+
+def twin_lines(state: dict, ledger: Ledger, since: float) -> list[str]:
+    S = state.get("strategies") or {}
+    out = []
+    for xp, base in TWINS.items():
+        if xp not in S or base not in S:
+            continue
+        a, b = S[xp], S[base]
+        ta, tb = len(period_trades(ledger, xp, since)), len(period_trades(ledger, base, since))
+        out.append(f"  {LABELS.get(base, base)}: {_pct(b['return'])} ({tb} op.) · en OKX Europe {_pct(a['return'])} ({ta} op.)")
+    return (["", "🇪🇺 Tu cuenta de OKX Europe frente a donde nació cada estrategia (total; operaciones del periodo):"] + out
+            if out else [])
+
+
 def _pct(x: float | None, d: int = 2) -> str:
     return "—" if x is None else f"{x:+.{d}%}"
 
@@ -127,6 +144,7 @@ def build_summary(state: dict, ledger: Ledger, now: float, weekly: bool = False,
         for name, t in big[:8]:
             when = datetime.fromtimestamp(t["exit_ts"], ZoneInfo(tz))
             lines.append(f"  {LABELS.get(name, name)} · {t['inst']} · {_pct(t['net_ret'])} · {when:%d/%m %H:%M}")
+    lines += twin_lines(state, ledger, since)
     if audit:
         lines += ["", *audit]
     if brain:

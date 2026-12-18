@@ -61,8 +61,8 @@ que lleva y sus cambios.
 se tacha aquí y se apunta en «Hecho recientemente». Las revisiones con fecha van en el calendario de arriba.
 
 **Ahora**
-1. Autonomía: `/estado` de Telegram con el módulo de OKX Europe, y el resumen diario comparando la v10 con su gemelo de OKX
-   Europe (pedido el 18-12).
+1. ~~Autonomía: `/estado` de Telegram con el módulo de OKX Europe, y el resumen diario comparando la v10 con su gemelo de OKX
+   Europe~~: hecho el 18-12 (también IBS y VIX de SOXL frente a sus X-Perps).
 2. Investigación: **macro antes de los datos** (idea `macro-previa-cripto`): ¿suben las criptos en las 24 h antes del IPC
    y del dato de empleo de EE. UU., como antes de la Fed (RESULTS §47)? Fijar la regla antes de mirar (pedido el 18-12).
 

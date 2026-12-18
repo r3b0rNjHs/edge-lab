@@ -83,6 +83,7 @@ class HlExecutor:
         self.allowed = tuple(allowed)
         self.tg_token, self.tg_chat = telegram
         self.on_command: Callable[[str], bool] | None = None  # otros comandos de Telegram (vigilante)
+        self.others: list = []  # otros módulos de dinero real que también responde /estado (OKX Europe)
         self.capital = capital
         self.batch_wait = batch_wait
         self._pending: list[dict] = []
@@ -433,8 +434,7 @@ class HlExecutor:
                     elif text.startswith("/") and self.on_command is not None and self.on_command(text):
                         pass  # comandos de otras piezas (p. ej. /deshacer del vigilante)
                     elif text.startswith("/estado"):
-                        self.notify(f"💶 modo {self.mode} · {'PARADO' if self.halted else 'activo'} · "
-                                    f"órdenes registradas {len(self.st['orders'])} · bloqueadas {self.st['blocked']}")
+                        self.notify("\n".join(ex.status_line() for ex in (self, *self.others)))
             except Exception as e:  # noqa: BLE001
                 log.debug("Telegram getUpdates: %s", e)
                 await asyncio.sleep(30)
@@ -455,6 +455,11 @@ class HlExecutor:
                 if abs(actual - (expected or 0.0)) > 1e-9:
                     self._event(f"CUADRE: {coin} en {self.VENUE} {actual}, según el registro {expected}. Revisar.")
             self.ledger.kv_set("exec.reconciled_day", day)
+
+    def status_line(self) -> str:
+        holding = ", ".join(f"{k} ({v['coin']})" for k, v in self.st["holding"].items()) or "ninguna"
+        return (f"💶 {self.VENUE}: modo {self.mode} · {'PARADO' if self.halted else 'activo'} · dentro: {holding} · "
+                f"órdenes registradas {len(self.st['orders'])} · bloqueadas {self.st['blocked']}")
 
     def summary(self) -> dict:
         real = [o for o in self.st["orders"] if o.get("status") == "ejecutada"]
