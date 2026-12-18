@@ -728,6 +728,17 @@
       "resultado": null,
       "donde": "edge_lab/strategies/ibs_xperp.py",
       "origen": "palanca 1d (18-12)"
+    },
+    {
+      "id": "escaner-ronda6-xperps",
+      "fecha": "2026-12-18",
+      "familia": "índices y acciones",
+      "origen": "palancas 1d/1e (18-12): las X-Perps de OKX Europe son la vía regulada desde España",
+      "donde": "research/scanner/ (data.py --xperps, run.py, robust.py) + research/xperp_check.py",
+      "idea": "Ronda 6 del escáner universal: todas las familias en cada subyacente de las X-Perps de OKX Europe de acciones, ETF y materias primas (instCategory 3 y 4 de la API: 96 + 7) que tenga historia en Yahoo, con los costes de la X-Perp. Muchos subyacentes ya pasaron por las rondas 2-4 con costes de Hyperliquid o del CME; aquí se repiten como pares nuevos (XP_<moneda>) porque el coste y el instrumento son otros, y cuentan en la corrección (más exigente).",
+      "regla": "Mismo protocolo que §24 y §41 sin tocar nada: 60 % diseño / 40 % validación, Benjamini-Hochberg al 10 % sobre TODOS los pares confirmatorios de las rondas 1-6 juntas, aprobado = FDR + diseño > 0 + validación > mantener; después robust.py (t de momento > 2, costes ×3 > mantener y > 0, Sharpe > 0 en los tres tercios). Pares con < 3 años de validación: solo exploratorios. Coste por lado = comisión taker 0,05 % + medio diferencial de la foto de la API del 18-12 a las ~02:40 UTC, con la bolsa de EE. UU. cerrada (más ancho que a las 15:58 de Nueva York: prudente). Mapeo a Yahoo: el mismo ticker salvo BRKB→BRK-B, SAMSUNG→005930.KS, SKHYNIX/SKHY→000660.KS, SOFTBANK→9984.T, XIAOMI→1810.HK, US100→^NDX, US500→^GSPC, materias a sus futuros (XAU→GC=F, XAG→SI=F, CL→CL=F, BZ→BZ=F, XCU→HG=F, XPD→PA=F, XPT→PL=F); sin historia en Yahoo (empresas privadas) se quedan fuera. Un robusto de la ronda 6 pasa a papel solo si además (research/xperp_check.py): réplica de la X-Perp frente al subyacente con velas diarias de OKX desde su lanzamiento (correlación diaria ≥ 0,95, ≥ 60 días) y la rentabilidad anual de validación menos exposición × funding anual medio de la X-Perp (últimos 100 periodos) sigue > 0. Si alguno no pasa solo por el coste, se puede repetir como ronda 6b con el diferencial medido en sesión por la grabadora (xperp_spread), contando también en la corrección. Sesgo de supervivencia: por eso cuenta la prueba de momento.",
+      "estado": "probando",
+      "resultado": null
     }
   ]
 }
