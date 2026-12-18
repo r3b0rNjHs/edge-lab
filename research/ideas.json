@@ -684,6 +684,17 @@
       "regla": "Ronda 5 del escáner con EURUSD, USDJPY y GBPUSD de Dukascopy (BID horario, días de lunes a viernes, corte 21:00 UTC). Antes de nada, control de datos: |apertura − cierre previo| mediano < 5 pb (si no, se descarta la fuente). Familias: todas menos las que necesitan sesión (deriva nocturna, sesión de día, hueco de apertura, víspera de festivo) y VIX alto (solo EE. UU.). Coste por lado = comisión con modo crecimiento 0,009 % + medio diferencial de impacto medido el 17-12-2026 (EUR 1,3 pb, JPY 1,35 pb, GBP 2,9 pb) → 2,2 / 2,25 / 3,8 pb; para el par corto (largo/corto) igual. Protocolo idéntico a §24: 60/40, Benjamini-Hochberg al 10 % sobre las rondas 1-5 juntas, aprobado = FDR + diseño > 0 + validación > mantener (mantener = largo en el par); robust.py sin cambios. Un robusto pasa a papel si además la réplica con el perpetuo (≥ 60 días): correlación diaria ≥ 0,99 y diferencia media en ±1 pb/día, y la validación con funding medio real y coste ×1 sigue con Sharpe > mantener y > 0.",
       "estado": "descartada",
       "resultado": "§43: 39 pares, ninguno con p < 0,05; 0 aprobados. Con datos limpios de Dukascopy no hay ventaja diaria en EUR/USD, USD/JPY ni GBP/USD. Las ventajas de Yahoo eran el cierre desfasado."
+    },
+    {
+      "id": "carry-divisas-hl",
+      "fecha": "2026-12-18",
+      "familia": "divisas",
+      "origen": "§43 (puerta abierta): las divisas no tienen ventaja diaria; probar el carry (cobrar la diferencia de tipos) con el funding de los perpetuos xyz",
+      "donde": "research/fx_carry.py",
+      "idea": "El carry clásico (estar en la divisa que paga más interés) es una prima documentada. En un perpetuo no se cobra el tipo de interés: solo el funding. Dos preguntas: ¿hay prima de carry en EUR/USD, USD/JPY y GBP/USD 2004-2026? ¿y el funding de xyz:EUR/JPY/GBP la paga?",
+      "regla": "A) Histórico (Dukascopy diario + tipos interbancarios a 3 meses de FRED, mensuales, usados con un mes de retraso): cada día, posición en cada par hacia la divisa de tipo más alto; rentabilidad = cambio del par + diferencial/365 por día natural − coste (2,2/2,25/3,8 pb por lado) al cambiar de lado; cartera a partes iguales de los 3 pares. Pasa si en la validación (40 % final) Sharpe > 0, t mensual > 2 y en cada tercio de toda la historia Sharpe > 0. B) Perpetuos de Hyperliquid (toda la historia de funding y velas horarias): cada día a las 21:00 UTC, posición en el lado que COBRÓ funding en los 7 días anteriores; rentabilidad = cambio del perpetuo + funding real cobrado/pagado − coste al cambiar de lado; cartera a partes iguales. Pasa si la media neta es > 0 en las dos mitades por fecha y el funding neto cobrado supera a los costes. A papel (variante en xyz) solo si pasan A y B. Además, descriptivo: funding medio anualizado de cada perpetuo frente al diferencial de tipos del mismo periodo.",
+      "estado": "pendiente",
+      "resultado": null
     }
   ]
 }
