@@ -884,3 +884,18 @@ Idea `deriva-nocturna-asia-hl`, regla fijada antes (commit 2a1f2c7). 139 noches 
 **No pasa ninguno.** Como en §19 con EE. UU.: el perpetuo cotiza toda la noche y no recoge el salto de apertura
 como el índice, y en el KOSPI el funding nocturno (+10,7 pb) se come lo que había. **Puerta cerrada:** la deriva
 nocturna solo vale con futuros (CME, OSE, KRX), no con perpetuos de 24 h.
+
+## 43. Escáner universal, ronda 5: divisas con datos de Dukascopy (18-12-2026) — `research/scanner/` + `recolectar.py dukascopy-fx`
+
+Idea `divisas-hl`, regla fijada antes (commit 812b8d9). EUR/USD, USD/JPY y GBP/USD: velas horarias de Dukascopy de
+2004 a 11-2026, recogidas por el VPS (las tres completas: 275 meses cada una, sin huecos de más de 4 días),
+convertidas en velas diarias con corte a las 21:00 UTC. **Control de datos superado:** el hueco mediano entre la
+apertura y el cierre anterior es de 0,26-0,28 pb (Yahoo daba 10-30 pb). Coste del perpetuo de Hyperliquid: 2,2-3,8 pb por lado.
+
+**Resultado: nada.** 39 pares, **ninguno con p < 0,05** (por azar se esperarían ~2), 0 significativos y 0 aprobados.
+El mejor, volatilidad objetivo en USD/JPY: Sharpe de validación 0,46 frente a 0,48 manteniendo.
+
+**Revelación:** las «ventajas» de Sharpe 5-7 en divisas de la ronda 2 eran el cierre desfasado de Yahoo, y con datos
+limpios no queda ninguna reversión ni tendencia diaria aprovechable en las tres divisas grandes después de costes.
+**Puerta cerrada:** divisas diarias con las familias del escáner. Si se vuelve a ellas, que sea con otra idea (por ejemplo
+el carry: cobrar la diferencia de tipos con el funding del perpetuo), no con más parámetros.

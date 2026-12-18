@@ -255,6 +255,7 @@ compra en la rejilla y comisión reservada en la deriva del CME.
 - 14-12-2026: director (propone el reparto del capital real entre las estrategias aprobadas; panel y
   resumen diario). Hoy: ninguna aprobada, todo en efectivo.
 - 14-12-2026: deriva nocturna internacional y RSI(2) del S&P 500 en papel.
+- 18-12-2026: **Divisas con datos de Dukascopy** (RESULTS §43; el VPS las recoge con `recolectar.py dukascopy-fx`, también en la copia de cada noche): 0 de 39 pares con p < 0,05. Puerta cerrada; la palanca 4a queda terminada.
 - 17-12-2026: **Ronda 4 del escáner** (RESULTS §41, mercados nuevos de Hyperliquid): 4 robustas y en papel: `ibs_hl_soxl`, `vix_hl_soxl`, `vix_hl_lite`, `ibs_hl_baba`. SOXL es SMH ×3 y las dos de VIX comparten señal: una apuesta correlacionada. Revisiones: 17-09-2027, 17-10-2027 y 17-05-2028.
 - 17-12-2026: **IBS semiconductores en Hyperliquid en papel** (`ibs_hl_smh`, RESULTS §40, palanca 4a): Hyperliquid lista xyz:SMH desde 06-2026; réplica 0,999 y Sharpe de validación 1,17 con costes del perpetuo frente a 0,97 manteniendo SMH (caída −21 % frente a −45 %). Revisión con 30 operaciones el 17-06-2027.
 - 14-12-2026: cruce de lo aprobado con perpetuos de Hyperliquid (RESULTS §23): solo Corea (EWY) IBS es operable además del Nasdaq-100 (+15,5 % anual con costes del perpetuo; juntos, Sharpe 1,29 y caída −12 %).
