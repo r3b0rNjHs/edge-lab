@@ -73,8 +73,6 @@ def main() -> None:
         return
 
     if args.cmd == "okx-comprobar":
-        import asyncio
-
         import httpx
 
         from .execution_okx import OkxEuExecutor

@@ -10,3 +10,4 @@ public/
 research/work/
 *.sqlite
 *.sqlite-*
+.deploy_prev

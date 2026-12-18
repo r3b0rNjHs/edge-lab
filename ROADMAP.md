@@ -293,6 +293,10 @@ compra en la rejilla y comisión reservada en la deriva del CME.
 - 14-12-2026: director (propone el reparto del capital real entre las estrategias aprobadas; panel y
   resumen diario). Hoy: ninguna aprobada, todo en efectivo.
 - 14-12-2026: deriva nocturna internacional y RSI(2) del S&P 500 en papel.
+- 18-12-2026: **Laboratorio caído ~1 h (529 reinicios)** por un `import asyncio` dentro de `main()` (comando okx-comprobar):
+  Python lo trataba como local en toda la función y `run` fallaba. Arreglado, con test (`tests/test_main_imports.py`).
+  `deploy.sh` ahora comprueba el arranque 45 s después de reiniciar y, si falla, vuelve solo a la versión anterior y avisa
+  por Telegram.
 - 18-12-2026: **Qué se puede operar desde España** (docs/palancas.md §1, sin fuente primaria todavía): OKX Europe solo ofrece derivados como «X-Perps» (vencimiento a 5 años, máx. 10×, ~15 cripto grandes + 7 grandes de EE. UU., oro, plata, petróleo, SPY y QQQ). **Las microtransacciones sobre monedas pequeñas de OKX no serían operables desde España**; Hyperliquid no tiene licencia (decisión del usuario). Propuesta 1d: IBS por las X-Perps de QQQ/SPY.
 - 18-12-2026: **Corrección con la API de OKX:** hay **274 X-Perps**, no ~15, incluidas monedas pequeñas (NOT, WLD, CAP, ADA, ZK, FET…) y acciones. 8 tienen diferencial ≥ 12 pb y ≥ 0,5 M$/día: las microtransacciones **sí podrían tener versión regulada** (propuesta 1e: grabar y probar en papel). IBS: SOXL (2,4 pb) y QQQ (4,5 pb) caben por X-Perps; SPY (14 pb) no.
 - 18-12-2026: **Palancas 1d y 1e en marcha.** 1e: medidor `xperp_spread` (cada 10 min, las 274 X-Perps y el perpetuo global de la misma moneda); revisión el 28-12 con `research/xperp_spreads.py` (regla fijada en ideas.json, mm-xperps). 1d: `ibs_xp_qqq` e `ibs_xp_soxl`, las mismas IBS de Hyperliquid ejecutadas en las X-Perps de OKX Europe (taker 0,05 %, lotes y funding reales, solo papel); se comparan con su versión de Hyperliquid en sus revisiones. Comisión de X-Perps según OKX Europe: 0,02 % maker, 0,05 % taker.
