@@ -124,3 +124,26 @@ def test_bls_dates_from_archive_links(tmp_path):
 
     assert R.bls_fechas(tmp_path, get=get) == 3
     assert (tmp_path / "bls_fechas.csv").read_text().splitlines()[1] == "cpi,2023-12-12"
+
+
+def test_fred_dates(tmp_path):
+    from research import recolectar as R
+    seen = []
+
+    class Resp:
+        def __init__(self, d):
+            self.d = d
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return self.d
+
+    def get(url, params=None, timeout=None):
+        seen.append(params["release_id"])
+        return Resp({"release_dates": [{"date": "2024-01-11"}, {"date": "2099-01-01"}]})
+
+    assert R.fred_fechas(tmp_path, key="k", get=get) == 2  # la fecha futura no cuenta
+    assert seen == [10, 50]
+    assert (tmp_path / "bls_fechas.csv").read_text().splitlines() == ["tipo,dia", "cpi,2024-01-11", "empleo,2024-01-11"]

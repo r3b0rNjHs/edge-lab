@@ -18,6 +18,8 @@ Después, subir la copia (o esperar a la copia de las 04:20 UTC, que hace `git a
   GDELT bloquea (la copia de cada noche lo vuelve a lanzar, así los huecos se rellenan solos).
 - `bls-fechas`: fechas de publicación del IPC (cpi) y del empleo (empsit) de EE. UU. desde el archivo de BLS (cada
   publicación lleva su fecha en el nombre del archivo; bls.gov da 403 al contenedor). Escribe bls_fechas.csv (tipo, día).
+- `fred-fechas`: las mismas fechas (IPC = release 10, empleo = release 50) desde la API oficial de FRED, para cuando
+  bls.gov da 403 también al VPS. Necesita una clave gratuita de FRED en el .env: EDGE_FRED_API_KEY. Escribe bls_fechas.csv.
 El investigador lo lee con `research/externos.py` (`bybit_announcements`, `fx_hourly`).
 """
 
@@ -361,6 +363,39 @@ def bls_fechas(out: Path, get=None) -> int:
     return len(rows)
 
 
+FRED_RELEASES = {"cpi": 10, "empleo": 50}
+
+
+def fred_fechas(out: Path, key: str | None = None, get=None) -> int:
+    """Fechas de publicación pasadas del IPC y del empleo según FRED (API oficial, con clave gratuita)."""
+    import os
+
+    import httpx
+    if key is None:
+        from edge_lab.config import load_dotenv
+        load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+        key = os.environ.get("EDGE_FRED_API_KEY")
+    if not key:
+        raise SystemExit("Falta EDGE_FRED_API_KEY en el .env (clave gratuita: fredaccount.stlouisfed.org → API Keys)")
+    get = get or httpx.get
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    rows = []
+    for kind, rid in FRED_RELEASES.items():
+        r = get("https://api.stlouisfed.org/fred/release/dates",
+                params={"release_id": rid, "api_key": key, "file_type": "json", "realtime_start": "2015-01-01",
+                        "realtime_end": today, "limit": 10000, "sort_order": "asc",
+                        "include_release_dates_with_no_data": "false"}, timeout=30)
+        r.raise_for_status()
+        days = sorted({d["date"] for d in r.json().get("release_dates", []) if d["date"] <= today})
+        print(f"  {kind}: {len(days)} publicaciones ({days[0] if days else '-'} → {days[-1] if days else '-'})", flush=True)
+        rows += [(kind, d) for d in days]
+    if not rows:
+        raise SystemExit("FRED no devolvió ninguna fecha")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "bls_fechas.csv").write_text("tipo,dia\n" + "".join(f"{k},{d}\n" for k, d in sorted(rows, key=lambda x: x[1])))
+    return len(rows)
+
+
 def _days_between(a: str, b: str) -> list[str]:
     from datetime import date, timedelta
     d0, d1 = date.fromisoformat(a), date.fromisoformat(b)
@@ -369,9 +404,13 @@ def _days_between(a: str, b: str) -> list[str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("que", choices=["bybit-anuncios", "upbit-avisos", "dukascopy-fx", "gdelt-tono", "bls-fechas"])
+    ap.add_argument("que", choices=["bybit-anuncios", "upbit-avisos", "dukascopy-fx", "gdelt-tono", "bls-fechas", "fred-fechas"])
     ap.add_argument("destino", type=Path)
     a = ap.parse_args()
+    if a.que == "fred-fechas":
+        n = fred_fechas(a.destino)
+        print(f"Hecho: {n} fechas → {a.destino / 'bls_fechas.csv'}")
+        return
     if a.que == "bls-fechas":
         n = bls_fechas(a.destino)
         print(f"Hecho: {n} fechas → {a.destino / 'bls_fechas.csv'}")
