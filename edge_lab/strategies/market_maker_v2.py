@@ -85,6 +85,7 @@ class SpreadScanner:
         self.stats.setdefault("minutes_by_inst", {})
         self.stats.setdefault("hourly", {})  # hora UTC -> escaneos con alguna moneda válida
         self.last: list[dict] = []
+        self.last_tickers: list[dict] = []
 
     def evaluate(self, tickers: list[dict], now: float) -> list[str]:
         ok = []
@@ -124,7 +125,8 @@ class SpreadScanner:
         if now - self.specs_ts > 3600 or not self.specs:
             self.specs = await rest.swap_specs()
             self.specs_ts = now
-        return self.evaluate(await rest.swap_tickers(), now)
+        self.last_tickers = await rest.swap_tickers()  # la v11 los reusa (mismo minuto, sin otra llamada a OKX)
+        return self.evaluate(self.last_tickers, now)
 
     def summary(self) -> dict:
         st = self.stats
@@ -618,3 +620,98 @@ class MarketMakerV10XPerp(MarketMakerV10):
     TITLE = "🔁 Microtransacciones v10 en OKX Europe"
     SUBTITLE = "La v10 en las X-Perps de OKX Europe (MiFID II, CNMV 5024): libros reales, 0,02 % maker · 0,05 % taker"
     DEFAULT_CFG = XPERP_CFG
+
+
+V11_CFG = MMv2Config(stop_bp=1000.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, size_by_active=True,
+                     min_inner_bp=10.0)
+
+
+class LowSpreadScanner(SpreadScanner):
+    """La regla del escáner de la v2 con spread ≥ 0,10 % (v11). Reusa los datos del escáner principal de cada minuto."""
+
+    KEY = "market_maker_v11.scanner"
+
+    def __init__(self, ledger: Ledger, cfg: MMv2Config = V11_CFG):
+        super().__init__(ledger, cfg)
+
+    def follow(self, main: SpreadScanner, now: float) -> list[str]:
+        self.specs = main.specs
+        return self.evaluate(main.last_tickers, now)
+
+
+class MarketMakerV11(MarketMakerV10):
+    """Microtransacciones v11 (18-12-2026, idea mm-v11-spread-10): la v10 con spread mínimo 0,10 % en vez de 0,12 %.
+
+    La v10 gana pero solo opera ~8 % del tiempo: casi nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día. La v11
+    se conforma con 0,10 % (sigue siendo 2,5 veces las comisiones maker de ida y vuelta): más ocasiones, menos
+    margen. Todo lo demás igual que la v10. Pedida por el usuario; la v10 no se toca.
+    """
+
+    name = "market_maker_v11"
+    TITLE = "🔁 Microtransacciones v11"
+    SUBTITLE = "La v10 conformándose con un spread ≥ 0,10 % (en vez de 0,12 %): más ocasiones, menos margen"
+    DEFAULT_CFG = V11_CFG
+
+
+SPOT_CFG = XPERP_CFG
+SPOT_QUOTES = ("USDT", "USDC")
+
+
+class SpotScanner(SpreadScanner):
+    """La regla del gemelo de X-Perps aplicada al contado de OKX Europe (pares en USDT/USDC, ≥ 0,5 M$/día)."""
+
+    KEY = "market_maker_v10_spot.scanner"
+
+    def __init__(self, ledger: Ledger, cfg: MMv2Config = SPOT_CFG):
+        super().__init__(ledger, cfg)
+
+    async def scan(self, rest, now: float) -> list[str]:
+        """`rest` es un OkxRest apuntando a eea.okx.com. En contado el tamaño va en monedas (ct = 1)."""
+        if now - self.specs_ts > 3600 or not self.specs:
+            data = await rest.get("/api/v5/public/instruments", {"instType": "SPOT"})
+            self.specs = {d["instId"]: {"ct": 1.0, "tick": float(d["tickSz"])} for d in data
+                          if d.get("state") == "live" and d.get("quoteCcy") in SPOT_QUOTES}
+            self.specs_ts = now
+        out = []
+        for d in await rest.get("/api/v5/market/tickers", {"instType": "SPOT"}):
+            if d.get("instId") not in self.specs:
+                continue
+            try:  # en contado volCcy24h ya va en la moneda de cotización (USDT/USDC)
+                out.append({"inst": d["instId"], "bid": float(d["bidPx"]), "ask": float(d["askPx"]),
+                            "vol_usd": float(d["volCcy24h"])})
+            except (KeyError, TypeError, ValueError):
+                continue
+        return self.evaluate(out, now)
+
+
+class MarketMakerV10Spot(MarketMakerV10):
+    """Gemelo en papel de la v10 en el contado de OKX Europe (18-12-2026, idea mm-v10-spot-eea).
+
+    Misma lógica que la v10 con lo que impone el contado: solo se compra para abrir (no se puede vender lo que no se
+    tiene), y el objetivo de venta es el mismo que tendría la v10 (un tick por dentro del ask al entrar, nunca menos
+    que cubrir 2,5 veces la comisión maker). Libros y operaciones reales del WebSocket de eea.okx.com, escáner propio
+    (≥ 0,5 M$/día, como el gemelo de X-Perps) y comisiones de contado de la cuenta. Pregunta del usuario.
+    """
+
+    name = "market_maker_v10_spot"
+    TITLE = "🔁 Microtransacciones v10 en contado (OKX Europe)"
+    SUBTITLE = "La v10 en el contado de OKX Europe (MiCA): solo compra para abrir · comisiones de contado"
+    DEFAULT_CFG = SPOT_CFG
+
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        self.account.allow_short = False
+        self.ref_sell: dict[str, float] = {}
+
+    def _quote_flat(self, inst: str, q, orders: dict, now: float) -> None:
+        super()._quote_flat(inst, q, orders, now)
+        o = orders.pop("sell", None)  # en contado no se abre vendiendo: se guarda el precio como objetivo
+        if o is not None:
+            self.ref_sell[inst] = o.px
+
+    def _fill(self, inst: str, o: MMOrder, ts: float, qty: float | None = None) -> None:
+        if (o.side == "buy" and self.account.positions.get(inst, 0.0) == 0 and inst in self.ref_sell
+                and "sell" not in self.orders.get(inst, {})):
+            # la v10 usa la otra orden como objetivo de cierre: se pone (sin cantidad) solo para ese cálculo
+            self.orders.setdefault(inst, {})["sell"] = MMOrder("sell", self.ref_sell[inst], 0.0, ts, queue=0.0)
+        super()._fill(inst, o, ts, qty)

@@ -342,6 +342,13 @@ class OkxEuExecutor(HlExecutor):
         out.append((cfg.get("posMode") == "net_mode", f"modo de posición: {cfg.get('posMode')} (debe ser net_mode)"))
         eq = await self.equity("real")
         out.append((True, f"valor de la cuenta: {eq:,.2f} $"))
+        for typ, name in (("SPOT", "contado"), ("FUTURES", "X-Perps")):
+            try:  # informativo: no bloquea. OKX da la comisión en negativo (lo que se paga)
+                f = (await self._private("GET", "account/trade-fee", params={"instType": typ}))[0]
+                mk, tk = abs(float(f.get("maker") or 0)), abs(float(f.get("taker") or 0))
+                out.append((True, f"comisiones de {name} (nivel {f.get('level') or '—'}): maker {mk:.4%} · taker {tk:.4%}"))
+            except Exception as e:  # noqa: BLE001
+                out.append((True, f"comisiones de {name}: no se pudieron leer ({str(e)[:80]})"))
         for coin in self.allowed:
             i = await self.inst(coin)
             out.append((True, f"{coin}: X-Perp {i['id']} · posición {await self.real_position(coin)} contratos"))

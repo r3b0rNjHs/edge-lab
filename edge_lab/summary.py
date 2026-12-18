@@ -23,6 +23,8 @@ LABELS = {
     "market_maker_v9": "🔁 Microtransacciones v9",
     "market_maker_v10": "🔁 Microtransacciones v10",
     "market_maker_v10_xp": "🔁 Microtransacciones v10 en OKX Europe",
+    "market_maker_v11": "🔁 Microtransacciones v11",
+    "market_maker_v10_spot": "🔁 Microtransacciones v10 en contado (OKX Europe)",
     "market_maker_adapt": "🧠 Microtransacciones adaptativa",
     "overnight": "🌃 Deriva nocturna (CME)",
     "world_overnight": "🌏 Deriva nocturna internacional",
@@ -53,7 +55,7 @@ MAX_LEN = 4000  # Telegram admite 4096 caracteres por mensaje
 
 
 # la misma estrategia en la cuenta regulada del usuario (OKX Europe) y donde nació: ¿se mantiene la ventaja?
-TWINS = {"market_maker_v10_xp": "market_maker_v10", "ibs_xp_soxl": "ibs_hl_soxl", "vix_xp_soxl": "vix_hl_soxl"}
+TWINS = {"market_maker_v10_xp": "market_maker_v10", "market_maker_v10_spot": "market_maker_v10", "ibs_xp_soxl": "ibs_hl_soxl", "vix_xp_soxl": "vix_hl_soxl"}
 
 
 def twin_lines(state: dict, ledger: Ledger, since: float) -> list[str]:
@@ -64,7 +66,8 @@ def twin_lines(state: dict, ledger: Ledger, since: float) -> list[str]:
             continue
         a, b = S[xp], S[base]
         ta, tb = len(period_trades(ledger, xp, since)), len(period_trades(ledger, base, since))
-        out.append(f"  {LABELS.get(base, base)}: {_pct(b['return'])} ({tb} op.) · en OKX Europe {_pct(a['return'])} ({ta} op.)")
+        where = "en contado de OKX Europe" if xp.endswith("_spot") else "en OKX Europe"
+        out.append(f"  {LABELS.get(base, base)}: {_pct(b['return'])} ({tb} op.) · {where} {_pct(a['return'])} ({ta} op.)")
     return (["", "🇪🇺 Tu cuenta de OKX Europe frente a donde nació cada estrategia (total; operaciones del periodo):"] + out
             if out else [])
 

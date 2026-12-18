@@ -37,6 +37,8 @@ class Settings:
     # Comisiones de futuros perpetuos (OKX, nivel base)
     perp_maker_fee: float
     perp_taker_fee: float
+    spot_eea_maker_fee: float  # contado de OKX Europe (gemelo de contado de la v10)
+    spot_eea_taker_fee: float
     # Comisión de contado (taker) que se aplica a la cartera de tendencia
     spot_fee: float
     night_instruments: tuple[str, ...]
@@ -88,6 +90,9 @@ class Settings:
             paper_capital=float(env("EDGE_PAPER_CAPITAL", "100")),
             perp_maker_fee=float(env("EDGE_PERP_MAKER_FEE", "0.0002")),
             perp_taker_fee=float(env("EDGE_PERP_TAKER_FEE", "0.0005")),
+            # prudentes hasta confirmarlas con `okx-comprobar` (comisiones reales de la cuenta del usuario)
+            spot_eea_maker_fee=float(env("EDGE_SPOT_EEA_MAKER_FEE", "0.0010")),
+            spot_eea_taker_fee=float(env("EDGE_SPOT_EEA_TAKER_FEE", "0.0015")),
             spot_fee=float(env("EDGE_SPOT_FEE", "0.001")),
             night_instruments=_csv(env("EDGE_NIGHT_INSTRUMENTS", "BTC-USDT-SWAP,ETH-USDT-SWAP")),
             trend_universe=_csv(

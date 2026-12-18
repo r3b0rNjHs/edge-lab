@@ -24,6 +24,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 15-01-2027 | 📰 Noticias: ¿algún tipo de noticia anticipa el precio? (H1-H4 fijadas) | `python research/news_study.py` |
 | 15-01-2027 | 🧠 Pieza C: ¿hay ~2.000 operaciones para decidir el modelo de entrada? | `research/mm_features.py y research/mm_book.py` |
 | 17-01-2027 | 🇪🇺 Microtransacciones v10 en OKX Europe: el gemelo en las X-Perps (30 días; regla fijada el 18-12 en ideas.json, mm-v10-xperps) | `python -m edge_lab analizar market_maker_v10_xp` |
+| 18-01-2027 | 🔁 Microtransacciones v11 (spread ≥ 0,10 %) y gemelo de la v10 en el contado de OKX Europe (30 días; reglas fijadas el 18-12 en ideas.json, mm-v11-spread-10 y mm-v10-spot-eea) | `python -m edge_lab analizar market_maker_v11 / market_maker_v10_spot` |
 | 23-01-2027 | 🌙 Hora mágica (40 días) | `python -m edge_lab analizar night_hour` |
 | 12-02-2027 | ⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días) | `python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid` |
 | 17-02-2027 | 🔥 Funding extremo (~100 sucesos; regla de RESULTS §32 sin tocar) | `python -m edge_lab analizar funding_extreme` |
@@ -82,8 +83,11 @@ nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero 
 - Buscar en más sitios: además del gemelo de OKX Europe y de Hyperliquid, Binance y Bybit desde el VPS.
 - Contado de OKX Europe (pregunta del usuario, 18-12): la v10 solo mira los 573 perpetuos de OKX global. En el contado de
   OKX Europe (1.082 pares) una foto del 18-12 daba 1 par con la regla de la v10 y 20 con ≥ 0,5 M$/día (24 en perpetuos).
-  Pegas: comisión ~4× (≈ 0,16 % ida y vuelta, confirmar) y solo se vende lo que se tiene. Propuesta: gemelo en papel.
-- Ser menos exigente: una versión aparte con spread ≥ 0,10 % (más ocasiones, menos margen), sin tocar la v10.
+  Pegas: comisión ~4× (≈ 0,16 % ida y vuelta, confirmar) y solo se vende lo que se tiene. ~~Gemelo en papel~~: en marcha el
+  18-12 (`market_maker_v10_spot`, revisión 18-01).
+- **Tú, tras desplegar:** lanzar `okx-comprobar` y pasarme las comisiones de contado que salgan; el gemelo de contado usa
+  0,10 % / 0,15 % (prudentes) hasta poner las reales en el `.env` (EDGE_SPOT_EEA_MAKER_FEE / TAKER_FEE).
+- ~~Ser menos exigente: una versión aparte con spread ≥ 0,10 %~~: en marcha el 18-12 (`market_maker_v11`, revisión 18-01).
 - Más monedas a la vez (hoy máximo 3; casi nunca llega: poco efecto esperado).
 - Que el dinero parado haga algo mientras espera: otra estrategia, o el rendimiento del USDC (~3 %, palanca 5b).
 
@@ -296,6 +300,11 @@ compra en la rejilla y comisión reservada en la deriva del CME.
 - 14-12-2026: director (propone el reparto del capital real entre las estrategias aprobadas; panel y
   resumen diario). Hoy: ninguna aprobada, todo en efectivo.
 - 14-12-2026: deriva nocturna internacional y RSI(2) del S&P 500 en papel.
+- 18-12-2026: **Microtransacciones v11 y gemelo de la v10 en contado** (reglas fijadas antes en ideas.json:
+  mm-v11-spread-10 y mm-v10-spot-eea). La v11 es la v10 conformándose con un spread ≥ 0,10 % (reusa los datos del escáner
+  principal, sin otra llamada a OKX). El gemelo de contado mira los pares en USDT/USDC de OKX Europe (≥ 0,5 M$/día), solo
+  compra para abrir y comparte el WebSocket de eea con el de X-Perps. `okx-comprobar` muestra ahora las comisiones reales
+  de contado y de X-Perps de la cuenta. Revisión de las dos el 18-01-2027.
 - 18-12-2026: **Laboratorio caído ~1 h (529 reinicios)** por un `import asyncio` dentro de `main()` (comando okx-comprobar):
   Python lo trataba como local en toda la función y `run` fallaba. Arreglado, con test (`tests/test_main_imports.py`).
   `deploy.sh` ahora comprueba el arranque 45 s después de reiniciar y, si falla, vuelve solo a la versión anterior y avisa

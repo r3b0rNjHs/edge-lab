@@ -40,6 +40,9 @@ REVIEWS: list[tuple[date, str, str]] = [
      "research/mm_features.py y research/mm_book.py"),
     (date(2027, 1, 17), "🇪🇺 Microtransacciones v10 en OKX Europe: el gemelo en las X-Perps (30 días; regla fijada el "
      "18-12 en ideas.json, mm-v10-xperps)", "python -m edge_lab analizar market_maker_v10_xp"),
+    (date(2027, 1, 18), "🔁 Microtransacciones v11 (spread ≥ 0,10 %) y gemelo de la v10 en el contado de OKX Europe "
+     "(30 días; reglas fijadas el 18-12 en ideas.json, mm-v11-spread-10 y mm-v10-spot-eea)",
+     "python -m edge_lab analizar market_maker_v11 / market_maker_v10_spot"),
     (date(2027, 1, 23), "🌙 Hora mágica (40 días)", "python -m edge_lab analizar night_hour"),
     (date(2027, 2, 12), "⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días)",
      "python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid"),

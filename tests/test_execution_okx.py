@@ -125,11 +125,15 @@ def test_check_flags_withdraw_permission_and_real_falls_back(tmp_path):
                     return R({"code": "0", "data": [{"totalEq": "100"}]})
                 if "account/positions" in url:
                     return R({"code": "0", "data": []})
+                if "account/trade-fee" in url:
+                    return R({"code": "0", "data": [{"level": "Lv1", "maker": "-0.0008", "taker": "-0.001"}]})
             return await super().get(url, params=params)
 
     ok = OkxEuExecutor(Ledger(tmp_path / "a.sqlite"), Priv("read_only,trade"), tmp_path, mode="real",
                        key="k", secret="s", passphrase="p")
-    assert all(x for x, _ in asyncio.run(ok.check()))
+    rows = asyncio.run(ok.check())
+    assert all(x for x, _ in rows)
+    assert any("comisiones de contado (nivel Lv1): maker 0.0800% · taker 0.1000%" in m for _, m in rows)
     bad = OkxEuExecutor(Ledger(tmp_path / "b.sqlite"), Priv("read_only,trade,withdraw"), tmp_path, mode="real",
                         key="k", secret="s", passphrase="p")
     rows = asyncio.run(bad.check())
