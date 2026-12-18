@@ -724,7 +724,7 @@
       "familia": "ibs",
       "idea": "Palanca 1d: las mismas IBS que ya pasaron (QQQ IBS < 0,3, RESULTS §21-22; SOXL IBS < 0,1, RESULTS §41) ejecutadas en las X-Perps de OKX Europe, la vía regulada desde España, en paralelo a sus versiones de Hyperliquid. Diferencial del 18-12: QQQ 4,5 pb, SOXL 2,4 pb. Comisión taker 0,05 % (frente a 0,009 % del modo crecimiento de Hyperliquid).",
       "regla": "Sin parámetros nuevos: la regla de cada versión de Hyperliquid, con ejecución taker a las 15:58:30 de Nueva York contra el libro real de la X-Perp, comisión 0,05 % por lado, funding real de OKX y lotes reales del contrato. No opera si el precio medio se separa > 1 % del índice de OKX. Mismos criterios de éxito que su versión de Hyperliquid (QQQ ≥ 30 operaciones, SOXL ≥ 20). Revisión a la vez que ellas: se comparan las dos vías en neto; la X-Perp vale si su media por operación es > 0 y no queda por debajo de la de Hyperliquid en más de 0,1 % por operación.",
-      "estado": "en papel",
+      "estado": "papel",
       "resultado": null,
       "donde": "edge_lab/strategies/ibs_xperp.py",
       "origen": "palanca 1d (18-12)"

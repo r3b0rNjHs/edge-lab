@@ -20,6 +20,9 @@ REVIEWS: list[tuple[date, str, str]] = [
     (date(2026, 12, 24), "🔁 ¿Microtransacciones en Hyperliquid? Spreads de una semana (regla fijada el 17-12 en "
      "ideas.json, mm-hyperliquid: ≥ 3 monedas con spread ≥ 9 pb en ≥ 30 % de las fotos)",
      "python research/hl_mm_spreads.py"),
+    (date(2026, 12, 28), "🇪🇺 ¿Microtransacciones en las X-Perps de OKX Europe (vía regulada)? Spreads de una semana "
+     "(regla fijada el 18-12 en ideas.json, mm-xperps: ≥ 3 monedas con spread ≥ 12 pb en ≥ 30 % de las fotos)",
+     "python research/xperp_spreads.py"),
     (date(2027, 1, 6), "🧠 Cerebro con la grabadora ampliada (~20 días): la prueba que cuenta de la fase 2 con libro",
      "python research/recorder_coverage.py · python research/brain_build.py grabadora · "
      "python research/brain_train.py --fuente grabadora · python research/mm_entry_book.py (la que cuenta)"),
@@ -50,11 +53,15 @@ REVIEWS: list[tuple[date, str, str]] = [
      "salió? Si no, revisar el diseño", "docs/investigador/diario/ · python -m edge_lab ideas · comparar"),
     (date(2027, 4, 15), "📊 IBS EE. UU., IBS Nasdaq-100 y Corea en Hyperliquid (30 operaciones; antes si llegan)",
      "python -m edge_lab analizar ibs / ibs_hl / ibs_hl_ewy"),
+    (date(2027, 4, 15), "🇪🇺 IBS Nasdaq-100 en OKX Europe frente a Hyperliquid (30 operaciones; ideas.json, ibs-xperps)",
+     "python -m edge_lab analizar ibs_xp_qqq / ibs_hl"),
     (date(2027, 6, 17), "📊 IBS semiconductores en Hyperliquid (30 operaciones)", "python -m edge_lab analizar ibs_hl_smh"),
     (date(2027, 6, 17), "📣 Listados de Binance: mirada intermedia (sin decidir; ~15-20 sucesos)",
      "python -m edge_lab analizar listing_binance"),
     (date(2027, 9, 15), "📊 IBS Intel en Hyperliquid (20 operaciones)", "python -m edge_lab analizar ibs_hl_intc"),
     (date(2027, 9, 17), "📊 IBS SOXL y Alibaba en Hyperliquid (20 y 12 operaciones)", "python -m edge_lab analizar ibs_hl_soxl / ibs_hl_baba"),
+    (date(2027, 9, 17), "🇪🇺 IBS SOXL en OKX Europe frente a Hyperliquid (20 operaciones; ideas.json, ibs-xperps)",
+     "python -m edge_lab analizar ibs_xp_soxl / ibs_hl_soxl"),
     (date(2027, 10, 15), "↩️ Reversión Tesla en Hyperliquid (12 operaciones)", "python -m edge_lab analizar rev_hl_tsla"),
     (date(2027, 10, 17), "😨 VIX alto → SOXL en Hyperliquid (12 operaciones)", "python -m edge_lab analizar vix_hl_soxl"),
     (date(2027, 12, 15), "📉 RSI(2) S&P 500 (10 operaciones)", "python -m edge_lab analizar rsi2"),

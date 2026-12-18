@@ -33,6 +33,8 @@ LABELS = {
     "ibs_hl_intc": "📊 IBS Intel en Hyperliquid",
     "ibs_hl_smh": "📊 IBS semiconductores en Hyperliquid",
     "ibs_hl_soxl": "📊 IBS SOXL en Hyperliquid",
+    "ibs_xp_qqq": "📊 IBS Nasdaq-100 en OKX Europe",
+    "ibs_xp_soxl": "📊 IBS SOXL en OKX Europe",
     "ibs_hl_baba": "📊 IBS Alibaba en Hyperliquid",
     "vix_hl_soxl": "😨 VIX alto → SOXL en Hyperliquid",
     "vix_hl_lite": "😨 VIX alto → Lumentum en Hyperliquid",

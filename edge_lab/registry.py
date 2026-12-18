@@ -32,6 +32,8 @@ CREATED: dict[str, tuple[str, str]] = {
     "rev_hl_tsla": ("2026-12-14 22:39", "5ada331"),
     "ibs_hl_smh": ("2026-12-17 22:30", "IBS < 0,3 en xyz:SMH (RESULTS §40)"),
     "ibs_hl_soxl": ("2026-12-17 23:30", "ronda 4 del escáner (RESULTS §41)"),
+    "ibs_xp_qqq": ("2026-12-18 12:00", "palanca 1d: IBS QQQ en la X-Perp de OKX Europe (ideas.json, ibs-xperps)"),
+    "ibs_xp_soxl": ("2026-12-18 12:00", "palanca 1d: IBS SOXL en la X-Perp de OKX Europe (ideas.json, ibs-xperps)"),
     "ibs_hl_baba": ("2026-12-17 23:30", "ronda 4 del escáner (RESULTS §41)"),
     "vix_hl_soxl": ("2026-12-17 23:30", "ronda 4 del escáner (RESULTS §41)"),
     "vix_hl_lite": ("2026-12-17 23:30", "ronda 4 del escáner (RESULTS §41)"),
@@ -81,6 +83,7 @@ DATA: list[tuple[str, str]] = [
                          "empieza al desplegar con el token puesto"),
     ("2026-12-17 19:00", "medidor de spreads de Hyperliquid (tabla hl_spread, cada 10 min, cripto con ≥ 1 M$/día) para la "
                          "idea mm-hyperliquid; empieza al desplegar"),
+    ("2026-12-18 12:00", "medidor de spreads de las X-Perps de OKX Europe (tabla xperp_spread, cada 10 min, todas las X-Perps y el perpetuo global de la misma moneda) para la idea mm-xperps (palanca 1e); empieza al desplegar"),
 ]
 
 

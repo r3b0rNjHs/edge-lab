@@ -180,14 +180,22 @@ class IbsHlStrategy:
             except Exception:  # noqa: BLE001
                 log.exception("[%s] error en la decisión", self.NAME)
 
-    async def decide(self, now: float) -> None:
-        await self.check_official()
+    async def current_fee(self, now: float) -> float:
+        """Comisión taker vigente: la del modo crecimiento de Hyperliquid si sigue activo (se avisa si cambia)."""
         g = await self.growth_mode()
         if g is not None and g != self.st["growth"]:
             if self.st["growth"] is not None:
                 self._event(f"modo crecimiento de {self.COIN}: {'activado' if g else 'DESACTIVADO (comisión ×10)'}", now)
             self.st["growth"] = g
-        fee = FEE_GROWTH if self.st["growth"] is not False else FEE_NORMAL
+        return FEE_GROWTH if self.st["growth"] is not False else FEE_NORMAL
+
+    def size(self, ask: float, fee: float) -> float:
+        """Cantidad a comprar con todo el efectivo."""
+        return self.account.cash / ask / (1 + fee)
+
+    async def decide(self, now: float) -> None:
+        await self.check_official()
+        fee = await self.current_fee(now)
         sig = await self.live_signal(now)
         if sig is None:
             log.info("[%s] sin sesión de Nueva York hoy (festivo o datos sin actualizar)", self.NAME)
@@ -219,7 +227,7 @@ class IbsHlStrategy:
         self.st["last"] = {"day": day, "ibs": x, "bid": bid, "ask": ask, "fee": fee}
         op = self.st["open"]
         if op is None and self.wants(x):
-            qty = self.account.cash / ask / (1 + fee)
+            qty = self.size(ask, fee)
             paid = self.account.apply_fill("buy", self.INST, qty, ask, fee)
             self.ledger.record_fill(self.NAME, self.INST, "buy", qty, ask, paid, "taker", now, note="15:58 NY")
             self.st["open"] = {"day": day, "px": ask, "qty": qty, "ts": now, "fee": fee}

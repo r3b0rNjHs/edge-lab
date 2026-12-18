@@ -47,6 +47,8 @@ META = {
     "ibs_hl_intc": ("Hyperliquid: perpetuo xyz:INTC", 50, "45 años de la acción, robustez (RESULTS §24)"),
     "ibs_hl_smh": ("Hyperliquid: perpetuo xyz:SMH", 50, "26 años del ETF + réplica del perpetuo (RESULTS §24, §40)"),
     "ibs_hl_soxl": ("Hyperliquid: perpetuo xyz:SOXL", 50, "16 años del ETF ×3 + réplica del perpetuo (RESULTS §41)"),
+    "ibs_xp_qqq": ("OKX Europe: X-Perp QQQ (MiFID II)", 50, "26 años del índice (RESULTS §21-22); vía regulada (palanca 1d)"),
+    "ibs_xp_soxl": ("OKX Europe: X-Perp SOXL (MiFID II)", 50, "16 años del ETF ×3 (RESULTS §41); vía regulada (palanca 1d)"),
     "ibs_hl_baba": ("Hyperliquid: perpetuo xyz:BABA", 50, "12 años de la acción + réplica del perpetuo (RESULTS §41)"),
     "vix_hl_soxl": ("Hyperliquid: perpetuo xyz:SOXL", 50, "16 años del ETF ×3 + réplica del perpetuo (RESULTS §41)"),
     "vix_hl_lite": ("Hyperliquid: perpetuo xyz:LITE", 50, "11 años de la acción + réplica del perpetuo (RESULTS §41)"),

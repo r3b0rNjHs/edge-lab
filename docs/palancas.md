@@ -57,8 +57,8 @@ el comunicado de ESMA no se pudieron leer desde aquí): son prensa y agregadores
 1. **Las microtransacciones SÍ podrían tener versión regulada.** Foto del 18-12 (tickers de las 274 X-Perps, volumen
    total ~585 M$/día, mediana del diferencial 35 pb): **8 con diferencial ≥ 12 pb y ≥ 0,5 M$/día**, justo el terreno de
    las microtransacciones: NOT 16 pb (4,8 M$), WLD 22 (3,0), CAP 22 (1,8), TRUMP 17 (1,6), ADA 15 (1,4), PIEVERSE 22
-   (1,3), ZK 60 (0,8), FET 18 (0,7). Es una foto de un instante: hay que grabarla días (propuesta **1e**). Falta saber
-   la comisión de maker de OKX Europe Markets y si el libro de las X-Perps se mueve igual que el del perpetuo global.
+   (1,3), ZK 60 (0,8), FET 18 (0,7). Es una foto de un instante: hay que grabarla días (propuesta **1e**). Comisión según
+   OKX Europe: 0,02 % maker y 0,05 % taker (igual que OKX global). Falta saber y si el libro de las X-Perps se mueve igual que el del perpetuo global.
 2. **IBS:** en X-Perps, QQQ 4,5 pb de diferencial (0,7 M$/día), SPY 14 pb (0,3 M$), SOXL 2,4 pb (7,4 M$), NVDA 1,5 pb
    (7,8 M$), INTC 5 pb. **SOXL y QQQ caben**; SPY es caro para 100 € de ida y vuelta, LITE (38 pb) no. Propuesta
    **1d**: papel de IBS SOXL y QQQ por X-Perps en paralelo a Hyperliquid.
@@ -84,9 +84,9 @@ debe parecerse a donde se puede cobrar: **Hyperliquid** (y OKX Europe cuando se 
   8 monedas anunciadas por Binance no tienen perpetuo en OKX (§33). Más casos y más volumen.
 - **1b. HECHA (17-12, ampliada el 18-12):** tabla de arriba y comprobación de OKX Europe. Falta la fuente primaria
   (registro de la CNMV y comunicado de ESMA sobre perpetuos), que hay que mirar a mano en el navegador.
-- **1d. Nueva (18-12): X-Perps de OKX Europe como vía regulada** para IBS (SOXL y QQQ caben por diferencial; SPY no):
+- **1d. EN PAPEL (18-12, `ibs_xp_qqq` e `ibs_xp_soxl`): X-Perps de OKX Europe como vía regulada** para IBS (SOXL y QQQ caben por diferencial; SPY no):
   medir funding y comisión, y si cuadran, papel en paralelo al de Hyperliquid.
-- **1e. Nueva (18-12): microtransacciones sobre X-Perps.** Grabar unos días el diferencial y el volumen de las X-Perps
+- **1e. MIDIENDO (18-12, tabla `xperp_spread`, revisión el 28-12): microtransacciones sobre X-Perps.** Grabar unos días el diferencial y el volumen de las X-Perps
   de monedas pequeñas (con la grabadora o un medidor como el de Hyperliquid) y, si el terreno aguanta, una versión de
   microtransacciones en papel sobre ellas: sería la única vía regulada desde España para la estrategia que más se mueve.
 - **1c. Medir cada estrategia en el exchange donde le sale más barata o tiene más liquidez**, no solo en OKX.

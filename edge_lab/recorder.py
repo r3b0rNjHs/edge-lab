@@ -32,6 +32,8 @@ CREATE TABLE IF NOT EXISTS hl_ctx_1m (ts INTEGER, coin TEXT, mark REAL, mid REAL
                                       oi REAL, day_vlm REAL, impact_bid REAL, impact_ask REAL);
 CREATE TABLE IF NOT EXISTS hl_spread (ts INTEGER, coin TEXT, bid REAL, ask REAL, bid_sz REAL, ask_sz REAL,
                                       day_vlm REAL);
+CREATE TABLE IF NOT EXISTS xperp_spread (ts INTEGER, inst TEXT, venue TEXT, bid REAL, ask REAL, bid_sz REAL,
+                                         ask_sz REAL, ct_val REAL, day_vlm REAL);
 """
 
 
