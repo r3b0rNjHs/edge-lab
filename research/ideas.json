@@ -750,6 +750,28 @@
       "regla": "Cuatro variantes del genoma desde el despliegue, sin tocar después: s003 desbloqueo corto (umbral 1 %, D−7 → D+2, cubierto con BTC, OKX) sin filtro; s004 = s003 con flujo_h 72 y flujo_contra_max 0,10 (no corta si la moneda subió ≥ 10 % en 72 h); s005 funding «contra» (umbral 0,2 % por 8 h, 72 h, OKX) sin filtro; s006 = s005 con flujo_h 24 y flujo_contra_max 0,10. Cada variante se juzga con las reglas fijas del torneo para sucesos. Además, el filtro VALE (se puede añadir a las estrategias de sucesos) solo si, cuando su control tenga ≥ 40 sucesos cerrados: (a) la media neta por suceso con filtro > la del control, y (b) los sucesos que el filtro apartó tienen en el control una media neta < 0 con ≥ 5 casos. Si no, se descarta y se apunta en el MAPA. Fijada el 18-12-2026 antes de ver ningún suceso con filtro.",
       "estado": "papel",
       "resultado": null
+    },
+    {
+      "id": "fomc-deriva",
+      "fecha": "2026-12-18",
+      "familia": "noticias",
+      "origen": "Pendiente de construir, punto 2 (noticias); Lucca y Moench (2015): el S&P 500 sube en las 24 h antes de cada reunión de la Fed",
+      "donde": "research/fomc.py",
+      "idea": "Estudio de eventos con el calendario macro, que es la noticia que se sabe de antemano. La deriva previa a la Fed se publicó con datos 1994-2011: comprobar si sigue viva después (2015-2026) en el Nasdaq-100 y el S&P 500 (operables con perpetuos) y si existe en BTC.",
+      "regla": "Fechas de las reuniones PROGRAMADAS de la Fed (comunicado a las 14:00 de Nueva York) de 2015-01 a 2026-12, de las páginas de federalreserve.gov; sin las de urgencia. (1) QQQ y SPY con velas diarias de Yahoo: rendimiento del cierre del día anterior al cierre del día de la Fed (lo que se puede operar a las 15:58) frente al resto de días. (2) BTC con velas de 1 h de Binance: de las 14:00 de Nueva York del día anterior a las 14:00 del día de la Fed (las 24 h previas), y de las 14:00 a las 14:00 del día siguiente (después). Costes: SPY/QQQ 13 pb ida y vuelta (X-Perp: 2 × (0,05 % + medio diferencial)); BTC 13 pb. Pasa una ventana si en LAS DOS mitades (2015-2020 y 2021-2026) la media neta del día de la Fed es > 0 y mayor que la media de los demás días, y t de Welch ≥ 2 en el periodo completo con ≥ 80 reuniones. Si pasa: estrategia en papel en la X-Perp (US500/QQQ) o Hyperliquid. Si no, se apunta como revelación (otra puerta cerrada o abierta).",
+      "estado": "probando",
+      "resultado": null
+    },
+    {
+      "id": "tono-noticias-btc",
+      "fecha": "2026-12-18",
+      "familia": "noticias",
+      "origen": "Pendiente de construir, punto 2: sentimiento de noticias sin coste. GDELT (api.gdeltproject.org) da el tono medio diario de la prensa mundial desde 2017",
+      "donde": "research/tono_noticias.py",
+      "idea": "¿El tono de las noticias sobre cripto anticipa el precio de BTC? Sin pagar modelos: GDELT ya mide el tono de cada artículo.",
+      "regla": "Tono medio diario de GDELT para la consulta «bitcoin OR cryptocurrency» en inglés, 2017-06 → 2026-11. Señal de cada día d (con datos hasta el cierre de d, UTC): z = (tono_d − media de los 60 días anteriores) / desviación de esos 60 días. Suceso extremo si z ≤ −2 (miedo) o z ≥ +2 (euforia). Resultado: BTC del cierre UTC de d al cierre de d+1 (y d+3, informativo), costes 13 pb. Dirección (seguir o ir en contra) elegida en la mitad de diseño (2017-06 → 2021-12) para cada lado por separado y probada sin tocar en validación (2022-01 → 2026-11). Pasa un lado si en validación: ≥ 30 sucesos, media neta > 0 y t ≥ 2. También se mide el volumen de noticias (número de artículos, z ≥ 2) como informativo. Si pasa: variante en papel (fuente nueva «tono» en la plantilla de sucesos).",
+      "estado": "probando",
+      "resultado": null
     }
   ]
 }
