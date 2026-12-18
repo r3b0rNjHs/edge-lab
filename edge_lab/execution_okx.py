@@ -136,6 +136,15 @@ class OkxEuExecutor(HlExecutor):
             raise RuntimeError(f"OKX {path}: {d.get('msg')}")
         return d["data"]
 
+    def _priv_http(self):
+        """Cliente para las peticiones con clave: siempre por IPv4, para que salgan de la IP que está en la lista
+        blanca de la clave (el VPS habla con OKX por IPv6 si puede, y OKX ata la clave a IPv4)."""
+        if not isinstance(self.http, httpx.AsyncClient):
+            return self.http  # en los tests
+        if getattr(self, "_ipv4", None) is None:
+            self._ipv4 = httpx.AsyncClient(transport=httpx.AsyncHTTPTransport(local_address="0.0.0.0"))
+        return self._ipv4
+
     async def _private(self, method: str, path: str, params: dict | None = None, body: dict | None = None) -> list[dict]:
         """Petición firmada. Solo se usa en modo real."""
         full = f"/api/v5/{path}"
@@ -143,10 +152,11 @@ class OkxEuExecutor(HlExecutor):
             full += "?" + "&".join(f"{k}={v}" for k, v in params.items())
         raw = json.dumps(body, separators=(",", ":")) if body is not None else ""
         h = self._headers(method, full, raw)
+        http = self._priv_http()
         if method == "GET":
-            r = await self.http.get(HOST + full, headers=h, timeout=20)
+            r = await http.get(HOST + full, headers=h, timeout=20)
         else:
-            r = await self.http.post(HOST + full, content=raw, headers=h, timeout=20)
+            r = await http.post(HOST + full, content=raw, headers=h, timeout=20)
         d = r.json()
         if d.get("code") != "0":
             det = (d.get("data") or [{}])[0]
