@@ -14,7 +14,8 @@ Después, subir la copia (o esperar a la copia de las 04:20 UTC, que hace `git a
   ya bajados: cada pasada solo pide los meses que faltan (el mes en curso no existe hasta que acaba).
 - `gdelt-tono`: tono medio diario y número de artículos de la prensa en inglés sobre «bitcoin OR cryptocurrency»
   desde 2017-06 (API de GDELT; desde el contenedor responde que se pase de cinco en cinco segundos aunque se espere).
-  Escribe gdelt_tono.csv (dia, tono, articulos); cada pasada pide desde el último día completo.
+  Escribe gdelt_tono.csv (dia, tono, articulos); cada pasada pide solo los días que faltan y para en cuanto
+  GDELT bloquea (la copia de cada noche lo vuelve a lanzar, así los huecos se rellenan solos).
 El investigador lo lee con `research/externos.py` (`bybit_announcements`, `fx_hourly`).
 """
 
@@ -293,7 +294,7 @@ def gdelt_tono(out: Path, get=None, pause: float = 10.0, step_days: int = 90, wa
                 return r
             except Exception:  # noqa: BLE001
                 continue
-        return {}
+        return None  # GDELT nos tiene bloqueados: se para y sigue la próxima pasada
 
     start = datetime(2017, 6, 1, tzinfo=timezone.utc)
     while start < today:
@@ -301,9 +302,13 @@ def gdelt_tono(out: Path, get=None, pause: float = 10.0, step_days: int = 90, wa
         days = [(start + timedelta(days=i)).strftime("%Y-%m-%d") for i in range((end - start).days)]
         days = [d for d in days if d < last]
         got = []
+        blocked = False
         for mode, store in (("timelinetone", tone), ("timelinevolraw", vol)):
             if any(d not in store for d in days):
                 vals = fetch(mode, start, end)
+                if vals is None:
+                    blocked = True
+                    break
                 for d, v in vals.items():
                     if d < last and (mode == "timelinetone" or v > 0):
                         store[d] = v
@@ -311,6 +316,10 @@ def gdelt_tono(out: Path, get=None, pause: float = 10.0, step_days: int = 90, wa
         if got:
             print(f"  {start:%Y-%m-%d} → {end:%Y-%m-%d}: " + ", ".join(got), flush=True)
             save()  # en cada tramo: si se corta, la siguiente pasada sigue
+        if blocked:
+            save()
+            print(f"  GDELT bloquea desde {start:%Y-%m-%d}: se guarda lo que hay y la copia de la noche sigue", flush=True)
+            break
         start = end
     miss_t = sum(1 for d in _days_between("2017-06-01", last) if d not in tone)
     print(f"  días sin tono: {miss_t} · sin número de artículos: "

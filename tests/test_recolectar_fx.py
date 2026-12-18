@@ -90,3 +90,17 @@ def test_gdelt_tono_fills_gaps_and_never_writes_zero(tmp_path):
     gdelt_tono(tmp_path, get=get, pause=0, step_days=4000, waits=())  # segunda pasada: solo pide lo que falta
     assert "timelinevolraw" in calls
     assert (tmp_path / "gdelt_tono.csv").read_text().splitlines()[1] == "2026-01-01,-1.5,120"
+
+
+def test_gdelt_tono_stops_when_blocked(tmp_path, monkeypatch):
+    """Si GDELT bloquea, la pasada para enseguida (no recorre todos los tramos) y la copia nocturna sigue."""
+    from research import recolectar as R
+    monkeypatch.setattr(R.time, "sleep", lambda s: None)
+    calls = []
+
+    def get(url, params=None, timeout=None):
+        calls.append(params["mode"])
+        raise RuntimeError("429")
+
+    assert R.gdelt_tono(tmp_path, get=get, pause=0, waits=()) == 0
+    assert len(calls) == 1
