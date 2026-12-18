@@ -1008,3 +1008,35 @@ cuatro veces lo normal, y gana neta en las dos mitades. Con 8 reuniones al año,
 **indicio**. Una prueba hacia delante tardaría años (≥ 40 reuniones). Puerta: lo mismo con otros datos macro que se
 saben de antemano y son más frecuentes (IPC y empleo de EE. UU., ~24 al año), y con más criptos (ETH, SOL) para tener
 más casos. Después de la reunión, desde 2021, BTC tiende a bajar (−0,75 % bruto): «comprar el rumor, vender la noticia».
+
+## 48. Pares entre perpetuos (18-12-2026, tarde) — `research/pares.py`
+
+Idea `pares-perpetuos` (investigador, territorio ⬜ del mapa), regla fijada en `ideas.json` antes de descargar datos.
+Velas de 1 h de 24 perpetuos USDT de Binance con historia desde 2021-01 (276 pares) y su funding real, 2021-01 → 2026-11.
+Diferencial log A − β·log B con β, media y desviación de las 720 h anteriores; entrada |z| ≥ 2, salida |z| ≤ 0,5 (o si
+cruza el cero en una hora), stop |z| ≥ 4 o 168 h; mismo importe en cada pata; coste 13 pb por pata ida y vuelta y ×2.
+Diseño hasta el 30-09-2023, validación desde el 01-10-2023.
+
+| Conjunto | Operaciones | Bruto | Neto ×1 | Neto ×2 |
+|---|---|---|---|---|
+| Los 276 pares · diseño | 31.338 | −33,1 pb | −46,0 pb (t −14,7) | −59,0 pb |
+| Los 276 pares · validación | 36.745 | −18,8 pb | −31,6 pb (t −15,6) | −44,6 pb |
+| Los 276 pares · desde 2025-12 | 10.562 | −3,7 pb | −16,0 pb (t −4,9) | −29,0 pb |
+| 10 elegidos en diseño · en muestra | 1.100 | +69,5 pb | +56,9 pb (t 4,5) | +43,9 pb |
+| 10 elegidos en diseño · **validación** | 1.159 | +8,2 pb | **−4,1 pb (t −0,3)** | −17,1 pb |
+| 10 elegidos en diseño · desde 2025-12 | 294 | −11,1 pb | −22,7 pb | −35,7 pb |
+| 10 elegidos en validación · medidos en diseño | 1.095 | −17,6 pb | −30,2 pb (t −2,0) | −43,2 pb |
+
+Elegidos en diseño: LTC/TRX, DOT/XTZ, ATOM/XTZ, LINK/EOS, ATOM/NEAR, ETH/EOS, DOT/NEAR, AAVE/EOS, UNI/VET, DOT/TRX. Solo
+14 de 276 pares ganan netos en las dos mitades. **No pasa.**
+
+**Lo llamativo:** la reversión pierde **antes de costes** en todos los años (bruto 2021 −89 pb, 2022 −5, 2023 −11,
+2024 −33, 2025 −12, 2026 −5) y casi igual en pares con BTC/ETH que sin ellos. Cuando dos criptos se separan 2
+desviaciones, lo más habitual es que sigan separándose: el 44 % de las operaciones vuelve (+277 pb de media) y el resto
+acaba en stop o a las 168 h (−225 a −278 pb). Darle la vuelta (seguir la separación) daría +19 pb en bruto en validación,
+pero en el último año solo +3,7 pb, por debajo de los 13 pb de costes: tampoco sirve como taker.
+
+**Revelación:** entre criptos, una separación de precios no es ruido que se corrige, sino casi siempre una noticia de
+una de las dos monedas (un cambio de valoración que se queda). La correlación no es un ancla. Los pares solo tendrían
+sentido donde haya un **ancla mecánica** que obligue a volver (el mismo activo envuelto o en otro exchange, un token de
+staking frente a su base, un índice frente a sus componentes): eso es arbitraje, no estadística.
