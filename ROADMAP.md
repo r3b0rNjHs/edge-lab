@@ -55,6 +55,31 @@ Fechas de creación y cambios: `edge_lab/registry.py` (creada, cambios que afect
 hay cada dato grabado). `analizar <estrategia>` muestra la fecha del código, el primer dato real en el VPS, los días
 que lleva y sus cambios.
 
+## Tareas pendientes (lista única)
+
+**Regla:** toda tarea que se proponga o se pida se apunta aquí en el mismo momento, aunque no se vaya a hacer ya. Al hacerla,
+se tacha aquí y se apunta en «Hecho recientemente». Las revisiones con fecha van en el calendario de arriba.
+
+**Ahora**
+1. Autonomía: `/estado` de Telegram con el módulo de OKX Europe, y el resumen diario comparando la v10 con su gemelo de OKX
+   Europe (pedido el 18-12).
+2. Investigación: **macro antes de los datos** (idea `macro-previa-cripto`): ¿suben las criptos en las 24 h antes del IPC
+   y del dato de empleo de EE. UU., como antes de la Fed (RESULTS §47)? Fijar la regla antes de mirar (pedido el 18-12).
+
+**Cuando haya datos**
+3. Módulo de órdenes reales de microtransacciones en OKX Europe (órdenes maker que se ponen, mueven y cancelan), cuando el
+   gemelo `market_maker_v10_xp` lleve días midiendo cuántas órdenes se ejecutan de verdad.
+4. Cerrar el tono de noticias con GDELT completo (RESULTS §48, idea `tono-noticias-btc`) → recordatorio el 22-12.
+5. Confirmar §39 (altas de contado en Upbit) cuando la copia termine de bajar el historial de avisos.
+
+**Después**
+6. Ronda 6b del escáner: más acciones en X-Perps (INTC, AVGO…) midiendo el diferencial en horario de bolsa.
+7. Escáner universal: cada estrategia probada en cada mercado; aprobación por mercado.
+8. Clasificación de sentimiento de noticias sin coste (FinBERT, fuera del VPS).
+9. Mirar los reinicios del laboratorio (aviso ya montado; pedido el 17-12 «para futuro»).
+10. Interactive Brokers: cuando haya una estrategia de bolsa probada y varios miles de capital (ver más abajo).
+11. Informe fiscal cuando haya dinero real.
+
 ## En marcha en el laboratorio (papel, 100 $ ficticios cada una)
 
 | Estrategia | Desde | Revisión (reglas del README) |
@@ -114,15 +139,6 @@ todo lo TradFi de Hyperliquid · confirmar qué ofrece OKX Europe.
 | 6 | **Flujo a corto plazo** | Documentarse e investigar si el movimiento de los últimos minutos y horas de cada moneda muestra patrones que sirvan para entrar mejor y, sobre todo, para evitar las caídas (filtro de régimen). Partir de lo ya probado (§30, §31, `mm-cuando-cotizar-libro`, cerebro) y de la literatura (desequilibrio del libro, momento intradía, volatilidad). | **primera prueba hecha 17-12**: `momento-6h` no pasa (§37); documento en `docs/flujo_corto_plazo.md` con los siguientes pasos (filtro dentro de otras estrategias, órdenes límite) |
 
 Hecho 18-12: aviso inmediato si el laboratorio se reinicia más de 3 veces en una hora con la misma versión (`watcher.record_boot`).
-
-## Pendiente de construir (en orden)
-
-1. **Escáner universal: ampliarlo**: cada estrategia probada en cada mercado (OKX, Hyperliquid, CME);
-   aprobación **por mercado** (backtest + datos no usados al diseñar + papel; papel más largo cuantas más
-   combinaciones se prueben). Lo que no pasa se sigue vigilando.
-2. **Análisis de noticias** (estudio de eventos) y clasificación de sentimiento sin coste (FinBERT, fuera del VPS).
-3. **Interactive Brokers** (cuenta de papel gratuita): datos del CME en tiempo real y, más adelante, dinero real.
-4. **Informe fiscal** cuando haya dinero real.
 
 ## Revisión estrategia por estrategia (empezada el 15-12-2026)
 
@@ -320,7 +336,7 @@ compra en la rejilla y comisión reservada en la deriva del CME.
 
 ## Lo que tiene que hacer el usuario
 
-- Abrir y verificar la cuenta de **OKX EU** (sin ingresar dinero) antes de febrero.
+- ~~Abrir y verificar la cuenta de OKX EU~~: hecho el 18-12-2026, con la clave de API puesta y comprobada.
 - Interactive Brokers: solo cuando decidamos dar ese paso. Hablado el 18-12: hoy no compensa. Pegas: mínimo de ~1 $ por orden (un 1 % con 100 €), PRIIPs impide a un particular europeo comprar ETF de EE. UU. (SOXL, QQQ, SPY: habría que usar UCITS, micro futuros u opciones) y su pasarela gasta ~500 MB (más que el límite del VPS). Tiene sentido cuando una estrategia de bolsa esté probada y el capital sea de varios miles.
 
 ## Descartado (con datos; detalles en research/RESULTS.md)
