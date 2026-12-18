@@ -63,6 +63,10 @@ Reparto de cada sesión:
 4. **Como mucho una idea de mejorar** lo que ya está en papel (un punto débil con «evidencia», una revisión del
    calendario que toque hoy o esté atrasada: prepararla sin decidir por el usuario).
 
+Antes de marcar algo como `descartada`, responde en su `resultado` a las cuatro preguntas de «Antes de descartar algo»
+de CLAUDE.md (¿otra estrategia?, ¿dato o señal?, ¿poco en euros o poco de verdad?, ¿cambia con el tiempo?) y apunta lo que
+salga en la lista única del ROADMAP.
+
 No repitas una idea **descartada** salvo que haya un motivo nuevo: en ese caso pasa a «reabierta» y se explica. Si
 llevas varios días en el mismo territorio sin avances, cambia de territorio. Si no hay nada que valga la pena, dilo y
 termina: un día sin propuesta también es un buen resultado.

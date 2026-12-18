@@ -38,6 +38,18 @@ textos, logs y documentación en español).
   desde cuándo hay cada dato grabado). Apuntar ahí toda estrategia nueva y todo cambio. Las fechas de revisión van en
   `edge_lab/reviews.py` y en la tabla del ROADMAP.
 
+## Antes de descartar algo (regla del usuario, 18-12-2026)
+
+Descartar mirando solo la estrategia de ese momento deja pasar oportunidades. Antes de dar algo por descartado (un exchange,
+un mercado, una moneda, un producto, una idea), responder por escrito, donde se apunte el descarte, a estas cuatro preguntas:
+1. **¿Otra estrategia?** ¿Sirve para alguna estrategia distinta de la que se estaba mirando (por ejemplo, comisiones altas
+   matan las microtransacciones pero no una estrategia que busca movimientos del 2-3 %)?
+2. **¿Dato o señal?** Aunque no se pueda operar ahí, ¿sus datos sirven de aviso o de suceso para otra cosa?
+3. **¿Poco en euros o poco de verdad?** Pensarlo en porcentaje y a escala: lo pequeño con 100 € puede ser mucho con más
+   capital o sumado a todo lo demás.
+4. **¿Cambia con el tiempo?** ¿Con más volumen, otro nivel de comisiones, una licencia nueva u otra fecha?
+Lo que salga de esas respuestas se apunta en la lista única del ROADMAP aunque no se haga ya.
+
 ## Proponer, no esperar
 
 El objetivo es la rentabilidad y la autonomía: proponer las mejoras sin esperar a que el usuario las pida. Antes de

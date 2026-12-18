@@ -96,6 +96,19 @@ nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero 
   ~3,7 € al año: se retoma con dinero real y capital de miles (abajo, en Después). La otra vía (otra estrategia con ese
   dinero) es la cartera de ventajas: revisión el 21-12.
 
+**Repaso de los descartes del 18-12 con las cuatro preguntas (pedido por el usuario)**
+- **Binance como señal para las microtransacciones** (pregunta 2): Binance mueve mucho más volumen y suele adelantarse a
+  OKX. Si su precio salta, retirar las órdenes de OKX antes de que nos ejecuten en el peor momento (lo que hundió la v1).
+  Primero, estudio con datos (operaciones de Binance de data.binance.vision frente a las de OKX: ¿cuánto se adelanta?).
+- **Altas de Upbit en el contado de OKX Europe** (pregunta 1): s002 gana +3,3 % en 1 h y hoy se prueba en Hyperliquid (sin
+  licencia en España). En el contado de OKX Europe (MiCA, la cuenta del usuario) cuesta ~0,55 % ida y vuelta (maker al
+  entrar, taker al salir) o 0,70 % (taker los dos): quedaría > +2,5 %. Mirar cuántas de esas monedas hay en ese contado y
+  plantear una variante del genoma con `exchange=okx_eea_spot`.
+- **Acciones tokenizadas en contado de OKX Europe** (pregunta 1): pares como XCRCL-USDC para las estrategias de bolsa que
+  buscan movimientos del 1-3 % (IBS, VIX), donde 0,4-0,7 % puede caber. Mirar qué acciones hay y con qué volumen.
+- **Rendimiento del USDC** (pregunta 3): no es «3,7 € al año» sino +3,7 % al año sobre toda la cuenta, encima de cada
+  estrategia y creciendo con el capital. Lo que frena es el riesgo (fuera de MiCA), no el tamaño: sigue en el punto 12.
+
 **Después**
 - `inflacion-previa-cripto` (§49): los indicios de la Fed y del IPC son de inflación; probar PCE e IPP, o la sorpresa del dato.
 6. Ronda 6b del escáner: más acciones en X-Perps (INTC, AVGO…) midiendo el diferencial en horario de bolsa.
