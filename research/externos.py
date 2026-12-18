@@ -188,5 +188,6 @@ def fx_daily(hourly: pd.DataFrame, cut_hour: int = 21) -> pd.DataFrame:
     h = hourly[hourly.volume > 0] if "volume" in hourly else hourly
     day = (h.index - pd.Timedelta(hours=cut_hour)).normalize() + pd.Timedelta(days=1)
     d = h.groupby(day.tz_localize(None)).agg(open=("open", "first"), high=("high", "max"), low=("low", "min"),
-                                             close=("close", "last"))
-    return d[d.index.weekday < 5]
+                                             close=("close", "last"), horas=("close", "size"))
+    d = d[(d.index.weekday < 5) & (d.horas >= 12)]  # fuera días a medias (el último de cada descarga)
+    return d.drop(columns="horas")
