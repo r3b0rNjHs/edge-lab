@@ -93,8 +93,12 @@ solo. La solución: separar **la familia** (código revisado una vez) de **sus v
 
 ## 5. La escalera de dinero real: de menos a más
 
-El módulo de dinero real ya existe (`edge_lab/execution.py`, Hyperliquid, cartera sin permiso de retiro, con parada
-de emergencia, tope por orden, pérdida diaria máxima y control de precio). Falta que el capital **suba y baje solo**:
+El módulo de dinero real ya existe para dos sitios, con los mismos frenos (parada de emergencia común, tope por orden,
+pérdida diaria máxima, control de precio, sin apalancamiento) y el mismo reparto:
+- `edge_lab/execution.py`: Hyperliquid, cartera de API sin permiso de retiro.
+- `edge_lab/execution_okx.py` (18-12-2026): las X-Perps de OKX Europe (MiFID II, CNMV registro 5024), la vía regulada
+  desde España. Clave de API de OKX con permiso de operar y sin permiso de retirar; apalancamiento 1 en margen aislado.
+  Opera `ibs_xp_qqq`, `ibs_xp_soxl` y `vix_xp_soxl` cuando el director las apruebe. Empieza en ensayo (EDGE_OKX_EXEC_MODE). Falta que el capital **suba y baje solo**:
 
 | Peldaño | Capital real | Para subir al siguiente (todo a la vez) |
 |---|---|---|

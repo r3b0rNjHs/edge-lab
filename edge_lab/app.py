@@ -46,6 +46,7 @@ from .strategies.ibs import IbsStrategy
 from .strategies.ibs_xperp import IbsXPerpSoxlStrategy, IbsXPerpStrategy, VixXPerpSoxlStrategy
 from .strategies.ibs_hl import IbsHlBabaStrategy, IbsHlIntelStrategy, IbsHlSemisStrategy, IbsHlSoxlStrategy, VixHlLiteStrategy, VixHlSoxlStrategy, IbsHlKoreaStrategy, IbsHlStrategy, ReversalHlTeslaStrategy
 from .execution import HlExecutor
+from .execution_okx import OkxEuExecutor
 from .yahoo import YahooClient
 from .strategies.night_hour import NightHourStrategy
 from .strategies.trend import TrendStrategy
@@ -173,6 +174,11 @@ class App:
             allowed=settings.exec_allowed, notify=self.notifier, capital=settings.real_capital,
             telegram=(settings.telegram_token, settings.telegram_chat_id))
         self.executor.on_command = self.watcher_command  # /deshacer del vigilante
+        self.executor_okx = OkxEuExecutor(
+            self.ledger, self.http, settings.data_dir, mode=settings.okx_exec_mode, key=settings.okx_api_key,
+            secret=settings.okx_api_secret, passphrase=settings.okx_api_passphrase, max_usd=settings.exec_max_usd,
+            max_daily_loss=settings.exec_max_daily_loss, allowed=settings.okx_exec_allowed, notify=self.notifier,
+            capital=settings.real_capital)
         self.ibs_hl = IbsHlStrategy(self.ledger, self.market, self.yahoo, self.http, settings.paper_capital,
                                     notify=self.notifier, executor=self.executor)
         self.ibs_hl_ewy = IbsHlKoreaStrategy(self.ledger, self.market, self.yahoo, self.http, settings.paper_capital,
@@ -185,13 +191,13 @@ class App:
                                  notify=self.notifier, executor=self.executor)
         self.ibs_hl_baba = IbsHlBabaStrategy(self.ledger, self.market, self.yahoo, self.http, settings.paper_capital,
                                  notify=self.notifier, executor=self.executor)
-        # vía regulada desde España (palanca 1d): solo papel, sin módulo de dinero real
+        # vía regulada desde España (palanca 1d): su módulo de dinero real es el de OKX Europe
         self.ibs_xp_qqq = IbsXPerpStrategy(self.ledger, self.market, self.yahoo, self.http, settings.paper_capital,
-                                           notify=self.notifier)
+                                           notify=self.notifier, executor=self.executor_okx)
         self.ibs_xp_soxl = IbsXPerpSoxlStrategy(self.ledger, self.market, self.yahoo, self.http, settings.paper_capital,
-                                                notify=self.notifier)
+                                                notify=self.notifier, executor=self.executor_okx)
         self.vix_xp_soxl = VixXPerpSoxlStrategy(self.ledger, self.market, self.yahoo, self.http, settings.paper_capital,
-                                                notify=self.notifier)
+                                                notify=self.notifier, executor=self.executor_okx)
         self.vix_hl_soxl = VixHlSoxlStrategy(self.ledger, self.market, self.yahoo, self.http, settings.paper_capital,
                                  notify=self.notifier, executor=self.executor)
         self.vix_hl_lite = VixHlLiteStrategy(self.ledger, self.market, self.yahoo, self.http, settings.paper_capital,
@@ -654,6 +660,7 @@ class App:
         extra["lab"] = self._lab
         extra["director"] = self.director_view
         extra["execution"] = self.executor.summary()
+        extra["execution_okx"] = self.executor_okx.summary()
         return build_state(self.ledger, self.market, self.recorder, self.strategies, self.s.feed_mode, self.started,
                            extra=extra)
 
@@ -812,7 +819,7 @@ class App:
             asyncio.create_task(c())
             for c in (self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
                       self.breakout_loop, self.contract_values_loop, self.scanner_loop, self.overnight_loop, self.funding_extreme_loop, self.listing_binance_loop, self.token_unlocks_loop, self.events_loop, self.pool_loop,
-                      self.venues_loop, self.hl_loop, self.hl_radar_loop, self.xperp_loop, self.news_loop, self.ibs_hl.run, self.ibs_hl_ewy.run, self.ibs_hl_intc.run, self.ibs_hl_smh.run, self.ibs_hl_soxl.run, self.ibs_xp_qqq.run, self.ibs_xp_soxl.run, self.vix_xp_soxl.run, self.ibs_hl_baba.run, self.vix_hl_soxl.run, self.vix_hl_lite.run, self.rev_hl_tsla.run, self.executor.run,
+                      self.venues_loop, self.hl_loop, self.hl_radar_loop, self.xperp_loop, self.news_loop, self.ibs_hl.run, self.ibs_hl_ewy.run, self.ibs_hl_intc.run, self.ibs_hl_smh.run, self.ibs_hl_soxl.run, self.ibs_xp_qqq.run, self.ibs_xp_soxl.run, self.vix_xp_soxl.run, self.ibs_hl_baba.run, self.vix_hl_soxl.run, self.vix_hl_lite.run, self.rev_hl_tsla.run, self.executor.run, self.executor_okx.run,
                       self.dashboard_loop, self.genome_loop, self.watcher_loop, self.maintenance_loop, self.summary_loop, self.notifier.run)
         ]
         stop = asyncio.Event()

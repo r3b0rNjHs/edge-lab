@@ -5,7 +5,7 @@ HELP = """📖 Comandos de edge-lab
 — En este chat de Telegram —
 /ayuda · esta chuleta
 /estado · modo (papel o real), si está parado y cuántas órdenes reales lleva
-/parar · parada de emergencia del dinero real: no sale ninguna orden y, en real, cierra las posiciones en < 15 s
+/parar · parada de emergencia del dinero real: no sale ninguna orden y, en real, cierra las posiciones en < 15 s (Hyperliquid y OKX Europe)
 /reanudar · quita la parada de emergencia (también la que ponga el vigilante con parar_real)
 /deshacer a00N · revierte la acción N del vigilante (pausa, pausa de moneda…). El id viene en su aviso 🛰️
 

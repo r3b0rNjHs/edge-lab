@@ -67,6 +67,8 @@ def round_sz(sz: float, sz_decimals: int) -> float:
 
 
 class HlExecutor:
+    VENUE = "Hyperliquid"
+
     def __init__(self, ledger: Ledger, http: httpx.AsyncClient, data_dir: Path, mode: str = "ensayo",
                  key: str | None = None, account: str | None = None, max_usd: float = 100.0,
                  max_daily_loss: float = 0.05, allowed: tuple[str, ...] = ("xyz:XYZ100",),
@@ -451,7 +453,7 @@ class HlExecutor:
                                  if o["coin"] == coin and "position_after" in o), 0.0)
                 actual = await self.real_position(coin)
                 if abs(actual - (expected or 0.0)) > 1e-9:
-                    self._event(f"CUADRE: {coin} en Hyperliquid {actual}, según el registro {expected}. Revisar.")
+                    self._event(f"CUADRE: {coin} en {self.VENUE} {actual}, según el registro {expected}. Revisar.")
             self.ledger.kv_set("exec.reconciled_day", day)
 
     def summary(self) -> dict:

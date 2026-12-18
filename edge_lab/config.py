@@ -65,6 +65,11 @@ class Settings:
     exec_max_usd: float  # tope por orden real
     exec_max_daily_loss: float  # pérdida diaria máxima de la cuenta real antes de parar (fracción)
     exec_allowed: tuple[str, ...]  # mercados autorizados para órdenes reales
+    okx_exec_mode: str  # papel | ensayo | real (X-Perps de OKX Europe)
+    okx_api_key: str | None  # clave de API de OKX Europe con permiso de operar y SIN permiso de retirar
+    okx_api_secret: str | None
+    okx_api_passphrase: str | None
+    okx_exec_allowed: tuple[str, ...]  # monedas de X-Perp autorizadas para órdenes reales
     watch_url: str | None = None  # URL para despertar a la tarea «Vigilante» de Claude Code (docs/autonomia.md §6)
     watch_token: str | None = None  # su token: solo puede lanzar esa tarea
 
@@ -116,6 +121,11 @@ class Settings:
             exec_max_usd=float(env("EDGE_EXEC_MAX_USD", "100")),
             exec_max_daily_loss=float(env("EDGE_EXEC_MAX_DAILY_LOSS", "0.05")),
             exec_allowed=tuple(x.strip() for x in env("EDGE_EXEC_ALLOWED", "xyz:XYZ100,xyz:EWY,xyz:INTC,xyz:TSLA").split(",") if x.strip()),
+            okx_exec_mode=env("EDGE_OKX_EXEC_MODE", "ensayo").strip().lower(),
+            okx_api_key=env("EDGE_OKX_API_KEY") or None,
+            okx_api_secret=env("EDGE_OKX_API_SECRET") or None,
+            okx_api_passphrase=env("EDGE_OKX_API_PASSPHRASE") or None,
+            okx_exec_allowed=tuple(x.strip() for x in env("EDGE_OKX_EXEC_ALLOWED", "QQQ,SOXL").split(",") if x.strip()),
             watch_url=env("EDGE_WATCH_URL") or None,
             watch_token=env("EDGE_WATCH_TOKEN") or None,
         )
