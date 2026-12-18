@@ -65,7 +65,8 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
 1. ~~Autonomía: `/estado` de Telegram con el módulo de OKX Europe, y el resumen diario comparando la v10 con su gemelo de OKX
    Europe~~: hecho el 18-12 (también IBS y VIX de SOXL frente a sus X-Perps).
 2. Investigación: **macro antes de los datos** (idea `macro-previa-cripto`): ¿suben las criptos en las 24 h antes del IPC
-   y del dato de empleo de EE. UU., como antes de la Fed (RESULTS §47)? Fijar la regla antes de mirar (pedido el 18-12).
+   y del dato de empleo de EE. UU., como antes de la Fed (RESULTS §47)? Regla fijada el 18-12; estudio listo
+   (`research/macro_previa.py`). **Esperando** que el VPS baje las fechas de BLS (`recolectar.py bls-fechas`).
 
 **Cuando haya datos**
 3. Módulo de órdenes reales de microtransacciones en OKX Europe (órdenes maker que se ponen, mueven y cancelan), cuando el
