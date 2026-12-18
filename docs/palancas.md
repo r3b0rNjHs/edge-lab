@@ -144,6 +144,23 @@ la alternativa sin riesgo (Letras del Tesoro, ~2-3 %). **Propuesta 5a:** cuando 
 usar rinda algo (si el exchange lo permite sin riesgo de contraparte añadido) y que el panel compare cada estrategia
 con ese mínimo.
 
+**Revisión del 18-12-2026 (investigador).** Dos vías para que rinda el dinero parado, las dos sin verificar en fuente
+primaria (prensa y agregadores):
+- **Hyperliquid:** desde 2026 tiene préstamos nativos de USDC; quien presta cobra un tipo variable según la utilización
+  (≈ 3 % normal, picos del 17 % el 21-10-2026). Con margen de cartera, el saldo sin usar puede rendir solo porque
+  alimenta esos mismos préstamos. Riesgo añadido: el de la plataforma (sin auditorías en DefiLlama) y que el saldo
+  prestado esté disponible cuando haga falta como margen.
+- **OKX Europe:** Simple Earn para clientes del EEE; USDC rindió ≈ 3,5 % al año de media (un solo artículo, enero de
+  2026), ligado al margen de contado de OKX. USDC y USDG son las monedas estables MiCA de OKX Europe (USDT no se puede
+  operar desde el 1-7-2026).
+Ninguna cambia nada en papel. **Propuesta 5b** (para cuando haya dinero real): mantener el saldo en USDC (no USDT) y
+comparar cada estrategia con ≈ 3-3,5 % al año, no con 0 %, que es lo que de verdad cuesta tener el dinero parado.
+Fuentes: [cryptoslate](https://cryptoslate.com/hyperliquid-opens-native-lending-as-hype-hits-new-ath-above-90/) ·
+[kucoin](https://www.kucoin.com/news/flash/hyperliquid-launches-manual-borrowing-and-lending-269m-borrowed-on-day-one) ·
+[DefiLlama](https://defillama.com/yields/pool/6cd85774-b80b-5fd4-8194-7b4126b24634?from=discover) ·
+[cryptonomist](https://en.cryptonomist.ch/2026/01/08/okx-simple-earn-europe/) ·
+[OKX](https://www.okx.com/en-us/learn/usdt-not-tradeable-okx-europe-stablecoin-guide).
+
 ## 6. Quién propone
 
 | Hoy | Hueco |
@@ -159,3 +176,4 @@ con ese mínimo.
 | 17-12-2026 | Todas | Primera versión, tras el aviso del usuario sobre Binance | 1a, 1b, 2a, 3a, 4a, 5a |
 | 17-12-2026 | 3 | Los archivos públicos de Binance y Bybit se descargan desde el contenedor | 3a hecha con `research/externos.py`, sin relevo |
 | 17-12-2026 | 1 y 2 | Binance cierra en España el 31-12; Bybit EU sin perpetuos; MEXC fuera; OKX Europe con MiCA y MiFID II; Hyperliquid usable | 1a y 2a pasan a Hyperliquid |
+| 18-12-2026 | 5 | Hyperliquid presta USDC (≈ 3 %, picos del 17 %); OKX Europe Simple Earn USDC ≈ 3,5 %; USDT fuera en la UE | 5b: saldo en USDC y listón de 3-3,5 % al año |

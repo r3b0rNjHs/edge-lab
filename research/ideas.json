@@ -747,7 +747,20 @@
       "origen": "investigador",
       "idea": "Territorio ⬜ del mapa (estacionalidad intradía). ¿Hay horas UTC con deriva sistemática en cripto (cierre de EE. UU., apertura de Asia, liquidación de funding)? Estar largo o corto en una ventana fija de horas cada día, en BTC, ETH y una cesta de 8 grandes (SOL, XRP, BNB, DOGE, ADA, LINK, AVAX, LTC), con velas de 1 h de los perpetuos de Binance (data.binance.vision) 2020-01 → 2026-11.",
       "regla": "Ventanas: entrada a la apertura de la hora h (0-23), salida L horas después (L = 1, 2, 3, 4, 6, 8), largo o corto: 288 combinaciones por mercado (3 mercados). Coste por operación: comisión taker de Hyperliquid 0,045 % + 2 pb de deslizamiento por lado (13 pb ida y vuelta, ×1) y el doble (×2), más el funding real de Binance de las liquidaciones que caigan dentro. Diseño 2020-01-01 → 2023-05-31, validación 2023-06-01 → 2026-11-30. En cada mercado se elige en diseño UNA combinación (mayor t neta ×1) y solo esa se mide en validación. Pasa un mercado si en validación: media neta ×1 > 0 con t ≥ 2, media neta ×2 > 0, y positiva en los últimos 12 meses (las ventajas caducan, §33); y además al revés (elegida en validación, medida en diseño) media neta ×1 > 0. Si pasa, va a papel (Hyperliquid); si no, descartada con la revelación.",
-      "estado": "probando"
+      "estado": "descartada",
+      "donde": "research/estacionalidad.py · research/RESULTS.md §46",
+      "resultado": "No pasa (§46). 288 combinaciones por mercado, ~1.250 días por mitad. Elegidas en diseño: BTC 19 h +4 h largo (validación −7,1 pb, t −2,8), ETH 15 h +8 h largo (−6,6 pb), cesta 04 h +4 h largo (−12,5 pb, t −3,7); 0 de 288 combinaciones netas > 0 en las dos mitades en ningún mercado. Lo único estable: largo de 21 a 23 h UTC (cierre de EE. UU.) gana en bruto +6 a +9 pb en las dos mitades (t 2,2-3,5), por debajo de los 13 pb de costes, y en los últimos 12 meses se ha apagado (+0,6 a +1,7 pb, t < 0,4). Revelación: lo publicado caduca también en el calendario; como mucho sirve como momento de ejecución dentro de otra estrategia."
+    },
+    {
+      "id": "pares-perpetuos",
+      "fecha": "2026-12-18",
+      "familia": "pares",
+      "origen": "investigador",
+      "idea": "Territorio ⬜ (pares y arbitraje estadístico entre perpetuos): dos monedas muy correlacionadas (p. ej. del mismo sector) cuyo diferencial se separa: vender la cara y comprar la barata, con velas de 1 h de Binance. El par BTC/ETH ya falló (§9); aquí, muchos pares elegidos en diseño.",
+      "regla": "",
+      "estado": "pendiente",
+      "resultado": null,
+      "donde": "—"
     }
   ]
 }

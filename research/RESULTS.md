@@ -961,3 +961,30 @@ viajan nuestras ventajas de bolsa a la vía regulada (diferencial 2-5 pb, 7 M$/d
 diferenciales de 10-40 pb en X-Perps y se comen las estrategias que operan mucho. SOXL ya está en cuatro estrategias
 (dos en Hyperliquid y dos en X-Perps), todas sobre los semiconductores ×3: el director debe tratarlas como una sola
 apuesta (se mueven juntas).
+
+## 46. Estacionalidad intradía en cripto (18-12-2026) — `research/estacionalidad.py`
+
+Idea `estacionalidad-intradia-cripto` (investigador, territorio ⬜ del mapa), regla fijada en `ideas.json` antes de
+ejecutar. Velas de 1 h de los perpetuos de Binance 2020-01 → 2026-11 y su funding real. Estar largo o corto cada día en
+una ventana fija (entrada a la hora h, salida L = 1-8 h después): 288 combinaciones por mercado. Coste 13 pb ida y vuelta
+(taker de Hyperliquid + 2 pb por lado) y ×2. Diseño hasta el 31-05-2023, validación desde el 01-06-2023.
+
+| Mercado | Elegida en diseño | Diseño neto ×1 | Validación neto ×1 | Últimos 12 m | Combinaciones > 0 en las dos mitades |
+|---|---|---|---|---|---|
+| BTC | 19 h +4 h largo | −0,5 pb (t −0,1) | −7,1 pb (t −2,8) | −7,3 pb | 0 de 288 |
+| ETH | 15 h +8 h largo | +10,4 pb (t 1,4) | −6,6 pb (t −1,1) | −9,0 pb | 0 de 288 |
+| Cesta de 8 | 04 h +4 h largo | +6,3 pb (t 1,2) | −12,5 pb (t −3,7) | −19,1 pb | 0 de 288 |
+
+Cada mitad tiene ~1.250 días por combinación. Al revés (elegida en validación, medida en diseño) también pierde en los
+tres. **No pasa.**
+
+**Lo único que se repite:** las horas de 21 a 23 UTC (el cierre de la bolsa de EE. UU.) son las mejores en los tres
+mercados. Largo de 21 h a 23 h, en bruto: BTC +8,0 pb (t 2,9) y +6,0 pb (t 3,2) en las dos mitades; ETH +8,0 y +9,1; cesta
++8,6 y +7,8. Es real, pero (a) está por debajo de los 13 pb de costes de taker y (b) **se ha apagado**: en los últimos 12
+meses, +0,6 pb en BTC, +1,7 en ETH y +0,7 en la cesta (t < 0,4). La hora de 14 h UTC (apertura de EE. UU.) es la peor
+(−1,3 a −3,2 pb) y la de 23 h también (−1,4 a −2,6 pb).
+
+**Revelación:** la estacionalidad horaria de cripto existe en bruto (unos pocos pb) pero no da para operar como taker, y
+la más conocida (la de las 21-23 h) ha desaparecido en el último año, igual que los listados de Binance (§33): lo
+publicado caduca. Como mucho sirve como **momento de ejecución** dentro de otra estrategia (no comprar a las 14 h, no
+vender a las 21 h), con un efecto de pocos pb.
