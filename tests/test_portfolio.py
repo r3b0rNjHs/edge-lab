@@ -51,3 +51,15 @@ def test_portfolio_forward_only(tmp_path):
     assert out["days"] == 1 and abs(out["return"] - 0.01 * out["weights"]["a"]) < 1e-9
     out = p.step({"strategies": {"a": blk2}}, MON + D + 120)
     assert out["days"] == 1  # el mismo día no cuenta dos veces
+
+
+def test_why_not_lists_what_is_missing():
+    from edge_lab.portfolio import why_not
+    day = 86400
+    good = {"trades": {"n": 12, "expectancy": 0.01}, "equity_series": [[i * day, 100 + i] for i in range(12)]}
+    assert why_not("x", good, {}) == []
+    bad = {"trades": {"n": 3, "expectancy": -0.01}, "equity_series": [[0, 100]]}
+    m = why_not("x", bad, {})
+    assert "3 de 10 operaciones" in m and "media por operación ≤ 0" in m and "1 de 10 días de serie" in m
+    assert why_not("s001", good, {"s001": "viva"}) == ["variante del genoma sin ganar el torneo"]
+    assert why_not("arbitrage", good, {}) == ["es una medición, no una estrategia"]

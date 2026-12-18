@@ -625,16 +625,19 @@ function useLine(s) {
     <span>${icon("activity")}capital en uso de media <b>${(u.avg_share * 100).toFixed(0).replace(".", ",")} %</b></span>
     <span>rentabilidad sobre lo usado <b class="${cls(u.return_on_used)}">${isNum(u.return_on_used) ? fmtPct(u.return_on_used) : "—"}</b></span></div>`;
 }
+/* Operaciones cerradas y, aparte, las posiciones que siguen abiertas (mueven la rentabilidad antes de contar como operación) */
+const openCount = s => Object.values(s.positions || {}).filter(p => p && Math.abs(p.value || 0) > 0.01).length;
+const opsHtml = (s, compact) => { const o = openCount(s), n = s.trades ? s.trades.n : null;
+  return `<span style="white-space:nowrap" title="Operaciones cerradas${o ? ` y ${o} posiciones abiertas: lo abierto mueve la rentabilidad con el precio, pero no cuenta como operación hasta cerrarse` : ""}">${n ?? "—"}${o ? ` <span class="faint">+${o}${compact ? " ab." : " abiertas"}</span>` : ""}</span>`; };
 function cardHead(k, s, dir) {
   const m = meta(k, s), st = s.halted ? "detenida" : dir?.status || "en prueba", n = nowLine(k, s);
-  const ops = s.trades ? s.trades.n : null;
   return `<div class="c-top"><span class="badge">${icon(m.icon)}</span>
       <div class="c-title"><h3>${esc(m.title)}</h3><div class="c-sub">${esc(m.sub)}</div></div>${pill(st)}</div>
     <div class="c-nums">
       <div><div class="eq">${fmtUsd(s.equity)}</div><span class="lbl">valor · inicio ${fmtUsd(s.start_capital)}</span></div>
       <div>${delta(s.return)}<span class="lbl">rentabilidad</span></div>
       <div><b class="${isNum(s.max_drawdown) && s.max_drawdown < 0 ? "down" : "muted"}">${fmtPct(s.max_drawdown)}</b><span class="lbl">peor caída</span></div>
-      <div><b>${ops ?? "—"}</b><span class="lbl">operac.</span></div>
+      <div><b>${opsHtml(s)}</b><span class="lbl">operac. cerradas</span></div>
     </div>
     ${splitLine(s)}${useLine(s)}<div class="c-state"><span class="now ${n.on ? "on" : ""}">${icon(n.i)}${esc(n.txt)}</span>${rulesDots(s.criteria)}</div>${cardDates(k)}`;
 }
@@ -723,7 +726,7 @@ function viewResumen(st) {
       <span class="st">${pill(statusOf(k, s, D))}</span>
       <span class="r rt">${delta(s.return)}<span class="x">peor caída ${dd}</span></span>
       <span class="db"><div class="dbar" aria-hidden="true">${r ? `<span class="${r > 0 ? "pos" : "neg"}" style="width:${w}%"></span>` : ""}</div></span>
-      <span class="r dd">${dd}</span><span class="r op">${s.trades ? s.trades.n : "—"}</span><span class="rl">${rulesDots(s.criteria)}</span></div>`; }).join("");
+      <span class="r dd">${dd}</span><span class="r op">${opsHtml(s, true)}</span><span class="rl">${rulesDots(s.criteria)}</span></div>`; }).join("");
 
   return `<h2 class="view">Resumen</h2>
     <p class="lead">Cada estrategia opera con 100 $ ficticios. Solo pasa a dinero real si cumple <b>todas</b> sus reglas, fijadas antes de ver resultados.</p>
@@ -733,6 +736,7 @@ function viewResumen(st) {
     <h3 class="sec">Abiertas ahora</h3>${holdHtml}
     <h3 class="sec">Todas las estrategias</h3>
     <div class="panel slist" style="padding:0"><div class="srow hd"><span>estrategia</span><span>estado</span><span class="r">rentab.</span><span></span><span class="r">peor caída</span><span class="r">operac.</span><span>reglas</span></div>${rows}</div>
+    ${st.portfolio ? `<h3 class="sec">Cartera de ventajas</h3>` + portfolioPanel(st, false) : ""}
     ${d.rows ? `<h3 class="sec">Director</h3><div class="panel"><h4>${icon("compass")}Reparto propuesto con ${d.capital} € reales</h4>
       <div class="sub">Invertido ${d.invested} € · efectivo ${d.cash} €. ${esc(d.note || "")}</div>
       <p class="note" style="margin:0">Solo reciben capital las estrategias que cumplen todas sus reglas y se pueden operar con ese dinero. Detalle en <a href="#dinero">Dinero real</a>.</p></div>` : ""}`;
@@ -752,6 +756,31 @@ function viewEstrategias(st, view) {
     <pre class="out">${esc(cmp.join("\n"))}</pre></details>` : "";
   if (ex._h !== extra) { ex.innerHTML = extra; ex._h = extra; }
   patchCards(view.querySelector("#cards"), keys.filter(k => ui.filter === "todas" || meta(k, S[k]).group === ui.filter).map(k => ({ k, s: S[k], dir: D[k] })));
+}
+
+/* Cartera de ventajas (edge_lab/portfolio.py): reparto en papel entre lo que gana y no se mueve junto */
+function portfolioPanel(st, full) {
+  const p = st.portfolio; if (!p) return "";
+  const w = Object.entries(p.weights || {}).sort((a, b) => b[1] - a[1]);
+  const cash = 1 - w.reduce((a, [, x]) => a + x, 0);
+  const nr = p.next_review ? new Date(p.next_review * 1000).toISOString().slice(0, 10) : null;
+  const members = w.length ? `<div class="dlist">${w.map(([k, x]) => `<div class="drow"><span class="nm"><span class="badge sm">${icon(meta(k).icon)}</span><span>${esc(meta(k).title)}</span></span>
+      <span class="cap mono">${nf(x * 100, 0)} %</span><span class="why">${fmtUsd(100 * x)} de cada 100</span></div>`).join("")}
+      <div class="drow"><span class="nm"><span class="badge sm">${icon("wallet")}</span><span>Efectivo</span></span><span class="cap mono">${nf(cash * 100, 0)} %</span><span class="why"></span></div></div>`
+    : `<p class="note">Todavía sin miembros: ninguna estrategia cumple aún las condiciones de entrada.</p>`;
+  const cands = (p.candidates || []).filter(c => !c.member);
+  const near = cands.filter(c => c.missing.length && !c.missing.some(m => m.includes("medición")));
+  const ready = cands.filter(c => !c.missing.length);
+  const candRows = near.slice(0, full ? 40 : 6).map(c => `<tr><td>${esc(meta(c.name).title)}</td><td class="n">${c.n}</td>
+      <td class="n">${isNum(c.expectancy) ? fmtPct(c.expectancy) : "—"}</td><td class="wrap">${esc(c.missing.join(" · "))}</td></tr>`).join("");
+  return `<div class="panel"><h4>${icon("layers")}Cartera de ventajas (papel)</h4>
+    <div class="sub">Cada lunes reparte entre las estrategias que ganan y no se mueven juntas (máx. 30 % cada una; el resto, efectivo) y mide hacia delante cómo le va a la combinación.
+      Entra quien tenga ≥ 10 operaciones, media por operación &gt; 0 y ≥ 10 días de serie.${nr ? ` Próximo reparto: ${dayFmt(nr)}.` : ""}</div>
+    <div class="kpis">${kpi(w.length, "miembros")}${kpi(p.days ?? 0, "días medidos")}${kpi(isNum(p.return) ? fmtPct(p.return) : "—", "rentabilidad", cls(p.return))}${kpi(p.days && isNum(p.max_drawdown) ? fmtPct(p.max_drawdown) : "—", "peor caída")}</div>
+    ${members}
+    ${ready.length ? `<p class="note">Cumplen y entrarán en el próximo reparto: ${esc(ready.map(c => meta(c.name).title).join(", "))}.</p>` : ""}
+    ${candRows ? `<h5>Lo que le falta a cada una${full ? "" : " (las más cerca)"}</h5>` + table(["estrategia", "operac.#", "media#", "falta"], candRows) : ""}
+    ${full ? criteria(p.criteria) : `<p class="note"><a href="#dinero">Detalle y reglas de éxito</a></p>`}</div>`;
 }
 
 function viewDinero(st) {
@@ -787,6 +816,7 @@ function viewDinero(st) {
         No opera: propone y avisa por Telegram cuando algo cambia de estado.</div>
       <div class="dlist">${rows}</div></div>`;
   }
+  if (st.portfolio) out += `<h3 class="sec">Cartera de ventajas</h3>` + portfolioPanel(st, true);
   return out;
 }
 

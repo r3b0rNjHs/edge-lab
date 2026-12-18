@@ -96,6 +96,27 @@ def weights(rets: dict[str, dict[int, float]], cap: float = MAX_W) -> dict[str, 
     return w
 
 
+def why_not(name: str, block: dict, genome_status: dict[str, str]) -> list[str]:
+    """Qué le falta a una estrategia para entrar en la cartera (vacío = cumple)."""
+    if name in NOT_MEMBERS:
+        return ["es una medición, no una estrategia"]
+    out = []
+    if block.get("halted"):
+        out.append("frenada")
+    if name in genome_status and genome_status[name] != "ganadora":
+        out.append("variante del genoma sin ganar el torneo")
+    tr = block.get("trades") or {}
+    n, exp = tr.get("n") or 0, tr.get("expectancy")
+    if n < 10:
+        out.append(f"{n} de 10 operaciones")
+    if exp is None or exp <= 0:
+        out.append("media por operación ≤ 0")
+    days = len(daily_values(block.get("equity_series")))
+    if days < 10:
+        out.append(f"{days} de 10 días de serie")
+    return out
+
+
 def eligible(name: str, block: dict, genome_status: dict[str, str]) -> bool:
     if name in NOT_MEMBERS or block.get("halted"):
         return False
@@ -145,7 +166,21 @@ class PaperPortfolio:
                 self.notify(f"🧺 {msg}")
             self.st["weights"], self.st["week"] = new, week
         self.ledger.kv_set("portfolio.state", self.st)
-        return self.summary()
+        out = self.summary()
+        cands = []
+        for n, b in strategies.items():
+            if n in NOT_MEMBERS:
+                continue
+            tr = b.get("trades") or {}
+            cands.append({"name": n, "missing": why_not(n, b, genome_status or {}), "n": tr.get("n") or 0,
+                          "expectancy": tr.get("expectancy"), "member": n in self.st["weights"]})
+        cands.sort(key=lambda c: (not c["member"], len(c["missing"]), -(c["expectancy"] or -1)))
+        out["candidates"] = cands
+        d, today0 = time.gmtime(now), int(now // 86400)
+        ahead = (7 - d.tm_wday) % 7 or 7  # días hasta el próximo lunes
+        out["next_review"] = today0 * 86400 if d.tm_wday == 0 and self.st["week"] != time.strftime("%G-%V", d) \
+            else (today0 + ahead) * 86400
+        return out
 
     def summary(self) -> dict:
         days = sorted(self.st["returns"], key=int)

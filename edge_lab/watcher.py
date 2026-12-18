@@ -38,10 +38,30 @@ ACTIONS = {
     "parar_real": "parada de emergencia del dinero real (solo el usuario la quita con /reanudar)",
     "avisar": "solo manda el mensaje al usuario",
 }
+RESTART_LIMIT = 3       # más de 3 reinicios en una hora con la misma versión (los despliegues no cuentan)
 NOISE = ("radar de Hyperliquid",)  # errores de fuentes externas que no merecen despertar a nadie
 
 
 # --- oyente ----------------------------------------------------------------------------------------------------
+def record_boot(ledger, now: float, version: str) -> str | None:
+    """Apunta un arranque. Si con esta misma versión ya van más de RESTART_LIMIT reinicios en la última hora
+    (un bucle: memoria, un error al arrancar…), devuelve el aviso (como mucho uno por hora). Un despliegue trae
+    versión nueva y empieza la cuenta de cero."""
+    st = ledger.kv_get("watcher.boots", {}) or {}
+    boots = [b for b in st.get("boots", []) if b[0] > now - 86400] + [[now, version]]
+    same = [b for b in boots if b[0] > now - 3600 and b[1] == version]
+    restarts = len(same) - 1
+    msg = None
+    if restarts > RESTART_LIMIT and now - st.get("last_alert", 0) >= 3600:
+        msg = (f"reinicios: el laboratorio se ha reiniciado {restarts} veces en la última hora sin desplegar nada "
+               f"(versión {version[:7]}). Posible bucle: memoria o un error al arrancar. Mira «pm2 logs edge-lab»")
+        ledger.event("error", "app", msg, now)
+        st["last_alert"] = now
+    st["boots"] = boots
+    ledger.kv_set("watcher.boots", st)
+    return msg
+
+
 def detect(ledger, since: float, now: float) -> list[dict]:
     """Sucesos desde `since`. Cada uno: kind (para el tope por tipo), strategy, text."""
     out = []
@@ -57,6 +77,9 @@ def detect(ledger, since: float, now: float) -> list[dict]:
         if "detenid" in e["message"] or "PARADA" in e["message"]:
             out.append({"kind": f"freno:{e['strategy']}", "strategy": e["strategy"],
                         "text": f"{e['strategy']}: {e['message']}"})
+    for e in errors:
+        if e["strategy"] == "app" and e["message"].startswith("reinicios"):
+            out.append({"kind": "reinicios", "strategy": None, "text": e["message"][:200]})
     for e in ev:
         if e["strategy"] == "director" and "→" in e["message"]:
             out.append({"kind": "director", "strategy": "director", "text": f"director: {e['message']}"})

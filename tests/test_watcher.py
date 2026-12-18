@@ -122,3 +122,27 @@ def test_paused_mm_does_not_open_but_manages_inventory(tmp_path):
     assert not mm.orders.get(X)
     market.on_trade(Trade(X, 100.01, 1.0, "sell", 1_001.0))
     assert not mm.account.positions.get(X)
+
+
+def test_restart_loop_alert(tmp_path):
+    from edge_lab.ledger import Ledger
+    from edge_lab.watcher import detect, record_boot
+    led = Ledger(tmp_path / "l.sqlite")
+    t0 = 1_800_000_000.0
+    assert record_boot(led, t0, "aaa") is None                      # despliegue
+    for k in range(1, 4):
+        assert record_boot(led, t0 + 60 * k, "aaa") is None         # 3 reinicios: aún no
+    msg = record_boot(led, t0 + 300, "aaa")                         # el 4.º
+    assert msg and "4 veces" in msg
+    assert record_boot(led, t0 + 360, "aaa") is None                # como mucho un aviso por hora
+    ev = detect(led, t0, t0 + 400)
+    assert any(e["kind"] == "reinicios" for e in ev)
+    assert record_boot(led, t0 + 4000, "bbb") is None               # despliegue nuevo: cuenta de cero
+
+
+def test_deploys_do_not_count_as_restarts(tmp_path):
+    from edge_lab.ledger import Ledger
+    from edge_lab.watcher import record_boot
+    led = Ledger(tmp_path / "l.sqlite")
+    t0 = 1_800_000_000.0
+    assert all(record_boot(led, t0 + 60 * k, f"v{k}") is None for k in range(8))

@@ -10,6 +10,7 @@ import time
 import httpx
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 from .config import Settings
 from .dashboard import build_state, write_state
@@ -62,6 +63,16 @@ def seconds_until(hour: int, minute: int, now: float) -> float:
         target += timedelta(days=1)
     return (target - d).total_seconds()
 
+
+
+def code_version() -> str:
+    """Commit del código en marcha (para no contar los despliegues como reinicios)."""
+    import subprocess
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parents[1], capture_output=True,
+                              text=True, timeout=5).stdout.strip() or "?"
+    except Exception:  # noqa: BLE001
+        return "?"
 
 class App:
     def __init__(self, settings: Settings):
@@ -692,7 +703,7 @@ class App:
                 try:
                     from .genome import name_of
                     gs = {name_of(k): v.get("status", "viva") for k, v in self.genome.items()}
-                    state["portfolio"] = self.portfolio.step(state, time.time(), gs)
+                    state["portfolio"] = self.portfolio_view = self.portfolio.step(state, time.time(), gs)
                 except Exception:  # noqa: BLE001
                     log.exception("error en la cartera de ventajas")
                 write_state(path, state)
@@ -765,6 +776,13 @@ class App:
     async def run(self, duration: float | None = None) -> None:
         self.ledger.event("info", "app", f"laboratorio iniciado (datos: {self.s.feed_mode})")
         self.notifier("🧪 edge-lab iniciado")
+        try:
+            from .watcher import record_boot
+            warn = record_boot(self.ledger, time.time(), code_version())
+            if warn:
+                self.notifier(f"🔁 {warn}")
+        except Exception:  # noqa: BLE001
+            log.exception("no se pudo apuntar el arranque")
         tasks = [
             asyncio.create_task(c())
             for c in (self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
@@ -789,8 +807,11 @@ class App:
             log.warning("cierre: no terminaron en 5 s: %s; se sigue guardando el estado",
                         ", ".join(getattr(t.get_coro(), "__qualname__", "?") for t in pending))
         self.recorder.close()
-        write_state(self.s.public_dir / "state.json",
-                    self._state())
+        final = self._state()
+        for k in ("director_view", "portfolio_view"):  # que el panel no pierda lo último calculado al apagar
+            if getattr(self, k, None) is not None:
+                final[k.removesuffix("_view")] = getattr(self, k)
+        write_state(self.s.public_dir / "state.json", final)
         await self.rest.close()
         await self.yahoo.close()
         await self.pool.close()
