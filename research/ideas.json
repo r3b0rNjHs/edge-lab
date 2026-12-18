@@ -860,6 +860,17 @@
       "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV10Spot, SpotScanner) · feed de eea en edge_lab/app.py",
       "estado": "papel",
       "resultado": null
+    },
+    {
+      "id": "listado-contado-okx-eea",
+      "fecha": "2026-12-18",
+      "familia": "sucesos",
+      "origen": "Repaso de descartes del 18-12 (regla de las cuatro preguntas, pedida por el usuario): el contado de OKX Europe es caro para microtransacciones (0,20 % maker, 0,35 % taker) pero es legal en España (MiCA) y está en la cuenta del usuario. El mejor indicio del laboratorio (§39: altas de contado en Binance y Upbit, largo 1 h) hoy se prueba en Hyperliquid, sin licencia en España.",
+      "idea": "Las altas de contado de Upbit y Binance (§39) operadas en el contado de OKX Europe: comprar el par en USDT de esa moneda en OKX y vender a la hora.",
+      "regla": "Sucesos: primer aviso de alta de contado de cada moneda en Upbit y en Binance (los cargadores de research/listing_spot.py; Upbit con todo lo que tenga la copia). Solo cuenta si el par <MONEDA>-USDT ya cotizaba en el contado de OKX 10 min antes del aviso y existe hoy en OKX Europe. Entrada a la apertura del primer minuto tras aviso + 120 s; salida al cierre del minuto de entrada + 1 h. H = 1 h fijada de antemano (la de §39), sin elegir otra. Coste 0,70 % ida y vuelta (taker los dos lados: 0,35 % × 2), además de los precios de vela. Pasa si: media neta > 0 en las dos mitades (por fecha, corte en la mediana), mediana neta del total > 0 y t diario del total ≥ 2 (research/funding_extreme.daily_t). Informativo: cobertura (cuántos sucesos tienen par en OKX), Upbit frente a Binance, coste con maker al entrar (0,55 %).",
+      "donde": "research/listing_spot_eea.py",
+      "estado": "probando",
+      "resultado": null
     }
   ]
 }
