@@ -74,7 +74,7 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
 5. Confirmar §39 (altas de contado en Upbit) cuando la copia termine de bajar el historial de avisos.
 
 **Del investigador (apuntado por él o al revisar su PR)**
-- `pares-con-ancla` (PR 3, 18-12): pares solo con un ancla mecánica (token de staking frente a su base, envueltos, índice
+- `pares-con-ancla` (PR 3 fusionado, 18-12): pares solo con un ancla mecánica (token de staking frente a su base, envueltos, índice
   frente a componentes). Necesita precios de esos tokens.
 - Territorio ⬜ «régimen de volatilidad» y palancas 2, 3, 4 y 6 sin revisar desde el 17-12 (PR 3).
 
@@ -276,6 +276,7 @@ compra en la rejilla y comisión reservada en la deriva del CME.
 
 ## Hecho recientemente
 
+- **Investigador 18-12 (tarde):** pares entre perpetuos probados y descartados (RESULTS §48): en 276 pares la reversión del diferencial pierde antes de costes todos los años y los 10 mejores de diseño pierden en validación (−4,1 pb, n=1.159). Idea pendiente: `pares-con-ancla`.
 - **Investigador 18-12 (mañana):** estacionalidad intradía en cripto probada y descartada (RESULTS §46): 0 de 288 ventanas netas en las dos mitades; la deriva de 21-23 h UTC no cubre costes y caducó en 2026. Palanca 5 revisada (dinero parado: préstamo de USDC en Hyperliquid ≈ 3 %, Simple Earn de OKX Europe ≈ 3,5 %; propuesta 5b). Idea pendiente: `pares-perpetuos`.
 
 - Arbitraje (15-12-2026): solo cuenta si los dos exchanges están operando de verdad (operaciones reales en los últimos 2 min, sin mantenimiento); medición reiniciada. Se reciben las operaciones de Kraken y Bitvavo.

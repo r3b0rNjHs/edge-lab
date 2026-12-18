@@ -756,11 +756,11 @@
       "fecha": "2026-12-18",
       "familia": "pares",
       "origen": "investigador",
-      "idea": "Territorio ⬜ (pares y arbitraje estadístico entre perpetuos): dos monedas muy correlacionadas (p. ej. del mismo sector) cuyo diferencial se separa: vender la cara y comprar la barata, con velas de 1 h de Binance. El par BTC/ETH ya falló (§9); aquí, muchos pares elegidos en diseño.",
-      "regla": "",
-      "estado": "pendiente",
-      "resultado": null,
-      "donde": "—"
+      "idea": "Territorio ⬜ (pares y arbitraje estadístico entre perpetuos): dos monedas que se mueven juntas y cuyo diferencial se separa: vender la cara y comprar la barata (mismo importe en cada pata). Universo fijo de 24 perpetuos USDT de Binance con historia desde 2021-01 (BTC ETH BNB SOL XRP DOGE ADA AVAX LINK DOT LTC BCH ETC TRX ATOM XLM FIL UNI NEAR AAVE ALGO VET EOS XTZ): 276 pares. El par BTC/ETH ya falló (§9).",
+      "regla": "Velas de 1 h de Binance (data.binance.vision) y funding real, 2021-01-01 → 2026-11-30. Una sola configuración fija: diferencial s = log A − β·log B con β por MCO en las 720 h anteriores; z con media y desviación de esas mismas 720 h (solo pasado). Entrada |z| ≥ 2 al cierre de la hora, ejecutada a la apertura de la siguiente; salida |z| ≤ 0,5, |z| ≥ 4 (stop) o a las 168 h. Rendimiento por operación = media de las dos patas (mismo importe), menos costes 13 pb ida y vuelta por pata (taker de Hyperliquid + 2 pb por lado) ×1 y ×2, más el funding real. Diseño 2021-01 → 2023-09; validación 2023-10 → 2026-11. Se eligen en diseño los 10 pares con mayor t neta ×1 (≥ 30 operaciones) y SOLO esos se miden en validación, operaciones juntas. Pasa si en validación: media neta ×1 > 0 con t ≥ 2, media neta ×2 > 0, positiva en los últimos 12 meses (desde 2025-12) y no la explican < 30 operaciones; y al revés (10 elegidos en validación, medidos en diseño) media neta ×1 > 0. Se informa también la media de los 276 pares sin elegir (referencia). Cualquier otro parámetro probado después será otra idea.",
+      "estado": "descartada",
+      "resultado": "No pasa (RESULTS §48). 276 pares, 2021-01 → 2026-11. Los 10 elegidos en diseño: en muestra +56,9 pb neto ×1 (n=1.100, t 4,5); en validación −4,1 pb (n=1.159, t −0,3), ×2 −17,1 pb, desde 2025-12 −22,7 pb (n=294). Al revés (elegidos en validación) en diseño −30,2 pb. Todos los pares: bruto −33,1 pb y −18,8 pb en las dos mitades (evidencia, >30.000 operaciones por mitad): la reversión pierde antes de costes todos los años; la separación suele seguir (noticia propia de una moneda). Solo 14 de 276 pares netos > 0 en las dos mitades. El lado contrario (seguir la separación) daría +3,7 pb brutos en el último año: menos que los costes.",
+      "donde": "research/pares.py"
     },
     {
       "id": "flujo-filtro-sucesos",
@@ -827,6 +827,17 @@
       "donde": null,
       "estado": "pendiente",
       "resultado": null
+    },
+    {
+      "id": "pares-con-ancla",
+      "fecha": "2026-12-18",
+      "familia": "pares",
+      "origen": "investigador (revelación de §48: la correlación no es un ancla)",
+      "idea": "Pares solo donde haya un ancla mecánica que obligue al precio a volver: token de staking frente a su base (stETH, wstETH, cbETH frente a ETH; JitoSOL frente a SOL), envueltos (WBTC/cbBTC frente a BTC), o un perpetuo de índice frente a sus componentes en Hyperliquid (xyz:SMH frente a NVDA, AVGO…). Medir cuánto y cuánto tiempo se separan y si la vuelta paga los costes de Hyperliquid.",
+      "regla": null,
+      "estado": "pendiente",
+      "resultado": null,
+      "donde": null
     }
   ]
 }
