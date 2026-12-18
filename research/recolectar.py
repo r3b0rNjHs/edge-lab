@@ -12,6 +12,9 @@ Después, subir la copia (o esperar a la copia de las 04:20 UTC, que hace `git a
 - `dukascopy-fx`: velas horarias (BID) de EURUSD, USDJPY y GBPUSD desde 2004 (Dukascopy no responde al contenedor).
   Escribe fx/<PAR>_<AÑO>.csv (hora UTC, apertura, máximo, mínimo, cierre, volumen) y fx/estado.json con los meses
   ya bajados: cada pasada solo pide los meses que faltan (el mes en curso no existe hasta que acaba).
+- `gdelt-tono`: tono medio diario y número de artículos de la prensa en inglés sobre «bitcoin OR cryptocurrency»
+  desde 2017-06 (API de GDELT; desde el contenedor responde que se pase de cinco en cinco segundos aunque se espere).
+  Escribe gdelt_tono.csv (dia, tono, articulos); cada pasada pide desde el último día completo.
 El investigador lo lee con `research/externos.py` (`bybit_announcements`, `fx_hourly`).
 """
 
@@ -234,11 +237,74 @@ def _save_upbit(out: Path, seen: dict) -> int:
     return len(rows)
 
 
+GDELT = "https://api.gdeltproject.org/api/v2/doc/doc"
+GDELT_Q = "(bitcoin OR cryptocurrency) sourcelang:english"
+
+
+def gdelt_series(get, mode: str, start: datetime, end: datetime) -> dict[str, float]:
+    """Una serie diaria de GDELT (timelinetone o timelinevolraw) entre dos fechas: día AAAA-MM-DD -> valor."""
+    r = get(GDELT, params={"query": GDELT_Q, "mode": mode, "format": "json", "timelinesmooth": 0,
+                           "startdatetime": start.strftime("%Y%m%d%H%M%S"),
+                           "enddatetime": end.strftime("%Y%m%d%H%M%S")}, timeout=60)
+    r.raise_for_status()
+    out = {}
+    for series in r.json().get("timeline", []):
+        for p in series.get("data", []):
+            out[p["date"][:4] + "-" + p["date"][4:6] + "-" + p["date"][6:8]] = float(p["value"])
+        break  # la primera serie: tono medio o número de artículos
+    return out
+
+
+def gdelt_tono(out: Path, get=None, pause: float = 6.0, step_days: int = 90) -> int:
+    """Tono y volumen diarios de GDELT en tramos de 90 días (una petición cada 6 s, como pide GDELT)."""
+    from datetime import timedelta
+    get = get or httpx.get
+    out.mkdir(parents=True, exist_ok=True)
+    f = out / "gdelt_tono.csv"
+    have: dict[str, tuple[float, float]] = {}
+    if f.exists():
+        for line in f.read_text(encoding="utf-8").splitlines()[1:]:
+            d, t, n = line.split(",")
+            have[d] = (float(t), float(n))
+    today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    start = datetime(2017, 6, 1, tzinfo=timezone.utc)
+    if have:
+        start = max(start, datetime.fromisoformat(max(have)).replace(tzinfo=timezone.utc) - timedelta(days=2))
+    new = 0
+    while start < today:
+        end = min(start + timedelta(days=step_days), today)
+        tone = vol = {}
+        for k in range(4):
+            try:
+                tone = gdelt_series(get, "timelinetone", start, end)
+                time.sleep(pause)
+                vol = gdelt_series(get, "timelinevolraw", start, end)
+                time.sleep(pause)
+                break
+            except Exception as e:  # noqa: BLE001
+                print(f"  GDELT {start:%Y-%m-%d}: {type(e).__name__}; espero {30 * (k + 1)} s", flush=True)
+                time.sleep(30 * (k + 1))
+        for d, t in tone.items():
+            if d < today.strftime("%Y-%m-%d"):
+                new += d not in have
+                have[d] = (t, vol.get(d, 0.0))
+        print(f"  {start:%Y-%m-%d} → {end:%Y-%m-%d}: {len(tone)} días", flush=True)
+        start = end
+        if have:  # guarda en cada tramo: si se corta, la siguiente pasada sigue
+            f.write_text("dia,tono,articulos\n" + "".join(f"{d},{t},{n:g}\n" for d, (t, n) in sorted(have.items())),
+                         encoding="utf-8")
+    return new
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("que", choices=["bybit-anuncios", "upbit-avisos", "dukascopy-fx"])
+    ap.add_argument("que", choices=["bybit-anuncios", "upbit-avisos", "dukascopy-fx", "gdelt-tono"])
     ap.add_argument("destino", type=Path)
     a = ap.parse_args()
+    if a.que == "gdelt-tono":
+        n = gdelt_tono(a.destino)
+        print(f"Hecho: {n} días nuevos → {a.destino / 'gdelt_tono.csv'}")
+        return
     if a.que == "dukascopy-fx":
         n = dukascopy_fx(a.destino)
         print(f"Hecho: {n} meses nuevos → {a.destino / 'fx'}")

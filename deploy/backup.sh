@@ -13,6 +13,7 @@ nice -n 10 .venv/bin/python -m edge_lab auditar > /dev/null || fail "el auditor 
 nice -n 10 .venv/bin/python research/recolectar.py bybit-anuncios "$BK_DIR/externos" > /dev/null || fail "recolector de Bybit falló"
 nice -n 10 .venv/bin/python research/recolectar.py upbit-avisos "$BK_DIR/externos" > /dev/null || fail "recolector de Upbit falló"
 nice -n 10 .venv/bin/python research/recolectar.py dukascopy-fx "$BK_DIR/externos" > /dev/null || fail "recolector de divisas falló"
+nice -n 10 .venv/bin/python research/recolectar.py gdelt-tono "$BK_DIR/externos" > /dev/null || fail "recolector de GDELT falló"
 .venv/bin/python -m edge_lab backup "$BK_DIR"
 cd "$BK_DIR"
 git add -A

@@ -759,8 +759,8 @@
       "donde": "research/fomc.py",
       "idea": "Estudio de eventos con el calendario macro, que es la noticia que se sabe de antemano. La deriva previa a la Fed se publicó con datos 1994-2011: comprobar si sigue viva después (2015-2026) en el Nasdaq-100 y el S&P 500 (operables con perpetuos) y si existe en BTC.",
       "regla": "Fechas de las reuniones PROGRAMADAS de la Fed (comunicado a las 14:00 de Nueva York) de 2015-01 a 2026-12, de las páginas de federalreserve.gov; sin las de urgencia. (1) QQQ y SPY con velas diarias de Yahoo: rendimiento del cierre del día anterior al cierre del día de la Fed (lo que se puede operar a las 15:58) frente al resto de días. (2) BTC con velas de 1 h de Coinbase (BTC-USD, desde 2015; cambio de fuente anotado el 18-12 ANTES de ver resultados: Binance empieza en 08-2017 y no llegaría a 80 reuniones): de las 14:00 de Nueva York del día anterior a las 14:00 del día de la Fed (las 24 h previas), y de las 14:00 a las 14:00 del día siguiente (después). Costes: SPY/QQQ 13 pb ida y vuelta (X-Perp: 2 × (0,05 % + medio diferencial)); BTC 13 pb. Pasa una ventana si en LAS DOS mitades (2015-2020 y 2021-2026) la media neta del día de la Fed es > 0 y mayor que la media de los demás días, y t de Welch ≥ 2 en el periodo completo con ≥ 80 reuniones. Si pasa: estrategia en papel en la X-Perp (US500/QQQ) o Hyperliquid. Si no, se apunta como revelación (otra puerta cerrada o abierta).",
-      "estado": "probando",
-      "resultado": null
+      "estado": "probada",
+      "resultado": "§47: no pasa ninguna ventana. SPY/QQQ: la deriva ya no está en bolsa desde 2015. BTC 24 h antes: +0,67 % frente a +0,17 % del resto, neta > 0 en las dos mitades, t 1,64 (< 2): indicio. Puerta: IPC y empleo (más reuniones al año) y más criptos."
     },
     {
       "id": "tono-noticias-btc",
@@ -771,6 +771,17 @@
       "idea": "¿El tono de las noticias sobre cripto anticipa el precio de BTC? Sin pagar modelos: GDELT ya mide el tono de cada artículo.",
       "regla": "Tono medio diario de GDELT para la consulta «bitcoin OR cryptocurrency» en inglés, 2017-06 → 2026-11. Señal de cada día d (con datos hasta el cierre de d, UTC): z = (tono_d − media de los 60 días anteriores) / desviación de esos 60 días. Suceso extremo si z ≤ −2 (miedo) o z ≥ +2 (euforia). Resultado: BTC del cierre UTC de d al cierre de d+1 (y d+3, informativo), costes 13 pb. Dirección (seguir o ir en contra) elegida en la mitad de diseño (2017-06 → 2021-12) para cada lado por separado y probada sin tocar en validación (2022-01 → 2026-11). Pasa un lado si en validación: ≥ 30 sucesos, media neta > 0 y t ≥ 2. También se mide el volumen de noticias (número de artículos, z ≥ 2) como informativo. Si pasa: variante en papel (fuente nueva «tono» en la plantilla de sucesos).",
       "estado": "probando",
+      "resultado": "Pendiente de datos: GDELT bloquea al contenedor; los baja el VPS (research/recolectar.py gdelt-tono, también cada noche en la copia)."
+    },
+    {
+      "id": "macro-previa-cripto",
+      "fecha": "2026-12-18",
+      "familia": "noticias",
+      "origen": "§47 (revelación: la deriva previa a la Fed aparece en BTC)",
+      "donde": null,
+      "idea": "Si BTC sube antes de la Fed, ¿pasa lo mismo antes de otros datos macro que se conocen de antemano y son más frecuentes (IPC y empleo de EE. UU., ~24 al año) y en más criptos (ETH, SOL)? Más casos para salir del indicio.",
+      "regla": null,
+      "estado": "pendiente",
       "resultado": null
     }
   ]

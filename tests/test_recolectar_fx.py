@@ -57,3 +57,30 @@ def test_dukascopy_fx_stops_after_repeated_failures(tmp_path, monkeypatch):
 
     assert R.dukascopy_fx(tmp_path, pairs=("EURUSD",), pause=0, get=get, max_fail=2) == 0
     assert len(calls) == 6  # 2 meses × 3 intentos y para
+
+
+def test_gdelt_tono_writes_daily_csv(tmp_path):
+    from research.recolectar import gdelt_tono
+
+    class R:
+        def __init__(self, mode):
+            self.mode = mode
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            v = -1.5 if self.mode == "timelinetone" else 120
+            return {"timeline": [{"series": "x", "data": [{"date": "20260101T000000Z", "value": v},
+                                                          {"date": "20260102T000000Z", "value": v}]}]}
+
+    calls = []
+
+    def get(url, params=None, timeout=None):
+        calls.append(params["mode"])
+        return R(params["mode"])
+
+    n = gdelt_tono(tmp_path, get=get, pause=0, step_days=4000)
+    lines = (tmp_path / "gdelt_tono.csv").read_text().splitlines()
+    assert lines[0] == "dia,tono,articulos" and lines[1] == "2026-01-01,-1.5,120" and n == 2
+    assert calls[:2] == ["timelinetone", "timelinevolraw"]
