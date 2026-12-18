@@ -64,15 +64,13 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
 **Ahora**
 1. ~~Autonomía: `/estado` de Telegram con el módulo de OKX Europe, y el resumen diario comparando la v10 con su gemelo de OKX
    Europe~~: hecho el 18-12 (también IBS y VIX de SOXL frente a sus X-Perps).
-2. Investigación: **macro antes de los datos** (idea `macro-previa-cripto`): ¿suben las criptos en las 24 h antes del IPC
-   y del dato de empleo de EE. UU., como antes de la Fed (RESULTS §47)? Regla fijada el 18-12; estudio listo
-   (`research/macro_previa.py`). **Esperando** las fechas: bls.gov da 403 también al VPS; vía oficial de FRED (`recolectar.py fred-fechas`, clave gratuita
-   EDGE_FRED_API_KEY en el .env del VPS, la crea el usuario).
+2. ~~Investigación: macro antes de los datos~~: hecho el 18-12 (RESULTS §49): no pasa; el IPC queda como indicio, el empleo
+   va al revés. Abre la idea `inflacion-previa-cripto` (abajo, en Después).
 
 **Cuando haya datos**
 3. Módulo de órdenes reales de microtransacciones en OKX Europe (órdenes maker que se ponen, mueven y cancelan), cuando el
    gemelo `market_maker_v10_xp` lleve días midiendo cuántas órdenes se ejecutan de verdad.
-4. Cerrar el tono de noticias con GDELT completo (RESULTS §48, idea `tono-noticias-btc`) → recordatorio el 22-12.
+4. Cerrar el tono de noticias con GDELT completo (RESULTS §50, idea `tono-noticias-btc`) → recordatorio el 22-12.
 5. Confirmar §39 (altas de contado en Upbit) cuando la copia termine de bajar el historial de avisos.
 
 **Del investigador (apuntado por él o al revisar su PR)**
@@ -88,6 +86,7 @@ nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero 
 - Que el dinero parado haga algo mientras espera: otra estrategia, o el rendimiento del USDC (~3 %, palanca 5b).
 
 **Después**
+- `inflacion-previa-cripto` (§49): los indicios de la Fed y del IPC son de inflación; probar PCE e IPP, o la sorpresa del dato.
 6. Ronda 6b del escáner: más acciones en X-Perps (INTC, AVGO…) midiendo el diferencial en horario de bolsa.
 7. Escáner universal: cada estrategia probada en cada mercado; aprobación por mercado.
 8. Clasificación de sentimiento de noticias sin coste (FinBERT, fuera del VPS).

@@ -803,8 +803,8 @@
       "donde": "research/macro_previa.py · fechas con research/recolectar.py bls-fechas (desde el VPS)",
       "idea": "Si BTC sube antes de la Fed, ¿pasa lo mismo antes de otros datos macro que se conocen de antemano y son más frecuentes (IPC y empleo de EE. UU., ~24 al año) y en más criptos (ETH, SOL)? Más casos para salir del indicio.",
       "regla": "Fechas: todas las publicaciones del IPC (CPI) y del empleo (Employment Situation) de EE. UU. según el archivo de BLS, 2016-01 → hoy, a las 8:30 de Nueva York. Ventana: de 24 h antes a la hora de publicación (velas de 1 h de Coinbase: BTC principal; ETH y SOL como confirmación). Base: las mismas ventanas de 24 h que acaban a las 8:30 NY en días laborables sin dato (ni IPC, ni empleo, ni Fed). Coste: 0,05 % por lado (taker de X-Perps) + 0,03 % de diferencial, 0,16 % ida y vuelta. Tres pruebas en BTC: IPC, empleo y los dos juntos. Pasa una prueba si: (1) la media neta de costes es > 0 en las dos mitades (2016-2020 y 2021-hoy); (2) la media bruta supera a la de la base en las dos mitades; (3) t ≥ 2 de la diferencia con la base en toda la muestra; (4) sobrevive a Benjamini-Hochberg al 10 % sobre las 3 pruebas más las de §47; (5) ETH va en el mismo sentido. Informativo: SOL (desde 2021), las 24 h después del dato y la Fed sumada.",
-      "estado": "pendiente",
-      "resultado": null
+      "estado": "descartada",
+      "resultado": "§49: no pasa. IPC: +0,50 % frente a +0,18 % de la base, neta en las dos mitades y ETH igual, pero t 1,11 (indicio, como la Fed). Empleo: baja (−0,17 %). Juntos se anulan."
     },
     {
       "id": "mm-v10-xperps",
@@ -815,6 +815,17 @@
       "regla": "Misma lógica y parámetros que la v10 salvo dos cambios fijados de antemano: (1) el escáner revisa solo las X-Perps de OKX Europe y exige ≥ 0,5 M$/día de volumen en vez de 5 M$ (el umbral de la palanca 1e: las X-Perps mueven ~10 veces menos); (2) comisiones de la cuenta estándar de X-Perps. Se juzga con las reglas del README de las microtransacciones (≥ 30 días, ≥ 200 operaciones completas, gana tras comisiones). Informativo: rentabilidad frente a la v10 en los mismos días. Si pasa, es la candidata para el primer dinero real de microtransacciones (módulo de órdenes maker de OKX Europe).",
       "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV10XPerp, XPerpScanner) · feed de eea en edge_lab/app.py",
       "estado": "papel",
+      "resultado": null
+    },
+    {
+      "id": "inflacion-previa-cripto",
+      "fecha": "2026-12-18",
+      "familia": "noticias",
+      "origen": "§47 y §49: los dos indicios (Fed e IPC) son de inflación y tipos; el empleo va al revés",
+      "idea": "¿Sube BTC antes de los datos de inflación (IPC, PCE, IPP) y de la Fed, y no antes de los demás? ¿Depende de la sorpresa esperada?",
+      "regla": null,
+      "donde": null,
+      "estado": "pendiente",
       "resultado": null
     }
   ]
