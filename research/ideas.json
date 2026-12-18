@@ -706,6 +706,28 @@
       "regla": "Pendiente de fijar cuando haya cuenta de papel de Interactive Brokers (ROADMAP: pendiente de construir n.º 3).",
       "estado": "pendiente",
       "resultado": null
+    },
+    {
+      "id": "mm-xperps",
+      "fecha": "2026-12-18",
+      "familia": "microtransacciones",
+      "idea": "Palanca 1e (docs/palancas.md): microtransacciones por la vía regulada desde España, las X-Perps de OKX Europe (MiFID II). La API pública da 274 X-Perps, incluidas monedas pequeñas. Comisión estándar de X-Perps: 0,02 % maker y 0,05 % taker (web de OKX Europe), así que el spread mínimo sigue en 12 pb (3× las dos de maker). Foto del 18-12: 8 con ≥ 12 pb y ≥ 0,5 M$/día (NOT, WLD, CAP, TRUMP, ADA, PIEVERSE, ZK, FET). Medir antes de construir.",
+      "regla": "Medidor en el VPS (tabla xperp_spread de la grabadora): cada 10 min, mejor compra y venta de las 274 X-Perps y del perpetuo global USDT-SWAP de la misma moneda. Revisión el 28-12-2026 con research/xperp_spreads.py sobre los días completos (≥ 5). Una X-Perp «sirve» si tiene ≥ 0,5 M$/día de media y spread ≥ 12 pb en ≥ 30 % de las fotos. Se construye una versión de microtransacciones en papel sobre X-Perps solo si sirven ≥ 3 monedas. Si no, descartada y se apunta en el MAPA. El cociente con el spread del perpetuo global es informativo. Fijada antes de tener datos.",
+      "estado": "pendiente",
+      "resultado": null,
+      "donde": null,
+      "origen": "palanca 1e (18-12)"
+    },
+    {
+      "id": "ibs-xperps",
+      "fecha": "2026-12-18",
+      "familia": "ibs",
+      "idea": "Palanca 1d: las mismas IBS que ya pasaron (QQQ IBS < 0,3, RESULTS §21-22; SOXL IBS < 0,1, RESULTS §41) ejecutadas en las X-Perps de OKX Europe, la vía regulada desde España, en paralelo a sus versiones de Hyperliquid. Diferencial del 18-12: QQQ 4,5 pb, SOXL 2,4 pb. Comisión taker 0,05 % (frente a 0,009 % del modo crecimiento de Hyperliquid).",
+      "regla": "Sin parámetros nuevos: la regla de cada versión de Hyperliquid, con ejecución taker a las 15:58:30 de Nueva York contra el libro real de la X-Perp, comisión 0,05 % por lado, funding real de OKX y lotes reales del contrato. No opera si el precio medio se separa > 1 % del índice de OKX. Mismos criterios de éxito que su versión de Hyperliquid (QQQ ≥ 30 operaciones, SOXL ≥ 20). Revisión a la vez que ellas: se comparan las dos vías en neto; la X-Perp vale si su media por operación es > 0 y no queda por debajo de la de Hyperliquid en más de 0,1 % por operación.",
+      "estado": "en papel",
+      "resultado": null,
+      "donde": "edge_lab/strategies/ibs_xperp.py",
+      "origen": "palanca 1d (18-12)"
     }
   ]
 }
