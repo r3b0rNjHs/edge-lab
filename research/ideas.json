@@ -739,6 +739,17 @@
       "regla": "Mismo protocolo que §24 y §41 sin tocar nada: 60 % diseño / 40 % validación, Benjamini-Hochberg al 10 % sobre TODOS los pares confirmatorios de las rondas 1-6 juntas, aprobado = FDR + diseño > 0 + validación > mantener; después robust.py (t de momento > 2, costes ×3 > mantener y > 0, Sharpe > 0 en los tres tercios). Pares con < 3 años de validación: solo exploratorios. Coste por lado = comisión taker 0,05 % + medio diferencial de la foto de la API del 18-12 a las 02:23 UTC, con la bolsa de EE. UU. cerrada (más ancho que a las 15:58 de Nueva York: prudente). Mapeo a Yahoo: el mismo ticker salvo BRKB→BRK-B, SAMSUNG→005930.KS, SKHYNIX/SKHY→000660.KS, SOFTBANK→9984.T, XIAOMI→1810.HK, US100→^NDX, US500→^GSPC, materias a sus futuros (XAU→GC=F, XAG→SI=F, CL→CL=F, BZ→BZ=F, XCU→HG=F, XPD→PA=F, XPT→PL=F); sin historia en Yahoo (empresas privadas) se quedan fuera. Un robusto de la ronda 6 pasa a papel solo si además (research/xperp_check.py): réplica de la X-Perp frente al subyacente con velas diarias de OKX desde su lanzamiento (correlación diaria ≥ 0,95, ≥ 60 días) y la rentabilidad anual de validación menos exposición × funding anual medio de la X-Perp (últimos 100 periodos) sigue > 0. Si alguno no pasa solo por el coste, se puede repetir como ronda 6b con el diferencial medido en sesión por la grabadora (xperp_spread), contando también en la corrección. Sesgo de supervivencia: por eso cuenta la prueba de momento.",
       "estado": "papel",
       "resultado": "§45: 1.461 pares, 38 aprobados, 5 robustos (SOXL IBS y VIX, TTWO Bollinger y RSI(2), NOW VIX). SOXL pasa réplica (0,998) y funding → papel vix_xp_soxl (el IBS ya estaba como ibs_xp_soxl). TTWO y NOW: < 60 días de X-Perp, se repite el 01-03-2027. Aviso: el IBS de QQQ en X-Perp no es robusto (costes ×3 → −0,12)."
+    },
+    {
+      "id": "flujo-filtro-sucesos",
+      "fecha": "2026-12-18",
+      "familia": "sucesos",
+      "origen": "docs/flujo_corto_plazo.md, paso 1 (mejora 6; pedido por el usuario el 17-12)",
+      "donde": "edge_lab/events.py (parámetros flujo_h y flujo_contra_max) · variantes s003-s006 del genoma",
+      "idea": "El flujo de las últimas horas no da dinero por sí solo (§37), pero puede servir para no entrar en un suceso cuando la moneda viene fuerte en contra. Encaja sobre todo en los desbloqueos (§34: la mitad reciente la hunden unas pocas subidas fuertes de monedas que se cortaban) y en el funding extremo (§32: no ponerse en contra de una subida que sigue). Se prueba solo hacia delante, en parejas: la misma variante sin filtro (control) y con filtro.",
+      "regla": "Cuatro variantes del genoma desde el despliegue, sin tocar después: s003 desbloqueo corto (umbral 1 %, D−7 → D+2, cubierto con BTC, OKX) sin filtro; s004 = s003 con flujo_h 72 y flujo_contra_max 0,10 (no corta si la moneda subió ≥ 10 % en 72 h); s005 funding «contra» (umbral 0,2 % por 8 h, 72 h, OKX) sin filtro; s006 = s005 con flujo_h 24 y flujo_contra_max 0,10. Cada variante se juzga con las reglas fijas del torneo para sucesos. Además, el filtro VALE (se puede añadir a las estrategias de sucesos) solo si, cuando su control tenga ≥ 40 sucesos cerrados: (a) la media neta por suceso con filtro > la del control, y (b) los sucesos que el filtro apartó tienen en el control una media neta < 0 con ≥ 5 casos. Si no, se descarta y se apunta en el MAPA. Fijada el 18-12-2026 antes de ver ningún suceso con filtro.",
+      "estado": "papel",
+      "resultado": null
     }
   ]
 }
