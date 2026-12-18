@@ -38,6 +38,37 @@ Fuentes: [guiafiscal](https://guiafiscal.es/irpf/exchanges-cripto-regulados-espa
 [coinperps España](https://www.coinperps.com/learn/best-crypto-exchanges-spain) ·
 [airdropalert Hyperliquid](https://airdropalert.com/blogs/hyperliquid-restricted-countries/)
 
+**Comprobación del 18-12-2026 (OKX Europe y perpetuos en España).** Sigue sin fuente primaria (la web de la CNMV y
+el comunicado de ESMA no se pudieron leer desde aquí): son prensa y agregadores, pero coinciden.
+- **OKX Europe** (OKX Europe Limited, MiCA en Malta, pasaporte a España desde el 27-11-2025): contado y OTC. Los
+  derivados van por otra entidad, **OKX Europe Markets Ltd** (MiFID II, MFSA), con las **X-Perps** desde el 15-04-2026:
+  futuros con vencimiento a 5 años y funding cada 8 h (en la práctica, perpetuos), **apalancamiento máximo 10×**, test
+  de conveniencia y **una lista corta**: ~15 cripto grandes (BTC, ETH, SOL, BNB, HYPE, LINK, TAO, TRX…) y, desde 06-2026,
+  las 7 grandes de EE. UU., oro, plata, petróleo, SPY y QQQ. Su director dijo que los perpetuos «no pueden existir»
+  bajo MiFID II porque serían CFD.
+- **Perpetuos en España:** según prensa especializada, la CNMV trata los perpetuos para minoristas como CFD
+  (apalancamiento máximo 2× en cripto y límites de publicidad). **Sin verificar en la CNMV.**
+- **Hyperliquid:** sin licencia MiCA (registro de ESMA, 24-11-2026), sin aviso de la CNMV encontrado; avisos o listas
+  de Singapur (MAS), Hong Kong (SFC) y, según una fuente, Reino Unido (FCA). La obligación de licencia es del que presta
+  el servicio, no del usuario, pero **no hay ninguna protección** si algo sale mal y puede cerrar cuentas por país.
+
+**Lo que cambia para nosotros:**
+1. **Las microtransacciones no son operables tal como están:** van sobre perpetuos de OKX de monedas pequeñas
+   (JELLYJELLY, CAP, O…), que **no existen en OKX Europe**. Con dinero real desde España solo cabrían en Hyperliquid
+   (palanca 1c, revisión del 24-12) o en las pocas X-Perps grandes, donde el diferencial es mínimo.
+2. **IBS Nasdaq-100 y S&P 500** podrían ir por la vía regulada (X-Perps de QQQ y SPY en OKX Europe) en vez de por
+   Hyperliquid: propuesta **1d**, medir diferencial, funding y comisión de esas X-Perps (si la API pública los da).
+3. Todo lo de Hyperliquid (IBS SMH, SOXL, Alibaba, VIX…) depende de aceptar operar en una plataforma sin licencia:
+   **decisión del usuario** antes del dinero real, con el capital pequeño que fije.
+
+Fuentes del 18-12: [eumica OKX](https://eumica.com/exchange/okx) · [eumica Hyperliquid](https://eumica.com/exchange/hyperliquid) ·
+[Cointelegraph X-Perps](https://cointelegraph.com/news/okx-europex-perps-regulated-crypto-derivatives) ·
+[Business Wire X-Perps acciones y materias](https://www.businesswire.com/news/home/20260609760528/en/OKX-Launches-X-Perps-on-the-Magnificent-7-Stocks-Gold-Silver-and-Oil-for-European-Traders) ·
+[OKX X-Perps nuevos pares](https://www.okx.com/en-eu/learn/x-perps-new-pairs-tao-bnb-hype-link-trx-may-2026) ·
+[Ledger Insights](https://www.ledgerinsights.com/okx-launches-x-perps-on-us-stocks-in-eu-despite-esma-pushback-on-perpetuals/) ·
+[The Block: Hyperliquid y MiCA](https://www.theblock.co/news/regulation/2026-10-01-hyperliquid-circle-mica-review-417452) ·
+[criptohacienda: lista MiCA en España](https://criptohacienda.com/blog/exchanges-licencia-mica-espana-listado-cnmv)
+
 **Consecuencia:** Binance, Bybit y MEXC sirven como **fuentes de datos y de sucesos**, no como sitio donde operar. El papel
 debe parecerse a donde se puede cobrar: **Hyperliquid** (y OKX Europe cuando se compruebe qué ofrece).
 
@@ -47,7 +78,10 @@ debe parecerse a donde se puede cobrar: **Hyperliquid** (y OKX Europe cuando se 
   nuevas pronto. ~~Binance como segundo exchange de papel~~: descartado, no se puede operar desde España.
 - **1a-antigua. Binance como segundo exchange de papel** para las variantes de sucesos (parámetro `exchange`): casi 7 de cada
   8 monedas anunciadas por Binance no tienen perpetuo en OKX (§33). Más casos y más volumen.
-- **1b. HECHA (17-12):** tabla de arriba. Falta confirmar en el registro de la CNMV qué ofrece OKX Europe.
+- **1b. HECHA (17-12, ampliada el 18-12):** tabla de arriba y comprobación de OKX Europe. Falta la fuente primaria
+  (registro de la CNMV y comunicado de ESMA sobre perpetuos), que hay que mirar a mano en el navegador.
+- **1d. Nueva (18-12): X-Perps de OKX Europe como vía regulada** para IBS Nasdaq-100 y S&P 500 (y quizá oro): medir
+  diferencial, funding y comisión, y si cuadran, papel en paralelo al de Hyperliquid.
 - **1c. Medir cada estrategia en el exchange donde le sale más barata o tiene más liquidez**, no solo en OKX.
 
 ## 2. Comisiones
