@@ -80,6 +80,9 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
 **Sacar más partido a la v10 (ideas del 18-12, el usuario quiere mirarlas)**: opera solo el ~8 % del tiempo porque casi
 nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero está parado.
 - Buscar en más sitios: además del gemelo de OKX Europe y de Hyperliquid, Binance y Bybit desde el VPS.
+- Contado de OKX Europe (pregunta del usuario, 18-12): la v10 solo mira los 573 perpetuos de OKX global. En el contado de
+  OKX Europe (1.082 pares) una foto del 18-12 daba 1 par con la regla de la v10 y 20 con ≥ 0,5 M$/día (24 en perpetuos).
+  Pegas: comisión ~4× (≈ 0,16 % ida y vuelta, confirmar) y solo se vende lo que se tiene. Propuesta: gemelo en papel.
 - Ser menos exigente: una versión aparte con spread ≥ 0,10 % (más ocasiones, menos margen), sin tocar la v10.
 - Más monedas a la vez (hoy máximo 3; casi nunca llega: poco efecto esperado).
 - Que el dinero parado haga algo mientras espera: otra estrategia, o el rendimiento del USDC (~3 %, palanca 5b).
