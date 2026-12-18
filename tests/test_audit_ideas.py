@@ -126,3 +126,13 @@ def test_lab_view_for_dashboard(tmp_path):
     assert lab["reviews"]["market_maker_v4"]["date"] == "2027-01-14"
     assert lab["reviews"]["ibs_hl_intc"]["date"] == "2027-09-15"
     json.dumps(lab, default=float)
+
+
+def test_attribution_tolerates_missing_entry_time():
+    """Algunas operaciones antiguas de la rejilla no tienen hora de entrada: la auditoría no debe romperse (18-12)."""
+    from edge_lab.audit import attribution
+    trips = [{"strategy": "grid", "inst": "ETH-USDT", "entry_ts": None, "exit_ts": 1000.0, "net_ret": -0.01,
+              "note": "escalón 6→7"}] + [
+        {"strategy": "grid", "inst": "ETH-USDT", "entry_ts": 100.0 * i, "exit_ts": 100.0 * i + 50, "net_ret": 0.002,
+         "note": "escalón"} for i in range(1, 6)]
+    attribution(trips)  # no lanza

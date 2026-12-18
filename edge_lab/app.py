@@ -453,8 +453,13 @@ class App:
                     evs = await self.event_hub.step(time.time(), needs, watch, hl)
                     for inst in set().union(*(s.due(evs, time.time()) for s in live)):
                         await self.event_hub.daily_vol(inst, time.time())
+                    for s in live:  # filtro de flujo: rendimiento de las últimas horas de las monedas en las que toca entrar
+                        if "flujo_h" in s.p:
+                            for inst in s.due(evs, time.time()):
+                                await self.event_hub.past_move(inst, time.time(), s.p["flujo_h"])
                     for s in live:
-                        s.process(evs, self.event_hub.prices, self.event_hub.funding, time.time(), self.event_hub.vols)
+                        s.process(evs, self.event_hub.prices, self.event_hub.funding, time.time(), self.event_hub.vols,
+                                  self.event_hub.moves)
             except Exception:  # noqa: BLE001
                 log.exception("error en los sucesos del genoma")
             await asyncio.sleep(60)

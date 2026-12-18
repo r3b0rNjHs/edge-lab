@@ -12,6 +12,9 @@ Después, subir la copia (o esperar a la copia de las 04:20 UTC, que hace `git a
 - `dukascopy-fx`: velas horarias (BID) de EURUSD, USDJPY y GBPUSD desde 2004 (Dukascopy no responde al contenedor).
   Escribe fx/<PAR>_<AÑO>.csv (hora UTC, apertura, máximo, mínimo, cierre, volumen) y fx/estado.json con los meses
   ya bajados: cada pasada solo pide los meses que faltan (el mes en curso no existe hasta que acaba).
+- `gdelt-tono`: tono medio diario y número de artículos de la prensa en inglés sobre «bitcoin OR cryptocurrency»
+  desde 2017-06 (API de GDELT; desde el contenedor responde que se pase de cinco en cinco segundos aunque se espere).
+  Escribe gdelt_tono.csv (dia, tono, articulos); cada pasada pide desde el último día completo.
 El investigador lo lee con `research/externos.py` (`bybit_announcements`, `fx_hourly`).
 """
 
@@ -234,11 +237,102 @@ def _save_upbit(out: Path, seen: dict) -> int:
     return len(rows)
 
 
+GDELT = "https://api.gdeltproject.org/api/v2/doc/doc"
+GDELT_Q = "(bitcoin OR cryptocurrency) sourcelang:english"
+
+
+def gdelt_series(get, mode: str, start: datetime, end: datetime) -> dict[str, float]:
+    """Una serie diaria de GDELT (timelinetone o timelinevolraw) entre dos fechas: día AAAA-MM-DD -> valor."""
+    r = get(GDELT, params={"query": GDELT_Q, "mode": mode, "format": "json", "timelinesmooth": 0,
+                           "startdatetime": start.strftime("%Y%m%d%H%M%S"),
+                           "enddatetime": end.strftime("%Y%m%d%H%M%S")}, timeout=60)
+    r.raise_for_status()
+    out = {}
+    for series in r.json().get("timeline", []):
+        for p in series.get("data", []):
+            out[p["date"][:4] + "-" + p["date"][4:6] + "-" + p["date"][6:8]] = float(p["value"])
+        break  # la primera serie: tono medio o número de artículos
+    return out
+
+
+def gdelt_tono(out: Path, get=None, pause: float = 10.0, step_days: int = 90, waits=(60, 120, 240, 300)) -> int:
+    """Tono y volumen diarios de GDELT en tramos de 90 días. Cada serie se pide por separado, con una pausa de 10 s
+    entre peticiones; si GDELT corta (429), se espera y se reintenta. Solo se piden los tramos con huecos, así que
+    cada pasada rellena lo que faltó en la anterior. Un dato que falta se guarda vacío, nunca como 0."""
+    from datetime import timedelta
+    get = get or httpx.get
+    out.mkdir(parents=True, exist_ok=True)
+    f = out / "gdelt_tono.csv"
+    tone: dict[str, float] = {}
+    vol: dict[str, float] = {}
+    if f.exists():
+        for line in f.read_text(encoding="utf-8").splitlines()[1:]:
+            d, t, n = (line.split(",") + ["", ""])[:3]
+            if t:
+                tone[d] = float(t)
+            if n and float(n) > 0:  # las pasadas antiguas guardaban 0 cuando faltaba el dato
+                vol[d] = float(n)
+    today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    last = today.strftime("%Y-%m-%d")
+    before = len(tone) + len(vol)
+
+    def save() -> None:
+        days = sorted(set(tone) | set(vol))
+        f.write_text("dia,tono,articulos\n" + "".join(
+            f"{d},{tone.get(d, '')},{vol[d]:g}\n" if d in vol else f"{d},{tone.get(d, '')},\n" for d in days),
+            encoding="utf-8")
+
+    def fetch(mode: str, start: datetime, end: datetime) -> dict[str, float]:
+        for k, w in enumerate((0,) + tuple(waits)):
+            if w:
+                print(f"  GDELT {mode} {start:%Y-%m-%d}: corta; espero {w} s", flush=True)
+                time.sleep(w)
+            try:
+                r = gdelt_series(get, mode, start, end)
+                time.sleep(pause)
+                return r
+            except Exception:  # noqa: BLE001
+                continue
+        return {}
+
+    start = datetime(2017, 6, 1, tzinfo=timezone.utc)
+    while start < today:
+        end = min(start + timedelta(days=step_days), today)
+        days = [(start + timedelta(days=i)).strftime("%Y-%m-%d") for i in range((end - start).days)]
+        days = [d for d in days if d < last]
+        got = []
+        for mode, store in (("timelinetone", tone), ("timelinevolraw", vol)):
+            if any(d not in store for d in days):
+                vals = fetch(mode, start, end)
+                for d, v in vals.items():
+                    if d < last and (mode == "timelinetone" or v > 0):
+                        store[d] = v
+                got.append(f"{mode[8:]} {len(vals)}")
+        if got:
+            print(f"  {start:%Y-%m-%d} → {end:%Y-%m-%d}: " + ", ".join(got), flush=True)
+            save()  # en cada tramo: si se corta, la siguiente pasada sigue
+        start = end
+    miss_t = sum(1 for d in _days_between("2017-06-01", last) if d not in tone)
+    print(f"  días sin tono: {miss_t} · sin número de artículos: "
+          f"{sum(1 for d in _days_between('2017-06-01', last) if d not in vol)}", flush=True)
+    return len(tone) + len(vol) - before
+
+
+def _days_between(a: str, b: str) -> list[str]:
+    from datetime import date, timedelta
+    d0, d1 = date.fromisoformat(a), date.fromisoformat(b)
+    return [(d0 + timedelta(days=i)).isoformat() for i in range((d1 - d0).days)]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("que", choices=["bybit-anuncios", "upbit-avisos", "dukascopy-fx"])
+    ap.add_argument("que", choices=["bybit-anuncios", "upbit-avisos", "dukascopy-fx", "gdelt-tono"])
     ap.add_argument("destino", type=Path)
     a = ap.parse_args()
+    if a.que == "gdelt-tono":
+        n = gdelt_tono(a.destino)
+        print(f"Hecho: {n} datos nuevos → {a.destino / 'gdelt_tono.csv'}")
+        return
     if a.que == "dukascopy-fx":
         n = dukascopy_fx(a.destino)
         print(f"Hecho: {n} meses nuevos → {a.destino / 'fx'}")

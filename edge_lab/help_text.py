@@ -18,6 +18,7 @@ comparar · compara las versiones de microtransacciones
 calendario · fechas de revisión pendientes y qué ejecutar ese día
 cerebro [estado|etiquetar|sombra] · memoria del cerebro y su prueba a la sombra
 auditar · auditoría con reglas fijas: puntos débiles y fuertes
+avisar "texto" · manda un aviso por Telegram (lo usa la copia nocturna si algo falla)
 ideas · registro de lo probado y lo pendiente
 marcador · propuestas del investigador y si ganan a su base
 genoma · variantes del genoma y cómo van en el torneo

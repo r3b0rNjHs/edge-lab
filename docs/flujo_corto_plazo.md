@@ -47,6 +47,9 @@ pasado.
 
 1. **Como filtro dentro de otra estrategia.** No entrar en un suceso (desbloqueo, funding) si el flujo de las horas
    previas va fuerte en contra. Se prueba hacia delante como variante del genoma, no con los datos ya mirados.
+   **En marcha (18-12):** parámetros `flujo_h` y `flujo_contra_max` en la plantilla de sucesos y cuatro variantes en
+   parejas (s003/s004 desbloqueos, s005/s006 funding extremo), con y sin filtro. Regla en ideas.json,
+   `flujo-filtro-sucesos`. El genoma admite como mucho 3 variantes nuevas al día: s006 puede entrar un día después.
 2. **Con órdenes límite.** Con 4-6 pb de costes en vez de 20, los ±5-15 pb dejarían de ser imposibles. Probar la
    reversión de 24 h con órdenes límite sobre datos nuevos.
 3. **Para el tamaño, no para la dirección.** La volatilidad de las últimas horas sí anticipa la de las siguientes: ya

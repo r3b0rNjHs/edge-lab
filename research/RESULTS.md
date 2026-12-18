@@ -988,3 +988,23 @@ meses, +0,6 pb en BTC, +1,7 en ETH y +0,7 en la cesta (t < 0,4). La hora de 14 h
 la más conocida (la de las 21-23 h) ha desaparecido en el último año, igual que los listados de Binance (§33): lo
 publicado caduca. Como mucho sirve como **momento de ejecución** dentro de otra estrategia (no comprar a las 14 h, no
 vender a las 21 h), con un efecto de pocos pb.
+## 47. Deriva previa a la Fed (18-12-2026) — `research/fomc.py`
+
+Idea `fomc-deriva`, regla fijada antes (commit ebc5f0d; la fuente de BTC se cambió a Coinbase en 2f8bb25 antes de
+ver resultados, porque Binance no llega a 80 reuniones). (§46 queda para el PR del investigador del 18-12.)
+96 reuniones programadas de la Fed (2015-2026, federalreserve.gov, sin las de urgencia; `research/fomc_fechas.csv`).
+Costes 13 pb ida y vuelta.
+
+| Ventana | Día de la Fed (bruto) | Resto | t | 2015-2020 neta | 2021-2026 neta | Veredicto |
+|---|---|---|---|---|---|---|
+| SPY, cierre → cierre | +0,01 % | +0,05 % | −0,34 | −0,14 % | −0,11 % | no pasa |
+| QQQ, cierre → cierre | +0,18 % | +0,07 % | +0,75 | −0,02 % | +0,11 % | no pasa |
+| BTC, 24 h antes (14:00 → 14:00 NY) | **+0,67 %** | +0,17 % | **+1,64** | **+0,61 %** | **+0,46 %** | no pasa (t < 2) |
+| BTC, 24 h después | −0,06 % | +0,17 % | −0,53 | +0,49 % | −0,88 % | no pasa |
+
+**Revelación:** la deriva previa a la Fed **ya no está en la bolsa** (SPY: nada desde 2015, como se vio publicada en
+1994-2011 y luego desaparecer), pero **aparece en BTC**: las 24 h antes de cada reunión suben +0,67 % de media, unas
+cuatro veces lo normal, y gana neta en las dos mitades. Con 8 reuniones al año, t = 1,64 no llega al listón: es un
+**indicio**. Una prueba hacia delante tardaría años (≥ 40 reuniones). Puerta: lo mismo con otros datos macro que se
+saben de antemano y son más frecuentes (IPC y empleo de EE. UU., ~24 al año), y con más criptos (ETH, SOL) para tener
+más casos. Después de la reunión, desde 2021, BTC tiende a bajar (−0,75 % bruto): «comprar el rumor, vender la noticia».

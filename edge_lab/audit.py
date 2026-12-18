@@ -72,9 +72,12 @@ def _side(note: str | None) -> str:
 DIMENSIONS = {
     "motivo de cierre": lambda r: _reason(r["note"]),
     "moneda": lambda r: r["inst"],
-    "hora UTC": lambda r: f"{datetime.fromtimestamp(r['entry_ts'], timezone.utc).hour:02d} h",
+    # algunas operaciones antiguas de la rejilla no tienen hora de entrada: se agrupan aparte, sin romper la auditoría
+    "hora UTC": lambda r: (f"{datetime.fromtimestamp(r['entry_ts'], timezone.utc).hour:02d} h"
+                           if r["entry_ts"] is not None else "—"),
     "lado": lambda r: _side(r["note"]),
-    "duración": lambda r: _hold_bucket((r["exit_ts"] or r["entry_ts"]) - r["entry_ts"]),
+    "duración": lambda r: (_hold_bucket((r["exit_ts"] or r["entry_ts"]) - r["entry_ts"])
+                           if r["entry_ts"] is not None else "—"),
 }
 
 
@@ -213,7 +216,7 @@ def run(data_dir: Path, now: float, labels: dict | None = None) -> dict:
         names = ", ".join(lab(x["strategy"]) for x in g)
         findings.append(_f("pérdida grande", "alta", r["strategy"],
                            f"{r['inst']} {min(x['net_ret'] for x in g):+.2%} ({_reason(r['note'])}, "
-                           f"{_hold_bucket(r['exit_ts'] - r['entry_ts'])}, "
+                           f"{_hold_bucket(r['exit_ts'] - r['entry_ts']) if r['entry_ts'] is not None else 'duración —'}, "
                            f"{datetime.fromtimestamp(r['exit_ts'], timezone.utc):%d/%m %H:%M} UTC) en {names}",
                            len(g), "indicio", inst=r["inst"], strategies=[x["strategy"] for x in g]))
     # puntos débiles: el mismo en muchas estrategias es un patrón común (un solo hallazgo); el resto, por estrategia
@@ -263,7 +266,8 @@ def run(data_dir: Path, now: float, labels: dict | None = None) -> dict:
     starts = [e for e in ev if "laboratorio iniciado" in (e["message"] or "")]
     tables["health"] = {"errors_24h": len(errors), "restarts_24h": len(starts)}
     if errors:
-        findings.append(_f("salud", "alta", None, f"{len(errors)} errores en 24 h. Último: {errors[-1]['message'][:140]}",
+        findings.append(_f("salud", "alta", None, f"{len(errors)} errores en 24 h. Último: {lab(errors[-1]['strategy']) + ': ' if errors[-1]['strategy'] else ''}"
+                           f"{errors[-1]['message'][:140]}",
                            len(errors)))
     if len(starts) >= 3:
         findings.append(_f("salud", "media", None, f"{len(starts)} reinicios del laboratorio en 24 h", len(starts)))
