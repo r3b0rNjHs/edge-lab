@@ -43,8 +43,9 @@ el comunicado de ESMA no se pudieron leer desde aquí): son prensa y agregadores
 - **OKX Europe** (OKX Europe Limited, MiCA en Malta, pasaporte a España desde el 27-11-2025): contado y OTC. Los
   derivados van por otra entidad, **OKX Europe Markets Ltd** (MiFID II, MFSA), con las **X-Perps** desde el 15-04-2026:
   futuros con vencimiento a 5 años y funding cada 8 h (en la práctica, perpetuos), **apalancamiento máximo 10×**, test
-  de conveniencia y **una lista corta**: ~15 cripto grandes (BTC, ETH, SOL, BNB, HYPE, LINK, TAO, TRX…) y, desde 06-2026,
-  las 7 grandes de EE. UU., oro, plata, petróleo, SPY y QQQ. Su director dijo que los perpetuos «no pueden existir»
+  de conveniencia. La prensa hablaba de una lista corta, pero **la API pública de OKX (eea.okx.com, 18-12) da 274
+  X-Perps** (`<MONEDA>-USD_UM_XPERP-31xxxx`, vencimiento en 2031): cripto grandes y **también monedas pequeñas** (NOT,
+  WLD, CAP, ADA, ACT, AEON, ZK…), acciones (NVDA, AAPL, AMD, ASML, INTC, TSLA…), SOXL, SPY, QQQ, oro… Su director dijo que los perpetuos «no pueden existir»
   bajo MiFID II porque serían CFD.
 - **Perpetuos en España:** según prensa especializada, la CNMV trata los perpetuos para minoristas como CFD
   (apalancamiento máximo 2× en cripto y límites de publicidad). **Sin verificar en la CNMV.**
@@ -53,11 +54,14 @@ el comunicado de ESMA no se pudieron leer desde aquí): son prensa y agregadores
   el servicio, no del usuario, pero **no hay ninguna protección** si algo sale mal y puede cerrar cuentas por país.
 
 **Lo que cambia para nosotros:**
-1. **Las microtransacciones no son operables tal como están:** van sobre perpetuos de OKX de monedas pequeñas
-   (JELLYJELLY, CAP, O…), que **no existen en OKX Europe**. Con dinero real desde España solo cabrían en Hyperliquid
-   (palanca 1c, revisión del 24-12) o en las pocas X-Perps grandes, donde el diferencial es mínimo.
-2. **IBS Nasdaq-100 y S&P 500** podrían ir por la vía regulada (X-Perps de QQQ y SPY en OKX Europe) en vez de por
-   Hyperliquid: propuesta **1d**, medir diferencial, funding y comisión de esas X-Perps (si la API pública los da).
+1. **Las microtransacciones SÍ podrían tener versión regulada.** Foto del 18-12 (tickers de las 274 X-Perps, volumen
+   total ~585 M$/día, mediana del diferencial 35 pb): **8 con diferencial ≥ 12 pb y ≥ 0,5 M$/día**, justo el terreno de
+   las microtransacciones: NOT 16 pb (4,8 M$), WLD 22 (3,0), CAP 22 (1,8), TRUMP 17 (1,6), ADA 15 (1,4), PIEVERSE 22
+   (1,3), ZK 60 (0,8), FET 18 (0,7). Es una foto de un instante: hay que grabarla días (propuesta **1e**). Falta saber
+   la comisión de maker de OKX Europe Markets y si el libro de las X-Perps se mueve igual que el del perpetuo global.
+2. **IBS:** en X-Perps, QQQ 4,5 pb de diferencial (0,7 M$/día), SPY 14 pb (0,3 M$), SOXL 2,4 pb (7,4 M$), NVDA 1,5 pb
+   (7,8 M$), INTC 5 pb. **SOXL y QQQ caben**; SPY es caro para 100 € de ida y vuelta, LITE (38 pb) no. Propuesta
+   **1d**: papel de IBS SOXL y QQQ por X-Perps en paralelo a Hyperliquid.
 3. Todo lo de Hyperliquid (IBS SMH, SOXL, Alibaba, VIX…) depende de aceptar operar en una plataforma sin licencia:
    **decisión del usuario** antes del dinero real, con el capital pequeño que fije.
 
@@ -80,8 +84,11 @@ debe parecerse a donde se puede cobrar: **Hyperliquid** (y OKX Europe cuando se 
   8 monedas anunciadas por Binance no tienen perpetuo en OKX (§33). Más casos y más volumen.
 - **1b. HECHA (17-12, ampliada el 18-12):** tabla de arriba y comprobación de OKX Europe. Falta la fuente primaria
   (registro de la CNMV y comunicado de ESMA sobre perpetuos), que hay que mirar a mano en el navegador.
-- **1d. Nueva (18-12): X-Perps de OKX Europe como vía regulada** para IBS Nasdaq-100 y S&P 500 (y quizá oro): medir
-  diferencial, funding y comisión, y si cuadran, papel en paralelo al de Hyperliquid.
+- **1d. Nueva (18-12): X-Perps de OKX Europe como vía regulada** para IBS (SOXL y QQQ caben por diferencial; SPY no):
+  medir funding y comisión, y si cuadran, papel en paralelo al de Hyperliquid.
+- **1e. Nueva (18-12): microtransacciones sobre X-Perps.** Grabar unos días el diferencial y el volumen de las X-Perps
+  de monedas pequeñas (con la grabadora o un medidor como el de Hyperliquid) y, si el terreno aguanta, una versión de
+  microtransacciones en papel sobre ellas: sería la única vía regulada desde España para la estrategia que más se mueve.
 - **1c. Medir cada estrategia en el exchange donde le sale más barata o tiene más liquidez**, no solo en OKX.
 
 ## 2. Comisiones
