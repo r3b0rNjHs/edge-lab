@@ -899,3 +899,28 @@ El mejor, volatilidad objetivo en USD/JPY: Sharpe de validación 0,46 frente a 0
 limpios no queda ninguna reversión ni tendencia diaria aprovechable en las tres divisas grandes después de costes.
 **Puerta cerrada:** divisas diarias con las familias del escáner. Si se vuelve a ellas, que sea con otra idea (por ejemplo
 el carry: cobrar la diferencia de tipos con el funding del perpetuo), no con más parámetros.
+
+## 44. Carry en divisas con el funding de Hyperliquid (18-12-2026) — `research/fx_carry.py`
+
+Idea `carry-divisas-hl`, regla fijada antes (commit d685b86): pasa a papel solo si pasan A y B.
+
+**A) Carry clásico 2004-2026** (Dukascopy diario + tipos interbancarios a 3 meses de FRED, con un mes de retraso):
+| Par | Diferencial medio | Anual | Sharpe |
+|---|---|---|---|
+| EUR/USD | 1,20 % | +0,65 % | 0,08 |
+| USD/JPY | 1,79 % | +1,08 % | 0,11 |
+| GBP/USD | 0,79 % | −2,67 % | −0,30 |
+Cartera: validación (09-2017 →) +1,7 % al año, Sharpe 0,30, t mensual 0,96, tercios 0,03 / −0,44 / 0,23 → **no pasa**.
+En las tres divisas grandes el diferencial es pequeño y el movimiento del cambio se lo come.
+
+**B) Perpetuos xyz** (360 días EUR y JPY, 214 GBP; cada día al lado que cobró funding la semana anterior):
+- El funding **sí paga un carry, y más grande que el diferencial**: xyz:JPY −5,65 % al año (cobran los largos de
+  USD/JPY; el diferencial es +2,4 %), xyz:EUR +3,30 % (cobran los cortos de EUR/USD; diferencial −1,7 %). Mismo
+  signo que el carry clásico, el doble de tamaño. GBP sin relación clara (−3,05 %).
+- Cartera: +10,4 % al año, t 2,66, +10,4 % en las dos mitades; funding cobrado 3,3 % frente a 0,95 % de costes → **pasa**.
+  Pero la mayor parte de la ganancia es el movimiento del cambio en un solo año (EUR −16 %… a favor de estar corto),
+  no el funding: es un año, no una prima demostrada.
+
+**Veredicto: no va a papel** (A no pasa). **Revelación:** el funding de los perpetuos de divisas de Hyperliquid paga
+un carry de 3-6 % al año, el doble del diferencial de tipos. Cobrarlo sin el riesgo del cambio exigiría cubrir el par en
+otro sitio (futuros del CME o un bróker): queda apuntado para cuando haya Interactive Brokers (ROADMAP).

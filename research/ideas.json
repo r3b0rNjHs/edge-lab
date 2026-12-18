@@ -693,6 +693,17 @@
       "donde": "research/fx_carry.py",
       "idea": "El carry clásico (estar en la divisa que paga más interés) es una prima documentada. En un perpetuo no se cobra el tipo de interés: solo el funding. Dos preguntas: ¿hay prima de carry en EUR/USD, USD/JPY y GBP/USD 2004-2026? ¿y el funding de xyz:EUR/JPY/GBP la paga?",
       "regla": "A) Histórico (Dukascopy diario + tipos interbancarios a 3 meses de FRED, mensuales, usados con un mes de retraso): cada día, posición en cada par hacia la divisa de tipo más alto; rentabilidad = cambio del par + diferencial/365 por día natural − coste (2,2/2,25/3,8 pb por lado) al cambiar de lado; cartera a partes iguales de los 3 pares. Pasa si en la validación (40 % final) Sharpe > 0, t mensual > 2 y en cada tercio de toda la historia Sharpe > 0. B) Perpetuos de Hyperliquid (toda la historia de funding y velas horarias): cada día a las 21:00 UTC, posición en el lado que COBRÓ funding en los 7 días anteriores; rentabilidad = cambio del perpetuo + funding real cobrado/pagado − coste al cambiar de lado; cartera a partes iguales. Pasa si la media neta es > 0 en las dos mitades por fecha y el funding neto cobrado supera a los costes. A papel (variante en xyz) solo si pasan A y B. Además, descriptivo: funding medio anualizado de cada perpetuo frente al diferencial de tipos del mismo periodo.",
+      "estado": "descartada",
+      "resultado": "§44: A (carry clásico 2004-2026) no pasa (Sharpe de validación 0,30, t 0,96); B (funding xyz, 1 año) pasa (+10,4 % al año, t 2,66), pero es sobre todo el cambio de un año. No va a papel. Revelación: el funding de xyz paga un carry de 3-6 % al año, el doble del diferencial; cubriendo el par en otro sitio (CME/IB) podría cobrarse."
+    },
+    {
+      "id": "funding-fx-cubierto",
+      "fecha": "2026-12-18",
+      "familia": "divisas",
+      "origen": "§44 (revelación)",
+      "donde": "—",
+      "idea": "Cobrar el funding de xyz:JPY / xyz:EUR (3-6 % al año) cubriendo el cambio con el par contrario en futuros del CME o en un bróker (Interactive Brokers).",
+      "regla": "Pendiente de fijar cuando haya cuenta de papel de Interactive Brokers (ROADMAP: pendiente de construir n.º 3).",
       "estado": "pendiente",
       "resultado": null
     }
