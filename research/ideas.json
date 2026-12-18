@@ -756,11 +756,11 @@
       "fecha": "2026-12-18",
       "familia": "pares",
       "origen": "investigador",
-      "idea": "Territorio ⬜ (pares y arbitraje estadístico entre perpetuos): dos monedas muy correlacionadas (p. ej. del mismo sector) cuyo diferencial se separa: vender la cara y comprar la barata, con velas de 1 h de Binance. El par BTC/ETH ya falló (§9); aquí, muchos pares elegidos en diseño.",
-      "regla": "",
-      "estado": "pendiente",
+      "idea": "Territorio ⬜ (pares y arbitraje estadístico entre perpetuos): dos monedas que se mueven juntas y cuyo diferencial se separa: vender la cara y comprar la barata (mismo importe en cada pata). Universo fijo de 24 perpetuos USDT de Binance con historia desde 2021-01 (BTC ETH BNB SOL XRP DOGE ADA AVAX LINK DOT LTC BCH ETC TRX ATOM XLM FIL UNI NEAR AAVE ALGO VET EOS XTZ): 276 pares. El par BTC/ETH ya falló (§9).",
+      "regla": "Velas de 1 h de Binance (data.binance.vision) y funding real, 2021-01-01 → 2026-11-30. Una sola configuración fija: diferencial s = log A − β·log B con β por MCO en las 720 h anteriores; z con media y desviación de esas mismas 720 h (solo pasado). Entrada |z| ≥ 2 al cierre de la hora, ejecutada a la apertura de la siguiente; salida |z| ≤ 0,5, |z| ≥ 4 (stop) o a las 168 h. Rendimiento por operación = media de las dos patas (mismo importe), menos costes 13 pb ida y vuelta por pata (taker de Hyperliquid + 2 pb por lado) ×1 y ×2, más el funding real. Diseño 2021-01 → 2023-09; validación 2023-10 → 2026-11. Se eligen en diseño los 10 pares con mayor t neta ×1 (≥ 30 operaciones) y SOLO esos se miden en validación, operaciones juntas. Pasa si en validación: media neta ×1 > 0 con t ≥ 2, media neta ×2 > 0, positiva en los últimos 12 meses (desde 2025-12) y no la explican < 30 operaciones; y al revés (10 elegidos en validación, medidos en diseño) media neta ×1 > 0. Se informa también la media de los 276 pares sin elegir (referencia). Cualquier otro parámetro probado después será otra idea.",
+      "estado": "probando",
       "resultado": null,
-      "donde": "—"
+      "donde": "research/pares.py"
     },
     {
       "id": "flujo-filtro-sucesos",
