@@ -33,7 +33,7 @@ from .strategies.grid import GridStrategy
 from .chain import ChainError, UniV3PoolReader
 from .strategies.liquidity import VARIANTS, LiquidityStrategy
 from .strategies.market_maker import MarketMakerStrategy
-from .strategies.market_maker_v2 import LowSpreadScanner, MarketMakerV10Spot, MarketMakerV10XPerp, MarketMakerV11, SpotScanner, XPerpScanner, MarketMakerV2, MarketMakerV3, MarketMakerV4, MarketMakerV5, MarketMakerV6, MarketMakerV7, MarketMakerV8, MarketMakerV9, MarketMakerV10, SpreadScanner
+from .strategies.market_maker_v2 import KrakenScanner, LowSpreadScanner, MarketMakerV10Kraken, MarketMakerV10Spot, MarketMakerV10XPerp, MarketMakerV11, SpotScanner, XPerpScanner, MarketMakerV2, MarketMakerV3, MarketMakerV4, MarketMakerV5, MarketMakerV6, MarketMakerV7, MarketMakerV8, MarketMakerV9, MarketMakerV10, SpreadScanner
 from .strategies.mm_adaptive import MarketMakerAdaptive
 from .strategies.overnight import OvernightStrategy
 from .strategies.rsi2 import Rsi2Strategy
@@ -159,6 +159,12 @@ class App:
         self.xp_scanner = XPerpScanner(self.ledger)
         self.mm10xp = MarketMakerV10XPerp(self.ledger, self.xp_market, self.xp_scanner, settings.paper_capital,
                                           XP_MAKER, XP_TAKER, notify=self.notifier)
+        from .kraken import FEE_MAKER as KR_MAKER, FEE_TAKER as KR_TAKER, KrakenRest
+        self.kr_market = MarketState()
+        self.kr_rest = KrakenRest(self.http)
+        self.kr_scanner = KrakenScanner(self.ledger)
+        self.mm10kr = MarketMakerV10Kraken(self.ledger, self.kr_market, self.kr_scanner, settings.paper_capital,
+                                           KR_MAKER, KR_TAKER, notify=self.notifier)
         self.scanner11 = LowSpreadScanner(self.ledger)
         self.mm11 = MarketMakerV11(self.ledger, self.market, self.scanner11, settings.paper_capital,
                                    settings.perp_maker_fee, settings.perp_taker_fee, notify=self.notifier)
@@ -237,7 +243,7 @@ class App:
             settings.paper_capital, notify=self.notifier,
         )
         self.strategies = {"night_hour": self.night, "trend": self.trend, "breakout": self.breakout,
-                           "market_maker": self.mm, "market_maker_v2": self.mm2, "market_maker_v3": self.mm3, "market_maker_v4": self.mm4, "market_maker_v5": self.mm5, "market_maker_v6": self.mm6, "market_maker_v7": self.mm7, "market_maker_v8": self.mm8, "market_maker_v9": self.mm9, "market_maker_v10": self.mm10, "market_maker_v10_xp": self.mm10xp, "market_maker_v11": self.mm11, "market_maker_v10_spot": self.mm10spot, "market_maker_adapt": self.mma, **{lp.name: lp for lp in self.lps}, "grid": self.grid,
+                           "market_maker": self.mm, "market_maker_v2": self.mm2, "market_maker_v3": self.mm3, "market_maker_v4": self.mm4, "market_maker_v5": self.mm5, "market_maker_v6": self.mm6, "market_maker_v7": self.mm7, "market_maker_v8": self.mm8, "market_maker_v9": self.mm9, "market_maker_v10": self.mm10, "market_maker_v10_xp": self.mm10xp, "market_maker_v11": self.mm11, "market_maker_v10_spot": self.mm10spot, "market_maker_v10_kr": self.mm10kr, "market_maker_adapt": self.mma, **{lp.name: lp for lp in self.lps}, "grid": self.grid,
                            "arbitrage": self.arb, "overnight": self.overnight,
                            "world_overnight": self.world, "rsi2": self.rsi2,
                            "asia_overnight": self.asia, "ibs": self.ibs, "ibs_hl": self.ibs_hl,
@@ -245,7 +251,7 @@ class App:
                            "ibs_hl_intc": self.ibs_hl_intc, "ibs_hl_smh": self.ibs_hl_smh, "ibs_hl_soxl": self.ibs_hl_soxl, "ibs_xp_qqq": self.ibs_xp_qqq, "ibs_xp_soxl": self.ibs_xp_soxl, "vix_xp_soxl": self.vix_xp_soxl, "ibs_hl_baba": self.ibs_hl_baba, "vix_hl_soxl": self.vix_hl_soxl, "vix_hl_lite": self.vix_hl_lite, "rev_hl_tsla": self.rev_hl_tsla,
                            "funding_extreme": self.fext, "listing_binance": self.listing,
                            "token_unlocks": self.unlocks}
-        self.ticking = [self.night, self.breakout, self.mm, self.mm2, self.mm3, self.mm4, self.mm5, self.mm6, self.mm7, self.mm8, self.mm9, self.mm10, self.mm10xp, self.mm11, self.mm10spot, self.mma, self.grid, self.arb]
+        self.ticking = [self.night, self.breakout, self.mm, self.mm2, self.mm3, self.mm4, self.mm5, self.mm6, self.mm7, self.mm8, self.mm9, self.mm10, self.mm10xp, self.mm11, self.mm10spot, self.mm10kr, self.mma, self.grid, self.arb]
         # genoma (docs/autonomia.md §4): variantes en papel que entran solas; el torneo las juzga cada noche
         self.genome: dict = self.ledger.kv_get("genome.variants", {}) or {}
         self.variants: dict = {}
@@ -440,6 +446,27 @@ class App:
     def eea_wanted(self) -> set[str]:
         """Lo que se pide al WebSocket de OKX Europe: X-Perps del gemelo y pares de contado del gemelo de contado."""
         return self.mm10xp.wanted() | self.mm10spot.wanted()
+
+    async def kr_feed_loop(self) -> None:
+        """Libro y operaciones de los perpetuos de Kraken que quiere su gemelo de la v10 (WebSocket público)."""
+        from .kraken import run_ws as kr_run_ws
+        await kr_run_ws(self.kr_market, self.mm10kr.wanted)
+
+    async def kr_scanner_loop(self) -> None:
+        """Cada minuto: qué perpetuos de Kraken cumplen la regla del gemelo (spread ≥ 0,12 %, ≥ 0,5 M$/día)."""
+        last, fails = None, 0
+        while True:
+            try:
+                sel = await self.kr_scanner.scan(self.kr_rest, time.time())
+                fails = 0
+                if sel != last:
+                    log.info("[market_maker_v10_kr] escáner: %s", ", ".join(sel) if sel else "ningún perpetuo de Kraken cumple la regla")
+                    last = sel
+            except Exception as e:  # noqa: BLE001
+                fails += 1
+                if fails == 1:
+                    log.warning("[market_maker_v10_kr] escáner: Kraken no respondió (%s)", str(e)[:200])
+            await asyncio.sleep(60)
 
     async def xp_scanner_loop(self) -> None:
         """Cada minuto: qué X-Perps de OKX Europe cumplen la regla del gemelo (diferencial ≥ 0,12 %, ≥ 0,5 M$/día)."""
@@ -875,7 +902,7 @@ class App:
         tasks = [
             asyncio.create_task(c())
             for c in (self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
-                      self.breakout_loop, self.contract_values_loop, self.scanner_loop, self.xp_scanner_loop, self.xp_feed_loop, self.overnight_loop, self.funding_extreme_loop, self.listing_binance_loop, self.token_unlocks_loop, self.events_loop, self.pool_loop,
+                      self.breakout_loop, self.contract_values_loop, self.scanner_loop, self.xp_scanner_loop, self.xp_feed_loop, self.kr_scanner_loop, self.kr_feed_loop, self.overnight_loop, self.funding_extreme_loop, self.listing_binance_loop, self.token_unlocks_loop, self.events_loop, self.pool_loop,
                       self.venues_loop, self.hl_loop, self.hl_radar_loop, self.xperp_loop, self.news_loop, self.ibs_hl.run, self.ibs_hl_ewy.run, self.ibs_hl_intc.run, self.ibs_hl_smh.run, self.ibs_hl_soxl.run, self.ibs_xp_qqq.run, self.ibs_xp_soxl.run, self.vix_xp_soxl.run, self.ibs_hl_baba.run, self.vix_hl_soxl.run, self.vix_hl_lite.run, self.rev_hl_tsla.run, self.executor.run, self.executor_okx.run,
                       self.dashboard_loop, self.genome_loop, self.watcher_loop, self.maintenance_loop, self.summary_loop, self.notifier.run)
         ]

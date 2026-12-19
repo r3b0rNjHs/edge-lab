@@ -25,6 +25,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 15-01-2027 | 🧠 Pieza C: ¿hay ~2.000 operaciones para decidir el modelo de entrada? | `research/mm_features.py y research/mm_book.py` |
 | 17-01-2027 | 🇪🇺 Microtransacciones v10 en OKX Europe: el gemelo en las X-Perps (30 días; regla fijada el 18-12 en ideas.json, mm-v10-xperps) | `python -m edge_lab analizar market_maker_v10_xp` |
 | 18-01-2027 | 🔁 Microtransacciones v11 (spread ≥ 0,10 %) y gemelo de la v10 en el contado de OKX Europe (30 días; reglas fijadas el 18-12 en ideas.json, mm-v11-spread-10 y mm-v10-spot-eea) | `python -m edge_lab analizar market_maker_v11 / market_maker_v10_spot` |
+| 18-01-2027 | 🔁 Microtransacciones v10 en Kraken: el gemelo en sus perpetuos (30 días; regla fijada el 19-12 en ideas.json, mm-v10-kraken) | `python -m edge_lab analizar market_maker_v10_kr` |
 | 23-01-2027 | 🌙 Hora mágica (40 días) | `python -m edge_lab analizar night_hour` |
 | 12-02-2027 | ⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días) | `python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid` |
 | 17-02-2027 | 🔥 Funding extremo (~100 sucesos; regla de RESULTS §32 sin tocar) | `python -m edge_lab analizar funding_extreme` |
@@ -116,8 +117,10 @@ nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero 
 Binance, Bybit, MEXC, OKX e Hyperliquid. Kraken sí ofrece perpetuos regulados (MiFID II por CySEC) con las comisiones de OKX.
 - ~~Buscar en la CNMV «Payward Europe Digital Solutions»~~: confirmado el 19-12, ESI del EEE en libre prestación, n.º 4474
   desde el 05-01-2018 (Chipre). Kraken es la segunda vía regulada para perpetuos, con OKX Europe.
-- **Yo:** gemelo en papel de la v10 en los perpetuos de Kraken (escáner, libro y operaciones reales por su API pública, con
-  sus comisiones), y medidor de spreads como el de X-Perps. Regla fijada antes en ideas.json.
+- ~~Gemelo en papel de la v10 en los perpetuos de Kraken~~: en marcha el 19-12 (`market_maker_v10_kr`, `edge_lab/kraken.py`,
+  regla mm-v10-kraken, revisión 18-01). Sin funding simulado (limitación apuntada).
+- **Si el gemelo de Kraken da buenos números:** abrir cuenta en Kraken (sin ingresar) para ver si activa los derivados a un
+  residente en España (test de conveniencia) y qué comisiones asigna; clave de API solo cuando toque dinero real.
 - Comprobar Coinbase (futuros tipo perpetuo en la UE desde 03-2026) y Crypto.com (acceso «limitado») con fuentes oficiales.
 - Con Kraken también: IBS y VIX en sus perpetuos de acciones e índices (xStocks), si los tiene, como las X-Perps.
 
@@ -332,6 +335,10 @@ compra en la rejilla y comisión reservada en la deriva del CME.
 - 14-12-2026: director (propone el reparto del capital real entre las estrategias aprobadas; panel y
   resumen diario). Hoy: ninguna aprobada, todo en efectivo.
 - 14-12-2026: deriva nocturna internacional y RSI(2) del S&P 500 en papel.
+- 19-12-2026: **Kraken, segunda vía regulada para perpetuos** (pregunta del usuario: ¿por qué solo OKX?). Revisados
+  Kraken, Coinbase, Bitpanda, Bit2Me, Bitget y Crypto.com (palancas 1). Kraken: 195 perpetuos MiFID II (CySEC 342/17),
+  inscrito en la CNMV con el n.º 4474 (confirmado por el usuario), comisiones de la API como OKX. **Gemelo de la v10 en
+  Kraken** (`market_maker_v10_kr`, `edge_lab/kraken.py`: WebSocket público con libro y operaciones), regla fijada antes.
 - 18-12-2026: **Microtransacciones v11 y gemelo de la v10 en contado** (reglas fijadas antes en ideas.json:
   mm-v11-spread-10 y mm-v10-spot-eea). La v11 es la v10 conformándose con un spread ≥ 0,10 % (reusa los datos del escáner
   principal, sin otra llamada a OKX). El gemelo de contado mira los pares en USDT/USDC de OKX Europe (≥ 0,5 M$/día), solo

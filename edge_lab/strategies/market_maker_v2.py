@@ -715,3 +715,34 @@ class MarketMakerV10Spot(MarketMakerV10):
             # la v10 usa la otra orden como objetivo de cierre: se pone (sin cantidad) solo para ese cálculo
             self.orders.setdefault(inst, {})["sell"] = MMOrder("sell", self.ref_sell[inst], 0.0, ts, queue=0.0)
         super()._fill(inst, o, ts, qty)
+
+
+class KrakenScanner(SpreadScanner):
+    """La regla del gemelo de X-Perps aplicada a los perpetuos de Kraken (idea mm-v10-kraken): ≥ 0,5 M$/día."""
+
+    KEY = "market_maker_v10_kr.scanner"
+
+    def __init__(self, ledger: Ledger, cfg: MMv2Config = XPERP_CFG):
+        super().__init__(ledger, cfg)
+
+    async def scan(self, rest, now: float) -> list[str]:
+        """`rest` es un KrakenRest."""
+        if now - self.specs_ts > 3600 or not self.specs:
+            self.specs = await rest.perp_specs()
+            self.specs_ts = now
+        return self.evaluate(await rest.perp_tickers(), now)
+
+
+class MarketMakerV10Kraken(MarketMakerV10):
+    """Gemelo en papel de la v10 en los perpetuos de Kraken (19-12-2026, idea mm-v10-kraken).
+
+    Misma lógica que la v10; cambia dónde: libros y operaciones reales de los perpetuos de Kraken (WebSocket público),
+    su escáner propio (≥ 0,5 M$/día, como el gemelo de X-Perps) y las comisiones de Kraken Pro/API de nivel base
+    (0,02 % maker, 0,05 % taker). Kraken es la segunda vía regulada para perpetuos desde España (MiFID II, CNMV 4474).
+    Sin funding simulado (limitación conocida). Pregunta del usuario.
+    """
+
+    name = "market_maker_v10_kr"
+    TITLE = "🔁 Microtransacciones v10 en Kraken"
+    SUBTITLE = "La v10 en los perpetuos de Kraken (MiFID II, CNMV 4474): libros reales, 0,02 % maker · 0,05 % taker"
+    DEFAULT_CFG = XPERP_CFG
