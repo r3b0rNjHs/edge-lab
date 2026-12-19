@@ -101,6 +101,12 @@ def test_app_wakes_ai_with_snapshot_and_runs_mailbox(tmp_path, monkeypatch):
                                                "objetivo": "market_maker_v7", "motivo": "x"}]}), t)
     app2 = make_app(tmp_path, monkeypatch)
     assert app2.mm7.paused and not app2.mm4.paused
+    # la pausa por moneda también sobrevive a un reinicio (antes se perdía: v11 en AXIS, 19-12-2026)
+    assert "X-USDT-SWAP" not in app2.mm5.cooldown
+    assert W.restore_coin_pauses(app2.strategies, app2.ledger, t + 60) == 1
+    assert app2.mm5.cooldown["X-USDT-SWAP"] == t + 6 * 3600
+    assert W.restore_coin_pauses(app2.strategies, app2.ledger, t + 7 * 3600) == 0  # caducada: se olvida
+    assert app2.ledger.kv_get(W.COIN_PAUSES) == {}
 
 
 def test_without_token_only_records(tmp_path, monkeypatch):

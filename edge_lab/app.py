@@ -893,10 +893,13 @@ class App:
         self.ledger.event("info", "app", f"laboratorio iniciado (datos: {self.s.feed_mode})")
         self.notifier("🧪 edge-lab iniciado")
         try:
-            from .watcher import record_boot
+            from .watcher import record_boot, restore_coin_pauses
             warn = record_boot(self.ledger, time.time(), code_version())
             if warn:
                 self.notifier(f"🔁 {warn}")
+            n = restore_coin_pauses(self.strategies, self.ledger, time.time())
+            if n:
+                log.info("vigilante: %d pausas por moneda vigentes repuestas tras el arranque", n)
         except Exception:  # noqa: BLE001
             log.exception("no se pudo apuntar el arranque")
         tasks = [

@@ -38,6 +38,7 @@ ACTIONS = {
     "parar_real": "parada de emergencia del dinero real (solo el usuario la quita con /reanudar)",
     "avisar": "solo manda el mensaje al usuario",
 }
+COIN_PAUSES = "watcher.coin_pauses"  # {estrategia: {moneda: hasta}}: las pausas por moneda sobreviven a los reinicios
 RESTART_LIMIT = 3       # más de 3 reinicios en una hora con la misma versión (los despliegues no cuentan)
 NOISE = ("radar de Hyperliquid",)  # errores de fuentes externas que no merecen despertar a nadie
 
@@ -210,7 +211,11 @@ def apply(a: dict, strategies: dict, ledger, market, executor, now: float) -> st
         return f"{name} reanudada"
     if kind == "pausar_moneda":
         inst = a["moneda"]
-        s.cooldown[inst] = max(s.cooldown.get(inst, 0), now + float(a["horas"]) * 3600)
+        until = max(s.cooldown.get(inst, 0), now + float(a["horas"]) * 3600)
+        s.cooldown[inst] = until
+        saved = ledger.kv_get(COIN_PAUSES, {}) or {}
+        saved.setdefault(name, {})[inst] = until
+        ledger.kv_set(COIN_PAUSES, saved)
         return f"{name}: {inst} en pausa {float(a['horas']):g} h"
     if kind == "cerrar":
         inst = a["moneda"]
@@ -239,5 +244,27 @@ def undo(a: dict, strategies: dict, ledger) -> str | None:
         return f"{name} vuelve a estar en pausa"
     if kind == "pausar_moneda" and s is not None:
         s.cooldown.pop(a["moneda"], None)
+        saved = ledger.kv_get(COIN_PAUSES, {}) or {}
+        saved.get(name, {}).pop(a["moneda"], None)
+        ledger.kv_set(COIN_PAUSES, saved)
         return f"{name}: {a['moneda']} sin pausa"
     return None
+
+
+def restore_coin_pauses(strategies: dict, ledger, now: float) -> int:
+    """Al arrancar: vuelve a poner las pausas por moneda que siguen vigentes (antes se perdían al reiniciar: el
+    19-12-2026 la v11 volvió a entrar en AXIS tras un despliegue y perdió un −10,4 %). Devuelve cuántas."""
+    saved = ledger.kv_get(COIN_PAUSES, {}) or {}
+    kept: dict = {}
+    n = 0
+    for name, coins in saved.items():
+        s = strategies.get(name)
+        for inst, until in coins.items():
+            if until <= now:
+                continue
+            kept.setdefault(name, {})[inst] = until
+            if s is not None and hasattr(s, "cooldown"):
+                s.cooldown[inst] = max(s.cooldown.get(inst, 0), until)
+                n += 1
+    ledger.kv_set(COIN_PAUSES, kept)
+    return n
