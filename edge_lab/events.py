@@ -39,6 +39,9 @@ DL = "https://defillama-datasets.llama.fi"
 CG = "https://api.coingecko.com/api/v3/coins/list"
 BTC = "BTC-USDT-SWAP"
 HL = "HL:"             # prefijo de los perpetuos de Hyperliquid (igual que en hyperliquid.py)
+EEA = "EEA:"           # prefijo de los pares en USDC del contado de OKX Europe (MiCA, la cuenta del usuario)
+EEA_SPOT = "https://eea.okx.com/api/v5/market/tickers"
+EEA_TAKER, EEA_MAKER = 0.0035, 0.0020  # contado de OKX Europe, nivel Lv1 de la cuenta (okx-comprobar, 18-12-2026)
 HL_TAKER, HL_MAKER = 0.00045, 0.00015  # nivel base de los perpetuos de cripto de Hyperliquid (17-12-2026)
 DAY = 86400
 MIN_VOL = 5e6
@@ -70,7 +73,9 @@ PARAMS: dict[str, tuple] = {
     "orden": (str, ("mercado", "limite")),             # límite: comisión maker, solo si el precio la atraviesa
     "tamano": (str, ("fijo", "volatilidad")),          # volatilidad: 10 $ × (4 % / volatilidad diaria), entre 2,5 y 10 $
     "perdida_dia_max": (float, 0.01, 0.2),             # si la cuenta pierde esto en el día (UTC), no abre más ese día
-    "exchange": (str, ("okx", "hyperliquid")),         # dónde se simula: precios, comisiones y funding
+    "exchange": (str, ("okx", "hyperliquid", "okx_eea_contado")),  # dónde se simula: precios, comisiones y funding
+                                                       # okx_eea_contado: par en USDC del contado de OKX Europe; compra al
+                                                       # ask y vende al bid del momento (paga el spread real)
     # filtro de flujo (docs/flujo_corto_plazo.md, paso 1): no entra si en las últimas `flujo_h` horas la moneda se ha
     # movido en contra del lado más que `flujo_contra_max` (velas de 1 h cerradas de OKX; sin dato, entra)
     "flujo_h": (float, 1.0, 72.0),
@@ -118,6 +123,13 @@ def validate_params(p: dict) -> list[str]:
         errs.append("umbral de funding como mucho 0,02 (2 % por 8 h)")
     if ("flujo_h" in p) != ("flujo_contra_max" in p):
         errs.append("el filtro de flujo necesita flujo_h y flujo_contra_max juntos")
+    if p.get("exchange") == "okx_eea_contado":
+        if p["lado"] != "largo":
+            errs.append("en el contado de OKX Europe solo se puede ir largo")
+        if p.get("cubrir_btc"):
+            errs.append("en el contado de OKX Europe no hay cobertura con BTC")
+        if p.get("orden") == "limite":
+            errs.append("en el contado de OKX Europe solo órdenes a mercado (de momento)")
     if src == "desbloqueo" and p.get("umbral", 1) < MIN_UNLOCK:
         errs.append(f"umbral de desbloqueo como mínimo {MIN_UNLOCK}")
     return errs
@@ -187,7 +199,8 @@ class EventHub:
         r = await self.http.get(url, params=params or None, headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
         return r.json()
 
-    async def step(self, now: float, needs: set[str], watch: set[str], hl: bool = False) -> list[dict]:
+    async def step(self, now: float, needs: set[str], watch: set[str], hl: bool = False,
+                   eea: bool = False) -> list[dict]:
         """Lee las fuentes que necesitan las variantes vivas (`needs`) y el funding de las monedas con posición
         (`watch`). Devuelve los sucesos nuevos."""
         tick = (await self._get(f"{OKX}/market/tickers", instType="SWAP"))["data"]
@@ -213,8 +226,22 @@ class EventHub:
                             self.funding[HL + c[1:]] = (hour, r["funding"], 1.0)
             except Exception as e:  # noqa: BLE001
                 log.info("sucesos: Hyperliquid no disponible (%s)", type(e).__name__)
+        if eea:  # contado de OKX Europe: precio medio para valorar, ask y bid para comprar y vender
+            try:
+                for x in (await self._get(EEA_SPOT, instType="SPOT"))["data"]:
+                    if not x["instId"].endswith("-USDC"):
+                        continue
+                    try:
+                        b, a = float(x["bidPx"]), float(x["askPx"])
+                    except (KeyError, TypeError, ValueError):
+                        continue
+                    if 0 < b < a:
+                        i = EEA + x["instId"]
+                        self.prices[i], self.prices[i + "@bid"], self.prices[i + "@ask"] = (a + b) / 2, b, a
+            except Exception as e:  # noqa: BLE001
+                log.info("sucesos: contado de OKX Europe no disponible (%s)", type(e).__name__)
         events: list[dict] = []
-        insts = {i for i in watch if not i.startswith(HL)}
+        insts = {i for i in watch if not i.startswith((HL, EEA))}
         if "funding" in needs:
             insts |= {i for i, v in vols.items() if v >= MIN_VOL}
         for inst in sorted(insts):
@@ -397,6 +424,10 @@ class EventVariant:
         self.hl = params.get("exchange") == "hyperliquid"
         if self.hl:  # precios, comisiones y funding de Hyperliquid (donde se podría operar desde España)
             self.fee, self.maker_fee = HL_TAKER, HL_MAKER
+        self.eea = params.get("exchange") == "okx_eea_contado"
+        if self.eea:  # contado de OKX Europe: solo largos, comisiones de contado de la cuenta
+            self.fee, self.maker_fee = EEA_TAKER, EEA_MAKER
+            self.account.allow_short = False
         self.btc = self._i("BTC")
         self.st: dict = ledger.kv_get(f"{name}.state", {}) or {}
         for k, v in (("open", {}), ("done", []), ("missed", 0), ("last_px", {}), ("born", time.time()),
@@ -405,6 +436,8 @@ class EventVariant:
         self.halted = bool(ledger.kv_get(f"{name}.halted", False))
 
     def _i(self, sym: str) -> str:
+        if self.eea:
+            return f"{EEA}{sym}-USDC"
         return HL + sym if self.hl else okx_inst(sym)
 
     @property
@@ -568,7 +601,7 @@ class EventVariant:
     def _open(self, ev: dict, side: int, px: dict, now: float, fill: float | None = None, size: float = 10.0) -> None:
         inst = self._i(ev['sym'])
         notional = size
-        price = fill or px[inst]
+        price = fill or (px.get(inst + "@ask", px[inst]) if self.eea else px[inst])
         rate = self.maker_fee if fill else self.fee + SLIP
         qty = notional / price
         f1 = self.account.apply_fill("buy" if side > 0 else "sell", inst, qty, price, rate)
@@ -592,7 +625,7 @@ class EventVariant:
         pos = self.st["open"].pop(key)
         inst = self._i(pos['sym'])
         side = pos["side"]
-        price = fill or px[inst]
+        price = fill or (px.get(inst + "@bid", px[inst]) if self.eea else px[inst])
         rate = self.maker_fee if fill else self.fee + SLIP
         f1 = self.account.apply_fill("sell" if side > 0 else "buy", inst, pos["qty"], price, rate)
         self.ledger.record_fill(self.name, inst, "sell" if side > 0 else "buy", pos["qty"], price, f1,

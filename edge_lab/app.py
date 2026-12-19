@@ -505,7 +505,8 @@ class App:
                     needs = {s.source for s in live if not s.halted}
                     watch = set().union(*(s.watch() for s in live))
                     hl = any(s.p.get("exchange") == "hyperliquid" for s in live)
-                    evs = await self.event_hub.step(time.time(), needs, watch, hl)
+                    eea = any(s.p.get("exchange") == "okx_eea_contado" for s in live)
+                    evs = await self.event_hub.step(time.time(), needs, watch, hl, eea)
                     for inst in set().union(*(s.due(evs, time.time()) for s in live)):
                         await self.event_hub.daily_vol(inst, time.time())
                     for s in live:  # filtro de flujo: rendimiento de las últimas horas de las monedas en las que toca entrar

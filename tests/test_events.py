@@ -338,3 +338,46 @@ def test_flow_filter_skips_entry_against_recent_move(tmp_path):
     s3 = variant(tmp_path / "c", p)
     s3.process([ev], px, {}, now, moves={})  # sin dato: entra
     assert ev["key"] in s3.st["open"]
+
+
+def test_okx_eea_spot_buys_at_ask_sells_at_bid_long_only(tmp_path):
+    """Contado de OKX Europe (idea listado-contado-okx-eea): par en USDC, paga el spread real y las comisiones de contado."""
+    import asyncio
+
+    from edge_lab.events import EEA_TAKER, SLIP, EventHub
+
+    class R:
+        def __init__(self, d):
+            self.d = d
+
+        def json(self):
+            return self.d
+
+    class Http:
+        async def get(self, url, **kw):
+            if "eea.okx.com" in url:
+                return R({"data": [{"instId": "AAA-USDC", "bidPx": "0.99", "askPx": "1.01"},
+                                   {"instId": "AAA-USDT", "bidPx": "1.0", "askPx": "1.0001"},
+                                   {"instId": "BAD-USDC", "bidPx": "", "askPx": "1"}]})
+            return R({"data": []})
+
+    hub = EventHub(Ledger(tmp_path / "h.sqlite"), Http())
+    asyncio.run(hub.step(T, set(), set(), eea=True))
+    assert hub.prices["EEA:AAA-USDC"] == 1.0 and hub.prices["EEA:AAA-USDC@ask"] == 1.01
+    assert "EEA:AAA-USDT" not in hub.prices and "EEA:BAD-USDC" not in hub.prices
+
+    p = {"fuente": "upbit", "lado": "largo", "entrada_h": 0, "plazo_h": 1, "exchange": "okx_eea_contado"}
+    assert validate_params(p) == []
+    assert validate_params({**p, "lado": "corto"}) and validate_params({**p, "cubrir_btc": True})
+    s = variant(tmp_path, p)
+    assert s.fee == EEA_TAKER and not s.account.allow_short
+    s.process([{"key": "upbit|AAA|1", "kind": "upbit", "sym": "AAA", "t": T}], hub.prices, hub.funding, T + 30)
+    pos = list(s.st["open"].values())[0]
+    assert pos["px"] == 1.01 and "EEA:AAA-USDC" in s.account.positions  # compra al ask
+    s.process([], {"EEA:AAA-USDC": 1.05, "EEA:AAA-USDC@bid": 1.04, "EEA:AAA-USDC@ask": 1.06}, {}, T + 3700)
+    trip = s.ledger.round_trips(s.name)[0]
+    assert abs(trip["exit_px"] - 1.04) < 1e-12  # vende al bid
+    assert abs(trip["net_ret"] - (1.04 / 1.01 - 1 - 2 * (EEA_TAKER + SLIP))) < 2e-3
+    # una moneda sin par en USDC no se opera: cuenta como perdida
+    s.process([{"key": "upbit|ZZZ|2", "kind": "upbit", "sym": "ZZZ", "t": T + 3800}], hub.prices, {}, T + 3830)
+    assert s.st["missed"] == 1
