@@ -871,6 +871,17 @@
       "donde": "research/listing_spot_eea.py · edge_lab/events.py (exchange okx_eea_contado) · research/genoma.json (rama genoma): s007 y s008",
       "estado": "papel",
       "resultado": "RESULTS §50: PASA la regla con precios en USDT (132 sucesos, +3,00 % neto, mediana +0,47 %, t 2,81; mitades +4,83 % y +1,12 %). Se debilita desde 2025 (mediana ≈ 0). Pero USDT no se puede operar en OKX Europe: los pares en USDC tienen spread mediano de 44 pb (≈ +0,4 % de coste más). Siguiente: papel hacia delante con el libro real del par en USDC. Papel hacia delante (fijado el 19-12 antes de ver ningún suceso): s007 (alta de contado en Binance) y s008 (alta en Upbit), largo 1 h en el par en USDC del contado de OKX Europe (exchange okx_eea_contado: compra al ask y vende al bid del momento, comisión taker 0,35 % + 5 pb por lado). Reglas fijas del torneo para sucesos, las mismas que s001/s002 (≥ 40 sucesos, mediana > 0, t por días ≥ 2 + 0,5·log2(N); retirada con media ≤ 0 o freno). Informativo: frente a s001/s002 (Hyperliquid) en los mismos sucesos, y cuántos sucesos no tienen par en USDC."
+    },
+    {
+      "id": "mm-v10-kraken",
+      "fecha": "2026-12-19",
+      "familia": "microtransacciones",
+      "origen": "Usuario, 19-12-2026: ¿por qué solo OKX? Kraken ofrece 195 perpetuos regulados (MiFID II, CySEC 342/17; CNMV n.º 4474, confirmado por el usuario) con comisiones de la API 0,02 % maker y 0,05 % taker. En una foto del 19-12, 13 cumplían la regla del gemelo de X-Perps.",
+      "idea": "Gemelo en papel de la v10 en los perpetuos de Kraken (PF_*USD): libro y operaciones reales por su WebSocket público, escáner propio y sus comisiones.",
+      "regla": "Misma lógica y parámetros que la v10 salvo cambios fijados de antemano: (1) el escáner revisa los perpetuos lineales de Kraken (PF_, negociables, no suspendidos) y exige ≥ 0,5 M$/día (como el gemelo de X-Perps; ninguno pasaba de 5 M$ con spread ≥ 12 pb); (2) comisiones de Kraken Pro/API de nivel base (0,02 % maker, 0,05 % taker; se cambian por las de la cuenta si el usuario la abre, apuntándolo en el registro); (3) sin funding simulado (Kraken lo cobra cada hora; con ≤ 4 h por operación es pequeño; limitación conocida). Se juzga con las reglas del README de las microtransacciones (≥ 30 días, ≥ 200 operaciones completas, gana tras comisiones). Informativo: frente a la v10 y al gemelo de X-Perps en los mismos días.",
+      "donde": "edge_lab/kraken.py · edge_lab/strategies/market_maker_v2.py (MarketMakerV10Kraken, KrakenScanner)",
+      "estado": "papel",
+      "resultado": null
     }
   ]
 }
