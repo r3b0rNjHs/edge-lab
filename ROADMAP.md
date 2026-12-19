@@ -77,12 +77,13 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
 **Del investigador (apuntado por él o al revisar su PR)**
 - `pares-con-ancla` (PR 3 fusionado, 18-12): pares solo con un ancla mecánica (token de staking frente a su base, envueltos, índice
   frente a componentes). Necesita precios de esos tokens.
-- ~~Territorio ⬜ «régimen de volatilidad»~~: hecho el 19-12 (RESULTS §52), descartado. Palancas 3, 4 y 6 sin revisar desde el
-  17-12; la 2 revisada el 19-12.
+- ~~Territorio ⬜ «régimen de volatilidad»~~: hecho el 19-12 (RESULTS §52), descartado. Palancas 4 y 6 sin revisar desde el
+  17-12; la 2 y la 3 revisadas el 19-12.
 - **Comisión de contado de OKX Europe por grupo de pares (19-12, palanca 2b).** OKX cobra por grupos desde 2026; `okx-comprobar`
   solo lee la cifra general (0,20 / 0,35 %) y DefiLlama da 0,08 / 0,10 % para el contado. Leer `feeGroup` de
   `account/trade-fee` (lo hace Claude, toca el módulo de OKX, no el investigador) y, si los pares grandes salen más baratos,
   recalcular el gemelo de contado de la v10 y s007/s008.
+- **Corea (19-12 tarde, de §53 y palanca 3b).** (a) `upbit-riesgo-papel`: tipo `riesgo` en la fuente `upbit` de `events.py` (aviso «거래 유의 종목 지정» o cambio de `market_event.warning` en `/v1/market/all`) para probar en papel el corto 24 h en Hyperliquid; (b) `bithumb-altas`: fuente `bithumb` (moneda nueva en `api.bithumb.com/v1/market/all`, cada minuto, como `coinbase`) y subcomando de `recolectar.py` para el historial de avisos de Bithumb (feed.bithumb.com, 403 desde el contenedor); (c) no abrir largos de sucesos ni microtransacciones en monedas con etiqueta de riesgo de Upbit/Bithumb (filtro a medir). Código: Claude o un PR.
 - **Tendencia por régimen, hacia delante (19-12, de §52).** Separar el resultado en papel de la tendencia en días tranquilos y
   nerviosos (volatilidad de 30 días de BTC frente a su mediana de 365) en su revisión, para ver si el control de volatilidad
   debería ser más fuerte. Volver a medir `tendencia-en-calma` con un año más de datos (12-2027).
