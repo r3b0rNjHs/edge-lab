@@ -447,6 +447,15 @@
       "moneda": "O-USDT-SWAP",
       "horas": 24,
       "motivo": "Se repite la pausa de O (a027-a034): el reinicio del laboratorio de las 00:26 la borró y la v11 volvió a operar en O a las 00:50; sigue desbocado, 24 h sin abrir en O."
+    },
+    {
+      "id": "a051",
+      "ts": "2026-12-19T02:10:41Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10_kr",
+      "moneda": "PF_RIVERUSD",
+      "horas": 24,
+      "motivo": "RIVER pegó un salto tan brusco que el stop de un corto se ejecutó en -11 % (lo normal es -1,2 %): el stop no protege en esta moneda ahora; 24 h sin abrir en RIVER."
     }
   ]
 }
