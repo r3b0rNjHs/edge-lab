@@ -317,7 +317,7 @@ compra en la rejilla y comisión reservada en la deriva del CME.
 
 ## Hecho recientemente
 
-- **19-12: las pausas por moneda del vigilante sobreviven a los reinicios.** Antes, cada despliegue las borraba (el 19-12 a las 00:26 se perdieron las de AXIS y O y la v11 perdió un −10,4 % en AXIS hasta que el vigilante las repuso a las 01:12). Ahora se guardan en la base (`watcher.coin_pauses`) y `restore_coin_pauses` las repone al arrancar; las caducadas se olvidan.
+- **19-12: las pausas por moneda del vigilante sobreviven a los reinicios.** Antes, cada despliegue las borraba (el 19-12 a las 00:26 se perdieron las de AXIS y O y la v11 perdió un −10,4 % en AXIS hasta que el vigilante las repuso a las 01:12). Ahora se guardan en la base (`watcher.coin_pauses`) y `restore_coin_pauses` las repone al arrancar; las caducadas se olvidan. También las reconstruye desde el historial del buzón (`watcher.done`), así que las del 19-12 de AXIS y O vuelven tras el despliegue.
 - **Investigador 18-12 (tarde):** pares entre perpetuos probados y descartados (RESULTS §48): en 276 pares la reversión del diferencial pierde antes de costes todos los años y los 10 mejores de diseño pierden en validación (−4,1 pb, n=1.159). Idea pendiente: `pares-con-ancla`.
 - **Investigador 18-12 (mañana):** estacionalidad intradía en cripto probada y descartada (RESULTS §46): 0 de 288 ventanas netas en las dos mitades; la deriva de 21-23 h UTC no cubre costes y caducó en 2026. Palanca 5 revisada (dinero parado: préstamo de USDC en Hyperliquid ≈ 3 %, Simple Earn de OKX Europe ≈ 3,5 %; propuesta 5b). Idea pendiente: `pares-perpetuos`.
 

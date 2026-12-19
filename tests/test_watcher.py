@@ -152,3 +152,25 @@ def test_deploys_do_not_count_as_restarts(tmp_path):
     led = Ledger(tmp_path / "l.sqlite")
     t0 = 1_800_000_000.0
     assert all(record_boot(led, t0 + 60 * k, f"v{k}") is None for k in range(8))
+
+
+def test_restore_coin_pauses_from_mailbox_history(tmp_path):
+    """Las pausas puestas antes de que se guardaran aparte se recuperan del historial del buzón."""
+    from types import SimpleNamespace
+
+    from edge_lab.ledger import Ledger
+
+    led = Ledger(tmp_path / "l.sqlite")
+    t0 = NOW - 3600
+    led.kv_set("watcher.done", {
+        "a1": {"accion": "pausar_moneda", "objetivo": "mm", "moneda": "AXIS", "horas": 24, "ts": iso(t0), "result": "ok"},
+        "a2": {"accion": "pausar_moneda", "objetivo": "mm", "moneda": "O", "horas": 24, "ts": iso(t0), "undone": True},
+        "a3": {"accion": "pausar_moneda", "objetivo": "mm", "moneda": "X", "horas": 24, "ts": iso(t0),
+               "result": "rechazada: vieja"},
+        "a4": {"accion": "pausar_moneda", "objetivo": "mm", "moneda": "Y", "horas": 1, "ts": iso(t0 - 60)},
+        "a5": {"accion": "avisar", "objetivo": "mm", "ts": iso(t0)},
+    })
+    s = SimpleNamespace(cooldown={})
+    assert W.restore_coin_pauses({"mm": s}, led, NOW) == 1
+    assert s.cooldown == {"AXIS": t0 + 24 * 3600}
+    assert led.kv_get(W.COIN_PAUSES) == {"mm": {"AXIS": t0 + 24 * 3600}}

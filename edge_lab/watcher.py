@@ -255,6 +255,17 @@ def restore_coin_pauses(strategies: dict, ledger, now: float) -> int:
     """Al arrancar: vuelve a poner las pausas por moneda que siguen vigentes (antes se perdían al reiniciar: el
     19-12-2026 la v11 volvió a entrar en AXIS tras un despliegue y perdió un −10,4 %). Devuelve cuántas."""
     saved = ledger.kv_get(COIN_PAUSES, {}) or {}
+    # también desde el historial del buzón (las pausas puestas antes de que existiera COIN_PAUSES)
+    for a in (ledger.kv_get("watcher.done", {}) or {}).values():
+        if (a.get("accion") != "pausar_moneda" or a.get("undone") or str(a.get("result", "")).startswith("rechazada")
+                or not a.get("objetivo") or not a.get("moneda")):
+            continue
+        ts = _ts(a)
+        if ts is None:
+            continue
+        until = ts + float(a.get("horas") or 0) * 3600
+        coins = saved.setdefault(a["objetivo"], {})
+        coins[a["moneda"]] = max(coins.get(a["moneda"], 0), until)
     kept: dict = {}
     n = 0
     for name, coins in saved.items():
