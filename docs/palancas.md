@@ -168,6 +168,9 @@ primaria (prensa y agregadores):
 - **OKX Europe:** Simple Earn para clientes del EEE; USDC rindió ≈ 3,5 % al año de media (un solo artículo, enero de
   2026), ligado al margen de contado de OKX. USDC y USDG son las monedas estables MiCA de OKX Europe (USDT no se puede
   operar desde el 1-7-2026).
+- **USDT no aparece en el contado de la cuenta del usuario** (captura del 19-12): solo pares en USDC y EUR. La API pública
+  de eea.okx.com lista también los pares en USDT (es la misma que la global), así que no sirve para saber qué se puede
+  operar: lo que cuenta es la cuenta.
 - **Comprobado el 18-12 (idea 8 de la v10, «que el dinero parado rinda»):** la API de OKX da USDC al 4 % y USDT al 3,2 %
   hoy (dato general de OKX, no confirma que salga en una cuenta española). El contrato «EEA Simple Earn» de OKX Europe
   dice que el servicio **queda fuera de MiCA**: no aplican sus protecciones (custodia separada de los activos) y se puede

@@ -102,9 +102,9 @@ nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero 
   Primero, estudio con datos (operaciones de Binance de data.binance.vision frente a las de OKX: ¿cuánto se adelanta?).
 - **Altas de Upbit y Binance en el contado de OKX Europe** (pregunta 1): probado el 18-12 (RESULTS §50): **pasa la regla**
   con precios en USDT (+3,00 % neto a 1 h, t 2,81), pero se debilita desde 2025 y USDT no se puede operar en OKX Europe;
-  los pares en USDC tienen ~44 pb de spread. Siguiente: (a) **tú:** mirar en la app si puedes comprar un par en USDT
-  (p. ej. BTC-USDT); (b) variante en papel hacia delante en el contado de OKX Europe con el libro en vivo del par que
-  sí se pueda operar.
+  los pares en USDC tienen ~44 pb de spread. ~~(a) Mirar en la app si se puede operar USDT~~: confirmado el 19-12 con
+  captura, en el contado de la cuenta solo hay pares en USDC y EUR (ninguno en USDT). Siguiente: (b) variante en papel
+  hacia delante en el contado de OKX Europe con el libro en vivo del par en USDC.
 - **Acciones tokenizadas en contado de OKX Europe** (pregunta 1): pares como XCRCL-USDC para las estrategias de bolsa que
   buscan movimientos del 1-3 % (IBS, VIX), donde 0,4-0,7 % puede caber. Mirar qué acciones hay y con qué volumen.
 - **Rendimiento del USDC** (pregunta 3): no es «3,7 € al año» sino +3,7 % al año sobre toda la cuenta, encima de cada
