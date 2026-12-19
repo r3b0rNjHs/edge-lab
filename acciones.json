@@ -456,6 +456,15 @@
       "moneda": "PF_RIVERUSD",
       "horas": 24,
       "motivo": "RIVER pegó un salto tan brusco que el stop de un corto se ejecutó en -11 % (lo normal es -1,2 %): el stop no protege en esta moneda ahora; 24 h sin abrir en RIVER."
+    },
+    {
+      "id": "a052",
+      "ts": "2026-12-19T05:26:34Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10_spot",
+      "moneda": "CP-USDT",
+      "horas": 24,
+      "motivo": "CP se está desplomando (su perpetuo paga el funding en el tope de -1 %) y la compra de la v10_spot se cerró por tiempo a -10 %: no volver a comprar CP en 24 h."
     }
   ]
 }
