@@ -904,6 +904,17 @@
       "estado": "descartada",
       "resultado": "No pasa (RESULTS §52), en la cesta nueva de 30 monedas: +17,4 pb/día (t 1,6, n=607) y +2,1 (t 0,4, n=1.157) en las dos mitades, +9,0 en el último año, t 1,38 en todo; en la segunda mitad queda por debajo de la tendencia pura (+4,8) y sin los 10 mejores días es −6,3: indicio de cola, no ventaja. Cuatro preguntas: (1) ¿otra estrategia? La tendencia ya está en papel con control de volatilidad (reduce el tamaño cuando el mercado se pone nervioso), que va en la misma dirección que lo visto; no pide una estrategia nueva. (2) ¿dato o señal? La tendencia en días nerviosos da ≈ 0 en bruto en las dos cestas: como mucho, un filtro de tamaño para la estrategia de tendencia, que se mediría hacia delante comparando su papel en días tranquilos y nerviosos (apuntado en el ROADMAP). (3) ¿poco en euros o poco de verdad? Poco de verdad: t < 2 con 1.164-1.764 días y la ganancia la explican 10 días. (4) ¿cambia con el tiempo? 2025 fue negativo y 2026 positivo; se puede volver a medir con un año más de datos (2027-12).",
       "donde": "research/regimen.py --calma"
+    },
+    {
+      "id": "upbit-retiradas",
+      "fecha": "2026-12-19",
+      "familia": "sucesos",
+      "origen": "investigador (tarde; revelación de §39 al revés: si el alta de Upbit trae dinero minorista nuevo, su aviso de riesgo o de retirada debería sacarlo)",
+      "idea": "Territorio de listados, lado «retiradas» (sin pisar en el mapa). Upbit avisa en tres pasos: «유의 촉구» (llamada a la cautela), «거래 유의 종목 지정» (moneda de riesgo) y «거래지원 종료» (retirada). Los minoristas coreanos venden: vender en corto el perpetuo tras el primer aviso malo de cada episodio.",
+      "regla": "Sucesos: avisos de Upbit (edge-lab-backup/externos/upbit_avisos.jsonl, first_listed_at) cuyo título contiene «유의 촉구», «유의 종목 지정 안내» (sin «해제» ni «연장») o «거래지원 종료»/«거래 지원 종료» con la moneda entre paréntesis; se excluyen títulos con «정정», «변경», «연기», «사유», «출금» y los de 2017-2019 sin perpetuo. Un episodio por moneda: solo el primer aviso malo si no hubo otro de esa moneda en los 90 días anteriores. Precio: perpetuo que ya cotizaba 10 min antes (Binance, luego OKX; research/listing_spot.prices), entrada a la apertura del minuto siguiente a aviso + 120 s. Solo corto; H ∈ {15 min, 1 h, 4 h, 24 h}. Coste 0,20 % ida y vuelta (×1) y 0,40 % (×2); sin funding (límite apuntado). Mitades por la mediana de fechas de los sucesos medidos. Se elige H en la mitad 1 (mayor media neta ×1) y se mide en la mitad 2: pasa si allí media neta ×1 > 0 con t ≥ 2 (t por días, daily_t), ×2 > 0, mediana neta > 0, y al revés (H elegida en la mitad 2, medida en la 1) media neta ×1 > 0; además media neta > 0 en los sucesos de los últimos 12 meses (desde 2025-12-19). Con < 30 sucesos por mitad, como mucho «indicio». Se dice cuántos sucesos explican la diferencia (quitando los 5 mejores). Informativo (no decide): por tipo de aviso, y el lado contrario con «지정 해제» (fin de la etiqueta de riesgo → largo).",
+      "estado": "probando",
+      "resultado": null,
+      "donde": null
     }
   ]
 }
