@@ -29,6 +29,15 @@ en el registro de la CNMV/ESMA antes de meter dinero):**
 | **MEXC** | Aviso de la CNMV (abril 2024); pidió a los usuarios de la UE retirar antes del 1-7-2026 | No |
 | **OKX** | OKX Europe con licencia MiCA (Malta) y en la lista de la CNMV | Con permiso MiFID II, pero con productos propios para la UE («X-Perps» con vencimiento, poco apalancamiento): a comprobar cuáles son |
 | **Hyperliquid** | Descentralizado: sin licencia, pero sin aviso de la CNMV y España no está en sus países restringidos | Sí (es lo que ya está preparado para el dinero real) |
+| **Kraken** (añadido el 19-12, pregunta del usuario) | Kraken tiene MiCA; los derivados los da *Payward Europe Digital Solutions (CY) Ltd*, CySEC licencia 342/17 (MiFID II) | **Sí: 195 perpetuos de verdad** (API pública comprobada el 19-12). Comisiones de Kraken Pro/API 0,02 % maker y 0,05 % taker (como OKX), bajando con volumen hasta pagar al maker; la app «Consumer» cobra 0,25 %. 13 cumplían la regla del gemelo de X-Perps (≥ 12 pb y ≥ 0,5 M$/día) en una foto. **A comprobar:** que la sociedad chipriota esté en la CNMV para España, como OKX Europe Markets |
+| **Coinbase** (19-12) | MiCA (Luxemburgo) | Futuros «tipo perpetuo» en 26 países de la UE desde el 9-3-2026, según comparadores: a comprobar |
+| **Bitpanda, Bit2Me** (19-12) | MiCA (Bit2Me inscrito en la CNMV) | No: solo contado, según comparadores |
+| **Bitget** (19-12) | Pidió MiCA en Austria (06-2026) | **No**: sus condiciones excluyen a residentes en España de los futuros |
+| **Crypto.com** (19-12) | MiCA y MiFID II, según comparadores | Acceso «limitado» a perpetuos: a comprobar |
+
+**Ojo con el apalancamiento en España (19-12):** según un comparador, la circular C785 de CySEC (10-06-2026) recoge que la
+CNMV trata los perpetuos vendidos a minoristas españoles como CFD: apalancamiento máximo 2:1 en cripto. Al laboratorio no le
+afecta (opera siempre a 1×), pero conviene saberlo.
 
 
 **Comprobado el 18-12-2026 en fuentes oficiales:**

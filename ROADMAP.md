@@ -112,6 +112,14 @@ nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero 
 - **Rendimiento del USDC** (pregunta 3): no es «3,7 € al año» sino +3,7 % al año sobre toda la cuenta, encima de cada
   estrategia y creciendo con el capital. Lo que frena es el riesgo (fuera de MiCA), no el tamaño: sigue en el punto 12.
 
+**Más exchanges con licencia europea (pregunta del usuario, 19-12: ¿por qué solo OKX?)**: hasta hoy solo se habían mirado
+Binance, Bybit, MEXC, OKX e Hyperliquid. Kraken sí ofrece perpetuos regulados (MiFID II por CySEC) con las comisiones de OKX.
+- **Tú:** buscar en el registro de la CNMV «Payward Europe Digital Solutions» (como hiciste con OKX Europe Markets, n.º 5024).
+- **Yo:** gemelo en papel de la v10 en los perpetuos de Kraken (escáner, libro y operaciones reales por su API pública, con
+  sus comisiones), y medidor de spreads como el de X-Perps. Regla fijada antes en ideas.json.
+- Comprobar Coinbase (futuros tipo perpetuo en la UE desde 03-2026) y Crypto.com (acceso «limitado») con fuentes oficiales.
+- Con Kraken también: IBS y VIX en sus perpetuos de acciones e índices (xStocks), si los tiene, como las X-Perps.
+
 **Después**
 - `inflacion-previa-cripto` (§49): los indicios de la Fed y del IPC son de inflación; probar PCE e IPP, o la sorpresa del dato.
 6. Ronda 6b del escáner: más acciones en X-Perps (INTC, AVGO…) midiendo el diferencial en horario de bolsa.
