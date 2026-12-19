@@ -81,6 +81,14 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
 
 **Sacar más partido a la v10 (ideas del 18-12, el usuario quiere mirarlas)**: opera solo el ~8 % del tiempo porque casi
 nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero está parado.
+- **Pausas del vigilante por estrategia, no en bloque (19-12, al repasar las 345 operaciones de la v10).** El vigilante pausó
+  AXIS a todas las microtransacciones a la vez, pero para la v10 es su mejor moneda (96 operaciones, +2,67 €) y quien pierde
+  ahí es la v11 y otras. Cambiar las instrucciones del vigilante (`docs/investigador/VIGILANTE.md`) para que mire el
+  resultado de cada estrategia en esa moneda antes de pausarla. Lo mismo para O, donde la v10 sí pierde.
+- **Las pocas pérdidas grandes de la v10 (19-12).** 342 de 345 operaciones ganan (unos céntimos cada una), pero dos en O
+  (−2,46 € el 16-12 y −1,36 € el 17-12) se comieron unas 120 ganadoras. Probar una versión con tope de pérdida o de
+  tiempo por posición (la moneda se escapa y la posición se queda colgada) antes de llevarla a dinero real, con su regla
+  fijada antes en ideas.json.
 - ~~Buscar en más sitios: Binance y Bybit desde el VPS~~: descartado el 18-12 (palancas 1b): Binance cierra las cuentas de
   España el 31-12-2026 y Bybit EU solo ofrece contado; nunca se podrían operar con dinero real. Los sitios operables ya se
   miden: X-Perps de OKX Europe (gemelo de la v10, spreads el 28-12) e Hyperliquid (spreads el 24-12).
