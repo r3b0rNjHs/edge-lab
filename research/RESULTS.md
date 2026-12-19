@@ -1096,3 +1096,61 @@ Matices que no deciden pero pesan:
 **Siguiente paso:** prueba hacia delante en papel en el contado de OKX Europe con el libro en vivo del par en USDC (el
 spread real de cada suceso), y antes, que el usuario confirme en la app que no puede operar pares en USDT.
 
+
+## 52. Régimen de volatilidad: ¿tendencia o reversión según el mercado esté nervioso? (19-12-2026) — `research/regimen.py`
+
+Ideas `regimen-volatilidad` y `tendencia-en-calma` (investigador, territorio ⬜ del mapa), reglas fijadas en `ideas.json`
+antes de ejecutar cada una. Velas diarias y funding real de perpetuos USDT de Binance. Régimen: volatilidad de 30 días de
+BTC frente a su mediana de los 365 días anteriores. Señal: signo del rendimiento de 7 días. Cartera igual por moneda,
+reajuste diario, 6,5 pb por unidad de rotación (×1) y 13 pb (×2). Medias en pb por día de la cartera entera.
+
+**1) Interruptor (nervioso → tendencia, tranquilo → reversión), cesta de §48 (24 monedas):**
+
+| Periodo | Días | Interruptor neto ×1 | Tendencia pura | Reversión pura | Tendencia en nervioso (bruto) | Tendencia en tranquilo (bruto) |
+|---|---|---|---|---|---|---|
+| 2022-02 → 2023-09 | 607 | −21,7 (t −1,8) | +5,2 | −10,0 | −18,7 (n=185) | +19,2 (n=422) |
+| 2023-10 → 2026-11 | 1.157 | −5,7 (t −0,7) | +4,5 | −8,9 | +3,3 (n=610) | +10,5 (n=547) |
+| 2025-12 → 2026-11 | 365 | −15,1 (t −1,3) | +8,3 | −12,8 | −2,0 (n=189) | +24,0 (n=176) |
+
+No pasa: pierde en todo. Sale lo contrario de lo esperado: la tendencia gana en días **tranquilos** y no en los nerviosos.
+
+**2) Tendencia solo en calma, en una cesta distinta fijada antes** (30 perpetuos que no estaban en §48, cada uno mientras
+cotiza; idea nueva porque nació de mirar la primera):
+
+| Periodo | Días | Calma neto ×1 | ×2 | Tendencia pura | Calma sin los 10 mejores días |
+|---|---|---|---|---|---|
+| 2022-01 → 2023-09 | 607 | +17,4 (t +1,6) | +15,7 | +6,1 | +0,2 |
+| 2023-10 → 2026-11 | 1.157 | +2,1 (t +0,4) | +0,9 | +4,8 | −6,3 |
+| 2025-12 → 2026-11 | 365 | +9,0 (t +1,2) | +7,8 | +7,7 | −6,0 |
+| Todo | 1.764 | +7,4 (t +1,4) | | | |
+
+No pasa: t < 2 en todo el periodo, en la segunda mitad queda por debajo de la tendencia pura y 10 días explican toda la
+ganancia (cola pesada: indicio). Por años: +17,5 / +14,1 / +6,3 / −10,1 / +10,1 (2022-2026). Ambas **descartadas**.
+
+## 53. Avisos malos de Upbit → corto (19-12-2026, tarde) — `research/upbit_retiradas.py`
+
+Idea `upbit-retiradas` (investigador, lado «retiradas» del territorio de listados), regla fijada antes (commit b594a7a).
+Upbit avisa en tres pasos: «유의 촉구» (llamada a la cautela), «거래 유의 종목 지정» (moneda de riesgo) y «거래지원 종료»
+(retirada, casi siempre un mes después de la etiqueta). Primer aviso malo de cada moneda sin otro en los 90 días previos:
+130 episodios 2020-2026, **73 medidos** con perpetuo que ya cotizaba (Binance 71, Bybit 2). Corto, entrada aviso + 2 min,
+coste 0,20 % ida y vuelta. Corte de mitades: 10-02-2026.
+
+| H | Mitad 1 (hasta 02-2026): media neta · mediana · t | Mitad 2: media neta · mediana · t · sin los 5 mejores |
+|---|---|---|
+| 15 min | −0,14 % · +0,19 % · 0,0 | +0,94 % · −0,11 % · +1,75 · −0,10 % |
+| 1 h | −0,80 % · −0,07 % · −0,7 | +1,72 % · −0,06 % · +1,72 · −0,32 % |
+| 4 h | −0,40 % · −0,20 % · −0,2 | +2,93 % · +1,20 % · +2,36 · +0,54 % |
+| 24 h | −3,08 % · −0,20 % · −1,0 | **+4,95 % · +2,96 % · +3,01 · +2,07 %** |
+
+1→2: elegida 15 min → +0,94 % (t 1,75, mediana −0,11 %): **no cumple**. 2→1: elegida 24 h → −3,08 %: **no cumple**.
+Últimos 12 meses (15 min, n=40): +0,90 %. **No pasa.**
+
+- Por tipo (24 h): «moneda de riesgo» +4,27 % (n=35, t 2,1, sin los 5 mejores +1,13 %); «cautela» −2,00 % (n=37).
+- Antes del aviso no hay fuga: 60 min antes −0,44 % de media, 0,00 % de mediana.
+- Largo tras quitar la etiqueta («지정 해제», n=12): 1 h −1,37 %, 24 h +1,80 % con mediana −1,94 %: nada.
+
+**Revelación:** el aviso de riesgo de Upbit no movía el precio fuera de Corea hasta 2025 y en 2026 sí (todos los
+horizontes cambian de signo en la mitad 2). En 2026 Upbit pone la etiqueta a monedas grandes (DOT, SAND, INJ, APE, EGLD)
+y los minoristas coreanos pesan más: es la misma fuerza que §39 (dinero minorista que entra o sale), pero aún sin
+pruebas de que dure. Puerta: prueba hacia delante del corto 24 h tras «moneda de riesgo» (`upbit-riesgo-papel`, necesita
+un tipo nuevo en la fuente `upbit`) y usar la etiqueta como filtro de largos.
