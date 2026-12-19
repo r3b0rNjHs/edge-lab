@@ -303,6 +303,150 @@
       "moneda": "O-USDT-SWAP",
       "horas": 24,
       "motivo": "O está desbocado (funding en el tope en su perpetuo XPERP y un stop de -1,2 % en la v2 antes de su freno del 20 %); 24 h sin abrir en O."
+    },
+    {
+      "id": "a035",
+      "ts": "2026-12-19T01:12:29Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v3",
+      "moneda": "AXIS-USDT-SWAP",
+      "horas": 24,
+      "motivo": "Se repite la pausa de AXIS (a019-a026): el reinicio del laboratorio de las 00:26 la borró y la v11 volvió a entrar y perdió un -10,4 % en una sola operación; 24 h sin abrir en AXIS."
+    },
+    {
+      "id": "a036",
+      "ts": "2026-12-19T01:12:29Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v4",
+      "moneda": "AXIS-USDT-SWAP",
+      "horas": 24,
+      "motivo": "Se repite la pausa de AXIS (a019-a026): el reinicio del laboratorio de las 00:26 la borró y la v11 volvió a entrar y perdió un -10,4 % en una sola operación; 24 h sin abrir en AXIS."
+    },
+    {
+      "id": "a037",
+      "ts": "2026-12-19T01:12:29Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v5",
+      "moneda": "AXIS-USDT-SWAP",
+      "horas": 24,
+      "motivo": "Se repite la pausa de AXIS (a019-a026): el reinicio del laboratorio de las 00:26 la borró y la v11 volvió a entrar y perdió un -10,4 % en una sola operación; 24 h sin abrir en AXIS."
+    },
+    {
+      "id": "a038",
+      "ts": "2026-12-19T01:12:29Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v6",
+      "moneda": "AXIS-USDT-SWAP",
+      "horas": 24,
+      "motivo": "Se repite la pausa de AXIS (a019-a026): el reinicio del laboratorio de las 00:26 la borró y la v11 volvió a entrar y perdió un -10,4 % en una sola operación; 24 h sin abrir en AXIS."
+    },
+    {
+      "id": "a039",
+      "ts": "2026-12-19T01:12:29Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v7",
+      "moneda": "AXIS-USDT-SWAP",
+      "horas": 24,
+      "motivo": "Se repite la pausa de AXIS (a019-a026): el reinicio del laboratorio de las 00:26 la borró y la v11 volvió a entrar y perdió un -10,4 % en una sola operación; 24 h sin abrir en AXIS."
+    },
+    {
+      "id": "a040",
+      "ts": "2026-12-19T01:12:29Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10",
+      "moneda": "AXIS-USDT-SWAP",
+      "horas": 24,
+      "motivo": "Se repite la pausa de AXIS (a019-a026): el reinicio del laboratorio de las 00:26 la borró y la v11 volvió a entrar y perdió un -10,4 % en una sola operación; 24 h sin abrir en AXIS."
+    },
+    {
+      "id": "a041",
+      "ts": "2026-12-19T01:12:29Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v11",
+      "moneda": "AXIS-USDT-SWAP",
+      "horas": 24,
+      "motivo": "Se repite la pausa de AXIS (a019-a026): el reinicio del laboratorio de las 00:26 la borró y la v11 volvió a entrar y perdió un -10,4 % en una sola operación; 24 h sin abrir en AXIS."
+    },
+    {
+      "id": "a042",
+      "ts": "2026-12-19T01:12:29Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_adapt",
+      "moneda": "AXIS-USDT-SWAP",
+      "horas": 24,
+      "motivo": "Se repite la pausa de AXIS (a019-a026): el reinicio del laboratorio de las 00:26 la borró y la v11 volvió a entrar y perdió un -10,4 % en una sola operación; 24 h sin abrir en AXIS."
+    },
+    {
+      "id": "a043",
+      "ts": "2026-12-19T01:12:29Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v3",
+      "moneda": "O-USDT-SWAP",
+      "horas": 24,
+      "motivo": "Se repite la pausa de O (a027-a034): el reinicio del laboratorio de las 00:26 la borró y la v11 volvió a operar en O a las 00:50; sigue desbocado, 24 h sin abrir en O."
+    },
+    {
+      "id": "a044",
+      "ts": "2026-12-19T01:12:29Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v4",
+      "moneda": "O-USDT-SWAP",
+      "horas": 24,
+      "motivo": "Se repite la pausa de O (a027-a034): el reinicio del laboratorio de las 00:26 la borró y la v11 volvió a operar en O a las 00:50; sigue desbocado, 24 h sin abrir en O."
+    },
+    {
+      "id": "a045",
+      "ts": "2026-12-19T01:12:29Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v5",
+      "moneda": "O-USDT-SWAP",
+      "horas": 24,
+      "motivo": "Se repite la pausa de O (a027-a034): el reinicio del laboratorio de las 00:26 la borró y la v11 volvió a operar en O a las 00:50; sigue desbocado, 24 h sin abrir en O."
+    },
+    {
+      "id": "a046",
+      "ts": "2026-12-19T01:12:29Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v6",
+      "moneda": "O-USDT-SWAP",
+      "horas": 24,
+      "motivo": "Se repite la pausa de O (a027-a034): el reinicio del laboratorio de las 00:26 la borró y la v11 volvió a operar en O a las 00:50; sigue desbocado, 24 h sin abrir en O."
+    },
+    {
+      "id": "a047",
+      "ts": "2026-12-19T01:12:29Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v7",
+      "moneda": "O-USDT-SWAP",
+      "horas": 24,
+      "motivo": "Se repite la pausa de O (a027-a034): el reinicio del laboratorio de las 00:26 la borró y la v11 volvió a operar en O a las 00:50; sigue desbocado, 24 h sin abrir en O."
+    },
+    {
+      "id": "a048",
+      "ts": "2026-12-19T01:12:29Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10",
+      "moneda": "O-USDT-SWAP",
+      "horas": 24,
+      "motivo": "Se repite la pausa de O (a027-a034): el reinicio del laboratorio de las 00:26 la borró y la v11 volvió a operar en O a las 00:50; sigue desbocado, 24 h sin abrir en O."
+    },
+    {
+      "id": "a049",
+      "ts": "2026-12-19T01:12:29Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v11",
+      "moneda": "O-USDT-SWAP",
+      "horas": 24,
+      "motivo": "Se repite la pausa de O (a027-a034): el reinicio del laboratorio de las 00:26 la borró y la v11 volvió a operar en O a las 00:50; sigue desbocado, 24 h sin abrir en O."
+    },
+    {
+      "id": "a050",
+      "ts": "2026-12-19T01:12:29Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_adapt",
+      "moneda": "O-USDT-SWAP",
+      "horas": 24,
+      "motivo": "Se repite la pausa de O (a027-a034): el reinicio del laboratorio de las 00:26 la borró y la v11 volvió a operar en O a las 00:50; sigue desbocado, 24 h sin abrir en O."
     }
   ]
 }
