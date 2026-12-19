@@ -1,107 +1,138 @@
 {
-  "variantes": [
-    {
-      "id": "s001",
-      "familia": "sucesos",
-      "fecha": "2026-12-17",
-      "idea": "§39: tras un alta de contado en Binance, largo 1 h (el mejor indicio del laboratorio: +3,3 % y +1,0 % en las dos mitades). Prueba hacia delante en Hyperliquid.",
-      "regla": "ideas.json contado-papel: reglas fijas del torneo para sucesos (≥ 40 sucesos, mediana > 0, t por días ≥ 2 + 0,5·log2(N); retirada con media ≤ 0 o freno). Fijada el 17-12-2026 antes de ver ningún suceso.",
-      "params": {
-        "fuente": "listado",
-        "tipo_listado": "contado",
-        "lado": "largo",
-        "entrada_h": 0,
-        "plazo_h": 1,
-        "exchange": "hyperliquid",
-        "max_abiertas": 5
-      }
-    },
-    {
-      "id": "s002",
-      "familia": "sucesos",
-      "fecha": "2026-12-17",
-      "idea": "§39: tras un alta de contado en Upbit, largo 1 h (el mejor indicio del laboratorio: +3,3 % y +1,0 % en las dos mitades). Prueba hacia delante en Hyperliquid.",
-      "regla": "ideas.json contado-papel: reglas fijas del torneo para sucesos (≥ 40 sucesos, mediana > 0, t por días ≥ 2 + 0,5·log2(N); retirada con media ≤ 0 o freno). Fijada el 17-12-2026 antes de ver ningún suceso.",
-      "params": {
-        "fuente": "upbit",
-        "lado": "largo",
-        "entrada_h": 0,
-        "plazo_h": 1,
-        "exchange": "hyperliquid",
-        "max_abiertas": 5
-      }
-    },
-    {
-      "id": "s003",
-      "familia": "sucesos",
-      "fecha": "2026-12-18",
-      "idea": "Control del filtro de flujo: desbloqueo ≥ 1 %, corto D−7 → D+2 cubierto con BTC (§34), sin filtro.",
-      "regla": "ideas.json flujo-filtro-sucesos: reglas fijas del torneo para sucesos y, para el filtro, comparación con su pareja sin filtro (media mayor y sucesos apartados con media < 0 en el control, ≥ 5). Fijada el 18-12-2026 antes de ver ningún suceso.",
-      "params": {
-        "fuente": "desbloqueo",
-        "lado": "corto",
-        "umbral": 0.01,
-        "grupo": "todos",
-        "entrada_h": -168,
-        "plazo_h": 216,
-        "cubrir_btc": true,
-        "exchange": "okx",
-        "max_abiertas": 10
-      }
-    },
-    {
-      "id": "s004",
-      "familia": "sucesos",
-      "fecha": "2026-12-18",
-      "idea": "s003 con filtro de flujo: no corta si la moneda subió ≥ 10 % en las 72 h previas (§34: las subidas fuertes hunden la media).",
-      "regla": "ideas.json flujo-filtro-sucesos: reglas fijas del torneo para sucesos y, para el filtro, comparación con su pareja sin filtro (media mayor y sucesos apartados con media < 0 en el control, ≥ 5). Fijada el 18-12-2026 antes de ver ningún suceso.",
-      "params": {
-        "fuente": "desbloqueo",
-        "lado": "corto",
-        "umbral": 0.01,
-        "grupo": "todos",
-        "entrada_h": -168,
-        "plazo_h": 216,
-        "cubrir_btc": true,
-        "exchange": "okx",
-        "max_abiertas": 10,
-        "flujo_h": 72,
-        "flujo_contra_max": 0.1
-      }
-    },
-    {
-      "id": "s005",
-      "familia": "sucesos",
-      "fecha": "2026-12-18",
-      "idea": "Control del filtro de flujo: funding extremo ≥ 0,2 % por 8 h, en contra del lado que paga, 72 h (§32), sin filtro.",
-      "regla": "ideas.json flujo-filtro-sucesos: reglas fijas del torneo para sucesos y, para el filtro, comparación con su pareja sin filtro (media mayor y sucesos apartados con media < 0 en el control, ≥ 5). Fijada el 18-12-2026 antes de ver ningún suceso.",
-      "params": {
-        "fuente": "funding",
-        "lado": "contra",
-        "umbral": 0.002,
-        "entrada_h": 0,
-        "plazo_h": 72,
-        "exchange": "okx",
-        "max_abiertas": 10
-      }
-    },
-    {
-      "id": "s006",
-      "familia": "sucesos",
-      "fecha": "2026-12-18",
-      "idea": "s005 con filtro de flujo: no entra si en las 24 h previas la moneda se movió ≥ 10 % en contra (no ponerse delante de una subida que sigue).",
-      "regla": "ideas.json flujo-filtro-sucesos: reglas fijas del torneo para sucesos y, para el filtro, comparación con su pareja sin filtro (media mayor y sucesos apartados con media < 0 en el control, ≥ 5). Fijada el 18-12-2026 antes de ver ningún suceso.",
-      "params": {
-        "fuente": "funding",
-        "lado": "contra",
-        "umbral": 0.002,
-        "entrada_h": 0,
-        "plazo_h": 72,
-        "exchange": "okx",
-        "max_abiertas": 10,
-        "flujo_h": 24,
-        "flujo_contra_max": 0.1
-      }
-    }
-  ]
+ "variantes": [
+  {
+   "id": "s001",
+   "familia": "sucesos",
+   "fecha": "2026-12-17",
+   "idea": "§39: tras un alta de contado en Binance, largo 1 h (el mejor indicio del laboratorio: +3,3 % y +1,0 % en las dos mitades). Prueba hacia delante en Hyperliquid.",
+   "regla": "ideas.json contado-papel: reglas fijas del torneo para sucesos (≥ 40 sucesos, mediana > 0, t por días ≥ 2 + 0,5·log2(N); retirada con media ≤ 0 o freno). Fijada el 17-12-2026 antes de ver ningún suceso.",
+   "params": {
+    "fuente": "listado",
+    "tipo_listado": "contado",
+    "lado": "largo",
+    "entrada_h": 0,
+    "plazo_h": 1,
+    "exchange": "hyperliquid",
+    "max_abiertas": 5
+   }
+  },
+  {
+   "id": "s002",
+   "familia": "sucesos",
+   "fecha": "2026-12-17",
+   "idea": "§39: tras un alta de contado en Upbit, largo 1 h (el mejor indicio del laboratorio: +3,3 % y +1,0 % en las dos mitades). Prueba hacia delante en Hyperliquid.",
+   "regla": "ideas.json contado-papel: reglas fijas del torneo para sucesos (≥ 40 sucesos, mediana > 0, t por días ≥ 2 + 0,5·log2(N); retirada con media ≤ 0 o freno). Fijada el 17-12-2026 antes de ver ningún suceso.",
+   "params": {
+    "fuente": "upbit",
+    "lado": "largo",
+    "entrada_h": 0,
+    "plazo_h": 1,
+    "exchange": "hyperliquid",
+    "max_abiertas": 5
+   }
+  },
+  {
+   "id": "s003",
+   "familia": "sucesos",
+   "fecha": "2026-12-18",
+   "idea": "Control del filtro de flujo: desbloqueo ≥ 1 %, corto D−7 → D+2 cubierto con BTC (§34), sin filtro.",
+   "regla": "ideas.json flujo-filtro-sucesos: reglas fijas del torneo para sucesos y, para el filtro, comparación con su pareja sin filtro (media mayor y sucesos apartados con media < 0 en el control, ≥ 5). Fijada el 18-12-2026 antes de ver ningún suceso.",
+   "params": {
+    "fuente": "desbloqueo",
+    "lado": "corto",
+    "umbral": 0.01,
+    "grupo": "todos",
+    "entrada_h": -168,
+    "plazo_h": 216,
+    "cubrir_btc": true,
+    "exchange": "okx",
+    "max_abiertas": 10
+   }
+  },
+  {
+   "id": "s004",
+   "familia": "sucesos",
+   "fecha": "2026-12-18",
+   "idea": "s003 con filtro de flujo: no corta si la moneda subió ≥ 10 % en las 72 h previas (§34: las subidas fuertes hunden la media).",
+   "regla": "ideas.json flujo-filtro-sucesos: reglas fijas del torneo para sucesos y, para el filtro, comparación con su pareja sin filtro (media mayor y sucesos apartados con media < 0 en el control, ≥ 5). Fijada el 18-12-2026 antes de ver ningún suceso.",
+   "params": {
+    "fuente": "desbloqueo",
+    "lado": "corto",
+    "umbral": 0.01,
+    "grupo": "todos",
+    "entrada_h": -168,
+    "plazo_h": 216,
+    "cubrir_btc": true,
+    "exchange": "okx",
+    "max_abiertas": 10,
+    "flujo_h": 72,
+    "flujo_contra_max": 0.1
+   }
+  },
+  {
+   "id": "s005",
+   "familia": "sucesos",
+   "fecha": "2026-12-18",
+   "idea": "Control del filtro de flujo: funding extremo ≥ 0,2 % por 8 h, en contra del lado que paga, 72 h (§32), sin filtro.",
+   "regla": "ideas.json flujo-filtro-sucesos: reglas fijas del torneo para sucesos y, para el filtro, comparación con su pareja sin filtro (media mayor y sucesos apartados con media < 0 en el control, ≥ 5). Fijada el 18-12-2026 antes de ver ningún suceso.",
+   "params": {
+    "fuente": "funding",
+    "lado": "contra",
+    "umbral": 0.002,
+    "entrada_h": 0,
+    "plazo_h": 72,
+    "exchange": "okx",
+    "max_abiertas": 10
+   }
+  },
+  {
+   "id": "s006",
+   "familia": "sucesos",
+   "fecha": "2026-12-18",
+   "idea": "s005 con filtro de flujo: no entra si en las 24 h previas la moneda se movió ≥ 10 % en contra (no ponerse delante de una subida que sigue).",
+   "regla": "ideas.json flujo-filtro-sucesos: reglas fijas del torneo para sucesos y, para el filtro, comparación con su pareja sin filtro (media mayor y sucesos apartados con media < 0 en el control, ≥ 5). Fijada el 18-12-2026 antes de ver ningún suceso.",
+   "params": {
+    "fuente": "funding",
+    "lado": "contra",
+    "umbral": 0.002,
+    "entrada_h": 0,
+    "plazo_h": 72,
+    "exchange": "okx",
+    "max_abiertas": 10,
+    "flujo_h": 24,
+    "flujo_contra_max": 0.1
+   }
+  },
+  {
+   "familia": "sucesos",
+   "fecha": "2026-12-19",
+   "regla": "ideas.json listado-contado-okx-eea: reglas fijas del torneo para sucesos (≥ 40 sucesos, mediana > 0, t por días ≥ 2 + 0,5·log2(N); retirada con media ≤ 0 o freno). Fijada el 19-12-2026 antes de ver ningún suceso.",
+   "id": "s007",
+   "idea": "§50: tras un alta de contado en Binance, largo 1 h en el par en USDC del contado de OKX Europe (MiCA, la cuenta del usuario), pagando el spread real. Gemela de s001 (Hyperliquid).",
+   "params": {
+    "fuente": "listado",
+    "tipo_listado": "contado",
+    "lado": "largo",
+    "entrada_h": 0,
+    "plazo_h": 1,
+    "exchange": "okx_eea_contado",
+    "max_abiertas": 5
+   }
+  },
+  {
+   "familia": "sucesos",
+   "fecha": "2026-12-19",
+   "regla": "ideas.json listado-contado-okx-eea: reglas fijas del torneo para sucesos (≥ 40 sucesos, mediana > 0, t por días ≥ 2 + 0,5·log2(N); retirada con media ≤ 0 o freno). Fijada el 19-12-2026 antes de ver ningún suceso.",
+   "id": "s008",
+   "idea": "§50: tras un alta en Upbit, largo 1 h en el par en USDC del contado de OKX Europe (MiCA, la cuenta del usuario), pagando el spread real. Gemela de s002 (Hyperliquid).",
+   "params": {
+    "fuente": "upbit",
+    "lado": "largo",
+    "entrada_h": 0,
+    "plazo_h": 1,
+    "exchange": "okx_eea_contado",
+    "max_abiertas": 5
+   }
+  }
+ ]
 }
