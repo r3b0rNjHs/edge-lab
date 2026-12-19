@@ -1096,3 +1096,33 @@ Matices que no deciden pero pesan:
 **Siguiente paso:** prueba hacia delante en papel en el contado de OKX Europe con el libro en vivo del par en USDC (el
 spread real de cada suceso), y antes, que el usuario confirme en la app que no puede operar pares en USDT.
 
+
+## 52. Régimen de volatilidad: ¿tendencia o reversión según el mercado esté nervioso? (19-12-2026) — `research/regimen.py`
+
+Ideas `regimen-volatilidad` y `tendencia-en-calma` (investigador, territorio ⬜ del mapa), reglas fijadas en `ideas.json`
+antes de ejecutar cada una. Velas diarias y funding real de perpetuos USDT de Binance. Régimen: volatilidad de 30 días de
+BTC frente a su mediana de los 365 días anteriores. Señal: signo del rendimiento de 7 días. Cartera igual por moneda,
+reajuste diario, 6,5 pb por unidad de rotación (×1) y 13 pb (×2). Medias en pb por día de la cartera entera.
+
+**1) Interruptor (nervioso → tendencia, tranquilo → reversión), cesta de §48 (24 monedas):**
+
+| Periodo | Días | Interruptor neto ×1 | Tendencia pura | Reversión pura | Tendencia en nervioso (bruto) | Tendencia en tranquilo (bruto) |
+|---|---|---|---|---|---|---|
+| 2022-02 → 2023-09 | 607 | −21,7 (t −1,8) | +5,2 | −10,0 | −18,7 (n=185) | +19,2 (n=422) |
+| 2023-10 → 2026-11 | 1.157 | −5,7 (t −0,7) | +4,5 | −8,9 | +3,3 (n=610) | +10,5 (n=547) |
+| 2025-12 → 2026-11 | 365 | −15,1 (t −1,3) | +8,3 | −12,8 | −2,0 (n=189) | +24,0 (n=176) |
+
+No pasa: pierde en todo. Sale lo contrario de lo esperado: la tendencia gana en días **tranquilos** y no en los nerviosos.
+
+**2) Tendencia solo en calma, en una cesta distinta fijada antes** (30 perpetuos que no estaban en §48, cada uno mientras
+cotiza; idea nueva porque nació de mirar la primera):
+
+| Periodo | Días | Calma neto ×1 | ×2 | Tendencia pura | Calma sin los 10 mejores días |
+|---|---|---|---|---|---|
+| 2022-01 → 2023-09 | 607 | +17,4 (t +1,6) | +15,7 | +6,1 | +0,2 |
+| 2023-10 → 2026-11 | 1.157 | +2,1 (t +0,4) | +0,9 | +4,8 | −6,3 |
+| 2025-12 → 2026-11 | 365 | +9,0 (t +1,2) | +7,8 | +7,7 | −6,0 |
+| Todo | 1.764 | +7,4 (t +1,4) | | | |
+
+No pasa: t < 2 en todo el periodo, en la segunda mitad queda por debajo de la tendencia pura y 10 días explican toda la
+ganancia (cola pesada: indicio). Por años: +17,5 / +14,1 / +6,3 / −10,1 / +10,1 (2022-2026). Ambas **descartadas**.

@@ -77,7 +77,15 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
 **Del investigador (apuntado por él o al revisar su PR)**
 - `pares-con-ancla` (PR 3 fusionado, 18-12): pares solo con un ancla mecánica (token de staking frente a su base, envueltos, índice
   frente a componentes). Necesita precios de esos tokens.
-- Territorio ⬜ «régimen de volatilidad» y palancas 2, 3, 4 y 6 sin revisar desde el 17-12 (PR 3).
+- ~~Territorio ⬜ «régimen de volatilidad»~~: hecho el 19-12 (RESULTS §52), descartado. Palancas 3, 4 y 6 sin revisar desde el
+  17-12; la 2 revisada el 19-12.
+- **Comisión de contado de OKX Europe por grupo de pares (19-12, palanca 2b).** OKX cobra por grupos desde 2026; `okx-comprobar`
+  solo lee la cifra general (0,20 / 0,35 %) y DefiLlama da 0,08 / 0,10 % para el contado. Leer `feeGroup` de
+  `account/trade-fee` (lo hace Claude, toca el módulo de OKX, no el investigador) y, si los pares grandes salen más baratos,
+  recalcular el gemelo de contado de la v10 y s007/s008.
+- **Tendencia por régimen, hacia delante (19-12, de §52).** Separar el resultado en papel de la tendencia en días tranquilos y
+  nerviosos (volatilidad de 30 días de BTC frente a su mediana de 365) en su revisión, para ver si el control de volatilidad
+  debería ser más fuerte. Volver a medir `tendencia-en-calma` con un año más de datos (12-2027).
 
 **Sacar más partido a la v10 (ideas del 18-12, el usuario quiere mirarlas)**: opera solo el ~8 % del tiempo porque casi
 nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero está parado.
