@@ -114,7 +114,8 @@ nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero 
 
 **Más exchanges con licencia europea (pregunta del usuario, 19-12: ¿por qué solo OKX?)**: hasta hoy solo se habían mirado
 Binance, Bybit, MEXC, OKX e Hyperliquid. Kraken sí ofrece perpetuos regulados (MiFID II por CySEC) con las comisiones de OKX.
-- **Tú:** buscar en el registro de la CNMV «Payward Europe Digital Solutions» (como hiciste con OKX Europe Markets, n.º 5024).
+- ~~Buscar en la CNMV «Payward Europe Digital Solutions»~~: confirmado el 19-12, ESI del EEE en libre prestación, n.º 4474
+  desde el 05-01-2018 (Chipre). Kraken es la segunda vía regulada para perpetuos, con OKX Europe.
 - **Yo:** gemelo en papel de la v10 en los perpetuos de Kraken (escáner, libro y operaciones reales por su API pública, con
   sus comisiones), y medidor de spreads como el de X-Perps. Regla fijada antes en ideas.json.
 - Comprobar Coinbase (futuros tipo perpetuo en la UE desde 03-2026) y Crypto.com (acceso «limitado») con fuentes oficiales.
