@@ -474,6 +474,42 @@
       "moneda": "OL-USDT-SWAP",
       "horas": 24,
       "motivo": "OL dio un salto tan brusco que el stop de un corto de la v11 se ejecutó en -10,2 % (lo normal es -1,2 %): el stop no protege en esta moneda ahora; 24 h sin abrir en OL."
+    },
+    {
+      "id": "a054",
+      "ts": "2026-12-19T16:54:43Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v4",
+      "moneda": "WOO-USDT-SWAP",
+      "horas": 24,
+      "motivo": "WOO dio un salto tan brusco que el stop de un largo se ejecutó en -10,3 % (lo normal es -1,2 %): el stop no protege en esta moneda ahora; 24 h sin abrir en WOO."
+    },
+    {
+      "id": "a055",
+      "ts": "2026-12-19T16:54:43Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v7",
+      "moneda": "WOO-USDT-SWAP",
+      "horas": 24,
+      "motivo": "WOO dio un salto tan brusco que el stop de un largo se ejecutó en -10,3 % (lo normal es -1,2 %): el stop no protege en esta moneda ahora; 24 h sin abrir en WOO."
+    },
+    {
+      "id": "a056",
+      "ts": "2026-12-19T16:54:43Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10",
+      "moneda": "WOO-USDT-SWAP",
+      "horas": 24,
+      "motivo": "WOO dio un salto tan brusco que el stop de un largo se ejecutó en -10,3 % (lo normal es -1,2 %): el stop no protege en esta moneda ahora; 24 h sin abrir en WOO."
+    },
+    {
+      "id": "a057",
+      "ts": "2026-12-19T16:54:43Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v11",
+      "moneda": "WOO-USDT-SWAP",
+      "horas": 24,
+      "motivo": "WOO dio un salto tan brusco que el stop de un largo se ejecutó en -10,3 % (lo normal es -1,2 %): el stop no protege en esta moneda ahora; 24 h sin abrir en WOO."
     }
   ]
 }
