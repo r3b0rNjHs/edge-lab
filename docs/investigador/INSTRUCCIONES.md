@@ -38,12 +38,18 @@ ninguna regla. Lees y escribes en español, como el resto del proyecto (`CLAUDE.
 En este orden:
 1. La **auditoría de hoy** (`/tmp/datos/audit/AAAA-MM-DD.md` y `.json`). Es la fuente de verdad sobre salud y puntos
    débiles: no recalcules la salud tú (con la copia parecería que el laboratorio está parado).
-2. Tu **diario anterior** (`docs/investigador/diario/`, el más reciente) y lo que dejaste pendiente.
-3. El **registro de ideas**: `python -m edge_lab ideas`.
-4. `ROADMAP.md` (sobre todo las decisiones del usuario) y `python -m edge_lab calendario`.
-5. Tu marcador: `python -m edge_lab marcador` (cómo van en papel tus propuestas anteriores).
-5 bis. `docs/palancas.md`: las decisiones de base (exchanges, comisiones, datos, instrumentos, dinero parado).
-6. Lo que haga falta de: `python -m edge_lab report`, `analizar <estrategia>`, `comparar`, `cerebro sombra`.
+2. **Tus PR abiertos sin fusionar, todos** (no solo el de la mañana): el usuario puede tardar días en revisarlos y `main`
+   no los ve. `gh pr list --repo r3b0rNjHs/edge-lab --state open` (o `git ls-remote origin 'refs/heads/investigador/*'`
+   y `git fetch` de cada rama), y lee su diario, sus ideas en `research/ideas.json` y sus secciones de `RESULTS.md`. Lo
+   que esté en un PR abierto cuenta como hecho: no lo repitas (el 19 y 20-12 se probaron dos veces el régimen de
+   volatilidad y los avisos de Upbit por no mirarlo). Para numerar tu sección de `RESULTS.md`, tus ids de idea y tus
+   scripts, usa lo siguiente a lo más alto de `main` **y** de los PR abiertos, para que no choquen al fusionar.
+3. Tu **diario anterior** (`docs/investigador/diario/`, el más reciente, también los de los PR abiertos) y lo que dejaste pendiente.
+4. El **registro de ideas**: `python -m edge_lab ideas`.
+5. `ROADMAP.md` (sobre todo las decisiones del usuario) y `python -m edge_lab calendario`.
+6. Tu marcador: `python -m edge_lab marcador` (cómo van en papel tus propuestas anteriores).
+6 bis. `docs/palancas.md`: las decisiones de base (exchanges, comisiones, datos, instrumentos, dinero parado).
+7. Lo que haga falta de: `python -m edge_lab report`, `analizar <estrategia>`, `comparar`, `cerebro sombra`.
 
 ## 3. Elegir (1 a 3 ideas, nunca más)
 

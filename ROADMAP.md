@@ -67,6 +67,18 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
    Europe~~: hecho el 18-12 (también IBS y VIX de SOXL frente a sus X-Perps).
 2. ~~Investigación: macro antes de los datos~~: hecho el 18-12 (RESULTS §49): no pasa; el IPC queda como indicio, el empleo
    va al revés. Abre la idea `inflacion-previa-cripto` (abajo, en Después).
+2b. **Tope de pérdida de la v10 (prioridad, 20-12).** Del 19-12 al 20-12 la v10 bajó de ~107 a 97,66: 241 operaciones,
+   −8,84 €; 237 dieron +7,1 € y cuatro se lo comieron todo (WOO −6,87 € por stop, AXIS −5,39 € al agotar las 4 h,
+   JELLYJELLY −2,63 y −1,08 € por stop). Sin cortar esas colas no va a dinero real. Fijar la regla en ideas.json, medirlo
+   con sus operaciones y lanzar una versión nueva (no cambiar la v10).
+2c. **Filtro de avisos de Upbit para las microtransacciones (20-12, de §53 y §53b).** Los avisos de Upbit mueven el precio en
+   minutos y las colas grandes (JELLYJELLY) son lo que hunde la familia: no cotizar una moneda en las horas siguientes a un
+   aviso de Upbit (o con etiqueta de riesgo de Upbit o Bithumb). Medirlo primero con las pérdidas grandes ya registradas.
+2d. **IBS en Kraken (20-12, palanca 4b, `ibs-kraken`).** Kraken (regulado en España) tiene perpetuos de SOXL, Intel, Corea,
+   SPY y QQQ: los mismos de las IBS que solo tenían sitio en Hyperliquid. Gemelos en papel, como los de X-Perps.
+2e. **Comisión de contado de OKX Europe por grupo de pares (palanca 2b, abajo):** leerla con la clave de la cuenta.
+2f. ~~El investigador repetía estudios~~: hecho el 20-12. No veía sus PR sin fusionar; ahora sus instrucciones y su tarea
+   programada le obligan a leer todos los abiertos y a numerar tras ellos.
 
 **Cuando haya datos**
 3. Módulo de órdenes reales de microtransacciones en OKX Europe (órdenes maker que se ponen, mueven y cancelan), cuando el
@@ -346,6 +358,7 @@ compra en la rejilla y comisión reservada en la deriva del CME.
 
 ## Hecho recientemente
 
+- **20-12: fusionados los PR 4-7 del investigador.** El 4 entró con el 5; en el 6 y el 7 lo repetido queda como segunda prueba (§52b régimen, `research/regimen_b.py`; §53b avisos de Upbit, `research/upbit_retiradas_corto.py`; idea `regimen-volatilidad-b`). Instrucciones y tarea programada del investigador: leer todos sus PR abiertos antes de elegir.
 - **Investigador 20-12 (mañana):** régimen de volatilidad probado y descartado (RESULTS §52b, segunda prueba de §52): cambiar a tendencia cuando el mercado está nervioso pierde en las dos mitades; al revés es indicio (`regimen-contrario`). Palanca 4 revisada: Kraken tiene perpetuos de SOXL, Intel, EWY, SPY y QQQ (idea `ibs-kraken`, 4b).
 - **19-12: las pausas por moneda del vigilante sobreviven a los reinicios.** Antes, cada despliegue las borraba (el 19-12 a las 00:26 se perdieron las de AXIS y O y la v11 perdió un −10,4 % en AXIS hasta que el vigilante las repuso a las 01:12). Ahora se guardan en la base (`watcher.coin_pauses`) y `restore_coin_pauses` las repone al arrancar; las caducadas se olvidan. También las reconstruye desde el historial del buzón (`watcher.done`), así que las del 19-12 de AXIS y O vuelven tras el despliegue.
 - **Investigador 18-12 (tarde):** pares entre perpetuos probados y descartados (RESULTS §48): en 276 pares la reversión del diferencial pierde antes de costes todos los años y los 10 mejores de diseño pierden en validación (−4,1 pb, n=1.159). Idea pendiente: `pares-con-ancla`.
