@@ -546,6 +546,15 @@
       "moneda": "FET-USD_UM_XPERP-310912",
       "horas": 24,
       "motivo": "La misma caída de FET que ya hizo perder -6,3 % a la v10 en Kraken (pausada a las 04:58) ha cerrado ahora un largo de la v10_xp por tiempo a -6,5 % cuando lo normal es +0,2 %: 24 h sin abrir en FET también aquí."
+    },
+    {
+      "id": "a062",
+      "ts": "2026-12-20T07:53:21Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10_spot",
+      "moneda": "RESOLV-USDT",
+      "horas": 24,
+      "motivo": "RESOLV se ha vuelto salvaje: subió un 35 % de golpe a las 02:30 y acaba de caer un 10 % en 15 minutos, así que una compra de la v10_spot se cerró a -10,7 % cuando lo normal es -1,2 %: el stop no protege en esta moneda; 24 h sin abrir en RESOLV."
     }
   ]
 }
