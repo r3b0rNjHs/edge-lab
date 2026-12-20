@@ -26,7 +26,11 @@ Por defecto, **no hacer nada** salvo avisar: una pérdida dentro de lo esperado 
 hay un motivo concreto y lo puedes explicar en una frase:
 - `pausar` una estrategia de microtransacciones o una variante (`market_maker_*`): deja de abrir nuevas y gestiona lo
   que tenga. Para rachas anómalas o un mercado que se ha vuelto peligroso para ella.
-- `pausar_moneda` (con `horas` ≤ 24): si el problema es una moneda concreta.
+- `pausar_moneda` (con `horas` ≤ 24): si el problema es una moneda concreta. **Una acción por estrategia, no a todas en
+  bloque:** mira antes la tabla «RESULTADO POR MONEDA Y ESTRATEGIA» del aviso y pausa la moneda solo en las estrategias
+  que pierden en ella. Si una estrategia gana con esa moneda, no se la pauses (el 18-12 se pausó AXIS a todas y era la
+  mejor moneda de la v10: +2,67 € en 96 operaciones). Excepción: si la moneda se está desplomando ahora mismo (o hay un
+  aviso de retirada), sí a todas, y dilo en el motivo.
 - `cerrar` una posición en papel de una moneda: si mantenerla no tiene sentido (p. ej. la moneda se ha desplomado).
 - `reanudar`: solo una pausa tuya anterior, cuando el motivo ya no existe.
 - `parar_real`: solo si hay dinero real en juego y algo pinta mal de verdad.

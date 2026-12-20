@@ -174,3 +174,18 @@ def test_restore_coin_pauses_from_mailbox_history(tmp_path):
     assert W.restore_coin_pauses({"mm": s}, led, NOW) == 1
     assert s.cooldown == {"AXIS": t0 + 24 * 3600}
     assert led.kv_get(W.COIN_PAUSES) == {"mm": {"AXIS": t0 + 24 * 3600}}
+
+
+def test_coin_table_shows_each_strategy_per_coin(tmp_path):
+    """El vigilante ve en qué estrategia gana o pierde cada moneda, para no pausarla a todas en bloque."""
+    from edge_lab.ledger import Ledger
+
+    led = Ledger(tmp_path / "l.sqlite")
+    loss(led, "market_maker_v11", NOW - 100, -0.10)
+    loss(led, "market_maker_v10", NOW - 200, +0.02)
+    loss(led, "market_maker_v10", NOW - 8 * 86400, -0.5)   # fuera de los 7 días
+    loss(led, "grid", NOW - 100, -0.3)                     # no es de microtransacciones
+    t = W.coin_table(led, NOW)
+    assert t[1] == "- X-USDT-SWAP: mm_v10 +0.02 (1) · mm_v11 -0.10 (1)"
+    assert "RESULTADO POR MONEDA" in W.payload(led, {"strategies": {}}, [], NOW)
+    assert W.coin_table(Ledger(tmp_path / "vacio.sqlite"), NOW) == []

@@ -110,7 +110,7 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
 
 **Sacar más partido a la v10 (ideas del 18-12, el usuario quiere mirarlas)**: opera solo el ~8 % del tiempo porque casi
 nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero está parado.
-- **Pausas del vigilante por estrategia, no en bloque (19-12, al repasar las 345 operaciones de la v10).** El vigilante pausó
+- ~~**Pausas del vigilante por estrategia, no en bloque**~~: hecho el 20-12 (el aviso lleva la tabla «resultado por moneda y estrategia» de 7 días y VIGILANTE.md le pide pausar solo donde pierde). Texto original: **(19-12, al repasar las 345 operaciones de la v10).** El vigilante pausó
   AXIS a todas las microtransacciones a la vez, pero para la v10 es su mejor moneda (96 operaciones, +2,67 €) y quien pierde
   ahí es la v11 y otras. Cambiar las instrucciones del vigilante (`docs/investigador/VIGILANTE.md`) para que mire el
   resultado de cada estrategia en esa moneda antes de pausarla. Lo mismo para O, donde la v10 sí pierde.
@@ -363,6 +363,7 @@ compra en la rejilla y comisión reservada en la deriva del CME.
 
 ## Hecho recientemente
 
+- **20-12: el vigilante pausa por estrategia.** Su aviso trae el resultado de 7 días de cada estrategia en cada moneda operada en las últimas 24 h (`watcher.coin_table`), y sus instrucciones le piden pausar una moneda solo en las estrategias que pierden en ella (salvo desplome o retirada).
 - **20-12: Microtransacciones v12 en papel** (pedida por el usuario): la v10 con freno de volatilidad (no abre si algún minuto de la última media hora tuvo un rango ≥ 3 %; velas de 1 min de OKX cada minuto; sin velas recientes no abre). RESULTS §54-§55, idea `mm-v12-freno`, revisión 19-01.
 - **20-12: fusionados los PR 4-7 del investigador.** El 4 entró con el 5; en el 6 y el 7 lo repetido queda como segunda prueba (§52b régimen, `research/regimen_b.py`; §53b avisos de Upbit, `research/upbit_retiradas_corto.py`; idea `regimen-volatilidad-b`). Instrucciones y tarea programada del investigador: leer todos sus PR abiertos antes de elegir.
 - **Investigador 20-12 (mañana):** régimen de volatilidad probado y descartado (RESULTS §52b, segunda prueba de §52): cambiar a tendencia cuando el mercado está nervioso pierde en las dos mitades; al revés es indicio (`regimen-contrario`). Palanca 4 revisada: Kraken tiene perpetuos de SOXL, Intel, EWY, SPY y QQQ (idea `ibs-kraken`, 4b).

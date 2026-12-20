@@ -133,6 +133,7 @@ def payload(ledger, state: dict, events: list[dict], now: float, audit_lines: li
                          f"salida {datetime.fromtimestamp(t['exit_ts'] or 0, timezone.utc):%d/%m %H:%M}")
         pos = (strategies[name].get("positions") or strategies[name].get("inventory") or {})
         lines.append(f"  abierto: {json.dumps(pos, default=str)[:800]}")
+    lines += ["", *coin_table(ledger, now)]
     lines += ["", "ÚLTIMOS EVENTOS:"]
     for e in ledger.events(40):
         lines.append(f"  {datetime.fromtimestamp(e['ts'], timezone.utc):%d/%m %H:%M} {e['level']} {e['strategy']}: "
@@ -142,6 +143,26 @@ def payload(ledger, state: dict, events: list[dict], now: float, audit_lines: li
     lines += ["", "ACCIONES PERMITIDAS: " + "; ".join(f"{k} ({v})" for k, v in ACTIONS.items())]
     text = "\n".join(lines)
     return text[:PAYLOAD_MAX]
+
+
+def coin_table(ledger, now: float, days: int = 7, max_coins: int = 10) -> list[str]:
+    """Resultado de cada estrategia de microtransacciones en cada moneda operada en las últimas 24 h (para que el
+    vigilante pause una moneda solo donde pierde, no a todas en bloque)."""
+    rows = ledger.conn.execute(
+        "SELECT inst, strategy, COUNT(*) n, SUM(net_ret*qty*entry_px) eur FROM round_trips "
+        "WHERE strategy LIKE 'market_maker%' AND net_ret IS NOT NULL AND exit_ts > ? "
+        "AND inst IN (SELECT inst FROM round_trips WHERE strategy LIKE 'market_maker%' AND exit_ts > ?) "
+        "GROUP BY inst, strategy ORDER BY inst, strategy", (now - days * 86400, now - 86400)).fetchall()
+    if not rows:
+        return []
+    by: dict[str, list] = {}
+    for r in rows:
+        by.setdefault(r["inst"], []).append((r["strategy"].replace("market_maker", "mm"), r["n"], r["eur"] or 0.0))
+    worst = sorted(by, key=lambda i: sum(x[2] for x in by[i]))[:max_coins]
+    out = [f"RESULTADO POR MONEDA Y ESTRATEGIA ({days} días, € netos y operaciones; monedas operadas en las últimas 24 h):"]
+    for inst in worst:
+        out.append(f"- {inst}: " + " · ".join(f"{s} {e:+.2f} ({n})" for s, n, e in by[inst]))
+    return out
 
 
 def fire(http_post, url: str, token: str, text: str) -> dict:
