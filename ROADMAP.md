@@ -37,14 +37,19 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 16-03-2027 | 🔬 Investigador diario: ¿alguna versión propuesta por él gana en papel a la versión de la que salió? Si no, revisar el diseño | `docs/investigador/diario/ · python -m edge_lab ideas · comparar` |
 | 15-04-2027 | 📊 IBS EE. UU., IBS Nasdaq-100 y Corea en Hyperliquid (30 operaciones; antes si llegan) | `python -m edge_lab analizar ibs / ibs_hl / ibs_hl_ewy` |
 | 15-04-2027 | 🇪🇺 IBS Nasdaq-100 en OKX Europe frente a Hyperliquid (30 operaciones; ideas.json, ibs-xperps) | `python -m edge_lab analizar ibs_xp_qqq / ibs_hl` |
+| 15-04-2027 | 🇪🇺 IBS Nasdaq-100 y Corea en Kraken frente a Hyperliquid (30 operaciones; ideas.json, ibs-kraken) | `python -m edge_lab analizar ibs_kr_qqq / ibs_kr_ewy` |
 | 17-06-2027 | 📊 IBS semiconductores en Hyperliquid (30 operaciones) | `python -m edge_lab analizar ibs_hl_smh` |
 | 17-06-2027 | 📣 Listados de Binance: mirada intermedia, sin decidir | `python -m edge_lab analizar listing_binance` |
 | 15-09-2027 | 📊 IBS Intel en Hyperliquid (20 operaciones) | `python -m edge_lab analizar ibs_hl_intc` |
+| 15-09-2027 | 🇪🇺 IBS Intel en Kraken frente a Hyperliquid (20 operaciones; ideas.json, ibs-kraken) | `python -m edge_lab analizar ibs_kr_intc / ibs_hl_intc` |
 | 17-09-2027 | 📊 IBS SOXL y Alibaba en Hyperliquid (20 y 12 operaciones) | `python -m edge_lab analizar ibs_hl_soxl / ibs_hl_baba` |
 | 17-09-2027 | 🇪🇺 IBS SOXL en OKX Europe frente a Hyperliquid (20 operaciones; ideas.json, ibs-xperps) | `python -m edge_lab analizar ibs_xp_soxl / ibs_hl_soxl` |
+| 17-09-2027 | 🇪🇺 IBS SOXL en Kraken frente a Hyperliquid (20 operaciones; ideas.json, ibs-kraken) | `python -m edge_lab analizar ibs_kr_soxl / ibs_hl_soxl` |
 | 15-10-2027 | ↩️ Reversión Tesla en Hyperliquid (12 operaciones) | `python -m edge_lab analizar rev_hl_tsla` |
+| 15-10-2027 | 🇪🇺 Reversión Tesla en Kraken frente a Hyperliquid (12 operaciones; ideas.json, ibs-kraken) | `python -m edge_lab analizar rev_kr_tsla / rev_hl_tsla` |
 | 17-10-2027 | 😨 VIX alto → SOXL en Hyperliquid (12 operaciones) | `python -m edge_lab analizar vix_hl_soxl` |
 | 17-10-2027 | 😨 VIX alto → SOXL en OKX Europe frente a Hyperliquid (12 operaciones; RESULTS §45) | `python -m edge_lab analizar vix_xp_soxl / vix_hl_soxl` |
+| 17-10-2027 | 🇪🇺 VIX alto → SOXL en Kraken frente a Hyperliquid (12 operaciones; ideas.json, ibs-kraken) | `python -m edge_lab analizar vix_kr_soxl / vix_hl_soxl` |
 | 15-12-2027 | 📉 RSI(2) S&P 500 (10 operaciones) | `python -m edge_lab analizar rsi2` |
 | 17-12-2027 | 📣 Listados de Binance (≥ 40 sucesos; regla de ideas.json sin tocar) | `python -m edge_lab analizar listing_binance` |
 | 17-05-2028 | 😨 VIX alto → Lumentum en Hyperliquid (10 operaciones) | `python -m edge_lab analizar vix_hl_lite` |
@@ -79,7 +84,7 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
 2c. **Filtro de avisos de Upbit para las microtransacciones (20-12, de §53 y §53b).** Los avisos de Upbit mueven el precio en
    minutos y las colas grandes (JELLYJELLY) son lo que hunde la familia: no cotizar una moneda en las horas siguientes a un
    aviso de Upbit (o con etiqueta de riesgo de Upbit o Bithumb). Medirlo primero con las pérdidas grandes ya registradas.
-2d. **IBS en Kraken (20-12, palanca 4b, `ibs-kraken`).** Kraken (regulado en España) tiene perpetuos de SOXL, Intel, Corea,
+2d. ~~**IBS en Kraken**~~: en marcha en papel el 20-12 (seis gemelos: QQQ, Corea, Intel, SOXL, VIX → SOXL y Tesla; `ibs_kraken.py`; revisiones con sus versiones de Hyperliquid). Texto original: **(20-12, palanca 4b, `ibs-kraken`).** Kraken (regulado en España) tiene perpetuos de SOXL, Intel, Corea,
    SPY y QQQ: los mismos de las IBS que solo tenían sitio en Hyperliquid. Gemelos en papel, como los de X-Perps.
 2e. **Comisión de contado de OKX Europe por grupo de pares (palanca 2b, abajo):** código hecho el 20-12 (`okx-comprobar`
    enseña los grupos y la comisión de BTC, ETH, SOL, DOGE y PEPE en USDC). **Falta:** que el usuario lo lance en el VPS y, si
@@ -365,6 +370,7 @@ compra en la rejilla y comisión reservada en la deriva del CME.
 
 ## Hecho recientemente
 
+- **20-12: IBS en los perpetuos de Kraken** (palanca 4b, idea `ibs-kraken`): seis gemelos en papel de las versiones de Hyperliquid (Nasdaq-100, Corea, Intel, SOXL, VIX → SOXL, Tesla), con el libro, el índice, la comisión (0,05 %), el lote y el funding reales de Kraken. Vía regulada desde España (CNMV n.º 4474).
 - **20-12: el vigilante pausa por estrategia.** Su aviso trae el resultado de 7 días de cada estrategia en cada moneda operada en las últimas 24 h (`watcher.coin_table`), y sus instrucciones le piden pausar una moneda solo en las estrategias que pierden en ella (salvo desplome o retirada).
 - **20-12: Microtransacciones v12 en papel** (pedida por el usuario): la v10 con freno de volatilidad (no abre si algún minuto de la última media hora tuvo un rango ≥ 3 %; velas de 1 min de OKX cada minuto; sin velas recientes no abre). RESULTS §54-§55, idea `mm-v12-freno`, revisión 19-01.
 - **20-12: fusionados los PR 4-7 del investigador.** El 4 entró con el 5; en el 6 y el 7 lo repetido queda como segunda prueba (§52b régimen, `research/regimen_b.py`; §53b avisos de Upbit, `research/upbit_retiradas_corto.py`; idea `regimen-volatilidad-b`). Instrucciones y tarea programada del investigador: leer todos sus PR abiertos antes de elegir.

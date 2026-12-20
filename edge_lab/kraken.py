@@ -124,3 +124,52 @@ async def run_ws(state: MarketState, extra: Callable[[], set[str]], url: str = W
         state.connected = False
         await asyncio.sleep(backoff)
         backoff = min(backoff * 2, 60)
+
+
+class KrakenPerpClient:
+    """Un perpetuo concreto de Kraken (p. ej. PF_SOXLUSD): libro, índice, paso de cantidad y funding real."""
+
+    def __init__(self, http: httpx.AsyncClient | None, symbol: str):
+        self.rest = KrakenRest(http)
+        self.http = http
+        self.symbol = symbol
+        self.precision: int | None = None
+
+    async def _spec(self) -> None:
+        if self.precision is None:
+            for x in (await self.rest.get("instruments")).get("instruments", []):
+                if x.get("symbol") == self.symbol:
+                    self.precision = int(x.get("contractValueTradePrecision") or 0)
+                    return
+            raise RuntimeError(f"Kraken no tiene {self.symbol}")
+
+    def step(self) -> float:
+        """Cantidad mínima (en unidades del subyacente; contrato de 1) que se puede comprar o vender."""
+        return 10.0 ** -(self.precision if self.precision is not None else 0)
+
+    async def ticker(self) -> dict:
+        await self._spec()
+        t = (await self.rest.get(f"tickers/{self.symbol}")).get("ticker") or {}
+        if t.get("suspended"):
+            raise RuntimeError(f"{self.symbol} suspendido")
+        return t
+
+    async def book(self) -> tuple[float, float]:
+        t = await self.ticker()
+        return float(t["bid"]), float(t["ask"])
+
+    async def index(self) -> float:
+        return float((await self.ticker())["indexPrice"])
+
+    async def funding_sum(self, since: float) -> float:
+        """Suma del funding relativo (cada hora) desde `since`: positivo = paga el largo."""
+        url = f"https://futures.kraken.com/derivatives/api/v4/historicalfundingrates?symbol={self.symbol}"
+        if self.http is not None:
+            r = await self.http.get(url, timeout=30)
+        else:
+            async with httpx.AsyncClient() as h:
+                r = await h.get(url, timeout=30)
+        r.raise_for_status()
+        from datetime import datetime
+        return sum(float(x.get("relativeFundingRate") or 0.0) for x in r.json().get("rates", [])
+                   if datetime.fromisoformat(x["timestamp"].replace("Z", "+00:00")).timestamp() >= since)

@@ -967,9 +967,9 @@
       "familia": "diarias",
       "origen": "investigador (revisión de la palanca 4, 20-12-2026)",
       "idea": "Gemelos en papel de las IBS que hoy corren en Hyperliquid (Intel, Corea/EWY, SOXL; SMH con SOXL) sobre los perpetuos de Kraken (PF_INTCUSD, PF_EWYUSD, PF_SOXLUSD, también PF_SPYXUSD y PF_QQQXUSD), regulados en España (CNMV n.º 4474).",
-      "regla": null,
-      "donde": "docs/palancas.md 4b",
-      "estado": "pendiente",
+      "regla": "Sin parámetros nuevos (fijada el 20-12, antes de operar): la regla de cada versión de Hyperliquid (ibs_hl, ibs_hl_ewy, ibs_hl_intc, ibs_hl_soxl, vix_hl_soxl, rev_hl_tsla), con ejecución taker a las 15:58:30 de Nueva York contra el libro real del perpetuo de Kraken (PF_QQQXUSD, PF_EWYUSD, PF_INTCUSD, PF_SOXLUSD, PF_TSLAXUSD), comisión taker 0,05 % por lado (Kraken Pro/API, nivel base), funding real de Kraken (horario) cobrado al cerrar y cantidades a la precisión real del contrato. No opera si el precio medio se separa > 1 % del índice de Kraken. Solo papel. Mismos criterios de éxito y fechas que su versión de Hyperliquid; el gemelo vale si su media por operación es > 0 y no queda por debajo de la de Hyperliquid en más de 0,1 % por operación (como ibs-xperps). Sin SMH: Kraken no lo tiene. Foto del 20-12 (domingo): spreads 4-7 pb salvo EWY (~100 pb).",
+      "donde": "edge_lab/strategies/ibs_kraken.py · edge_lab/kraken.py (KrakenPerpClient)",
+      "estado": "papel",
       "resultado": "Pendiente de código (PR): precios y velas de Kraken Futures (API pública /derivatives/api/v3, llega desde el contenedor), sus comisiones (0,02 % / 0,05 %) y funding horario. Los perpetuos de acciones de Kraken solo existen desde 09-2026 (xStocks desde 12-2025): el historial es corto; la regla debe juzgarse frente a la IBS de Hyperliquid en los mismos días."
     },
     {
