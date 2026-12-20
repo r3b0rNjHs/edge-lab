@@ -159,6 +159,8 @@ y se lee con `bybit_announcements`.
 todo lo que Hyperliquid liste de acciones, índices y materias primas. Los TradFi de Bybit y Binance no se pueden operar
 desde España (1b).
 
+**4b. PROPUESTA (20-12): las IBS en los perpetuos de Kraken.** Kraken (regulado, CNMV n.º 4474) lista perpetuos de SOXL, Intel, EWY (Corea), SPY y QQQ entre otros 40 no cripto (ver el registro de revisiones). Es la vía regulada para las IBS que hoy solo tienen sitio en Hyperliquid; falta confirmar que un residente en España puede operarlos (test de conveniencia al abrir la cuenta) y si les afecta PRIIPs. Primer paso: gemelos en papel con sus precios (idea `ibs-kraken`).
+
 **4a, primer paso (17-12):** xyz:SMH pasa (RESULTS §40) y queda en papel como `ibs_hl_smh`. Ronda 4 del escáner (RESULTS §41): 4 robustas nuevas en papel (IBS SOXL, IBS Alibaba, VIX alto en SOXL y en Lumentum). Las materias primas, XLE y TLT ya fallaron en la ronda 2. Divisas con datos limpios de Dukascopy: nada (§43). Deriva nocturna en perpetuos: nada (§42). **4a cerrada** el 18-12-2026: 5 estrategias nuevas en papel (SMH, SOXL, Alibaba, VIX alto en SOXL y Lumentum).
 
 ## 5. El dinero que no trabaja
@@ -212,3 +214,4 @@ Fuentes: [cryptoslate](https://cryptoslate.com/hyperliquid-opens-native-lending-
 | 17-12-2026 | 3 | Los archivos públicos de Binance y Bybit se descargan desde el contenedor | 3a hecha con `research/externos.py`, sin relevo |
 | 17-12-2026 | 1 y 2 | Binance cierra en España el 31-12; Bybit EU sin perpetuos; MEXC fuera; OKX Europe con MiCA y MiFID II; Hyperliquid usable | 1a y 2a pasan a Hyperliquid |
 | 18-12-2026 | 5 | Hyperliquid presta USDC (≈ 3 %, picos del 17 %); OKX Europe Simple Earn USDC ≈ 3,5 %; USDT fuera en la UE | 5b: saldo en USDC y listón de 3-3,5 % al año |
+| 20-12-2026 | 4 | Kraken (CNMV n.º 4474) tiene 40 perpetuos no cripto en su MTF, sin España vetada: acciones (SOXL, SOXS, Intel, Micron, AMD, Marvell, Samsung, SK Hynix, Sandisk, Nebius, Palantir), ETF de Corea (EWY) y Brasil (EWZ), xStocks (SPY, QQQ, oro GLD, Tesla, Nvidia, Apple, Google, Meta, Amazon, Coinbase, MSTR, Circle, Robinhood), materias primas (oro, plata, cobre, WTI, Brent, gas) y divisas (EUR, GBP, CHF). Domingo 20-12: spread 3-7 pb (EWY 22 pb), volumen 7 k-1 M$/día. Son los mismos subyacentes de las IBS de Hyperliquid (Intel, Corea, SOXL, SMH≈SOXL) y podrían esquivar el bloqueo PRIIPs de Interactive Brokers (a confirmar) | 4b: gemelos en papel de las IBS en los perpetuos de Kraken (idea `ibs-kraken`) |
