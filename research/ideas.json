@@ -882,6 +882,17 @@
       "donde": "edge_lab/kraken.py · edge_lab/strategies/market_maker_v2.py (MarketMakerV10Kraken, KrakenScanner)",
       "estado": "papel",
       "resultado": null
+    },
+    {
+      "id": "upbit-retiradas-corto",
+      "fecha": "2026-12-20",
+      "familia": "sucesos",
+      "origen": "investigador (tarde 20-12): territorio «Listados y anuncios» deja por mirar las retiradas; revelación de la mañana (§52): tras un pico de nervio el precio se devuelve, ¿y tras una mala noticia propia de la moneda?",
+      "idea": "Corto en el perpetuo de Binance cuando Upbit avisa de una moneda: «유의 촉구» (llamada a la prudencia), «유의 종목 지정» (designación como valor en vigilancia) o «거래지원 종료» (retirada). Upbit mueve mucho volumen minorista coreano: si sus avisos hunden el precio fuera de Corea durante horas o días, es un suceso operable desde Hyperliquid.",
+      "regla": "research/upbit_retiradas.py. Sucesos: avisos de edge-lab-backup/externos/upbit_avisos.jsonl desde 2020-01-01 cuyo título tenga «유의 촉구», «유의 종목 지정» (sin «기간 연장» ni «해제») o «거래지원 종료» (sin las retiradas solo de mercados BTC/USDT/ETH que no mencionen KRW); monedas = tickers entre paréntesis o la lista antes de «거래지원 종료»; títulos genéricos sin ticker fuera. Una sola vez por moneda y tipo cada 7 días. Instrumento: perpetuo USDT de Binance con velas de 1 h (externos.binance_klines) que existiera en ese momento. Entrada: corto a la apertura de la primera vela de 1 h que empieza después del aviso (hora de publicación de Upbit). Salida al cierre a H ∈ {1, 24, 72} h. Resultado = −movimiento + funding real cobrado/pagado (externos.binance_funding, si hay) − costes: ×1 = 20 pb ida y vuelta, ×2 = 40 pb. Configuraciones (contadas): 4 grupos (cada tipo y los tres juntos) × 3 plazos = 12. Corte por la mediana de la fecha; se elige la mejor (media neta ×1) en una mitad y se prueba sin tocar en la otra, en los dos sentidos. Pasa si en los DOS: media neta > 0 con ×1 y ×2, mediana > 0, t ≥ 2 sobre la media de cada día, ≥ 30 sucesos en la mitad de prueba, ninguna moneda aporta más del 30 % de la ganancia. Con menos de 30 sucesos por mitad, como mucho «indicio». Informativo: lo mismo cubierto con BTC, y 2025-2026 aparte.",
+      "donde": "research/upbit_retiradas.py",
+      "estado": "probando",
+      "resultado": null
     }
   ]
 }
