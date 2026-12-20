@@ -1004,6 +1004,17 @@
       "donde": null,
       "estado": "pendiente",
       "resultado": null
+    },
+    {
+      "id": "mm-v10-tope",
+      "fecha": "2026-12-20",
+      "familia": "microtransacciones",
+      "origen": "Usuario, 20-12-2026 («empieza ya»): del 19 al 20-12 la v10 perdió −8,84 € en 241 operaciones; 237 dieron +7,1 € y cuatro (WOO −6,87 € stop al 10 %, AXIS −5,39 € al agotar 4 h, JELLYJELLY −2,63 y −1,08 €) se lo comieron todo.",
+      "idea": "Cortar antes las pocas posiciones que se quedan colgadas: stop más cerca que el 10 % de catástrofe y/o menos tiempo máximo que 4 h, manteniendo el resto de la v10 (cierre al empate a los 30 min).",
+      "regla": "Contrafactual sobre las operaciones cerradas reales de las versiones con la salida de la v10 (v4, v7, v10, v11; stop 10 %, 4 h, empate a los 30 min) en los perpetuos de OKX, copia del 20-12 04:20 UTC. Velas de 1 min de OKX de cada operación, desde el minuto SIGUIENTE al de entrada hasta el anterior al de salida (las operaciones de menos de 2 min no cambian). Rejilla fijada: stop S ∈ {1, 2, 3, 5} % (y 10 % = la actual) × tiempo máximo H ∈ {1, 2, 4} h. Si la peor excursión en contra llega a S antes de la salida real, la operación pasa a −S − 5 pb de deslizamiento − comisiones (maker de entrada 0,02 % + taker 0,05 %); si sigue abierta en H, sale al cierre de la vela de H − 5 pb − comisiones; si no, queda igual. Métrica: suma de net_ret (rentabilidad por operación, igual peso). Corte por la mediana de la hora de entrada. Se elige la mejor (S,H) en la 1.ª mitad y PASA si en la 2.ª: (a) mejora la suma frente a la salida actual, (b) su peor operación es menos mala, (c) sigue mejorando sin la operación que más mejora, y (d) también mejora en la 1.ª mitad elegida en la 2.ª (al revés). Si pasa: versión nueva en papel (v12 = v10 con esa salida), sin tocar la v10. Con menos de 30 operaciones afectadas en cada mitad, es «indicio».",
+      "donde": "research/mm_tope.py · RESULTS §54",
+      "estado": "pendiente",
+      "resultado": null
     }
   ]
 }
