@@ -1154,3 +1154,28 @@ horizontes cambian de signo en la mitad 2). En 2026 Upbit pone la etiqueta a mon
 y los minoristas coreanos pesan más: es la misma fuerza que §39 (dinero minorista que entra o sale), pero aún sin
 pruebas de que dure. Puerta: prueba hacia delante del corto 24 h tras «moneda de riesgo» (`upbit-riesgo-papel`, necesita
 un tipo nuevo en la fuente `upbit`) y usar la etiqueta como filtro de largos.
+
+## 52b. Régimen de volatilidad, segunda prueba (20-12-2026) — `research/regimen_b.py`
+
+_Nota de la fusión: la tanda del 20-12 no vio el PR del 19-12 (§52) y repitió la idea con otra configuración. Se deja como segunda prueba: mismo veredicto, más casos en contra del interruptor. Como se han probado dos configuraciones, cualquier variante futura cuenta como tercera._
+
+Idea `regimen-volatilidad` (territorio ⬜ del mapa), regla fijada antes (commit 6e4f1dc). 24 perpetuos de Binance (los de
+§48), velas diarias y funding real, 2021-2026. «Nervioso» = volatilidad de 20 días por encima de su mediana de los 365 días
+anteriores. Tendencia = signo de 20 días; reversión = contra el signo de 3 días. Posición ±1 al día siguiente, cartera de
+igual peso, 6,5 pb por unidad de cambio (×1). Mitades: hasta 09-2023 (617 días con ventana completa) y desde 10-2023 (1.157).
+
+| Táctica (×1, pb al día) | Diseño | Validación | Desde 2025-12 |
+|---|---|---|---|
+| **Interruptor** (tendencia en nervioso, reversión en tranquilo) | −14,0 (t −1,32) | −2,1 (t −0,32) | +3,9 |
+| Contrario (reversión en nervioso, tendencia en tranquilo) | +2,8 (t 0,27) | +8,5 (t 1,28) | +11,8 |
+| Tendencia siempre | −2,2 | +9,2 (t 1,18) | +13,2 |
+| Reversión siempre | −8,6 | −2,4 | +3,0 |
+
+Por régimen (pb por moneda-día, 24.000-28.000 casos por celda): la reversión gana en días nerviosos (+15,0 y +3,1) y
+pierde en tranquilos (−18,3 y −8,4); la tendencia da −3,1/+4,5 en nerviosos y −3,0/+14,2 en tranquilos.
+
+**No pasa** (pierde en las dos mitades, ×2 también, y queda por debajo de tendencia siempre). La hipótesis de los libros
+(tendencia cuando hay movimiento) va al revés en cripto diaria: tras días nerviosos los precios **revierten**. Lo contrario
+gana en las dos mitades pero con t < 2 y elegido a la vista: idea nueva `regimen-contrario` (indicio), pendiente de datos
+nuevos. Límites: ejecución al cierre diario sin spread aparte (favorece a todas por igual); una sola configuración
+(20/365/20/3); las monedas son las 24 que sobrevivieron desde 2021 (sesgo de supervivencia a favor de la tendencia).
