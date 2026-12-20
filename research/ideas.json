@@ -1024,8 +1024,8 @@
       "idea": "No abrir (ni cotizar) una moneda mientras esté desbocada: si en los últimos N minutos alguna vela de 1 min tuvo un rango (máximo/mínimo − 1) ≥ R, no se entra.",
       "regla": "Mismas 2.133 operaciones de §54 (v4, v7, v10, v11; copia del 20-12; perpetuos de OKX). Para cada operación, velas de 1 min de OKX de los N minutos anteriores al minuto de entrada (sin incluirlo). Rejilla fijada: R ∈ {2, 3, 5} % × N ∈ {15, 30, 60} min. Si alguna vela de esa ventana tiene rango ≥ R, la operación no se hace (cuenta 0). Métrica: suma de net_ret. Mismo corte por la mediana que §54. Se elige la mejor (R, N) en la 1.ª mitad y PASA si en la 2.ª: (a) mejora la suma frente a la real, (b) se salta menos del 30 % de las operaciones, (c) sigue mejorando sin la operación evitada que más pesa, y (d) lo mismo al revés (elegida en la 2.ª, medida en la 1.ª). Si pasa: versión nueva en papel (v12 = v10 con el freno), sin tocar la v10. Con menos de 30 operaciones evitadas por mitad, es «indicio». Informativo: el freno combinado con el stop del 1 % · 1 h de §54.",
       "donde": "research/mm_freno.py · RESULTS §55",
-      "estado": "pendiente",
-      "resultado": null
+      "estado": "descartada",
+      "resultado": "RESULTS §55: NO PASA (criterio b: se salta el 38-42 %). Elegida 3 % · 15 min en la 1.ª → mitad 2: −36,8 % frente a −134,9 % real (446 evitadas que sumaban −98,1 %); elegida 3 % · 30 min en la 2.ª → mitad 1: +27,6 % frente a −26,5 % (402 evitadas, −54,1 %). Efecto grande en las dos mitades (evidencia sobre la suma). En la v10 no ayuda: −1,48 € real, −2,52 € con freno; sus peores (WOO, AXIS) fueron derivas lentas en monedas tranquilas. Cuatro preguntas: (1) ¿Otra estrategia? Sí: sirve a la familia (v4, v7, v11), no a la v10 → probar en papel. (2) ¿Dato o señal? El rango por minuto es la señal; también para el vigilante (pausar monedas agitadas). (3) ¿Poco en euros o de verdad? De verdad en la familia (de −135 % a −37 %); poco en la v10. (4) ¿Cambia con el tiempo? Cinco días: repetir con un mes (14-01)."
     }
   ]
 }

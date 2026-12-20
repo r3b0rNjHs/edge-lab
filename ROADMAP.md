@@ -67,7 +67,10 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
    Europe~~: hecho el 18-12 (también IBS y VIX de SOXL frente a sus X-Perps).
 2. ~~Investigación: macro antes de los datos~~: hecho el 18-12 (RESULTS §49): no pasa; el IPC queda como indicio, el empleo
    va al revés. Abre la idea `inflacion-previa-cripto` (abajo, en Después).
-2b. **Tope de pérdida de la v10 (prioridad, 20-12).** Del 19-12 al 20-12 la v10 bajó de ~107 a 97,66: 241 operaciones,
+2b. ~~**Tope de pérdida de la v10**~~: probado el 20-12 (RESULTS §54 y §55). Ni un stop más cerca ni un freno de
+   volatilidad pasan su regla; el freno sí mejora mucho a la familia (v4, v7, v11), pero no a la v10, cuyas peores
+   pérdidas son derivas lentas (WOO, AXIS). **Pendiente de decisión del usuario:** versiones nuevas en papel para medir hacia
+   delante (freno 3 % · 30 min; stop 1 % · 1 h; tamaño máximo por moneda en la v10). Texto original: **Tope de pérdida de la v10 (prioridad, 20-12).** Del 19-12 al 20-12 la v10 bajó de ~107 a 97,66: 241 operaciones,
    −8,84 €; 237 dieron +7,1 € y cuatro se lo comieron todo (WOO −6,87 € por stop, AXIS −5,39 € al agotar las 4 h,
    JELLYJELLY −2,63 y −1,08 € por stop). Sin cortar esas colas no va a dinero real. Fijar la regla en ideas.json, medirlo
    con sus operaciones y lanzar una versión nueva (no cambiar la v10).

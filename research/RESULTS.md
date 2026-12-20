@@ -1240,3 +1240,32 @@ Límites: el modelo con la salida actual sale peor que la realidad (seis operaci
 vio); por eso las filas se comparan también entre sí. Cinco días de datos y monedas que se repiten entre versiones
 (no son operaciones independientes).
 
+## 55. Freno de volatilidad para las microtransacciones (20-12-2026) — `research/mm_freno.py`
+
+Idea `mm-freno-volatilidad` (de la revelación de §54), regla fijada antes (commit 6fae157). Mismas 2.133 operaciones: si en
+los N minutos anteriores a la entrada alguna vela de 1 min tuvo un rango ≥ R, la operación no se hace.
+
+| Rango · ventana | Mitad 1 (suma %) | evita | Mitad 2 (suma %) | evita |
+|---|---|---|---|---|
+| Real | −26,5 | — | −134,9 | — |
+| 2 % · 15 min | +13,2 | 543 | −16,8 | 633 |
+| **3 % · 15 min** (elegida en la 1.ª) | **+32,5** | 346 | **−36,8** | 446 |
+| **3 % · 30 min** (elegida en la 2.ª) | +27,6 | 402 | +1,6 | 484 |
+| 5 % · 30 min | −45,8 | 204 | −37,2 | 328 |
+
+**No pasa** por el criterio (b): para mejorar hay que saltarse el 38-42 % de las operaciones (límite fijado: 30 %). Pero el
+efecto es grande y en las dos mitades: las operaciones hechas con la moneda agitada (algún minuto con rango ≥ 3 % en el
+último cuarto de hora) suman −98 % y −54 %; las hechas en calma, +33 % y −37 %. **Evidencia sobre la suma** (cientos de
+operaciones evitadas por mitad), indicio como regla.
+
+**En la v10 no ayuda:** −1,48 € real frente a −2,52 € con el freno (y −3,14 € con el freno y el stop del 1 %). Sus dos
+peores operaciones del 19-12 (WOO −6,87 €, 69 min; AXIS −5,39 €, 4 h) fueron derivas lentas en monedas tranquilas, no
+desplomes; el freno le quita en cambio parte de lo ganado el 17-12.
+
+**Revelación: las pérdidas de la familia y las de la v10 son de dos tipos.** (1) Desplomes de segundos en monedas que ya
+venían agitadas (JELLYJELLY): los evita un freno de volatilidad, no un stop. (2) Derivas lentas contra la posición durante
+una o varias horas (WOO, AXIS): ni el freno ni el stop del 1 % las arreglan sin quitar ganancias, porque muchas
+operaciones buenas también pasan por −1 % antes de volver. Con cinco días de datos no se puede separar más. Puertas:
+medir hacia delante en papel (freno y stop como versiones nuevas) y, para las derivas, el tamaño: la v10 pone hasta el
+90 % del capital en una sola moneda.
+
