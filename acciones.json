@@ -510,6 +510,15 @@
       "moneda": "WOO-USDT-SWAP",
       "horas": 24,
       "motivo": "WOO dio un salto tan brusco que el stop de un largo se ejecutó en -10,3 % (lo normal es -1,2 %): el stop no protege en esta moneda ahora; 24 h sin abrir en WOO."
+    },
+    {
+      "id": "a058",
+      "ts": "2026-12-20T00:16:48Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10_xp",
+      "moneda": "BTW-USD_UM_XPERP-311024",
+      "horas": 24,
+      "motivo": "BTW (perpetuo XPERP) está desbocado: funding pegado al tope del -1 % por hora y un corto que salió a -6,4 % cuando las ganancias normales son de +0,2 %; 24 h sin abrir en BTW."
     }
   ]
 }
