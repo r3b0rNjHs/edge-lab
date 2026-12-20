@@ -126,6 +126,10 @@ def test_check_flags_withdraw_permission_and_real_falls_back(tmp_path):
                 if "account/positions" in url:
                     return R({"code": "0", "data": []})
                 if "account/trade-fee" in url:
+                    if "instId=BTC-USDC" in url:
+                        return R({"code": "0", "data": [{"level": "Lv1", "maker": "-0.0008", "taker": "-0.001",
+                                                         "feeGroup": [{"groupId": "1", "maker": "-0.0008",
+                                                                       "taker": "-0.001"}]}]})
                     return R({"code": "0", "data": [{"level": "Lv1", "maker": "-0.0008", "taker": "-0.001"}]})
             return await super().get(url, params=params)
 
@@ -134,6 +138,7 @@ def test_check_flags_withdraw_permission_and_real_falls_back(tmp_path):
     rows = asyncio.run(ok.check())
     assert all(x for x, _ in rows)
     assert any("comisiones de contado (nivel Lv1): maker 0.0800% · taker 0.1000%" in m for _, m in rows)
+    assert any("BTC-USDC: maker 0.0800% · taker 0.1000% (grupo 1 0.0800%/0.1000%)" in m for _, m in rows)
     bad = OkxEuExecutor(Ledger(tmp_path / "b.sqlite"), Priv("read_only,trade,withdraw"), tmp_path, mode="real",
                         key="k", secret="s", passphrase="p")
     rows = asyncio.run(bad.check())

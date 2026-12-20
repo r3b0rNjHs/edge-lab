@@ -347,8 +347,21 @@ class OkxEuExecutor(HlExecutor):
                 f = (await self._private("GET", "account/trade-fee", params={"instType": typ}))[0]
                 mk, tk = abs(float(f.get("maker") or 0)), abs(float(f.get("taker") or 0))
                 out.append((True, f"comisiones de {name} (nivel {f.get('level') or '—'}): maker {mk:.4%} · taker {tk:.4%}"))
+                for g in f.get("feeGroup") or []:  # desde 2026 OKX cobra por grupos de pares (palanca 2b)
+                    out.append((True, f"  grupo {g.get('groupId')}: maker {abs(float(g.get('maker') or 0)):.4%} · "
+                                      f"taker {abs(float(g.get('taker') or 0)):.4%}"))
             except Exception as e:  # noqa: BLE001
                 out.append((True, f"comisiones de {name}: no se pudieron leer ({str(e)[:80]})"))
+        # contado, par a par: los grandes y uno pequeño de los que mira el gemelo de contado
+        for inst in ("BTC-USDC", "ETH-USDC", "SOL-USDC", "DOGE-USDC", "PEPE-USDC"):
+            try:
+                f = (await self._private("GET", "account/trade-fee", params={"instType": "SPOT", "instId": inst}))[0]
+                mk, tk = abs(float(f.get("maker") or 0)), abs(float(f.get("taker") or 0))
+                grp = ", ".join(f"grupo {g.get('groupId')} {abs(float(g.get('maker') or 0)):.4%}/"
+                                f"{abs(float(g.get('taker') or 0)):.4%}" for g in f.get("feeGroup") or [])
+                out.append((True, f"  {inst}: maker {mk:.4%} · taker {tk:.4%}" + (f" ({grp})" if grp else "")))
+            except Exception as e:  # noqa: BLE001
+                out.append((True, f"  {inst}: no se pudo leer ({str(e)[:60]})"))
         for coin in self.allowed:
             i = await self.inst(coin)
             out.append((True, f"{coin}: X-Perp {i['id']} · posición {await self.real_position(coin)} contratos"))

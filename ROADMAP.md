@@ -81,7 +81,9 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
    aviso de Upbit (o con etiqueta de riesgo de Upbit o Bithumb). Medirlo primero con las pérdidas grandes ya registradas.
 2d. **IBS en Kraken (20-12, palanca 4b, `ibs-kraken`).** Kraken (regulado en España) tiene perpetuos de SOXL, Intel, Corea,
    SPY y QQQ: los mismos de las IBS que solo tenían sitio en Hyperliquid. Gemelos en papel, como los de X-Perps.
-2e. **Comisión de contado de OKX Europe por grupo de pares (palanca 2b, abajo):** leerla con la clave de la cuenta.
+2e. **Comisión de contado de OKX Europe por grupo de pares (palanca 2b, abajo):** código hecho el 20-12 (`okx-comprobar`
+   enseña los grupos y la comisión de BTC, ETH, SOL, DOGE y PEPE en USDC). **Falta:** que el usuario lo lance en el VPS y, si
+   los pares salen más baratos, poner esas comisiones en el gemelo de contado y en s007/s008 (apuntándolo en el registro).
 2f. ~~El investigador repetía estudios~~: hecho el 20-12. No veía sus PR sin fusionar; ahora sus instrucciones y su tarea
    programada le obligan a leer todos los abiertos y a numerar tras ellos.
 
