@@ -528,6 +528,15 @@
       "moneda": "OL-USDT",
       "horas": 24,
       "motivo": "OL vuelve a dar saltos bruscos (ayer el stop de la v11 salió a -10,2 %) y ahora una compra de la v10_spot se cerró a -10,7 % cuando lo normal es -1,2 %: el stop no protege en esta moneda; 24 h sin abrir en OL."
+    },
+    {
+      "id": "a060",
+      "ts": "2026-12-20T04:58:24Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10_kr",
+      "moneda": "PF_FETUSD",
+      "horas": 24,
+      "motivo": "FET lleva cayendo sin pausa desde la 01:00 (-6 % en 4 h) y un largo de la v10 en Kraken se cerró por tiempo a -6,3 % cuando lo normal es +0,1 %: 24 h sin abrir en FET para no seguir comprando la caída."
     }
   ]
 }
