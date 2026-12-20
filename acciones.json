@@ -537,6 +537,15 @@
       "moneda": "PF_FETUSD",
       "horas": 24,
       "motivo": "FET lleva cayendo sin pausa desde la 01:00 (-6 % en 4 h) y un largo de la v10 en Kraken se cerró por tiempo a -6,3 % cuando lo normal es +0,1 %: 24 h sin abrir en FET para no seguir comprando la caída."
+    },
+    {
+      "id": "a061",
+      "ts": "2026-12-20T05:14:23Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10_xp",
+      "moneda": "FET-USD_UM_XPERP-310912",
+      "horas": 24,
+      "motivo": "La misma caída de FET que ya hizo perder -6,3 % a la v10 en Kraken (pausada a las 04:58) ha cerrado ahora un largo de la v10_xp por tiempo a -6,5 % cuando lo normal es +0,2 %: 24 h sin abrir en FET también aquí."
     }
   ]
 }
