@@ -1,159 +1,173 @@
-"""Corto tras los avisos de Upbit (prudencia, vigilancia, retirada) — idea `upbit-retiradas-corto`.
+"""Avisos malos de Upbit → corto (idea upbit-retiradas, regla fijada antes en research/ideas.json).
 
-Regla fijada antes en research/ideas.json (commit «Investigador: regla fijada para upbit-retiradas-corto»):
-- Sucesos: avisos de edge-lab-backup/externos/upbit_avisos.jsonl desde 2020-01-01 con «유의 촉구» (aviso),
-  «유의 종목 지정» sin «기간 연장» ni «해제» (vigilancia) o «거래지원 종료» (retirada; fuera las de mercados BTC/USDT/ETH
-  que no mencionen KRW). Una vez por moneda y tipo cada 7 días.
-- Corto en el perpetuo USDT de Binance a la apertura de la primera vela de 1 h tras el aviso; salida a H ∈ {1, 24, 72} h.
-  Resultado = −movimiento + funding real − costes (×1 = 20 pb, ×2 = 40 pb ida y vuelta).
-- 4 grupos × 3 plazos = 12 configuraciones. Corte por la mediana de la fecha; la mejor de una mitad se prueba en la
-  otra, en los dos sentidos. Pasa si en las dos: media > 0 con ×1 y ×2, mediana > 0, t por días ≥ 2, ≥ 30 sucesos,
-  ninguna moneda > 30 % de la ganancia.
+Uso (desde la raíz del repositorio):
+    python research/upbit_retiradas.py --copia ../edge-lab-backup [--cache /tmp/listing_spot]
 
-Uso: python research/upbit_retiradas.py ../edge-lab-backup
+Sucesos: el primer aviso malo de cada episodio de una moneda en Upbit («유의 촉구» llamada a la cautela, «거래 유의 종목
+지정» moneda de riesgo, «거래지원 종료» retirada), sin otro aviso malo de esa moneda en los 90 días anteriores. Precio:
+perpetuo que ya cotizaba 10 min antes (research/listing_spot.prices: Binance, Bybit, OKX). Entrada a la apertura del
+minuto siguiente a aviso + 120 s. Solo corto, 4 horizontes, coste 0,20 % ida y vuelta (×1) y 0,40 % (×2).
+Regla: H elegida en la mitad 1, medida en la 2: media neta ×1 > 0 con t ≥ 2, ×2 > 0, mediana > 0; al revés > 0; últimos
+12 meses > 0. Informativo: por tipo y el largo tras «지정 해제» (fin de la etiqueta de riesgo).
 """
+
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from externos import binance_funding, binance_klines, binance_symbols  # noqa: E402
+from externos import binance_symbols  # noqa: E402
+from research.funding_extreme import daily_t  # noqa: E402
+from research.listing_spot import HS, LAG, prices  # noqa: E402
 
-HS = (1, 24, 72)
-COST = {1: 0.0020, 2: 0.0040}
-TIPOS = ("aviso", "vigilancia", "retirada")
+COST = 0.0020
+EXCL = ("정정", "변경", "연기", "사유", "출금")
+LAST12 = datetime(2025, 12, 19).timestamp()
 
 
-def tipo(t: str) -> str | None:
+def kind(t: str) -> str | None:
+    if any(x in t for x in EXCL):
+        return None
     if "유의 촉구" in t:
-        return "aviso"
-    if ("유의 종목 지정" in t or "유의종목 지정" in t) and "기간 연장" not in t and "해제" not in t:
-        return "vigilancia"
+        return "cautela"
+    if "유의 종목 지정" in t and "해제" in t:
+        return "liberada"
+    if "유의 종목 지정" in t and "연장" not in t:
+        return "riesgo"
     if "거래지원 종료" in t or "거래 지원 종료" in t:
-        if re.search(r"/(BTC|USDT|ETH)\b|(BTC|USDT|ETH) 마켓", t) and "KRW" not in t:
-            return None
         return "retirada"
     return None
 
 
-def sucesos(copia: Path) -> pd.DataFrame:
+def events(copia: Path) -> pd.DataFrame:
     rows = []
     for line in (copia / "externos" / "upbit_avisos.jsonl").read_text(encoding="utf-8").splitlines():
         a = json.loads(line)
         t = a.get("title", "")
-        k = tipo(t)
-        if not k:
+        k = kind(t)
+        if k is None:
             continue
-        ts = datetime.fromisoformat(a.get("first_listed_at") or a["listed_at"]).astimezone(timezone.utc)
-        if ts < datetime(2020, 1, 1, tzinfo=timezone.utc):
+        ts = datetime.fromisoformat(a.get("first_listed_at") or a["listed_at"]).timestamp()
+        if ts < datetime(2020, 1, 1).timestamp():
             continue
-        syms = re.findall(r"\(([A-Z0-9]{1,15})\)", t)
-        if not syms and k == "retirada":
-            head = re.split(r"\s*거래\s?지원 종료", t)[0]
-            syms = re.findall(r"\b([A-Z0-9]{2,15})\b", head)
-        rows += [{"ts": pd.Timestamp(ts), "sym": s, "tipo": k, "title": t} for s in dict.fromkeys(syms)]
+        for s in dict.fromkeys(re.findall(r"\(([A-Z0-9]{1,15})\)", t)):
+            rows.append({"ts": ts, "sym": s, "tipo": k, "title": t})
     ev = pd.DataFrame(rows).sort_values("ts").reset_index(drop=True)
+    bad = ev[ev.tipo != "liberada"]
     keep, last = [], {}
-    for i, r in ev.iterrows():
-        key = (r.sym, r.tipo)
-        if key in last and r.ts - last[key] < pd.Timedelta(days=7):
-            continue
-        last[key] = r.ts
-        keep.append(i)
-    return ev.loc[keep].reset_index(drop=True)
+    for r in bad.itertuples():
+        if r.sym not in last or r.ts - last[r.sym] > 90 * 86400:
+            keep.append(r.Index)
+        last[r.sym] = r.ts
+    return pd.concat([ev.loc[keep], ev[ev.tipo == "liberada"]]).sort_values("ts").reset_index(drop=True)
 
 
-def month_span(ts: pd.Timestamp, hours: int) -> tuple[str, str]:
-    return ts.strftime("%Y-%m-%d"), (ts + pd.Timedelta(hours=hours + 2)).strftime("%Y-%m-%d")
-
-
-def medir(ev: pd.DataFrame) -> pd.DataFrame:
-    perps = set(binance_symbols())
+def measure(ev: pd.DataFrame, cache: Path) -> pd.DataFrame:
+    p = cache / "upbit_retiradas_moves.csv"
+    if p.exists():
+        return pd.read_csv(p)
+    binance = set(binance_symbols(cache))
     out = []
-    for r in ev.itertuples():
-        bsym = next((s for s in (f"{r.sym}USDT", f"1000{r.sym}USDT") if s in perps), None)
-        if not bsym:
-            continue
-        start, end = month_span(r.ts, max(HS))
-        k = binance_klines(bsym, "1h", start, end)
-        entry_t = r.ts.floor("h") + pd.Timedelta(hours=1)  # la primera vela que empieza DESPUÉS del aviso
-        if k.empty or entry_t not in k.index:
-            continue
-        btc = binance_klines("BTCUSDT", "1h", start, end)
-        fund = binance_funding(bsym, start, end)
-        p0 = k.loc[entry_t, "open"]
-        row = {"ts": r.ts, "sym": r.sym, "tipo": r.tipo, "bsym": bsym}
-        for h in HS:
-            exit_t = entry_t + pd.Timedelta(hours=h - 1)
-            if exit_t not in k.index:
-                row[f"r{h}"] = np.nan
-                continue
-            p1 = k.loc[exit_t, "close"]
-            f = fund[(fund.index > entry_t) & (fund.index <= exit_t + pd.Timedelta(hours=1))].rate.sum() if len(fund) else 0.0
-            row[f"r{h}"] = -(p1 / p0 - 1) + f  # el corto cobra el funding positivo
-            if entry_t in btc.index and exit_t in btc.index:
-                row[f"b{h}"] = btc.loc[exit_t, "close"] / btc.loc[entry_t, "open"] - 1
-        out.append(row)
-    return pd.DataFrame(out)
+    for k, r in enumerate(ev.itertuples()):
+        t = float(r.ts)
+        try:
+            got = prices(r.sym, t, binance, cache)
+        except Exception as e:  # noqa: BLE001
+            print(f"  {r.sym}: {type(e).__name__}")
+            got = None
+        if got is not None:
+            venue, m = got
+            before = int(t // 60 * 60) - 600
+            e_min = int((t + LAG) // 60 * 60) + (60 if (t + LAG) % 60 else 0)
+            if before in m.index and e_min in m.index:
+                entry = m.at[e_min, "o"]
+                row = {"ts": t, "sym": r.sym, "tipo": r.tipo, "venue": venue, "entry": entry}
+                pre, last = int(t // 60 * 60) - 3600, int(t // 60 * 60) - 60
+                row["pre_60m"] = m.at[last, "c"] / m.at[pre, "o"] - 1 if pre in m.index and last in m.index else np.nan
+                for name, h in HS.items():
+                    x = e_min + h - 60
+                    sub = m.loc[(m.index <= x) & (m.index >= x - 600)]
+                    row[name] = sub.c.iloc[-1] / entry - 1 if len(sub) else np.nan
+                out.append(row)
+        if k % 20 == 0:
+            print(f"  {k + 1}/{len(ev)} {pd.Timestamp(t, unit='s'):%d/%m/%Y} {r.tipo} {r.sym}: medidos {len(out)}",
+                  flush=True)
+    d = pd.DataFrame(out)
+    d.to_csv(p, index=False)
+    return d
 
 
-def stats(d: pd.DataFrame, h: int, c: int) -> dict:
-    x = d[f"r{h}"].dropna() - COST[c]
-    if len(x) < 2:
-        return {"n": len(x), "mean": np.nan, "med": np.nan, "t": np.nan, "top": np.nan}
-    days = x.groupby(d.loc[x.index, "ts"].dt.date).mean()
-    t = days.mean() / days.std(ddof=1) * np.sqrt(len(days)) if len(days) > 1 and days.std(ddof=1) > 0 else np.nan
-    by = x.groupby(d.loc[x.index, "sym"]).sum()
-    top = by.max() / x.sum() if x.sum() > 0 else np.nan
-    return {"n": len(x), "mean": x.mean(), "med": x.median(), "t": t, "top": top}
+def stats(x: pd.Series, ts: pd.Series, cost: float = COST) -> dict:
+    x = x.dropna()
+    ts = ts.loc[x.index]
+    n = x - cost
+    tt, _ = daily_t(pd.DataFrame({"t": ts, "px": x, "fund": 0.0}), cost)
+    return {"n": len(x), "media": n.mean() * 100, "mediana": n.median() * 100, "t": tt,
+            "x2": (x - 2 * cost).mean() * 100,
+            "sin5": (n.sort_values().iloc[:-5].mean() * 100) if len(n) > 5 else np.nan}
 
 
-def grupo(d: pd.DataFrame, g: str) -> pd.DataFrame:
-    return d if g == "todos" else d[d.tipo == g]
+def fmt(s: dict) -> str:
+    return (f"n={s['n']} · media {s['media']:+.2f} % · mediana {s['mediana']:+.2f} % · t {s['t']:+.2f} · "
+            f"×2 {s['x2']:+.2f} % · sin los 5 mejores {s['sin5']:+.2f} %")
 
 
-def main(copia: Path) -> None:
-    ev = sucesos(copia)
-    print(f"sucesos: {len(ev)} · " + " · ".join(f"{t} {int((ev.tipo == t).sum())}" for t in TIPOS))
-    d = medir(ev)
-    print(f"con perpetuo de Binance: {len(d)} · " + " · ".join(f"{t} {int((d.tipo == t).sum())}" for t in TIPOS))
-    cut = d.ts.sort_values().iloc[len(d) // 2]
-    halves = {"1": d[d.ts < cut], "2": d[d.ts >= cut]}
-    print(f"corte: {cut:%Y-%m-%d}")
-    configs = [(g, h) for g in ("todos",) + TIPOS for h in HS]
-    print("\nTodas las configuraciones (×1; media, mediana, t por días, n):")
-    for g, h in configs:
-        s = [stats(grupo(halves[k], g), h, 1) for k in "12"]
-        print(f"  {g:10s} {h:3d} h | " + " | ".join(
-            f"{x['mean']*100:+.2f} % med {x['med']*100:+.2f} t {x['t']:+.2f} n {x['n']}" for x in s))
-    for a, b in (("1", "2"), ("2", "1")):
-        best = max(configs, key=lambda gh: np.nan_to_num(stats(grupo(halves[a], gh[0]), gh[1], 1)["mean"], nan=-9))
-        s1, s2 = stats(grupo(halves[b], best[0]), best[1], 1), stats(grupo(halves[b], best[0]), best[1], 2)
-        ok = (s1["mean"] > 0 and s2["mean"] > 0 and s1["med"] > 0 and s1["t"] >= 2 and s1["n"] >= 30
-              and (np.isnan(s1["top"]) or s1["top"] <= 0.3))
-        print(f"\nElegida en {a}: {best} → prueba en {b}: ×1 {s1['mean']*100:+.2f} % ×2 {s2['mean']*100:+.2f} % "
-              f"mediana {s1['med']*100:+.2f} % t {s1['t']:+.2f} n {s1['n']} top {s1['top']:.2f} → "
-              f"{'cumple' if ok else 'no cumple'}")
-    print("\nInformativo (todos, ×1): cubierto con BTC y 2025-2026")
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--copia", type=Path, default=Path("../edge-lab-backup"))
+    ap.add_argument("--cache", type=Path, default=Path("/tmp/listing_spot"))
+    a = ap.parse_args()
+    a.cache.mkdir(parents=True, exist_ok=True)
+    ev = events(a.copia)
+    print("Sucesos:", ev.tipo.value_counts().to_dict())
+    d = measure(ev, a.cache)
+    print("Medidos:", d.tipo.value_counts().to_dict(), "· precio:", d.venue.value_counts().to_dict())
+    bad = d[d.tipo != "liberada"].sort_values("ts").reset_index(drop=True)
+    for h in HS:  # corto: el rendimiento es −movimiento
+        bad[h] = -bad[h]
+    cut = bad.ts.median()
+    halves = {1: bad[bad.ts < cut], 2: bad[bad.ts >= cut]}
+    print(f"\nCorte de mitades: {pd.Timestamp(cut, unit='s'):%d-%m-%Y}")
+    print("\n== Corto, por horizonte y mitad (costes ×1)")
     for h in HS:
-        if f"b{h}" in d:
-            hed = (d[f"r{h}"] + d[f"b{h}"]).dropna() - COST[1]
-            print(f"  {h:3d} h cubierto: {hed.mean()*100:+.2f} % med {hed.median()*100:+.2f} n {len(hed)}")
-        rec = d[d.ts >= "2025-01-01"]
-        s = stats(rec, h, 1)
-        print(f"  {h:3d} h 2025-26: {s['mean']*100:+.2f} % med {s['med']*100:+.2f} t {s['t']:+.2f} n {s['n']}")
-    print("\nPeores y mejores (72 h, ×1):")
-    z = d.dropna(subset=["r72"]).sort_values("r72")
-    for r in pd.concat([z.head(5), z.tail(5)]).itertuples():
-        print(f"  {r.ts:%Y-%m-%d %H:%M} {r.sym:8s} {r.tipo:10s} 1 h {r.r1*100:+.1f} % 24 h {r.r24*100:+.1f} % 72 h {r.r72*100:+.1f} %")
+        for k, s in halves.items():
+            print(f"  {h:>6} · mitad {k}: {fmt(stats(s[h], s.ts))}")
+    print("\n== Regla")
+    ok = True
+    for a_, b_ in ((1, 2), (2, 1)):
+        best = max(HS, key=lambda h: stats(halves[a_][h], halves[a_].ts)["media"])
+        s = stats(halves[b_][best], halves[b_].ts)
+        print(f"  {a_}→{b_}: elegida {best} → {fmt(s)}")
+        if a_ == 1:
+            ok &= s["media"] > 0 and s["t"] >= 2 and s["x2"] > 0 and s["mediana"] > 0
+            h1 = best
+        else:
+            ok &= s["media"] > 0
+    rec = bad[bad.ts >= LAST12]
+    s = stats(rec[h1], rec.ts)
+    print(f"  Últimos 12 meses ({h1}): {fmt(s)}")
+    ok &= s["media"] > 0
+    print(f"  PASA: {ok}")
+    print("\n== Informativo (no decide; corto, costes ×1)")
+    for tp in ("cautela", "riesgo", "retirada"):
+        s_ = bad[bad.tipo == tp]
+        print(f"  {tp}: " + " · ".join(f"{h} {fmt(stats(s_[h], s_.ts))}" for h in ("1 h", "24 h")))
+    print("  Movimiento 60 min antes del aviso (largo): "
+          f"media {bad.pre_60m.mean() * 100:+.2f} % · mediana {bad.pre_60m.median() * 100:+.2f} %")
+    lib = d[d.tipo == "liberada"]
+    print("  Largo tras «지정 해제»: " + " · ".join(f"{h} {fmt(stats(lib[h], lib.ts))}" for h in ("1 h", "24 h")))
+    print("\nLímites: sin funding; deslizamiento fijo; hora del aviso = first_listed_at de Upbit (KST);"
+          " precios de Binance, Bybit u OKX, no de Upbit.")
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1] if len(sys.argv) > 1 else "../edge-lab-backup"))
+    main()

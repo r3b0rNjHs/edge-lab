@@ -77,7 +77,19 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
 **Del investigador (apuntado por él o al revisar su PR)**
 - `pares-con-ancla` (PR 3 fusionado, 18-12): pares solo con un ancla mecánica (token de staking frente a su base, envueltos, índice
   frente a componentes). Necesita precios de esos tokens.
-- Territorio ⬜ «régimen de volatilidad» y palancas 2, 3, 4 y 6 sin revisar desde el 17-12 (PR 3).
+- ~~Territorio ⬜ «régimen de volatilidad»~~: descartado el 19-12 (§52) y otra vez el 20-12 con otra configuración (§52b).
+  Queda `regimen-contrario` (indicio: reversión en días nerviosos, tendencia en calma), pendiente de datos nuevos con regla
+  fijada antes. Palancas 2, 3 y 4 revisadas el 19 y 20-12; la 6 sin revisar desde el 17-12.
+- Del descarte del régimen (cuatro preguntas, 20-12): usar la volatilidad frente a su mediana anual como **filtro** de otras
+  estrategias (tendencia solo en calma; sucesos de caída solo en nervioso) y revisar tendencia y contrario con los meses de 2027.
+- **Comisión de contado de OKX Europe por grupo de pares (19-12, palanca 2b).** OKX cobra por grupos desde 2026; `okx-comprobar`
+  solo lee la cifra general (0,20 / 0,35 %) y DefiLlama da 0,08 / 0,10 % para el contado. Leer `feeGroup` de
+  `account/trade-fee` (lo hace Claude, toca el módulo de OKX, no el investigador) y, si los pares grandes salen más baratos,
+  recalcular el gemelo de contado de la v10 y s007/s008.
+- **Corea (19-12 tarde, de §53 y palanca 3b).** (a) `upbit-riesgo-papel`: tipo `riesgo` en la fuente `upbit` de `events.py` (aviso «거래 유의 종목 지정» o cambio de `market_event.warning` en `/v1/market/all`) para probar en papel el corto 24 h en Hyperliquid; (b) `bithumb-altas`: fuente `bithumb` (moneda nueva en `api.bithumb.com/v1/market/all`, cada minuto, como `coinbase`) y subcomando de `recolectar.py` para el historial de avisos de Bithumb (feed.bithumb.com, 403 desde el contenedor); (c) no abrir largos de sucesos ni microtransacciones en monedas con etiqueta de riesgo de Upbit/Bithumb (filtro a medir). Código: Claude o un PR.
+- **Tendencia por régimen, hacia delante (19-12, de §52).** Separar el resultado en papel de la tendencia en días tranquilos y
+  nerviosos (volatilidad de 30 días de BTC frente a su mediana de 365) en su revisión, para ver si el control de volatilidad
+  debería ser más fuerte. Volver a medir `tendencia-en-calma` con un año más de datos (12-2027).
 
 **Sacar más partido a la v10 (ideas del 18-12, el usuario quiere mirarlas)**: opera solo el ~8 % del tiempo porque casi
 nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero está parado.
@@ -130,7 +142,9 @@ Binance, Bybit, MEXC, OKX e Hyperliquid. Kraken sí ofrece perpetuos regulados (
 - **Si el gemelo de Kraken da buenos números:** abrir cuenta en Kraken (sin ingresar) para ver si activa los derivados a un
   residente en España (test de conveniencia) y qué comisiones asigna; clave de API solo cuando toque dinero real.
 - Comprobar Coinbase (futuros tipo perpetuo en la UE desde 03-2026) y Crypto.com (acceso «limitado») con fuentes oficiales.
-- Con Kraken también: IBS y VIX en sus perpetuos de acciones e índices (xStocks), si los tiene, como las X-Perps.
+- Con Kraken también: IBS y VIX en sus perpetuos de acciones e índices, como las X-Perps. **Sí los tiene** (investigador, 20-12,
+  palanca 4b): 40 perpetuos no cripto en su MTF, entre ellos SOXL, Intel, EWY, SPY y QQQ (spread 3-7 pb). Idea `ibs-kraken`
+  (pendiente de código, PR): gemelos en papel de las IBS de Hyperliquid con precios y comisiones de Kraken.
 
 **Después**
 - `inflacion-previa-cripto` (§49): los indicios de la Fed y del IPC son de inflación; probar PCE e IPP, o la sorpresa del dato.
@@ -142,7 +156,7 @@ Binance, Bybit, MEXC, OKX e Hyperliquid. Kraken sí ofrece perpetuos regulados (
 11. Informe fiscal cuando haya dinero real.
 12. Con dinero real y capital de miles: el saldo parado en Simple Earn de USDC, sacándolo por API antes de cada operación
     (palancas 5). Antes, mirar en la app si a una cuenta española le aparece.
-- Investigador 20-12 (tarde), de §53 (avisos de Upbit, descartado a 1-72 h): `upbit-retiradas-minutos` (corto entrando 2-5 min
+- Investigador 20-12 (tarde), de §53b (avisos de Upbit, descartado a 1-72 h): `upbit-retiradas-minutos` (corto entrando 2-5 min
   después del aviso, velas de 1 min de Binance; regla por fijar) y `upbit-avisos-rebote` (largo a 24-72 h tras el pánico; indicio
   débil, necesita datos nuevos). Cuatro preguntas del descarte: usar un aviso de Upbit como **filtro de riesgo** de las
   microtransacciones (no cotizar esa moneda unas horas tras «유의 촉구», «유의 종목 지정» o «거래지원 종료»), y revisar en 2027
@@ -332,6 +346,7 @@ compra en la rejilla y comisión reservada en la deriva del CME.
 
 ## Hecho recientemente
 
+- **Investigador 20-12 (mañana):** régimen de volatilidad probado y descartado (RESULTS §52b, segunda prueba de §52): cambiar a tendencia cuando el mercado está nervioso pierde en las dos mitades; al revés es indicio (`regimen-contrario`). Palanca 4 revisada: Kraken tiene perpetuos de SOXL, Intel, EWY, SPY y QQQ (idea `ibs-kraken`, 4b).
 - **19-12: las pausas por moneda del vigilante sobreviven a los reinicios.** Antes, cada despliegue las borraba (el 19-12 a las 00:26 se perdieron las de AXIS y O y la v11 perdió un −10,4 % en AXIS hasta que el vigilante las repuso a las 01:12). Ahora se guardan en la base (`watcher.coin_pauses`) y `restore_coin_pauses` las repone al arrancar; las caducadas se olvidan. También las reconstruye desde el historial del buzón (`watcher.done`), así que las del 19-12 de AXIS y O vuelven tras el despliegue.
 - **Investigador 18-12 (tarde):** pares entre perpetuos probados y descartados (RESULTS §48): en 276 pares la reversión del diferencial pierde antes de costes todos los años y los 10 mejores de diseño pierden en validación (−4,1 pb, n=1.159). Idea pendiente: `pares-con-ancla`.
 - **Investigador 18-12 (mañana):** estacionalidad intradía en cripto probada y descartada (RESULTS §46): 0 de 288 ventanas netas en las dos mitades; la deriva de 21-23 h UTC no cubre costes y caducó en 2026. Palanca 5 revisada (dinero parado: préstamo de USDC en Hyperliquid ≈ 3 %, Simple Earn de OKX Europe ≈ 3,5 %; propuesta 5b). Idea pendiente: `pares-perpetuos`.
