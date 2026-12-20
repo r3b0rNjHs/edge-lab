@@ -890,8 +890,30 @@
       "origen": "investigador (tarde 20-12): territorio «Listados y anuncios» deja por mirar las retiradas; revelación de la mañana (§52): tras un pico de nervio el precio se devuelve, ¿y tras una mala noticia propia de la moneda?",
       "idea": "Corto en el perpetuo de Binance cuando Upbit avisa de una moneda: «유의 촉구» (llamada a la prudencia), «유의 종목 지정» (designación como valor en vigilancia) o «거래지원 종료» (retirada). Upbit mueve mucho volumen minorista coreano: si sus avisos hunden el precio fuera de Corea durante horas o días, es un suceso operable desde Hyperliquid.",
       "regla": "research/upbit_retiradas.py. Sucesos: avisos de edge-lab-backup/externos/upbit_avisos.jsonl desde 2020-01-01 cuyo título tenga «유의 촉구», «유의 종목 지정» (sin «기간 연장» ni «해제») o «거래지원 종료» (sin las retiradas solo de mercados BTC/USDT/ETH que no mencionen KRW); monedas = tickers entre paréntesis o la lista antes de «거래지원 종료»; títulos genéricos sin ticker fuera. Una sola vez por moneda y tipo cada 7 días. Instrumento: perpetuo USDT de Binance con velas de 1 h (externos.binance_klines) que existiera en ese momento. Entrada: corto a la apertura de la primera vela de 1 h que empieza después del aviso (hora de publicación de Upbit). Salida al cierre a H ∈ {1, 24, 72} h. Resultado = −movimiento + funding real cobrado/pagado (externos.binance_funding, si hay) − costes: ×1 = 20 pb ida y vuelta, ×2 = 40 pb. Configuraciones (contadas): 4 grupos (cada tipo y los tres juntos) × 3 plazos = 12. Corte por la mediana de la fecha; se elige la mejor (media neta ×1) en una mitad y se prueba sin tocar en la otra, en los dos sentidos. Pasa si en los DOS: media neta > 0 con ×1 y ×2, mediana > 0, t ≥ 2 sobre la media de cada día, ≥ 30 sucesos en la mitad de prueba, ninguna moneda aporta más del 30 % de la ganancia. Con menos de 30 sucesos por mitad, como mucho «indicio». Informativo: lo mismo cubierto con BTC, y 2025-2026 aparte.",
-      "donde": "research/upbit_retiradas.py",
-      "estado": "probando",
+      "donde": "research/upbit_retiradas.py · RESULTS §53",
+      "estado": "descartada",
+      "resultado": "RESULTS §53: NO PASA. 220 avisos de Upbit (2020-2026), 122 con perpetuo de Binance (aviso 40, vigilancia 50, retirada 32); corte 26-02-2026. Elegida en la 1.ª mitad: vigilancia 72 h (+4,05 %, n 20) → en la 2.ª −1,44 % ×1, −1,64 % ×2, mediana −0,10 %, t −0,41 (n 30). Elegida en la 2.ª: aviso 72 h (+5,29 %, n 12) → en la 1.ª −5,82 %, t −1,05 (n 27). Las 12 configuraciones: ninguna con t ≥ 2 en las dos mitades; solo dos son positivas en las dos (vigilancia 24 h: +1,66 % y +0,81 %, medianas −0,17 y −0,20, t 1,09 y 0,61; retirada 72 h: +1,07 % y +0,85 %, t 0,79 y 0,14); todos los avisos a 1 h: −0,27 % y −0,22 %. Cubierto con BTC: 1 h −0,12 %, 24 h −0,90 %, 72 h +0,07 % (n 119-122). 2025-2026: 72 h +1,15 % (t 0,85, n 88). Colas: un corto en SRM (nov-2022) pierde −138 % y otros cuatro −46 a −54 %; en el lado contrario APE, KAVA, RESOLV, HIFI ganan +20 a +41 % al corto. Revelación de calibración: una primera ejecución que entraba en la vela que abre a la misma hora en punto del aviso (fallo del script, no de la regla: muchos avisos salen a las 05:00 o 06:00 UTC exactas) daba +1,81 % a 1 h en la 2.ª mitad con t 2,96; corregida a la vela SIGUIENTE, −0,22 %. Todo el movimiento ocurre en la primera hora, probablemente en los primeros minutos. Cuatro preguntas: (1) ¿Otra estrategia? Sí: si el golpe es de minutos, sirve a una estrategia rápida (el vigilante mira Upbit cada 2 min) → idea `upbit-retiradas-minutos` con velas de 1 min; y el lado contrario a 24-72 h (rebote tras el pánico) es indicio débil (cortos a 24 h pierden en las dos mitades, −1,81 % y −0,28 %) → `upbit-avisos-rebote`. (2) ¿Dato o señal? Sí: un aviso de Upbit es un filtro de riesgo para las microtransacciones (no operar esa moneda en las horas siguientes: colas del −10 % como JELLYJELLY) → apuntado en el ROADMAP. (3) ¿Poco en euros o poco de verdad? Poco de verdad a 1-72 h tras la primera hora: medias que cambian de signo y colas que lo explican todo. (4) ¿Cambia con el tiempo? Upbit publica más avisos desde 2025 (88 de 122 casos): revisar con 2027."
+    },
+    {
+      "id": "upbit-retiradas-minutos",
+      "fecha": "2026-12-20",
+      "familia": "sucesos",
+      "origen": "investigador (§53: el movimiento tras un aviso de Upbit está en la primera hora)",
+      "idea": "Corto en los minutos siguientes a un aviso de Upbit (유의 촉구, 유의 종목 지정, 거래지원 종료), entrando 2-5 min después (lo que tarda el vigilante, que mira Upbit cada 2 min), con velas de 1 min de Binance.",
+      "regla": null,
+      "donde": null,
+      "estado": "pendiente",
+      "resultado": null
+    },
+    {
+      "id": "upbit-avisos-rebote",
+      "fecha": "2026-12-20",
+      "familia": "sucesos",
+      "origen": "investigador (§53: tras la primera hora, los cortos a 24 h pierden en las dos mitades; visto después de la prueba)",
+      "idea": "Lado contrario: largo desde la segunda hora tras un aviso de Upbit hasta 24-72 h (rebote tras el pánico minorista). Indicio débil visto después de los datos: necesita datos nuevos (avisos de 2027) o regla fijada sobre otro universo.",
+      "regla": null,
+      "donde": null,
+      "estado": "pendiente",
       "resultado": null
     }
   ]
