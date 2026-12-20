@@ -519,6 +519,15 @@
       "moneda": "BTW-USD_UM_XPERP-311024",
       "horas": 24,
       "motivo": "BTW (perpetuo XPERP) está desbocado: funding pegado al tope del -1 % por hora y un corto que salió a -6,4 % cuando las ganancias normales son de +0,2 %; 24 h sin abrir en BTW."
+    },
+    {
+      "id": "a059",
+      "ts": "2026-12-20T03:42:00Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10_spot",
+      "moneda": "OL-USDT",
+      "horas": 24,
+      "motivo": "OL vuelve a dar saltos bruscos (ayer el stop de la v11 salió a -10,2 %) y ahora una compra de la v10_spot se cerró a -10,7 % cuando lo normal es -1,2 %: el stop no protege en esta moneda; 24 h sin abrir en OL."
     }
   ]
 }
