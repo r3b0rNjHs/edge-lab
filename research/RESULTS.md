@@ -1179,3 +1179,35 @@ pierde en tranquilos (−18,3 y −8,4); la tendencia da −3,1/+4,5 en nervioso
 gana en las dos mitades pero con t < 2 y elegido a la vista: idea nueva `regimen-contrario` (indicio), pendiente de datos
 nuevos. Límites: ejecución al cierre diario sin spread aparte (favorece a todas por igual); una sola configuración
 (20/365/20/3); las monedas son las 24 que sobrevivieron desde 2021 (sesgo de supervivencia a favor de la tendencia).
+
+## 53b. Corto tras los avisos de Upbit: prudencia, vigilancia y retirada (20-12-2026, tarde) — `research/upbit_retiradas_corto.py`
+
+_Nota de la fusión: segunda prueba sobre los avisos de Upbit; la del 19-12 (§53) miraba el primer aviso malo por moneda y entraba a los 2 min; esta, cada tipo de aviso desde la vela de 1 h siguiente. Ninguna pasa; juntas dicen lo mismo: el golpe es de minutos._ Idea `upbit-retiradas-corto`, regla fijada antes (commit
+f0dc87d). 220 avisos de Upbit desde 2020 (`edge-lab-backup/externos/upbit_avisos.jsonl`): «유의 촉구» (llamada a la prudencia,
+48), «유의 종목 지정» (valor en vigilancia, 92) y «거래지원 종료» (retirada, 80); 122 con perpetuo de Binance. Corto a la
+apertura de la primera vela de 1 h que empieza después del aviso, con funding real; 20 pb ida y vuelta (×2: 40 pb).
+Corte por la mediana: 26-02-2026 (88 de los 122 casos son de 2025-2026).
+
+| Grupo · plazo (×1) | 1.ª mitad: media · mediana · t · n | 2.ª mitad |
+|---|---|---|
+| Todos · 1 h | −0,27 % · −0,20 · −1,04 · 61 | −0,22 % · −0,01 · −1,10 · 61 |
+| Todos · 24 h | −1,81 % · −0,17 · −0,97 · 60 | −0,28 % · −0,20 · −0,13 · 61 |
+| Todos · 72 h | −1,04 % · −0,02 · −0,47 · 60 | +0,59 % · +1,14 · +0,44 · 59 |
+| Aviso · 72 h | −5,82 % · +0,06 · −1,05 · 27 | +5,29 % · +3,18 · +1,24 · 12 |
+| Vigilancia · 72 h | +4,05 % · +2,17 · +1,82 · 20 | −1,44 % · −0,10 · −0,41 · 30 |
+| Retirada · 72 h | +1,07 % · −0,11 · +0,79 · 13 | +0,85 % · +3,99 · +0,14 · 17 |
+
+Elegida en la 1.ª mitad (vigilancia 72 h) → en la 2.ª −1,44 % ×1, −1,64 % ×2, t −0,41. Elegida en la 2.ª (aviso 72 h) → en la
+1.ª −5,82 %, t −1,05. **No pasa.** Cubierto con BTC: 1 h −0,12 %, 24 h −0,90 %, 72 h +0,07 %. Colas: el corto en SRM
+(14-11-2022, FTX) pierde −138 % y otros cuatro −46 a −54 % (INIT, DRIFT, DENT a la baja sí ganan; KAVA, APE, RESOLV, HIFI suben
++20 a +41 % después del aviso).
+
+**Calibración que es revelación:** una primera ejecución entraba, por un fallo del script, en la vela que abre a la misma hora
+en punto del aviso (Upbit publica muchos a las 05:00-07:00 UTC exactas). Así salía +1,81 % a 1 h en la 2.ª mitad (t 2,96).
+Entrando en la vela siguiente, −0,22 %. **Todo el movimiento ocurre en la primera hora**, probablemente en minutos; después
+no queda nada, y a 24 h lo que hay es más bien un rebote.
+
+**Revelación:** los avisos de Upbit sí golpean el precio fuera de Corea, pero el golpe se lo lleva quien llega en minutos.
+Puertas: (1) medirlo con velas de 1 min entrando a los 2-5 min, que es lo que tarda el vigilante (`upbit-retiradas-minutos`);
+(2) el lado contrario, el rebote tras el pánico, a 24-72 h (`upbit-avisos-rebote`, indicio débil visto después de los datos);
+(3) como **filtro de riesgo**: no abrir microtransacciones en una moneda con aviso reciente de Upbit.

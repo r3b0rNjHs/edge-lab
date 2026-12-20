@@ -156,6 +156,13 @@ Binance, Bybit, MEXC, OKX e Hyperliquid. Kraken sí ofrece perpetuos regulados (
 11. Informe fiscal cuando haya dinero real.
 12. Con dinero real y capital de miles: el saldo parado en Simple Earn de USDC, sacándolo por API antes de cada operación
     (palancas 5). Antes, mirar en la app si a una cuenta española le aparece.
+- Investigador 20-12 (tarde), de §53b (avisos de Upbit, descartado a 1-72 h): `upbit-retiradas-minutos` (corto entrando 2-5 min
+  después del aviso, velas de 1 min de Binance; regla por fijar) y `upbit-avisos-rebote` (largo a 24-72 h tras el pánico; indicio
+  débil, necesita datos nuevos). Cuatro preguntas del descarte: usar un aviso de Upbit como **filtro de riesgo** de las
+  microtransacciones (no cotizar esa moneda unas horas tras «유의 촉구», «유의 종목 지정» o «거래지원 종료»), y revisar en 2027
+  (Upbit avisa mucho más desde 2025).
+- Palanca 2 revisada el 20-12 (tarde): sin cambios; los mercados `xyz:` de Hyperliquid siguen en modo crecimiento (≈ 0,009 %).
+  Siguen sin revisar desde el 17-12 las palancas 3 y 6.
 
 ## En marcha en el laboratorio (papel, 100 $ ficticios cada una)
 
