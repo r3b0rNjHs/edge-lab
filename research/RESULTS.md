@@ -1211,3 +1211,32 @@ no queda nada, y a 24 h lo que hay es más bien un rebote.
 Puertas: (1) medirlo con velas de 1 min entrando a los 2-5 min, que es lo que tarda el vigilante (`upbit-retiradas-minutos`);
 (2) el lado contrario, el rebote tras el pánico, a 24-72 h (`upbit-avisos-rebote`, indicio débil visto después de los datos);
 (3) como **filtro de riesgo**: no abrir microtransacciones en una moneda con aviso reciente de Upbit.
+
+## 54. Tope de pérdida para la v10: stop más cerca o menos tiempo (20-12-2026) — `research/mm_tope.py`
+
+Idea `mm-v10-tope`, regla fijada antes (commit 8868d47). Contrafactual sobre 2.133 operaciones cerradas reales de las
+versiones con la salida de la v10 (v4, v7, v10, v11; stop de catástrofe 10 %, 4 h, empate a los 30 min) en los perpetuos
+de OKX, copia del 20-12. Velas de 1 min desde el minuto siguiente a la entrada; stop a −S − 5 pb − comisiones.
+
+| Stop · máx. | Mitad 1 (suma %) | Mitad 2 (suma %) | v10 en € (toda la copia) |
+|---|---|---|---|
+| Real | −26,5 | −134,9 | — |
+| 10 % · 4 h (la actual, con el modelo) | −46,8 | −148,3 | −5,87 |
+| **1 % · 1 h** (la mejor en las dos mitades) | **−7,8** | **−103,8** | −4,14 |
+| 3 % · 4 h | −39,5 | −145,5 | −6,94 |
+| 5 % · 4 h | −38,2 | −166,9 | −7,84 |
+
+**No pasa** por el criterio (b): la peor operación de la mitad 2 sigue en −12,10 % con cualquier stop. El stop del 1 %
+mejora la suma en las dos mitades (≈ 100 operaciones cambian en cada una: evidencia sobre la suma), pero en la v10 son
++1,7 € en cinco días frente a la salida actual: no arregla el problema.
+
+**Revelación: la cola que hunde la familia es instantánea.** JELLYJELLY cayó un 30 % en la vela de las 19:37 del 19-12 y
+un 40 % en diez minutos: siete de las 14 peores operaciones (−10 a −12 %) duraron menos de un minuto, y la v7 (sin pausa)
+volvió a entrar cinco veces en siete minutos en plena caída. Ningún stop corta eso: el precio salta por encima. Antes del
+desplome hubo media hora de velas con rangos del 3-5 % por minuto. Puerta: **no cotizar mientras la moneda está
+desbocada** (freno de volatilidad, `mm-freno-volatilidad`), y el filtro de avisos de Upbit (ROADMAP 2c).
+
+Límites: el modelo con la salida actual sale peor que la realidad (seis operaciones: mechas de vela que el laboratorio no
+vio); por eso las filas se comparan también entre sí. Cinco días de datos y monedas que se repiten entre versiones
+(no son operaciones independientes).
+
