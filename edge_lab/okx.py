@@ -87,6 +87,11 @@ class OkxRest:
         data = await self.get("/api/v5/public/instruments", {"instType": "SPOT"})
         return {d["instId"] for d in data if d.get("state") == "live"}
 
+    async def minute_bars(self, inst: str, n: int = 32) -> list[tuple[int, float, float]]:
+        """Últimas velas de 1 min: (inicio en s, máximo, mínimo). La del minuto en curso también viene."""
+        data = await self.get("/api/v5/market/candles", {"instId": inst, "bar": "1m", "limit": str(min(n, 300))})
+        return [(int(c[0]) // 1000, float(c[2]), float(c[3])) for c in data]
+
     async def daily_candles(self, inst: str, n: int = 30) -> list[tuple[int, float, float, float, float, bool]]:
         """Últimas velas diarias UTC (ts, apertura, máximo, mínimo, cierre, cerrada), de antigua a reciente.
 

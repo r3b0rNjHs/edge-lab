@@ -1026,6 +1026,17 @@
       "donde": "research/mm_freno.py · RESULTS §55",
       "estado": "descartada",
       "resultado": "RESULTS §55: NO PASA (criterio b: se salta el 38-42 %). Elegida 3 % · 15 min en la 1.ª → mitad 2: −36,8 % frente a −134,9 % real (446 evitadas que sumaban −98,1 %); elegida 3 % · 30 min en la 2.ª → mitad 1: +27,6 % frente a −26,5 % (402 evitadas, −54,1 %). Efecto grande en las dos mitades (evidencia sobre la suma). En la v10 no ayuda: −1,48 € real, −2,52 € con freno; sus peores (WOO, AXIS) fueron derivas lentas en monedas tranquilas. Cuatro preguntas: (1) ¿Otra estrategia? Sí: sirve a la familia (v4, v7, v11), no a la v10 → probar en papel. (2) ¿Dato o señal? El rango por minuto es la señal; también para el vigilante (pausar monedas agitadas). (3) ¿Poco en euros o de verdad? De verdad en la familia (de −135 % a −37 %); poco en la v10. (4) ¿Cambia con el tiempo? Cinco días: repetir con un mes (14-01)."
+    },
+    {
+      "id": "mm-v12-freno",
+      "fecha": "2026-12-20",
+      "familia": "microtransacciones",
+      "origen": "Usuario, 20-12-2026 («Lanzar con freno»), tras RESULTS §55: el freno de volatilidad mejoraba mucho la suma de la familia pero no pasaba su regla (se saltaba el ~40 %) y no ayudaba a las operaciones de la v10.",
+      "idea": "La v10 con freno de volatilidad: no abre una moneda si en los últimos 30 min alguna vela de 1 min de OKX tuvo un rango ≥ 3 %. Se mide hacia delante en papel.",
+      "regla": "Misma lógica y parámetros que la v10 salvo el freno (3 % · 30 min, velas de 1 min de OKX bajadas cada minuto para las monedas elegidas; sin velas recientes no abre). Se juzga con las reglas del README de las microtransacciones (≥ 30 días, ≥ 200 operaciones completas, gana tras comisiones). Expectativa fijada (de §55): menos operaciones que la v10 (≈ 40 % menos) y menos días con pérdidas grandes (peor día de la v12 mejor que el de la v10 en los mismos días); en ganancia total, que §55 no le daba ventaja en la v10, sin expectativa. Informativo: frente a la v10 y la v4 en los mismos días, y cuántos segundos frena por moneda agitada.",
+      "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV12) · edge_lab/app.py (brake_bars)",
+      "estado": "papel",
+      "resultado": null
     }
   ]
 }

@@ -26,6 +26,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 17-01-2027 | 🇪🇺 Microtransacciones v10 en OKX Europe: el gemelo en las X-Perps (30 días; regla fijada el 18-12 en ideas.json, mm-v10-xperps) | `python -m edge_lab analizar market_maker_v10_xp` |
 | 18-01-2027 | 🔁 Microtransacciones v11 (spread ≥ 0,10 %) y gemelo de la v10 en el contado de OKX Europe (30 días; reglas fijadas el 18-12 en ideas.json, mm-v11-spread-10 y mm-v10-spot-eea) | `python -m edge_lab analizar market_maker_v11 / market_maker_v10_spot` |
 | 18-01-2027 | 🔁 Microtransacciones v10 en Kraken: el gemelo en sus perpetuos (30 días; regla fijada el 19-12 en ideas.json, mm-v10-kraken) | `python -m edge_lab analizar market_maker_v10_kr` |
+| 19-01-2027 | 🔁 Microtransacciones v12: la v10 con freno de volatilidad (30 días; regla fijada el 20-12 en ideas.json, mm-v12-freno) | `python -m edge_lab analizar market_maker_v12 · y comparar con la v10` |
 | 23-01-2027 | 🌙 Hora mágica (40 días) | `python -m edge_lab analizar night_hour` |
 | 12-02-2027 | ⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días) | `python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid` |
 | 17-02-2027 | 🔥 Funding extremo (~100 sucesos; regla de RESULTS §32 sin tocar) | `python -m edge_lab analizar funding_extreme` |
@@ -69,8 +70,9 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
    va al revés. Abre la idea `inflacion-previa-cripto` (abajo, en Después).
 2b. ~~**Tope de pérdida de la v10**~~: probado el 20-12 (RESULTS §54 y §55). Ni un stop más cerca ni un freno de
    volatilidad pasan su regla; el freno sí mejora mucho a la familia (v4, v7, v11), pero no a la v10, cuyas peores
-   pérdidas son derivas lentas (WOO, AXIS). **Pendiente de decisión del usuario:** versiones nuevas en papel para medir hacia
-   delante (freno 3 % · 30 min; stop 1 % · 1 h; tamaño máximo por moneda en la v10). Texto original: **Tope de pérdida de la v10 (prioridad, 20-12).** Del 19-12 al 20-12 la v10 bajó de ~107 a 97,66: 241 operaciones,
+   pérdidas son derivas lentas (WOO, AXIS). ~~Freno en papel~~: el usuario pidió lanzarlo el 20-12, en marcha como
+   `market_maker_v12` (revisión 19-01). Quedan sin lanzar: stop 1 % · 1 h y tamaño máximo por moneda en la v10 (el
+   22-12, la comparación v4 frente a v10 dirá cuánto pesa el tamaño). Texto original: **Tope de pérdida de la v10 (prioridad, 20-12).** Del 19-12 al 20-12 la v10 bajó de ~107 a 97,66: 241 operaciones,
    −8,84 €; 237 dieron +7,1 € y cuatro se lo comieron todo (WOO −6,87 € por stop, AXIS −5,39 € al agotar las 4 h,
    JELLYJELLY −2,63 y −1,08 € por stop). Sin cortar esas colas no va a dinero real. Fijar la regla en ideas.json, medirlo
    con sus operaciones y lanzar una versión nueva (no cambiar la v10).
@@ -361,6 +363,7 @@ compra en la rejilla y comisión reservada en la deriva del CME.
 
 ## Hecho recientemente
 
+- **20-12: Microtransacciones v12 en papel** (pedida por el usuario): la v10 con freno de volatilidad (no abre si algún minuto de la última media hora tuvo un rango ≥ 3 %; velas de 1 min de OKX cada minuto; sin velas recientes no abre). RESULTS §54-§55, idea `mm-v12-freno`, revisión 19-01.
 - **20-12: fusionados los PR 4-7 del investigador.** El 4 entró con el 5; en el 6 y el 7 lo repetido queda como segunda prueba (§52b régimen, `research/regimen_b.py`; §53b avisos de Upbit, `research/upbit_retiradas_corto.py`; idea `regimen-volatilidad-b`). Instrucciones y tarea programada del investigador: leer todos sus PR abiertos antes de elegir.
 - **Investigador 20-12 (mañana):** régimen de volatilidad probado y descartado (RESULTS §52b, segunda prueba de §52): cambiar a tendencia cuando el mercado está nervioso pierde en las dos mitades; al revés es indicio (`regimen-contrario`). Palanca 4 revisada: Kraken tiene perpetuos de SOXL, Intel, EWY, SPY y QQQ (idea `ibs-kraken`, 4b).
 - **19-12: las pausas por moneda del vigilante sobreviven a los reinicios.** Antes, cada despliegue las borraba (el 19-12 a las 00:26 se perdieron las de AXIS y O y la v11 perdió un −10,4 % en AXIS hasta que el vigilante las repuso a las 01:12). Ahora se guardan en la base (`watcher.coin_pauses`) y `restore_coin_pauses` las repone al arrancar; las caducadas se olvidan. También las reconstruye desde el historial del buzón (`watcher.done`), así que las del 19-12 de AXIS y O vuelven tras el despliegue.

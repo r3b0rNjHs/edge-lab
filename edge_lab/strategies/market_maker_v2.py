@@ -58,6 +58,10 @@ class MMv2Config:
     stop_on_mid: bool = False  # el stop mira el precio medio en vez del precio al que se cerraría (v5)
     partial_fills: bool = True  # una operación del mercado solo nos ejecuta lo que mide (16-12-2026)
     size_by_active: bool = False  # todo el capital repartido entre las monedas activas, con lo ganado (v10)
+    # freno de volatilidad (v12, RESULTS §55): no abre si en los últimos vol_brake_secs alguna vela de 1 min de OKX
+    # tuvo un rango (máximo/mínimo − 1) ≥ vol_brake_range. 0 = sin freno
+    vol_brake_range: float = 0.0
+    vol_brake_secs: float = 1800.0
 
 
 def inner_spread_bp(bid: float, ask: float, tick: float) -> float:
@@ -170,8 +174,32 @@ class MarketMakerV2:
         # pausa del vigilante (docs/autonomia.md §6): no abre operaciones nuevas, pero gestiona y cierra lo abierto
         self.paused = bool(ledger.kv_get(f"{self.name}.paused", False))
         self.last_prices: dict[str, float] = {}
+        # velas de 1 min para el freno de volatilidad: {moneda: {inicio: (máximo, mínimo)}} y cuándo se bajaron
+        self.bars: dict[str, dict[int, tuple[float, float]]] = {}
+        self.bars_ts: dict[str, float] = {}
         self._dirty = False
         state.subscribe_trades(self.on_trade)
+
+    # --- freno de volatilidad (v12) --------------------------------------------------
+    def seed_bars(self, inst: str, candles: list[tuple[int, float, float]], now: float) -> None:
+        """Guarda velas de 1 min (inicio en s, máximo, mínimo) bajadas por REST."""
+        keep = now - self.cfg.vol_brake_secs - 180
+        b = {k: v for k, v in self.bars.get(inst, {}).items() if k >= keep}
+        b.update({int(k): (h, lo) for k, h, lo in candles if k >= keep})
+        self.bars[inst], self.bars_ts[inst] = b, now
+
+    def braked(self, inst: str, now: float) -> str | None:
+        """Motivo para no abrir por el freno de volatilidad (None = puede abrir)."""
+        r = self.cfg.vol_brake_range
+        if r <= 0:
+            return None
+        if now - self.bars_ts.get(inst, 0.0) > 180:
+            return "sin-datos"  # sin velas recientes no se sabe: no abre
+        m = int(now // 60) * 60
+        for k, (h, lo) in self.bars.get(inst, {}).items():
+            if m - self.cfg.vol_brake_secs <= k < m and lo > 0 and h / lo - 1 >= r:
+                return "agitada"
+        return None
 
     # --- utilidades ------------------------------------------------------------
     def wanted(self) -> set[str]:
@@ -268,6 +296,11 @@ class MarketMakerV2:
               and inner_spread_bp(q.bid, q.ask, tick) >= self.cfg.min_inner_bp)
         if not ok:
             orders.clear()
+            return
+        why = self.braked(inst, now)
+        if why:
+            orders.clear()
+            self._count(f"brake_secs.{why}")
             return
         self._count(f"quoted_secs.{inst}")
         lot = self._lot_usd(inst) / q.mid
@@ -651,6 +684,23 @@ class MarketMakerV11(MarketMakerV10):
     TITLE = "🔁 Microtransacciones v11"
     SUBTITLE = "La v10 conformándose con un spread ≥ 0,10 % (en vez de 0,12 %): más ocasiones, menos margen"
     DEFAULT_CFG = V11_CFG
+
+
+class MarketMakerV12(MarketMakerV10):
+    """Microtransacciones v12 (20-12-2026, idea mm-v12-freno): la v10 con freno de volatilidad.
+
+    RESULTS §54-§55: las peores pérdidas de la familia son desplomes de segundos en monedas que ya venían agitadas
+    (JELLYJELLY −30 % en una vela de 1 min el 19-12); ningún stop los corta. No entrar si en los últimos 30 min alguna
+    vela de 1 min tuvo un rango ≥ 3 % pasaba de −135 % a −37 % (y de −27 % a +28 %) en la suma de 2.133 operaciones,
+    pero saltándose el ~40 % y sin pasar su regla; en las operaciones de la v10 no ayudaba. Se mide hacia delante en
+    papel, pedido por el usuario. Todo lo demás igual que la v10, que no se toca.
+    """
+
+    name = "market_maker_v12"
+    TITLE = "🔁 Microtransacciones v12"
+    SUBTITLE = "La v10 con freno de volatilidad: no entra si algún minuto de la última media hora se movió un 3 % o más"
+    DEFAULT_CFG = MMv2Config(stop_bp=1000.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0,
+                             size_by_active=True, vol_brake_range=0.03, vol_brake_secs=1800.0)
 
 
 SPOT_CFG = XPERP_CFG
