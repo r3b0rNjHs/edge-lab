@@ -955,6 +955,15 @@ BSP, CBRS, DRAM, SKDD, SNXX, SPCX). Coste por lado = taker 0,05 % + medio difere
 - INTC (IBS) y AVGO (RSI(2)) también aprueban y caen solo por el coste o el momento: candidatos de una ronda 6b con el
   diferencial medido en sesión por la grabadora.
 
+**Ronda 6b (21-12-2026, 18:25-18:31 UTC, bolsa abierta):** 12 fotos del libro de las 103 X-Perps en 6 minutos
+(`research/scanner/xperp_costs_sesion.json`). **El diferencial en sesión casi no baja:** mediana 18,5 pb frente a 21,1 pb
+de la foto nocturna del 18-12. INTC 5,2 pb (de noche 5,3), AVGO 12,4 (16,0), QQQ 4,0 (2,7), SOXL 4,7 (4,8), SPY 8,7 (11,8),
+TTWO 16,5 (6,3), NOW 17,7 (17,8); bajan mucho AAPL (5,9 frente a 14,9), AMD (7,1 frente a 13,8) y ORCL (8,2 frente a 17,0).
+Conclusión: la foto nocturna no era demasiado prudente; **INTC y AVGO no se salvan por el coste** (cambia ≤ 0,02 pp por
+lado), así que la ronda 6 se queda como está y no hace falta repetir el escáner. Las X-Perps siguen siendo caras para todo
+lo que no sea SOXL, NVDA, QQQ, MU, INTC o TSLA (≤ 6 pb). TTWO, que esperaba el 01-03-2027, empeora en sesión (16,5 pb):
+apuntado para esa revisión.
+
 **Veredicto:** a papel **`vix_xp_soxl`** (VIX alto → SOXL en la X-Perp). El IBS de SOXL en X-Perp ya estaba en papel
 desde la mañana (`ibs_xp_soxl`, palanca 1d): la ronda lo confirma. **Revelación:** SOXL es el mercado donde mejor
 viajan nuestras ventajas de bolsa a la vía regulada (diferencial 2-5 pb, 7 M$/día); las acciones sueltas tienen

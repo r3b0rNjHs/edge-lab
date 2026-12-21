@@ -199,7 +199,7 @@ Binance, Bybit, MEXC, OKX e Hyperliquid. Kraken sí ofrece perpetuos regulados (
 
 **Después**
 - `inflacion-previa-cripto` (§49): los indicios de la Fed y del IPC son de inflación; probar PCE e IPP, o la sorpresa del dato.
-6. Ronda 6b del escáner: más acciones en X-Perps (INTC, AVGO…) midiendo el diferencial en horario de bolsa.
+6. ~~Ronda 6b del escáner~~: hecho el 21-12 (RESULTS §45, final): en sesión el diferencial casi no baja (mediana 18,5 pb frente a 21,1); INTC y AVGO no se salvan por el coste. Para el 01-03-2027: TTWO tiene 16,5 pb en sesión (6,3 de noche), tenerlo en cuenta.
 7. Escáner universal: cada estrategia probada en cada mercado; aprobación por mercado.
 8. Clasificación de sentimiento de noticias sin coste (FinBERT, fuera del VPS).
 9. Mirar los reinicios del laboratorio (aviso ya montado; pedido el 17-12 «para futuro»).

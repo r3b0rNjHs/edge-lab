@@ -1,0 +1,624 @@
+{
+ "foto_utc": "2026-12-21 18:25-18:31 (bolsa abierta, mediana de 12 fotos)",
+ "comision_taker": 0.0005,
+ "xperps": {
+  "AAOI": {
+   "noche": 16.89,
+   "sesion": 11.75,
+   "cost": 0.001087,
+   "vol24h": 85609
+  },
+  "AAPL": {
+   "noche": 14.86,
+   "sesion": 5.87,
+   "cost": 0.000793,
+   "vol24h": 177988
+  },
+  "ADBE": {
+   "noche": 33.69,
+   "sesion": 35.01,
+   "cost": 0.002251,
+   "vol24h": 4459
+  },
+  "ALAB": {
+   "noche": 53.33,
+   "sesion": 58.41,
+   "cost": 0.003421,
+   "vol24h": 15206
+  },
+  "AMAT": {
+   "noche": 38.26,
+   "sesion": 32.9,
+   "cost": 0.002145,
+   "vol24h": 0
+  },
+  "AMD": {
+   "noche": 13.84,
+   "sesion": 7.1,
+   "cost": 0.000855,
+   "vol24h": 131461
+  },
+  "AMZN": {
+   "noche": 2.32,
+   "sesion": 5.4,
+   "cost": 0.00077,
+   "vol24h": 92391
+  },
+  "ANTHROPIC": {
+   "noche": 2.18,
+   "sesion": 2.07,
+   "cost": 0.000604,
+   "vol24h": 12450156
+  },
+  "APP": {
+   "noche": 51.51,
+   "sesion": 47.51,
+   "cost": 0.002875,
+   "vol24h": 497
+  },
+  "ARM": {
+   "noche": 36.08,
+   "sesion": 24.05,
+   "cost": 0.001702,
+   "vol24h": 4109
+  },
+  "ASML": {
+   "noche": 54.68,
+   "sesion": 59.7,
+   "cost": 0.003485,
+   "vol24h": 8368
+  },
+  "ASTS": {
+   "noche": 19.72,
+   "sesion": 15.28,
+   "cost": 0.001264,
+   "vol24h": 99520
+  },
+  "AVGO": {
+   "noche": 15.96,
+   "sesion": 12.42,
+   "cost": 0.001121,
+   "vol24h": 27250
+  },
+  "AXTI": {
+   "noche": 2.69,
+   "sesion": 14.95,
+   "cost": 0.001247,
+   "vol24h": 8284
+  },
+  "BE": {
+   "noche": 15.67,
+   "sesion": 19.18,
+   "cost": 0.001459,
+   "vol24h": 16248
+  },
+  "BMNR": {
+   "noche": 16.75,
+   "sesion": 19.56,
+   "cost": 0.001478,
+   "vol24h": 13804
+  },
+  "BRKB": {
+   "noche": 67.95,
+   "sesion": 67.07,
+   "cost": 0.003854,
+   "vol24h": 0
+  },
+  "BSP": {
+   "noche": 42.15,
+   "sesion": 67.86,
+   "cost": 0.003893,
+   "vol24h": 1494
+  },
+  "BZ": {
+   "noche": 2.29,
+   "sesion": 2.27,
+   "cost": 0.000613,
+   "vol24h": 475566
+  },
+  "CBRS": {
+   "noche": 18.48,
+   "sesion": 18.72,
+   "cost": 0.001436,
+   "vol24h": 35177
+  },
+  "CL": {
+   "noche": 1.24,
+   "sesion": 1.23,
+   "cost": 0.000561,
+   "vol24h": 657376
+  },
+  "COHR": {
+   "noche": 17.79,
+   "sesion": 12.13,
+   "cost": 0.001106,
+   "vol24h": 7385
+  },
+  "COIN": {
+   "noche": 22.27,
+   "sesion": 16.38,
+   "cost": 0.001319,
+   "vol24h": 21951
+  },
+  "CRCL": {
+   "noche": 9.26,
+   "sesion": 10.66,
+   "cost": 0.001033,
+   "vol24h": 47362
+  },
+  "CRDO": {
+   "noche": 51.59,
+   "sesion": 63.44,
+   "cost": 0.003672,
+   "vol24h": 305
+  },
+  "CRWD": {
+   "noche": 81.41,
+   "sesion": 78.29,
+   "cost": 0.004414,
+   "vol24h": 259
+  },
+  "CRWV": {
+   "noche": 24.18,
+   "sesion": 19.06,
+   "cost": 0.001453,
+   "vol24h": 202069
+  },
+  "CXMT": {
+   "noche": 21.1,
+   "sesion": 21.8,
+   "cost": 0.00159,
+   "vol24h": 3232
+  },
+  "DDOG": {
+   "noche": 86.38,
+   "sesion": 69.71,
+   "cost": 0.003986,
+   "vol24h": 412
+  },
+  "DELL": {
+   "noche": 14.97,
+   "sesion": 14.25,
+   "cost": 0.001213,
+   "vol24h": 3157
+  },
+  "DRAM": {
+   "noche": 24.04,
+   "sesion": 16.82,
+   "cost": 0.001341,
+   "vol24h": 4830
+  },
+  "EWY": {
+   "noche": 25.84,
+   "sesion": 19.37,
+   "cost": 0.001469,
+   "vol24h": 68998
+  },
+  "EWZ": {
+   "noche": 64.55,
+   "sesion": 78.95,
+   "cost": 0.004448,
+   "vol24h": 1496
+  },
+  "FLNC": {
+   "noche": 22.94,
+   "sesion": 15.33,
+   "cost": 0.001267,
+   "vol24h": 3056
+  },
+  "GEV": {
+   "noche": 51.58,
+   "sesion": 73.05,
+   "cost": 0.004152,
+   "vol24h": 0
+  },
+  "GLW": {
+   "noche": 47.07,
+   "sesion": 48.57,
+   "cost": 0.002929,
+   "vol24h": 778
+  },
+  "GOOGL": {
+   "noche": 2.53,
+   "sesion": 2.41,
+   "cost": 0.000621,
+   "vol24h": 642750
+  },
+  "GPRO": {
+   "noche": 75.76,
+   "sesion": 103.91,
+   "cost": 0.005695,
+   "vol24h": 988
+  },
+  "HOOD": {
+   "noche": 28.52,
+   "sesion": 35.78,
+   "cost": 0.002289,
+   "vol24h": 35192
+  },
+  "IBM": {
+   "noche": 20.71,
+   "sesion": 14.52,
+   "cost": 0.001226,
+   "vol24h": 0
+  },
+  "INTC": {
+   "noche": 5.27,
+   "sesion": 5.15,
+   "cost": 0.000758,
+   "vol24h": 106364
+  },
+  "IONQ": {
+   "noche": 85.0,
+   "sesion": 72.64,
+   "cost": 0.004132,
+   "vol24h": 5020
+  },
+  "IREN": {
+   "noche": 15.67,
+   "sesion": 21.54,
+   "cost": 0.001577,
+   "vol24h": 40663
+  },
+  "KO": {
+   "noche": 19.28,
+   "sesion": 19.46,
+   "cost": 0.001473,
+   "vol24h": 93
+  },
+  "KORU": {
+   "noche": 17.63,
+   "sesion": 9.74,
+   "cost": 0.000987,
+   "vol24h": 53789
+  },
+  "LITE": {
+   "noche": 24.1,
+   "sesion": 10.76,
+   "cost": 0.001038,
+   "vol24h": 16374
+  },
+  "LLY": {
+   "noche": 41.79,
+   "sesion": 51.54,
+   "cost": 0.003077,
+   "vol24h": 13058
+  },
+  "LUNR": {
+   "noche": 65.15,
+   "sesion": 140.95,
+   "cost": 0.007547,
+   "vol24h": 1422
+  },
+  "MARA": {
+   "noche": 72.78,
+   "sesion": 117.75,
+   "cost": 0.006387,
+   "vol24h": 11842
+  },
+  "META": {
+   "noche": 8.73,
+   "sesion": 7.95,
+   "cost": 0.000897,
+   "vol24h": 93544
+  },
+  "MINIMAX": {
+   "noche": 41.81,
+   "sesion": 38.7,
+   "cost": 0.002435,
+   "vol24h": 9870
+  },
+  "MRNA": {
+   "noche": 19.06,
+   "sesion": 15.85,
+   "cost": 0.001293,
+   "vol24h": 4673
+  },
+  "MRVL": {
+   "noche": 9.39,
+   "sesion": 6.98,
+   "cost": 0.000849,
+   "vol24h": 13922
+  },
+  "MSFT": {
+   "noche": 4.56,
+   "sesion": 3.16,
+   "cost": 0.000658,
+   "vol24h": 29309
+  },
+  "MSTR": {
+   "noche": 3.57,
+   "sesion": 3.39,
+   "cost": 0.000669,
+   "vol24h": 1822189
+  },
+  "MU": {
+   "noche": 3.63,
+   "sesion": 4.16,
+   "cost": 0.000708,
+   "vol24h": 111000
+  },
+  "MUU": {
+   "noche": 11.36,
+   "sesion": 17.68,
+   "cost": 0.001384,
+   "vol24h": 29055
+  },
+  "NBIS": {
+   "noche": 5.1,
+   "sesion": 10.35,
+   "cost": 0.001018,
+   "vol24h": 428240
+  },
+  "NFLX": {
+   "noche": 60.74,
+   "sesion": 67.83,
+   "cost": 0.003891,
+   "vol24h": 24405
+  },
+  "NOW": {
+   "noche": 17.79,
+   "sesion": 17.69,
+   "cost": 0.001385,
+   "vol24h": 8783
+  },
+  "NVDA": {
+   "noche": 2.23,
+   "sesion": 0.7,
+   "cost": 0.000535,
+   "vol24h": 5046660
+  },
+  "OKTA": {
+   "noche": 135.05,
+   "sesion": 105.06,
+   "cost": 0.005753,
+   "vol24h": 224
+  },
+  "ON": {
+   "noche": 132.43,
+   "sesion": 88.11,
+   "cost": 0.004906,
+   "vol24h": 210
+  },
+  "ONDS": {
+   "noche": 72.29,
+   "sesion": 111.56,
+   "cost": 0.006078,
+   "vol24h": 12116
+  },
+  "OPENAI": {
+   "noche": 31.81,
+   "sesion": 15.17,
+   "cost": 0.001259,
+   "vol24h": 3544
+  },
+  "ORCL": {
+   "noche": 16.99,
+   "sesion": 8.22,
+   "cost": 0.000911,
+   "vol24h": 32306
+  },
+  "OURA": {
+   "noche": 82.15,
+   "sesion": 148.44,
+   "cost": 0.007922,
+   "vol24h": 0
+  },
+  "PANW": {
+   "noche": 68.97,
+   "sesion": 66.78,
+   "cost": 0.003839,
+   "vol24h": 3392
+  },
+  "PENG": {
+   "noche": 82.07,
+   "sesion": 76.74,
+   "cost": 0.004337,
+   "vol24h": 3644
+  },
+  "PLTR": {
+   "noche": 19.7,
+   "sesion": 20.16,
+   "cost": 0.001508,
+   "vol24h": 12809
+  },
+  "PURR": {
+   "noche": 23.31,
+   "sesion": 18.5,
+   "cost": 0.001425,
+   "vol24h": 35168
+  },
+  "QCOM": {
+   "noche": 33.36,
+   "sesion": 33.64,
+   "cost": 0.002182,
+   "vol24h": 3163
+  },
+  "QQQ": {
+   "noche": 2.73,
+   "sesion": 4.0,
+   "cost": 0.0007,
+   "vol24h": 347734
+  },
+  "RKLB": {
+   "noche": 25.25,
+   "sesion": 23.01,
+   "cost": 0.00165,
+   "vol24h": 38388
+  },
+  "SAMSUNG": {
+   "noche": 12.04,
+   "sesion": 9.89,
+   "cost": 0.000994,
+   "vol24h": 36593
+  },
+  "SKDD": {
+   "noche": 54.29,
+   "sesion": 61.22,
+   "cost": 0.003561,
+   "vol24h": 14361
+  },
+  "SKHY": {
+   "noche": 23.11,
+   "sesion": 17.78,
+   "cost": 0.001389,
+   "vol24h": 244787
+  },
+  "SKHYNIX": {
+   "noche": 3.29,
+   "sesion": 3.27,
+   "cost": 0.000664,
+   "vol24h": 208983
+  },
+  "SMCI": {
+   "noche": 73.17,
+   "sesion": 58.27,
+   "cost": 0.003414,
+   "vol24h": 3898
+  },
+  "SNDK": {
+   "noche": 3.32,
+   "sesion": 5.49,
+   "cost": 0.000775,
+   "vol24h": 789826
+  },
+  "SNXX": {
+   "noche": 24.48,
+   "sesion": 21.2,
+   "cost": 0.00156,
+   "vol24h": 133663
+  },
+  "SOFTBANK": {
+   "noche": 68.42,
+   "sesion": 80.35,
+   "cost": 0.004518,
+   "vol24h": 5771
+  },
+  "SOXL": {
+   "noche": 4.84,
+   "sesion": 4.72,
+   "cost": 0.000736,
+   "vol24h": 1605317
+  },
+  "SOXS": {
+   "noche": 16.98,
+   "sesion": 17.38,
+   "cost": 0.001369,
+   "vol24h": 183446
+  },
+  "SOXX": {
+   "noche": 198.62,
+   "sesion": 114.66,
+   "cost": 0.006233,
+   "vol24h": 0
+  },
+  "SPCX": {
+   "noche": 3.32,
+   "sesion": 3.3,
+   "cost": 0.000665,
+   "vol24h": 482376
+  },
+  "SPY": {
+   "noche": 11.78,
+   "sesion": 8.69,
+   "cost": 0.000935,
+   "vol24h": 113524
+  },
+  "TQQQ": {
+   "noche": 16.03,
+   "sesion": 20.52,
+   "cost": 0.001526,
+   "vol24h": 454933
+  },
+  "TSLA": {
+   "noche": 2.95,
+   "sesion": 5.84,
+   "cost": 0.000792,
+   "vol24h": 209184
+  },
+  "TSM": {
+   "noche": 32.03,
+   "sesion": 34.32,
+   "cost": 0.002216,
+   "vol24h": 2490
+  },
+  "TTWO": {
+   "noche": 6.3,
+   "sesion": 16.48,
+   "cost": 0.001324,
+   "vol24h": 9341
+  },
+  "UNITREE": {
+   "noche": 11.79,
+   "sesion": 14.01,
+   "cost": 0.001201,
+   "vol24h": 6426
+  },
+  "US100": {
+   "noche": 14.38,
+   "sesion": 12.78,
+   "cost": 0.001139,
+   "vol24h": 0
+  },
+  "US500": {
+   "noche": 31.27,
+   "sesion": 12.76,
+   "cost": 0.001138,
+   "vol24h": 80596
+  },
+  "USAR": {
+   "noche": 51.8,
+   "sesion": 61.8,
+   "cost": 0.00359,
+   "vol24h": 1416
+  },
+  "WDC": {
+   "noche": 13.87,
+   "sesion": 14.34,
+   "cost": 0.001217,
+   "vol24h": 1088
+  },
+  "XAG": {
+   "noche": 2.32,
+   "sesion": 2.37,
+   "cost": 0.000619,
+   "vol24h": 1441398
+  },
+  "XAU": {
+   "noche": 0.27,
+   "sesion": 0.28,
+   "cost": 0.000514,
+   "vol24h": 3285693
+  },
+  "XCU": {
+   "noche": 25.21,
+   "sesion": 29.04,
+   "cost": 0.001952,
+   "vol24h": 8805
+  },
+  "XIAOMI": {
+   "noche": 35.1,
+   "sesion": 47.62,
+   "cost": 0.002881,
+   "vol24h": 2983
+  },
+  "XPD": {
+   "noche": 77.13,
+   "sesion": 64.45,
+   "cost": 0.003723,
+   "vol24h": 180
+  },
+  "XPT": {
+   "noche": 24.06,
+   "sesion": 24.96,
+   "cost": 0.001748,
+   "vol24h": 873
+  },
+  "ZHIPU": {
+   "noche": 18.75,
+   "sesion": 17.19,
+   "cost": 0.00136,
+   "vol24h": 55553
+  }
+ }
+}
