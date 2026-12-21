@@ -1070,6 +1070,17 @@
       "donde": "research/binance_aviso.py · RESULTS §58",
       "estado": "pendiente",
       "resultado": null
+    },
+    {
+      "id": "ibs-contado-okx",
+      "fecha": "2026-12-21",
+      "familia": "acciones",
+      "origen": "Lista única del ROADMAP (21-12): acciones tokenizadas en el contado de OKX Europe (245, comisión 0,10/0,20 %) para las IBS.",
+      "idea": "Ejecutar las IBS y compañía en las acciones tokenizadas del contado de OKX Europe (MiCA, sin funding) en vez de en perpetuos.",
+      "regla": "Sin parámetros nuevos: las 6 reglas en marcha (IBS QQQ < 0,3; EWY < 0,3; INTC < 0,1; SOXL < 0,1; reversión TSLA z < −1,5; VIX/media 10 d > 1,1 → SOXL), velas diarias de Yahoo 2016-2026, comprado de cierre a cierre, sin funding (contado). Coste por lado: 0,01 % (ETF, referencia), 0,05 % (Kraken taker, sin su funding), 0,10 % (maker de contado) y 0,20 % (taker de contado). PASA para cada estrategia si con 0,20 % conserva ≥ 2/3 del rendimiento anual con 0,01 % y Sharpe ≥ 0,7 (y por separado en 2016-2020 y 2021-2026). Informativo: con 0,10 %, operaciones al año y diferencial actual del token. Si pasa alguna: gemelo en papel en el contado de OKX Europe. Si no: se apunta el umbral de comisión con el que pasaría (¿cambia con el tiempo?).",
+      "donde": "research/contado_ibs.py · RESULTS §59",
+      "estado": "pendiente",
+      "resultado": null
     }
   ]
 }
