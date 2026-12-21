@@ -52,6 +52,8 @@ REVIEWS: list[tuple[date, str, str]] = [
     (date(2027, 1, 23), "🌙 Hora mágica (40 días)", "python -m edge_lab analizar night_hour"),
     (date(2027, 2, 12), "⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días)",
      "python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid"),
+    (date(2027, 2, 15), "⏱️ Latencia de los avisos de Upbit: ¿≥ 30 avisos medidos? ¿Mediana ≤ 60 s y 70 % ≤ 90 s con "
+     "< 5 % de 429? (regla upbit-avisos-segundos)", "kv upbit.latency · edge_lab.upbit_watch.stats"),
     (date(2027, 2, 17), "🔥 Funding extremo (~100 sucesos; regla de RESULTS §32 sin tocar)",
      "python -m edge_lab analizar funding_extreme"),
     (date(2027, 2, 17), "🔓 Desbloqueos de tokens (≥ 40 sucesos; regla de ideas.json sin tocar)",

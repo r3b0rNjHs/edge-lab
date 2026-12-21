@@ -100,6 +100,8 @@ DATA: list[tuple[str, str]] = [
     ("2026-12-17 19:00", "medidor de spreads de Hyperliquid (tabla hl_spread, cada 10 min, cripto con ≥ 1 M$/día) para la "
                          "idea mm-hyperliquid; empieza al desplegar"),
     ("2026-12-18 12:00", "medidor de spreads de las X-Perps de OKX Europe (tabla xperp_spread, cada 10 min, todas las X-Perps y el perpetuo global de la misma moneda) para la idea mm-xperps (palanca 1e); empieza al desplegar"),
+    ("2026-12-21 22:00", "Corea hacia delante: altas de mercados de Upbit y Bithumb y avisos de Bithumb (kv korea.new_markets y korea.bithumb_notices, cada 10 min; §64)"),
+    ("2026-12-21 23:00", "medidor de latencia de los avisos de Upbit (kv upbit.latency, ritmo adaptativo, precio de Hyperliquid a 0/+1/+5/+15 min; idea upbit-avisos-segundos); empieza al desplegar"),
 ]
 
 
