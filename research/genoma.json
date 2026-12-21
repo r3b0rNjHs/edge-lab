@@ -166,6 +166,22 @@
         "exchange": "hyperliquid",
         "max_abiertas": 5
       }
+    },
+    {
+      "familia": "sucesos",
+      "regla": "ideas.json bithumb-altas: papel hacia delante con reglas fijas del torneo para sucesos. Fijada el 21-12-2026 antes de ver ningún suceso en vivo.",
+      "id": "s011",
+      "fecha": "2026-12-22",
+      "idea": "§64: tras un alta en Bithumb (mercado KRW nuevo que Upbit no tiene) el precio cae al día siguiente (corto h1→h24: +1,56 % neto, t 1,57, 195 casos). Gemela de s010 con la fuente de Bithumb. Hyperliquid, stop de catástrofe 30 %.",
+      "params": {
+        "fuente": "bithumb",
+        "lado": "corto",
+        "entrada_h": 1,
+        "plazo_h": 23,
+        "stop": 0.3,
+        "exchange": "hyperliquid",
+        "max_abiertas": 5
+      }
     }
   ]
 }
