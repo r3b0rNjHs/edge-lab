@@ -110,7 +110,7 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
   fijada antes. Palancas 2, 3 y 4 revisadas el 19 y 20-12; la 6 sin revisar desde el 17-12.
 - Del descarte del régimen (cuatro preguntas, 20-12): usar la volatilidad frente a su mediana anual como **filtro** de otras
   estrategias (tendencia solo en calma; sucesos de caída solo en nervioso) y revisar tendencia y contrario con los meses de 2027.
-- **Comisión de contado de OKX Europe por grupo de pares (19-12, palanca 2b).** OKX cobra por grupos desde 2026; `okx-comprobar`
+- ~~**Comisión de contado de OKX Europe por grupo de pares (19-12, palanca 2b).**~~ Hecho el 21-12 (punto 2e). OKX cobra por grupos desde 2026; `okx-comprobar`
   solo lee la cifra general (0,20 / 0,35 %) y DefiLlama da 0,08 / 0,10 % para el contado. Leer `feeGroup` de
   `account/trade-fee` (lo hace Claude, toca el módulo de OKX, no el investigador) y, si los pares grandes salen más baratos,
   recalcular el gemelo de contado de la v10 y s007/s008.
@@ -146,7 +146,7 @@ nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero 
   dinero) es la cartera de ventajas: revisión el 21-12.
 
 **Repaso de los descartes del 18-12 con las cuatro preguntas (pedido por el usuario)**
-- **Binance como señal para las microtransacciones** (pregunta 2): Binance mueve mucho más volumen y suele adelantarse a
+- ~~**Binance como señal para las microtransacciones**~~ Probado el 21-12 (RESULTS §58): no se adelanta. (pregunta 2): Binance mueve mucho más volumen y suele adelantarse a
   OKX. Si su precio salta, retirar las órdenes de OKX antes de que nos ejecuten en el peor momento (lo que hundió la v1).
   Primero, estudio con datos (operaciones de Binance de data.binance.vision frente a las de OKX: ¿cuánto se adelanta?).
 - **Altas de Upbit y Binance en el contado de OKX Europe** (pregunta 1): probado el 18-12 (RESULTS §50): **pasa la regla**
