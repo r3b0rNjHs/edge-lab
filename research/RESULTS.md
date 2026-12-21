@@ -1393,3 +1393,26 @@ Lectura:
   CFD). Y cotiza 24/7: el precio del fin de semana del token es un **dato** (¿anticipa el hueco del lunes?), apuntado.
 - Las de 14-15 operaciones al año (TSLA, VIX) aguantan en euros pero su Sharpe ya era justo: la tabla no las descarta para
   dinero real, solo dice que en el contado rinden menos que en un perpetuo barato.
+
+## 60. Filtro de avisos de Upbit para las microtransacciones (21-12-2026) — `research/mm_upbit.py`
+
+Regla fijada antes (ideas.json `mm-filtro-upbit`, commit 2c9d6d7). 8.643 operaciones cerradas de toda la familia de
+microtransacciones (todas las versiones y gemelos), 14-12 a 21-12-2026, 82 monedas. Una moneda está «tocada» mientras Upbit
+la tiene en vigilancia o en las 24 h siguientes a un aviso malo.
+
+**NO PASA, por falta de casos: solo 1 operación de 8.643 cayó en una moneda tocada** (INIT, +0,01 €). En esa semana Upbit
+tenía avisos sobre 13 monedas (0G, AHT, APE, CVC, CYBER, EGLD, INIT, KAVA, PLA, REI, SKY, T, USDS) y las microtransacciones
+apenas tocaron dos (EGLD solo después de que le quitaran la etiqueta, el 17-12). Las pérdidas grandes de la familia
+(JELLYJELLY, O, WOO, AXIS) son de monedas que **no cotizan en Upbit**.
+
+(Primera pasada con un fallo de lectura, corregido: las retiradas de 2019 se escriben «거래 지원 종료», con espacio, y XMR y
+ZEC salían como «en vigilancia» hasta hoy.)
+
+Revelación: **las colas de las microtransacciones no vienen de Corea.** El escáner elige monedas pequeñas, nuevas y muy
+volátiles de OKX que Upbit no lista; el filtro no tendría a quién filtrar. Las cuatro preguntas:
+1. ¿Otra estrategia? El corto tras «moneda de riesgo» (`upbit-riesgo-papel`) sigue siendo su propia idea; esto no lo toca.
+2. ¿Dato o señal? Sí, como **aviso al vigilante**: es barato que vea qué monedas operadas tienen etiqueta de Upbit o Bithumb
+   (apuntado en el ROADMAP); y Bithumb lista monedas más pequeñas que Upbit: si se guardan sus avisos, repetir con ellos.
+3. ¿Poco de verdad? Hoy es nada: 1 operación en una semana.
+4. ¿Cambia con el tiempo? Si el escáner empieza a elegir monedas que cotizan en Corea, sí: se repite la medida en cada
+   revisión de las microtransacciones (13-14-01) con el mismo script, sin lanzar nada a ciegas.
