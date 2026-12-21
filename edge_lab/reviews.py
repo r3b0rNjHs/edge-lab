@@ -58,6 +58,9 @@ REVIEWS: list[tuple[date, str, str]] = [
      "réplica? (RESULTS §45)", "python -m research.xperp_check"),
     (date(2027, 3, 10), "🌃🌏 Derivas nocturnas CME, internacional y Asia (60 noches)",
      "python -m edge_lab analizar overnight / world_overnight / asia_overnight"),
+    (date(2027, 3, 15), "🇰🇷 Corto 24 h tras un alta en Corea: repetir §64 con las altas grabadas hacia delante "
+     "(korea.new_markets, ≥ 30 casos; regla upbit-alta-corto-24h sin tocar) y mirar s010 en el torneo",
+     "python research/bithumb_altas.py (RESULTS §64)"),
     (date(2027, 3, 15), "🌐 Radar de Hyperliquid: repetir el funding con más meses", "RESULTS §18"),
     (date(2027, 3, 16), "🔬 Investigador diario: ¿alguna versión propuesta por él gana en papel a la versión de la que "
      "salió? Si no, revisar el diseño", "docs/investigador/diario/ · python -m edge_lab ideas · comparar"),

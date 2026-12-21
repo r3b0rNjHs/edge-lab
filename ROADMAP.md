@@ -33,6 +33,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 17-02-2027 | 🔓 Desbloqueos de tokens (≥ 40 sucesos; regla de ideas.json sin tocar) | `python -m edge_lab analizar token_unlocks` |
 | 01-03-2027 | 🇪🇺 Ronda 6: ¿TTWO (Bollinger y RSI(2)) y NOW (VIX alto) ya tienen ≥ 60 días de X-Perp para la réplica? (RESULTS §45) | `python -m research.xperp_check` |
 | 10-03-2027 | 🌃🌏 Derivas nocturnas CME, internacional y Asia (60 noches) | `python -m edge_lab analizar overnight / world_overnight / asia_overnight` |
+| 15-03-2027 | 🇰🇷 Corto 24 h tras un alta en Corea: repetir §64 con las altas grabadas hacia delante (≥ 30 casos; regla sin tocar) y mirar s010 | `python research/bithumb_altas.py` (RESULTS §64) |
 | 15-03-2027 | 🌐 Radar de Hyperliquid: repetir el funding con más meses | `RESULTS §18` |
 | 16-03-2027 | 🔬 Investigador diario: ¿alguna versión propuesta por él gana en papel a la versión de la que salió? Si no, revisar el diseño | `docs/investigador/diario/ · python -m edge_lab ideas · comparar` |
 | 15-04-2027 | 📊 IBS EE. UU., IBS Nasdaq-100 y Corea en Hyperliquid (30 operaciones; antes si llegan) | `python -m edge_lab analizar ibs / ibs_hl / ibs_hl_ewy` |
@@ -99,7 +100,8 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
    gemelo `market_maker_v10_xp` lleve días midiendo cuántas órdenes se ejecutan de verdad.
 4. Cerrar el tono de noticias con GDELT completo (RESULTS §51, idea `tono-noticias-btc`) → recordatorio el 22-12.
 ~~5. Confirmar §39 (altas de contado en Upbit) cuando la copia termine de bajar el historial de avisos.~~ Hecho el 21-12 (§63): **NO CONFIRMA** (137 casos nuevos, +0,03 % por operación). s002 y s008 siguen en papel sin tocar; en la revisión del torneo, recordar que su base histórica ya no se sostiene.
-5b. Idea nueva `upbit-alta-corto-24h` (§63: a 24 h el alta de Upbit cae −3,67 %, t −2,07, sin probar): necesita el historial de avisos de Bithumb (recolector) o datos hacia delante. Regla ya fijada en ideas.json.
+~~5b. Idea nueva `upbit-alta-corto-24h`: probar en Bithumb.~~ Hecho el 21-12 (§64): NO PASA (t 1,57; peor −106 %), pero la dirección se repite. s010 en papel (corto h1→h24 tras alta en Upbit, stop 30 %) y grabador de altas y avisos de Corea cada 10 min (korea.py; falta desplegar).
+5c. Hacia el 15-03-2027: repetir §64 con las altas de Corea grabadas hacia delante (`korea.new_markets`, ≥ 30 casos), con la misma regla. Y valorar en las microtransacciones no ponerse largo el primer día tras un alta en Corea (§64, pregunta 1).
 
 **Del investigador (apuntado por él o al revisar su PR)**
 - **Avisos de Upbit en minutos (21-12, §56, descartado a +5 min).** (a) `upbit-avisos-segundos`: que el vigilante guarde la hora a la que ve cada aviso de Upbit y el precio del perpetuo en Hyperliquid a 0, +1, +5 y +15 min, para medir nuestra latencia real (código: Claude o un PR); (b) **filtro de riesgo**: no abrir microtransacciones ni largos de sucesos en una moneda con aviso de Upbit en las últimas 24 h (UXLINK −42 % y STMX −26 % en una hora); medirlo sobre las operaciones de papel; (c) revisar con los avisos de 2027 si el primer minuto sigue dando (t 3,7 en 2026, nada antes).

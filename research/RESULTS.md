@@ -1514,3 +1514,42 @@ Cuatro preguntas antes de descartar el largo de 1 hora:
 3. ¿Poco de verdad? +0,03 % por operación con costes de 0,20 % es cero, a cualquier escala.
 4. ¿Cambia con el tiempo? Puede: 2026 sale positivo. Por eso s002 y s008 siguen en papel hacia delante. Si el torneo las
    aprueba con datos nuevos, contará eso y no este historial.
+
+## 64. Corto 24 h tras un alta en Bithumb (21-12-2026) — `research/bithumb_altas.py`
+
+**Regla fijada antes de mirar** (`upbit-alta-corto-24h`, commits 5721c43 y 782ace9). La API de avisos de Bithumb solo da los
+5 últimos, así que el suceso es el primer minuto con operaciones de cada mercado KRW-XXX en Bithumb (velas de 1 minuto). Solo
+cuentan las altas desde 2022 que Upbit no tenía antes, es decir, datos que §63 no usó. Se mide con el precio del perpetuo y
+se entra en corto en la hora 1 tras el alta, para salir en la hora 24. El coste es de 0,20 % por ida y vuelta. Para pasar,
+la media ×1 y ×2 y la mediana tenían que ser positivas, con un t diario de 2 o más, al menos 30 casos y ninguna operación
+peor que −60 %.
+
+| Altas de Bithumb (262; 195 con perpetuo previo) | n | media neta ×1 | ×2 | mediana | t diario | peor |
+|---|---|---|---|---|---|---|
+| corto hora 1 → 24 (la regla) | 195 | +1,56 % | +1,36 % | +1,98 % | 1,57 | −106,5 % |
+| mitad antigua / reciente | 97 / 98 | +1,09 / +2,03 % | — | +0,28 / +2,87 % | 1,57 / 0,99 | −34,8 / −106,5 % |
+| corto hora 1 → 4 | 195 | +0,20 % | 0,00 % | +0,51 % | 0,55 | −30,3 % |
+| corto minuto 2 → 24 h | 195 | +1,90 % | +1,70 % | +2,45 % | 1,94 | −84,4 % |
+| largo minuto 2 → 1 h | 195 | −0,52 % | −0,72 % | −0,41 % | −1,62 | −23,1 % |
+
+**NO PASA**, por dos motivos. El t es de 1,57 y la regla pide 2. Y la peor operación pierde el 106 %, porque la moneda
+más que dobló su precio: un corto en monedas recién dadas de alta puede perder más de lo que se juega.
+
+**Pero la dirección se repite** en datos que no se habían usado: el precio cae tras el alta, en Bithumb igual que en Upbit
+(§63, −3,67 % a 24 horas). La media y la mediana salen positivas en las dos mitades y en 4 de los 5 años. Además, el largo de
+1 hora vuelve a salir negativo. Es un indicio serio, aunque no una prueba.
+
+Siguiente paso, dentro de la parte (b) de la regla fijada (papel hacia delante con las altas de Upbit): la variante **s010**
+del genoma. Hace un corto de la hora 1 a la 24 tras un alta en Upbit, en Hyperliquid, con un **stop de catástrofe del 30 %**.
+El stop se pone por el riesgo visto (−106 %), como en §57, y no para mejorar la media. Ese 30 % no se ha probado en estos
+datos y no se optimiza. El torneo la juzga con sus reglas fijas. Además, `edge_lab/korea.py` ya graba cada 10 minutos las
+altas de mercados de Upbit y Bithumb y los avisos de Bithumb. Con unos 15 casos al mes, hacia marzo de 2027 habrá 30 casos
+nuevos para repetir este estudio con la misma regla.
+
+Cuatro preguntas (no es un descarte, queda en papel):
+1. ¿Otra estrategia? El mismo suceso sirve para las microtransacciones: no ponerse largo en una moneda recién dada de alta en
+   Corea durante el primer día.
+2. ¿Dato o señal? Sí: los mercados nuevos de Corea ya se graban y el vigilante puede verlos.
+3. ¿Poco de verdad? +1,5 % en un día por operación es mucho si se confirma. Con 10 $ por suceso y unas 15 altas al mes es poco
+   en euros, pero escala con el capital.
+4. ¿Cambia con el tiempo? Sí: 2026 es el mejor año (+2,39 %). Por eso se repite hacia delante.
