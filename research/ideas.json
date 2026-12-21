@@ -1059,6 +1059,17 @@
       "donde": "research/funding_stop.py · RESULTS §57",
       "estado": "pendiente",
       "resultado": null
+    },
+    {
+      "id": "binance-aviso-mm",
+      "fecha": "2026-12-21",
+      "familia": "microtransacciones",
+      "origen": "Lista única del ROADMAP (palanca 6, 18-12): usar Binance, donde no se puede operar desde España, como aviso para retirar las órdenes de las microtransacciones de OKX antes del golpe.",
+      "idea": "Si Binance se mueve antes que OKX en las monedas pequeñas que opera la v10, un movimiento brusco en Binance avisa para retirar las órdenes en OKX unos segundos antes de que las atropellen.",
+      "regla": "Monedas: las que han operado las microtransacciones con ≥ 50 operaciones y que tienen perpetuo USDT en Binance. Días: 14-12 a 20-12-2026 (7 días UTC). Datos: operaciones de OKX (static de okx.com/cdn traderecords) y aggTrades de Binance USDT-M (data.binance.vision), precio = último trade de cada segundo. Golpe en OKX: |p(t)/p(t−10 s) − 1| ≥ 1 %, uno por moneda cada 60 s. Aviso: |p_Binance(t)/p_Binance(t−5 s) − 1| ≥ 0,5 %, que retira las órdenes 30 s. Un golpe está avisado si hubo un aviso del mismo sentido entre 30 s y 1 s antes del segundo en que OKX cruza por primera vez el 0,5 % desde p(t−10 s). Además, informativo: adelanto mediano (segundo en que cada sitio cruza el 0,5 % desde el mismo precio de referencia). PASA si, en los días 14-17 y 18-20 por separado: ≥ 30 golpes en total, ≥ 50 % avisados, y las órdenes quedan retiradas ≤ 5 % del tiempo de cada moneda (de media). Si pasa: versión nueva en papel de la v10 con el aviso (requiere alimentar Binance por WebSocket desde el VPS). Si no: revelación sobre quién lleva el precio en las pequeñas.",
+      "donde": "research/binance_aviso.py · RESULTS §58",
+      "estado": "pendiente",
+      "resultado": null
     }
   ]
 }
