@@ -672,6 +672,15 @@
       "moneda": "XDP-USDT-SWAP",
       "horas": 24,
       "motivo": "XDP-USDT-SWAP dio un salto brusco y el stop de una compra se ejecutó a -10,4 % (lo normal es ±0,1 %), igual que XDP spot a las 06:47; en 7 días XDP resta en todas las variantes que lo operan: 24 h sin abrir en XDP."
+    },
+    {
+      "id": "a076",
+      "ts": "2026-12-21T09:28:34Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10_xp",
+      "moneda": "BTW-USD_UM_XPERP-311024",
+      "horas": 24,
+      "motivo": "BTW sigue desbocado: nada más acabar la pausa de ayer (a058) un corto salió por el stop a -10,1 % y se comió de golpe las ganancias de ~10 operaciones pequeñas; el funding sigue extremo (-0,68 %): otras 24 h sin abrir en BTW."
     }
   ]
 }
