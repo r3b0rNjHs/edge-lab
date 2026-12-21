@@ -985,13 +985,13 @@
     },
     {
       "id": "upbit-retiradas-minutos",
-      "fecha": "2026-12-20",
+      "fecha": "2026-12-21",
       "familia": "sucesos",
-      "origen": "investigador (§53: el movimiento tras un aviso de Upbit está en la primera hora)",
+      "origen": "investigador (§53b, 20-12 tarde: el movimiento tras un aviso de Upbit está en la primera hora; mañana del 21-12)",
       "idea": "Corto en los minutos siguientes a un aviso de Upbit (유의 촉구, 유의 종목 지정, 거래지원 종료), entrando 2-5 min después (lo que tarda el vigilante, que mira Upbit cada 2 min), con velas de 1 min de Binance.",
-      "regla": null,
-      "donde": null,
-      "estado": "pendiente",
+      "regla": "research/upbit_minutos.py. Sucesos: los mismos de §53b (upbit_retiradas_corto.sucesos: avisos «유의 촉구», «유의 종목 지정» sin «기간 연장» ni «해제», «거래지원 종료» con sus exclusiones, desde 2020-01-01, una vez por moneda y tipo cada 7 días), con perpetuo USDT de Binance. Velas de 1 min de Binance (archivos diarios de data.binance.vision). Entrada: corto a la apertura de la primera vela de 1 min que empieza 5 min o más después de la hora de publicación de Upbit (first_listed_at): lo que tarda el vigilante (mira cada 2 min) más margen. Salida al cierre a H ∈ {15, 60, 240} min desde la entrada. Resultado = −movimiento − costes: ×1 = 20 pb ida y vuelta, ×2 = 40 pb; sin funding (≤ 4 h, a lo sumo una liquidación). Configuraciones (contadas): 4 grupos (aviso, vigilancia, retirada y todos) × 3 plazos = 12. Corte por la mediana de la fecha; la mejor (media neta ×1) de una mitad se prueba sin tocar en la otra, en los dos sentidos. Pasa si en las DOS: media neta > 0 con ×1 y ×2, mediana > 0, t ≥ 2 sobre la media de cada día, ≥ 30 sucesos en la mitad de prueba y ninguna moneda > 30 % de la ganancia. Con menos de 30 sucesos por mitad, como mucho «indicio». Informativo (no decide): la misma salida entrando a +0, +2, +10 y +30 min (cuánto se pierde por llegar tarde), la deriva de los 60 min ANTES del aviso (fuga) y 2025-2026 aparte. Si pasa: variante de la familia sucesos con fuente upbit (necesita el tipo «aviso» en la fuente: código, PR).",
+      "donde": "research/upbit_minutos.py",
+      "estado": "probando",
       "resultado": null
     },
     {
