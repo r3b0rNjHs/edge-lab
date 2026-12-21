@@ -19,6 +19,8 @@ import logging
 import time
 from datetime import datetime, timezone
 
+from . import korea
+
 log = logging.getLogger(__name__)
 
 BIG_LOSS = -0.06
@@ -134,6 +136,7 @@ def payload(ledger, state: dict, events: list[dict], now: float, audit_lines: li
         pos = (strategies[name].get("positions") or strategies[name].get("inventory") or {})
         lines.append(f"  abierto: {json.dumps(pos, default=str)[:800]}")
     lines += ["", *coin_table(ledger, now)]
+    lines += ["", *korea.lines(ledger, now)]
     lines += ["", "ÚLTIMOS EVENTOS:"]
     for e in ledger.events(40):
         lines.append(f"  {datetime.fromtimestamp(e['ts'], timezone.utc):%d/%m %H:%M} {e['level']} {e['strategy']}: "

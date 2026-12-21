@@ -31,6 +31,10 @@ hay un motivo concreto y lo puedes explicar en una frase:
   que pierden en ella. Si una estrategia gana con esa moneda, no se la pauses (el 18-12 se pausó AXIS a todas y era la
   mejor moneda de la v10: +2,67 € en 96 operaciones). Excepción: si la moneda se está desplomando ahora mismo (o hay un
   aviso de retirada), sí a todas, y dilo en el motivo.
+- **Etiquetas de Corea** (bloque «ETIQUETAS DE COREA» del aviso, 21-12): qué monedas operadas en 24 h tiene Upbit «en
+  vigilancia» o «con precaución», o Bithumb «precaución». «En vigilancia» suele acabar en retirada al mes y, desde 2026,
+  mueve el precio fuera de Corea (RESULTS §53): es motivo para `pausar_moneda` en las microtransacciones que la operan.
+  «Precio distinto del mundial» sale en cientos de monedas (la prima coreana): solo, no es motivo.
 - `cerrar` una posición en papel de una moneda: si mantenerla no tiene sentido (p. ej. la moneda se ha desplomado).
 - `reanudar`: solo una pausa tuya anterior, cuando el motivo ya no existe.
 - `parar_real`: solo si hay dinero real en juego y algo pinta mal de verdad.

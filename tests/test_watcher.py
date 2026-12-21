@@ -189,3 +189,29 @@ def test_coin_table_shows_each_strategy_per_coin(tmp_path):
     assert t[1] == "- X-USDT-SWAP: mm_v10 +0.02 (1) · mm_v11 -0.10 (1)"
     assert "RESULTADO POR MONEDA" in W.payload(led, {"strategies": {}}, [], NOW)
     assert W.coin_table(Ledger(tmp_path / "vacio.sqlite"), NOW) == []
+
+
+def test_korea_tags_reach_the_watcher_summary(tmp_path):
+    """Las etiquetas de Upbit y Bithumb de las monedas operadas en 24 h salen en el resumen del vigilante (§60)."""
+    from edge_lab import korea
+    from edge_lab.ledger import Ledger
+
+    def rt(led, inst, ts):
+        led.record_round_trip(strategy="market_maker_v10", inst=inst, day="d", status="closed", entry_ts=ts - 60,
+                              exit_ts=ts, entry_px=1, exit_px=1, qty=1, gross_ret=0, net_ret=0, fees=0,
+                              ideal_ret=None, note="")
+    up = [{"market": "KRW-AXIS", "market_event": {"warning": True, "caution": {"TRADING_VOLUME_SOARING": True}}},
+          {"market": "USDT-PEPE", "market_event": {"warning": False, "caution": {"GLOBAL_PRICE_DIFFERENCES": True}}},
+          {"market": "KRW-BTC", "market_event": {"warning": False, "caution": {}}}]
+    bt = [{"market": "KRW-O", "market_warning": "CAUTION"}, {"market": "KRW-BTC", "market_warning": "NONE"}]
+    tags = korea.parse(up, bt)
+    assert tags == {"AXIS": ["Upbit: en vigilancia", "Upbit: volumen disparado"],
+                    "PEPE": ["Upbit: precio distinto del mundial"], "O": ["Bithumb: precaución"]}
+    assert korea.base("O-USD_UM_XPERP-310620") == "O" and korea.base("PF_EGLDUSD") == "EGLD"
+    led = Ledger(tmp_path / "l.sqlite")
+    rt(led, "AXIS-USDT-SWAP", NOW - 3600)
+    rt(led, "WOO-USDT-SWAP", NOW - 3600)
+    led.kv_set(korea.KEY, {"ts": NOW - 1800, "tags": tags})
+    out = korea.lines(led, NOW)
+    assert out[0].startswith("ETIQUETAS DE COREA") and out[1:] == ["- AXIS: Upbit: en vigilancia, Upbit: volumen disparado"]
+    assert "ETIQUETAS DE COREA" in W.payload(led, {"strategies": {}}, [], NOW)
