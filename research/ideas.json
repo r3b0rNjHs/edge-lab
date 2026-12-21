@@ -1081,6 +1081,17 @@
       "donde": "research/contado_ibs.py · RESULTS §59",
       "estado": "papel",
       "resultado": "Solo la IBS de SOXL pasa con 0,20 % (+41 % anual, S 1,00, las dos mitades) → gemelo ibs_sp_soxl. QQQ y EWY necesitan ≤ 0,07 %/lado; INTC 0,09 %; TSLA y VIX no pasan por Sharpe (§59)."
+    },
+    {
+      "id": "mm-filtro-upbit",
+      "fecha": "2026-12-21",
+      "familia": "microtransacciones",
+      "origen": "Lista única del ROADMAP, punto 2c (20-12, de §53 y §53b); el usuario lo elige el 21-12.",
+      "idea": "Que las microtransacciones no coticen una moneda mientras Upbit la tiene en vigilancia ni en las 24 h siguientes a un aviso malo: el dinero minorista coreano sale de golpe y atropella las órdenes.",
+      "regla": "Avisos de Upbit (edge-lab-backup/externos/upbit_avisos.jsonl). Moneda «tocada» en el instante t si: (a) está en vigilancia: desde un «거래 유의 종목 지정» (o su «기간 연장») hasta su «지정 해제» o su «거래지원 종료» (si no hay ninguno, hasta hoy); o (b) han pasado < 24 h desde cualquier «유의 촉구», «유의 종목 지정», «기간 연장» o «거래지원 종료» de esa moneda. Operaciones: todas las cerradas de la familia market_maker (todas las versiones y gemelos, copia del VPS), por la moneda base del instrumento y la hora de entrada. Se mide: cuántas operaciones caen en monedas tocadas, su resultado medio por operación (net_ret) y su suma en € frente al resto. PASA si: ≥ 30 operaciones tocadas en ≥ 2 monedas distintas, su media por operación es peor que la del resto en ≥ 0,05 pp, y quitarlas mejora la suma total en € también sin la moneda tocada que más pierde. Si pasa: versión nueva en papel de la v10 con el filtro. Si no hay casos suficientes: se apunta y se repite con los datos que vengan (no se lanza a ciegas).",
+      "donde": "research/mm_upbit.py · RESULTS §60",
+      "estado": "pendiente",
+      "resultado": null
     }
   ]
 }
