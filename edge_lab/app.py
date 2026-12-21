@@ -43,6 +43,7 @@ from .strategies.token_unlocks import TokenUnlocksStrategy
 from .strategies.world_overnight import WorldOvernightStrategy
 from .strategies.asia_overnight import AsiaOvernightStrategy
 from .strategies.ibs import IbsStrategy
+from .strategies.ibs_okx_spot import IbsSpSoxlStrategy
 from .strategies.ibs_kraken import IbsKrIntelStrategy, IbsKrKoreaStrategy, IbsKrQqqStrategy, IbsKrSoxlStrategy, RevKrTeslaStrategy, VixKrSoxlStrategy
 from .strategies.ibs_xperp import IbsXPerpSoxlStrategy, IbsXPerpStrategy, VixXPerpSoxlStrategy
 from .strategies.ibs_hl import IbsHlBabaStrategy, IbsHlIntelStrategy, IbsHlSemisStrategy, IbsHlSoxlStrategy, VixHlLiteStrategy, VixHlSoxlStrategy, IbsHlKoreaStrategy, IbsHlStrategy, ReversalHlTeslaStrategy
@@ -232,6 +233,9 @@ class App:
         self.ibs_kr = [cls(self.ledger, self.market, self.yahoo, self.http, settings.paper_capital, notify=self.notifier)
                        for cls in (IbsKrQqqStrategy, IbsKrKoreaStrategy, IbsKrIntelStrategy, IbsKrSoxlStrategy,
                                    VixKrSoxlStrategy, RevKrTeslaStrategy)]
+        # contado de OKX Europe (MiCA), acciones tokenizadas (idea ibs-contado-okx, RESULTS §59): solo papel
+        self.ibs_kr.append(IbsSpSoxlStrategy(self.ledger, self.market, self.yahoo, self.http, settings.paper_capital,
+                                             notify=self.notifier, fee=settings.spot_eea_taker_fee))
         self.pool = UniV3PoolReader(settings.lp_rpc_url, settings.lp_pool)
         self.lps = [
             LiquidityStrategy(self.ledger, self.market, settings.paper_capital,

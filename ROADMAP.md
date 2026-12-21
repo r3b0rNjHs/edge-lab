@@ -45,6 +45,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 17-09-2027 | 📊 IBS SOXL y Alibaba en Hyperliquid (20 y 12 operaciones) | `python -m edge_lab analizar ibs_hl_soxl / ibs_hl_baba` |
 | 17-09-2027 | 🇪🇺 IBS SOXL en OKX Europe frente a Hyperliquid (20 operaciones; ideas.json, ibs-xperps) | `python -m edge_lab analizar ibs_xp_soxl / ibs_hl_soxl` |
 | 17-09-2027 | 🇪🇺 IBS SOXL en Kraken frente a Hyperliquid (20 operaciones; ideas.json, ibs-kraken) | `python -m edge_lab analizar ibs_kr_soxl / ibs_hl_soxl` |
+| 17-09-2027 | 🇪🇺 IBS SOXL en el contado de OKX Europe frente a Hyperliquid (20 operaciones; ideas.json, ibs-contado-okx) | `python -m edge_lab analizar ibs_sp_soxl / ibs_hl_soxl` |
 | 15-10-2027 | ↩️ Reversión Tesla en Hyperliquid (12 operaciones) | `python -m edge_lab analizar rev_hl_tsla` |
 | 15-10-2027 | 🇪🇺 Reversión Tesla en Kraken frente a Hyperliquid (12 operaciones; ideas.json, ibs-kraken) | `python -m edge_lab analizar rev_kr_tsla / rev_hl_tsla` |
 | 17-10-2027 | 😨 VIX alto → SOXL en Hyperliquid (12 operaciones) | `python -m edge_lab analizar vix_hl_soxl` |
@@ -155,8 +156,12 @@ nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero 
   hacia delante en el contado de OKX Europe con el libro en vivo del par en USDC: código hecho el 19-12 (exchange
   `okx_eea_contado` en los sucesos); variantes s007 (Binance) y s008 (Upbit) añadidas al genoma el 19-12 tras desplegar (entran en ≤ 30 min). Se
   juzgan con las reglas del torneo (≥ 40 sucesos), comparadas con s001/s002 en Hyperliquid.
-- **Acciones tokenizadas en contado de OKX Europe** (pregunta 1): pares como XCRCL-USDC para las estrategias de bolsa que
-  buscan movimientos del 1-3 % (IBS, VIX), donde 0,4-0,7 % puede caber. Mirar qué acciones hay y con qué volumen.
+- ~~**Acciones tokenizadas en contado de OKX Europe**~~: hecho el 21-12 (RESULTS §59). 245 acciones y ETF, 0,10/0,20 %;
+  XSOXL 8 M$/día, XQQQ 1,8 M$. Con 0,20 % solo pasa la IBS de SOXL → gemelo en papel `ibs_sp_soxl` (revisión 17-09-2027).
+  Salen de ahí: (a) **IBS de QQQ y EWY en contado si baja la comisión**: necesitan ≤ 0,06-0,07 % por lado; revisar el grupo
+  de comisiones de OKX Europe en cada revisión de palancas y al subir de nivel. (b) **El token cotiza 24/7: ¿su precio del
+  fin de semana anticipa el hueco del lunes en la bolsa?** Idea nueva, por fijar su regla (velas del token desde que existe).
+  (c) Ventaja del contado: sin funding, sin vencimiento, MiCA (no le afecta lo de los CFD).
 - **Rendimiento del USDC** (pregunta 3): no es «3,7 € al año» sino +3,7 % al año sobre toda la cuenta, encima de cada
   estrategia y creciendo con el capital. Lo que frena es el riesgo (fuera de MiCA), no el tamaño: sigue en el punto 12.
 
@@ -168,10 +173,22 @@ Binance, Bybit, MEXC, OKX e Hyperliquid. Kraken sí ofrece perpetuos regulados (
   regla mm-v10-kraken, revisión 18-01). Sin funding simulado (limitación apuntada).
 - **Si el gemelo de Kraken da buenos números:** abrir cuenta en Kraken (sin ingresar) para ver si activa los derivados a un
   residente en España (test de conveniencia) y qué comisiones asigna; clave de API solo cuando toque dinero real.
-- Comprobar Coinbase (futuros tipo perpetuo en la UE desde 03-2026) y Crypto.com (acceso «limitado») con fuentes oficiales.
+- ~~Comprobar Coinbase y Crypto.com con fuentes oficiales~~: hecho el 21-12 con el registro de ESMA (`docs/palancas.md`).
+  Los dos tienen MiCA con pasaporte a España (contado). Sus derivados van por otra sociedad de Chipre (MiFID II): Coinbase en
+  26 países sin lista publicada; Crypto.com, según la prensa, solo a profesionales. **Para el usuario (1 minuto):** buscar
+  en la CNMV «Coinbase Financial Services Europe» (licencia CySEC 374/19) y «A.N. Allnew Investments» (Crypto.com), como se
+  hizo con Kraken. Si Coinbase sale: comprobar comisiones de sus futuros y si interesa un gemelo.
+- **Riesgo regulatorio (21-12):** la CNMV trata los perpetuos para minoristas como CFD (2:1, sin publicidad). Si algún
+  exchange deja de ofrecerlos en España, las estrategias deben poder irse a otro sitio o al contado: por eso los gemelos.
 - Con Kraken también: IBS y VIX en sus perpetuos de acciones e índices, como las X-Perps. **Sí los tiene** (investigador, 20-12,
   palanca 4b): 40 perpetuos no cripto en su MTF, entre ellos SOXL, Intel, EWY, SPY y QQQ (spread 3-7 pb). Idea `ibs-kraken`
   (pendiente de código, PR): gemelos en papel de las IBS de Hyperliquid con precios y comisiones de Kraken.
+
+**De los estudios del 21-12 (§58)**
+- ~~Binance como aviso para las microtransacciones~~: no pasa (RESULTS §58): los dos mercados se mueven en el mismo segundo.
+  Quedan: (a) medir el adelanto en **milisegundos** (los archivos lo permiten; para usarlo haría falta latencia baja a los
+  dos); (b) **pares entre mercados**: si OKX y Binance se separan unos segundos en una moneda pequeña, ¿se puede operar
+  la vuelta en OKX? Idea nueva, por fijar su regla.
 
 **Después**
 - `inflacion-previa-cripto` (§49): los indicios de la Fed y del IPC son de inflación; probar PCE e IPP, o la sorpresa del dato.

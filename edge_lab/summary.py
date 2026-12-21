@@ -42,6 +42,7 @@ LABELS = {
     "ibs_kr_ewy": "📊 IBS Corea en Kraken",
     "ibs_kr_intc": "📊 IBS Intel en Kraken",
     "ibs_kr_soxl": "📊 IBS SOXL en Kraken",
+    "ibs_sp_soxl": "📊 IBS SOXL en el contado de OKX Europe",
     "vix_kr_soxl": "😨 VIX alto → SOXL en Kraken",
     "rev_kr_tsla": "↩️ Reversión Tesla en Kraken",
     "ibs_xp_qqq": "📊 IBS Nasdaq-100 en OKX Europe",
@@ -63,7 +64,7 @@ MAX_LEN = 4000  # Telegram admite 4096 caracteres por mensaje
 
 
 # la misma estrategia en la cuenta regulada del usuario (OKX Europe) y donde nació: ¿se mantiene la ventaja?
-TWINS = {"ibs_kr_qqq": "ibs_hl", "ibs_kr_ewy": "ibs_hl_ewy", "ibs_kr_intc": "ibs_hl_intc", "ibs_kr_soxl": "ibs_hl_soxl", "vix_kr_soxl": "vix_hl_soxl", "rev_kr_tsla": "rev_hl_tsla", "market_maker_v10_xp": "market_maker_v10", "market_maker_v10_spot": "market_maker_v10", "market_maker_v10_kr": "market_maker_v10", "ibs_xp_soxl": "ibs_hl_soxl", "vix_xp_soxl": "vix_hl_soxl"}
+TWINS = {"ibs_sp_soxl": "ibs_hl_soxl", "ibs_kr_qqq": "ibs_hl", "ibs_kr_ewy": "ibs_hl_ewy", "ibs_kr_intc": "ibs_hl_intc", "ibs_kr_soxl": "ibs_hl_soxl", "vix_kr_soxl": "vix_hl_soxl", "rev_kr_tsla": "rev_hl_tsla", "market_maker_v10_xp": "market_maker_v10", "market_maker_v10_spot": "market_maker_v10", "market_maker_v10_kr": "market_maker_v10", "ibs_xp_soxl": "ibs_hl_soxl", "vix_xp_soxl": "vix_hl_soxl"}
 
 
 def twin_lines(state: dict, ledger: Ledger, since: float) -> list[str]:

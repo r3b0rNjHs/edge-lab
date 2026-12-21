@@ -1300,3 +1300,62 @@ previos: −0,70 % de media (mediana 0,00 %): algo de fuga en unos pocos casos. 
 minuto (y solo en 2026: la mitad 1 no da t ≥ 1 ni entrando en el minuto 0); a los 2 min queda una cuarta parte y a los 5
 no queda nada. El vigilante mira Upbit cada 2 min: llega tarde por construcción. Hay servicios de pago que venden la
 detección en ≤ 1 s: es una carrera de latencia que perderíamos con un VPS pequeño y sondeo HTTP.
+
+## 58. ¿Avisa Binance antes que OKX en las monedas de las microtransacciones? (21-12-2026) — `research/binance_aviso.py`
+
+Regla fijada antes (ideas.json `binance-aviso-mm`, commit 9014238). 11 monedas operadas por las microtransacciones que
+también tienen perpetuo en Binance (JELLYJELLY, O, TRUTH, CAP, RESOLV, WOO, GRVT, NOT, WLD, ZIL, ARX), 14 a 20-12-2026.
+Operaciones de OKX (archivo público diario) y de Binance USDT-M (aggTrades), último precio de cada segundo.
+
+| Días | Golpes en OKX (≥ 1 % en 10 s) | Avisados por Binance (≥ 1 s antes) | Órdenes retiradas | Veredicto |
+|---|---|---|---|---|
+| 14-17 | 1.257 | 40 % | 4,7 % del tiempo | no cumple (< 50 %) |
+| 18-20 | 1.036 | 42 % | 4,9 % del tiempo | no cumple |
+
+**NO PASA.** El adelanto mediano de Binance es **0 segundos** (cuartiles 0 y 0; cruzan el 0,5 % en el mismo segundo) y
+Binance acompaña el 100 % de los golpes (+1,1 % de mediana en los mismos 10 s). Los «avisados» son golpes que se
+fraguan en varios segundos: el aviso salta durante el propio golpe, no antes.
+
+Revelación: **en estas monedas los dos mercados se mueven a la vez**: el golpe es de toda la moneda, no de un sitio que
+tira del otro. Con un detector de 1 s no hay hueco para retirar las órdenes. Las cuatro preguntas:
+1. ¿Otra estrategia? Sí: como el golpe es común, Binance sirve para *confirmar* que un movimiento de OKX es real (no un
+   barrido de un solo libro); y una diferencia de precio que dure varios segundos entre los dos sería otra idea (pares
+   entre mercados), apuntada.
+2. ¿Dato o señal? Por debajo del segundo puede haber adelanto (los archivos traen milisegundos). Probarlo pide medir en
+   ms y, para usarlo, una latencia del VPS a los dos sitios de decenas de ms: apuntado en la lista única, sin prisa.
+3. ¿Poco en euros o de verdad? El 4-5 % del tiempo retirado sería barato, pero sin adelanto no salva nada.
+4. ¿Cambia con el tiempo? Si una moneda pequeña tiene casi todo su volumen en Binance, el líder sería Binance: se puede
+   repetir moneda a moneda cuando la v10 opere otras.
+Limitación: faltan las operaciones de OKX del 20-12 de 16:00 a 24:00 UTC (archivo del día siguiente en hora de Pekín aún no
+publicado); solo quita golpes de los días 18-20.
+
+## 59. ¿Aguantan las IBS la comisión del contado de OKX Europe? (21-12-2026) — `research/contado_ibs.py`
+
+Regla fijada antes (ideas.json `ibs-contado-okx`, commit 6bb495f). OKX Europe (MiCA) tiene **245 acciones y ETF tokenizados**
+en su contado (instCategory 3, grupo de comisiones 12: 0,10 % maker y 0,20 % taker). Foto del 21-12 a las 16:00 UTC (lunes,
+bolsa abierta), volumen en 24 h y diferencial: XSOXL 8,1 M$ (4,7 pb), XNVDA 7,1 M$ (0,7 pb), XGOOGL 3,5 M$, XCRCL 2,7 M$,
+XQQQ 1,8 M$ (0,1 pb), XMU 1,3 M$, XTSLA 1,1 M$ (1,8 pb), XINTC 0,9 M$ (3,5 pb), XSPY 0,75 M$ (0,5 pb), XEWY 0,44 M$ (3,2 pb).
+El token sigue a la acción: XSOXL 42,39 frente a 42,31 en Yahoo; XQQQ 676,7 frente a 676,4 (desvío ≤ 0,2 %).
+
+Las 6 reglas en marcha, Yahoo 2016-2026, de cierre a cierre, sin funding:
+
+| Estrategia | Op./año | 0,01 % (ETF) | 0,05 % (Kraken, sin funding) | 0,10 % (maker contado) | 0,20 % (taker contado) | ¿Pasa? | Comisión que conserva 2/3 |
+|---|---|---|---|---|---|---|---|
+| IBS QQQ < 0,3 | 50 | +17,4 % (S 1,27) | +12,8 % | +7,3 % | −2,8 % | no | 0,07 % |
+| IBS EWY < 0,3 | 54 | +16,3 % (S 0,93) | +11,4 % | +5,6 % | −5,1 % | no | 0,06 % |
+| IBS INTC < 0,1 | 27 | +14,2 % (S 0,82) | +11,7 % | +8,7 % | +3,0 % | no | 0,09 % |
+| **IBS SOXL < 0,1** | 25 | +54,9 % (S 1,22) | +51,9 % | +48,2 % | **+41,0 % (S 1,00)** | **sí (las dos mitades)** | 0,27 % |
+| Reversión TSLA | 14 | +13,1 % (S 0,87) | +11,8 % | +10,3 % | +7,2 % (S 0,53) | no (Sharpe) | 0,15 % |
+| VIX alto → SOXL | 15 | +27,5 % (S 0,72) | +26,1 % | +24,2 % | +20,7 % (S 0,62) | no (2016-2020 pierde con todo coste) | 0,27 % |
+
+Lectura:
+- **Solo la IBS de SOXL pasa**: gana tanto por operación que la comisión del contado apenas la toca. Se lanza su gemelo en
+  papel `ibs_sp_soxl` (XSOXL-USDT, taker 0,20 %, sin funding, freno si el token se separa > 1 % de la acción).
+- Las IBS frecuentes (QQQ, EWY) mueren con el taker del contado: necesitan ≤ 0,06-0,07 % por lado. Con órdenes maker
+  (0,10 %) quedan a la mitad: no pasan, pero **la comisión baja con el volumen** (cuatro preguntas, n.º 4): apuntado
+  revisar si OKX Europe baja el grupo 12 o si se llega a un nivel VIP.
+- Ventaja del contado que no sale en la tabla: **no hay funding** (en Hyperliquid el QQQ costaba +7 % anual los días
+  comprado, §22), no hay vencimiento ni riesgo de liquidación, y es MiCA (no le afecta que la CNMV trate los perpetuos como
+  CFD). Y cotiza 24/7: el precio del fin de semana del token es un **dato** (¿anticipa el hueco del lunes?), apuntado.
+- Las de 14-15 operaciones al año (TSLA, VIX) aguantan en euros pero su Sharpe ya era justo: la tabla no las descarta para
+  dinero real, solo dice que en el contado rinden menos que en un perpetuo barato.

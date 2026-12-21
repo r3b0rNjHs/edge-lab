@@ -78,6 +78,8 @@ REVIEWS: list[tuple[date, str, str]] = [
      "python -m edge_lab analizar ibs_xp_soxl / ibs_hl_soxl"),
     (date(2027, 9, 17), "🇪🇺 IBS SOXL en Kraken frente a Hyperliquid (20 operaciones; ideas.json, ibs-kraken)",
      "python -m edge_lab analizar ibs_kr_soxl / ibs_hl_soxl"),
+    (date(2027, 9, 17), "🇪🇺 IBS SOXL en el contado de OKX Europe frente a Hyperliquid (20 operaciones; ideas.json, ibs-contado-okx)",
+     "python -m edge_lab analizar ibs_sp_soxl / ibs_hl_soxl"),
     (date(2027, 10, 15), "↩️ Reversión Tesla en Hyperliquid (12 operaciones)", "python -m edge_lab analizar rev_hl_tsla"),
     (date(2027, 10, 15), "🇪🇺 Reversión Tesla en Kraken frente a Hyperliquid (12 operaciones; ideas.json, ibs-kraken)",
      "python -m edge_lab analizar rev_kr_tsla / rev_hl_tsla"),

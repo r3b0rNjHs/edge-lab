@@ -57,6 +57,7 @@ META = {
     "ibs_kr_intc": ("Kraken: perpetuo INTC (MiFID II)", 50, "gemelo de su versión de Hyperliquid; vía regulada (palanca 4b, idea ibs-kraken)"),
     "ibs_kr_soxl": ("Kraken: perpetuo SOXL (MiFID II)", 50, "gemelo de su versión de Hyperliquid; vía regulada (palanca 4b, idea ibs-kraken)"),
     "vix_kr_soxl": ("Kraken: perpetuo SOXL (MiFID II)", 50, "gemelo de su versión de Hyperliquid; vía regulada (palanca 4b, idea ibs-kraken)"),
+    "ibs_sp_soxl": ("OKX Europe: contado XSOXL (MiCA)", 50, "gemelo de su versión de Hyperliquid en el contado tokenizado; vía regulada (idea ibs-contado-okx)"),
     "rev_kr_tsla": ("Kraken: perpetuo TSLA (MiFID II)", 50, "gemelo de su versión de Hyperliquid; vía regulada (palanca 4b, idea ibs-kraken)"),
     "ibs_xp_qqq": ("OKX Europe: X-Perp QQQ (MiFID II)", 50, "26 años del índice (RESULTS §21-22); vía regulada (palanca 1d)"),
     "ibs_xp_soxl": ("OKX Europe: X-Perp SOXL (MiFID II)", 50, "16 años del ETF ×3 (RESULTS §41); vía regulada (palanca 1d)"),

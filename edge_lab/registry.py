@@ -35,6 +35,7 @@ CREATED: dict[str, tuple[str, str]] = {
     "ibs_kr_qqq": ("2026-12-21 00:00", "palanca 4b: gemelo en Kraken de su versión de Hyperliquid (ideas.json, ibs-kraken)"),
     "ibs_kr_ewy": ("2026-12-21 00:00", "palanca 4b: gemelo en Kraken de su versión de Hyperliquid (ideas.json, ibs-kraken)"),
     "ibs_kr_intc": ("2026-12-21 00:00", "palanca 4b: gemelo en Kraken de su versión de Hyperliquid (ideas.json, ibs-kraken)"),
+    "ibs_sp_soxl": ("2026-12-21 17:00", "gemelo en el contado tokenizado de OKX Europe (XSOXL) de ibs_hl_soxl (ideas.json, ibs-contado-okx; RESULTS §59)"),
     "ibs_kr_soxl": ("2026-12-21 00:00", "palanca 4b: gemelo en Kraken de su versión de Hyperliquid (ideas.json, ibs-kraken)"),
     "vix_kr_soxl": ("2026-12-21 00:00", "palanca 4b: gemelo en Kraken de su versión de Hyperliquid (ideas.json, ibs-kraken)"),
     "rev_kr_tsla": ("2026-12-21 00:00", "palanca 4b: gemelo en Kraken de su versión de Hyperliquid (ideas.json, ibs-kraken)"),
