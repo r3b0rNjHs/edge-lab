@@ -923,9 +923,9 @@
       "origen": "investigador (tarde; de upbit-retiradas, §53)",
       "idea": "Prueba hacia delante del único trozo con señal de §53: corto 24 h en Hyperliquid cuando Upbit pone una moneda en «거래 유의 종목 지정» (moneda de riesgo), sin cubrir. Necesita código: la fuente `upbit` de edge_lab/events.py solo lee altas; hace falta un `tipo` nuevo (riesgo) o leer el cambio de market_event.warning en /v1/market/all.",
       "regla": "Hacia delante, reglas del torneo de sucesos (docs/autonomia.md §4). Expectativa fijada hoy: media neta > 0 tras 20 sucesos; si en 120 días la media es ≤ 0, se retira y la mitad 2 de §53 queda como casualidad.",
-      "estado": "pendiente",
+      "estado": "papel",
       "resultado": null,
-      "donde": null
+      "donde": "genoma s009 (rama genoma) · edge_lab/events.py (tipo_upbit=riesgo)"
     },
     {
       "id": "bithumb-altas",
