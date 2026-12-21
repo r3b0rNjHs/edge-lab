@@ -1416,3 +1416,29 @@ volátiles de OKX que Upbit no lista; el filtro no tendría a quién filtrar. La
 3. ¿Poco de verdad? Hoy es nada: 1 operación en una semana.
 4. ¿Cambia con el tiempo? Si el escáner empieza a elegir monedas que cotizan en Corea, sí: se repite la medida en cada
    revisión de las microtransacciones (13-14-01) con el mismo script, sin lanzar nada a ciegas.
+
+## 61. Pares OKX-Binance: ¿vuelve OKX al precio de Binance cuando se separan? (21-12-2026) — `research/pares_okx_binance.py`
+
+Regla fijada antes (ideas.json `pares-okx-binance`, commit 3d38ca4). Mismos datos que §58 (11 monedas, 14-20/12, último precio
+de cada segundo, solo segundos con operación reciente en los dos sitios). Entrada en OKX cuando la diferencia con Binance se
+aparta de su nivel normal (mediana de la hora previa) ≥ D durante 3 s; salida al cerrarse o a los 60 s. Coste ×1 0,20 %.
+
+| D | 14-17: n · bruto · neto ×1 | 18-20: n · bruto · neto ×1 |
+|---|---|---|
+| 0,3 % | 291 · +0,027 % · −0,173 % | 472 · +0,034 % · −0,166 % |
+| 0,5 % | 150 · −0,033 % · −0,233 % | 140 · +0,039 % · −0,161 % |
+| 1 % | 74 · −0,162 % · −0,362 % | 43 · +0,231 % · +0,031 % |
+
+**NO PASA**: elegida en una mitad, pierde en la otra en los dos sentidos (−0,17 % y −0,36 % por operación). El bruto es
+casi cero: cuando OKX se separa, **no vuelve en el minuto siguiente** (la mayoría salen por tiempo, ~60 s). Solo 4 de las 11
+monedas dan casos a 0,5 % (JELLYJELLY, NOT, O, TRUTH).
+
+Revelación: junto con §58, **OKX y Binance van juntos y, cuando se separan, la separación se queda**: no hay un líder que
+arrastre al otro en segundos (lo que se aparta es el nivel, p. ej. por funding distinto). Las cuatro preguntas:
+1. ¿Otra estrategia? Con órdenes maker el coste baja a ~0,04 % ida y vuelta (0,02 % por lado en OKX), pero el bruto
+   (+0,03 %) no llega ni a eso. Nada.
+2. ¿Dato o señal? La separación persistente es diferencia de nivel: encaja con el funding distinto entre exchanges, que
+   es otra idea (arbitraje de funding entre sitios, ya probado en el arranque del laboratorio con OKX solo).
+3. ¿Poco de verdad? El bruto ronda cero: no es poco, es nada.
+4. ¿Cambia con el tiempo? Con libro y milisegundos podría haber algo por debajo del segundo, pero eso es la tarea ya
+   apuntada de medir en ms (§58), no esta.
