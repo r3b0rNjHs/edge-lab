@@ -1553,3 +1553,35 @@ Cuatro preguntas (no es un descarte, queda en papel):
 3. ¿Poco de verdad? +1,5 % en un día por operación es mucho si se confirma. Con 10 $ por suceso y unas 15 altas al mes es poco
    en euros, pero escala con el capital.
 4. ¿Cambia con el tiempo? Sí: 2026 es el mejor año (+2,39 %). Por eso se repite hacia delante.
+
+## 65. Antes de los datos de inflación PCE e IPP (21-12-2026) — `research/macro_inflacion.py`
+
+**Regla fijada antes de bajar ninguna fecha** (`inflacion-previa-cripto`, commit 77e2758). El método es el de §49: BTC en
+las 24 h que acaban a las 8:00 de Nueva York del día del dato, frente a la base de días laborables sin ningún dato (IPC,
+empleo, PCE, IPP) ni Fed. El coste es de 0,16 % por ida y vuelta. Las fechas son las oficiales de FRED (release 54 para el
+PCE y 46 para el IPP; `recolectar.py fred-fechas` desde el VPS, 21-12).
+
+| BTC, 24 h antes | n | bruta | base | neta | 2016-2020 bruta | 2021-hoy bruta | t frente a base | ETH |
+|---|---|---|---|---|---|---|---|---|
+| PCE | 130 | −0,11 % | +0,22 % | −0,27 % | −0,09 % | −0,12 % | −0,91 | −0,41 % |
+| IPP | 138 | −0,39 % | +0,22 % | −0,55 % | −0,58 % | −0,22 % | −1,82 | −0,16 % |
+| PCE + IPP | 268 | −0,25 % | +0,22 % | −0,41 % | −0,34 % | −0,17 % | −1,88 | −0,28 % |
+
+**NO PASA ninguna, y además va al revés:** antes del PCE y del IPP, BTC **baja** frente a la base, en las dos mitades y
+también en ETH. Informativo: SOL +0,24 % (base +0,06 %); BTC 24 h después del dato +0,18 % (t +0,8); IPC, PCE, IPP y Fed
+juntos +0,10 % (t −0,64 frente a la base).
+
+**Revelación:** la explicación de §49 («antes de los datos de inflación sube») no se sostiene. Con los otros dos datos de
+inflación pasa lo contrario. Entre los cinco tipos de dato (Fed +, IPC +, empleo −, PCE −, IPP −), el signo cambia sin un
+patrón claro, y ninguno sobrevive a la corrección por pruebas múltiples. Lo más probable es que todo sea ruido. La familia
+«subida antes de un dato conocido» queda **descartada** como ventaja por sí sola.
+
+Cuatro preguntas antes de descartar:
+1. ¿Otra estrategia? Un corto antes del PCE y del IPP (t −1,88, negativo en las dos mitades) sería una idea nueva sacada de
+   estos mismos datos, después de mirar cinco tipos de dato: no se puede dar por buena. Queda apuntada solo como posible
+   prueba hacia delante, con unos 24 datos al año, y sin prisa.
+2. ¿Dato o señal? Sí, como **calendario de riesgo**: los días de dato son días de más movimiento. Puede servir para que las
+   microtransacciones y las IBS sean más prudentes esas mañanas. Apuntado.
+3. ¿Poco de verdad? −0,4 % de diferencia en 24 h no es poco, pero sin un signo estable no se puede operar.
+4. ¿Cambia con el tiempo? La segunda mitad es más débil que la primera en los tres casos (el efecto se diluye). La puerta que
+   queda es la **sorpresa del dato** (lo publicado frente a lo esperado), que necesita una fuente de consenso que no tenemos.

@@ -203,7 +203,8 @@ Binance, Bybit, MEXC, OKX e Hyperliquid. Kraken sí ofrece perpetuos regulados (
   el minuto siguiente (bruto ≈ 0).
 
 **Después**
-- `inflacion-previa-cripto` (§49): los indicios de la Fed y del IPC son de inflación; probar PCE e IPP, o la sorpresa del dato.
+- ~~`inflacion-previa-cripto` (§49): probar PCE e IPP~~: hecho el 21-12 (§65), NO PASA y va al revés (BTC baja antes del PCE y del IPP). Familia «subida antes de un dato» descartada.
+- De §65 (cuatro preguntas): (a) calendario de días de dato (IPC, empleo, PCE, IPP, Fed) como aviso de riesgo para microtransacciones e IBS esas mañanas; (b) corto antes de PCE e IPP solo como prueba hacia delante (~24 datos al año; idea sacada de los mismos datos); (c) la sorpresa del dato (publicado frente a esperado), si aparece una fuente gratuita de consenso.
 6. ~~Ronda 6b del escáner~~: hecho el 21-12 (RESULTS §45, final): en sesión el diferencial casi no baja (mediana 18,5 pb frente a 21,1); INTC y AVGO no se salvan por el coste. Para el 01-03-2027: TTWO tiene 16,5 pb en sesión (6,3 de noche), tenerlo en cuenta.
 7. Escáner universal: cada estrategia probada en cada mercado; aprobación por mercado.
 8. Clasificación de sentimiento de noticias sin coste (FinBERT, fuera del VPS).

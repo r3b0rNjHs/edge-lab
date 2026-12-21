@@ -825,8 +825,8 @@
       "idea": "¿Sube BTC antes de los datos de inflación (IPC, PCE, IPP) y de la Fed, y no antes de los demás? ¿Depende de la sorpresa esperada?",
       "regla": "Fijada el 21-12-2026 antes de bajar ninguna fecha. Fechas oficiales de FRED: PCE (release 54, Personal Income and Outlays) e IPP (release 46, Producer Price Index), 2016-01 → hoy, publicadas a las 8:30 de Nueva York (recolectar.py fred-fechas desde el VPS). Mismo método que §49 (research/macro_previa.py): BTC en la ventana de 24 h que acaba a las 8:00 NY del día del dato, velas de 1 h de Coinbase; base = las mismas ventanas en días laborables sin IPC, empleo, PCE, IPP ni Fed (ni el día siguiente a la Fed); coste 0,16 % ida y vuelta. Tres pruebas en BTC: PCE, IPP y PCE + IPP juntos (sin el IPC, que ya se usó en §49). Pasa una prueba si: (1) media neta > 0 en las dos mitades (2016-2020 y 2021-hoy); (2) media bruta mayor que la base en las dos mitades; (3) t ≥ 2 frente a la base; (4) sobrevive a Benjamini-Hochberg al 10 % sobre estas 3 pruebas más las 4 anteriores (§47 Fed t 1,64; §49 IPC t 1,11, empleo t −1,13, juntos t −0,02); (5) ETH en el mismo sentido. Informativo: SOL, las 24 h después, e IPC + PCE + IPP + Fed juntos. Si no pasa ninguna: la «subida antes de la inflación» queda en indicio y solo se reabre con la sorpresa del dato (publicado frente a esperado).",
       "donde": "research/macro_inflacion.py · RESULTS §65",
-      "estado": "pendiente",
-      "resultado": null
+      "estado": "descartada",
+      "resultado": "NO PASA (§65) y va al revés: BTC 24 h antes del PCE −0,11 % (t −0,91), del IPP −0,39 % (t −1,82), juntos −0,25 % (t −1,88) frente a base +0,22 %; ETH igual. La «subida antes de la inflación» de §47-§49 no se sostiene: signos sin patrón (Fed +, IPC +, empleo −, PCE −, IPP −), probablemente ruido. Cuatro preguntas: (1) corto antes de PCE/IPP solo como prueba hacia delante (idea sacada de estos datos); (2) calendario de días de dato como aviso de riesgo; (3) −0,4 % no es poco pero sin signo estable; (4) se diluye con los años; queda la sorpresa del dato, sin fuente de consenso."
     },
     {
       "id": "pares-con-ancla",
