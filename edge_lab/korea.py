@@ -12,6 +12,8 @@ import time
 UPBIT = "https://api.upbit.com/v1/market/all"
 BITHUMB = "https://api.bithumb.com/v1/market/all"
 KEY = "korea.tags"
+CHANGES = "korea.changes"   # historial de etiquetas puestas y quitadas (hacia delante; Bithumb no da su historial)
+MAX_CHANGES = 5000
 CAUTIONS = {"PRICE_FLUCTUATIONS": "precio muy volátil", "TRADING_VOLUME_SOARING": "volumen disparado",
             "DEPOSIT_AMOUNT_SOARING": "depósitos disparados", "GLOBAL_PRICE_DIFFERENCES": "precio distinto del mundial",
             "CONCENTRATION_OF_SMALL_ACCOUNTS": "concentrado en pocas cuentas"}
@@ -46,7 +48,16 @@ async def refresh(http, ledger, now: float | None = None) -> int:
     up = (await http.get(UPBIT, params={"is_details": "true"}, timeout=20)).json()
     bt = (await http.get(BITHUMB, params={"isDetails": "true"}, timeout=20)).json()
     tags = parse(up, bt)
-    ledger.kv_set(KEY, {"ts": now or time.time(), "tags": tags})
+    now = now or time.time()
+    prev = ledger.kv_get(KEY)
+    if prev:  # la primera lectura solo apunta lo que hay (no son cambios)
+        log = ledger.kv_get(CHANGES) or []
+        old = prev["tags"]
+        for sym in sorted(set(old) | set(tags)):
+            a, b = set(old.get(sym, [])), set(tags.get(sym, []))
+            log += [[now, sym, "+", t] for t in sorted(b - a)] + [[now, sym, "-", t] for t in sorted(a - b)]
+        ledger.kv_set(CHANGES, log[-MAX_CHANGES:])
+    ledger.kv_set(KEY, {"ts": now, "tags": tags})
     return len(tags)
 
 

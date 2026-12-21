@@ -215,3 +215,34 @@ def test_korea_tags_reach_the_watcher_summary(tmp_path):
     out = korea.lines(led, NOW)
     assert out[0].startswith("ETIQUETAS DE COREA") and out[1:] == ["- AXIS: Upbit: en vigilancia, Upbit: volumen disparado"]
     assert "ETIQUETAS DE COREA" in W.payload(led, {"strategies": {}}, [], NOW)
+
+
+def test_korea_changes_are_logged_after_the_first_read(tmp_path):
+    """Cada etiqueta puesta o quitada queda apuntada con su hora (historial de Bithumb y Upbit hacia delante)."""
+    import asyncio
+
+    from edge_lab import korea
+    from edge_lab.ledger import Ledger
+
+    state = {"up": [{"market": "KRW-AXIS", "market_event": {"warning": True, "caution": {}}}],
+             "bt": [{"market": "KRW-O", "market_warning": "NONE"}]}
+
+    class R:
+        def __init__(self, d):
+            self.d = d
+
+        def json(self):
+            return self.d
+
+    class Http:
+        async def get(self, url, params=None, timeout=None):
+            return R(state["up"] if "upbit" in url else state["bt"])
+
+    led = Ledger(tmp_path / "l.sqlite")
+    asyncio.run(korea.refresh(Http(), led, NOW))
+    assert led.kv_get(korea.CHANGES) is None                     # primera lectura: no son cambios
+    state["up"] = [{"market": "KRW-AXIS", "market_event": {"warning": False, "caution": {}}}]
+    state["bt"] = [{"market": "KRW-O", "market_warning": "CAUTION"}]
+    asyncio.run(korea.refresh(Http(), led, NOW + 1800))
+    assert led.kv_get(korea.CHANGES) == [[NOW + 1800, "AXIS", "-", "Upbit: en vigilancia"],
+                                         [NOW + 1800, "O", "+", "Bithumb: precaución"]]
