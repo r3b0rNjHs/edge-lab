@@ -1048,6 +1048,17 @@
       "donde": null,
       "estado": "pendiente",
       "resultado": null
+    },
+    {
+      "id": "funding-extremo-stop",
+      "fecha": "2026-12-21",
+      "familia": "sucesos",
+      "origen": "Usuario, 21-12-2026 («avanza en todas las tareas»), tras BTW −46 % y O −48 % en la estrategia en papel funding_extreme (sin stop por diseño). Propuesto también por el investigador el 21-12 (PR 8).",
+      "idea": "La regla de funding_extreme (funding ≥ 0,2 % por 8 h en contra del lado que paga, 72 h) con un stop de catástrofe sobre el precio.",
+      "regla": "Perpetuos USDT de OKX con volumen 24 h ≥ 5 M$ hoy, funding liquidado (~90 días que sirve OKX) y velas de 1 h con máximo y mínimo. Sucesos exactamente como research/funding_extreme.py con X = 0,2 % y H = 72 h (una posición a la vez por moneda). Stop S ∈ {10, 20, 30} % en contra sobre el precio de entrada, mirado con el máximo/mínimo de cada vela de 1 h desde la de entrada; si salta, sale a −S (o a la apertura de la vela si ya abre más allá) − 0,5 % de deslizamiento extra, y el funding solo cuenta hasta esa hora. Costes 20 pb ida y vuelta (×2: 40 pb). Corte por la mediana de la hora de los sucesos. Se elige la mejor S en la 1.ª mitad y PASA si en la 2.ª: (a) la media neta mejora frente a sin stop, (b) el peor suceso es menos malo, (c) sigue mejorando sin el suceso que más mejora, y (d) lo mismo al revés (elegida en la 2.ª, medida en la 1.ª). Si pasa: versión nueva en papel (funding_extreme_stop), sin tocar funding_extreme. Informativo: cuántos sucesos caen el mismo día (ráfagas) y el t sobre las medias diarias.",
+      "donde": "research/funding_stop.py · RESULTS §57",
+      "estado": "pendiente",
+      "resultado": null
     }
   ]
 }
