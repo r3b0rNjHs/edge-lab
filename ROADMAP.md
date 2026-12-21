@@ -159,8 +159,11 @@ nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero 
 - ~~**Acciones tokenizadas en contado de OKX Europe**~~: hecho el 21-12 (RESULTS §59). 245 acciones y ETF, 0,10/0,20 %;
   XSOXL 8 M$/día, XQQQ 1,8 M$. Con 0,20 % solo pasa la IBS de SOXL → gemelo en papel `ibs_sp_soxl` (revisión 17-09-2027).
   Salen de ahí: (a) **IBS de QQQ y EWY en contado si baja la comisión**: necesitan ≤ 0,06-0,07 % por lado; revisar el grupo
-  de comisiones de OKX Europe en cada revisión de palancas y al subir de nivel. (b) **El token cotiza 24/7: ¿su precio del
-  fin de semana anticipa el hueco del lunes en la bolsa?** Idea nueva, por fijar su regla (velas del token desde que existe).
+  de comisiones de OKX Europe en cada revisión de palancas y al subir de nivel. (b) ~~**El token cotiza 24/7: ¿su precio del
+  fin de semana anticipa el hueco del lunes?**~~ Probado el 21-12 (RESULTS §62): no pasa (seguir gana en oct-dic, no en
+  jul-oct; corregir pierde siempre). **Repetir con la misma regla hacia mayo de 2027** (20 fines de semana nuevos):
+  `python research/tokens_finde.py`. Salen dos ideas sin prisa: avisar a las IBS el lunes con el movimiento del token, y
+  mirar si las criptos del fin de semana se mueven con los tokens.
   (c) Ventaja del contado: sin funding, sin vencimiento, MiCA (no le afecta lo de los CFD).
 - **Rendimiento del USDC** (pregunta 3): no es «3,7 € al año» sino +3,7 % al año sobre toda la cuenta, encima de cada
   estrategia y creciendo con el capital. Lo que frena es el riesgo (fuera de MiCA), no el tamaño: sigue en el punto 12.

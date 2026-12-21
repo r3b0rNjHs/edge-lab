@@ -1442,3 +1442,29 @@ arrastre al otro en segundos (lo que se aparta es el nivel, p. ej. por funding d
 3. ¿Poco de verdad? El bruto ronda cero: no es poco, es nada.
 4. ¿Cambia con el tiempo? Con libro y milisegundos podría haber algo por debajo del segundo, pero eso es la tarea ya
    apuntada de medir en ms (§58), no esta.
+
+## 62. Acciones tokenizadas el fin de semana: ¿sigue o corrige la bolsa el lunes? (21-12-2026) — `research/tokens_finde.py`
+
+Regla fijada antes (ideas.json `tokens-fin-de-semana`, commit b089b34). 18 tokens del contado de OKX Europe con ≥ 0,5 M$,
+velas de 1 h desde el 16-07-2026: **23 fines de semana, 384 casos, 231 con el token movido ≥ 1 %** entre el cierre del
+viernes (16:00 NY) y las 09:00 NY del lunes. Operación del token de 09:00 a 11:00 NY (abarca la apertura), coste 0,40 %.
+
+| Mitad | n | «Seguir» (bruto · neto) | «Corregir» (bruto · neto) |
+|---|---|---|---|
+| 1 (hasta 19-10) | 111 | +0,02 % · −0,39 % (t −0,05) | −0,02 % · −0,42 % |
+| 2 (desde 19-10) | 120 | **+1,11 % · +0,71 %** (t +1,17) | −1,11 % · −1,51 % (t −2,60) |
+
+**NO PASA.** Elegido en cada mitad, «seguir» gana en la segunda (+0,71 %, t 1,17, 13 de 17 tokens) pero no en la primera
+(−0,39 %): en julio-octubre el lunes no hacía nada tras el fin de semana; en octubre-diciembre lo continuó. Correlación del
+movimiento del fin de semana con el de 09:00-11:00: +0,17 (pendiente +0,11).
+
+Lo que sí deja claro: **el token se mueve mucho con la bolsa cerrada** (|W| medio del 2 % en QQQ y SPY, 4-5 % en NVDA, MU,
+INTC, SK Hynix, 8 % en SOXL y SOXS) y **la apertura nunca lo corrige**: «corregir» pierde en las dos mitades, a veces mucho.
+Las cuatro preguntas:
+1. ¿Otra estrategia? Sí: para las IBS en marcha, el precio del token el fin de semana dice hacia dónde abrirá el lunes; no
+   cambia su regla (deciden al cierre), pero sirve para avisar antes. Apuntado sin prisa.
+2. ¿Dato o señal? El movimiento del fin de semana es información que la bolsa recoge el lunes: dato útil para el vigilante y
+   para las estrategias de cripto del fin de semana (¿se mueven junto con los tokens?). Apuntado.
+3. ¿Poco de verdad? +1,1 % bruto en dos horas en la segunda mitad no es poco: por eso se repite.
+4. ¿Cambia con el tiempo? Solo hay 23 fines de semana; el volumen de los tokens crece y el efecto apareció en otoño.
+   **Repetir con la misma regla, sin tocarla, cuando haya 20 fines de semana nuevos (hacia mayo de 2027).**
