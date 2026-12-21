@@ -1,17 +1,6 @@
 from edge_lab import upbit_watch as U
 
 
-def test_pacer_backs_off_and_recovers():
-    p = U.Pacer(60)
-    assert p.on_result(429, 0) == 120 and p.on_result(429, 10) == 240
-    assert p.on_result(200, 100) == 240          # aún no ha pasado 1 h tranquila
-    assert p.on_result(200, 10 + 3600) == 230    # 1 h sin 429: baja 10 s
-    assert p.on_result(200, 10 + 3700) == 230    # y espera otra hora para volver a bajar
-    q = U.Pacer(25)
-    assert q.on_result(200, 4000) == 20 and q.on_result(200, 9000) == 20  # nunca por debajo de 20 s
-    assert U.Pacer(400).on_result(429, 0) == 600
-
-
 def test_new_rows_measures_latency_and_skips_noise():
     items = [{"id": 1, "title": "디라이브(DRV) 신규 거래지원 안내 (KRW, BTC, USDT 마켓)",
               "first_listed_at": "2026-12-21T10:00:00+09:00"},
@@ -24,3 +13,19 @@ def test_new_rows_measures_latency_and_skips_noise():
     st = {"rows": rows, "stats": {"reads": 10, "r429": 1, "every": 60}}
     s = U.stats(st)
     assert s["n"] == 1 and s["median"] == 42 and s["under90"] == 1 and s["r429"] == 1
+
+
+def test_observe_and_due_photos(tmp_path):
+    """EventHub apunta cada aviso nuevo; las fotos de precio tocan a 0, +1, +5 y +15 min (no lee Upbit por su cuenta)."""
+    from edge_lab.ledger import Ledger
+    led = Ledger(tmp_path / "l.sqlite")
+    pub = 1797814800.0
+    a = {"id": 7, "title": "디라이브(DRV) 신규 거래지원 안내 (KRW 마켓)", "first_listed_at": "2026-12-21T10:00:00+09:00"}
+    assert U.observe(led, a, pub + 100)["latency"] == 100
+    assert U.observe(led, a, pub + 220) is None   # el mismo aviso no se apunta dos veces
+    assert U.observe(led, {"id": 8, "title": "점검 안내", "first_listed_at": "2026-12-21T10:00:00+09:00"}, pub) is None
+    st = led.kv_get(U.KEY)
+    assert [off for _, off in U.due(st, pub + 100)] == [0]
+    assert [off for _, off in U.due(st, pub + 100 + 301)] == [0, 60, 300]
+    U.count_read(led, 429, 120)
+    assert led.kv_get(U.KEY)["stats"] == {"mode": "pasivo", "reads": 1, "r429": 1, "every": 120}

@@ -333,6 +333,8 @@ class EventHub:
                 r = await self.http.get(UPBIT, params={"os": "web", "page": 1, "per_page": 20, "category": "trade"},
                                         headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"},
                                         timeout=30)
+                from . import upbit_watch  # aquí y no arriba: upbit_watch importa de events
+                upbit_watch.count_read(self.ledger, r.status_code, UPBIT_EVERY)
                 if r.status_code == 429:
                     self.st["upbit_next"] = now + UPBIT_BACKOFF
                     log.info("sucesos: Upbit pide esperar; vuelve a mirar en %d min", UPBIT_BACKOFF // 60)
@@ -352,6 +354,7 @@ class EventHub:
                         when = a.get("first_listed_at") or a.get("listed_at")
                         if first or not syms or not when:  # la primera lectura solo apunta lo que ya hay
                             continue
+                        upbit_watch.observe(self.ledger, a, now)  # latencia real (idea upbit-avisos-segundos)
                         t = datetime.fromisoformat(when).timestamp()
                         for sym in syms:
                             events.append({"key": f"upbit|{sym}|{nid}", "kind": "upbit", "sym": sym, "t": t,
