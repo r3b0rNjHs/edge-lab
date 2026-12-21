@@ -144,6 +144,7 @@ def test_fred_dates(tmp_path):
         seen.append(params["release_id"])
         return Resp({"release_dates": [{"date": "2024-01-11"}, {"date": "2099-01-01"}]})
 
-    assert R.fred_fechas(tmp_path, key="k", get=get) == 2  # la fecha futura no cuenta
-    assert seen == [10, 50]
-    assert (tmp_path / "bls_fechas.csv").read_text().splitlines() == ["tipo,dia", "cpi,2024-01-11", "empleo,2024-01-11"]
+    assert R.fred_fechas(tmp_path, key="k", get=get) == 4  # la fecha futura no cuenta
+    assert seen == [10, 50, 54, 46]
+    assert (tmp_path / "bls_fechas.csv").read_text().splitlines() == [
+        "tipo,dia", "cpi,2024-01-11", "empleo,2024-01-11", "pce,2024-01-11", "ipp,2024-01-11"]

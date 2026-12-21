@@ -18,7 +18,7 @@ Después, subir la copia (o esperar a la copia de las 04:20 UTC, que hace `git a
   GDELT bloquea (la copia de cada noche lo vuelve a lanzar, así los huecos se rellenan solos).
 - `bls-fechas`: fechas de publicación del IPC (cpi) y del empleo (empsit) de EE. UU. desde el archivo de BLS (cada
   publicación lleva su fecha en el nombre del archivo; bls.gov da 403 al contenedor). Escribe bls_fechas.csv (tipo, día).
-- `fred-fechas`: las mismas fechas (IPC = release 10, empleo = release 50) desde la API oficial de FRED, para cuando
+- `fred-fechas`: las mismas fechas (IPC = release 10, empleo = release 50; y desde el 21-12 PCE = 54, IPP = 46) desde la API oficial de FRED, para cuando
   bls.gov da 403 también al VPS. Necesita una clave gratuita de FRED en el .env: EDGE_FRED_API_KEY. Escribe bls_fechas.csv.
 El investigador lo lee con `research/externos.py` (`bybit_announcements`, `fx_hourly`).
 """
@@ -363,7 +363,7 @@ def bls_fechas(out: Path, get=None) -> int:
     return len(rows)
 
 
-FRED_RELEASES = {"cpi": 10, "empleo": 50}
+FRED_RELEASES = {"cpi": 10, "empleo": 50, "pce": 54, "ipp": 46}  # 54: Personal Income and Outlays; 46: PPI (§65)
 
 
 def fred_fechas(out: Path, key: str | None = None, get=None) -> int:
