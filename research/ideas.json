@@ -1092,6 +1092,17 @@
       "donde": "research/mm_upbit.py · RESULTS §60",
       "estado": "probada",
       "resultado": "NO PASA por falta de casos (§60): 1 de 8.643 operaciones (14-21/12) cayó en moneda tocada. Las pérdidas grandes son de monedas que Upbit no lista. Se repite en la revisión del 13-14/01."
+    },
+    {
+      "id": "pares-okx-binance",
+      "fecha": "2026-12-21",
+      "familia": "arbitraje",
+      "origen": "De §58 (21-12): los dos mercados se mueven a la vez; si a ratos se separan, ¿vuelve OKX al precio de Binance?",
+      "idea": "Cuando el precio de un perpetuo de OKX se separa del de Binance más de lo normal, operar solo en OKX en el sentido de cerrar la diferencia (Binance hace de referencia, no se opera allí).",
+      "regla": "Mismas 11 monedas y días que §58 (14-20/12/2026), último precio de cada segundo; solo segundos en que los dos sitios han tenido una operación en los 5 s previos. Diferencia g(t) = p_OKX/p_Binance − 1; nivel normal = mediana de g en los 3.600 s previos. Entrada (en OKX, al precio del segundo siguiente): |g − normal| ≥ D durante 3 s seguidos, con D ∈ {0,3 %, 0,5 %, 1 %}, en el sentido de cerrar la diferencia. Salida: cuando |g − normal| < D/3 o a los 60 s, al precio del segundo siguiente. Una posición a la vez por moneda. Coste: comisión taker de OKX 0,05 % por lado + 0,05 % de deslizamiento por lado (×1: 0,20 % ida y vuelta; ×2: 0,40 %). Mitades: 14-17 y 18-20. Se elige D en una mitad y se prueba en la otra, en los dos sentidos. PASA si en los dos: media neta ×1 > 0 y ×2 > 0, ≥ 100 operaciones, t ≥ 2 sobre las medias por moneda-día, y positiva en ≥ la mitad de las monedas con ≥ 5 operaciones. Límite conocido: último precio de operación, no el libro; si pasa, hay que repetirlo con el libro grabado antes de ir a papel.",
+      "donde": "research/pares_okx_binance.py · RESULTS §61",
+      "estado": "pendiente",
+      "resultado": null
     }
   ]
 }
