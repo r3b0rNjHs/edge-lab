@@ -933,10 +933,10 @@
       "familia": "sucesos",
       "origen": "investigador (tarde; palanca 3, revelación de §39: dinero minorista nuevo)",
       "idea": "Bithumb (2.º exchange coreano) publica su lista de mercados en https://api.bithumb.com/v1/market/all (responde desde el contenedor, 19-12) con market_warning. Una moneda que aparece por primera vez = alta; misma lógica que la fuente `coinbase` (mirar cada minuto, prueba hacia delante pura) y largo 1 h en Hyperliquid como s001/s002. Sus avisos (feed.bithumb.com) dan 403 desde aquí: historial solo desde el VPS.",
-      "regla": null,
-      "estado": "pendiente",
+      "regla": "Fijada el 21-12-2026 antes de ver ningún suceso en vivo. Fuente `bithumb` de events.py: mercado KRW-XXX nuevo en api.bithumb.com/v1/market/all que Upbit no tiene (como en §64), sin estables; la primera lectura solo apunta. Variante s011 del genoma: corto entrando a la hora 1 y saliendo a la 24 (plazo_h 23), Hyperliquid, stop de catástrofe 30 %, máx. 5 abiertas; reglas fijas del torneo para sucesos. El largo 1 h de la idea original no se prueba: §64 lo midió en 195 altas de Bithumb (−0,52 % neto, t −1,62).",
+      "estado": "papel",
       "resultado": null,
-      "donde": null
+      "donde": "edge_lab/events.py (fuente bithumb) · genoma s011"
     },
     {
       "id": "regimen-volatilidad-b",

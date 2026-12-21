@@ -405,3 +405,37 @@ def test_upbit_risk_notices_are_their_own_type():
         p = {"fuente": "upbit", "lado": "largo"}
     assert w(S, risk) == -1 and w(S, alta) is None and w(S, old) is None
     assert w(A, alta) == 1 and w(A, old) == 1 and w(A, risk) is None
+
+
+def test_bithumb_source_only_new_krw_markets_upbit_lacks(tmp_path):
+    """Fuente bithumb (§64): mercado KRW nuevo en Bithumb que Upbit no tiene; la primera lectura solo apunta."""
+    import asyncio
+
+    from edge_lab.events import EventHub
+
+    class R:
+        def __init__(self, d):
+            self.d = d
+
+        def json(self):
+            return self.d
+
+    bt = [{"market": "KRW-BTC"}, {"market": "BTC-ETH"}]
+    up = [{"market": "KRW-BTC"}, {"market": "USDT-OLD"}]
+
+    class Http:
+        async def get(self, url, **kw):
+            if "bithumb" in url:
+                return R(list(bt))
+            if "upbit" in url:
+                return R(list(up))
+            return R({"data": []})
+
+    hub = EventHub(Ledger(tmp_path / "l.sqlite"), Http())
+    assert asyncio.run(hub.step(T, {"bithumb"}, set())) == []
+    bt += [{"market": "KRW-NEW"}, {"market": "KRW-OLD"}, {"market": "KRW-USDC"}]
+    ev = asyncio.run(hub.step(T + 60, {"bithumb"}, set()))
+    assert [(e["kind"], e["sym"]) for e in ev] == [("bithumb", "NEW")]
+    assert asyncio.run(hub.step(T + 120, {"bithumb"}, set())) == []
+    p = {"fuente": "bithumb", "lado": "corto", "entrada_h": 1, "plazo_h": 23, "stop": 0.3, "exchange": "hyperliquid"}
+    assert validate_params(p) == []

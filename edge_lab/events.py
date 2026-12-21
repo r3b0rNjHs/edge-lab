@@ -47,8 +47,10 @@ DAY = 86400
 MIN_VOL = 5e6
 SLIP = 0.0005          # por lado en la moneda (BTC: solo comisión)
 HALT_DD = -0.20        # freno del torneo
-ENTRY_WINDOW = {"funding": 3600, "listado": 300, "desbloqueo": 12 * 3600, "coinbase": 300, "bybit": 300, "upbit": 300}
+ENTRY_WINDOW = {"funding": 3600, "listado": 300, "desbloqueo": 12 * 3600, "coinbase": 300, "bybit": 300, "upbit": 300, "bithumb": 300}
 COINBASE = "https://api.exchange.coinbase.com/products"
+BITHUMB_MARKETS = "https://api.bithumb.com/v1/market/all"   # bithumb: mercado KRW nuevo que Upbit no tiene (§64)
+UPBIT_MARKETS = "https://api.upbit.com/v1/market/all"
 BYBIT = "https://api.bybit.com/v5/announcements/index"
 UPBIT = "https://api-manager.upbit.com/api/v1/announcements"
 UPBIT_EVERY, UPBIT_BACKOFF = 120, 600   # Upbit limita el ritmo: una lectura cada 2 min; si pide parar, 10 min
@@ -58,7 +60,7 @@ MIN_UNLOCK = 0.002     # desbloqueos menores no se guardan (el umbral mínimo de
 
 # parámetro -> (tipo, mínimo, máximo) o (str, valores permitidos)
 PARAMS: dict[str, tuple] = {
-    "fuente": (str, ("funding", "listado", "desbloqueo", "coinbase", "bybit", "upbit")),  # coinbase: moneda nueva en Coinbase;
+    "fuente": (str, ("funding", "listado", "desbloqueo", "coinbase", "bybit", "upbit", "bithumb")),  # bithumb: §64  # coinbase: moneda nueva en Coinbase;
                                                        # bybit: anuncio de listado de Bybit;
                                                        # upbit: aviso de Upbit (§39 altas; §53 riesgo)
     "lado": (str, ("largo", "corto", "contra")),       # contra: solo funding, en contra del lado que paga
@@ -197,7 +199,7 @@ class EventHub:
         self.st: dict = ledger.kv_get("events.hub", {}) or {}
         for k, v in (("fund_seen", {}), ("next_check", {}), ("list_seen", []), ("unlocks", []), ("cb_seen", []),
                      ("unlock_refresh", 0), ("started", False), ("bybit_seen", []), ("upbit_seen", []),
-                     ("upbit_next", 0)):
+                     ("upbit_next", 0), ("bt_seen", [])):
             self.st.setdefault(k, v)
         self.prices: dict[str, float] = {}
         self.funding: dict[str, tuple[int, float, float]] = {}   # inst -> (hora, tasa, horas entre liquidaciones)
@@ -307,6 +309,23 @@ class EventHub:
                                            "t": now, "producto": x.get("id")})
             except Exception as e:  # noqa: BLE001
                 log.info("sucesos: productos de Coinbase no disponibles (%s)", type(e).__name__)
+        if "bithumb" in needs:
+            try:
+                mk = await self._get(BITHUMB_MARKETS)
+                syms = [m["market"][4:] for m in mk if m.get("market", "").startswith("KRW-")]
+                seen = set(self.st["bt_seen"])
+                first = not seen
+                new = [s for s in syms if s not in seen]
+                if new and syms:
+                    self.st["bt_seen"] = sorted(seen | set(syms))
+                    if not first:  # la primera lectura solo apunta lo que ya hay
+                        upbit = {m["market"].split("-")[-1] for m in await self._get(UPBIT_MARKETS)}
+                        for s in new:
+                            if s in upbit or s in STABLES or s in UPBIT_STABLES:
+                                continue  # como en §64: solo las que Upbit no tenía
+                            events.append({"key": f"bithumb|{s}|{int(now)}", "kind": "bithumb", "sym": s, "t": now})
+            except Exception as e:  # noqa: BLE001
+                log.info("sucesos: mercados de Bithumb no disponibles (%s)", type(e).__name__)
         if "bybit" in needs:
             try:
                 d = await self._get(BYBIT, locale="en-US", type="new_crypto", limit=20)
