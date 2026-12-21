@@ -14,6 +14,11 @@ BITHUMB = "https://api.bithumb.com/v1/market/all"
 KEY = "korea.tags"
 CHANGES = "korea.changes"   # historial de etiquetas puestas y quitadas (hacia delante; Bithumb no da su historial)
 MAX_CHANGES = 5000
+BITHUMB_NOTICES = "https://feed-api.bithumb.com/v1/notices"   # solo da los 5 últimos: hay que leerlo a menudo
+MARKETS = "korea.markets"          # mercados vistos en la última lectura (Upbit y Bithumb)
+NEW_MARKETS = "korea.new_markets"  # altas detectadas: [ts, exchange, mercado] (hacia delante; idea upbit-alta-corto-24h)
+NOTICES = "korea.bithumb_notices"  # avisos de Bithumb grabados: {published_at, title, categories, url, seen}
+MAX_LOG = 5000
 CAUTIONS = {"PRICE_FLUCTUATIONS": "precio muy volátil", "TRADING_VOLUME_SOARING": "volumen disparado",
             "DEPOSIT_AMOUNT_SOARING": "depósitos disparados", "GLOBAL_PRICE_DIFFERENCES": "precio distinto del mundial",
             "CONCENTRATION_OF_SMALL_ACCOUNTS": "concentrado en pocas cuentas"}
@@ -44,11 +49,42 @@ def parse(upbit: list[dict], bithumb: list[dict]) -> dict[str, list[str]]:
     return {k: sorted(v) for k, v in tags.items()}
 
 
+def new_markets(ledger, up: list[dict], bt: list[dict], now: float) -> list[list]:
+    """Apunta los mercados que no estaban en la lectura anterior (la primera lectura solo guarda la lista)."""
+    cur = {"upbit": sorted(m["market"] for m in up), "bithumb": sorted(m["market"] for m in bt)}
+    prev = ledger.kv_get(MARKETS)
+    added = []
+    if prev:
+        for ex, ms in cur.items():
+            if prev.get(ex):  # si la lectura anterior de ese exchange vino vacía, no se toma todo como alta
+                added += [[now, ex, m] for m in sorted(set(ms) - set(prev[ex]))]
+        if added:
+            ledger.kv_set(NEW_MARKETS, ((ledger.kv_get(NEW_MARKETS) or []) + added)[-MAX_LOG:])
+    ledger.kv_set(MARKETS, cur)
+    return added
+
+
+def record_notices(ledger, notices: list[dict], now: float) -> int:
+    """Guarda los avisos de Bithumb que no estaban (la API solo da los 5 últimos)."""
+    log = ledger.kv_get(NOTICES) or []
+    known = {(x["published_at"], x["title"]) for x in log}
+    new = [{"published_at": n.get("published_at"), "title": n.get("title", ""), "categories": n.get("categories") or [],
+            "url": n.get("pc_url"), "seen": now} for n in notices if (n.get("published_at"), n.get("title", "")) not in known]
+    if new:
+        ledger.kv_set(NOTICES, (log + new)[-MAX_LOG:])
+    return len(new)
+
+
 async def refresh(http, ledger, now: float | None = None) -> int:
     up = (await http.get(UPBIT, params={"is_details": "true"}, timeout=20)).json()
     bt = (await http.get(BITHUMB, params={"isDetails": "true"}, timeout=20)).json()
     tags = parse(up, bt)
     now = now or time.time()
+    new_markets(ledger, up, bt, now)
+    try:
+        record_notices(ledger, (await http.get(BITHUMB_NOTICES, timeout=20)).json(), now)
+    except Exception:  # noqa: BLE001  (los avisos son un extra: que no tumben las etiquetas)
+        pass
     prev = ledger.kv_get(KEY)
     if prev:  # la primera lectura solo apunta lo que hay (no son cambios)
         log = ledger.kv_get(CHANGES) or []

@@ -246,3 +246,21 @@ def test_korea_changes_are_logged_after_the_first_read(tmp_path):
     asyncio.run(korea.refresh(Http(), led, NOW + 1800))
     assert led.kv_get(korea.CHANGES) == [[NOW + 1800, "AXIS", "-", "Upbit: en vigilancia"],
                                          [NOW + 1800, "O", "+", "Bithumb: precaución"]]
+
+
+def test_korea_records_new_markets_and_bithumb_notices(tmp_path):
+    """Altas de mercados y avisos de Bithumb quedan grabados hacia delante (idea upbit-alta-corto-24h, §64)."""
+    from edge_lab import korea
+    from edge_lab.ledger import Ledger
+    led = Ledger(tmp_path / "l.sqlite")
+    assert korea.new_markets(led, [{"market": "KRW-BTC"}], [{"market": "KRW-BTC"}], NOW) == []  # primera lectura
+    assert korea.new_markets(led, [{"market": "KRW-BTC"}], [], NOW + 1) == []  # lectura vacía: no son bajas ni altas
+    got = korea.new_markets(led, [{"market": "KRW-BTC"}, {"market": "KRW-NEW"}],
+                            [{"market": "KRW-BTC"}, {"market": "KRW-ZZ"}], NOW + 2)
+    assert got == [[NOW + 2, "upbit", "KRW-NEW"]]  # Bithumb venía vacío en la lectura anterior
+    got = korea.new_markets(led, [{"market": "KRW-BTC"}], [{"market": "KRW-BTC"}, {"market": "KRW-ZZ"}, {"market": "KRW-Q"}], NOW + 3)
+    assert got == [[NOW + 3, "bithumb", "KRW-Q"]]
+    assert len(led.kv_get(korea.NEW_MARKETS)) == 2
+    n = [{"published_at": "2026-12-21 19:00:00", "title": "A", "categories": ["안내"], "pc_url": "u"}]
+    assert korea.record_notices(led, n, NOW) == 1 and korea.record_notices(led, n, NOW + 60) == 0
+    assert led.kv_get(korea.NOTICES)[0]["title"] == "A"

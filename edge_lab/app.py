@@ -808,14 +808,14 @@ class App:
             await asyncio.sleep(max(60.0, 600 - (time.time() - t0)))
 
     async def korea_loop(self) -> None:
-        """Etiquetas de riesgo de Upbit y Bithumb, cada 30 minutos (para el vigilante; RESULTS §60)."""
+        """Etiquetas de riesgo de Upbit y Bithumb, mercados nuevos y avisos de Bithumb, cada 10 minutos (§60, §64)."""
         while True:
             try:
                 n = await korea.refresh(self.http, self.ledger)
                 log.debug("Corea: %d monedas con etiqueta", n)
             except Exception as e:  # noqa: BLE001
                 log.warning("Corea: etiquetas no leídas: %s", e)
-            await asyncio.sleep(1800)
+            await asyncio.sleep(600)
 
     async def news_loop(self) -> None:
         """Noticias, anuncios de exchanges y calendario económico, cada 2 minutos."""
