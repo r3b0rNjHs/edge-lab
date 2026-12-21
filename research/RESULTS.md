@@ -1468,3 +1468,40 @@ Las cuatro preguntas:
 3. ¿Poco de verdad? +1,1 % bruto en dos horas en la segunda mitad no es poco: por eso se repite.
 4. ¿Cambia con el tiempo? Solo hay 23 fines de semana; el volumen de los tokens crece y el efecto apareció en otoño.
    **Repetir con la misma regla, sin tocarla, cuando haya 20 fines de semana nuevos (hacia mayo de 2027).**
+
+## 63. Régimen al revés con monedas nuevas (21-12-2026, tarde) — `research/regimen_c.py`
+
+Idea `regimen-contrario` (indicio de §52b elegido a la vista), regla fijada antes (commit «Investigador: regla fijada para
+regimen-contrario»). La misma configuración de §52b sin tocar nada (volatilidad de 20 días frente a su mediana de los 365
+anteriores; en nervioso, contra el signo de 3 días; en tranquilo, a favor del de 20 días; ±1 al día siguiente, igual peso,
+6,5 pb ×1 y 13 pb ×2, funding real), en **otro universo**: los 61 perpetuos USDT de Binance que ya tenían velas en 2021-01
+y no estaban en los 24 de §52b (incluidos los retirados después: LUNA, SRM, BZRX, TOMO…; sin sesgo de supervivencia).
+Mediana de 52 monedas con posición por día. Corte 2023-10-01.
+
+| Táctica (pb al día) | Diseño ×1 | Validación ×1 | Validación ×2 | Entero ×1 | Desde 2025-12 ×1 |
+|---|---|---|---|---|---|
+| **Contrario** | +6,6 (t 0,61) | +1,8 (t 0,29) | −0,5 | +3,5 (t 0,63) | +11,8 (t 1,67) |
+| Interruptor | −16,3 (t −1,45) | +2,1 | −0,0 | −4,3 | +2,6 |
+| Tendencia siempre | −3,8 | +5,6 (t 0,75) | +4,6 | +2,3 | +16,4 (t 1,65) |
+| Reversión siempre | −5,5 | −1,3 | −4,3 | −2,8 | −1,7 |
+
+Criterios: (1) mitades ×1 y ×2 > 0: **no** (×2 en validación −0,5); (2) t ≥ 2 en el entero: **no** (0,63); (3) gana a
+tendencia y a reversión siempre: sí; (4) sin los 10 mejores días de cada mitad: **no** (−9,0 y −5,6 pb). **NO PASA.**
+Por año: 2022 +2,1 · 2023 +11,4 · 2024 −15,9 · 2025 +9,2 · 2026 +11,2 pb/día.
+
+Por régimen (×1, pb por moneda-día; 7.000-34.000 casos por celda):
+
+| | Nervioso diseño | Nervioso validación | Tranquilo diseño | Tranquilo validación |
+|---|---|---|---|---|
+| Reversión (contra 3 días) | **+14,4** | **−2,2** | −15,7 | −0,7 |
+| Tendencia (20 días) | −20,8 | +5,9 | +1,6 | +5,2 |
+
+**Revelación: «el nervio se devuelve» era cosa de 2021-2023.** La reversión tras días nerviosos gana en las dos cestas antes
+de 10-2023 (+15,0 en §52b, +14,4 aquí) y se apaga después (+3,1 y −2,2). Desde finales de 2023 la tendencia de 20 días gana
+lo mismo en días nerviosos que en tranquilos: el régimen ya no elige táctica. Es la misma caducidad que los listados (§33) y
+el calendario (§46), ahora en una regularidad estadística sin noticia detrás: las capitulaciones de 2022 (LUNA, FTX) se
+devolvían; los mercados de 2024-2026 no. Territorio cerrado tras tres pruebas (§52, §52b, §63).
+
+Límites: ejecución al cierre diario sin spread aparte (favorece a todas por igual); las monedas de 2021 son viejas y
+grandes (no dice nada de las pequeñas y nuevas, donde operan las microtransacciones); la cesta «desde 2025-12» (+11,8,
+t 1,67) es un año y no basta para reabrir nada.
