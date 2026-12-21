@@ -193,7 +193,7 @@ Binance, Bybit, MEXC, OKX e Hyperliquid. Kraken sí ofrece perpetuos regulados (
   Pendiente: «A.N. Allnew Investments» (Crypto.com). Si Coinbase sale: comprobar comisiones de sus futuros y si interesa un gemelo.
 - **Riesgo regulatorio (21-12):** la CNMV trata los perpetuos para minoristas como CFD (2:1, sin publicidad). Si algún
   exchange deja de ofrecerlos en España, las estrategias deben poder irse a otro sitio o al contado: por eso los gemelos.
-- Con Kraken también: IBS y VIX en sus perpetuos de acciones e índices, como las X-Perps. **Sí los tiene** (investigador, 20-12,
+- ~~Con Kraken también: IBS y VIX en sus perpetuos de acciones e índices~~: hecho el 20-12 (gemelos `ibs_kr_*`, `vix_kr_soxl`, `rev_kr_tsla` en papel, revisión con los demás gemelos). **Sí los tiene** (investigador, 20-12,
   palanca 4b): 40 perpetuos no cripto en su MTF, entre ellos SOXL, Intel, EWY, SPY y QQQ (spread 3-7 pb). Idea `ibs-kraken`
   (pendiente de código, PR): gemelos en papel de las IBS de Hyperliquid con precios y comisiones de Kraken.
 
