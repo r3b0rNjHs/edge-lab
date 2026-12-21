@@ -98,7 +98,8 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
 3. Módulo de órdenes reales de microtransacciones en OKX Europe (órdenes maker que se ponen, mueven y cancelan), cuando el
    gemelo `market_maker_v10_xp` lleve días midiendo cuántas órdenes se ejecutan de verdad.
 4. Cerrar el tono de noticias con GDELT completo (RESULTS §51, idea `tono-noticias-btc`) → recordatorio el 22-12.
-5. Confirmar §39 (altas de contado en Upbit) cuando la copia termine de bajar el historial de avisos.
+~~5. Confirmar §39 (altas de contado en Upbit) cuando la copia termine de bajar el historial de avisos.~~ Hecho el 21-12 (§63): **NO CONFIRMA** (137 casos nuevos, +0,03 % por operación). s002 y s008 siguen en papel sin tocar; en la revisión del torneo, recordar que su base histórica ya no se sostiene.
+5b. Idea nueva `upbit-alta-corto-24h` (§63: a 24 h el alta de Upbit cae −3,67 %, t −2,07, sin probar): necesita el historial de avisos de Bithumb (recolector) o datos hacia delante. Regla ya fijada en ideas.json.
 
 **Del investigador (apuntado por él o al revisar su PR)**
 - **Avisos de Upbit en minutos (21-12, §56, descartado a +5 min).** (a) `upbit-avisos-segundos`: que el vigilante guarde la hora a la que ve cada aviso de Upbit y el precio del perpetuo en Hyperliquid a 0, +1, +5 y +15 min, para medir nuestra latencia real (código: Claude o un PR); (b) **filtro de riesgo**: no abrir microtransacciones ni largos de sucesos en una moneda con aviso de Upbit en las últimas 24 h (UXLINK −42 % y STMX −26 % en una hora); medirlo sobre las operaciones de papel; (c) revisar con los avisos de 2027 si el primer minuto sigue dando (t 3,7 en 2026, nada antes).

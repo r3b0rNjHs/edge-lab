@@ -1477,3 +1477,40 @@ Las cuatro preguntas:
 3. ¿Poco de verdad? +1,1 % bruto en dos horas en la segunda mitad no es poco: por eso se repite.
 4. ¿Cambia con el tiempo? Solo hay 23 fines de semana; el volumen de los tokens crece y el efecto apareció en otoño.
    **Repetir con la misma regla, sin tocarla, cuando haya 20 fines de semana nuevos (hacia mayo de 2027).**
+
+## 63. Confirmación de §39 con el historial completo de Upbit (21-12-2026) — `research/listing_upbit_confirma.py`
+
+**Regla fijada antes de mirar** (`listado-contado-upbit-confirma`, commit c0e8cc7). Es el mismo método que §39: primer aviso
+de alta de cada moneda en Upbit, sin monedas estables, y precio del perpetuo que ya cotizaba 10 minutos antes. Se entra a los
+2 minutos y se mantiene el largo 1 hora fija. El coste es de 0,20 % por ida y vuelta (0,40 % en el caso ×2). Solo cuentan los
+casos que §39 **no** vio: las altas de Upbit desde enero de 2022 hasta julio de 2026. Para confirmar, todo esto tenía que ser
+positivo, con un t diario de 2 o más y al menos 30 casos.
+
+| Casos nuevos (H = 1 h) | n | media neta ×1 | ×2 | mediana | t diario |
+|---|---|---|---|---|---|
+| todos | 137 | +0,03 % | −0,17 % | −0,46 % | 0,23 |
+| mitad antigua / reciente | 68 / 69 | +0,04 / +0,02 % | — | −0,98 / −0,09 % | 0,25 / 0,07 |
+| con KRW / sin KRW | 97 / 40 | −0,02 / +0,14 % | — | −0,83 / +0,05 % | 0,13 / 0,55 |
+
+**NO CONFIRMA.** El +3,35 % de §39 eran 36 casos de la segunda mitad de 2026, un momento de mercado concreto. Con cuatro años
+y medio de historial, el largo de 1 hora tras un alta en Upbit no da nada después de costes. Se midieron 205 altas nuevas;
+137 tenían perpetuo previo (128 en Binance, 7 en Bybit y 2 en OKX). Por años, 2023 (+1,16 %, n = 11) y 2026 (+0,52 %, n = 28)
+salen en positivo, y 2024 y 2025 en negativo. Es un efecto que va y viene, no una ventaja fija.
+
+**Hallazgo informativo, no comprobado:** a 24 horas, la media es de −3,67 % y la mediana de −7,25 %, con un t de −2,07. A 4
+horas, la media es de −0,45 %. Es decir, la subida del alta se deshace y va más allá. No es una conclusión: se ha visto en
+estos mismos datos y se han mirado cuatro plazos. Queda apuntado como idea nueva, «corto 24 h tras alta en Upbit», con su
+regla, para probarla en datos que no se han usado aquí (las altas de Bithumb y las de Upbit desde hoy).
+
+Qué cambia en lo que está en marcha: nada se toca. s002 (Hyperliquid) y s008 (contado de OKX Europe) siguen en papel, y el
+torneo las juzga con sus reglas fijas. Pero ya no son «el mejor indicio del laboratorio». La lista única lo anota para la
+revisión del torneo.
+
+Cuatro preguntas antes de descartar el largo de 1 hora:
+1. ¿Otra estrategia? Sí: el lado contrario a 24 horas (idea nueva). También s009 (corto tras una etiqueta de riesgo de Upbit),
+   que es otro suceso distinto.
+2. ¿Dato o señal? Sí. Un alta en Upbit mueve el precio en los primeros minutos; sirve de aviso para las microtransacciones
+   (evitar o ensanchar en esa moneda). Ya lo cubre en parte el bloque «ETIQUETAS DE COREA» del vigilante.
+3. ¿Poco de verdad? +0,03 % por operación con costes de 0,20 % es cero, a cualquier escala.
+4. ¿Cambia con el tiempo? Puede: 2026 sale positivo. Por eso s002 y s008 siguen en papel hacia delante. Si el torneo las
+   aprueba con datos nuevos, contará eso y no este historial.
