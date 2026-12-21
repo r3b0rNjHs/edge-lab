@@ -149,6 +149,23 @@
         "exchange": "hyperliquid",
         "max_abiertas": 5
       }
+    },
+    {
+      "familia": "sucesos",
+      "regla": "ideas.json upbit-alta-corto-24h, parte (b): papel hacia delante con reglas fijas del torneo para sucesos. Fijada el 21-12-2026 antes de ver ningún suceso nuevo.",
+      "id": "s010",
+      "fecha": "2026-12-21",
+      "idea": "§63-§64: tras un alta de contado en Upbit la subida se deshace y sigue cayendo (Upbit −3,7 % a 24 h; Bithumb +1,6 % para el corto, t 1,57). Corto de la hora 1 a la 24, en Hyperliquid, con stop de catástrofe del 30 % (por el −106 % visto, no para mejorar la media).",
+      "params": {
+        "fuente": "upbit",
+        "tipo_upbit": "alta",
+        "lado": "corto",
+        "entrada_h": 1,
+        "plazo_h": 23,
+        "stop": 0.3,
+        "exchange": "hyperliquid",
+        "max_abiertas": 5
+      }
     }
   ]
 }
