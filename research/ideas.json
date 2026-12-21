@@ -1114,6 +1114,17 @@
       "donde": "research/tokens_finde.py · RESULTS §62",
       "estado": "probada",
       "resultado": "NO PASA (§62): «seguir» +0,71 % neto en oct-dic (t 1,17) pero −0,39 % en jul-oct; «corregir» pierde siempre. 23 fines de semana. Repetir sin tocar la regla con 20 fines de semana nuevos (~mayo 2027)."
+    },
+    {
+      "id": "listado-contado-upbit-confirma",
+      "fecha": "2026-12-21",
+      "familia": "sucesos",
+      "origen": "Siguiente paso fijado en RESULTS §39 (17-12): confirmar con el resto del historial de Upbit (H = 1 h) cuando el recolector lo completara. Completo el 20-12 (846 avisos, upbit_estado done).",
+      "idea": "El largo de 1 h tras un alta de contado en Upbit (§39, +3,35 % con 36 casos) ¿se sostiene en las altas que §39 no vio?",
+      "regla": "Mismo método que research/listing_spot.py (primer aviso de alta de cada moneda en Upbit, sin estables; precio del perpetuo que ya cotizaba 10 min antes: Binance, Bybit u OKX; entrada a los 2 min; largo 1 h; coste 0,20 % ida y vuelta, ×2 0,40 %). Casos nuevos = las altas de Upbit anteriores a las 48 más recientes hasta el 17-12-2026 (las que vio §39). H fija = 1 h, sin elegir nada. CONFIRMA si en los casos nuevos: media neta ×1 > 0 y ×2 > 0, mediana > 0, t sobre medias diarias ≥ 2 y ≥ 30 casos medidos. Informativo: por mitades de fecha, con y sin KRW, y 15 min, 4 h y 24 h. Si confirma: proponer la variante en papel de Upbit en Hyperliquid (ya existe s002) como candidata al director cuando cumpla el torneo; si no: §39 queda como indicio de Binance solo.",
+      "donde": "research/listing_upbit_confirma.py · RESULTS §63",
+      "estado": "pendiente",
+      "resultado": null
     }
   ]
 }
