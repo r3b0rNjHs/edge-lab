@@ -618,6 +618,60 @@
       "moneda": "XDP-USDT",
       "horas": 24,
       "motivo": "Segundo salto brusco en una moneda pequeña en 6 horas: el stop de una compra de la v10_spot en XDP se ejecutó a -10,3 % (lo normal es -1,2 %), igual que en CP a la 01:15; 24 h sin abrir en XDP. Solo la v10_spot opera XDP."
+    },
+    {
+      "id": "a070",
+      "ts": "2026-12-21T07:20:47Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v4",
+      "moneda": "XDP-USDT-SWAP",
+      "horas": 24,
+      "motivo": "XDP-USDT-SWAP dio un salto brusco y el stop de una compra se ejecutó a -10,4 % (lo normal es ±0,1 %), igual que XDP spot a las 06:47; en 7 días XDP resta en todas las variantes que lo operan: 24 h sin abrir en XDP."
+    },
+    {
+      "id": "a071",
+      "ts": "2026-12-21T07:20:47Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10",
+      "moneda": "XDP-USDT-SWAP",
+      "horas": 24,
+      "motivo": "XDP-USDT-SWAP dio un salto brusco y el stop de una compra se ejecutó a -10,4 % (lo normal es ±0,1 %), igual que XDP spot a las 06:47; en 7 días XDP resta en todas las variantes que lo operan: 24 h sin abrir en XDP."
+    },
+    {
+      "id": "a072",
+      "ts": "2026-12-21T07:20:47Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v12",
+      "moneda": "XDP-USDT-SWAP",
+      "horas": 24,
+      "motivo": "XDP-USDT-SWAP dio un salto brusco y el stop de una compra se ejecutó a -10,4 % (lo normal es ±0,1 %), igual que XDP spot a las 06:47; en 7 días XDP resta en todas las variantes que lo operan: 24 h sin abrir en XDP."
+    },
+    {
+      "id": "a073",
+      "ts": "2026-12-21T07:20:47Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v3",
+      "moneda": "XDP-USDT-SWAP",
+      "horas": 24,
+      "motivo": "XDP-USDT-SWAP dio un salto brusco y el stop de una compra se ejecutó a -10,4 % (lo normal es ±0,1 %), igual que XDP spot a las 06:47; en 7 días XDP resta en todas las variantes que lo operan: 24 h sin abrir en XDP."
+    },
+    {
+      "id": "a074",
+      "ts": "2026-12-21T07:20:47Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v5",
+      "moneda": "XDP-USDT-SWAP",
+      "horas": 24,
+      "motivo": "XDP-USDT-SWAP dio un salto brusco y el stop de una compra se ejecutó a -10,4 % (lo normal es ±0,1 %), igual que XDP spot a las 06:47; en 7 días XDP resta en todas las variantes que lo operan: 24 h sin abrir en XDP."
+    },
+    {
+      "id": "a075",
+      "ts": "2026-12-21T07:20:47Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v6",
+      "moneda": "XDP-USDT-SWAP",
+      "horas": 24,
+      "motivo": "XDP-USDT-SWAP dio un salto brusco y el stop de una compra se ejecutó a -10,4 % (lo normal es ±0,1 %), igual que XDP spot a las 06:47; en 7 días XDP resta en todas las variantes que lo operan: 24 h sin abrir en XDP."
     }
   ]
 }
