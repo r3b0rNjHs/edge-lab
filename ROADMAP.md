@@ -100,7 +100,7 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
    gemelo `market_maker_v10_xp` lleve días midiendo cuántas órdenes se ejecutan de verdad.
 4. Cerrar el tono de noticias con GDELT completo (RESULTS §51, idea `tono-noticias-btc`) → recordatorio el 22-12.
 ~~5. Confirmar §39 (altas de contado en Upbit) cuando la copia termine de bajar el historial de avisos.~~ Hecho el 21-12 (§63): **NO CONFIRMA** (137 casos nuevos, +0,03 % por operación). s002 y s008 siguen en papel sin tocar; en la revisión del torneo, recordar que su base histórica ya no se sostiene.
-~~5b. Idea nueva `upbit-alta-corto-24h`: probar en Bithumb.~~ Hecho el 21-12 (§64): NO PASA (t 1,57; peor −106 %), pero la dirección se repite. s010 en papel (corto h1→h24 tras alta en Upbit, stop 30 %) y grabador de altas y avisos de Corea cada 10 min (korea.py; falta desplegar).
+~~5b. Idea nueva `upbit-alta-corto-24h`: probar en Bithumb.~~ Hecho el 21-12 (§64): NO PASA (t 1,57; peor −106 %), pero la dirección se repite. s010 en papel (corto h1→h24 tras alta en Upbit, stop 30 %) y grabador de altas y avisos de Corea cada 10 min (korea.py; desplegado y comprobado el 21-12: 934 mercados de Upbit, 502 de Bithumb, 5 avisos).
 5c. Hacia el 15-03-2027: repetir §64 con las altas de Corea grabadas hacia delante (`korea.new_markets`, ≥ 30 casos), con la misma regla. Y valorar en las microtransacciones no ponerse largo el primer día tras un alta en Corea (§64, pregunta 1).
 
 **Del investigador (apuntado por él o al revisar su PR)**
