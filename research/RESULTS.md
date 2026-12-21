@@ -1301,6 +1301,40 @@ minuto (y solo en 2026: la mitad 1 no da t ≥ 1 ni entrando en el minuto 0); a 
 no queda nada. El vigilante mira Upbit cada 2 min: llega tarde por construcción. Hay servicios de pago que venden la
 detección en ≤ 1 s: es una carrera de latencia que perderíamos con un VPS pequeño y sondeo HTTP.
 
+## 57. Funding extremo con stop de catástrofe (21-12-2026) — `research/funding_stop.py`
+
+Regla fijada antes (ideas.json `funding-extremo-stop`, commit 2387481). La regla de `funding_extreme` (§32: funding ≥ 0,2 %
+por 8 h, en contra del lado que paga, 72 h) con un stop S del 10, 20 o 30 % mirado con el máximo y el mínimo de cada vela de
+1 h, saliendo a −S − 0,5 % (o a la apertura si ya abre peor). 102 perpetuos USDT de OKX con ≥ 5 M$, 15-09 a 21-12-2026:
+**132 sucesos en 63 días** (2,1 por día con suceso; hasta 10 el mismo día: van en ráfagas). Dentro de la posición, el peor
+movimiento en contra tiene mediana 7,7 %, p90 34,8 % y máximo 85,5 % (O, 03-12).
+
+| Mitad | Sin stop | S = 10 % | S = 20 % | S = 30 % |
+|---|---|---|---|---|
+| 1 (n = 73) | +2,48 %, peor −57,8 % | +0,88 %, peor −10,7 % (27 saltos) | +0,26 %, −20,7 % | +1,49 %, −30,6 % |
+| 2 (n = 59) | +2,41 %, peor −56,8 % | +0,12 %, −10,9 % | +4,83 %, −20,9 % | +3,85 %, −30,7 % |
+| Todo (132) | +2,45 % (t diario +0,51) | +0,54 % | +2,30 % | +2,55 % (t +0,30) |
+
+- 1 → 2: elegida S = 30 %; en la mitad 2 mejora la media (+2,41 → +3,85 %), la peor (−56,8 → −30,7 %) y sigue mejorando sin
+  el mejor suceso (+1,01 %): cumple.
+- 2 → 1: elegida S = 20 %; en la mitad 1 la media cae (+2,48 → +0,26 %) y sin el mejor suceso empeora (−2,79 %): no cumple.
+
+**NO PASA.** El stop corta la cola (la peor pasa de −58 % a −21/−31 %), pero muchas posiciones que lo tocan se dan la vuelta
+después (es una estrategia de reversión: lo que va en contra a mitad de camino suele volver), y en una mitad eso se come
+toda la mejora. La estrategia base tampoco es firme: t diario +0,51.
+
+Revelación: **en las estrategias de reversión el stop de precio cuesta casi lo mismo que salva**; la cola se controla
+mejor con el tamaño (posición más pequeña en monedas que ya se movieron mucho o con funding más extremo) o con el filtro de
+flujo de s004-s006 (no entrar si la moneda ya va lanzada). Las cuatro preguntas:
+1. ¿Otra estrategia? El stop del 30 % no estropea la media en el total (+2,55 frente a +2,45 %) y reduce la peor a la
+   mitad: para **dinero real**, donde una pérdida del 58 % en una posición duele más que unas décimas de media, puede
+   compensar aunque no pase la regla. Se apunta para cuando funding_extreme opte al director, no antes.
+2. ¿Dato o señal? El movimiento en contra dentro de la posición (p90 35 %) dice que estas monedas siguen lanzadas: el
+   filtro de flujo (s004-s006, ya en el torneo) es la vía para no entrar en ellas.
+3. ¿Poco de verdad? Con 10 posiciones de 10 $ el peor suceso es −5,8 $ sobre 100: el riesgo está acotado por el tamaño.
+4. ¿Cambia con el tiempo? 132 sucesos en 3 meses (OKX solo sirve ~90 días de funding): repetir con más historia cuando la
+   copia lo acumule (las ráfagas hacen que haya pocos días independientes).
+
 ## 58. ¿Avisa Binance antes que OKX en las monedas de las microtransacciones? (21-12-2026) — `research/binance_aviso.py`
 
 Regla fijada antes (ideas.json `binance-aviso-mm`, commit 9014238). 11 monedas operadas por las microtransacciones que
