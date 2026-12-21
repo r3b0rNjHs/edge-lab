@@ -86,7 +86,7 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
    aviso de Upbit (o con etiqueta de riesgo de Upbit o Bithumb). Medirlo primero con las pérdidas grandes ya registradas.
 2d. ~~**IBS en Kraken**~~: en marcha en papel el 20-12 (seis gemelos: QQQ, Corea, Intel, SOXL, VIX → SOXL y Tesla; `ibs_kraken.py`; revisiones con sus versiones de Hyperliquid). Texto original: **(20-12, palanca 4b, `ibs-kraken`).** Kraken (regulado en España) tiene perpetuos de SOXL, Intel, Corea,
    SPY y QQQ: los mismos de las IBS que solo tenían sitio en Hyperliquid. Gemelos en papel, como los de X-Perps.
-2e. **Comisión de contado de OKX Europe por grupo de pares (palanca 2b, abajo):** código hecho el 20-12 (`okx-comprobar`
+2e. ~~**Comisión de contado de OKX Europe por grupo de pares**~~: hecho el 21-12. Todos los pares en USDC y USDT pagan 0,10 % maker y 0,20 % taker (grupo 12), la mitad de lo simulado; aplicado al gemelo de contado y a s007/s008. Texto original: código hecho el 20-12 (`okx-comprobar`
    enseña los grupos y la comisión de BTC, ETH, SOL, DOGE y PEPE en USDC). **Falta:** que el usuario lo lance en el VPS y, si
    los pares salen más baratos, poner esas comisiones en el gemelo de contado y en s007/s008 (apuntándolo en el registro).
 2f. ~~El investigador repetía estudios~~: hecho el 20-12. No veía sus PR sin fusionar; ahora sus instrucciones y su tarea
@@ -370,6 +370,7 @@ compra en la rejilla y comisión reservada en la deriva del CME.
 
 ## Hecho recientemente
 
+- **21-12: comisiones reales del contado de OKX Europe.** Los pares en USDC y USDT son del grupo 12 de la cuenta: 0,10 % maker y 0,20 % taker (no 0,20/0,35 %). Gemelo de contado de la v10 y sucesos s007/s008 cambiados (registro 21-12 01:00). `okx-comprobar` espera entre consultas (OKX limita 5 cada 2 s).
 - **20-12: IBS en los perpetuos de Kraken** (palanca 4b, idea `ibs-kraken`): seis gemelos en papel de las versiones de Hyperliquid (Nasdaq-100, Corea, Intel, SOXL, VIX → SOXL, Tesla), con el libro, el índice, la comisión (0,05 %), el lote y el funding reales de Kraken. Vía regulada desde España (CNMV n.º 4474).
 - **20-12: el vigilante pausa por estrategia.** Su aviso trae el resultado de 7 días de cada estrategia en cada moneda operada en las últimas 24 h (`watcher.coin_table`), y sus instrucciones le piden pausar una moneda solo en las estrategias que pierden en ella (salvo desplome o retirada).
 - **20-12: Microtransacciones v12 en papel** (pedida por el usuario): la v10 con freno de volatilidad (no abre si algún minuto de la última media hora tuvo un rango ≥ 3 %; velas de 1 min de OKX cada minuto; sin velas recientes no abre). RESULTS §54-§55, idea `mm-v12-freno`, revisión 19-01.

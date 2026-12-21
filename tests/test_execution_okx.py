@@ -111,7 +111,8 @@ def test_xperp_scanner_uses_lower_volume_rule(tmp_path):
     assert sc.KEY == "market_maker_v10_xp.scanner" and sc.ledger.kv_get("market_maker_v2.scanner") is None
 
 
-def test_check_flags_withdraw_permission_and_real_falls_back(tmp_path):
+def test_check_flags_withdraw_permission_and_real_falls_back(tmp_path, monkeypatch):
+    monkeypatch.setattr(OkxEuExecutor, "FEE_PAUSE", 0.0)
     class Priv(FakeOkx):
         def __init__(self, perm):
             super().__init__()

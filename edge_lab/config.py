@@ -91,8 +91,8 @@ class Settings:
             perp_maker_fee=float(env("EDGE_PERP_MAKER_FEE", "0.0002")),
             perp_taker_fee=float(env("EDGE_PERP_TAKER_FEE", "0.0005")),
             # las de la cuenta del usuario, nivel Lv1 (leídas con `okx-comprobar` el 18-12-2026)
-            spot_eea_maker_fee=float(env("EDGE_SPOT_EEA_MAKER_FEE", "0.0020")),
-            spot_eea_taker_fee=float(env("EDGE_SPOT_EEA_TAKER_FEE", "0.0035")),
+            spot_eea_maker_fee=float(env("EDGE_SPOT_EEA_MAKER_FEE", "0.0010")),
+            spot_eea_taker_fee=float(env("EDGE_SPOT_EEA_TAKER_FEE", "0.0020")),
             spot_fee=float(env("EDGE_SPOT_FEE", "0.001")),
             night_instruments=_csv(env("EDGE_NIGHT_INSTRUMENTS", "BTC-USDT-SWAP,ETH-USDT-SWAP")),
             trend_universe=_csv(

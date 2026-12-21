@@ -68,6 +68,7 @@ def round_to(x: float, step: float) -> float:
 
 class OkxEuExecutor(HlExecutor):
     VENUE = "OKX Europe"
+    FEE_PAUSE = 0.5  # segundos entre consultas de comisión por par (OKX limita 5 cada 2 s)
 
     def __init__(self, ledger: Ledger, http: httpx.AsyncClient, data_dir: Path, mode: str = "ensayo",
                  key: str | None = None, secret: str | None = None, passphrase: str | None = None,
@@ -354,6 +355,7 @@ class OkxEuExecutor(HlExecutor):
                 out.append((True, f"comisiones de {name}: no se pudieron leer ({str(e)[:80]})"))
         # contado, par a par: los grandes y uno pequeño de los que mira el gemelo de contado
         for inst in ("BTC-USDC", "ETH-USDC", "SOL-USDC", "DOGE-USDC", "PEPE-USDC"):
+            await asyncio.sleep(self.FEE_PAUSE)  # OKX limita esta consulta (5 cada 2 s)
             try:
                 f = (await self._private("GET", "account/trade-fee", params={"instType": "SPOT", "instId": inst}))[0]
                 mk, tk = abs(float(f.get("maker") or 0)), abs(float(f.get("taker") or 0))

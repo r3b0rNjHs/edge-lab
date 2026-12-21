@@ -78,6 +78,7 @@ CHANGES: list[tuple[str, tuple[str, ...], str]] = [
     ("2026-12-16 12:00", _MM_RUNNING, "ejecución parcial de las órdenes (e6e8a20; desplegada ~13:00)"),
     ("2026-12-18 20:55", _MM_RUNNING + ("market_maker_v10", "market_maker_v10_xp"), "laboratorio caído ~1 h (≈ 20:55-21:55 UTC, import asyncio en main): sin operar ni vigilar lo abierto; no es un cambio de reglas (6319d52)"),
     ("2026-12-18 23:00", ("market_maker_v10_spot",), "comisiones reales de contado de la cuenta (0,20 % maker, 0,35 % taker) en vez de las prudentes 0,10/0,15 % de la primera hora; contar desde aquí"),
+    ("2026-12-21 01:00", ("market_maker_v10_spot",), "comisión real de contado por grupo de pares (también los sucesos s007/s008): todos los pares en USDC y USDT son del grupo 12 de la cuenta (0,10 % maker, 0,20 % taker), no la general de 0,20/0,35 % (okx-comprobar e instruments de eea.okx.com, 21-12); contar desde aquí"),
 ]
 
 # Datos grabados: desde cuándo hay cada cosa (para saber qué periodo puede usar un estudio)
