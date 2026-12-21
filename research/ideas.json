@@ -956,10 +956,11 @@
       "familia": "régimen",
       "origen": "investigador",
       "idea": "Darle la vuelta al interruptor de régimen: reversión (contra 3 días) cuando la moneda está nerviosa y tendencia (20 días) cuando está tranquila. Salió de la prueba fallida de regimen-volatilidad: positivo en las dos mitades pero t < 2.",
-      "regla": null,
-      "donde": "research/regimen.py (fila «contrario»)",
-      "estado": "pendiente",
-      "resultado": "Indicio (§52): +2,8 / +8,5 pb/día ×1 (t 0,27 / 1,28). Como se eligió viendo el resultado, necesita datos nuevos: otro universo (perpetuos de Hyperliquid u OKX que no estén en los 24) o los meses que vengan, con regla fijada antes."
+      "regla": "Datos nuevos (otro universo), configuración de §52b sin tocar: volatilidad de 20 días frente a su mediana de los 365 anteriores; en nervioso, contra el signo de 3 días; en tranquilo, a favor del signo de 20 días; ±1 al día siguiente, cartera de igual peso, 6,5 pb por unidad de cambio (×1) y 13 pb (×2), funding real. Universo: TODOS los perpetuos USDT de Binance con archivo de velas diarias de 2021-01 (existían al empezar; incluye los retirados después) que NO están en los 24 de §48/§52b, sin estables ni índices (USDC, BUSD, TUSD, BTCDOM, DEFI, BTCST). Fechas 2021-01-01 → 2026-11-30, corte 2023-10-01 como en §52b. PASA si: (1) neto ×1 > 0 en las dos mitades y ×2 > 0 en las dos; (2) t ≥ 2 en el periodo entero ×1; (3) gana a «tendencia siempre» y a «reversión siempre» en el periodo entero ×1; (4) sigue > 0 ×1 en las dos mitades quitando los 10 mejores días de cada una (colas). Si pasa, sigue siendo indicio para papel (una sola configuración ya elegida a la vista en §52b) y se propone como prueba hacia delante; si no pasa, descartada.",
+      "donde": "research/regimen_c.py",
+      "estado": "probando",
+      "resultado": "Indicio (§52): +2,8 / +8,5 pb/día ×1 (t 0,27 / 1,28). Como se eligió viendo el resultado, necesita datos nuevos: otro universo (perpetuos de Hyperliquid u OKX que no estén en los 24) o los meses que vengan, con regla fijada antes.",
+      "fecha_regla": "2026-12-21"
     },
     {
       "id": "ibs-kraken",
