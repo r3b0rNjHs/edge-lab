@@ -990,9 +990,9 @@
       "origen": "investigador (§53b, 20-12 tarde: el movimiento tras un aviso de Upbit está en la primera hora; mañana del 21-12)",
       "idea": "Corto en los minutos siguientes a un aviso de Upbit (유의 촉구, 유의 종목 지정, 거래지원 종료), entrando 2-5 min después (lo que tarda el vigilante, que mira Upbit cada 2 min), con velas de 1 min de Binance.",
       "regla": "research/upbit_minutos.py. Sucesos: los mismos de §53b (upbit_retiradas_corto.sucesos: avisos «유의 촉구», «유의 종목 지정» sin «기간 연장» ni «해제», «거래지원 종료» con sus exclusiones, desde 2020-01-01, una vez por moneda y tipo cada 7 días), con perpetuo USDT de Binance. Velas de 1 min de Binance (archivos diarios de data.binance.vision). Entrada: corto a la apertura de la primera vela de 1 min que empieza 5 min o más después de la hora de publicación de Upbit (first_listed_at): lo que tarda el vigilante (mira cada 2 min) más margen. Salida al cierre a H ∈ {15, 60, 240} min desde la entrada. Resultado = −movimiento − costes: ×1 = 20 pb ida y vuelta, ×2 = 40 pb; sin funding (≤ 4 h, a lo sumo una liquidación). Configuraciones (contadas): 4 grupos (aviso, vigilancia, retirada y todos) × 3 plazos = 12. Corte por la mediana de la fecha; la mejor (media neta ×1) de una mitad se prueba sin tocar en la otra, en los dos sentidos. Pasa si en las DOS: media neta > 0 con ×1 y ×2, mediana > 0, t ≥ 2 sobre la media de cada día, ≥ 30 sucesos en la mitad de prueba y ninguna moneda > 30 % de la ganancia. Con menos de 30 sucesos por mitad, como mucho «indicio». Informativo (no decide): la misma salida entrando a +0, +2, +10 y +30 min (cuánto se pierde por llegar tarde), la deriva de los 60 min ANTES del aviso (fuga) y 2025-2026 aparte. Si pasa: variante de la familia sucesos con fuente upbit (necesita el tipo «aviso» en la fuente: código, PR).",
-      "donde": "research/upbit_minutos.py",
-      "estado": "probando",
-      "resultado": null
+      "donde": "research/upbit_minutos.py · RESULTS §56",
+      "estado": "descartada",
+      "resultado": "RESULTS §56: NO PASA. 123 avisos con velas de 1 min de Binance, corte 26-02-2026 (61/62). Elegida en la 1.ª mitad: vigilancia 240 min → en la 2.ª +1,06 % ×1 / +0,86 % ×2, mediana +0,23 %, t 1,43, n 30, una moneda el 56 % de la ganancia. Elegida en la 2.ª: aviso 240 min → en la 1.ª −1,66 %, t −1,11, n 28. Todos a +5 min: bruto −0,05 % (15 min), +0,01 % (60 min), mediana 0,00 %. Informativo: entrando en el primer minuto (+0) bruto +1,32 % a 15 min (mediana +0,54 %, n 123), neto +0,38 % (t 0,3) y +1,85 % (t 3,7) por mitades; a +2 min +0,09 / +0,19 %; a +5 min nada. Deriva 60 min antes −0,70 % (mediana 0). Cuatro preguntas: (1) ¿Otra estrategia? Solo una de latencia de segundos (detectar el aviso en < 1 min): servicios de pago venden la detección en ≤ 1 s, así que es una carrera que perdería un VPS pequeño con sondeo HTTP; queda medir nuestra latencia real hacia delante (`upbit-avisos-segundos`). (2) ¿Dato o señal? Sí: como filtro de riesgo (no abrir microtransacciones ni largos de sucesos en una moneda con aviso de Upbit en las últimas 24 h; las colas de UXLINK −42 % o STMX −26 % en una hora son las que hunden las microtransacciones); y como dato del cerebro. (3) ¿Poco en euros o poco de verdad? Poco de verdad a +5 min: mediana 0 y media ≈ 0 en bruto. (4) ¿Cambia con el tiempo? Upbit avisa más desde 2025 y en 2026 el primer minuto sí daba (t 3,7): si alguna vez llega un canal de avisos más rápido (websocket oficial o el propio VPS en Asia), revisar."
     },
     {
       "id": "upbit-avisos-rebote",
@@ -1036,6 +1036,17 @@
       "regla": "Misma lógica y parámetros que la v10 salvo el freno (3 % · 30 min, velas de 1 min de OKX bajadas cada minuto para las monedas elegidas; sin velas recientes no abre). Se juzga con las reglas del README de las microtransacciones (≥ 30 días, ≥ 200 operaciones completas, gana tras comisiones). Expectativa fijada (de §55): menos operaciones que la v10 (≈ 40 % menos) y menos días con pérdidas grandes (peor día de la v12 mejor que el de la v10 en los mismos días); en ganancia total, que §55 no le daba ventaja en la v10, sin expectativa. Informativo: frente a la v10 y la v4 en los mismos días, y cuántos segundos frena por moneda agitada.",
       "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV12) · edge_lab/app.py (brake_bars)",
       "estado": "papel",
+      "resultado": null
+    },
+    {
+      "id": "upbit-avisos-segundos",
+      "fecha": "2026-12-21",
+      "familia": "sucesos",
+      "origen": "investigador (§56: el golpe de un aviso de Upbit dura 1-2 min)",
+      "idea": "Medir hacia delante nuestra latencia real con los avisos de Upbit: cuándo publica Upbit (first_listed_at), cuándo lo ve el vigilante y el precio del perpetuo en Hyperliquid en cada momento (0, ver, +1, +5, +15 min). Si el VPS lo viera en < 60 s de forma habitual (sondeo cada 10-15 s de la API de avisos, dentro de sus límites), el corto en el primer minuto sería operable. Sin prueba histórica de la latencia: hacia delante pura.",
+      "regla": null,
+      "donde": null,
+      "estado": "pendiente",
       "resultado": null
     }
   ]
