@@ -600,6 +600,15 @@
       "moneda": "BTW-USDT-SWAP",
       "horas": 24,
       "motivo": "BTW se ha vuelto salvaje: ha caído un 25 % en 3 horas con velas de 15 minutos que se mueven un 15 %, y el stop de la v11 salió a -10 % (lo normal es ±0,1 %), lo que la llevó a su freno: 24 h sin abrir en BTW para que no le pase lo mismo a esta variante."
+    },
+    {
+      "id": "a068",
+      "ts": "2026-12-21T01:15:46Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10_spot",
+      "moneda": "CP-USDT",
+      "horas": 24,
+      "motivo": "CP dio un salto brusco y el stop de una compra de la v10_spot se ejecutó a -10,4 % (lo normal es -1,2 %), y en 7 días CP ya le resta -2,92 €: el stop no protege en esta moneda ahora; 24 h sin abrir en CP."
     }
   ]
 }
