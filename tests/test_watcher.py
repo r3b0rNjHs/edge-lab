@@ -264,3 +264,17 @@ def test_korea_records_new_markets_and_bithumb_notices(tmp_path):
     n = [{"published_at": "2026-12-21 19:00:00", "title": "A", "categories": ["안내"], "pc_url": "u"}]
     assert korea.record_notices(led, n, NOW) == 1 and korea.record_notices(led, n, NOW + 60) == 0
     assert led.kv_get(korea.NOTICES)[0]["title"] == "A"
+
+
+def test_apuntar_records_a_task_without_touching_anything(tmp_path):
+    """La acción «apuntar» del vigilante solo guarda la tarea (para la lista única); no necesita estrategia."""
+    from datetime import datetime, timezone
+
+    from edge_lab.ledger import Ledger
+    led = Ledger(tmp_path / "l.sqlite")
+    a = {"id": "a050", "ts": datetime.fromtimestamp(NOW, timezone.utc).isoformat(), "accion": "apuntar",
+         "motivo": "AXIS falla siempre a las 21 h: mirarlo"}
+    assert W.check(a, {}, NOW) is None
+    assert "tarea" in W.apply(a, {}, led, None, None, NOW)
+    assert led.kv_get(W.TASKS) == [[NOW, "a050", "AXIS falla siempre a las 21 h: mirarlo"]]
+    assert W.check({**a, "motivo": ""}, {}, NOW) == "sin motivo"

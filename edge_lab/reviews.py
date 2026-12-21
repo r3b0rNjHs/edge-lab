@@ -23,6 +23,8 @@ REVIEWS: list[tuple[date, str, str]] = [
     (date(2026, 12, 28), "🇪🇺 ¿Microtransacciones en las X-Perps de OKX Europe (vía regulada)? Spreads de una semana "
      "(regla fijada el 18-12 en ideas.json, mm-xperps: ≥ 3 monedas con spread ≥ 12 pb en ≥ 30 % de las fotos)",
      "python research/xperp_spreads.py"),
+    (date(2027, 1, 2), "🟡 ¿Sigue llegando Binance tras su cierre en España (31-12)? Avisos de altas y archivos públicos "
+     "desde el VPS (palanca 1, 21-12)", "pm2 logs edge-lab (buscar «binance») · python research/externos.py"),
     (date(2027, 1, 6), "🧠 Cerebro con la grabadora ampliada (~20 días): la prueba que cuenta de la fase 2 con libro",
      "python research/recorder_coverage.py · python research/brain_build.py grabadora · "
      "python research/brain_train.py --fuente grabadora · python research/mm_entry_book.py (la que cuenta)"),

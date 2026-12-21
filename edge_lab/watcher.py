@@ -39,7 +39,9 @@ ACTIONS = {
     "cerrar": "cierra a mercado la posición en papel de esa moneda",
     "parar_real": "parada de emergencia del dinero real (solo el usuario la quita con /reanudar)",
     "avisar": "solo manda el mensaje al usuario",
+    "apuntar": "propone una tarea para la lista única del ROADMAP (no cambia nada; el investigador la pasa allí)",
 }
+TASKS = "watcher.tasks"  # tareas propuestas por el vigilante: [[ts, id, motivo]] (las recoge el investigador)
 COIN_PAUSES = "watcher.coin_pauses"  # {estrategia: {moneda: hasta}}: las pausas por moneda sobreviven a los reinicios
 RESTART_LIMIT = 3       # más de 3 reinicios en una hora con la misma versión (los despliegues no cuentan)
 NOISE = ("radar de Hyperliquid",)  # errores de fuentes externas que no merecen despertar a nadie
@@ -207,7 +209,7 @@ def check(a: dict, strategies: dict, now: float) -> str | None:
         return "sin fecha válida o demasiado vieja"
     if not str(a.get("motivo") or "").strip():
         return "sin motivo"
-    if kind in ("avisar", "parar_real"):
+    if kind in ("avisar", "parar_real", "apuntar"):
         return None
     s = strategies.get(a.get("objetivo"))
     if s is None or not hasattr(s, "paused"):
@@ -251,6 +253,9 @@ def apply(a: dict, strategies: dict, ledger, market, executor, now: float) -> st
     if kind == "parar_real":
         executor.halt(f"vigilante: {a['motivo'][:120]}")
         return "dinero real PARADO (quítalo tú con /reanudar)"
+    if kind == "apuntar":
+        ledger.kv_set(TASKS, ((ledger.kv_get(TASKS) or []) + [[now, a.get("id"), a["motivo"][:500]]])[-500:])
+        return "📝 tarea propuesta (el investigador la pasa a la lista única del ROADMAP)"
     return "aviso"
 
 

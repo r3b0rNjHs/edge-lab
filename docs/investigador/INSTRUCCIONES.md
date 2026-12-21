@@ -73,6 +73,10 @@ Antes de marcar algo como `descartada`, responde en su `resultado` a las cuatro 
 de CLAUDE.md (¿otra estrategia?, ¿dato o señal?, ¿poco en euros o poco de verdad?, ¿cambia con el tiempo?) y apunta lo que
 salga en la lista única del ROADMAP.
 
+**Tareas del vigilante (21-12).** En cada tanda, lee `acciones.json` de la rama `acciones` (solo lectura) y pasa a la
+lista única del ROADMAP, en tu PR, cada acción `apuntar` (y cada motivo de `avisar` que pida algo para más adelante) que
+aún no esté allí, con su id (`a0xx`) y fecha. Así nada de lo que encuentra el vigilante se pierde.
+
 No repitas una idea **descartada** salvo que haya un motivo nuevo: en ese caso pasa a «reabierta» y se explica. Si
 llevas varios días en el mismo territorio sin avances, cambia de territorio. Si no hay nada que valga la pena, dilo y
 termina: un día sin propuesta también es un buen resultado.

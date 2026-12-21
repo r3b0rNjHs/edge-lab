@@ -15,6 +15,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 22-12-2026 | Pieza C con una semana grabada; comparar v4 con v10; llenar la memoria del cerebro con la grabadora | `python research/mm_book.py --cada 30 · luego python research/mm_features.py · python research/brain_build.py grabadora · python research/brain_train.py --fuente grabadora · python research/mm_entry_book.py` |
 | 24-12-2026 | 🔁 ¿Microtransacciones en Hyperliquid? Spreads de una semana (regla fijada el 17-12 en ideas.json, mm-hyperliquid: ≥ 3 monedas con spread ≥ 9 pb en ≥ 30 % de las fotos) | `python research/hl_mm_spreads.py` |
 | 28-12-2026 | 🇪🇺 ¿Microtransacciones en las X-Perps de OKX Europe (vía regulada)? Spreads de una semana (regla fijada el 18-12 en ideas.json, mm-xperps: ≥ 3 monedas con spread ≥ 12 pb en ≥ 30 % de las fotos) | `python research/xperp_spreads.py` |
+| 02-01-2027 | 🟡 ¿Sigue llegando Binance tras su cierre en España (31-12)? Avisos de altas y archivos públicos desde el VPS (palanca 1, 21-12) | `pm2 logs edge-lab (buscar «binance») · python research/externos.py` |
 | 06-01-2027 | 🧠 Cerebro con la grabadora ampliada (~20 días): la prueba que cuenta de la fase 2 con libro | `python research/recorder_coverage.py · python research/brain_build.py grabadora · python research/brain_train.py --fuente grabadora · python research/mm_entry_book.py` |
 | 13-01-2027 | 🔁 Microtransacciones v2 (30 días) | `python -m edge_lab analizar market_maker_v2` |
 | 14-01-2027 | 🔁 Microtransacciones v3-v10 y adaptativa (expectativa fijada: v4 > v6 > v5; pares con y sin pausa parecidos; v10 = % por operación de la v4 con 2-3× rentabilidad y caídas; antes/después de la ejecución parcial) + repetir mm_cooldown.py y mm_trend.py | `python -m edge_lab comparar · y analizar market_maker_vN` |
@@ -106,7 +107,8 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
 **Del investigador (apuntado por él o al revisar su PR)**
 - **Avisos de Upbit en minutos (21-12, §56, descartado a +5 min).** (a) `upbit-avisos-segundos`: que el vigilante guarde la hora a la que ve cada aviso de Upbit y el precio del perpetuo en Hyperliquid a 0, +1, +5 y +15 min, para medir nuestra latencia real (código: Claude o un PR); (b) **filtro de riesgo**: no abrir microtransacciones ni largos de sucesos en una moneda con aviso de Upbit en las últimas 24 h (UXLINK −42 % y STMX −26 % en una hora); medirlo sobre las operaciones de papel; (c) revisar con los avisos de 2027 si el primer minuto sigue dando (t 3,7 en 2026, nada antes).
 - **Funding extremo (21-12, auditoría).** Las 8 operaciones se abrieron el 17-12 en la misma ráfaga de funding negativo (cuentan como un solo suceso): BTW −46 % en el largo pese a cobrar +11,4 % de funding. No es un fallo (no tiene stop por diseño), pero la próxima revisión debe contar los sucesos por días, no por operaciones, y valorar un stop de catástrofe como versión nueva (como `desbloqueos-stop`). **Probado el 21-12 (RESULTS §57): no pasa** (en reversión el stop cuesta casi lo que salva). Queda apuntado: cuando funding_extreme opte a dinero real, valorar el stop del 30 % (peor −31 % en vez de −58 %, misma media en el total) y un tamaño menor en monedas ya lanzadas; contar los sucesos por días en su revisión (132 sucesos = 63 días).
-- Palancas 1 (exchanges) y 6 sin revisar desde el 17-12 (la 3 se revisó el 21-12): toca en la próxima tanda.
+- ~~Palancas 1 (exchanges) y 6 sin revisar desde el 17-12~~: revisadas el 21-12 (docs/palancas.md, registro). Sin cambio de exchange. De la 6: acción `apuntar` del vigilante (falta desplegar).
+- **02-01-2027: ¿sigue llegando Binance tras el cierre en España (31-12)?** Desde el VPS: avisos de altas (`events.py`, `news.py`) y archivos públicos (`research/externos.py`). Si falla, la fuente «binance» de s001 y s007 se queda sin sucesos.
 - `pares-con-ancla` (PR 3 fusionado, 18-12): pares solo con un ancla mecánica (token de staking frente a su base, envueltos, índice
   frente a componentes). Necesita precios de esos tokens.
 - ~~Territorio ⬜ «régimen de volatilidad»~~: descartado el 19-12 (§52) y otra vez el 20-12 con otra configuración (§52b).
@@ -129,7 +131,7 @@ nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero 
   AXIS a todas las microtransacciones a la vez, pero para la v10 es su mejor moneda (96 operaciones, +2,67 €) y quien pierde
   ahí es la v11 y otras. Cambiar las instrucciones del vigilante (`docs/investigador/VIGILANTE.md`) para que mire el
   resultado de cada estrategia en esa moneda antes de pausarla. Lo mismo para O, donde la v10 sí pierde.
-- **Las pocas pérdidas grandes de la v10 (19-12).** 342 de 345 operaciones ganan (unos céntimos cada una), pero dos en O
+- ~~**Las pocas pérdidas grandes de la v10 (19-12).**~~ Hecho: tope de pérdida y tiempo NO PASA (§54); freno de volatilidad NO PASA en el historial (§55) pero va en papel como v12 (revisión 17-19/01). 342 de 345 operaciones ganan (unos céntimos cada una), pero dos en O
   (−2,46 € el 16-12 y −1,36 € el 17-12) se comieron unas 120 ganadoras. Probar una versión con tope de pérdida o de
   tiempo por posición (la moneda se escapa y la posición se queda colgada) antes de llevarla a dinero real, con su regla
   fijada antes en ideas.json.

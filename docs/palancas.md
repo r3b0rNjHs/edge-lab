@@ -17,7 +17,7 @@ Las propuestas van de más a menos impacto esperado en la rentabilidad o la auto
 | | Hoy | Alternativas | Estado |
 |---|---|---|---|
 | Papel | OKX en casi todo; Hyperliquid para IBS y Tesla | Binance, Bybit, Bitget, MEXC, Gate | Binance y Bybit responden desde el VPS (200, 17-12) |
-| Dinero real | Hyperliquid (API wallet sin retiro) | Binance, Bybit… | Sin mirar qué permite cada uno a residentes en España (MiCA, futuros) |
+| Dinero real | Hyperliquid (API wallet sin retiro) y **OKX Europe** (cuenta abierta y clave sin retiro atada a la IP del VPS, 18-12; en ensayo) | Kraken (195 perpetuos, MiFID), Coinbase (cuenta pendiente) | Mirado (tabla de abajo, revisada el 21-12) |
 
 **Qué se puede usar desde España (búsqueda del 17-12-2026; casi todo son blogs y comparadores, no la CNMV: verificar
 en el registro de la CNMV/ESMA antes de meter dinero):**
@@ -208,6 +208,7 @@ Fuentes: [cryptoslate](https://cryptoslate.com/hyperliquid-opens-native-lending-
 | Hoy | Hueco |
 |---|---|
 | Investigador dos veces al día; Claude cuando el usuario pregunta | Nadie revisaba las decisiones de base |
+| (21-12) Investigador, vigilante, auditor nocturno, torneo del genoma y Claude | Lo que el vigilante veía solo llegaba a Telegram: ahora tiene la acción `apuntar` y el investigador lo pasa a la lista única |
 
 **Arreglado con este documento** y con el paso «revisar una palanca» en `docs/investigador/INSTRUCCIONES.md`.
 
@@ -225,3 +226,5 @@ Fuentes: [cryptoslate](https://cryptoslate.com/hyperliquid-opens-native-lending-
 | 20-12-2026 (tarde) | 2 | Hyperliquid sin cambios (docs oficiales): 0,045 % / 0,015 % de base, 0,040 % / 0,012 % desde 5 M$ en 14 días, 5-40 % de descuento con HYPE en *staking* (> 10 HYPE: 5 %). Los mercados `xyz:` de acciones e índices (INTC, KR200, EWY…) siguen en **modo crecimiento** con `deployerFeeScale` 1,0 (API `meta`, dex `xyz`): ≈ 0,009 % de taker, lo que ya simula `ibs_hl.py` (con aviso si cambia). Kraken y OKX Europe: los de la tabla | Nada nuevo. Con capital real, 10 HYPE en *staking* (≈ 5 % menos de comisión) solo compensa con mucho volumen: no por ahora |
 | 20-12-2026 | 4 | Kraken (CNMV n.º 4474) tiene 40 perpetuos no cripto en su MTF, sin España vetada: acciones (SOXL, SOXS, Intel, Micron, AMD, Marvell, Samsung, SK Hynix, Sandisk, Nebius, Palantir), ETF de Corea (EWY) y Brasil (EWZ), xStocks (SPY, QQQ, oro GLD, Tesla, Nvidia, Apple, Google, Meta, Amazon, Coinbase, MSTR, Circle, Robinhood), materias primas (oro, plata, cobre, WTI, Brent, gas) y divisas (EUR, GBP, CHF). Domingo 20-12: spread 3-7 pb (EWY 22 pb), volumen 7 k-1 M$/día. Son los mismos subyacentes de las IBS de Hyperliquid (Intel, Corea, SOXL, SMH≈SOXL) y podrían esquivar el bloqueo PRIIPs de Interactive Brokers (a confirmar) | 4b: gemelos en papel de las IBS en los perpetuos de Kraken (idea `ibs-kraken`) |
 | 21-12-2026 | 3 | Latencia de los avisos de Upbit (de §56: el movimiento dura 1-2 min). Upbit no documenta un canal de avisos en tiempo real (su websocket es de precios y cuenta); el vigilante sondea su API de avisos cada 2 min. Hay servicios de pago que dicen detectar los anuncios en ≤ 1 s (no verificado). Palancas 1 y 6 siguen sin revisar desde el 17-12 | `upbit-avisos-segundos`: registrar hacia delante cuándo ve el vigilante cada aviso frente a `first_listed_at` y el precio en Hyperliquid en ese momento. Sin datos de latencia real, no gastar más en la velocidad |
+| 21-12-2026 | 1 | Recuento por API: 274 X-Perps y 1.257 pares de contado en OKX Europe, 195 perpetuos en Kraken y 235 en Hyperliquid, como el 18-19/12. **Bybit EU** sigue sin perpetuos (MiFID II pedido en 09-2025, sin aprobar). **Hyperliquid**: sin licencia; su grupo de presión pide a la UE que los perpetuos vayan por MiFID (revisión de MiCA, 10-2026): riesgo regulatorio igual. **Binance cierra cuentas españolas el 31-12**: no nos afecta como cuenta, pero sí como fuente (avisos de altas, archivos públicos): comprobar el 02-01-2027 que el VPS (Francia) sigue leyéndolos | Comprobación del 02-01-2027 (lista única y calendario); sin cambios de exchange |
+| 21-12-2026 | 6 | Hoy proponen: investigador (2 al día, PR), vigilante (por sucesos, buzón `acciones`), auditor nocturno, torneo del genoma y Claude. **Hueco:** lo que el vigilante veía solo iba a Telegram y se podía perder | Acción `apuntar` del vigilante (guarda la tarea) y el investigador la pasa a la lista única en cada tanda |

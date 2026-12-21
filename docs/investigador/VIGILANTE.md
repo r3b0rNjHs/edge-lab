@@ -39,6 +39,9 @@ hay un motivo concreto y lo puedes explicar en una frase:
 - `reanudar`: solo una pausa tuya anterior, cuando el motivo ya no existe.
 - `parar_real`: solo si hay dinero real en juego y algo pinta mal de verdad.
 - `avisar`: siempre puedes; es lo que haces si no actúas.
+- `apuntar` (21-12): si ves algo que merece una tarea o una idea para más adelante (una moneda que falla siempre igual,
+  un fallo de código, un patrón nuevo), apúntalo con su motivo. No cambia nada; el investigador lo pasa a la lista única
+  del ROADMAP en su siguiente tanda. Al usuario le preocupa perder tareas: si dudas entre avisar y apuntar, apunta.
 
 ## 3. Actuar por el buzón
 
