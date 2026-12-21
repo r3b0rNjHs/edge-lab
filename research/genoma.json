@@ -133,6 +133,22 @@
         "exchange": "okx_eea_contado",
         "max_abiertas": 5
       }
+    },
+    {
+      "familia": "sucesos",
+      "fecha": "2026-12-21",
+      "regla": "ideas.json upbit-riesgo-papel: reglas fijas del torneo para sucesos (≥ 40 sucesos, mediana > 0, t por días ≥ 2 + 0,5·log2(N); retirada con media ≤ 0 o freno). Expectativa fijada el 19-12: media neta > 0 tras 20 sucesos; si en 120 días la media es ≤ 0, se retira.",
+      "id": "s009",
+      "idea": "§53: cuando Upbit pone una moneda en «거래 유의 종목 지정» (moneda de riesgo), corto 24 h en Hyperliquid, sin cubrir.",
+      "params": {
+        "fuente": "upbit",
+        "tipo_upbit": "riesgo",
+        "lado": "corto",
+        "entrada_h": 0,
+        "plazo_h": 24,
+        "exchange": "hyperliquid",
+        "max_abiertas": 5
+      }
     }
   ]
 }
