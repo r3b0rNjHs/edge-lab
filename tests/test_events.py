@@ -381,3 +381,27 @@ def test_okx_eea_spot_buys_at_ask_sells_at_bid_long_only(tmp_path):
     # una moneda sin par en USDC no se opera: cuenta como perdida
     s.process([{"key": "upbit|ZZZ|2", "kind": "upbit", "sym": "ZZZ", "t": T + 3800}], hub.prices, {}, T + 3830)
     assert s.st["missed"] == 1
+
+
+def test_upbit_risk_notices_are_their_own_type():
+    """Upbit «moneda de riesgo» (유의 종목 지정) llega con tipo «riesgo» y solo la quieren las variantes de riesgo (§53)."""
+    from edge_lab.events import parse_upbit, parse_upbit_risk
+    assert parse_upbit_risk("에이프코인(APE) 거래 유의 종목 지정 안내") == ["APE"]
+    assert parse_upbit_risk("카바(KAVA) 거래 유의 종목 지정 기간 연장 안내") == []
+    assert parse_upbit_risk("멀티버스엑스(EGLD) 거래 유의 종목 지정 해제 안내") == []
+    assert parse_upbit_risk("시빅(CVC), 레이(REI) 거래 유의 종목 지정 안내") == ["CVC", "REI"]
+    assert parse_upbit("에이프코인(APE) 거래 유의 종목 지정 안내") == []
+    assert validate_params({"fuente": "upbit", "tipo_upbit": "riesgo", "lado": "corto", "entrada_h": 0,
+                            "plazo_h": 24, "exchange": "hyperliquid"}) == []
+    assert validate_params({"fuente": "upbit", "tipo_upbit": "otro", "lado": "corto", "entrada_h": 0,
+                            "plazo_h": 24}) != []
+    risk = {"kind": "upbit", "tipo": "riesgo", "sym": "APE"}
+    alta = {"kind": "upbit", "tipo": "alta", "sym": "BMT"}
+    old = {"kind": "upbit", "sym": "BMT"}  # sucesos guardados antes del 21-12: eran altas
+    w = EventVariant.wants
+    class S:
+        p = {"fuente": "upbit", "tipo_upbit": "riesgo", "lado": "corto"}
+    class A:
+        p = {"fuente": "upbit", "lado": "largo"}
+    assert w(S, risk) == -1 and w(S, alta) is None and w(S, old) is None
+    assert w(A, alta) == 1 and w(A, old) == 1 and w(A, risk) is None

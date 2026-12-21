@@ -60,11 +60,12 @@ MIN_UNLOCK = 0.002     # desbloqueos menores no se guardan (el umbral mínimo de
 PARAMS: dict[str, tuple] = {
     "fuente": (str, ("funding", "listado", "desbloqueo", "coinbase", "bybit", "upbit")),  # coinbase: moneda nueva en Coinbase;
                                                        # bybit: anuncio de listado de Bybit;
-                                                       # upbit: alta de una moneda en Upbit (§39)
+                                                       # upbit: aviso de Upbit (§39 altas; §53 riesgo)
     "lado": (str, ("largo", "corto", "contra")),       # contra: solo funding, en contra del lado que paga
     "umbral": (float, 0.0005, 0.2),                    # funding: |tasa por 8 h|; desbloqueo: tamaño / maxSupply (≥ 0,002)
     "grupo": (str, ("todos", "insiders", "otros")),    # desbloqueo
     "tipo_listado": (str, ("contado", "perpetuo", "ambos")),  # listado y bybit
+    "tipo_upbit": (str, ("alta", "riesgo")),           # upbit: alta (por defecto) o «moneda de riesgo» (유의 종목 지정)
     "entrada_h": (float, -336.0, 24.0),                # horas respecto al suceso; negativo solo en desbloqueo
     "plazo_h": (float, 0.25, 720.0),                   # horas desde la entrada
     "cubrir_btc": (bool,),
@@ -176,6 +177,15 @@ def parse_upbit(title: str) -> list[str]:
         return []
     head = title.split("안내")[0] if "신규 거래지원 안내" in title else title
     syms = list(dict.fromkeys(re.findall(r"\(([A-Z0-9]{1,15})\)", head)))
+    return [s for s in syms if s not in STABLES and s not in UPBIT_STABLES]
+
+
+def parse_upbit_risk(title: str) -> list[str]:
+    """Aviso de Upbit que pone una moneda «en vigilancia» (거래 유의 종목 지정): sus monedas. No cuentan la prórroga
+    (기간 연장) ni la retirada de la etiqueta (해제). Idea upbit-riesgo-papel (§53)."""
+    if "유의 종목 지정" not in title or "해제" in title or "연장" in title:
+        return []
+    syms = list(dict.fromkeys(re.findall(r"\(([A-Z0-9]{1,15})\)", title.split("유의 종목")[0])))
     return [s for s in syms if s not in STABLES and s not in UPBIT_STABLES]
 
 
@@ -336,14 +346,16 @@ class EventHub:
                             continue
                         seen.add(nid)
                         self.st["upbit_seen"].append(nid)
-                        syms = parse_upbit(a.get("title", ""))
+                        syms, tipo = parse_upbit(a.get("title", "")), "alta"
+                        if not syms:
+                            syms, tipo = parse_upbit_risk(a.get("title", "")), "riesgo"
                         when = a.get("first_listed_at") or a.get("listed_at")
                         if first or not syms or not when:  # la primera lectura solo apunta lo que ya hay
                             continue
                         t = datetime.fromisoformat(when).timestamp()
                         for sym in syms:
                             events.append({"key": f"upbit|{sym}|{nid}", "kind": "upbit", "sym": sym, "t": t,
-                                           "krw": "KRW" in a.get("title", ""), "title": a["title"][:100]})
+                                           "tipo": tipo, "krw": "KRW" in a.get("title", ""), "title": a["title"][:100]})
                     self.st["upbit_seen"] = self.st["upbit_seen"][-300:]
             except Exception as e:  # noqa: BLE001
                 log.info("sucesos: avisos de Upbit no disponibles (%s)", type(e).__name__)
@@ -456,6 +468,9 @@ class EventVariant:
                 return -1 if ev["rate8"] > 0 else 1
         elif ev["kind"] in ("listado", "bybit"):
             if p.get("tipo_listado", "ambos") not in ("ambos", ev["tipo"]):
+                return None
+        elif ev["kind"] == "upbit":
+            if p.get("tipo_upbit", "alta") != ev.get("tipo", "alta"):
                 return None
         elif ev["kind"] == "desbloqueo":
             size = ev["size"].get(p.get("grupo", "todos"), 0.0)
