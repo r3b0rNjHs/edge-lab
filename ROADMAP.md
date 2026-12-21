@@ -99,6 +99,9 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
 5. Confirmar §39 (altas de contado en Upbit) cuando la copia termine de bajar el historial de avisos.
 
 **Del investigador (apuntado por él o al revisar su PR)**
+- **Avisos de Upbit en minutos (21-12, §56, descartado a +5 min).** (a) `upbit-avisos-segundos`: que el vigilante guarde la hora a la que ve cada aviso de Upbit y el precio del perpetuo en Hyperliquid a 0, +1, +5 y +15 min, para medir nuestra latencia real (código: Claude o un PR); (b) **filtro de riesgo**: no abrir microtransacciones ni largos de sucesos en una moneda con aviso de Upbit en las últimas 24 h (UXLINK −42 % y STMX −26 % en una hora); medirlo sobre las operaciones de papel; (c) revisar con los avisos de 2027 si el primer minuto sigue dando (t 3,7 en 2026, nada antes).
+- **Funding extremo (21-12, auditoría).** Las 8 operaciones se abrieron el 17-12 en la misma ráfaga de funding negativo (cuentan como un solo suceso): BTW −46 % en el largo pese a cobrar +11,4 % de funding. No es un fallo (no tiene stop por diseño), pero la próxima revisión debe contar los sucesos por días, no por operaciones, y valorar un stop de catástrofe como versión nueva (como `desbloqueos-stop`).
+- Palancas 1 (exchanges) y 6 sin revisar desde el 17-12 (la 3 se revisó el 21-12): toca en la próxima tanda.
 - `pares-con-ancla` (PR 3 fusionado, 18-12): pares solo con un ancla mecánica (token de staking frente a su base, envueltos, índice
   frente a componentes). Necesita precios de esos tokens.
 - ~~Territorio ⬜ «régimen de volatilidad»~~: descartado el 19-12 (§52) y otra vez el 20-12 con otra configuración (§52b).

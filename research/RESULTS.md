@@ -1269,3 +1269,34 @@ operaciones buenas también pasan por −1 % antes de volver. Con cinco días de
 medir hacia delante en papel (freno y stop como versiones nuevas) y, para las derivas, el tamaño: la v10 pone hasta el
 90 % del capital en una sola moneda.
 
+
+## 56. Corto en los minutos siguientes a un aviso de Upbit (21-12-2026) — `research/upbit_minutos.py`
+
+Idea `upbit-retiradas-minutos` (puerta de §53b), regla fijada antes (commit «Investigador: regla fijada para
+upbit-retiradas-minutos»). Los mismos avisos de §53b (prudencia, vigilancia, retirada), 123 con velas de 1 min del
+perpetuo de Binance; corte 26-02-2026 (61 y 62 sucesos). Corto a la apertura de la primera vela de 1 min que empieza
+≥ 5 min después de la publicación en Upbit; salida a 15, 60 o 240 min; 20 pb (×2: 40 pb). 12 configuraciones.
+
+**No pasa.** Elegida en la 1.ª mitad: vigilancia 240 min (+1,87 %, n 20) → en la 2.ª +1,06 % ×1, +0,86 % ×2, mediana
++0,23 %, t 1,43 (n 30), y el 56 % de la ganancia la pone una moneda. Elegida en la 2.ª: aviso 240 min (+2,85 %, n 12) → en
+la 1.ª −1,66 %, t −1,11 (n 28). Todos juntos a +5 min: −0,42 / −0,10 % a 15 min, −0,40 / +0,02 % a 60 min (bruto: −0,05 %,
++0,01 %, mediana 0,00 %, n 123).
+
+**Llegar tarde (informativo, todos, ×1, mitad 1 | mitad 2):**
+
+| Entrada | 15 min | 60 min | 240 min |
+|---|---|---|---|
+| +0 min (primer minuto) | +0,38 % (t 0,3) · **+1,85 % (t 3,7)** | +0,52 % · +2,30 % (t 3,0) | +1,00 % · +2,03 % (t 2,1) |
+| +2 min | +0,09 % · +0,19 % | +0,04 % · +0,59 % | +0,61 % · +0,40 % |
+| +5 min (la regla) | −0,42 % · −0,10 % | −0,40 % · +0,02 % | +0,09 % · +0,13 % |
+| +10 min | −0,29 % · −0,27 % | +0,27 % · +0,06 % | +0,40 % · +0,02 % |
+| +30 min | −0,30 % · +0,11 % | −0,06 % · +0,17 % | +0,32 % · −0,20 % |
+
+En bruto, entrando en el primer minuto: +1,32 % a 15 min (mediana +0,54 %, n 123); a +5 min, nada. Deriva de los 60 min
+previos: −0,70 % de media (mediana 0,00 %): algo de fuga en unos pocos casos. Colas: UXLINK (−42 %, 09-2025, hackeo) y STMX
+(−26 %) en un lado; AERGO, KERNEL, RVN y KAVA (+11 a +17 % en contra del corto) en el otro.
+
+**Revelación: el golpe de un aviso de Upbit dura uno o dos minutos.** Todo lo que se puede ganar está en el primer
+minuto (y solo en 2026: la mitad 1 no da t ≥ 1 ni entrando en el minuto 0); a los 2 min queda una cuarta parte y a los 5
+no queda nada. El vigilante mira Upbit cada 2 min: llega tarde por construcción. Hay servicios de pago que venden la
+detección en ≤ 1 s: es una carrera de latencia que perderíamos con un VPS pequeño y sondeo HTTP.
