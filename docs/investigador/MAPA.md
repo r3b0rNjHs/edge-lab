@@ -42,7 +42,7 @@ Estado: ⬜ sin explorar · 🔍 explorando · 📄 en papel · ❌ descartado (
 | Desbloqueos de tokens (unlocks) | 📄 en papel (§34) | Presión vendedora antes y después de un desbloqueo grande | calendario público de unlocks |
 | Funding extremo como señal (no como cobro) | 📄 | Un funding muy alto = demasiados largos apalancados: reversión | funding (ya se graba) |
 | Cascadas de liquidaciones | 🔍 | Rebote tras una cascada | grabadora (en papel desde el 14-12) |
-| Pares y arbitraje estadístico entre perpetuos | ❌ (§48) | Dos monedas que se mueven juntas y se separan: la separación suele seguir (pierde antes de costes). Queda «pares con ancla» (staking, envueltos, índices) | velas |
+| Pares y arbitraje estadístico entre perpetuos | ❌ (§48) | Dos monedas que se mueven juntas y se separan: la separación suele seguir (pierde antes de costes). «Pares con ancla» mirado el 22-12: STETH-ETH y JITOSOL en OKX Europe no cubren costes (staking, envueltos, índices) | velas |
 | Estacionalidad intradía de cripto | ❌ (§46) | Horas o días con deriva sistemática: existe en bruto (21-23 h) pero no cubre costes y caducó en 2026 | velas |
 | Régimen de volatilidad | ❌ interruptor (§52 y §52b, dos configuraciones) · ⬜ `regimen-contrario` | Cambiar de táctica según el mercado esté tranquilo o nervioso: el interruptor pierde en las dos pruebas; la tendencia va algo mejor en calma pero no aguanta en otra cesta; al revés (reversión en nervioso) es indicio. Sirve como filtro o para el tamaño | velas |
 | Noticias y sentimiento | 🔍 | Titulares etiquetados (cerebro) | noticias (ya se graban) |

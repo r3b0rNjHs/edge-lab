@@ -835,8 +835,8 @@
       "origen": "investigador (revelación de §48: la correlación no es un ancla)",
       "idea": "Pares solo donde haya un ancla mecánica que obligue al precio a volver: token de staking frente a su base (stETH, wstETH, cbETH frente a ETH; JitoSOL frente a SOL), envueltos (WBTC/cbBTC frente a BTC), o un perpetuo de índice frente a sus componentes en Hyperliquid (xyz:SMH frente a NVDA, AVGO…). Medir cuánto y cuánto tiempo se separan y si la vuelta paga los costes de Hyperliquid.",
       "regla": null,
-      "estado": "pendiente",
-      "resultado": null,
+      "estado": "descartada",
+      "resultado": "Comprobación del terreno el 22-12-2026 (no es un estudio con regla: se mira primero si el movimiento cabe en los costes). Donde se podría operar (contado de OKX Europe, cuenta MiCA): STETH-ETH oscila un 0,08-0,15 % al día (máx. 0,9996, mín. 0,9979 en 100 días), con 55 ETH al día y un coste de ida y vuelta de 0,20 % (maker 0,10 % por lado): el movimiento no cubre ni la comisión. JITOSOL frente a SOL (dos patas en USDT): desviación respecto a la media de 24 h con mediana de 0,26 % y p90 de 0,84 % (500 h), pero JITOSOL-USDT mueve 62.000 $ al día con 0,12 % de diferencial y el par cuesta 4 comisiones (≈ 0,4-0,8 %): la desviación es sobre todo precio parado de un mercado ilíquido, no algo operable. Cuatro preguntas: (1) ¿Otra estrategia? No para la cuenta en USDC (tener stETH o JitoSOL rinde el staking pero expone al precio de ETH o SOL). (2) ¿Dato o señal? Sí: un descuento grande de stETH frente a ETH (como el 0,94 de 2022) es una señal de tensión en cripto; apuntado como posible aviso del vigilante. (3) ¿Poco de verdad? Sí: con más capital es peor, el volumen es mínimo. (4) ¿Cambia con el tiempo? Con más volumen en OKX Europe o comisiones VIP; revisar si cambia el grupo de comisión de estos pares.",
       "donde": null
     },
     {
