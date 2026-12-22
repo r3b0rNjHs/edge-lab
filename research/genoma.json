@@ -214,6 +214,22 @@
         "stop": 0.3,
         "max_abiertas": 5
       }
+    },
+    {
+      "familia": "sucesos",
+      "regla": "ideas.json (filtro de flujo, regla del 18-12): sustituye a s005 como CONTROL de s006. s005 se paró el 22-12 12:55 por su freno del −20 %, en gran parte por un fallo de la plantilla (apilaba posiciones en la misma moneda), arreglado el 22-12. Mismos parámetros que s005, sin tocar.",
+      "id": "s014",
+      "fecha": "2026-12-22",
+      "idea": "Gemela de s005 (funding «contra», umbral 0,2 % por 8 h, 72 h, OKX, sin filtro) con una posición por moneda. Control del filtro de flujo de s006.",
+      "params": {
+        "fuente": "funding",
+        "lado": "contra",
+        "umbral": 0.002,
+        "entrada_h": 0,
+        "plazo_h": 72,
+        "exchange": "okx",
+        "max_abiertas": 10
+      }
     }
   ]
 }
