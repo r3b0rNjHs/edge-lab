@@ -789,11 +789,11 @@
       "fecha": "2026-12-18",
       "familia": "noticias",
       "origen": "Pendiente de construir, punto 2: sentimiento de noticias sin coste. GDELT (api.gdeltproject.org) da el tono medio diario de la prensa mundial desde 2017",
-      "donde": "research/tono_noticias.py",
+      "donde": "research/tono_noticias.py · RESULTS §51",
       "idea": "¿El tono de las noticias sobre cripto anticipa el precio de BTC? Sin pagar modelos: GDELT ya mide el tono de cada artículo.",
       "regla": "Tono medio diario de GDELT para la consulta «bitcoin OR cryptocurrency» en inglés, 2017-06 → 2026-11. Señal de cada día d (con datos hasta el cierre de d, UTC): z = (tono_d − media de los 60 días anteriores) / desviación de esos 60 días. Suceso extremo si z ≤ −2 (miedo) o z ≥ +2 (euforia). Resultado: BTC del cierre UTC de d al cierre de d+1 (y d+3, informativo), costes 13 pb. Dirección (seguir o ir en contra) elegida en la mitad de diseño (2017-06 → 2021-12) para cada lado por separado y probada sin tocar en validación (2022-01 → 2026-11). Pasa un lado si en validación: ≥ 30 sucesos, media neta > 0 y t ≥ 2. También se mide el volumen de noticias (número de artículos, z ≥ 2) como informativo. Si pasa: variante en papel (fuente nueva «tono» en la plantilla de sucesos).",
-      "estado": "probando",
-      "resultado": "Pendiente de datos: GDELT bloquea al contenedor; los baja el VPS (research/recolectar.py gdelt-tono, también cada noche en la copia)."
+      "estado": "descartada",
+      "resultado": "NO PASA (§51, 22-12): 2.724 de 3.470 días. Miedo: elegido comprar en diseño (+0,19 %), validación n 75, −0,51 %, t −1,48. Euforia: n 11 en validación, −0,01 %. Los días que faltan no cambian el veredicto. Cuatro preguntas: (1) noticias al minuto del cerebro (15-01) es otra cosa; (2) sin ventaja, no aporta como señal; (3) cero en validación; (4) solo con mejor medida (FinBERT)."
     },
     {
       "id": "macro-previa-cripto",

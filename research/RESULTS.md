@@ -1106,6 +1106,31 @@ Matices que no deciden pero pesan:
 spread real de cada suceso), y antes, que el usuario confirme en la app que no puede operar pares en USDT.
 
 
+## 51. Tono de las noticias de GDELT y BTC (22-12-2026) — `research/tono_noticias.py`
+
+Regla fijada el 18-12 en `ideas.json` (`tono-noticias-btc`). Se usa el tono medio diario de GDELT para «bitcoin OR
+cryptocurrency» en inglés. Un día es suceso si su tono se aleja 2 desviaciones o más de la media de los 60 días anteriores:
+por debajo es «miedo» y por encima «euforia». Se mide BTC del cierre de ese día al del siguiente, con un coste de 13 pb. El
+sentido (seguir o ir en contra) se elige en la mitad de diseño (2017-2021) y se prueba sin tocar en la de validación
+(2022-2026). Datos del VPS (`recolectar.py gdelt-tono`, copia del 22-12): **2.724 de 3.470 días** (79 %). Faltan días
+sueltos, sobre todo en 2021 (179), 2023 (154) y 2025 (199), porque GDELT corta a menudo.
+
+| BTC 1 día | diseño: n, sentido, neta, t | validación: n | neta | t |
+|---|---|---|---|---|
+| Miedo (z ≤ −2) | 81, comprar, +0,19 %, 0,42 | 75 | −0,51 % | −1,48 |
+| Euforia (z ≥ +2) | 9, vender, +1,99 %, 1,83 | 11 | −0,01 % | −0,01 |
+
+**NO PASA ninguno de los dos lados.** En validación, el miedo va en contra de lo elegido (t −1,48), y la euforia tiene 11
+casos con resultado 0. Informativo: a 3 días tampoco (miedo −0,06 %, t −0,10), ni el volumen de noticias. Los días que
+faltan (21 %) no pueden cambiar el veredicto: para pasar haría falta que la t del miedo pasara de −1,48 a +2.
+
+Cuatro preguntas antes de descartar:
+1. ¿Otra estrategia? El tono diario es demasiado lento para las microtransacciones. Queda la familia «noticias» del cerebro
+   (titulares etiquetados al minuto, revisión del 15-01-2027), que es otra cosa.
+2. ¿Dato o señal? Puede servir de contexto para el vigilante, pero sin ventaja demostrada no aporta más que el precio.
+3. ¿Poco de verdad? En validación, cero o negativo: no es una cuestión de escala.
+4. ¿Cambia con el tiempo? Solo con otra fuente o un sentimiento mejor medido (FinBERT, punto 8 de la lista única).
+
 ## 52. Régimen de volatilidad: ¿tendencia o reversión según el mercado esté nervioso? (19-12-2026) — `research/regimen.py`
 
 Ideas `regimen-volatilidad` y `tendencia-en-calma` (investigador, territorio ⬜ del mapa), reglas fijadas en `ideas.json`
