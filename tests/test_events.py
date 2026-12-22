@@ -436,7 +436,8 @@ def test_bithumb_source_only_new_krw_markets_upbit_lacks(tmp_path):
     bt += [{"market": "KRW-NEW"}, {"market": "KRW-OLD"}, {"market": "KRW-USDC"}]
     ev = asyncio.run(hub.step(T + 60, {"bithumb"}, set()))
     assert [(e["kind"], e["sym"]) for e in ev] == [("bithumb", "NEW")]
-    assert asyncio.run(hub.step(T + 120, {"bithumb"}, set())) == []
+    again = asyncio.run(hub.step(T + 120, {"bithumb"}, set()))
+    assert [e["key"] for e in again] == [ev[0]["key"]]  # se reentrega el mismo (misma clave), no uno nuevo
     p = {"fuente": "bithumb", "lado": "corto", "entrada_h": 1, "plazo_h": 23, "stop": 0.3, "exchange": "hyperliquid"}
     assert validate_params(p) == []
 
@@ -475,7 +476,101 @@ def test_upbit_market_list_is_a_second_source_and_dedupes(tmp_path):
     mk.pop()  # NEW desaparece y vuelve: no es un alta nueva en 72 h
     asyncio.run(hub.step(T + 122, {"upbit"}, set()))
     mk.append({"market": "KRW-NEW", "market_event": {"warning": False}})
-    assert asyncio.run(hub.step(T + 183, {"upbit"}, set())) == []
+    assert {e["key"] for e in asyncio.run(hub.step(T + 183, {"upbit"}, set()))} <= {e["key"] for e in ev}
     p = {"fuente": "upbit", "tipo_upbit": "riesgo", "lado": "corto", "entrada_h": 0, "plazo_h": 24}
     s = variant(tmp_path, p)
     assert s.wants(ev[0] if ev[0]["tipo"] == "riesgo" else ev[1]) == -1
+
+
+def test_delayed_entry_sees_the_event_at_its_hour(tmp_path):
+    """22-12: un suceso salía una sola vez y una variante con entrada_h 1 (s010, s011) no llegaba a entrar.
+    El centro lo reentrega durante 26 h y la variante entra a su hora, una sola vez."""
+    import asyncio
+
+    from edge_lab.events import EventHub
+
+    class R:
+        def __init__(self, d):
+            self.d = d
+
+        def json(self):
+            return self.d
+
+    bt = [{"market": "KRW-BTC"}]
+
+    class Http:
+        async def get(self, url, **kw):
+            if "bithumb" in url:
+                return R(list(bt))
+            if "upbit" in url:
+                return R([])
+            return R({"data": [{"instId": "NEW-USDT-SWAP", "last": "1.0", "volCcy24h": "1e7"},
+                               {"instId": "BTC-USDT-SWAP", "last": "60000", "volCcy24h": "1e9"}]})
+
+    led = Ledger(tmp_path / "l.sqlite")
+    hub = EventHub(led, Http())
+    asyncio.run(hub.step(T, {"bithumb"}, set()))
+    bt.append({"market": "KRW-NEW"})
+    s = EventVariant("suceso_s011", "t", "s", {"fuente": "bithumb", "lado": "corto", "entrada_h": 1, "plazo_h": 23},
+                     led, 100.0, 0.0005)
+    for k in range(0, 70):
+        now = T + 60 + k * 60
+        s.process(asyncio.run(hub.step(now, {"bithumb"}, set())), hub.prices, hub.funding, now)
+    assert len(s.st["open"]) == 1 and s.st["missed"] == 0
+    for k in range(70, 200):
+        now = T + 60 + k * 60
+        s.process(asyncio.run(hub.step(now, {"bithumb"}, set())), hub.prices, hub.funding, now)
+    assert len(s.st["open"]) == 1  # no vuelve a entrar con la reentrega
+    after = asyncio.run(hub.step(T + 27 * 3600, {"bithumb"}, set()))
+    assert after == []  # pasadas 26 h se olvida
+
+
+def test_prima_premiums_daily_snapshot_and_source(tmp_path):
+    """§73: prima frente a la de BTC (cancela el won); foto diaria a las 15:00 UTC; la fuente «prima» avisa de un
+    subidón ≥ +10 % desde < +5 % el día anterior, una vez por moneda cada 7 días; el vigilante ve la euforia."""
+    import asyncio
+
+    from edge_lab import korea
+    from edge_lab.events import EventHub
+
+    assert korea.premiums({"BTC": 100.0, "XRP": 2.2, "USDT": 1.5, "ZZZ": 5.0}, {"BTC": 1.0, "XRP": 0.02}) == {"XRP": 0.1}
+
+    class R:
+        def __init__(self, d):
+            self.d = d
+
+        def json(self):
+            return self.d
+
+    krw = {"BTC": 100.0, "XRP": 2.0}
+
+    class Http:
+        async def get(self, url, **kw):
+            if "ticker" in url and "bithumb" in url:
+                ms = kw["params"]["markets"].split(",")
+                return R([{"market": m, "trade_price": krw[m[4:]]} for m in ms if m[4:] in krw])
+            return R({"data": [{"instId": "BTC-USDT-SWAP", "last": "1", "volCcy24h": "9"},
+                               {"instId": "XRP-USDT-SWAP", "last": "0.02", "volCcy24h": "9"},
+                               {"instId": "DEAD-USDT-SWAP", "last": "1", "volCcy24h": "0"}]})
+
+    led = Ledger(tmp_path / "l.sqlite")
+    day0 = 20000 * 86400
+    mk = ["KRW-BTC", "KRW-XRP"]
+    st = asyncio.run(korea.refresh_prima(Http(), led, day0 + 14 * 3600, mk))
+    assert "day" not in st and st["now"] == {"XRP": 0.0}          # antes de las 15:00: sin foto
+    asyncio.run(korea.refresh_prima(Http(), led, day0 + 15 * 3600 + 60, mk))
+    krw["XRP"] = 2.4                                               # +20 % al día siguiente
+    st = asyncio.run(korea.refresh_prima(Http(), led, day0 + 86400 + 15 * 3600 + 60, mk))
+    assert st["prev"] == {"XRP": 0.0} and st["prem"] == {"XRP": 0.2}
+    assert "XRP +20%" in korea.prima_lines(led, day0 + 86400 + 15 * 3600 + 120)[0]
+    hub = EventHub(led, Http())
+    now = day0 + 86400 + 15 * 3600 + 120
+    ev = [e for e in asyncio.run(hub.step(now, {"prima"}, set())) if e["kind"] == "prima"]
+    assert [(e["sym"], e["prem"]) for e in ev] == [("XRP", 0.2)]
+    again = asyncio.run(hub.step(now + 60, {"prima"}, set()))
+    assert [e["key"] for e in again] == [ev[0]["key"]]             # reentrega, no suceso nuevo
+    p = {"fuente": "prima", "lado": "corto", "umbral": 0.10, "entrada_h": 1, "plazo_h": 72}
+    assert validate_params(p) == []
+    assert validate_params({**p, "umbral": 0.05}) != []
+    s = EventVariant("suceso_s012", "t", "s", p, led, 100.0, 0.0005)
+    assert s.wants(ev[0]) == -1 and s.wants({**ev[0], "prem": 0.09}) is None

@@ -156,7 +156,8 @@ def payload(ledger, state: dict, events: list[dict], now: float, audit_lines: li
         lines.append(f"  abierto: {json.dumps(pos, default=str)[:800]}")
     lines += ["", *coin_table(ledger, now)]
     lines += ["", *korea.lines(ledger, now)]
-    lines += ["", *macro_lines(state, now), *korea.steth_lines(ledger, now), *korea.weekend_lines(ledger, now)]
+    lines += ["", *macro_lines(state, now), *korea.steth_lines(ledger, now), *korea.weekend_lines(ledger, now),
+              *korea.prima_lines(ledger, now)]
     lines += ["", "ÚLTIMOS EVENTOS:"]
     for e in ledger.events(40):
         lines.append(f"  {datetime.fromtimestamp(e['ts'], timezone.utc):%d/%m %H:%M} {e['level']} {e['strategy']}: "

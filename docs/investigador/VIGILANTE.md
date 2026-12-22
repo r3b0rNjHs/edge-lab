@@ -67,3 +67,5 @@ hay un motivo concreto y lo puedes explicar en una frase:
 
 Mensaje final de 3 líneas como mucho (es el aviso que llega al móvil): qué pasó, qué has hecho (o por qué no has hecho
 nada) y si el usuario tiene que hacer algo. Sin tecnicismos.
+
+- **EUFORIA COREANA** (22-12, §73): monedas con prima en Bithumb ≥ +15 % frente a la de BTC. A 72 h el precio mundial suele bajar: no es momento de entrar largo en ellas; si una estrategia está larga en una, apuntarlo.

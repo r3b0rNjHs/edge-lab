@@ -47,7 +47,7 @@ DAY = 86400
 MIN_VOL = 5e6
 SLIP = 0.0005          # por lado en la moneda (BTC: solo comisión)
 HALT_DD = -0.20        # freno del torneo
-ENTRY_WINDOW = {"funding": 3600, "listado": 300, "desbloqueo": 12 * 3600, "coinbase": 300, "bybit": 300, "upbit": 300, "bithumb": 300}
+ENTRY_WINDOW = {"funding": 3600, "listado": 300, "desbloqueo": 12 * 3600, "coinbase": 300, "bybit": 300, "upbit": 300, "bithumb": 300, "prima": 300}
 COINBASE = "https://api.exchange.coinbase.com/products"
 BITHUMB_MARKETS = "https://api.bithumb.com/v1/market/all"   # bithumb: mercado KRW nuevo que Upbit no tiene (§64)
 UPBIT_MARKETS = "https://api.upbit.com/v1/market/all"
@@ -60,11 +60,12 @@ MIN_UNLOCK = 0.002     # desbloqueos menores no se guardan (el umbral mínimo de
 
 # parámetro -> (tipo, mínimo, máximo) o (str, valores permitidos)
 PARAMS: dict[str, tuple] = {
-    "fuente": (str, ("funding", "listado", "desbloqueo", "coinbase", "bybit", "upbit", "bithumb")),  # bithumb: §64  # coinbase: moneda nueva en Coinbase;
+    "fuente": (str, ("funding", "listado", "desbloqueo", "coinbase", "bybit", "upbit", "bithumb", "prima")),  # prima: §73  # bithumb: §64  # coinbase: moneda nueva en Coinbase;
                                                        # bybit: anuncio de listado de Bybit;
                                                        # upbit: aviso de Upbit (§39 altas; §53 riesgo)
     "lado": (str, ("largo", "corto", "contra")),       # contra: solo funding, en contra del lado que paga
-    "umbral": (float, 0.0005, 0.2),                    # funding: |tasa por 8 h|; desbloqueo: tamaño / maxSupply (≥ 0,002)
+    "umbral": (float, 0.0005, 0.2),                    # funding: |tasa por 8 h|; desbloqueo: tamaño / maxSupply (≥ 0,002);
+                                                       # prima: prima mínima del subidón (§73: 0,10)
     "grupo": (str, ("todos", "insiders", "otros")),    # desbloqueo
     "tipo_listado": (str, ("contado", "perpetuo", "ambos")),  # listado y bybit
     "tipo_upbit": (str, ("alta", "riesgo")),           # upbit: alta (por defecto) o «moneda de riesgo» (유의 종목 지정)
@@ -133,6 +134,8 @@ def validate_params(p: dict) -> list[str]:
             errs.append("en el contado de OKX Europe no hay cobertura con BTC")
         if p.get("orden") == "limite":
             errs.append("en el contado de OKX Europe solo órdenes a mercado (de momento)")
+    if src == "prima" and p.get("umbral", 0.10) < 0.10:
+        errs.append("umbral de prima como mínimo 0,10 (el centro solo avisa de subidones de +10 % o más)")
     if src == "desbloqueo" and p.get("umbral", 1) < MIN_UNLOCK:
         errs.append(f"umbral de desbloqueo como mínimo {MIN_UNLOCK}")
     return errs
@@ -200,7 +203,7 @@ class EventHub:
         for k, v in (("fund_seen", {}), ("next_check", {}), ("list_seen", []), ("unlocks", []), ("cb_seen", []),
                      ("unlock_refresh", 0), ("started", False), ("bybit_seen", []), ("upbit_seen", []),
                      ("upbit_next", 0), ("bt_seen", []), ("up_mk", []), ("up_warn", []), ("up_once", {}),
-                     ("up_mk_next", 0)):
+                     ("up_mk_next", 0), ("recent", []), ("prima_once", {})):
             self.st.setdefault(k, v)
         self.prices: dict[str, float] = {}
         self.funding: dict[str, tuple[int, float, float]] = {}   # inst -> (hora, tasa, horas entre liquidaciones)
@@ -414,6 +417,18 @@ class EventHub:
                                                "t": now, "tipo": tipo, "krw": True, "title": f"lista de mercados: {tipo}"})
             except Exception as e:  # noqa: BLE001
                 log.info("sucesos: lista de mercados de Upbit no disponible (%s)", type(e).__name__)
+        if "prima" in needs:  # §73: la foto diaria de korea.py (15:00 UTC); subidón ≥ +10 % desde < +5 % el día anterior
+            ps = self.ledger.kv_get("korea.prima") or {}
+            once = {k: v for k, v in self.st["prima_once"].items() if now - v < 7 * DAY}
+            if ps.get("prem") and ps.get("prev") and now - ps.get("day_ts", 0) < 3600:
+                for c, r in ps["prem"].items():
+                    prev = ps["prev"].get(c)
+                    if r >= 0.10 and prev is not None and prev < 0.05 and c not in once \
+                            and f"{c}-USDT-SWAP" in self.prices:
+                        once[c] = now
+                        events.append({"key": f"prima|{c}|{ps['day']}", "kind": "prima", "sym": c, "t": ps["day_ts"],
+                                       "prem": r, "prev": prev})
+            self.st["prima_once"] = once
         if "desbloqueo" in needs and now - self.st["unlock_refresh"] > DAY:
             try:
                 self.st["unlocks"] = await self._read_unlocks(now)
@@ -421,6 +436,14 @@ class EventHub:
             except Exception:  # noqa: BLE001
                 log.exception("sucesos: no se pudo leer el calendario de desbloqueos; se reintenta en 1 h")
                 self.st["unlock_refresh"] = now - DAY + 3600
+        # 22-12: cada suceso salía una sola vez y las variantes que entran más tarde (entrada_h > 0: s010, s011) no
+        # llegaban a verlo a su hora. Se guardan 26 h y se reentregan en cada vuelta; cada variante ya lleva sus atendidos.
+        recent = [e for e in self.st["recent"] if now - e["t"] < 26 * 3600]
+        keys = {e["key"] for e in recent}
+        new_keys = {e["key"] for e in events}
+        recent += [e for e in events if e["key"] not in keys]
+        self.st["recent"] = recent[-500:]
+        events += [dict(e) for e in recent if e["key"] not in new_keys]
         if "desbloqueo" in needs:
             events += [dict(u) for u in self.st["unlocks"]]  # programados: cada variante decide si toca
         self.st["started"] = True
@@ -526,6 +549,9 @@ class EventVariant:
                 return None
         elif ev["kind"] == "upbit":
             if p.get("tipo_upbit", "alta") != ev.get("tipo", "alta"):
+                return None
+        elif ev["kind"] == "prima":
+            if ev["prem"] < p.get("umbral", 0.10):
                 return None
         elif ev["kind"] == "desbloqueo":
             size = ev["size"].get(p.get("grupo", "todos"), 0.0)

@@ -105,6 +105,7 @@ DATA: list[tuple[str, str]] = [
     ("2026-12-22 00:30", "sucesos: fuente bithumb (mercado KRW nuevo en Bithumb que Upbit no tiene; §64) para s011; empieza al desplegar"),
     ("2026-12-22 10:00", "sucesos de Upbit: segunda vía por la lista oficial de mercados (api.upbit.com, cada minuto; alta = mercado nuevo, riesgo = pasa a «en vigilancia», hora = detección) porque la API de avisos dio 429 en 48 de 137 lecturas; un mismo suceso cuenta una vez en 72 h. Afecta a s002, s008, s009 y s010; empieza al desplegar"),
     ("2026-12-22 13:00", "tokens de bolsa el fin de semana (kv tokens.weekend: QQQ, SPY, SOXL, EWY, INTC y TSLA del contado de OKX Europe frente al cierre del viernes; cada 10 min con la bolsa cerrada; solo para el vigilante, de §62)"),
+    ("2026-12-22 18:00", "prima coreana por moneda (kv korea.prima: frente a la de BTC, precio de Bithumb y del perpetuo de OKX; ahora cada 10 min y foto diaria a las 15:00 UTC; §73). Fuente «prima» de la plantilla de sucesos. Y arreglo: el centro de sucesos reentrega 26 h cada suceso; hasta ahora una variante con entrada_h > 0 (s010, s011) no llegaba a entrar (ninguna había tenido suceso todavía)"),
 ]
 
 

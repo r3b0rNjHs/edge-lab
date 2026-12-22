@@ -24,6 +24,12 @@ MAX_LOG = 5000
 STETH = "https://eea.okx.com/api/v5/market/ticker"   # STETH-ETH del contado de OKX Europe (señal de tensión, 22-12)
 STETH_KEY = "stress.steth"                          # {"ts", "px"}
 STETH_ALERT = 0.995                                  # por debajo: descuento de tensión (en 2022 llegó a 0,94)
+BITHUMB_TICKER = "https://api.bithumb.com/v1/ticker"     # precios en won, de 100 en 100 (más da 414)
+OKX_SWAPS = "https://www.okx.com/api/v5/market/tickers"
+PRIMA_KEY = "korea.prima"   # prima coreana por moneda frente a la de BTC (§73): ahora y la foto diaria de las 15:00 UTC
+PRIMA_HOUR = 15             # cierre diario de Bithumb (medianoche de Corea)
+PRIMA_EUPHORIA = 0.15       # el vigilante la ve: euforia minorista, mala para entrar largo
+PRIMA_STABLES = {"USDT", "USDC", "USDS", "USDE", "DAI", "TUSD", "FDUSD", "USD1", "PYUSD"}
 CAUTIONS = {"PRICE_FLUCTUATIONS": "precio muy volátil", "TRADING_VOLUME_SOARING": "volumen disparado",
             "DEPOSIT_AMOUNT_SOARING": "depósitos disparados", "GLOBAL_PRICE_DIFFERENCES": "precio distinto del mundial",
             "CONCENTRATION_OF_SMALL_ACCOUNTS": "concentrado en pocas cuentas"}
@@ -136,6 +142,47 @@ async def refresh_weekend(http, ledger, now: float) -> dict | None:
     return st
 
 
+def premiums(krw: dict[str, float], usd: dict[str, float]) -> dict[str, float]:
+    """Prima de cada moneda en Bithumb frente a la de BTC: (won / dólar) / (won BTC / dólar BTC) − 1 (cancela el won)."""
+    if not krw.get("BTC") or not usd.get("BTC"):
+        return {}
+    ref = krw["BTC"] / usd["BTC"]
+    return {c: round(krw[c] / usd[c] / ref - 1, 5) for c in krw
+            if c != "BTC" and c not in PRIMA_STABLES and usd.get(c) and krw[c] > 0}
+
+
+async def refresh_prima(http, ledger, now: float, markets: list[str]) -> dict:
+    """Prima de ahora y, la primera vez de cada día después de las 15:00 UTC, la foto diaria (`day`, `prem`; la del día
+    anterior pasa a `prev`). Precio mundial: último del perpetuo USDT de OKX con volumen en 24 h."""
+    krw = {}
+    for i in range(0, len(markets), 100):
+        for x in (await http.get(BITHUMB_TICKER, params={"markets": ",".join(markets[i:i + 100])}, timeout=20)).json():
+            krw[x["market"][4:]] = float(x["trade_price"])
+    usd = {}
+    for x in (await http.get(OKX_SWAPS, params={"instType": "SWAP"}, timeout=20)).json()["data"]:
+        if x["instId"].endswith("-USDT-SWAP") and x.get("last") and float(x.get("volCcy24h") or 0) > 0:
+            usd[x["instId"][:-10]] = float(x["last"])
+    st = ledger.kv_get(PRIMA_KEY) or {}
+    st["ts"], st["now"] = now, premiums(krw, usd)
+    day = int(now) // 86400
+    if int(now) % 86400 >= PRIMA_HOUR * 3600 and st.get("day") != day and st["now"]:
+        st["prev"] = st.get("prem") if st.get("day") == day - 1 else {}
+        st["day"], st["prem"], st["day_ts"] = day, st["now"], now
+    ledger.kv_set(PRIMA_KEY, st)
+    return st
+
+
+def prima_lines(ledger, now: float) -> list[str]:
+    st = ledger.kv_get(PRIMA_KEY)
+    if not st or now - st.get("ts", 0) > 3600:
+        return []
+    hot = sorted(((p, c) for c, p in st["now"].items() if p >= PRIMA_EUPHORIA), reverse=True)[:10]
+    if not hot:
+        return []
+    return ["EUFORIA COREANA (prima en Bithumb frente a la de BTC ≥ +15 %; §73: a 72 h el precio mundial suele bajar, "
+            "no entrar largo): " + " · ".join(f"{c} {p:+.0%}" for p, c in hot)]
+
+
 def weekend_lines(ledger, now: float) -> list[str]:
     st = ledger.kv_get(WEEKEND_KEY)
     if not st or not st.get("tokens") or now - st["ts"] > 3 * 3600 or weekend_close(now) is None:
@@ -153,6 +200,10 @@ async def refresh(http, ledger, now: float | None = None) -> int:
     new_markets(ledger, up, bt, now)
     try:
         await refresh_steth(http, ledger, now)
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        await refresh_prima(http, ledger, now, [m["market"] for m in bt if m.get("market", "").startswith("KRW-")])
     except Exception:  # noqa: BLE001
         pass
     try:
