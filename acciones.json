@@ -704,6 +704,58 @@
       "accion": "apuntar",
       "objetivo": "market_maker_v10_xp",
       "motivo": "Al repetir la medida de avisos de Corea (tarea 2c, revisión del 13-14/01), medir aparte las monedas con varias etiquetas de Upbit a la vez (volumen disparado + depósitos disparados + precio muy volátil): HOME tenía las tres cuando el stop de la v10_xp salió a -12,5 % el 22-12. Es un solo caso, no una prueba: comprobar si esa combinación avisa antes de los saltos o solo aparece después."
+    },
+    {
+      "id": "a080",
+      "ts": "2026-12-22T08:27:19Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v4",
+      "moneda": "INIT-USDT-SWAP",
+      "horas": 24,
+      "motivo": "INIT está desbocada: pasó de 0,10 a 0,18 (+80 %) en menos de dos horas, con velas de 5 minutos de un 10 % o más, y el stop de una compra de la v4 y la v10 se ejecutó a -10,2 % (cada acierto deja solo un +0,1 %). Además Upbit la tiene «en vigilancia» y Bithumb con «precaución»: 24 h sin abrir en INIT en las variantes activas que la operan, que pierden todas en ella."
+    },
+    {
+      "id": "a081",
+      "ts": "2026-12-22T08:27:19Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10",
+      "moneda": "INIT-USDT-SWAP",
+      "horas": 24,
+      "motivo": "INIT está desbocada: pasó de 0,10 a 0,18 (+80 %) en menos de dos horas, con velas de 5 minutos de un 10 % o más, y el stop de una compra de la v4 y la v10 se ejecutó a -10,2 % (cada acierto deja solo un +0,1 %). Además Upbit la tiene «en vigilancia» y Bithumb con «precaución»: 24 h sin abrir en INIT en las variantes activas que la operan, que pierden todas en ella."
+    },
+    {
+      "id": "a082",
+      "ts": "2026-12-22T08:27:19Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v3",
+      "moneda": "INIT-USDT-SWAP",
+      "horas": 24,
+      "motivo": "INIT está desbocada: pasó de 0,10 a 0,18 (+80 %) en menos de dos horas, con velas de 5 minutos de un 10 % o más, y el stop de una compra de la v4 y la v10 se ejecutó a -10,2 % (cada acierto deja solo un +0,1 %). Además Upbit la tiene «en vigilancia» y Bithumb con «precaución»: 24 h sin abrir en INIT en las variantes activas que la operan, que pierden todas en ella."
+    },
+    {
+      "id": "a083",
+      "ts": "2026-12-22T08:27:19Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v5",
+      "moneda": "INIT-USDT-SWAP",
+      "horas": 24,
+      "motivo": "INIT está desbocada: pasó de 0,10 a 0,18 (+80 %) en menos de dos horas, con velas de 5 minutos de un 10 % o más, y el stop de una compra de la v4 y la v10 se ejecutó a -10,2 % (cada acierto deja solo un +0,1 %). Además Upbit la tiene «en vigilancia» y Bithumb con «precaución»: 24 h sin abrir en INIT en las variantes activas que la operan, que pierden todas en ella."
+    },
+    {
+      "id": "a084",
+      "ts": "2026-12-22T08:27:19Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v6",
+      "moneda": "INIT-USDT-SWAP",
+      "horas": 24,
+      "motivo": "INIT está desbocada: pasó de 0,10 a 0,18 (+80 %) en menos de dos horas, con velas de 5 minutos de un 10 % o más, y el stop de una compra de la v4 y la v10 se ejecutó a -10,2 % (cada acierto deja solo un +0,1 %). Además Upbit la tiene «en vigilancia» y Bithumb con «precaución»: 24 h sin abrir en INIT en las variantes activas que la operan, que pierden todas en ella."
+    },
+    {
+      "id": "a085",
+      "ts": "2026-12-22T08:27:19Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v10",
+      "motivo": "Al repetir la medida de avisos de Corea (tarea 2c, revisión del 13-14/01), añadir el caso de INIT del 22-12: con Upbit «en vigilancia» y Bithumb «precaución» en la foto del momento, el stop de la v4 y la v10 salió a -10,2 %. En la medida anterior (RESULTS) solo había 1 operación en una moneda tocada, también INIT. Comprobar desde cuándo tenía las etiquetas: si ya estaban antes de entrar, la regla de no cotizar monedas en vigilancia habría evitado esta pérdida. Es un solo salto (dos variantes con la misma operación), no una prueba."
     }
   ]
 }
