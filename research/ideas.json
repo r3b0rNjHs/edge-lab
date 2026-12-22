@@ -1136,6 +1136,17 @@
       "donde": "research/bithumb_altas.py · RESULTS §64",
       "estado": "papel",
       "resultado": "Parte (a) Bithumb NO PASA (§64): 195 casos, media neta +1,56 %, mediana +1,98 %, t 1,57 (< 2), peor −106,5 % (> −60 %). La dirección se repite en datos no usados (positiva en las dos mitades y en 4 de 5 años). Parte (b): s010 en papel (Upbit, corto h1→h24, Hyperliquid, stop 30 % por riesgo). Repetir (a) con altas grabadas hacia delante (korea.new_markets) hacia marzo de 2027."
+    },
+    {
+      "id": "funding-extremo-binance",
+      "fecha": "2026-12-22",
+      "familia": "sucesos",
+      "origen": "investigador",
+      "idea": "Darle la vuelta a un fracaso: en papel, los largos tras funding muy negativo se hunden (BTW −46 y −52 %, O −36 %, STRN −18 %, AXIS −18 %). ¿Un funding muy negativo avisa de que la moneda seguirá cayendo (seguir a los cortos, pagando el funding) en vez de rebotar? Y de paso, ¿aguanta la regla de funding_extreme (§32) en años de historia y con las monedas retiradas?",
+      "regla": "research/funding_binance.py. Datos: TODOS los perpetuos USDT de Binance con archivo público de funding (incluidos los retirados), 2020-01-01 → 2026-09-14 (antes de lo visto en §32 y §57 y de las pérdidas en papel que inspiran la idea). Configuración ÚNICA, la de §32 sin tocar: |funding normalizado a 8 h| ≥ 0,2 %, entrada a la apertura de la vela de 1 h que empieza en la liquidación T, salida a las 72 h, una posición a la vez por moneda; el funding de la propia T no se cobra; el posterior, real, se cobra o se paga. Solo cuenta si la moneda movió ≥ 5 M$ en las 24 h anteriores a T (dato de ese momento). Si la moneda se retira antes de las 72 h, se sale en su última vela. Costes ×1 20 pb ida y vuelta, ×2 40 pb. TRES hipótesis, contadas: (A) en contra, los dos lados (la estrategia en papel); (B) solo corto tras funding ≥ +0,2 %; (C) corto tras funding ≤ −0,2 %, pagando (la vuelta). PASA cada una si: media neta > 0 con ×1 y ×2; t ≥ 2,4 sobre las medias diarias (corregido por 3 pruebas); ≥ 100 sucesos y ≥ 30 días; media > 0 en las dos mitades (corte: mediana de la fecha) y en los últimos 12 meses (desde 2025-09-15); ninguna moneda > 30 % de la ganancia; y sigue > 0 sin los 10 mejores sucesos. Informativo: por año, precio y funding por separado, mediana y peor suceso. Si pasa C: prueba hacia delante en papel (la plantilla de sucesos solo deja «contra» en funding: necesita código en PR o variante si «corto» está permitido). No se toca funding_extreme ni s005/s006 pase lo que pase.",
+      "donde": "research/funding_binance.py · RESULTS §66",
+      "estado": "probando",
+      "resultado": null
     }
   ]
 }
