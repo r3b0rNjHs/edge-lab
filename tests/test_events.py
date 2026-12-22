@@ -574,3 +574,18 @@ def test_prima_premiums_daily_snapshot_and_source(tmp_path):
     assert validate_params({**p, "umbral": 0.05}) != []
     s = EventVariant("suceso_s012", "t", "s", p, led, 100.0, 0.0005)
     assert s.wants(ev[0]) == -1 and s.wants({**ev[0], "prem": 0.09}) is None
+
+
+def test_one_position_per_coin(tmp_path):
+    """22-12: cada liquidación de funding es un suceso nuevo; la variante no apila posiciones en la misma moneda."""
+    p = {"fuente": "funding", "lado": "contra", "umbral": 0.002, "entrada_h": 0, "plazo_h": 72, "max_abiertas": 10}
+    s = EventVariant("suceso_s005", "t", "s", p, Ledger(tmp_path / "l.sqlite"), 100.0, 0.0005)
+    px = {"O-USDT-SWAP": 1.0, "X-USDT-SWAP": 2.0, BTC: 60000.0}
+    evs = [{"key": f"funding|O-USDT-SWAP|{T + h * 3600}", "kind": "funding", "sym": "O", "t": T + h * 3600,
+            "rate8": -0.01} for h in range(4)]
+    for k, e in enumerate(evs):
+        s.process([e], px, {}, e["t"] + 30)
+    s.process([{"key": f"funding|X-USDT-SWAP|{T}", "kind": "funding", "sym": "X", "t": T + 3 * 3600, "rate8": 0.01}],
+              px, {}, T + 3 * 3600 + 40)
+    assert sorted(x["sym"] for x in s.st["open"].values()) == ["O", "X"]
+    assert s.st["dup"] == 3 and s.st["missed"] == 0

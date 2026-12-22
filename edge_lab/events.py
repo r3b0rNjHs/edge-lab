@@ -627,6 +627,14 @@ class EventVariant:
             if now < entry_t:
                 continue  # todavía no toca (desbloqueos programados)
             inst = self._i(ev['sym'])
+            # 22-12: una posición por moneda, como funding_extreme. Cada liquidación de funding (cada hora en algunas
+            # monedas) es un suceso nuevo y s005 llegó a tener 4 posiciones en O (40 $ de 100).
+            if any(x["sym"] == ev["sym"] for x in self.st["open"].values()) or \
+                    any(x["ev"]["sym"] == ev["sym"] for x in self.st["pending"].values()):
+                self.st["done"].append(ev["key"])
+                done.add(ev["key"])
+                self.st["dup"] = self.st.get("dup", 0) + 1   # ya dentro de esa moneda: no cuenta como perdido
+                continue
             late = now - entry_t > ENTRY_WINDOW[ev["kind"]]
             hedge = bool(self.p.get("cubrir_btc"))
             busy = len(self.st["open"]) + len(self.st["pending"])
