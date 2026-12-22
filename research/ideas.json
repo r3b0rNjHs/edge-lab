@@ -1136,6 +1136,14 @@
       "donde": "research/bithumb_altas.py · RESULTS §64",
       "estado": "papel",
       "resultado": "Parte (a) Bithumb NO PASA (§64): 195 casos, media neta +1,56 %, mediana +1,98 %, t 1,57 (< 2), peor −106,5 % (> −60 %). La dirección se repite en datos no usados (positiva en las dos mitades y en 4 de 5 años). Parte (b): s010 en papel (Upbit, corto h1→h24, Hyperliquid, stop 30 % por riesgo). Repetir (a) con altas grabadas hacia delante (korea.new_markets) hacia marzo de 2027."
+    },
+    {
+      "id": "tokens-finde-cripto",
+      "fecha": "2026-12-22",
+      "origen": "RESULTS §62, pregunta 2 (¿las criptos del fin de semana se mueven con los tokens?)",
+      "estado": "probando",
+      "regla": "Fines de semana desde el 16-07-2026 (del viernes a las 16:00 al lunes a las 09:30 de Nueva York). Señal de la hora h: rendimiento medio de apertura a apertura de XQQQ y XSPY (contado de OKX Europe, velas de 1 h). Suceso si |señal| ≥ 0,5 %. Operación: BTC (velas de 1 h de BTC-USDT) en la hora h+1, de apertura a apertura, con un coste de 0,12 % (perpetuo: 2 × 0,05 % + deslizamiento). El sentido (seguir o ir en contra) se elige en la primera mitad de los sucesos por orden de fecha y se prueba sin tocar en la segunda. Pasa si en la segunda mitad hay ≥ 30 sucesos, media neta > 0 y t ≥ 2. Informativo: correlación en la misma hora entre la señal y BTC, la contraria (BTC en h → tokens en h+1) y ETH en lugar de BTC. Si pasa: variante en papel (fuente «tokens» en la plantilla de sucesos).",
+      "donde": "research/tokens_cripto.py"
     }
   ]
 }
