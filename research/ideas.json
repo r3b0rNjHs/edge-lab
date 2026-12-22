@@ -956,9 +956,9 @@
       "familia": "régimen",
       "origen": "investigador",
       "idea": "Darle la vuelta al interruptor de régimen: reversión (contra 3 días) cuando la moneda está nerviosa y tendencia (20 días) cuando está tranquila. Salió de la prueba fallida de regimen-volatilidad: positivo en las dos mitades pero t < 2.",
-      "regla": null,
-      "donde": "research/regimen.py (fila «contrario»)",
-      "estado": "pendiente",
+      "regla": "Prueba con datos nuevos (22-12), sin tocar nada de §52b salvo el universo. Universo: TODOS los perpetuos USDT de Binance (data.binance.vision) con vela diaria en enero de 2021, menos los 24 de research/pares.py y las monedas estables; también los que dejaron de cotizar después (cada día entra la moneda que tiene dato, sin sesgo de supervivencia). Igual que §52b: volatilidad = desviación de los rendimientos diarios log de 20 días; «nervioso» si supera su mediana de los 365 días anteriores. Contrario: en nervioso, contra el signo del rendimiento de 3 días; en tranquilo, signo del rendimiento de 20 días. Señal al cierre de d, posición ±1 todo d+1, cartera de igual peso; costes 6,5 pb por unidad de cambio (×1) y 13 pb (×2); funding real. Diseño 2021-01 → 2023-09, validación 2023-10 → 2026-11 (las dos son datos nuevos para esta idea). PASA si: ×1 > 0 con t ≥ 2 en las dos mitades; ×2 > 0 en las dos; > 0 desde 2025-12-01; y supera en media neta, en las dos mitades, a tendencia siempre y a reversión siempre. Si pasa: estrategia en papel en Hyperliquid u OKX (la cartera diaria, con tope de monedas por capital).",
+      "donde": "research/regimen_c.py",
+      "estado": "probando",
       "resultado": "Indicio (§52): +2,8 / +8,5 pb/día ×1 (t 0,27 / 1,28). Como se eligió viendo el resultado, necesita datos nuevos: otro universo (perpetuos de Hyperliquid u OKX que no estén en los 24) o los meses que vengan, con regla fijada antes."
     },
     {
