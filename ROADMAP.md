@@ -168,7 +168,7 @@ nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero 
   de comisiones de OKX Europe en cada revisión de palancas y al subir de nivel. (b) ~~**El token cotiza 24/7: ¿su precio del
   fin de semana anticipa el hueco del lunes?**~~ Probado el 21-12 (RESULTS §62): no pasa (seguir gana en oct-dic, no en
   jul-oct; corregir pierde siempre). **Repetir con la misma regla hacia mayo de 2027** (20 fines de semana nuevos):
-  `python research/tokens_finde.py`. Salen dos ideas sin prisa: ~~avisar a las IBS el lunes con el movimiento del token~~ (hecho el 22-12: el vigilante ve los tokens frente al cierre del viernes, `korea.weekend_lines`; falta desplegar), y
+  `python research/tokens_finde.py`. Salen dos ideas sin prisa: ~~avisar a las IBS el lunes con el movimiento del token~~ (hecho el 22-12: el vigilante ve los tokens frente al cierre del viernes, `korea.weekend_lines`; desplegado el 22-12, primera comprobación el fin de semana del 26-27), y
   mirar si las criptos del fin de semana se mueven con los tokens.
   (c) Ventaja del contado: sin funding, sin vencimiento, MiCA (no le afecta lo de los CFD).
 - **Rendimiento del USDC** (pregunta 3): no es «3,7 € al año» sino +3,7 % al año sobre toda la cuenta, encima de cada
