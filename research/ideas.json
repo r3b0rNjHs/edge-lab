@@ -1199,9 +1199,9 @@
       "origen": "§73 (euforia coreana) y ROADMAP 5c (no ponerse largo el primer día tras un alta en Corea)",
       "idea": "¿Pierden menos las microtransacciones si no operan en monedas donde Corea está metida (cotizan en won) o con prima coreana alta?",
       "regla": "Mismo método y misma regla de aprobación que mm-filtro-monedas-nuevas (research/mm_coin_filter.py): operaciones REALES cerradas de las versiones de microtransacciones en la copia más reciente, sin simular salidas; se quitan las que cumplen el filtro y se compara la suma neta. Filtros (5): (1) la moneda cotiza en won en Upbit o Bithumb (listas de hoy: limitación anotada); (2) prima relativa ≥ +5 %; (3) prima relativa ≥ +10 %; (4) |prima| ≥ 5 %; (5) solo los largos con prima ≥ +5 %. Prima relativa = (cierre de Bithumb / cierre de la vela de 1 h de OKX de la moneda) / (lo mismo con BTC) − 1, en el último cierre de Bithumb (15:00 UTC) ANTERIOR a la entrada. Pasa si: (a) en la v4 mejora en las DOS mitades con comisiones ×1 y ×2; (b) mejora en las dos mitades en ≥ 2/3 de las versiones con ≥ 30 operaciones; (c) quita ≥ la mitad de las pérdidas < −5 % y ≤ 30 % de la ganancia de las ganadoras. Con < 30 pérdidas < −5 %: indicio.",
-      "donde": "research/mm_filtro_corea.py",
-      "estado": "probando",
-      "resultado": "Pendiente (regla fijada el 22-12 antes de mirar datos)."
+      "donde": "research/mm_filtro_corea.py · RESULTS §74",
+      "estado": "descartada",
+      "resultado": "NO PASA (§74, 22-12): 6.792 operaciones reales, 32 monedas; ninguna con prima ≥ +5 % (máx. +2,6 %). «Cotiza en won» quita el 61 % de la actividad y el 60 % de la ganancia (falla c); por operación, las monedas sin won pierden más (−0,12 % frente a −0,08 %). Repetir si el vigilante ve euforia coreana en monedas del escáner."
     }
   ]
 }

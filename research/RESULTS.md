@@ -1844,3 +1844,28 @@ Cuatro preguntas:
    euforia minorista, mala para entrar largo (también vale para las microtransacciones).
 3. ¿Poco de verdad? −3,9 % en 3 días con 52 casos en 2 años y medio no es poco; falta saber si sigue.
 4. ¿Cambia con el tiempo? Corea pesa cada vez más (§53). Se repite hacia delante con la misma regla.
+
+## 74. Filtro coreano en las microtransacciones (22-12-2026) — `research/mm_filtro_corea.py`
+
+Regla fijada antes (`ideas.json`, `mm-filtro-corea`, commit ff3c002), con el método y la aprobación de `mm_coin_filter.py`.
+Son las operaciones reales cerradas de 12 versiones (copia del 22-12 04:44 UTC): 6.792 operaciones en 32 monedas, del 14-12
+al 22-12, con 45 pérdidas de más del 5 %. 17 de las 32 monedas cotizan en won.
+
+| Filtro | Quita | Suma quitada | Total (todas → filtro) | Grandes quitadas | Ganancia quitada | Veredicto |
+|---|---|---|---|---|---|---|
+| Cotiza en won (Upbit o Bithumb) | 61 % | −3,41 | −6,63 → −3,22 | 22/45 | 60 % | no pasa (c) |
+| Prima ≥ +5 % / ≥ +10 % / largos ≥ +5 % | 0 | — | — | 0 | — | no pasa |
+| \|prima\| ≥ 5 % | 1 | — | — | 0 | — | no pasa |
+
+**NO PASA.** En estos días, **ninguna** de las monedas que eligen las microtransacciones tuvo prima coreana alta: la mayor fue
++2,6 % (BTW). La euforia coreana y las microtransacciones no se cruzan. El filtro «cotiza en won» parece mejorar el total,
+pero solo porque **quita el 61 % de la actividad** de una estrategia que pierde. Por operación, las monedas sin won
+pierden **más** (−3,22 en 2.663 operaciones, −0,12 % cada una) que las coreanas (−3,41 en 4.129, −0,08 % cada una). Además
+quita el 60 % de lo que se gana. No es una ventaja.
+
+Las cuatro preguntas:
+1. ¿Otra estrategia? La prima sigue sirviendo para s012 (corto tras un subidón) y como aviso del vigilante.
+2. ¿Dato o señal? Que las monedas coreanas pierdan menos por operación es un dato curioso, pero con 8 días no da para una regla.
+3. ¿Poco de verdad? Con cero cruces no hay nada que medir.
+4. ¿Cambia con el tiempo? Si el escáner empieza a elegir monedas con euforia coreana, el vigilante lo verá («EUFORIA
+   COREANA») y se puede repetir con la misma regla.
