@@ -1659,3 +1659,31 @@ van a salir mal**. Coincide con §7.7 y con la revisión del cerebro a la sombra
 invertir tiempo en anticipar las pérdidas. La revisión del 15-01 se mantiene, porque la regla está fijada y no se adelanta,
 pero llega con este indicio en contra. Que la simulación pierda en casi todas las entradas es coherente con la ventaja de
 ≈ 0 por operación de §66.
+
+## 68. Tokens de bolsa y BTC el fin de semana: ¿quién se adelanta? (22-12-2026) — `research/tokens_cripto.py`
+
+Regla fijada antes (`ideas.json`, `tokens-finde-cripto`, commit dd20b7a). Se usan 23 fines de semana (del 17-07 al 21-12-2026),
+con 1.496 horas en las que la bolsa estaba cerrada. La señal de cada hora es la media de XQQQ y XSPY en el contado de OKX
+Europe. Se opera BTC en la hora siguiente, con un coste de 0,12 %.
+
+| | Correlación |
+|---|---|
+| Misma hora (tokens y BTC) | **+0,59** |
+| Tokens en h → BTC en h+1 | −0,07 |
+| BTC en h → tokens en h+1 | +0,03 |
+
+Sucesos (|señal| ≥ 0,5 %): solo **16**. En la mitad de diseño gana «en contra» (+0,08 %) y en validación da +0,32 %
+(t 0,85, n 8). **NO PASA:** hacen falta 30 sucesos en validación y aquí hay 8.
+
+**Lo que sí queda claro:** con la bolsa cerrada, los tokens y BTC **se mueven a la vez** (+0,59 en la misma hora), pero
+**ninguno se adelanta al otro** (las dos correlaciones con retraso son ≈ 0). Lo que mueve a los dos el fin de semana es el
+mismo ánimo de riesgo, y se reparte en la misma hora: no hay una hora de ventaja que aprovechar.
+
+Cuatro preguntas:
+1. ¿Otra estrategia? Como mueven juntos, el movimiento del token el fin de semana es en parte «cripto». Para la línea del
+   vigilante (tokens frente al cierre del viernes) conviene leerlo con BTC al lado: si los dos se mueven lo mismo, es ánimo
+   general y no una noticia de la empresa.
+2. ¿Dato o señal? Ya lo es: la línea del vigilante del fin de semana.
+3. ¿Poco de verdad? Con 16 sucesos no se puede saber. La correlación con retraso es ≈ 0 con 1.496 horas, y eso sí es firme.
+4. ¿Cambia con el tiempo? El volumen de los tokens crece. Se repite junto con §62 hacia mayo de 2027 (~20 fines de semana
+   nuevos), con la misma regla.

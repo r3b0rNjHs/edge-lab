@@ -41,7 +41,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 15-04-2027 | 📊 IBS EE. UU., IBS Nasdaq-100 y Corea en Hyperliquid (30 operaciones; antes si llegan) | `python -m edge_lab analizar ibs / ibs_hl / ibs_hl_ewy` |
 | 15-04-2027 | 🇪🇺 IBS Nasdaq-100 en OKX Europe frente a Hyperliquid (30 operaciones; ideas.json, ibs-xperps) | `python -m edge_lab analizar ibs_xp_qqq / ibs_hl` |
 | 15-04-2027 | 🇪🇺 IBS Nasdaq-100 y Corea en Kraken frente a Hyperliquid (30 operaciones; ideas.json, ibs-kraken) | `python -m edge_lab analizar ibs_kr_qqq / ibs_kr_ewy` |
-| 17-05-2027 | 🪙 Acciones tokenizadas el fin de semana: repetir con ~20 fines de semana nuevos (misma regla; RESULTS §62) | `python research/tokens_finde.py` |
+| 17-05-2027 | 🪙 Acciones tokenizadas el fin de semana: repetir con ~20 fines de semana nuevos (misma regla; RESULTS §62 y §68) | `python research/tokens_finde.py` · `python research/tokens_cripto.py` |
 | 17-06-2027 | 📊 IBS semiconductores en Hyperliquid (30 operaciones) | `python -m edge_lab analizar ibs_hl_smh` |
 | 17-06-2027 | 📣 Listados de Binance: mirada intermedia, sin decidir | `python -m edge_lab analizar listing_binance` |
 | 15-09-2027 | 📊 IBS Intel en Hyperliquid (20 operaciones) | `python -m edge_lab analizar ibs_hl_intc` |
@@ -169,7 +169,7 @@ nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero 
   fin de semana anticipa el hueco del lunes?**~~ Probado el 21-12 (RESULTS §62): no pasa (seguir gana en oct-dic, no en
   jul-oct; corregir pierde siempre). **Repetir con la misma regla hacia mayo de 2027** (20 fines de semana nuevos):
   `python research/tokens_finde.py`. Salen dos ideas sin prisa: ~~avisar a las IBS el lunes con el movimiento del token~~ (hecho el 22-12: el vigilante ve los tokens frente al cierre del viernes, `korea.weekend_lines`; desplegado el 22-12, primera comprobación el fin de semana del 26-27), y
-  mirar si las criptos del fin de semana se mueven con los tokens.
+  ~~mirar si las criptos del fin de semana se mueven con los tokens~~ (22-12, RESULTS §68: se mueven a la vez, +0,59, pero ninguno se adelanta; solo 16 sucesos, no pasa; se repite en mayo con §62).
   (c) Ventaja del contado: sin funding, sin vencimiento, MiCA (no le afecta lo de los CFD).
 - **Rendimiento del USDC** (pregunta 3): no es «3,7 € al año» sino +3,7 % al año sobre toda la cuenta, encima de cada
   estrategia y creciendo con el capital. Lo que frena es el riesgo (fuera de MiCA), no el tamaño: sigue en el punto 12.
