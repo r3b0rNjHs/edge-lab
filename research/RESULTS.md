@@ -1780,3 +1780,34 @@ Cuatro preguntas:
 3. ¿Poco de verdad? En la mitad reciente la mediana (+2 %) sigue lejos de la media (+0,2 %): la cola manda.
 4. ¿Cambia con el tiempo? La revisión del 17-02 (≥ 40 sucesos en papel, regla sin tocar) dirá si el efecto vive hacia
    delante. Sumar estas 32 monedas al papel solo serviría si llegaran a tener perpetuo donde operamos.
+
+## 72. Desbloqueos con tamaño según la volatilidad (22-12-2026) — `research/desbloqueos_tamano.py`
+
+Regla fijada antes (`ideas.json`, `desbloqueos-tamano`, commit 51aaac0). **Solo podía dar un indicio**, porque todos los
+datos ya se habían mirado (§34, §35, §71). La operación es la de §34, D−7 → D+2. El tamaño es min(1, 4 % / volatilidad
+diaria de 30 días): las monedas más nerviosas entran con menos dinero. La volatilidad mediana es del 5 %, así que **tres de
+cada cuatro entran con menos**, con un tamaño medio de 0,7-0,8.
+
+| Grupo · mitad | n | Media sin → con tamaño | Media/desv. sin → con | Peor 5 % sin → con |
+|---|---|---|---|---|
+| A (OKX) · 1 | 239 | +4,28 → +3,06 % | 0,269 → **0,278** | −42,0 → **−28,8 %** |
+| A (OKX) · 2 | 240 | +1,77 → +1,05 % | 0,096 → 0,093 ❌ | −50,2 → **−31,7 %** |
+| B (Binance) · 1 | 137 | +2,36 → +1,52 % | 0,094 → **0,118** | −69,7 → **−35,5 %** |
+| B (Binance) · 2 | 139 | −0,11 → **+0,24 %** | −0,004 → **+0,016** | −80,8 → **−49,0 %** |
+
+**NO PASA**, por muy poco: cumple 11 de las 12 condiciones. Falla en A, mitad 2, donde la calidad por operación queda en 0,093
+frente a 0,096. En las cuatro casillas, el tamaño **reduce mucho las peores pérdidas** (el peor 5 % baja entre un 30 y un
+50 %), y la media/desviación mejora en tres de las cuatro.
+
+**Conclusión:** no es una mejora de rentabilidad (se gana algo menos en media porque se apuesta menos), así que **no se lanza
+variante**: la regla pedía las 4 casillas. Pero como **regla de riesgo** es casi gratis: con dinero real, el tamaño de los
+desbloqueos debe bajar en las monedas muy volátiles, igual que el tope de 30 $ por moneda de las microtransacciones (§66).
+Queda apuntado así en la lista única.
+
+Cuatro preguntas:
+1. ¿Otra estrategia? La misma lógica de tamaño vale para cualquier estrategia de sucesos con colas grandes (Corea, funding
+   extremo). Se apunta como regla general de riesgo para el dinero real, no como estrategia.
+2. ¿Dato o señal? La volatilidad previa no dice si el corto va a ganar; solo cuánto puede doler.
+3. ¿Poco de verdad? Reducir a la mitad el peor 5 % es mucho para sobrevivir con poco capital.
+4. ¿Cambia con el tiempo? Se puede comprobar hacia delante en el papel de s003 sin tocar nada: basta con recalcular sus
+   operaciones con el tamaño (en la revisión del 17-02).
