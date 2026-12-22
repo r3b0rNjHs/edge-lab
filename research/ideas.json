@@ -1143,7 +1143,10 @@
       "origen": "RESULTS §62, pregunta 2 (¿las criptos del fin de semana se mueven con los tokens?)",
       "estado": "probando",
       "regla": "Fines de semana desde el 16-07-2026 (del viernes a las 16:00 al lunes a las 09:30 de Nueva York). Señal de la hora h: rendimiento medio de apertura a apertura de XQQQ y XSPY (contado de OKX Europe, velas de 1 h). Suceso si |señal| ≥ 0,5 %. Operación: BTC (velas de 1 h de BTC-USDT) en la hora h+1, de apertura a apertura, con un coste de 0,12 % (perpetuo: 2 × 0,05 % + deslizamiento). El sentido (seguir o ir en contra) se elige en la primera mitad de los sucesos por orden de fecha y se prueba sin tocar en la segunda. Pasa si en la segunda mitad hay ≥ 30 sucesos, media neta > 0 y t ≥ 2. Informativo: correlación en la misma hora entre la señal y BTC, la contraria (BTC en h → tokens en h+1) y ETH en lugar de BTC. Si pasa: variante en papel (fuente «tokens» en la plantilla de sucesos).",
-      "donde": "research/tokens_cripto.py"
+      "donde": "research/tokens_cripto.py",
+      "resultado": "Pendiente (regla fijada el 22-12 antes de probar).",
+      "familia": "acciones",
+      "idea": "Con la bolsa cerrada, los tokens de QQQ y SPY cotizan: ¿su movimiento de una hora se adelanta al de BTC en la hora siguiente?"
     }
   ]
 }
