@@ -570,9 +570,9 @@
       "familia": "sucesos",
       "idea": "La ganancia típica de los desbloqueos (mediana +3 a +5 %) la hunden unas pocas subidas fuertes: un stop de catástrofe en la pata corta (o un tamaño menor en monedas muy volátiles) podría convertir la mediana en media. Probar SOLO hacia delante o con datos nuevos: ya se han mirado tres veces los mismos datos (§34, §35).",
       "regla": "Datos nuevos (22-12): cliffs de DefiLlama ≥ 1 % del suministro máximo (sumados por moneda y día, fuera el primero de cada moneda) de monedas con perpetuo USDT en Binance y SIN perpetuo en OKX (no entraron en §34-§35), días de 2021-01-08 a 2026-11-27; velas de 1 h de Binance (data.binance.vision) de la moneda y de BTC, con dato desde 8 días antes. Operación de §34: corto en la moneda + largo en BTC del mismo importe, de la apertura de D−7 al cierre de D+2 (UTC), costes ×1 30 pb y ×2 60 pb, sin funding. Stop de catástrofe: al cierre de cada hora, si la pareja pierde ≥ 15 % (la moneda sube 15 % más que BTC), se cierra a ese precio con 50 pb extra de deslizamiento. Informativo: stops de 10 % y 25 %. Mitades por fecha del suceso (mediana). PASA si: (1) con stop del 15 %, media ×1 > 0 con t ≥ 2 (medias por día de entrada) en las dos mitades y ×2 > 0 en las dos; (2) con stop, la media supera a la de sin stop en las dos mitades; (3) ≥ 40 sucesos por mitad. Si pasa: variante del genoma de la familia desbloqueo con stop del 15 % en papel (sin tocar la estrategia que ya corre).",
-      "estado": "probando",
-      "resultado": "Pendiente (regla fijada el 22-12 antes de mirar precios).",
-      "donde": "research/desbloqueos_stop.py",
+      "estado": "descartada",
+      "resultado": "NO PASA y va al revés (§71, 22-12): 290 sucesos en 32 monedas nuevas. El stop del 15 % empeora en las dos mitades (+2,75 frente a +3,36 %; −1,49 frente a +0,21 %), y también los de 10 y 25 %: las subidas contra el corto suelen volver antes de D+2. El efecto de base se repite (mediana +5,2 % en la mitad antigua) y se apaga en el último año (+0,2 %). Las variantes en papel no llevan stop: se dejan así.",
+      "donde": "research/desbloqueos_stop.py · RESULTS §71",
       "origen": "revelación §35"
     },
     {
@@ -1158,6 +1158,17 @@
       "donde": "research/adelanto_ms.py · RESULTS §70 · edge_lab/leadlag.py (escrito, sin conectar)",
       "estado": "descartada",
       "resultado": "NO PASA (§70, 22-12): 5.107 golpes acompañados; adelanto mediano 0 ms en las 11 monedas y en las dos mitades; Binance ≥ 100 ms antes solo en el 14-16 % (OKX antes en el 28-29 %, con sesgo porque el golpe se define en OKX). Correlación de 100 ms +0,72 a la vez, +0,10 / +0,05 con retraso. La grabadora en vivo no se conecta."
+    },
+    {
+      "id": "desbloqueos-tamano",
+      "fecha": "2026-12-22",
+      "familia": "sucesos",
+      "origen": "RESULTS §71, pregunta 1",
+      "idea": "La cola de los desbloqueos no se corta con un stop (§71). ¿Se aguanta mejor con un tamaño menor en las monedas muy volátiles (tamaño inverso a la volatilidad de 30 días)?",
+      "regla": "",
+      "estado": "pendiente",
+      "resultado": "",
+      "donde": ""
     }
   ]
 }

@@ -1747,3 +1747,36 @@ Cuatro preguntas:
 3. ¿Poco de verdad? Sí: es de décimas de segundo y con una correlación de 0,1.
 4. ¿Cambia con el tiempo? Solo con un servidor junto a los dos exchanges (colocación), que no tiene sentido con este capital.
    Si alguna vez la v10 opera monedas cuyo volumen esté casi todo en Binance, se repite moneda a moneda (§58, pregunta 4).
+
+## 71. Desbloqueos con stop de catástrofe, en monedas nuevas (22-12-2026) — `research/desbloqueos_stop.py`
+
+Regla fijada antes (`ideas.json`, `desbloqueos-stop`, commit 0ed4dc4). Son cliffs ≥ 1 % del suministro en **monedas de Binance
+sin perpetuo en OKX**, que no entraron en §34 ni en §35: 399 sucesos en 40 monedas, de los que se miden **290 en 32 monedas**
+(2021-01 → 2026-11). La operación es la de §34: corto en la moneda + largo en BTC, de D−7 a D+2, con velas de 1 h.
+
+| ×1 | mitad 1 (2021-01 → 2025-10) | mitad 2 (2025-10 → 2026-11) |
+|---|---|---|
+| Sin stop | **+3,36 %** · mediana +5,15 % · t 1,31 | +0,21 % · mediana +1,96 % · t 0,22 |
+| Stop 10 % | +2,78 % · t 1,91 | −0,86 % |
+| **Stop 15 %** | +2,75 % · t 1,79 | **−1,49 %** |
+| Stop 25 % | +2,70 % · t 1,53 | −0,22 % |
+
+El stop del 15 % salta en el 30 % de los sucesos.
+
+**NO PASA, y va al revés:** el stop **empeora** el resultado en las dos mitades y con todos los niveles. Las monedas que suben
+un 10-25 % contra el corto suelen volver a bajar antes del D+2, y el stop deja fija la pérdida justo en lo peor. La cola no se
+corta con un stop: se aguanta o se evita con el tamaño.
+
+**Lo que confirma, con monedas que no se habían mirado:** el efecto de base se repite. En la mitad antigua, +3,4 % de media y
++5,2 % de mediana, como en §34 (+5,1 %). En el último año se apaga: +0,2 % de media, aunque la mediana sigue en +2 %. Es la
+misma imagen de §34 con otros datos: el desbloqueo pesaba y cada vez pesa menos (las ventajas de sucesos públicos caducan, §33).
+
+Cuatro preguntas:
+1. ¿Otra estrategia? Las variantes en papel (s003, s004) y `token_unlocks` **no llevan stop**: bien hecho, se dejan así. Si
+   alguna vez se propone ponérselo, este resultado dice que no. Para la cola, mejor un tamaño menor en monedas muy volátiles
+   (idea apuntada, no probada).
+2. ¿Dato o señal? Que la moneda suba fuerte antes del desbloqueo no es señal de que la venta no vaya a llegar; suele llegar
+   igual.
+3. ¿Poco de verdad? En la mitad reciente la mediana (+2 %) sigue lejos de la media (+0,2 %): la cola manda.
+4. ¿Cambia con el tiempo? La revisión del 17-02 (≥ 40 sucesos en papel, regla sin tocar) dirá si el efecto vive hacia
+   delante. Sumar estas 32 monedas al papel solo serviría si llegaran a tener perpetuo donde operamos.
