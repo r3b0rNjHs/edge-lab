@@ -772,6 +772,13 @@
       "accion": "apuntar",
       "objetivo": "market_maker_v10_xp",
       "motivo": "Medir si las pausas por moneda de 24 h se quedan cortas: BTW en la v10_xp salió por el stop a -6,4 % (20-12), a -10,1 % (21-12, nada más acabar la pausa a058) y a -10,2 % (22-12, unas 3 h después de acabar la a076). Idea a comprobar con el historial: no volver a cotizar una moneda hasta que se calme (por ejemplo, según su movimiento de las últimas horas o su funding extremo), en vez de esperar un plazo fijo. Es una sola moneda y una sola racha, no una prueba: fijar la regla antes de medirla."
+    },
+    {
+      "id": "a088",
+      "ts": "2026-12-22T12:56:19Z",
+      "accion": "apuntar",
+      "objetivo": "suceso_s005",
+      "motivo": "La prueba del filtro de flujo (ideas.json, flujo-filtro-sucesos) se queda sin control en el funding extremo: s005 saltó su freno el 22-12 con 15 operaciones cerradas en la foto del aviso, y la regla pide 40 en el control para decidir. Decidir cómo se cierra esa pareja sin cambiar la regla a la vista del resultado (por ejemplo, dejarla «sin decidir», o repetirla como idea nueva con su regla fijada antes). Además, de las 10 posiciones cerradas por el freno, 9 eran compras repetidas de solo tres monedas (O 4, BTW 3, KAT 2): estudiar, como variante nueva, un tope de una posición por moneda a la vez. Es una sola racha, no una prueba."
     }
   ]
 }
