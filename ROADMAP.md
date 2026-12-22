@@ -112,7 +112,7 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
 - **02-01-2027: ¿sigue llegando Binance tras el cierre en España (31-12)?** Desde el VPS: avisos de altas (`events.py`, `news.py`) y archivos públicos (`research/externos.py`). Si falla, la fuente «binance» de s001 y s007 se queda sin sucesos.
 - ~~`pares-con-ancla`~~: mirado el 22-12 en el contado de OKX Europe. STETH-ETH oscila 0,1 % al día frente a 0,20 % de coste, y JITOSOL es ilíquido (62.000 $/día): no cabe. De las cuatro preguntas: un descuento grande de stETH frente a ETH como aviso de tensión para el vigilante: **hecho el 22-12** (korea.py lo lee cada 10 min; alerta por debajo de 0,995; desplegado el 22-12).
 - ~~Territorio ⬜ «régimen de volatilidad»~~: descartado el 19-12 (§52) y otra vez el 20-12 con otra configuración (§52b).
-  Queda `regimen-contrario` (indicio: reversión en días nerviosos, tendencia en calma), pendiente de datos nuevos con regla
+  ~~Queda `regimen-contrario`~~ probado el 22-12 con 61 perpetuos nuevos (RESULTS §69): no pasa (positivo pero t < 1; mirar con 2027). Texto original: `regimen-contrario` (indicio: reversión en días nerviosos, tendencia en calma), pendiente de datos nuevos con regla
   fijada antes. Palancas 2, 3 y 4 revisadas el 19 y 20-12; la 6 sin revisar desde el 17-12.
 - Del descarte del régimen (cuatro preguntas, 20-12): usar la volatilidad frente a su mediana anual como **filtro** de otras
   estrategias (tendencia solo en calma; sucesos de caída solo en nervioso) y revisar tendencia y contrario con los meses de 2027.

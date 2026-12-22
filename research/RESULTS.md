@@ -1687,3 +1687,32 @@ Cuatro preguntas:
 3. ¿Poco de verdad? Con 16 sucesos no se puede saber. La correlación con retraso es ≈ 0 con 1.496 horas, y eso sí es firme.
 4. ¿Cambia con el tiempo? El volumen de los tokens crece. Se repite junto con §62 hacia mayo de 2027 (~20 fines de semana
    nuevos), con la misma regla.
+
+## 69. Régimen contrario con datos nuevos (22-12-2026) — `research/regimen_c.py`
+
+Regla fijada antes (`ideas.json`, `regimen-contrario`, commit 5d72127). Es la misma prueba de §52b, cambiando solo el universo:
+**61 perpetuos de Binance** con dato en enero de 2021 que no estaban entre los 24 (1INCH, AXS, COMP, CRV, LUNA, MATIC, SAND,
+SUSHI, XMR…). Incluye los que dejaron de cotizar, que cuentan mientras tienen dato (entre 35 y 55 monedas al día).
+
+| ×1, pb/día | diseño (2021-01 → 2023-09) | validación (2023-10 → 2026-11) | desde 2025-12 |
+|---|---|---|---|
+| **Contrario** | +7,6 (t 0,70) | +1,6 (t 0,27) | +11,8 (t 1,67) |
+| Tendencia siempre | −3,8 | +5,8 | +16,4 |
+| Reversión siempre | −4,8 | −1,5 | −1,7 |
+| Interruptor (§52) | −16,5 | +2,3 | +2,6 |
+
+**NO PASA.** Igual que con los 24 de §52b, el contrario sale **positivo en las dos mitades, pero muy lejos de t 2**. A ×2 se
+vuelve negativo en validación (−0,7) y en validación pierde frente a la tendencia siempre. Por años: +3,6, +11,3, −16,1, +9,2
+y +11,2 pb/día; 2024 se lo come.
+
+**Conclusión:** con dos universos distintos (24 + 61 monedas) el efecto apunta en la misma dirección, pero es de unos pocos pb
+al día y se confunde con el ruido. No da para una estrategia propia.
+
+Cuatro preguntas:
+1. ¿Otra estrategia? Queda la versión «filtro» del MAPA: no cambiar de táctica, sino frenar la tendencia en días nerviosos.
+   Ya lo hace en parte la tendencia en papel con su control de volatilidad. No se abre nada nuevo.
+2. ¿Dato o señal? El régimen (nervioso o tranquilo) sigue siendo un dato útil para describir el mercado en el cerebro, pero
+   no como orden.
+3. ¿Poco de verdad? +2 a +8 pb/día serían un 7-30 % al año si fueran firmes, pero con t < 1 no se pueden distinguir de cero.
+4. ¿Cambia con el tiempo? Desde 2025-12 está en +11,8 (t 1,67). Se puede mirar de nuevo con 2027 (ya apuntado en la lista
+   única: «revisar tendencia y contrario con los meses de 2027»), sin tocar la regla.
