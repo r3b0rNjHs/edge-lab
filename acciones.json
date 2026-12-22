@@ -681,6 +681,13 @@
       "moneda": "BTW-USD_UM_XPERP-311024",
       "horas": 24,
       "motivo": "BTW sigue desbocado: nada más acabar la pausa de ayer (a058) un corto salió por el stop a -10,1 % y se comió de golpe las ganancias de ~10 operaciones pequeñas; el funding sigue extremo (-0,68 %): otras 24 h sin abrir en BTW."
+    },
+    {
+      "id": "a077",
+      "ts": "2026-12-22T02:03:03Z",
+      "accion": "apuntar",
+      "objetivo": "suceso_s006",
+      "motivo": "Variantes s005 y s006 (funding extremo): contar los sucesos por moneda y ráfaga, además de por operación. s006 tiene 3 compras de AXIS de la misma ráfaga (1 cerrada a -17,8 %, 2 abiertas) que cuentan como 3 sucesos hacia los 40 de la regla: una sola racha pesa triple y el resultado parece más seguro de lo que es. Ya está apuntado para funding_extreme (21-12), no para estas dos. Sin cambiar la regla fijada: dar las dos cuentas en la revisión."
     }
   ]
 }
