@@ -1610,3 +1610,31 @@ Cuatro preguntas antes de descartar:
 3. ¿Poco de verdad? −0,4 % de diferencia en 24 h no es poco, pero sin un signo estable no se puede operar.
 4. ¿Cambia con el tiempo? La segunda mitad es más débil que la primera en los tres casos (el efecto se diluye). La puerta que
    queda es la **sorpresa del dato** (lo publicado frente a lo esperado), que necesita una fuente de consenso que no tenemos.
+
+## 66. v4 frente a v10: ¿cuánto pesa el tamaño? (22-12-2026, revisión del calendario)
+
+Es una comparación pedida en el calendario, no un estudio con regla. Se usan las operaciones cerradas de las dos versiones
+desde que arrancó la v10 (16-12 13:30 → copia del 22-12 a las 04:20).
+
+| | n | % medio por operación | mediana | tamaño medio (máx.) | total | sin las 5 peores |
+|---|---|---|---|---|---|---|
+| v4 | 668 | −0,032 % | +0,097 % | 17,8 $ (30) | −2,41 $ | +8,79 $ |
+| v10 | 639 | −0,038 % | +0,097 % | 30,3 $ (96,7) | −2,13 $ | +16,58 $ |
+
+**Lo que se ve:** por operación son **iguales** (misma mediana y casi la misma media). La v10 solo se diferencia en que
+apuesta más dinero en cada operación: gana el doble cuando gana y pierde el doble cuando pierde. Sus dos peores operaciones
+(WOO −6,87 $ con 66,9 $ y AXIS −5,39 $ con 96,7 $) pesan más del doble que en la v4 (−3,08 $ y −1,67 $).
+
+**Tamaño máximo por moneda, simulado sobre las mismas operaciones de la v10:**
+
+| Tope | total | mitad 1 | mitad 2 |
+|---|---|---|---|
+| sin tope | −2,13 $ | +6,79 $ | −8,93 $ |
+| 30 $ | −3,28 $ | +1,90 $ | −5,18 $ |
+| 50 $ | −2,46 $ | +4,17 $ | −6,63 $ |
+
+**Conclusión:** el tamaño **no cambia la expectativa**, porque la ventaja por operación es ≈ 0, solo agranda las cifras en
+los dos sentidos. Un tope por moneda no es una mejora de rentabilidad, así que **no se lanza como versión nueva**. Para el
+dinero real sí sirve como **regla de riesgo**: limita la peor pérdida posible (con 30 $, WOO habría costado −3,08 $ en vez de
+−6,87 $). El problema de fondo sigue siendo la ventaja por operación (−0,03 % neto desde el 16-12), que es lo que decide la
+revisión del 14-01.

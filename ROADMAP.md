@@ -81,8 +81,8 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
 2b. ~~**Tope de pérdida de la v10**~~: probado el 20-12 (RESULTS §54 y §55). Ni un stop más cerca ni un freno de
    volatilidad pasan su regla; el freno sí mejora mucho a la familia (v4, v7, v11), pero no a la v10, cuyas peores
    pérdidas son derivas lentas (WOO, AXIS). ~~Freno en papel~~: el usuario pidió lanzarlo el 20-12, en marcha como
-   `market_maker_v12` (revisión 19-01). Quedan sin lanzar: stop 1 % · 1 h y tamaño máximo por moneda en la v10 (el
-   22-12, la comparación v4 frente a v10 dirá cuánto pesa el tamaño). Texto original: **Tope de pérdida de la v10 (prioridad, 20-12).** Del 19-12 al 20-12 la v10 bajó de ~107 a 97,66: 241 operaciones,
+   `market_maker_v12` (revisión 19-01). Quedan sin lanzar: stop 1 % · 1 h y ~~tamaño máximo por moneda en la v10~~ (22-12, RESULTS §66: v4 y v10 son iguales por
+   operación, −0,03 %; el tamaño solo agranda ganancias y pérdidas. No se lanza versión; queda como **regla de riesgo para el dinero real**: tope de 30 $ por moneda con 100 €). Texto original: **Tope de pérdida de la v10 (prioridad, 20-12).** Del 19-12 al 20-12 la v10 bajó de ~107 a 97,66: 241 operaciones,
    −8,84 €; 237 dieron +7,1 € y cuatro se lo comieron todo (WOO −6,87 € por stop, AXIS −5,39 € al agotar las 4 h,
    JELLYJELLY −2,63 y −1,08 € por stop). Sin cortar esas colas no va a dinero real. Fijar la regla en ideas.json, medirlo
    con sus operaciones y lanzar una versión nueva (no cambiar la v10).
