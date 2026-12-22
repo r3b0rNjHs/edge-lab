@@ -1169,6 +1169,17 @@
       "estado": "descartada",
       "resultado": "NO PASA por poco (§72, 22-12): 11 de 12 condiciones; falla la calidad por operación en A mitad 2 (0,093 frente a 0,096). En las 4 casillas el peor 5 % baja un 30-50 % (p. ej. −80,8 → −49,0 %). No se lanza variante; queda como regla de riesgo para el dinero real y se recalcula sobre el papel de s003 en la revisión del 17-02.",
       "donde": "research/desbloqueos_tamano.py · RESULTS §72"
+    },
+    {
+      "id": "prima-corea-subidon",
+      "fecha": "2026-12-22",
+      "familia": "Corea",
+      "origen": "revelación del 22-12 (la ventaja está en sucesos que pocos miran) y §53 (Corea pesa cada vez más)",
+      "idea": "Cuando una moneda se dispara solo en Corea (prima en Bithumb muy por encima de la de BTC), ¿qué hace después el precio mundial: la sigue o se desinfla?",
+      "regla": "Universo: mercados KRW de Bithumb que también tienen perpetuo USDT en Binance (data.binance.vision), sin BTC (referencia) ni monedas estables; 2022-01-01 → 2026-11-30. Limitación: solo monedas listadas hoy en los dos. Cada día a las 15:00 UTC (cierre diario de Bithumb, medianoche de Corea): prima relativa = (precio Bithumb / precio Binance) / (BTC Bithumb / BTC Binance) − 1; precio Binance = cierre de la vela de 1 h que acaba a las 15:00 UTC. Así se cancela el cambio del won. Suceso (subidón): prima relativa ≥ +10 % y la del día anterior < +5 %; uno por moneda cada 7 días. Operación en el perpetuo de Binance de la apertura de las 16:00 UTC (una hora de margen) a las 16:00 del día siguiente (24 h); informativo a 72 h. Costes 13 pb (×1) y 26 pb (×2). Sentido (seguir o en contra) elegido en el diseño (2022-01 → 2024-06) y probado sin tocar en la validación (2024-07 → 2026-11). PASA si en validación: ≥ 40 sucesos, media neta > 0 con ×1 y ×2, t ≥ 2 (medias por día de suceso) y mediana > 0. Informativo: el caso contrario (prima ≤ −10 %, «descuento coreano») y si la prima se cierra a las 24 h. Si pasa: fuente nueva «prima» en la plantilla de sucesos, en papel (korea.py ya lee los precios de Bithumb).",
+      "donde": "research/prima_corea.py",
+      "estado": "probando",
+      "resultado": "Pendiente (regla fijada el 22-12 antes de mirar precios)."
     }
   ]
 }
