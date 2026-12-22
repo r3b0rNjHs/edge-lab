@@ -8,6 +8,8 @@ es barato vigilarlo: si coinciden, el vigilante lo ve en su resumen y decide. So
 from __future__ import annotations
 
 import time
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 UPBIT = "https://api.upbit.com/v1/market/all"
 BITHUMB = "https://api.bithumb.com/v1/market/all"
@@ -95,6 +97,54 @@ def steth_lines(ledger, now: float) -> list[str]:
             + ("⚠️ DESCUENTO DE TENSIÓN (por debajo de 0,995)" if alert else "normal")]
 
 
+# --- Tokens de bolsa el fin de semana (22-12, de §62) --------------------------------------------------------------
+# El token cotiza 24/7 en el contado de OKX Europe. Con la bolsa cerrada, su movimiento desde el cierre del viernes
+# (16:00 Nueva York) dice hacia dónde abrirá el lunes. Solo informa al vigilante; no cambia ninguna regla (§62 no pasó).
+CANDLES = "https://eea.okx.com/api/v5/market/candles"
+WEEKEND_TOKENS = ("XQQQ", "XSPY", "XSOXL", "XEWY", "XINTC", "XTSLA")
+WEEKEND_KEY = "tokens.weekend"
+NY = ZoneInfo("America/New_York")
+
+
+def weekend_close(now: float) -> float | None:
+    """Hora del último cierre del viernes (16:00 NY) si la bolsa está cerrada por el fin de semana; si no, None."""
+    t = datetime.fromtimestamp(now, NY)
+    days = (t.weekday() - 4) % 7  # días desde el viernes
+    fri = (t - timedelta(days=days)).replace(hour=16, minute=0, second=0, microsecond=0)
+    if fri > t:
+        fri -= timedelta(days=7)
+    reopen = (fri + timedelta(days=3)).replace(hour=9, minute=30)
+    return fri.timestamp() if fri <= t < reopen else None
+
+
+async def refresh_weekend(http, ledger, now: float) -> dict | None:
+    ref_ts = weekend_close(now)
+    if ref_ts is None:
+        return None
+    out = {}
+    for tok in WEEKEND_TOKENS:
+        try:
+            rows = (await http.get(CANDLES, params={"instId": f"{tok}-USDT", "bar": "1H", "limit": "100"},
+                                   timeout=20)).json()["data"]
+        except Exception:  # noqa: BLE001
+            continue
+        ref = next((float(r[4]) for r in rows if int(r[0]) == int((ref_ts - 3600) * 1000)), None)  # vela 15-16 h
+        if ref and rows:
+            out[tok] = {"ref": ref, "last": float(rows[0][4])}
+    st = {"ts": now, "ref_ts": ref_ts, "tokens": out}
+    ledger.kv_set(WEEKEND_KEY, st)
+    return st
+
+
+def weekend_lines(ledger, now: float) -> list[str]:
+    st = ledger.kv_get(WEEKEND_KEY)
+    if not st or not st.get("tokens") or now - st["ts"] > 3 * 3600 or weekend_close(now) is None:
+        return []
+    parts = [f"{k[1:]} {v['last'] / v['ref'] - 1:+.1%}" for k, v in st["tokens"].items()]
+    return ["TOKENS DE BOLSA DESDE EL CIERRE DEL VIERNES (contado de OKX Europe; anticipa la apertura del lunes, "
+            "no cambia las reglas de las IBS): " + " · ".join(parts)]
+
+
 async def refresh(http, ledger, now: float | None = None) -> int:
     up = (await http.get(UPBIT, params={"is_details": "true"}, timeout=20)).json()
     bt = (await http.get(BITHUMB, params={"isDetails": "true"}, timeout=20)).json()
@@ -103,6 +153,10 @@ async def refresh(http, ledger, now: float | None = None) -> int:
     new_markets(ledger, up, bt, now)
     try:
         await refresh_steth(http, ledger, now)
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        await refresh_weekend(http, ledger, now)
     except Exception:  # noqa: BLE001
         pass
     try:
