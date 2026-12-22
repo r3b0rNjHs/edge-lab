@@ -44,7 +44,72 @@ def by_day(rts: list) -> list[str]:
             + (f"{t:.2f}" if t == t else "— (hacen falta 3 días o más)")]
 
 
-def report(name: str, state: dict, db: Path, robust: dict | None = None, n_events: int = 25) -> list[str]:
+def regime_days(closes: dict[str, float]) -> dict[str, str]:
+    """Día (AAAA-MM-DD, UTC) → «tranquilo» o «nervioso»: volatilidad de 30 días de BTC frente a su mediana de los 365
+    días anteriores (de §52; sin mirar al futuro: la del día usa cierres hasta el día anterior)."""
+    days = sorted(closes)
+    import math
+    rets = [math.log(closes[days[i]] / closes[days[i - 1]]) for i in range(1, len(days))]
+    vols: list[float] = []
+    out = {}
+    for i in range(30, len(rets) + 1):   # rets[i - 30:i] acaba en el cierre de days[i]: etiqueta el día siguiente
+        vols.append(statistics.stdev(rets[i - 30:i]))
+        if len(vols) >= 180:   # al menos medio año de referencia
+            ref = statistics.median(vols[-366:-1])
+            nxt = (dt.date.fromisoformat(days[i]) + dt.timedelta(days=1)).isoformat()
+            out[nxt] = "nervioso" if vols[-1] > ref else "tranquilo"
+    return out
+
+
+def by_regime(rts: list, regime: dict[str, str]) -> list[str]:
+    """Resultado por régimen del día de entrada (hacia delante, de §52: ¿debería ser más fuerte el control de
+    volatilidad?). Medias por día, como by_day."""
+    days: dict[str, list[float]] = {}
+    for r in rts:
+        if r[1] is not None and r[7] is not None:
+            days.setdefault(dt.datetime.fromtimestamp(r[1], dt.timezone.utc).strftime("%Y-%m-%d"), []).append(r[7])
+    parts = []
+    for name in ("tranquilo", "nervioso"):
+        means = [statistics.mean(v) for d, v in days.items() if regime.get(d) == name]
+        if means:
+            parts.append(f"{name}s {len(means)} días, media por día {statistics.mean(means):+.3%}, "
+                         f"ganadores {sum(m > 0 for m in means)}/{len(means)}")
+    unk = sum(1 for d in days if d not in regime)
+    if not parts:
+        return []
+    return ["  por régimen de BTC (volatilidad de 30 días frente a su mediana de un año): " + " · ".join(parts)
+            + (f" · sin dato {unk} días" if unk else "")]
+
+
+def btc_regime(http_get=None) -> dict[str, str]:
+    """Cierres diarios de BTC-USDT de OKX (unos 500 días, datos públicos) → régimen por día. Sin red: {}."""
+    import urllib.request
+
+    def get(url):
+        if http_get:
+            return http_get(url)
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "edge-lab"}), timeout=20) as r:
+            return json.load(r)
+
+    closes: dict[str, float] = {}
+    after = ""
+    try:
+        for _ in range(5):
+            d = get("https://www.okx.com/api/v5/market/history-candles?instId=BTC-USDT&bar=1Dutc&limit=100"
+                    + (f"&after={after}" if after else ""))["data"]
+            if not d:
+                break
+            for row in d:
+                if row[8] == "1":   # solo velas cerradas
+                    closes[dt.datetime.fromtimestamp(int(row[0]) / 1000, dt.timezone.utc).strftime("%Y-%m-%d")] = float(row[4])
+            after = d[-1][0]
+    except Exception:  # noqa: BLE001
+        return {}
+    return regime_days(closes)
+
+
+def report(name: str, state: dict, db: Path, robust: dict | None = None, n_events: int = 25,
+           regime: dict[str, str] | None = None) -> list[str]:
     strategies = state.get("strategies", {})
     if name not in strategies:
         return [f"No existe la estrategia «{name}». Disponibles: {', '.join(strategies)}"]
@@ -106,6 +171,7 @@ def report(name: str, state: dict, db: Path, robust: dict | None = None, n_event
                 out.append(f"    {inst:22s} {note[:22]:22s} n={len(rows):4d} neto medio {statistics.mean(nn):+.3%} "
                            f"total {sum((x[7] or 0) * (x[5] or 0) * (x[3] or 0) for x in rows):+.2f} $")
         out += by_day(rts)
+        out += by_regime(rts, regime or {})
         out.append("  últimas:")
         for r in rts[-12:]:
             hold = f"{(r[2] - r[1]) / 3600:5.1f} h" if r[1] and r[2] else "  ? h"

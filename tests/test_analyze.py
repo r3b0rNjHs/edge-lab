@@ -31,3 +31,25 @@ def test_by_day_counts_bursts_as_one_event():
     rts += [("B", d2 + 10, None, 1, 1, 1, 0, 0.04, 0, 0, ""), ("C", d3 + 10, None, 1, 1, 1, 0, 0.02, 0, 0, "")]
     line = by_day(rts)[0]
     assert "3 días con entradas" in line and "días ganadores 2/3" in line and "media por día -1.333%" in line
+
+
+def test_regime_split_without_lookahead():
+    """§52 hacia delante: días tranquilos y nerviosos de BTC (volatilidad de 30 días frente a su mediana de un año)."""
+    import datetime as dt
+    import math
+
+    from edge_lab.analyze import by_regime, regime_days
+    start = dt.date(2025, 1, 1)
+    closes, px = {}, 100.0
+    for i in range(400):
+        px *= math.exp((0.05 if i >= 330 else 0.01) * (1 if i % 2 else -1))   # los últimos 70 días, nerviosos
+        closes[(start + dt.timedelta(days=i)).isoformat()] = px
+    reg = regime_days(closes)
+    d_calm, d_nerv = (start + dt.timedelta(days=300)).isoformat(), (start + dt.timedelta(days=380)).isoformat()
+    assert reg[d_calm] == "tranquilo" and reg[d_nerv] == "nervioso"
+    assert reg[(start + dt.timedelta(days=330)).isoformat()] == "tranquilo"  # el 330 aún no ve el salto de ese día
+    ts = lambda d: dt.datetime.fromisoformat(d).replace(tzinfo=dt.timezone.utc).timestamp() + 60
+    rts = [("A", ts(d_calm), None, 1, 1, 1, 0, 0.02, 0, 0, ""), ("B", ts(d_nerv), None, 1, 1, 1, 0, -0.03, 0, 0, "")]
+    line = by_regime(rts, reg)[0]
+    assert "tranquilos 1 días, media por día +2.000%" in line and "nerviosos 1 días, media por día -3.000%" in line
+    assert by_regime(rts, {}) == []

@@ -127,6 +127,7 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
 - **Tendencia por régimen, hacia delante (19-12, de §52).** Separar el resultado en papel de la tendencia en días tranquilos y
   nerviosos (volatilidad de 30 días de BTC frente a su mediana de 365) en su revisión, para ver si el control de volatilidad
   debería ser más fuerte. Volver a medir `tendencia-en-calma` con un año más de datos (12-2027).
+  **Hecho el 22-12:** `python -m edge_lab analizar <estrategia>` muestra la línea «por régimen de BTC» (días tranquilos y nerviosos, medias por día; régimen calculado con velas diarias cerradas de OKX, sin mirar al futuro). Sirve para todas las estrategias, no solo la tendencia. Mirarla en cada revisión.
 
 **Sacar más partido a la v10 (ideas del 18-12, el usuario quiere mirarlas)**: opera solo el ~8 % del tiempo porque casi
 nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día; el resto del dinero está parado.

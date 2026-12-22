@@ -216,8 +216,10 @@ def main() -> None:
         if not args.estrategia:
             print("Estrategias: " + ", ".join(state.get("strategies", {})))
             return
+        from .analyze import btc_regime
+
         print("\n".join(analyze_report(args.estrategia, state, settings.data_dir / "ledger.sqlite", robust,
-                                        args.eventos)))
+                                        args.eventos, btc_regime())))
         return
 
     if args.cmd == "backup":
