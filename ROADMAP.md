@@ -198,8 +198,7 @@ Binance, Bybit, MEXC, OKX e Hyperliquid. Kraken sí ofrece perpetuos regulados (
 
 **De los estudios del 21-12 (§58)**
 - ~~Binance como aviso para las microtransacciones~~: no pasa (RESULTS §58): los dos mercados se mueven en el mismo segundo.
-  Quedan: (a) medir el adelanto en **milisegundos** (los archivos lo permiten; para usarlo haría falta latencia baja a los
-  dos); (b) ~~**pares entre mercados**~~: probado el 21-12 (RESULTS §61): no pasa; cuando se separan, OKX no vuelve en
+  Quedan: (a) ~~medir el adelanto en **milisegundos**~~: hecho el 22-12 (RESULTS §70): adelanto mediano 0 ms, no pasa; la grabadora en vivo (`edge_lab/leadlag.py`) queda escrita y sin conectar; (b) ~~**pares entre mercados**~~: probado el 21-12 (RESULTS §61): no pasa; cuando se separan, OKX no vuelve en
   el minuto siguiente (bruto ≈ 0).
 
 **Después**

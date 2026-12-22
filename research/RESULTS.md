@@ -1716,3 +1716,34 @@ Cuatro preguntas:
 3. ¿Poco de verdad? +2 a +8 pb/día serían un 7-30 % al año si fueran firmes, pero con t < 1 no se pueden distinguir de cero.
 4. ¿Cambia con el tiempo? Desde 2025-12 está en +11,8 (t 1,67). Se puede mirar de nuevo con 2027 (ya apuntado en la lista
    única: «revisar tendencia y contrario con los meses de 2027»), sin tocar la regla.
+
+## 70. ¿Se adelanta Binance a OKX en milisegundos? (22-12-2026) — `research/adelanto_ms.py`
+
+Regla fijada antes (`ideas.json`, `adelanto-binance-ms`, commit df5d473). Son las mismas 11 monedas y los mismos días que §58,
+pero con la hora de cada operación en milisegundos y una rejilla de 50 ms. Hay **5.976 golpes** en OKX (≥ 0,5 % en 2 s); en
+5.107 de ellos Binance también se mueve.
+
+| Días | Acompañados | Adelanto (cuartiles) | Binance ≥ 100 ms antes | OKX ≥ 100 ms antes |
+|---|---|---|---|---|
+| 14-17 | 2.832 | −100 / **0** / 0 ms | 16 % | 28 % |
+| 18-20 | 2.275 | −150 / **0** / 0 ms | 14 % | 29 % |
+
+En las 11 monedas, el adelanto mediano es **0 ms**: los dos cruzan el 0,5 % en la misma casilla de 50 ms.
+
+**NO PASA.** Ni siquiera en milisegundos hay un sitio que tire del otro. En los golpes, OKX va antes más veces que Binance,
+aunque esto está sesgado: el golpe se define con el precio de OKX. La correlación de rendimientos de 100 ms es de +0,72 a la
+vez y se cae enseguida. Hay una asimetría pequeña a favor de Binance (+0,10 con 100 ms de retraso, frente a +0,05 en el otro
+sentido), pero dura una o dos décimas de segundo.
+
+**Consecuencia práctica:** la grabadora en vivo (`edge_lab/leadlag.py`) **no se conecta**. Habría servido para medir si desde el
+VPS se ve el adelanto a tiempo, pero no hay adelanto que ver. El código y sus tests se quedan en el repositorio, sin uso, por
+si la pregunta 4 cambia. Le ahorra al VPS dos conexiones y unos 10 MB de disco al día.
+
+Cuatro preguntas:
+1. ¿Otra estrategia? Que los dos se muevan juntos confirma §58: un golpe en OKX es de toda la moneda, no un barrido de un solo
+   libro. Para las microtransacciones no hay forma de retirarse antes.
+2. ¿Dato o señal? La pequeña asimetría de 100-300 ms solo la puede aprovechar alguien con latencia de pocos milisegundos a
+   los dos sitios. No es nuestro terreno (como ya dijo §31).
+3. ¿Poco de verdad? Sí: es de décimas de segundo y con una correlación de 0,1.
+4. ¿Cambia con el tiempo? Solo con un servidor junto a los dos exchanges (colocación), que no tiene sentido con este capital.
+   Si alguna vez la v10 opera monedas cuyo volumen esté casi todo en Binance, se repite moneda a moneda (§58, pregunta 4).

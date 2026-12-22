@@ -1155,9 +1155,9 @@
       "origen": "RESULTS §58, pregunta 2 (medir en milisegundos)",
       "idea": "En las monedas de las microtransacciones, Binance y OKX se mueven en el mismo segundo (§58). ¿Se adelanta Binance por debajo del segundo, en milisegundos?",
       "regla": "Mismas 11 monedas y días que §58 (14-12 a 20-12-2026 UTC; mitades 14-17 y 18-20). Operaciones con hora en ms: archivo diario de OKX (created_time) y aggTrades de Binance USDT-M (transact_time). Precio = última operación, en una rejilla de 50 ms. Golpe: OKX se mueve ≥ 0,5 % en 2 s desde p(t0) (uno por moneda cada 60 s). Para cada golpe, momento en que cada sitio cruza el 0,5 % desde SU precio en t0 (si Binance no cruza en ±5 s, el golpe se cuenta como «no acompañado»). Adelanto = cruce de OKX − cruce de Binance (ms; positivo = Binance antes). Informativo: correlación de rendimientos de 100 ms con retraso de −1.000 a +1.000 ms. PASA (vale la pena conectar la grabadora en vivo) si, en las dos mitades: ≥ 100 golpes acompañados, adelanto mediano ≥ 100 ms y ≥ 60 % de golpes con Binance ≥ 100 ms antes. Limitación: los relojes de los dos sitios pueden diferir unos ms (NTP); por eso el umbral es de 100 ms. Si pasa: conectar edge_lab/leadlag.py en el VPS para medir si lo vemos a tiempo; no es todavía una estrategia.",
-      "donde": "research/adelanto_ms.py · grabadora lista en edge_lab/leadlag.py (sin conectar)",
-      "estado": "probando",
-      "resultado": "Pendiente (regla fijada el 22-12 antes de probar)."
+      "donde": "research/adelanto_ms.py · RESULTS §70 · edge_lab/leadlag.py (escrito, sin conectar)",
+      "estado": "descartada",
+      "resultado": "NO PASA (§70, 22-12): 5.107 golpes acompañados; adelanto mediano 0 ms en las 11 monedas y en las dos mitades; Binance ≥ 100 ms antes solo en el 14-16 % (OKX antes en el 28-29 %, con sesgo porque el golpe se define en OKX). Correlación de 100 ms +0,72 a la vez, +0,10 / +0,05 con retraso. La grabadora en vivo no se conecta."
     }
   ]
 }
