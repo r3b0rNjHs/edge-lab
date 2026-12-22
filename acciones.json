@@ -756,6 +756,22 @@
       "accion": "apuntar",
       "objetivo": "market_maker_v10",
       "motivo": "Al repetir la medida de avisos de Corea (tarea 2c, revisión del 13-14/01), añadir el caso de INIT del 22-12: con Upbit «en vigilancia» y Bithumb «precaución» en la foto del momento, el stop de la v4 y la v10 salió a -10,2 %. En la medida anterior (RESULTS) solo había 1 operación en una moneda tocada, también INIT. Comprobar desde cuándo tenía las etiquetas: si ya estaban antes de entrar, la regla de no cotizar monedas en vigilancia habría evitado esta pérdida. Es un solo salto (dos variantes con la misma operación), no una prueba."
+    },
+    {
+      "id": "a086",
+      "ts": "2026-12-22T12:54:18Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10_xp",
+      "moneda": "BTW-USD_UM_XPERP-311024",
+      "horas": 24,
+      "motivo": "BTW sigue cayendo con fuerza (de 1,44 a 1,25, un -13 % en hora y media) y el stop de una compra se ejecutó a -10,2 % (cada acierto deja solo un +0,1 %). Es la tercera vez en tres días que BTW le da un golpe grande a esta variante, dos de ellas poco después de acabar la pausa; en 7 días ya resta -1,67 €: otras 24 h sin abrir en BTW. Es la única que la ha operado en 24 h."
+    },
+    {
+      "id": "a087",
+      "ts": "2026-12-22T12:54:18Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v10_xp",
+      "motivo": "Medir si las pausas por moneda de 24 h se quedan cortas: BTW en la v10_xp salió por el stop a -6,4 % (20-12), a -10,1 % (21-12, nada más acabar la pausa a058) y a -10,2 % (22-12, unas 3 h después de acabar la a076). Idea a comprobar con el historial: no volver a cotizar una moneda hasta que se calme (por ejemplo, según su movimiento de las últimas horas o su funding extremo), en vez de esperar un plazo fijo. Es una sola moneda y una sola racha, no una prueba: fijar la regla antes de medirla."
     }
   ]
 }
