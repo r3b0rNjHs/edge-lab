@@ -1177,9 +1177,20 @@
       "origen": "revelación del 22-12 (la ventaja está en sucesos que pocos miran) y §53 (Corea pesa cada vez más)",
       "idea": "Cuando una moneda se dispara solo en Corea (prima en Bithumb muy por encima de la de BTC), ¿qué hace después el precio mundial: la sigue o se desinfla?",
       "regla": "Universo: mercados KRW de Bithumb que también tienen perpetuo USDT en Binance (data.binance.vision), sin BTC (referencia) ni monedas estables; 2022-01-01 → 2026-11-30. Limitación: solo monedas listadas hoy en los dos. Cada día a las 15:00 UTC (cierre diario de Bithumb, medianoche de Corea): prima relativa = (precio Bithumb / precio Binance) / (BTC Bithumb / BTC Binance) − 1; precio Binance = cierre de la vela de 1 h que acaba a las 15:00 UTC. Así se cancela el cambio del won. Suceso (subidón): prima relativa ≥ +10 % y la del día anterior < +5 %; uno por moneda cada 7 días. Operación en el perpetuo de Binance de la apertura de las 16:00 UTC (una hora de margen) a las 16:00 del día siguiente (24 h); informativo a 72 h. Costes 13 pb (×1) y 26 pb (×2). Sentido (seguir o en contra) elegido en el diseño (2022-01 → 2024-06) y probado sin tocar en la validación (2024-07 → 2026-11). PASA si en validación: ≥ 40 sucesos, media neta > 0 con ×1 y ×2, t ≥ 2 (medias por día de suceso) y mediana > 0. Informativo: el caso contrario (prima ≤ −10 %, «descuento coreano») y si la prima se cierra a las 24 h. Si pasa: fuente nueva «prima» en la plantilla de sucesos, en papel (korea.py ya lee los precios de Bithumb).",
-      "donde": "research/prima_corea.py",
-      "estado": "probando",
-      "resultado": "Pendiente (regla fijada el 22-12 antes de mirar precios)."
+      "donde": "research/prima_corea.py · RESULTS §73",
+      "estado": "descartada",
+      "resultado": "NO PASA (§73, 22-12): diseño seguir +5,66 % (t 2,03, n 34); validación −0,72 % (n 52). Corrección de medida anotada: fuera los perpetuos congelados (17 % de los sucesos eran falsos); no cambia el veredicto. La prima se cierra en 24 h porque baja el precio coreano; a 72 h el precio mundial cae −3,90 % (t −2,25) en validación → idea nueva prima-corea-corto (solo hacia delante)."
+    },
+    {
+      "id": "prima-corea-corto",
+      "fecha": "2026-12-22",
+      "familia": "Corea",
+      "origen": "RESULTS §73 (informativo a 72 h), con §63 y §64",
+      "idea": "Corto de 72 h en el perpetuo tras un subidón de la prima coreana de una moneda (≥ +10 % frente a la de BTC desde < +5 %). Visto a la vista de los datos (−3,90 %, t −2,25 en 2024-2026): solo vale hacia delante.",
+      "regla": "Hacia delante, sin tocar: suceso y prima igual que en §73 (cierre de Bithumb a las 15:00 UTC, precio del perpetuo con volumen). Corto en el perpetuo de las 16:00 UTC a las 16:00 de tres días después, coste 13 pb (×1) y 26 pb (×2). Revisión con ≥ 30 sucesos: pasa si media neta > 0 con ×1 y ×2, t ≥ 2 y mediana > 0. Para grabarlo hace falta que korea.py guarde la prima diaria por moneda (o una fuente «prima» en la plantilla de sucesos).",
+      "estado": "pendiente",
+      "resultado": "",
+      "donde": ""
     }
   ]
 }

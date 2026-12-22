@@ -1811,3 +1811,36 @@ Cuatro preguntas:
 3. ¿Poco de verdad? Reducir a la mitad el peor 5 % es mucho para sobrevivir con poco capital.
 4. ¿Cambia con el tiempo? Se puede comprobar hacia delante en el papel de s003 sin tocar nada: basta con recalcular sus
    operaciones con el tamaño (en la revisión del 17-02).
+
+## 73. Subidones de la prima coreana (22-12-2026) — `research/prima_corea.py`
+
+Regla fijada antes (`ideas.json`, `prima-corea-subidon`, commit b3dee42). Hay 367 monedas en won de Bithumb que también tienen
+perpetuo en Binance (2022-01 → 2026-11). Cada día, a las 15:00 UTC, se calcula la prima de la moneda en Bithumb frente a la
+de BTC, de modo que el cambio del won se cancela. Hay suceso si la prima salta a ≥ +10 % desde < +5 % el día anterior.
+
+**Corrección de medida, hecha tras la primera pasada y anotada:** el 17 % de los subidones (y el 80 % de los «descuentos»)
+eran falsos. Eran perpetuos que Binance ya no negociaba (PONKE, XCN, SNT, WAVES…): su precio se quedaba congelado y fingía
+una prima. Ahora solo cuentan las horas con volumen en Binance. El veredicto no cambia con la corrección.
+
+| Subidón | n | Media | Mediana | t |
+|---|---|---|---|---|
+| Diseño (2022-01 → 2024-06), seguir 24 h | 34 | +5,66 % | +1,43 % | 2,03 |
+| **Validación (2024-07 → 2026-11), seguir 24 h** | 52 | **−0,72 %** | +0,56 % | −0,76 |
+| Informativo: validación a 72 h | 52 | **−3,90 %** | −1,60 % | **−2,25** |
+
+**NO PASA.** En el diseño, seguir al subidón ganaba; en la validación no. La prima se cierra casi del todo en 24 h (mediana
+de +17,7 % a +1,1 %) y no porque el precio mundial suba: **es el precio coreano el que baja**. A 72 h, en la mitad reciente,
+el precio mundial **cae** un 3,9 % (t −2,25). Los descuentos (prima ≤ −10 %) son solo 6: no dicen nada.
+
+**Revelación (tercera vez que sale lo mismo):** la euforia coreana no arrastra al resto del mundo; al contrario, el precio
+mundial se desinfla en los días siguientes. Es la misma imagen que el corto a 24 h tras un alta en Upbit (§63, −3,7 %,
+t −2,07) y el corto tras un alta en Bithumb (§64, en papel). Tres sucesos coreanos distintos apuntan a lo mismo: **cuando
+Corea se calienta, días después la moneda baja.**
+
+Cuatro preguntas:
+1. ¿Otra estrategia? Sí: corto de 72 h tras un subidón de la prima. Como se ha visto a la vista de los datos, es idea nueva
+   (`prima-corea-corto`) y solo vale probarla hacia delante. Encaja con s010 y s011 (corto tras altas en Corea).
+2. ¿Dato o señal? La prima coreana por moneda es un buen termómetro para el vigilante: una moneda con +15 % en Corea es
+   euforia minorista, mala para entrar largo (también vale para las microtransacciones).
+3. ¿Poco de verdad? −3,9 % en 3 días con 52 casos en 2 años y medio no es poco; falta saber si sigue.
+4. ¿Cambia con el tiempo? Corea pesa cada vez más (§53). Se repite hacia delante con la misma regla.
