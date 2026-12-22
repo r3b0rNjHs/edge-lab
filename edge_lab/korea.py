@@ -19,6 +19,9 @@ MARKETS = "korea.markets"          # mercados vistos en la última lectura (Upbi
 NEW_MARKETS = "korea.new_markets"  # altas detectadas: [ts, exchange, mercado] (hacia delante; idea upbit-alta-corto-24h)
 NOTICES = "korea.bithumb_notices"  # avisos de Bithumb grabados: {published_at, title, categories, url, seen}
 MAX_LOG = 5000
+STETH = "https://eea.okx.com/api/v5/market/ticker"   # STETH-ETH del contado de OKX Europe (señal de tensión, 22-12)
+STETH_KEY = "stress.steth"                          # {"ts", "px"}
+STETH_ALERT = 0.995                                  # por debajo: descuento de tensión (en 2022 llegó a 0,94)
 CAUTIONS = {"PRICE_FLUCTUATIONS": "precio muy volátil", "TRADING_VOLUME_SOARING": "volumen disparado",
             "DEPOSIT_AMOUNT_SOARING": "depósitos disparados", "GLOBAL_PRICE_DIFFERENCES": "precio distinto del mundial",
             "CONCENTRATION_OF_SMALL_ACCOUNTS": "concentrado en pocas cuentas"}
@@ -75,12 +78,33 @@ def record_notices(ledger, notices: list[dict], now: float) -> int:
     return len(new)
 
 
+async def refresh_steth(http, ledger, now: float) -> float | None:
+    """Precio de stETH en ETH. Normalmente 0,998-0,9996; un descuento grande es tensión en cripto (pares-con-ancla)."""
+    r = (await http.get(STETH, params={"instId": "STETH-ETH"}, timeout=20)).json()
+    px = float(r["data"][0]["last"])
+    ledger.kv_set(STETH_KEY, {"ts": now, "px": px})
+    return px
+
+
+def steth_lines(ledger, now: float) -> list[str]:
+    st = ledger.kv_get(STETH_KEY)
+    if not st or now - st["ts"] > 6 * 3600:
+        return []
+    alert = st["px"] < STETH_ALERT
+    return [f"stETH/ETH (contado de OKX Europe): {st['px']:.4f} · "
+            + ("⚠️ DESCUENTO DE TENSIÓN (por debajo de 0,995)" if alert else "normal")]
+
+
 async def refresh(http, ledger, now: float | None = None) -> int:
     up = (await http.get(UPBIT, params={"is_details": "true"}, timeout=20)).json()
     bt = (await http.get(BITHUMB, params={"isDetails": "true"}, timeout=20)).json()
     tags = parse(up, bt)
     now = now or time.time()
     new_markets(ledger, up, bt, now)
+    try:
+        await refresh_steth(http, ledger, now)
+    except Exception:  # noqa: BLE001
+        pass
     try:
         record_notices(ledger, (await http.get(BITHUMB_NOTICES, timeout=20)).json(), now)
     except Exception:  # noqa: BLE001  (los avisos son un extra: que no tumben las etiquetas)

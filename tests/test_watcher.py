@@ -290,3 +290,16 @@ def test_macro_lines_show_us_high_impact_data():
     assert len(out) == 2 and "CPI m/m (previsto 0.3% · anterior 0.2%)" in out[1]
     assert W.macro_lines({}, NOW)[1] == "- ninguno"
     assert "DATOS DE EE. UU." in W.payload(__import__("edge_lab.ledger", fromlist=["Ledger"]).Ledger(":memory:"), st, [], NOW)
+
+
+def test_steth_line_flags_stress(tmp_path):
+    """El descuento de stETH frente a ETH sale en el aviso, con alerta por debajo de 0,995."""
+    from edge_lab import korea
+    from edge_lab.ledger import Ledger
+    led = Ledger(tmp_path / "l.sqlite")
+    assert korea.steth_lines(led, NOW) == []
+    led.kv_set(korea.STETH_KEY, {"ts": NOW - 600, "px": 0.9987})
+    assert korea.steth_lines(led, NOW)[0].endswith("normal")
+    led.kv_set(korea.STETH_KEY, {"ts": NOW - 600, "px": 0.98})
+    assert "TENSIÓN" in korea.steth_lines(led, NOW)[0]
+    assert korea.steth_lines(led, NOW + 7 * 3600) == []  # dato viejo: no se enseña

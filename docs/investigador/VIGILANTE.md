@@ -38,6 +38,8 @@ hay un motivo concreto y lo puedes explicar en una frase:
 - **Datos de EE. UU.** (bloque «DATOS DE EE. UU. DE ALTO IMPACTO», 22-12): IPC, empleo, PCE, IPP o Fed en las próximas
   24 h. RESULTS §65: antes de esos datos no hay una dirección fiable (unas veces sube y otras baja), pero son horas de más
   movimiento. No es motivo para pausar por sí solo; sí para explicar una racha mala justo alrededor de un dato.
+- **stETH/ETH** (22-12): normalmente 0,998-0,9996. Por debajo de 0,995 sale «DESCUENTO DE TENSIÓN»: la gente vende ETH en
+  staking con prisa (en 2022 llegó a 0,94, en plena crisis). Es contexto para entender caídas generales, no una orden.
 - `cerrar` una posición en papel de una moneda: si mantenerla no tiene sentido (p. ej. la moneda se ha desplomado).
 - `reanudar`: solo una pausa tuya anterior, cuando el motivo ya no existe.
 - `parar_real`: solo si hay dinero real en juego y algo pinta mal de verdad.
