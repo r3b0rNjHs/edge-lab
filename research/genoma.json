@@ -182,6 +182,22 @@
         "exchange": "hyperliquid",
         "max_abiertas": 5
       }
+    },
+    {
+      "familia": "sucesos",
+      "regla": "ideas.json prima-corea-corto: papel hacia delante con reglas fijas del torneo para sucesos. Fijada el 22-12-2026 antes de ver ningún suceso en vivo.",
+      "id": "s012",
+      "fecha": "2026-12-22",
+      "idea": "§73: tras un subidón de la prima coreana (≥ +10 % frente a la de BTC desde < +5 % el día anterior, foto de las 15:00 UTC) el precio mundial cae a 72 h (−3,90 %, t −2,25 en 2024-2026, visto a la vista de los datos: solo vale hacia delante). OKX, stop de catástrofe 30 %.",
+      "params": {
+        "fuente": "prima",
+        "lado": "corto",
+        "umbral": 0.1,
+        "entrada_h": 1,
+        "plazo_h": 72,
+        "stop": 0.3,
+        "max_abiertas": 5
+      }
     }
   ]
 }
