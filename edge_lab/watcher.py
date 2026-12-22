@@ -119,6 +119,23 @@ def mark_fired(ledger, events: list[dict], now: float) -> None:
     ledger.kv_set("watcher.state", st)
 
 
+def macro_lines(state: dict, now: float, hours: float = 24) -> list[str]:
+    """Datos de alto impacto de EE. UU. en las próximas horas (calendario de Forex Factory que ya graba news.py).
+    §65: antes del IPC, el empleo, el PCE o el IPP no hay una dirección fiable, pero son horas de más movimiento."""
+    up = ((state.get("news") or {}).get("upcoming")) or []
+    rows = [e for e in up if e.get("country") == "USD" and now - 3600 <= (e.get("event_ts") or 0) <= now + hours * 3600]
+    head = f"DATOS DE EE. UU. DE ALTO IMPACTO (próximas {hours:g} h, calendario de Forex Factory):"
+    if not rows:
+        return [head, "- ninguno"]
+    out = [head]
+    for e in rows:
+        extra = " · ".join(x for x in (f"previsto {e['forecast']}" if e.get("forecast") else "",
+                                       f"anterior {e['previous']}" if e.get("previous") else "") if x)
+        out.append(f"- {datetime.fromtimestamp(e['event_ts'], timezone.utc):%d/%m %H:%M} UTC {e.get('title')}"
+                   + (f" ({extra})" if extra else ""))
+    return out
+
+
 # --- foto del laboratorio para la IA -----------------------------------------------------------------------------
 def payload(ledger, state: dict, events: list[dict], now: float, audit_lines: list[str] | None = None) -> str:
     strategies = state.get("strategies") or {}
@@ -139,6 +156,7 @@ def payload(ledger, state: dict, events: list[dict], now: float, audit_lines: li
         lines.append(f"  abierto: {json.dumps(pos, default=str)[:800]}")
     lines += ["", *coin_table(ledger, now)]
     lines += ["", *korea.lines(ledger, now)]
+    lines += ["", *macro_lines(state, now)]
     lines += ["", "ÚLTIMOS EVENTOS:"]
     for e in ledger.events(40):
         lines.append(f"  {datetime.fromtimestamp(e['ts'], timezone.utc):%d/%m %H:%M} {e['level']} {e['strategy']}: "

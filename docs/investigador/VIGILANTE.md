@@ -35,6 +35,9 @@ hay un motivo concreto y lo puedes explicar en una frase:
   vigilancia» o «con precaución», o Bithumb «precaución». «En vigilancia» suele acabar en retirada al mes y, desde 2026,
   mueve el precio fuera de Corea (RESULTS §53): es motivo para `pausar_moneda` en las microtransacciones que la operan.
   «Precio distinto del mundial» sale en cientos de monedas (la prima coreana): solo, no es motivo.
+- **Datos de EE. UU.** (bloque «DATOS DE EE. UU. DE ALTO IMPACTO», 22-12): IPC, empleo, PCE, IPP o Fed en las próximas
+  24 h. RESULTS §65: antes de esos datos no hay una dirección fiable (unas veces sube y otras baja), pero son horas de más
+  movimiento. No es motivo para pausar por sí solo; sí para explicar una racha mala justo alrededor de un dato.
 - `cerrar` una posición en papel de una moneda: si mantenerla no tiene sentido (p. ej. la moneda se ha desplomado).
 - `reanudar`: solo una pausa tuya anterior, cuando el motivo ya no existe.
 - `parar_real`: solo si hay dinero real en juego y algo pinta mal de verdad.

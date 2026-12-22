@@ -278,3 +278,15 @@ def test_apuntar_records_a_task_without_touching_anything(tmp_path):
     assert "tarea" in W.apply(a, {}, led, None, None, NOW)
     assert led.kv_get(W.TASKS) == [[NOW, "a050", "AXIS falla siempre a las 21 h: mirarlo"]]
     assert W.check({**a, "motivo": ""}, {}, NOW) == "sin motivo"
+
+
+def test_macro_lines_show_us_high_impact_data():
+    """El vigilante ve los datos de EE. UU. de alto impacto de las próximas 24 h (§65)."""
+    st = {"news": {"upcoming": [
+        {"event_ts": NOW + 3600, "country": "USD", "title": "CPI m/m", "impact": "High", "forecast": "0.3%", "previous": "0.2%"},
+        {"event_ts": NOW + 7200, "country": "EUR", "title": "ECB", "impact": "High"},
+        {"event_ts": NOW + 30 * 3600, "country": "USD", "title": "Non-Farm", "impact": "High"}]}}
+    out = W.macro_lines(st, NOW)
+    assert len(out) == 2 and "CPI m/m (previsto 0.3% · anterior 0.2%)" in out[1]
+    assert W.macro_lines({}, NOW)[1] == "- ninguno"
+    assert "DATOS DE EE. UU." in W.payload(__import__("edge_lab.ledger", fromlist=["Ledger"]).Ledger(":memory:"), st, [], NOW)
