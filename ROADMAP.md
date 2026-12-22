@@ -208,7 +208,7 @@ Binance, Bybit, MEXC, OKX e Hyperliquid. Kraken sí ofrece perpetuos regulados (
 6. ~~Ronda 6b del escáner~~: hecho el 21-12 (RESULTS §45, final): en sesión el diferencial casi no baja (mediana 18,5 pb frente a 21,1); INTC y AVGO no se salvan por el coste. Para el 01-03-2027: TTWO tiene 16,5 pb en sesión (6,3 de noche), tenerlo en cuenta.
 7. Escáner universal: cada estrategia probada en cada mercado; aprobación por mercado.
 8. Clasificación de sentimiento de noticias sin coste (FinBERT, fuera del VPS).
-9. Mirar los reinicios del laboratorio (aviso ya montado; pedido el 17-12 «para futuro»).
+9. ~~Mirar los reinicios del laboratorio~~ (aviso ya montado; pedido el 17-12 «para futuro»). **Mirado el 22-12** con `watcher.boots` de la copia: 13 arranques del 21-12 00:56 al 22-12 00:19, cada uno con un commit distinto, así que todos son despliegues y **ninguno es un reinicio por fallo**. Los 1.002 del 18-12 a las 21 h fueron el error de `asyncio` (arreglado), y el último reinicio por memoria fue el 05-12. Volver a mirarlo si el aviso salta.
 10. Interactive Brokers: cuando haya una estrategia de bolsa probada y varios miles de capital (ver más abajo).
 11. Informe fiscal cuando haya dinero real.
 12. Con dinero real y capital de miles: el saldo parado en Simple Earn de USDC, sacándolo por API antes de cada operación
