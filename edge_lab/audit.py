@@ -38,6 +38,8 @@ STALE_SECS = 12 * 3600      # una estrategia que no apunta su capital en 12 h (c
                             # abierta no hay precio y no se apunta: el fin de semana puede saltar sin ser un fallo)
 EVIDENCE_N, EVIDENCE_T = 30, 2.0
 COMMON_MIN = 3              # el mismo punto débil en ≥ 3 estrategias es un patrón común
+# 22-12-2026 (auditoría de estrategias mudas): fallos que no dan error, solo hacen cosas raras en silencio
+MISSED_MIN, MISSED_SHARE = 20, 0.5   # variante de sucesos que pierde ≥ 50 % de ≥ 20 sucesos atendidos
 OBVIOUS_STRONG = ("motivo de cierre", "duración")
 
 
@@ -283,6 +285,7 @@ def run(data_dir: Path, now: float, labels: dict | None = None) -> dict:
             if now - ts > STALE_SECS:
                 findings.append(_f("salud", "media", s, f"{lab(s)}: no apunta su capital desde hace "
                                                         f"{(now - ts) / 3600:.0f} h", None))
+    findings += silent_checks(c, data_dir, tables, lab)
     c.close()
 
     # cerebro
@@ -305,6 +308,39 @@ def run(data_dir: Path, now: float, labels: dict | None = None) -> dict:
              "cambio": 5, "punto fuerte": 6, "cerebro": 7}
     findings.sort(key=lambda f: (order[f["importance"]], kinds.get(f["kind"], 9)))
     return {"date": _day(now), "ts": now, "findings": findings, "tables": tables}
+
+
+def silent_checks(c, data_dir: Path, tables: dict, lab) -> list[dict]:
+    """Fallos silenciosos (22-12-2026): posiciones repetidas en la misma moneda (s005), variantes que pierden la
+    mayoría de sus sucesos (s005: tope lleno por repeticiones; s010/s011: entrada tardía que nunca llegaba) y
+    estrategias paradas por su freno desde la auditoría anterior."""
+    out = []
+    kv = {k: v for k, v in c.execute("SELECT key, value FROM kv WHERE key LIKE '%.halted' OR key LIKE 'suceso_%.state'")}
+    for k, v in sorted(kv.items()):
+        if not k.endswith(".state"):
+            continue
+        s, st = k[:-6], json.loads(v)
+        syms = [p.get("sym") for p in (st.get("open") or {}).values()]
+        dups = sorted({x for x in syms if syms.count(x) > 1})
+        if dups:
+            out.append(_f("salud", "alta", s, f"{lab(s)}: varias posiciones abiertas en la misma moneda ({', '.join(dups)})",
+                          len(syms)))
+        n, missed = len(st.get("done") or []), int(st.get("missed") or 0)
+        if n >= MISSED_MIN and missed / n >= MISSED_SHARE:
+            out.append(_f("salud", "media", s, f"{lab(s)}: pierde {missed} de {n} sucesos ({missed / n:.0%}): "
+                                               "¿tope de abiertas lleno, precio que falta o entrada que no llega?", n))
+    halted = sorted(k[:-7] for k, v in kv.items() if k.endswith(".halted") and json.loads(v))
+    tables["halted"] = halted
+    prev_file = data_dir / "audit" / "latest.json"
+    try:
+        prev = json.loads(prev_file.read_text(encoding="utf-8"))["tables"].get("halted")
+    except Exception:  # noqa: BLE001
+        prev = None
+    if prev is not None:
+        for s in halted:
+            if s not in prev:
+                out.append(_f("salud", "media", s, f"{lab(s)}: parada por su freno desde la auditoría anterior", None))
+    return out
 
 
 def _day(ts: float) -> str:

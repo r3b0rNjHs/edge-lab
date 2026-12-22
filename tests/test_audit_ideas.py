@@ -136,3 +136,21 @@ def test_attribution_tolerates_missing_entry_time():
         {"strategy": "grid", "inst": "ETH-USDT", "entry_ts": 100.0 * i, "exit_ts": 100.0 * i + 50, "net_ret": 0.002,
          "note": "escalón"} for i in range(1, 6)]
     attribution(trips)  # no lanza
+
+
+def test_audit_silent_failures(tmp_path):
+    """22-12: posiciones repetidas, sucesos perdidos y paradas nuevas salen en salud, sin error de por medio."""
+    led = Ledger(tmp_path / "ledger.sqlite")
+    led.record_equity("suceso_s005", NOW - 60, 100, 100, 0)
+    led.kv_set("suceso_s005.state", {"open": {"a": {"sym": "O"}, "b": {"sym": "O"}, "c": {"sym": "X"}},
+                                     "done": [f"k{i}" for i in range(30)], "missed": 20})
+    led.kv_set("suceso_s006.state", {"open": {"a": {"sym": "O"}}, "done": [f"k{i}" for i in range(30)], "missed": 2})
+    rep = run(tmp_path, NOW)
+    texts = [f["text"] for f in rep["findings"] if f["kind"] == "salud"]
+    assert any("misma moneda (O)" in t for t in texts) and any("pierde 20 de 30" in t for t in texts)
+    assert not any("suceso_s006" in t for t in texts)
+    assert rep["tables"]["halted"] == [] and not any("freno" in t for t in texts)  # primera vez: sin referencia
+    write(tmp_path, rep)
+    led.kv_set("market_maker_v11.halted", True)
+    texts = [f["text"] for f in run(tmp_path, NOW + 86400)["findings"]]
+    assert any("market_maker_v11: parada por su freno" in t for t in texts)
