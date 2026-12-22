@@ -1638,3 +1638,24 @@ los dos sentidos. Un tope por moneda no es una mejora de rentabilidad, así que 
 dinero real sí sirve como **regla de riesgo**: limita la peor pérdida posible (con 30 $, WOO habría costado −3,08 $ en vez de
 −6,87 $). El problema de fondo sigue siendo la ventaja por operación (−0,03 % neto desde el 16-12), que es lo que decide la
 revisión del 14-01.
+
+## 67. Pieza C con una semana de libro grabado (22-12-2026, revisión del calendario)
+
+Se lanzó en el VPS: `mm_book.py --cada 30`, `mm_features.py`, `brain_build.py grabadora`, `brain_train.py --fuente grabadora` y
+`mm_entry_book.py`. La grabadora cubre del 15-12 a las 12:23 al 22-12 a las 12:05.
+
+- **mm_entry_book (entradas reales con libro):** **2.012 entradas** únicas, 412 de ellas tóxicas. Ya se alcanza el tamaño que
+  pedía el 15-01. Ningún modelo pasa en ninguno de los dos sentidos: AUC 0,49-0,52 (0,5 es azar). La mejora que se ve
+  (+0,1 a +0,7) queda por debajo del percentil 95 del azar (+1,3 a +1,7).
+- **mm_features (variables del libro, por terciles):** todas con AUC entre 0,49 y 0,51. Ninguna anuncia las entradas malas.
+- **Modelo hacia delante:** dice «mejora en 4 de 4 partes», pero **es engañoso**: con una AUC media de 0,485, lo que hace es
+  saltarse el 96-100 % de las entradas. Mejora solo porque, en la simulación, casi todas las entradas pierden. No elige entre
+  ellas.
+- **Cerebro con la grabadora:** 8.158 oportunidades, de las que se ejecutan 5.147 y 151 son grandes. El modelo sale «NO
+  válido» y no se usa.
+
+**Conclusión:** con una semana y unas 2.000 entradas, **el libro de órdenes no anticipa qué entradas de las microtransacciones
+van a salir mal**. Coincide con §7.7 y con la revisión del cerebro a la sombra (14-01): si allí tampoco pasa, se deja de
+invertir tiempo en anticipar las pérdidas. La revisión del 15-01 se mantiene, porque la regla está fijada y no se adelanta,
+pero llega con este indicio en contra. Que la simulación pierda en casi todas las entradas es coherente con la ventaja de
+≈ 0 por operación de §66.
