@@ -40,7 +40,8 @@ def by_day(rts: list) -> list[str]:
          if len(means) > 2 and statistics.stdev(means) > 0 else float("nan"))
     return [f"  por días (sucesos independientes): {len(days)} días con entradas · media por día "
             f"{statistics.mean(means):+.3%} · mediana {statistics.median(means):+.3%} · días ganadores "
-            f"{sum(m > 0 for m in means)}/{len(means)} · t por días {t:.2f}"]
+            f"{sum(m > 0 for m in means)}/{len(means)} · t por días "
+            + (f"{t:.2f}" if t == t else "— (hacen falta 3 días o más)")]
 
 
 def report(name: str, state: dict, db: Path, robust: dict | None = None, n_events: int = 25) -> list[str]:
