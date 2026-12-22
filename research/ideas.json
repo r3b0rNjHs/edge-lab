@@ -380,10 +380,10 @@
       "fecha": "2026-12-16",
       "familia": "microtransacciones",
       "idea": "Cotizar solo cuando el flujo no es tóxico (OFI/VPIN) para reducir la selección adversa",
-      "regla": "",
-      "estado": "pendiente",
-      "resultado": "Idea de la investigación del cerebro (Cont-Kukanov-Stoikov, VPIN)",
-      "donde": "docs/cerebro.md",
+      "regla": "Cubierta por la Pieza C (mm-cuando-cotizar-libro, RESULTS §67): OFI, presión del libro y flujo de los segundos anteriores a la entrada, con la misma regla de dos mitades.",
+      "estado": "descartada",
+      "resultado": "NO PASA vía §67 (22-12): con el libro y el flujo grabados, AUC ≈ 0,5; nada anticipa qué entradas acaban en stop. Se repite si la grabadora junta muchas más entradas (revisión del 14-01).",
+      "donde": "RESULTS §67",
       "origen": "conversación"
     },
     {
@@ -1000,10 +1000,10 @@
       "familia": "sucesos",
       "origen": "investigador (§53: tras la primera hora, los cortos a 24 h pierden en las dos mitades; visto después de la prueba)",
       "idea": "Lado contrario: largo desde la segunda hora tras un aviso de Upbit hasta 24-72 h (rebote tras el pánico minorista). Indicio débil visto después de los datos: necesita datos nuevos (avisos de 2027) o regla fijada sobre otro universo.",
-      "regla": null,
-      "donde": null,
-      "estado": "pendiente",
-      "resultado": null
+      "regla": "Solo hacia delante (22-12, antes de ver ningún suceso nuevo): variante s013 del genoma, fuente upbit con tipo_upbit «riesgo» (avisos y lista de mercados), largo en OKX, entrada_h 1, plazo_h 23 (de la segunda hora a las 24 h), stop de catástrofe 30 %, máx. 5 abiertas. Gemela contraria de s009 (corto 0→24 h): las dos ven los mismos sucesos. Revisión con ≥ 30 sucesos (contados por días): pasa si media neta > 0 con comisiones ×1 y ×2, t ≥ 2 y mediana > 0.",
+      "donde": "genoma s013",
+      "estado": "probando",
+      "resultado": "En papel hacia delante desde el 22-12 (s013)."
     },
     {
       "id": "mm-v10-tope",
