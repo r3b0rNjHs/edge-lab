@@ -59,7 +59,8 @@ REVIEWS: list[tuple[date, str, str]] = [
     (date(2027, 2, 17), "🔓 Desbloqueos de tokens (≥ 40 sucesos; regla de ideas.json sin tocar)",
      "python -m edge_lab analizar token_unlocks"),
     (date(2027, 3, 1), "🇪🇺 Ronda 6: ¿TTWO (Bollinger y RSI(2)) y NOW (VIX alto) ya tienen ≥ 60 días de X-Perp para la "
-     "réplica? (RESULTS §45)", "python -m research.xperp_check"),
+     "réplica? (RESULTS §45). Y repasar los mercados nuevos de Hyperliquid para el escáner (ibs-more-hl)",
+     "python -m research.xperp_check"),
     (date(2027, 3, 10), "🌃🌏 Derivas nocturnas CME, internacional y Asia (60 noches)",
      "python -m edge_lab analizar overnight / world_overnight / asia_overnight"),
     (date(2027, 3, 15), "🇰🇷 Corto 24 h tras un alta en Corea: repetir §64 con las altas grabadas hacia delante "

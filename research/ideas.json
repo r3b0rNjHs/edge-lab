@@ -404,7 +404,7 @@
       "idea": "IBS y reversión en más mercados de Hyperliquid que vayan cotizando",
       "regla": "",
       "estado": "pendiente",
-      "resultado": "Repetir el escáner cuando haya mercados nuevos con historia suficiente",
+      "resultado": "Repasado el 22-12: de 140 mercados xyz, los de ≥ 1 M$/día que no están en el escáner son (a) equivalentes ya cubiertos (XYZ100, SP500, oro, plata, petróleo, gas, cobre, JPY, EUR, JP225), (b) empresas con < 3 años de bolsa o que no cotizan (CRWV, CRCL, SNDK, KIOXIA, NBIS, SPCX, ANT, ZHIPU, UNITREE, CXMT, MINIMAX…) o (c) solo dos con historia larga (TWST, GigaDevice 603986.SS). No compensa una ronda para dos. Repetir el 01-03-2027 junto con la ronda 6, o antes si hay ≥ 5 mercados nuevos con ≥ 5 años de historia.",
       "donde": "research/scanner/",
       "origen": "conversación"
     },
