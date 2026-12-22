@@ -199,13 +199,24 @@ class EventHub:
         self.st: dict = ledger.kv_get("events.hub", {}) or {}
         for k, v in (("fund_seen", {}), ("next_check", {}), ("list_seen", []), ("unlocks", []), ("cb_seen", []),
                      ("unlock_refresh", 0), ("started", False), ("bybit_seen", []), ("upbit_seen", []),
-                     ("upbit_next", 0), ("bt_seen", [])):
+                     ("upbit_next", 0), ("bt_seen", []), ("up_mk", []), ("up_warn", []), ("up_once", {}),
+                     ("up_mk_next", 0)):
             self.st.setdefault(k, v)
         self.prices: dict[str, float] = {}
         self.funding: dict[str, tuple[int, float, float]] = {}   # inst -> (hora, tasa, horas entre liquidaciones)
         self.vols: dict[str, tuple[int, float | None]] = {}       # inst -> (día, volatilidad diaria)
         self.moves: dict[tuple[str, int], float | None] = {}      # (inst, horas) -> rendimiento (filtro de flujo)
         self.moves_t: dict[tuple[str, int], int] = {}
+
+    def _upbit_once(self, tipo: str, sym: str, now: float) -> bool:
+        """El mismo suceso de Upbit (tipo y moneda) cuenta una sola vez en 72 h, venga del aviso o de la lista de
+        mercados (22-12: la API de avisos responde 429 a un tercio de las lecturas)."""
+        once = {k: v for k, v in self.st["up_once"].items() if now - v < 72 * 3600}
+        self.st["up_once"] = once
+        if f"{tipo}|{sym}" in once:
+            return False
+        once[f"{tipo}|{sym}"] = now
+        return True
 
     async def _get(self, url: str, **params):
         r = await self.http.get(url, params=params or None, headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
@@ -375,12 +386,34 @@ class EventHub:
                             continue
                         upbit_watch.observe(self.ledger, a, now)  # latencia real (idea upbit-avisos-segundos)
                         t = datetime.fromisoformat(when).timestamp()
-                        for sym in syms:
+                        for sym in [s for s in syms if self._upbit_once(tipo, s, now)]:
                             events.append({"key": f"upbit|{sym}|{nid}", "kind": "upbit", "sym": sym, "t": t,
                                            "tipo": tipo, "krw": "KRW" in a.get("title", ""), "title": a["title"][:100]})
                     self.st["upbit_seen"] = self.st["upbit_seen"][-300:]
             except Exception as e:  # noqa: BLE001
                 log.info("sucesos: avisos de Upbit no disponibles (%s)", type(e).__name__)
+        if "upbit" in needs and now >= self.st["up_mk_next"]:
+            # Segunda vía (22-12): la lista oficial de mercados (api.upbit.com, sin Cloudflare). Mercado nuevo = alta;
+            # moneda que pasa a «en vigilancia» (market_event.warning) = riesgo. La hora del suceso es la de detección.
+            self.st["up_mk_next"] = now + 60
+            try:
+                mk = await self._get(UPBIT_MARKETS, is_details="true")
+                syms = sorted({m["market"].split("-")[-1] for m in mk})
+                warn = sorted({m["market"].split("-")[-1] for m in mk if (m.get("market_event") or {}).get("warning")})
+                if syms:
+                    first = not self.st["up_mk"]
+                    new = set(syms) - set(self.st["up_mk"])
+                    flagged = set(warn) - set(self.st["up_warn"])
+                    self.st["up_mk"], self.st["up_warn"] = syms, warn
+                    if not first:  # la primera lectura solo apunta lo que ya hay
+                        for tipo, group in (("alta", new), ("riesgo", flagged)):
+                            for s in sorted(group):
+                                if s in STABLES or s in UPBIT_STABLES or not self._upbit_once(tipo, s, now):
+                                    continue
+                                events.append({"key": f"upbit|{s}|mk-{tipo}-{int(now)}", "kind": "upbit", "sym": s,
+                                               "t": now, "tipo": tipo, "krw": True, "title": f"lista de mercados: {tipo}"})
+            except Exception as e:  # noqa: BLE001
+                log.info("sucesos: lista de mercados de Upbit no disponible (%s)", type(e).__name__)
         if "desbloqueo" in needs and now - self.st["unlock_refresh"] > DAY:
             try:
                 self.st["unlocks"] = await self._read_unlocks(now)

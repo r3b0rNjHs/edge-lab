@@ -439,3 +439,43 @@ def test_bithumb_source_only_new_krw_markets_upbit_lacks(tmp_path):
     assert asyncio.run(hub.step(T + 120, {"bithumb"}, set())) == []
     p = {"fuente": "bithumb", "lado": "corto", "entrada_h": 1, "plazo_h": 23, "stop": 0.3, "exchange": "hyperliquid"}
     assert validate_params(p) == []
+
+
+def test_upbit_market_list_is_a_second_source_and_dedupes(tmp_path):
+    """Upbit (22-12): si la API de avisos da 429, la lista oficial de mercados detecta altas y «en vigilancia»;
+    el mismo suceso no cuenta dos veces."""
+    import asyncio
+
+    from edge_lab.events import EventHub
+
+    class R:
+        def __init__(self, d, code=200):
+            self.d, self.status_code = d, code
+
+        def json(self):
+            return self.d
+
+    mk = [{"market": "KRW-AXS", "market_event": {"warning": False}}]
+
+    class Http:
+        async def get(self, url, **kw):
+            if "api-manager" in url:
+                return R({}, 429)
+            if "api.upbit.com" in url:
+                return R([dict(m) for m in mk])
+            return R({"data": []})
+
+    hub = EventHub(Ledger(tmp_path / "l.sqlite"), Http())
+    assert asyncio.run(hub.step(T, {"upbit"}, set())) == []
+    mk.append({"market": "KRW-NEW", "market_event": {"warning": False}})
+    mk[0] = {"market": "KRW-AXS", "market_event": {"warning": True}}
+    ev = asyncio.run(hub.step(T + 61, {"upbit"}, set()))
+    assert sorted((e["sym"], e["tipo"]) for e in ev) == [("AXS", "riesgo"), ("NEW", "alta")]
+    assert all(e["t"] == T + 61 for e in ev)
+    mk.pop()  # NEW desaparece y vuelve: no es un alta nueva en 72 h
+    asyncio.run(hub.step(T + 122, {"upbit"}, set()))
+    mk.append({"market": "KRW-NEW", "market_event": {"warning": False}})
+    assert asyncio.run(hub.step(T + 183, {"upbit"}, set())) == []
+    p = {"fuente": "upbit", "tipo_upbit": "riesgo", "lado": "corto", "entrada_h": 0, "plazo_h": 24}
+    s = variant(tmp_path, p)
+    assert s.wants(ev[0] if ev[0]["tipo"] == "riesgo" else ev[1]) == -1

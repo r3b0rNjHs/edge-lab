@@ -103,6 +103,7 @@ DATA: list[tuple[str, str]] = [
     ("2026-12-21 22:00", "Corea hacia delante: altas de mercados de Upbit y Bithumb y avisos de Bithumb (kv korea.new_markets y korea.bithumb_notices, cada 10 min; §64)"),
     ("2026-12-21 23:00", "medidor de latencia de los avisos de Upbit (kv upbit.latency, pasivo: lo alimenta el lector de sucesos cada 120 s, precio de Hyperliquid a 0/+1/+5/+15 min; idea upbit-avisos-segundos); empieza al desplegar"),
     ("2026-12-22 00:30", "sucesos: fuente bithumb (mercado KRW nuevo en Bithumb que Upbit no tiene; §64) para s011; empieza al desplegar"),
+    ("2026-12-22 10:00", "sucesos de Upbit: segunda vía por la lista oficial de mercados (api.upbit.com, cada minuto; alta = mercado nuevo, riesgo = pasa a «en vigilancia», hora = detección) porque la API de avisos dio 429 en 48 de 137 lecturas; un mismo suceso cuenta una vez en 72 h. Afecta a s002, s008, s009 y s010; empieza al desplegar"),
 ]
 
 
