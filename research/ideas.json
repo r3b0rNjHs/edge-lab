@@ -1191,6 +1191,28 @@
       "estado": "probando",
       "resultado": "En papel hacia delante desde el 22-12 (s012). Revisión con ≥ 30 sucesos.",
       "donde": "edge_lab/korea.py (refresh_prima) · edge_lab/events.py (fuente prima) · genoma s012"
+    },
+    {
+      "id": "corea-volumen-euforia",
+      "fecha": "2026-12-22",
+      "familia": "Corea",
+      "origen": "investigador",
+      "idea": "La euforia coreana medida por volumen y no por precio: cuando una moneda sube fuerte y de pronto se negocia en Upbit mucho más de lo habitual frente a Binance, ¿cae el precio mundial en los tres días siguientes, como tras las altas (§63, §64) y los subidones de la prima (§73)? Un termómetro con más casos que la prima y sin relación mecánica con ella.",
+      "regla": "research/corea_volumen.py. Universo: mercados KRW de Upbit de hoy con perpetuo USDT en Binance (sin BTC ni estables); 2022-01-01 → 2026-11-26. Día UTC (cierre de Upbit a las 00:00 UTC). Cuota = importe en KRW del día en Upbit / importe en USDT del día en el perpetuo de Binance. SUCESO (configuración ÚNICA): cuota ≥ 3 × su mediana de los 30 días anteriores (mínimo 20 días con dato), la moneda sube ≥ +10 % ese día en Binance y Upbit negocia ≥ 10.000 M KRW. Uno por moneda cada 7 días. Operación: corto en el perpetuo de Binance de la apertura de las 01:00 UTC a las 01:00 de tres días después (72 h), sin cubrir, con el funding real, costes 13 pb (×1) y 26 pb (×2). CONTROL: las mismas monedas y el mismo importe mínimo en Upbit con subida ≥ +10 % pero cuota < 1,5 × su mediana. Mitades: 2022-01 → 2024-06 y 2024-07 → 2026-11 (las de §73). PASA si: ≥ 40 sucesos por mitad; media neta > 0 con ×1 y ×2 en las DOS mitades; mediana > 0 en el total; t ≥ 2 en el total sobre medias por día de suceso; sigue > 0 sin los 10 mejores sucesos; y gana al control en las dos mitades (si no gana al control, lo que hay es reversión tras una subida, no Corea). Informativo: por año, 24 h, cubierto con BTC, peor caso. Si pasa: hace falta código (fuente nueva de sucesos), en PR y en papel.",
+      "donde": "research/corea_volumen.py",
+      "estado": "probando",
+      "resultado": null
+    },
+    {
+      "id": "mm-filtro-funding",
+      "fecha": "2026-12-22",
+      "familia": "microtransacciones",
+      "origen": "investigador, revelación de §66",
+      "idea": "No abrir microtransacciones en una moneda con funding extremo: es la marca de las monedas que se mueven decenas de % en tres días, donde el stop del 10 % no protege.",
+      "regla": "Con las operaciones de papel ya cerradas de v2-v12 y gemelos (ledger de la copia), sin repetir la misma moneda, lado y tramo de 5 min entre versiones. Marcada = |último funding liquidado de OKX antes de la entrada, normalizado a 8 h| ≥ 0,2 % (umbral único, el de §32). Corte por la mediana de la fecha de entrada. PASA si en las DOS mitades: la media neta de las no marcadas es mayor que la de todas, también con comisiones ×2, y las marcadas tienen media < 0; ≥ 30 marcadas por mitad, ≥ 30 pérdidas ≤ −5 % en total y sigue mejorando sin las 3 peores marcadas. Con menos pérdidas grandes, indicio. PRECISIONES (22-12 tarde, antes de ejecutar): fuera v1 y la adaptativa (la regla dice v2-v12 y gemelos); de cada grupo repetido cuenta la primera entrada; los gemelos de OKX Europe y Kraken usan el funding del perpetuo USDT de OKX de la misma moneda; las operaciones sin ese dato quedan fuera y se dice cuántas; comisiones ×2 = net_ret − fees/importe.",
+      "donde": "research/mm_funding.py",
+      "estado": "probando",
+      "resultado": null
     }
   ]
 }
