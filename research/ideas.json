@@ -1165,10 +1165,10 @@
       "familia": "sucesos",
       "origen": "RESULTS §71, pregunta 1",
       "idea": "La cola de los desbloqueos no se corta con un stop (§71). ¿Se aguanta mejor con un tamaño menor en las monedas muy volátiles (tamaño inverso a la volatilidad de 30 días)?",
-      "regla": "",
-      "estado": "pendiente",
-      "resultado": "",
-      "donde": ""
+      "regla": "Solo indicio: no quedan datos sin mirar (§34, §35, §71). Dos grupos de monedas: A = cliffs ≥ 1 % con perpetuo en OKX (los de §34, velas diarias de OKX) y B = cliffs ≥ 1 % de monedas de Binance sin perpetuo en OKX (los de §71, velas diarias de Binance). Operación de §34: corto en la moneda + largo en BTC de la apertura de D−7 al cierre de D+2, coste 30 pb. Volatilidad = desviación de los rendimientos diarios log de la moneda en los 30 días que acaban al cierre de D−8 (conocida al entrar). Tamaño = min(1, 4 % / volatilidad): las monedas con más del 4 % de volatilidad diaria entran con menos dinero. Resultado por operación = tamaño × (rendimiento de la pareja − coste). Mitades por fecha dentro de cada grupo. PASA (indicio) si en las 4 casillas (2 grupos × 2 mitades): (1) la media/desviación por operación con tamaño supera a la de sin tamaño; (2) la media con tamaño > 0; (3) la media del 5 % de peores operaciones con tamaño es menos negativa que sin tamaño. Si pasa: variante del genoma con tamaño por volatilidad en papel (hace falta un parámetro nuevo en la plantilla de sucesos), y la confirmación es la que dé el papel hacia delante.",
+      "estado": "probando",
+      "resultado": "Pendiente (regla fijada el 22-12 antes de probar).",
+      "donde": "research/desbloqueos_tamano.py"
     }
   ]
 }
