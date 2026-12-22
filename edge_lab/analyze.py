@@ -25,6 +25,24 @@ def _short(v, n: int = 160) -> str:
     return s if len(s) <= n else s[: n - 1] + "…"
 
 
+def by_day(rts: list) -> list[str]:
+    """Operaciones agrupadas por día de entrada (UTC): varias abiertas a la vez por una misma causa (una ráfaga de
+    funding, un mismo anuncio) cuentan como un suceso (auditoría del 21-12-2026: 8 operaciones de funding_extreme del
+    17-12 eran una sola ráfaga). La media y la t se calculan sobre las medias de cada día."""
+    days: dict[str, list[float]] = {}
+    for r in rts:
+        if r[1] is not None and r[7] is not None:
+            days.setdefault(dt.datetime.fromtimestamp(r[1], dt.timezone.utc).strftime("%Y-%m-%d"), []).append(r[7])
+    if not days:
+        return []
+    means = [statistics.mean(v) for v in days.values()]
+    t = (statistics.mean(means) / statistics.stdev(means) * len(means) ** 0.5
+         if len(means) > 2 and statistics.stdev(means) > 0 else float("nan"))
+    return [f"  por días (sucesos independientes): {len(days)} días con entradas · media por día "
+            f"{statistics.mean(means):+.3%} · mediana {statistics.median(means):+.3%} · días ganadores "
+            f"{sum(m > 0 for m in means)}/{len(means)} · t por días {t:.2f}"]
+
+
 def report(name: str, state: dict, db: Path, robust: dict | None = None, n_events: int = 25) -> list[str]:
     strategies = state.get("strategies", {})
     if name not in strategies:
@@ -86,6 +104,7 @@ def report(name: str, state: dict, db: Path, robust: dict | None = None, n_event
                 nn = [x[7] or 0 for x in rows]
                 out.append(f"    {inst:22s} {note[:22]:22s} n={len(rows):4d} neto medio {statistics.mean(nn):+.3%} "
                            f"total {sum((x[7] or 0) * (x[5] or 0) * (x[3] or 0) for x in rows):+.2f} $")
+        out += by_day(rts)
         out.append("  últimas:")
         for r in rts[-12:]:
             hold = f"{(r[2] - r[1]) / 3600:5.1f} h" if r[1] and r[2] else "  ? h"
