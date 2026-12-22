@@ -688,6 +688,22 @@
       "accion": "apuntar",
       "objetivo": "suceso_s006",
       "motivo": "Variantes s005 y s006 (funding extremo): contar los sucesos por moneda y ráfaga, además de por operación. s006 tiene 3 compras de AXIS de la misma ráfaga (1 cerrada a -17,8 %, 2 abiertas) que cuentan como 3 sucesos hacia los 40 de la regla: una sola racha pesa triple y el resultado parece más seguro de lo que es. Ya está apuntado para funding_extreme (21-12), no para estas dos. Sin cambiar la regla fijada: dar las dos cuentas en la revisión."
+    },
+    {
+      "id": "a078",
+      "ts": "2026-12-22T03:11:17Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10_xp",
+      "moneda": "HOME-USD_UM_XPERP-310808",
+      "horas": 24,
+      "motivo": "HOME se ha disparado: subió hasta un 14 % en menos de 5 minutos y el stop de un corto se ejecutó a -12,5 % (cada acierto deja solo un +0,1 %); en 7 días HOME ya resta -5,27 €, lo que más pierde esta variante: 24 h sin abrir en HOME. Es la única que la ha operado."
+    },
+    {
+      "id": "a079",
+      "ts": "2026-12-22T03:11:17Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v10_xp",
+      "motivo": "Al repetir la medida de avisos de Corea (tarea 2c, revisión del 13-14/01), medir aparte las monedas con varias etiquetas de Upbit a la vez (volumen disparado + depósitos disparados + precio muy volátil): HOME tenía las tres cuando el stop de la v10_xp salió a -12,5 % el 22-12. Es un solo caso, no una prueba: comprobar si esa combinación avisa antes de los saltos o solo aparece después."
     }
   ]
 }
