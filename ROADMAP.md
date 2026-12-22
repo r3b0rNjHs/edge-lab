@@ -189,7 +189,7 @@ Binance, Bybit, MEXC, OKX e Hyperliquid. Kraken sí ofrece perpetuos regulados (
   Kraken. Coinbase es la **tercera vía regulada** para perpetuos. **Siguiente (cuando interese, sin prisa):** saber qué
   futuros ve un cliente español (la API pública solo enseña los del mercado de EE. UU.) y sus comisiones; la forma segura es
   abrir cuenta sin ingresar, como se propuso con Kraken. **Empezada por el usuario el 21-12 y aparcada** (no pudo terminarla): al retomarla, en «¿Para qué utilizarás Coinbase?» elegir «Comercio» (= trading); mirar en Advanced si salen futuros, el test de conveniencia, la lista (¿acciones?), las comisiones y el apalancamiento, sin ingresar ni crear clave de API. Si tiene acciones con perpetuo (INTC, TSLA…), gemelos como los de Kraken.
-  Pendiente: «A.N. Allnew Investments» (Crypto.com). Si Coinbase sale: comprobar comisiones de sus futuros y si interesa un gemelo.
+  ~~Pendiente: «A.N. Allnew Investments» (Crypto.com)~~: no aparece en la CNMV (usuario, 22-12): Crypto.com sin derivados para España, solo contado; revisar en la próxima revisión de la palanca 1. Si Coinbase sale: comprobar comisiones de sus futuros y si interesa un gemelo.
 - **Riesgo regulatorio (21-12):** la CNMV trata los perpetuos para minoristas como CFD (2:1, sin publicidad). Si algún
   exchange deja de ofrecerlos en España, las estrategias deben poder irse a otro sitio o al contado: por eso los gemelos.
 - ~~Con Kraken también: IBS y VIX en sus perpetuos de acciones e índices~~: hecho el 20-12 (gemelos `ibs_kr_*`, `vix_kr_soxl`, `rev_kr_tsla` en papel, revisión con los demás gemelos). **Sí los tiene** (investigador, 20-12,
