@@ -779,6 +779,58 @@
       "accion": "apuntar",
       "objetivo": "suceso_s005",
       "motivo": "La prueba del filtro de flujo (ideas.json, flujo-filtro-sucesos) se queda sin control en el funding extremo: s005 saltó su freno el 22-12 con 15 operaciones cerradas en la foto del aviso, y la regla pide 40 en el control para decidir. Decidir cómo se cierra esa pareja sin cambiar la regla a la vista del resultado (por ejemplo, dejarla «sin decidir», o repetirla como idea nueva con su regla fijada antes). Además, de las 10 posiciones cerradas por el freno, 9 eran compras repetidas de solo tres monedas (O 4, BTW 3, KAT 2): estudiar, como variante nueva, un tope de una posición por moneda a la vez. Es una sola racha, no una prueba."
+    },
+    {
+      "id": "a089",
+      "ts": "2026-12-23T00:39:13Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v4",
+      "moneda": "JELLYJELLY-USDT-SWAP",
+      "horas": 24,
+      "motivo": "JELLYJELLY está muy agitada: rebotó de 0,0236 a 0,0265 (+12 %) en 25 minutos y el stop de un corto de la v4 y la v10 se ejecutó a -10,9 %, cuatro horas después de otra pérdida de -5,5 % en la misma moneda (cada acierto deja solo un +0,1 %): 24 h sin abrir en ella en las variantes activas que pierden con ella en 7 días. La v12 no se toca porque ahí gana (+0,40 €)."
+    },
+    {
+      "id": "a090",
+      "ts": "2026-12-23T00:39:13Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10",
+      "moneda": "JELLYJELLY-USDT-SWAP",
+      "horas": 24,
+      "motivo": "JELLYJELLY está muy agitada: rebotó de 0,0236 a 0,0265 (+12 %) en 25 minutos y el stop de un corto de la v4 y la v10 se ejecutó a -10,9 %, cuatro horas después de otra pérdida de -5,5 % en la misma moneda (cada acierto deja solo un +0,1 %): 24 h sin abrir en ella en las variantes activas que pierden con ella en 7 días. La v12 no se toca porque ahí gana (+0,40 €)."
+    },
+    {
+      "id": "a091",
+      "ts": "2026-12-23T00:39:13Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v3",
+      "moneda": "JELLYJELLY-USDT-SWAP",
+      "horas": 24,
+      "motivo": "JELLYJELLY está muy agitada: rebotó de 0,0236 a 0,0265 (+12 %) en 25 minutos y el stop de un corto de la v4 y la v10 se ejecutó a -10,9 %, cuatro horas después de otra pérdida de -5,5 % en la misma moneda (cada acierto deja solo un +0,1 %): 24 h sin abrir en ella en las variantes activas que pierden con ella en 7 días. La v12 no se toca porque ahí gana (+0,40 €)."
+    },
+    {
+      "id": "a092",
+      "ts": "2026-12-23T00:39:13Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v5",
+      "moneda": "JELLYJELLY-USDT-SWAP",
+      "horas": 24,
+      "motivo": "JELLYJELLY está muy agitada: rebotó de 0,0236 a 0,0265 (+12 %) en 25 minutos y el stop de un corto de la v4 y la v10 se ejecutó a -10,9 %, cuatro horas después de otra pérdida de -5,5 % en la misma moneda (cada acierto deja solo un +0,1 %): 24 h sin abrir en ella en las variantes activas que pierden con ella en 7 días. La v12 no se toca porque ahí gana (+0,40 €)."
+    },
+    {
+      "id": "a093",
+      "ts": "2026-12-23T00:39:13Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v6",
+      "moneda": "JELLYJELLY-USDT-SWAP",
+      "horas": 24,
+      "motivo": "JELLYJELLY está muy agitada: rebotó de 0,0236 a 0,0265 (+12 %) en 25 minutos y el stop de un corto de la v4 y la v10 se ejecutó a -10,9 %, cuatro horas después de otra pérdida de -5,5 % en la misma moneda (cada acierto deja solo un +0,1 %): 24 h sin abrir en ella en las variantes activas que pierden con ella en 7 días. La v12 no se toca porque ahí gana (+0,40 €)."
+    },
+    {
+      "id": "a094",
+      "ts": "2026-12-23T00:39:13Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v12",
+      "motivo": "Para la revisión de la v12 (19-01), mirar aparte el caso de JELLYJELLY del 23-12: a las 00:14 UTC hubo una vela de 1 minuto con un rango de un 4 %, por encima del 3 % que activa su freno, y la v4 y la v10 perdieron después un -10,9 % en un corto; la v12 no aparece en el aviso con esa pérdida. Comprobar en sus registros a qué hora abrieron la v4 y la v10 y si fue el freno lo que la libró, o simplemente no cotizaba la moneda. Es un solo caso (v4 y v10 hicieron la misma operación), no una prueba, y no cambia la regla fijada."
     }
   ]
 }
