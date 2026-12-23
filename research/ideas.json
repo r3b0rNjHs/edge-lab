@@ -1308,9 +1308,9 @@
       "familia": "liquidez",
       "origen": "§82, pregunta 1: la pérdida impermanente viene de que las dos monedas se separen; en un par que se mueve junto casi no la hay",
       "idea": "Fondo de liquidez de dos monedas que se mueven juntas (stETH/ETH, cbBTC/WBTC o USDC/USDT en Base o en otra red), con rango estrecho.",
-      "regla": "Pendiente de fijar: medir con el mismo método que §81 (contadores feeGrowthGlobal de un año) y superar a HODL en las dos mitades, con costes de recolocar.",
+      "regla": "Fijada el 23-12 antes de bajar datos. Fondos de Uniswap v3 en Base al 0,01 %: wstETH/WETH (0x20e068d7…) y cbETH/WETH (0xa9dafa44…). Un año (20-12-2025 a 20-12-2026), una lectura por hora, mismas cuentas que §81 (recolocar tras ≥ 1 h fuera: 3 transacciones; gas = 0,1 % del capital por transacción, como 0,10 $ sobre 100 $; cambio de monedas al 0,01 %). Valor medido en la moneda 1 del fondo. Rangos ±0,5 %, ±1 % y ±2 %. PASA un fondo si con ±1 % el LP supera a HODL en el año y en las dos mitades. Informativo: el resto de rangos y la rentabilidad anual sobre HODL.",
       "donde": "research/lp_historia.py",
-      "estado": "pendiente",
+      "estado": "probando",
       "resultado": null
     }
   ]
