@@ -1257,6 +1257,17 @@
       "donde": "research/altas_coinbase.py · RESULTS §78",
       "estado": "descartada",
       "resultado": "NO PASA (§78, 23-12): 109 altas medidas; corto h1→h24 diseño −2,32 % (n 30), validación +1,16 % (t 1,36, n 79); 2026 −4,1 %; peor −107 %."
+    },
+    {
+      "id": "cambio-de-mes",
+      "fecha": "2026-12-23",
+      "familia": "calendario",
+      "origen": "Literatura: Ariel (1987), Lakonishok y Smidt (1988), McConnell y Xu (2008, persiste 1926-2005). Hueco en ideas.json (ningún efecto de calendario de bolsa probado).",
+      "idea": "Los índices de EE. UU. suben sobre todo en el cambio de mes: del último día hábil a los tres primeros del mes siguiente. Operable con QQQ/SPY en X-Perps, Hyperliquid o Kraken con poco capital.",
+      "regla": "research/cambio_de_mes.py. SPY (1993-) y QQQ (1999-), diarios de Yahoo (cierre ajustado no: cierre). Ventana: comprar al cierre del penúltimo día hábil del mes y vender al cierre del tercer día hábil del mes siguiente (4 sesiones). Coste 0,20 % ida y vuelta (taker de perpetuo con margen). Diseño 1993-2009; validación 2010-2026 (posterior a la publicación de 2008: fuera de muestra de verdad). PASA si en la validación, para SPY y para QQQ, la media neta por cambio de mes es > 0 con t ≥ 2 (cada mes, un suceso), supera a la media de 4 sesiones del resto del mes, y en el diseño también es > 0. Informativo: 2018-2026, días sueltos (−1, +1, +2, +3) y la víspera de festivos.",
+      "donde": "research/cambio_de_mes.py",
+      "estado": "probando",
+      "resultado": "Pendiente (regla fijada el 23-12 antes de mirar precios)."
     }
   ]
 }
