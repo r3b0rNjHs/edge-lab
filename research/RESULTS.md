@@ -2213,3 +2213,29 @@ seguiría perdiendo un 0,126 % por operación. Indicio, no más: las marcadas ac
 
 Límites: siete días de operaciones y 12 monedas marcadas (AXIS sola son 213 de 531). Quedan fuera 135 operaciones de monedas sin
 perpetuo en OKX. Las pausas del vigilante ya habían quitado parte de las peores monedas, lo que va en contra del filtro.
+
+## 87. Grandes contra minoristas: ¿quién está a cada lado? (23-12-2026) — `research/posicion_minorista.py`
+
+Regla fijada antes (`ideas.json`, `posicion-minorista`). Binance publica qué parte de **todas las cuentas** va larga y cómo están
+las **posiciones de los grandes**. Cada lunes, los 60 perpetuos con más volumen (con los retirados; 434 monedas en total) se
+ordenan por la diferencia entre los dos: largo el 20 % donde los grandes están más largos que la gente, corto el 20 % contrario
+(12 y 12 monedas), una semana, con funding real. A = nivel; B = cambio respecto al domingo anterior.
+
+| Neto ×1 por semana | 2022-01 → 2024-06 | 2024-07 → 2026-11 | Total (t) | Últ. 52 sem. | Sin las 10 mejores |
+|---|---|---|---|---|---|
+| **A, nivel** | +1,38 % (n 89) | −0,73 % (n 126) | +0,14 % (0,21) | −1,62 % | −0,92 % |
+| **B, cambio** | +1,17 % (n 85) | +0,56 % (n 126) | +0,81 % (1,11) | +0,70 % | −0,75 % |
+| A limpia de la subida previa | +0,55 % | −0,19 % | +0,12 % (0,20) | −1,43 % | −0,89 % |
+| B limpia de la subida previa | +0,91 % | +0,38 % | +0,59 % (0,86) | +0,43 % | −0,87 % |
+
+**NO PASA ninguna** (se pedía t ≥ 2,3). A ganaba hasta 2024 (t 2,27) y desde entonces pierde. B es positiva en las dos mitades,
+también a ×2 (+0,81 y +0,20 %), y en los cinco años, pero la semana típica se mueve ±10 % y todo sale de unas pocas semanas.
+
+- Por quintos no hay escalera: en la mitad 2 los cinco grupos bajan de media (−0,3 a −1,6 % por semana). La posición no ordena a las monedas.
+- En la mitad 2, el funding pone +0,48 % por semana en las dos: parte de lo que se gana es cobro, no acierto.
+
+**Límites.** Binance dejó vacío el dato de los grandes en gran parte de 2022 (faltan unas 40 de 256 semanas, todas en la mitad 1).
+Fuera lo listado desde el 01-09-2025. Sin deslizamiento propio de cada moneda: 10 pb por lado es poco en las pequeñas y favorece a la
+idea. Con 100 € no caben 24 posiciones de 10 $ a 1×: aunque pasara, habría que reducir la cesta.
+
+Cuatro preguntas: en `ideas.json`. Queda la puerta `posicion-filtro-euforia` y repetir B en 12-2027 con la misma regla.
