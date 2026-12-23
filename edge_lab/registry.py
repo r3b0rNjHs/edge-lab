@@ -111,6 +111,7 @@ DATA: list[tuple[str, str]] = [
     ("2026-12-22 20:00", "sucesos del genoma: una posición por moneda, como funding_extreme (s005 llegó a tener 4 abiertas en O y 3 en BTW porque cada liquidación de funding era un suceso nuevo); el suceso repetido se apunta como «ya dentro» (contador dup), no como perdido. Afecta a los resultados de s005 y s006 desde el despliegue"),
     ("2026-12-23 01:00", "prima de Coinbase por moneda (kv coinbase.prima, foto diaria a las 00:00 UTC; §75) y parámetro plaza de la fuente «prima» (bithumb o coinbase). Y filtro de calidad para las dos primas: más de ±50 % se descarta como otra moneda con el mismo nombre (QNT de OKX 63 $ frente a 121 $ en Coinbase); afecta a s012 desde el despliegue"),
     ("2026-12-23 14:00", "atascos del bucle asyncio (kv loop.blocks: cuántos > 0,5 s, cuánto duran y qué función del laboratorio los provoca); empieza al desplegar"),
+    ("2026-12-23 20:00", "ratio de cuentas largas/cortas de OKX (rubik) por moneda, leído solo cuando una variante con el filtro «minoristas» va a entrar (§94); empieza al desplegar"),
 ]
 
 

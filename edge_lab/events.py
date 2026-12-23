@@ -88,6 +88,10 @@ PARAMS: dict[str, tuple] = {
     # movido en contra del lado más que `flujo_contra_max` (velas de 1 h cerradas de OKX; sin dato, entra)
     "flujo_h": (float, 1.0, 72.0),
     "flujo_contra_max": (float, 0.01, 0.5),
+    # filtro de posición (RESULTS §94, 23-12): solo entra si el ratio de cuentas largas/cortas de OKX (rubik) del último
+    # día UTC cerrado, dividido por su mediana de los 30 días anteriores, es ≥ este valor (1 = por encima de lo normal).
+    # Sin dato no entra (se cuenta aparte como «sin dato de posición»).
+    "minoristas": (float, 0.5, 2.0),
     "espera_limite_h": (float, 0.05, 24.0),            # cuánto espera una orden límite (entrada: si no, no cuenta;
                                                        # salida: si no, cierra a mercado)
 }
@@ -216,6 +220,7 @@ class EventHub:
         self.vols: dict[str, tuple[int, float | None]] = {}       # inst -> (día, volatilidad diaria)
         self.moves: dict[tuple[str, int], float | None] = {}      # (inst, horas) -> rendimiento (filtro de flujo)
         self.moves_t: dict[tuple[str, int], int] = {}
+        self.retail: dict[str, tuple[int, float | None]] = {}     # inst -> (día, cociente del ratio de cuentas)
 
     def _upbit_once(self, tipo: str, sym: str, now: float) -> bool:
         """El mismo suceso de Upbit (tipo y moneda) cuenta una sola vez en 72 h, venga del aviso o de la lista de
@@ -491,6 +496,26 @@ class EventHub:
         self.moves[key], self.moves_t[key] = mv, int(now) // 3600
         return mv
 
+    async def retail_ratio(self, inst: str, now: float) -> float | None:
+        """Ratio de cuentas largas/cortas de OKX del último día UTC cerrado entre su mediana de los 30 anteriores
+        (filtro `minoristas`, §94). Una lectura por día y moneda."""
+        day = int(now) // DAY
+        c = self.retail.get(inst)
+        if c and c[0] == day:
+            return c[1]
+        q = None
+        try:
+            d = (await self._get(f"{OKX}/rubik/stat/contracts/long-short-account-ratio-contract", instId=inst,
+                                 period="1D", limit=40))["data"]
+            rows = sorted(((int(x[0]) // 1000, float(x[1])) for x in d if float(x[1]) > 0), reverse=True)
+            rows = [v for t, v in rows if t < day * DAY]   # solo días cerrados, del más nuevo al más viejo
+            if len(rows) >= 16:
+                q = rows[0] / float(np.median(rows[1:31]))
+        except Exception as e:  # noqa: BLE001
+            log.debug("posición %s: %s", inst, e)
+        self.retail[inst] = (day, q)
+        return q
+
     async def _read_unlocks(self, now: float) -> list[dict]:
         proc = await asyncio.create_subprocess_exec(
             sys.executable, "-m", "edge_lab.events", str(int(now)),
@@ -570,7 +595,8 @@ class EventVariant:
 
     def due(self, events: list[dict], now: float) -> set[str]:
         """Monedas en las que puede entrar ahora (para pedir su volatilidad antes de `process`)."""
-        if (self.p.get("tamano") != "volatilidad" and "flujo_h" not in self.p) or self.halted:
+        if (self.p.get("tamano") != "volatilidad" and "flujo_h" not in self.p and "minoristas" not in self.p) \
+                or self.halted:
             return set()
         done = set(self.st["done"])
         return {okx_inst(e['sym']) for e in events if e["key"] not in done and self.wants(e) is not None
@@ -607,11 +633,21 @@ class EventVariant:
         mv = moves.get((okx_inst(sym), max(1, int(round(self.p["flujo_h"])))))
         return mv is not None and side * mv <= -self.p["flujo_contra_max"]
 
+    def retail_blocks(self, sym: str, retail: dict) -> str | None:
+        """Filtro de posición (§94): motivo para no entrar, o None si entra."""
+        if "minoristas" not in self.p:
+            return None
+        q = (retail.get(okx_inst(sym)) or (None, None))[1]
+        if q is None:
+            return "sin dato de posición"
+        return None if q >= self.p["minoristas"] else f"las cuentas no están muy largas (cociente {q:.2f})"
+
     def process(self, events: list[dict], px: dict[str, float], funding: dict, now: float,
-                vols: dict | None = None, moves: dict | None = None) -> None:
+                vols: dict | None = None, moves: dict | None = None, retail: dict | None = None) -> None:
         self._funding(px, funding)
         vols = vols or {}
         moves = moves or {}
+        retail = retail or {}
         stop_day = self.p.get("perdida_dia_max") and self.day_loss(now, px) <= -self.p["perdida_dia_max"]
         done = set(self.st["done"])
         cap = int(self.p.get("max_abiertas", 5))
@@ -654,6 +690,14 @@ class EventVariant:
                 self.st["filtered"] = self.st.get("filtered", 0) + 1  # apartado por el filtro de flujo
                 self.ledger.event("info", self.name, f"no entra en {ev['sym']}: el flujo de las últimas "
                                   f"{self.p['flujo_h']:g} h va en contra", now)  # sin aviso por Telegram
+                continue
+            why = None if late or self.halted else self.retail_blocks(ev["sym"], retail)
+            if why:
+                self.st["done"].append(ev["key"])
+                done.add(ev["key"])
+                k = "no_data" if why.startswith("sin dato") else "filtered"
+                self.st[k] = self.st.get(k, 0) + 1
+                self.ledger.event("info", self.name, f"no entra en {ev['sym']}: {why}", now)
                 continue
             if (self.halted or late or inst not in px or (hedge and self.btc not in px) or busy >= cap or stop_day
                     or size is None):
@@ -778,7 +822,7 @@ class EventVariant:
             "title": self.title, "subtitle": self.subtitle, "trades": stats, "halted": self.halted,
             "positions": [{"inst": self._i(x['sym']), "side": "largo" if x["side"] > 0 else "corto",
                            "px": x["px"], "cubierta": bool(x["btc_qty"])} for x in self.st["open"].values()],
-            "missed": self.st["missed"], "filtered": self.st.get("filtered", 0), "params": self.p, "round_trips": trips[:15],
+            "missed": self.st["missed"], "filtered": self.st.get("filtered", 0), "no_data": self.st.get("no_data", 0), "params": self.p, "round_trips": trips[:15],
             "criteria": [
                 {"label": "≥ 40 sucesos cerrados", "ok": stats["n"] >= 40, "value": stats["n"], "fmt": "num"},
                 {"label": "Media neta por suceso > 0", "ok": stats["expectancy"] is not None

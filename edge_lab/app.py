@@ -551,9 +551,12 @@ class App:
                         if "flujo_h" in s.p:
                             for inst in s.due(evs, time.time()):
                                 await self.event_hub.past_move(inst, time.time(), s.p["flujo_h"])
+                        if "minoristas" in s.p:  # filtro de posición (§94): ratio de cuentas de OKX
+                            for inst in s.due(evs, time.time()):
+                                await self.event_hub.retail_ratio(inst, time.time())
                     for s in live:
                         s.process(evs, self.event_hub.prices, self.event_hub.funding, time.time(), self.event_hub.vols,
-                                  self.event_hub.moves)
+                                  self.event_hub.moves, self.event_hub.retail)
             except Exception:  # noqa: BLE001
                 log.exception("error en los sucesos del genoma")
             await asyncio.sleep(60)

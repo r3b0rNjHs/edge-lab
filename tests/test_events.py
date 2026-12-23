@@ -675,3 +675,41 @@ def test_prima_survives_bad_rows(tmp_path):
     mk = ["KRW-BTC", "KRW-XRP", "KRW-NULL"] + [f"KRW-Z{i}" for i in range(97)] + ["KRW-BAD"]
     asyncio.run(korea.refresh_prima(Http(), led, 20000 * 86400 + 16 * 3600, mk))
     assert led.kv_get("korea.prima")["ts"] and led.kv_get("coinbase.prima")["ts"]
+
+
+def test_retail_filter_enters_only_when_accounts_are_long(tmp_path):
+    """Filtro de posición (§94): entra solo si el ratio de cuentas de OKX está por encima de su mediana; sin dato, no."""
+    p = {**UNLOCK, "minoristas": 1.0}
+    assert validate_params(p) == []
+    ev = {"key": f"desbloqueo|AAA|{T}", "kind": "desbloqueo", "sym": "AAA", "t": T,
+          "size": {"todos": 0.02, "insiders": 0.0, "otros": 0.02}}
+    px = {I: 1.0, "BTC-USDT-SWAP": 100.0}
+    now = T - 7 * 86400 + 600
+    s = variant(tmp_path, p)
+    assert s.due([ev], now) == {I}
+    s.process([ev], px, {}, now, retail={I: (0, 0.9)})
+    assert s.st["open"] == {} and s.st["filtered"] == 1
+    s2 = variant(tmp_path / "b", p)
+    s2.process([ev], px, {}, now, retail={I: (0, 1.2)})
+    assert ev["key"] in s2.st["open"]
+    s3 = variant(tmp_path / "c", p)
+    s3.process([ev], px, {}, now, retail={})
+    assert s3.st["open"] == {} and s3.summary(now)["no_data"] == 1
+
+
+def test_retail_ratio_uses_closed_days_only(tmp_path):
+    import asyncio
+
+    from edge_lab.events import EventHub
+    from edge_lab.ledger import Ledger
+
+    hub = EventHub(Ledger(tmp_path / "l.sqlite"), None)
+    day0 = (T // 86400) * 86400
+    rows = [[str((day0 - k * 86400) * 1000), "9.0" if k == 0 else ("2.0" if k == 1 else "1.0")] for k in range(0, 35)]
+
+    async def fake(url, **params):
+        return {"data": rows}
+    hub._get = fake
+    q = asyncio.run(hub.retail_ratio(I, T + 3600))
+    assert abs(q - 2.0) < 1e-9          # ayer 2,0 frente a una mediana de 1,0; el día en curso (9,0) no cuenta
+    assert hub.retail[I][1] == q
