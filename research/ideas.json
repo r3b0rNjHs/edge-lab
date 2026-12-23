@@ -1453,8 +1453,8 @@
       "idea": "¿Las monedas pequeñas (poco volumen) concentran las pérdidas de los cortos tras un subidón de prima? Si es así, s012 y s015 podrían saltarse las pequeñas.",
       "regla": "Fijada el 23-12 antes de cruzar. Sucesos de §73 (Corea, corto 72 h) y §75 (Coinbase, corto 24 h). Tamaño = volumen medio diario en USDT del perpetuo de Binance en los 30 días antes del suceso (archivo público de Binance). Mitades por la mediana de cada juego. PASA si en los dos juegos la mitad grande tiene media mayor que la pequeña Y su peor operación es menos mala. Informativo: las mismas medias con el stop del 30 % que llevan s012 y s015. Sin costes (iguales en los dos grupos).",
       "donde": "research/tamano_filtro.py",
-      "estado": "probando",
-      "resultado": null
+      "estado": "descartada",
+      "resultado": "NO PASA (§93): la mitad grande gana más (Corea +3,06 % frente a −0,07 %; Coinbase +1,77 % frente a +1,50 %), pero su peor operación también es peor (ALICE −73 %, UMA −102 %). Las colas no se explican por tamaño ni edad: las limita el stop del 30 %."
     }
   ]
 }

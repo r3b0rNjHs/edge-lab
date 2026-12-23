@@ -2316,7 +2316,7 @@ la primera vela del perpetuo USDT en el archivo de Binance. Sin costes, que son 
 | Coinbase, perpetuo ≥ 90 días | 145 | +1,1 % | 64 % | −102 % |
 
 **NO PASA, y sale al revés:** en los perpetuos jóvenes los cortos van mejor, aunque con muy pocos casos (6 y 9). Todas las monedas
-tenían perpetuo en Binance. La cola que arruina estos cortos viene de **monedas pequeñas y antiguas** que se disparan: ALICE
+tenían perpetuo en Binance. La cola que arruina estos cortos viene de **monedas antiguas** que se disparan (no son pequeñas: lo corrige §93): ALICE
 (05-2024, −73 % a 72 h), ZRX (−30 %), UMA (01-2024, −102 % a 24 h) y DIA (07-2025, −62 %), con perpetuos de 8 meses a casi 4 años.
 
 Lo que sí protege es lo que ya llevan s012 y s015: el stop de catástrofe del 30 %. Con él, UMA y DIA habrían costado −30 %
@@ -2364,3 +2364,22 @@ igual que en otros sitios, en cripto lo conocido se ha arbitrado.
 
 Cuatro preguntas: (1) no hay otra estrategia aquí; (2) no sirve de variable, porque ya no se mueve; (3) no aplica; (4) repetir
 con 2027 por si vuelve.
+
+## 93. Tamaño de la moneda como filtro de los cortos tras euforia (23-12-2026) — `research/tamano_filtro.py`
+
+Regla fijada antes de cruzar (idea `tamano-filtro-historia`). Sucesos de §73 (Corea, corto 72 h) y §75 (Coinbase, corto 24 h);
+tamaño = volumen medio diario del perpetuo de Binance en los 30 días previos; mitades por la mediana.
+
+| | n | Media del corto | Gana | Peor | Con tope del 30 % |
+|---|---|---|---|---|---|
+| Corea, mitad pequeña (< 14,8 M$/día) | 41 | −0,07 % | 44 % | −20 % (ZORA) | −0,07 % |
+| Corea, mitad grande | 42 | **+3,06 %** | 60 % | −73 % (ALICE) | +4,09 % |
+| Coinbase, mitad pequeña (< 10,5 M$/día) | 75 | +1,50 % | 63 % | −62 % (DIA) | +1,93 % |
+| Coinbase, mitad grande | 76 | +1,77 % | 64 % | −102 % (UMA) | +2,73 % |
+
+**NO PASA:** la mitad grande gana más en los dos juegos, pero su peor operación también es peor. **Corrige §90:** ALICE y UMA no eran
+monedas pequeñas por volumen; las colas no se explican ni por la edad ni por el tamaño, y pueden tocar a cualquier moneda. Lo que las
+limita es el stop del 30 % de s012 y s015 (el tope de la tabla es optimista: con solo el precio final no se ve si el stop saltó antes).
+
+Cuatro preguntas: (1) si acaso, en Corea las monedas pequeñas no rinden (−0,07 %): un indicio, visto después, para mirar con los
+sucesos en papel de s012, no para cambiarla; (2) el volumen ya es variable del cerebro; (3) no aplica; (4) repetir con los sucesos en papel.
