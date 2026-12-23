@@ -1232,9 +1232,9 @@
       "origen": "MAPA 23-12 (buscar más termómetros de euforia minorista), §73 y §75",
       "idea": "Tercera plaza minorista: cuando una moneda se pone mucho más cara en BtcTurk (liras) que en Binance, frente a la prima de BTC, ¿baja después como en Corea y en Coinbase?",
       "regla": "Igual que prima-coinbase-subidon (§75) cambiando Coinbase por BtcTurk (pares en TRY; velas diarias que cierran a las 00:00 UTC; la prima frente a la de BTC cancela la lira). Universo: pares TRY de BtcTurk con perpetuo USDT en Binance, sin BTC ni estables, 2022-01 → 2026-11. Suceso: prima ≥ +5 % desde < +2 % el día anterior, uno por moneda cada 7 días; volumen > 0 en BtcTurk y en las dos velas de Binance. Operación en Binance de 01:00 a 01:00 UTC (24 h); informativo a 72 h; costes 13/26 pb. Esta vez, como las dos plazas anteriores apuntaron al corto, el sentido NO se elige en el diseño: se prueba el CORTO fijado de antemano. PASA si el corto 24 h gana en el diseño (2022-01 → 2024-06) y en la validación (2024-07 → 2026-11) con media neta > 0 con ×1 y ×2, y en la validación con ≥ 40 sucesos, t ≥ 2 (medias por día) y mediana > 0. Los días con ≥ 10 sucesos a la vez (desplome con precios descolocados) se cuentan como uno en la t y se enseñan aparte. Primas de más de ±50 % se descartan (otra moneda con el mismo nombre).",
-      "donde": "research/prima_turquia.py",
-      "estado": "probando",
-      "resultado": "Pendiente (regla fijada el 23-12 antes de mirar precios)."
+      "donde": "research/prima_turquia.py · RESULTS §76",
+      "estado": "descartada",
+      "resultado": "NO PASA (§76, 23-12), con el corto fijado de antemano: diseño −8,32 % (n 9), validación +1,01 % (t 0,90, n 44). 2026 +3,4 % (21 casos). Turquía no confirma la euforia que se deshace de Corea y Coinbase; repetir en 12-2027."
     }
   ]
 }

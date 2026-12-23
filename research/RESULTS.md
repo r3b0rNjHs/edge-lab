@@ -1912,3 +1912,36 @@ Cuatro preguntas:
 3. ¿Poco de verdad? +3 % por suceso, con unos 40 sucesos al año, no es poco. Falta que se confirme hacia delante.
 4. ¿Cambia con el tiempo? Coinbase lista cada vez más monedas pequeñas, así que habrá más sucesos. Hay que vigilar que la
    ventaja no se gaste al hacerse conocida (§33).
+
+## 76. Subidones de la prima de BtcTurk (23-12-2026) — `research/prima_turquia.py`
+
+Regla fijada antes (`ideas.json`, `prima-turquia-subidon`, commit bdb0cc8). Es la tercera plaza minorista. **Esta vez el
+CORTO estaba fijado de antemano**, porque es lo que apuntaron Corea y Coinbase: es una prueba limpia de la idea de la
+euforia. Son 178 monedas en liras con perpetuo en Binance, 2022-01 → 2026-11, con la misma prima frente a BTC (+5 % desde
+< +2 %).
+
+Comprobación de medida: en las monedas grandes (ETH, SOL, XRP, AVAX) la prima tiene mediana 0,0 % y el 95 % de los días
+queda por debajo del 0,3 %, así que la hora de las velas cuadra. Los 5.287 días-moneda de más del ±50 % descartados son
+contratos de 1.000 unidades en Binance (1000SHIB, 1000PEPE, 1000FLOKI, 1000BONK) y monedas abandonadas o con otro nombre
+(GLMR, RAD, RAY, OMG…): el filtro hizo su trabajo.
+
+| Corto 24 h | n | Media | Mediana | t (por días) |
+|---|---|---|---|---|
+| Diseño (2022-01 → 2024-06) | 9 | −8,32 % | −3,54 % | −1,56 |
+| Validación (2024-07 → 2026-11) | 44 | +1,01 % | +0,17 % | 0,90 |
+| Informativo: validación, corto 72 h | 44 | −0,76 % | +1,00 % | −0,02 |
+
+**NO PASA.** El corto pierde en la primera mitad (con pocos casos) y en la segunda gana poco y sin fuerza. Por años: 2022
+−29 % (2 casos), 2023 −2,9 %, 2024 −2,3 %, 2025 −0,8 % y 2026 **+3,4 %** (21 casos). La prima se cierra en un día (+6,8 % →
++1,2 %), como en las otras plazas, pero el precio mundial no baja de forma fiable después.
+
+**Matiz a la revelación del 23-12:** la «euforia minorista que se deshace» se ve en Corea (§73) y en Coinbase (§75), pero
+**Turquía no la confirma** con la regla fijada de antemano. Puede que dependa de cuánto pese la plaza en el precio mundial
+(Upbit, Bithumb y Coinbase mueven mucho volumen en monedas pequeñas; BtcTurk mucho menos) o que en las dos primeras haya
+algo de suerte. Las dos variantes en papel (s012, s015) son justo la manera de saberlo: no se les cambia nada.
+
+Cuatro preguntas:
+1. ¿Otra estrategia? No con estos datos. Si 2026 sigue así (+3,4 %), se repite en 12-2027 con la misma regla.
+2. ¿Dato o señal? La prima turca no se graba: con s012 y s015 ya se mide la misma idea donde sí apuntó.
+3. ¿Poco de verdad? +1 % por suceso con t 0,9 es ruido.
+4. ¿Cambia con el tiempo? El año más reciente es el mejor en las tres plazas: es lo que hay que vigilar hacia delante.
