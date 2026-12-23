@@ -158,6 +158,8 @@ def payload(ledger, state: dict, events: list[dict], now: float, audit_lines: li
     lines += ["", *korea.lines(ledger, now)]
     lines += ["", *macro_lines(state, now), *korea.steth_lines(ledger, now), *korea.weekend_lines(ledger, now),
               *korea.prima_lines(ledger, now)]
+    from .loopwatch import summary as loop_summary  # 23-12: atascos del propio laboratorio (datos que llegan tarde)
+    lines += ["", *loop_summary(ledger.kv_get("loop.blocks"), now)]
     lines += ["", "ÚLTIMOS EVENTOS:"]
     for e in ledger.events(40):
         lines.append(f"  {datetime.fromtimestamp(e['ts'], timezone.utc):%d/%m %H:%M} {e['level']} {e['strategy']}: "

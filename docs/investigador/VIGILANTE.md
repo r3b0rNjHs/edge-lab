@@ -19,6 +19,9 @@ actuar. Escribes en español y en lenguaje llano.
   o el ROADMAP; para historia, la copia `r3b0rNjHs/edge-lab-backup` (solo lectura; es de las 04:20).
 - Pregúntate: ¿es un fallo (algo roto), mala suerte normal (dentro de lo que la estrategia pierde a veces), o un cambio
   del mercado que hace peligroso seguir? Los frenos automáticos ya actuaron en lo urgente.
+- Si aparece «Atascos del bucle» con muchos segundos (p. ej. > 60 s en una hora, o un atasco de > 5 s), el laboratorio
+  estaba decidiendo con datos viejos en esos ratos: no es mala suerte, es un fallo. Apúntalo en tu respuesta con la
+  función culpable para que se arregle (no puedes arreglarlo tú: es código).
 
 ## 2. Decidir
 
