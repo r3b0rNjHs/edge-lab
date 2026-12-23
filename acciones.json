@@ -917,6 +917,22 @@
       "accion": "apuntar",
       "objetivo": "market_maker_v12",
       "motivo": "Para la revisión de la v12 (19-01), mirar aparte el caso de DGAI del 23-12: su freno (un minuto con rango ≥ 3 % en la última media hora) no evitó la misma pérdida de -10,1 % que tuvieron la v4 y la v10. La moneda subió de 0,777 a 0,827 (+6 %) entre las 09:00 y las 09:31 UTC sin ningún minuto que llegara al 2 %, y luego se dio la vuelta: el freno no ve las subidas rápidas pero escalonadas. Idea nueva a medir con el historial, con su regla fijada antes: frenar también por el movimiento acumulado en 30-60 min. Comprobar en los registros la hora exacta de entrada. Es un solo caso (las tres hicieron la misma operación), no una prueba, y no cambia la regla de la v12."
+    },
+    {
+      "id": "a105",
+      "ts": "2026-12-23T12:12:34Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10_kr",
+      "moneda": "PF_RIVERUSD",
+      "horas": 24,
+      "motivo": "RIVER está subiendo con fuerza ahora mismo (de 1,151 a 1,232, un +7 %, en 15 minutos; +19 % en el día) y el stop de un corto se ejecutó a -10,1 %, cuando cada acierto deja como mucho un +0,3 %. Es el segundo golpe así en RIVER (el 19-12 fue -11 %) y es la moneda en la que más pierde esta variante en 7 días (-7,90 € en 168 operaciones): 24 h sin abrir en ella. Solo en esta, la única que la ha operado en 24 h."
+    },
+    {
+      "id": "a106",
+      "ts": "2026-12-23T12:12:34Z",
+      "accion": "apuntar",
+      "objetivo": "laboratorio",
+      "motivo": "Los atascos del bucle siguen después del último reinicio (23-12 11:58 UTC): 45 atascos y 62 s parados en unos 12-14 minutos (cerca de un 8 % del tiempo), el peor de 3,0 s. Culpables: ledger.equity_series desde dashboard.build_state (17 veces, 21 s), ledger.round_trips desde market_maker_v2.capital_use (11, 14 s), equity_series desde liquidity.summary (5, 6 s) y desde compare._start (2, 6 s), round_trips desde market_maker_v2.summary (4, 5 s). Comprobar si ese reinicio ya llevaba el arreglo de los índices (87d2fcd, 11:54): si lo llevaba, no basta y conviene no esperar a la lectura de 24 h; propuesta: guardar en memoria esos resultados o calcularlos fuera del bucle. Parte puede ser del arranque. No consta que causaran la pérdida de RIVER."
     }
   ]
 }
