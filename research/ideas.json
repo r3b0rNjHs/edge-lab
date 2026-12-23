@@ -1433,6 +1433,17 @@
       "donde": "research/cambio_de_mes_noche.py",
       "estado": "descartada",
       "resultado": "NO PASA por poco (§91): SPY t 2,16 en validación, QQQ t 1,86. Desde 2010 el empujón del primer día del mes llega entero de noche (noche +0,13-0,15 % frente a +0,03-0,04 % normal; tramo de día normal). Queda como variable de calendario y para mirar aparte en las revisiones de la deriva nocturna."
+    },
+    {
+      "id": "cambio-de-mes-cripto",
+      "fecha": "2026-12-23",
+      "familia": "calendario",
+      "origen": "§79 y §91: en bolsa el cambio de mes empuja (y desde 2010 de noche); ¿pasa en cripto, que cotiza todos los días?",
+      "idea": "Efecto cambio de mes en BTC y ETH: ¿rinden más los últimos y primeros días del mes que un día normal?",
+      "regla": "Fijada el 23-12 antes de bajar datos. Velas diarias de OKX (BTC-USDT y ETH-USDT, contado), días UTC. Ventana = último día del mes y los dos primeros del siguiente (3 días); se compara el rendimiento diario medio de esos días con el del resto. Diseño 2018-2021, validación 2022-2026. PASA si en los dos activos la ventana rinde más que un día normal en diseño y en validación, con t ≥ 2 de la diferencia en validación. Sin costes (es una comparación entre días).",
+      "donde": "research/cambio_de_mes_cripto.py",
+      "estado": "probando",
+      "resultado": null
     }
   ]
 }
