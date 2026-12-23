@@ -2165,3 +2165,51 @@ t diario 0,58) frente a +2,45 % en OKX (n 132, t 0,51, solo monedas vivas hoy). 
 con más monedas. Límites: 10 pb de deslizamiento es poco para monedas así (favorece a las tres hipótesis); un corto que
 pierde más del 100 % se habría liquidado antes (con margen aislado la cola sería menor, y la media de B y C mejor); Binance
 no es OKX, aunque el funding extremo suele ser de la moneda y no del exchange. Las cuatro preguntas, en `ideas.json`.
+
+## 85. Euforia coreana medida por volumen (22-12-2026, tarde) — `research/corea_volumen.py`
+
+Regla fijada antes de bajar datos (`ideas.json`, `corea-volumen-euforia`, commit 37d6e59). Hay 249 monedas que se negocian en won
+en Upbit y tienen perpetuo en Binance (2022-01 → 2026-11). **Suceso:** la moneda sube ≥ 10 % en un día UTC, Upbit negocia
+≥ 10.000 M KRW y su cuota frente a Binance es ≥ 3 veces la mediana de los 30 días anteriores. **Operación:** corto de 72 h
+desde las 01:00 UTC siguientes, con el funding real. **Control:** la misma subida, pero con la cuota de Upbit normal (< 1,5 veces).
+
+| Corto 72 h, neto ×1 | n | Media | ×2 | Mediana | t por días |
+|---|---|---|---|---|---|
+| **Suceso, total** | 367 | +0,84 % | +0,71 % | +2,86 % | **1,29** |
+| Control, total | 1.156 | +0,86 % | +0,73 % | +2,70 % | 1,50 |
+| Suceso, mitad 1 (→ 2024-06) | 95 | +0,60 % | +0,47 % | +3,91 % | 0,50 |
+| Control, mitad 1 | 415 | +0,98 % | +0,85 % | +2,43 % | 0,29 |
+| Suceso, mitad 2 (2024-07 →) | 272 | +0,92 % | +0,79 % | +2,75 % | 1,20 |
+| Control, mitad 2 | 741 | +0,79 % | +0,66 % | +2,85 % | 1,59 |
+
+**NO PASA**, por dos motivos: t 1,29 (pedía 2) y en la primera mitad no gana al control. Sin los 10 mejores sucesos queda en
++0,20 %. El peor suceso pierde un 52 % y el peor control, un 168 %.
+
+**Lo importante es el control.** Que Corea se caliente no cambia nada: tras una subida de ≥ 10 % en un día, la moneda típica
+baja casi un 3 % en tres días, con Corea o sin ella, y unas pocas subidas enormes se comen casi toda la ganancia. Las pruebas de §63,
+§64 y §73 no tenían control. Puede que parte de su «cuando Corea se calienta, la moneda baja» sea solo esto. No está probado:
+aquellos sucesos son otros (altas y prima) y su caída fue mayor. Sale la idea `corea-control-subida`.
+
+Límites: solo monedas que Upbit lista hoy (faltan las retiradas, que suelen haber caído: va en contra del corto). Las ventanas
+de 72 h se solapan entre días seguidos, así que el t real es aún menor. El deslizamiento es el fijo de 13 pb.
+
+## 86. Microtransacciones y funding extremo (22-12-2026, tarde) — `research/mm_funding.py`
+
+Regla `mm-filtro-funding`, escrita por la mañana en el PR 10; precisiones añadidas antes de ejecutar (commit 37d6e59). Son las
+operaciones de papel de v2-v12 y gemelos sin repetir moneda, lado y tramo de 5 minutos: 2.207, del 14 al 22-12. «Marcada» es la
+que se abre con el último funding de OKX en ≥ 0,2 % por 8 h en valor absoluto.
+
+| Media neta por operación | Todas | No marcadas | Marcadas (n) |
+|---|---|---|---|
+| Mitad 1 | −0,105 % | −0,117 % | −0,080 % (352) |
+| Mitad 2 | −0,180 % | −0,134 % | −0,421 % (179) |
+| Total | −0,143 % | −0,126 % | −0,195 % (531) |
+| Total sin las 3 peores marcadas | −0,127 % | −0,126 % | — |
+
+**NO PASA.** En la primera mitad, el filtro habría quitado las operaciones menos malas. La mejora total la explican tres
+operaciones. De las 33 pérdidas de −5 % o peores, 22 ocurren con funding normal. Con el filtro perfecto de esta prueba, la familia
+seguiría perdiendo un 0,126 % por operación. Indicio, no más: las marcadas acaban en una pérdida grande un poco más a menudo
+(2,07 % frente a 1,31 %; 11 y 22 casos).
+
+Límites: siete días de operaciones y 12 monedas marcadas (AXIS sola son 213 de 531). Quedan fuera 135 operaciones de monedas sin
+perpetuo en OKX. Las pausas del vigilante ya habían quitado parte de las peores monedas, lo que va en contra del filtro.
