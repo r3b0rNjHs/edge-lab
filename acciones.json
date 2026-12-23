@@ -856,6 +856,67 @@
       "moneda": "PF_ZECUSD",
       "horas": 24,
       "motivo": "ZEC está desbocada: subió de 600 a 844 (+40 %) en unas tres horas y desde entonces cae sin parar hasta 740 (-12 %), con mínimos nuevos ahora mismo; el stop de una compra se ejecutó a -10,4 % (cada acierto deja solo un +0,1 %). En 7 días esta variante pierde con ella (-1,18 € en 13 operaciones): 24 h sin abrir en ZEC, solo en esta, que es la única que la ha operado en 24 h."
+    },
+    {
+      "id": "a098",
+      "ts": "2026-12-23T11:33:54Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v4",
+      "moneda": "DGAI-USDT-SWAP",
+      "horas": 24,
+      "motivo": "DGAI está cayendo ahora mismo: de 0,80 a 0,735 (-8 %) en menos de media hora, tras subir hasta 0,828 esta mañana, y el stop de una compra de la v4, la v10 y la v12 se ejecutó a -10,1 % (cada acierto deja solo un +0,1 %): 24 h sin abrir en DGAI en las seis variantes activas que la operan, que pierden todas en ella en 7 días."
+    },
+    {
+      "id": "a099",
+      "ts": "2026-12-23T11:33:54Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10",
+      "moneda": "DGAI-USDT-SWAP",
+      "horas": 24,
+      "motivo": "DGAI está cayendo ahora mismo: de 0,80 a 0,735 (-8 %) en menos de media hora, tras subir hasta 0,828 esta mañana, y el stop de una compra de la v4, la v10 y la v12 se ejecutó a -10,1 % (cada acierto deja solo un +0,1 %): 24 h sin abrir en DGAI en las seis variantes activas que la operan, que pierden todas en ella en 7 días."
+    },
+    {
+      "id": "a100",
+      "ts": "2026-12-23T11:33:54Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v12",
+      "moneda": "DGAI-USDT-SWAP",
+      "horas": 24,
+      "motivo": "DGAI está cayendo ahora mismo: de 0,80 a 0,735 (-8 %) en menos de media hora, tras subir hasta 0,828 esta mañana, y el stop de una compra de la v4, la v10 y la v12 se ejecutó a -10,1 % (cada acierto deja solo un +0,1 %): 24 h sin abrir en DGAI en las seis variantes activas que la operan, que pierden todas en ella en 7 días."
+    },
+    {
+      "id": "a101",
+      "ts": "2026-12-23T11:33:54Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v3",
+      "moneda": "DGAI-USDT-SWAP",
+      "horas": 24,
+      "motivo": "DGAI está cayendo ahora mismo: de 0,80 a 0,735 (-8 %) en menos de media hora, tras subir hasta 0,828 esta mañana, y el stop de una compra de la v4, la v10 y la v12 se ejecutó a -10,1 % (cada acierto deja solo un +0,1 %): 24 h sin abrir en DGAI en las seis variantes activas que la operan, que pierden todas en ella en 7 días."
+    },
+    {
+      "id": "a102",
+      "ts": "2026-12-23T11:33:54Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v5",
+      "moneda": "DGAI-USDT-SWAP",
+      "horas": 24,
+      "motivo": "DGAI está cayendo ahora mismo: de 0,80 a 0,735 (-8 %) en menos de media hora, tras subir hasta 0,828 esta mañana, y el stop de una compra de la v4, la v10 y la v12 se ejecutó a -10,1 % (cada acierto deja solo un +0,1 %): 24 h sin abrir en DGAI en las seis variantes activas que la operan, que pierden todas en ella en 7 días."
+    },
+    {
+      "id": "a103",
+      "ts": "2026-12-23T11:33:54Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v6",
+      "moneda": "DGAI-USDT-SWAP",
+      "horas": 24,
+      "motivo": "DGAI está cayendo ahora mismo: de 0,80 a 0,735 (-8 %) en menos de media hora, tras subir hasta 0,828 esta mañana, y el stop de una compra de la v4, la v10 y la v12 se ejecutó a -10,1 % (cada acierto deja solo un +0,1 %): 24 h sin abrir en DGAI en las seis variantes activas que la operan, que pierden todas en ella en 7 días."
+    },
+    {
+      "id": "a104",
+      "ts": "2026-12-23T11:33:54Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v12",
+      "motivo": "Para la revisión de la v12 (19-01), mirar aparte el caso de DGAI del 23-12: su freno (un minuto con rango ≥ 3 % en la última media hora) no evitó la misma pérdida de -10,1 % que tuvieron la v4 y la v10. La moneda subió de 0,777 a 0,827 (+6 %) entre las 09:00 y las 09:31 UTC sin ningún minuto que llegara al 2 %, y luego se dio la vuelta: el freno no ve las subidas rápidas pero escalonadas. Idea nueva a medir con el historial, con su regla fijada antes: frenar también por el movimiento acumulado en 30-60 min. Comprobar en los registros la hora exacta de entrada. Es un solo caso (las tres hicieron la misma operación), no una prueba, y no cambia la regla de la v12."
     }
   ]
 }
