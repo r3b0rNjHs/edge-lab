@@ -1422,6 +1422,17 @@
       "donde": "research/edad_filtro.py",
       "estado": "descartada",
       "resultado": "NO PASA (§90), al revés: perpetuos < 90 días, corto +2,1 % (Corea, n 6) y +10,4 % (Coinbase, n 9), frente a +1,5 % y +1,1 % en los antiguos. La cola viene de monedas pequeñas y antiguas (ALICE −73 %, UMA −102 %, DIA −62 %); el stop del 30 % de s012 y s015 ya la limita."
+    },
+    {
+      "id": "cambio-de-mes-noche",
+      "fecha": "2026-12-23",
+      "familia": "deriva nocturna",
+      "origen": "§79: el primer día hábil del mes rinde 2-5 veces un día normal; ROADMAP: «queda la deriva nocturna»",
+      "idea": "¿El empujón del primer día hábil del mes llega de noche (cierre del último día del mes → apertura del primero)? Si es así, las estrategias de deriva nocturna podrían cargar más esa noche.",
+      "regla": "Fijada el 23-12 antes de mirar las noches. SPY y QQQ, velas diarias de Yahoo (las de §79). Noche = apertura de hoy / cierre de ayer − 1. Se compara la noche que lleva al primer día hábil del mes con el resto de noches. Diseño 1993-2009, validación 2010-2026. PASA si en los dos índices la noche del cambio de mes rinde más que la noche media en diseño y en validación, con t ≥ 2 de la diferencia en validación. Informativo: el tramo de día (apertura → cierre) del primer día, para ver dónde está el empujón. Sin costes (es una comparación entre noches).",
+      "donde": "research/cambio_de_mes_noche.py",
+      "estado": "probando",
+      "resultado": null
     }
   ]
 }
