@@ -1477,6 +1477,17 @@
       "donde": "research/mm_lados.py",
       "estado": "probando",
       "resultado": null
+    },
+    {
+      "id": "mm-senales-otras",
+      "fecha": "2026-12-23",
+      "familia": "microtransacciones",
+      "origen": "petición del usuario (23-12): usar la información del resto de estrategias para las microtransacciones",
+      "idea": "¿Avisan los datos de Binance cada 5 min (interés abierto, flujo taker, posición de cuentas y de los grandes) o los sucesos de otras estrategias de las entradas que acabarán en stop?",
+      "regla": "Fijada el 23-12 antes de mirar (research/mm_senales/INFORME.md): AUC ≥ 0,62 en las dos mitades (19-12 12:00 UTC) con ≥ 15 tóxicas por mitad, y quitar lo marcado mejora la suma real en las dos quitando < 40 %; variables continuas marcadas en el 20 % peor con el umbral de la mitad 1.",
+      "donde": "research/mm_senales/ · RESULTS",
+      "estado": "descartada",
+      "resultado": "NO PASA ninguna de 25. La mejor (cuentas frente a 7 días, AUC 0,70) cae a 0,53 en la mitad 2: mide la moneda, no el momento. Revelación: las operaciones no tóxicas también pierden (−0,02 $ por operación): no cubren comisión y resbalones."
     }
   ]
 }

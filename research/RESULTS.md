@@ -2409,3 +2409,26 @@ Cuatro preguntas: (1) es el mejor candidato a filtro de s012 y s015 hasta hoy: s
 filtro (las que están en marcha no se tocan), con el dato en vivo de OKX (rubik) que ya fijó `posicion-filtro-euforia`; (2) el
 cociente es buena variable para el cerebro; (3) con 236 sucesos en 5 años son ~50 al año, de los que la mitad pasaría el filtro;
 (4) `posicion-filtro-euforia` sigue siendo el juez con los sucesos en papel.
+
+## 95. Señales de las otras estrategias y de Binance cada 5 min como aviso para las microtransacciones (23-12-2026) — `research/mm_senales/`
+
+Regla fijada antes de mirar (al principio de `research/mm_senales/INFORME.md`, idea `mm-senales-otras`). 10.155 operaciones
+reales de 15 versiones, agrupadas en 5.186 entradas únicas (misma moneda y lado en ±5 s); 1.098 tóxicas (pérdida > 2 % o stop).
+Mitades por fecha (19-12 12:00 UTC): −112,3 $ y −114,5 $. Una señal sirve con AUC ≥ 0,62 en las dos mitades y si quitar lo
+marcado mejora la suma en las dos quitando < 40 %.
+
+**NO PASA ninguna de las 25 pruebas** (14 variables de Binance «metrics»: interés abierto 1 h y 6 h, flujo taker 5 y 30 min,
+cuentas y grandes frente a 7 días, con y sin el lado; 9 de sucesos de otras estrategias en las 24 h previas; 2 combinaciones).
+La mejor, cuentas frente a 7 días (AUC 0,70 en la mitad 1), cae a 0,53 en la 2: mide **qué moneda** es, no el momento (dentro
+de cada moneda, 0,43-0,61). El filtro de §94 no vale para las microtransacciones.
+
+**Revelación:** «tóxica» no es «pierde dinero». Por operación, las monedas tranquilas (< 10 % de tóxicas) pierden −0,022 y
+−0,016 $, y las que dan stops (> 30 %) −0,017 y −0,009 $: **las ganadoras pequeñas tampoco cubren la comisión ni los resbalones**.
+Por eso falla cualquier filtro de entrada: aunque se quitaran todas las tóxicas, el resto también pierde. Un filtro perfecto
+dejaría +40 $ y +57 $, pero ninguna señal previa las anticipa dentro de cada moneda.
+
+Cuatro preguntas: (1) sí: apunta a mirar el **coste por operación** (diferencial cobrado frente a la comisión maker real en cada
+moneda) y la **gestión tras el llenado** (cortar según los primeros segundos), que se prueban con el simulador sobre la
+grabadora; (2) el interés abierto de OKX no se graba: haría falta para AXIS, OL, PI y PROS (sin perpetuo en Binance); (3) son
+−226 $ en papel en 8 días entre 15 versiones; (4) repetir con más días de grabadora. 25 pruebas dentro de la regla y 10
+exploratorias: como no pasó ninguna, no hay nada que descontar.
