@@ -1455,6 +1455,17 @@
       "donde": "research/tamano_filtro.py",
       "estado": "descartada",
       "resultado": "NO PASA (§93): la mitad grande gana más (Corea +3,06 % frente a −0,07 %; Coinbase +1,77 % frente a +1,50 %), pero su peor operación también es peor (ALICE −73 %, UMA −102 %). Las colas no se explican por tamaño ni edad: las limita el stop del 30 %."
+    },
+    {
+      "id": "posicion-filtro-historia",
+      "fecha": "2026-12-23",
+      "familia": "posicionamiento",
+      "origen": "posicion-filtro-euforia (investigador) con la historia de §73 y §75, como §90 y §93",
+      "idea": "Los cortos tras un subidón de prima (Corea, Coinbase), ¿ganan más cuando las cuentas pequeñas están muy largas en esa moneda?",
+      "regla": "Fijada el 23-12 antes de bajar las posiciones. Sucesos de §73 (Corea, corto 72 h) y §75 (Coinbase, corto 24 h). Dato: count_long_short_ratio de Binance «metrics» (parte de TODAS las cuentas larga/corta) del último dato del día UTC anterior al suceso, dividido por la mediana de los 30 días previos (último dato de cada día). Dos grupos por la mediana de ese cociente en cada juego. PASA si en los dos juegos la media del corto del grupo alto supera a la del bajo, con t ≥ 2 de la diferencia juntando los dos juegos (cada suceso, su corto). Sin costes (iguales en los dos grupos). No sustituye a posicion-filtro-euforia, que sigue esperando sucesos en papel.",
+      "donde": "research/posicion_filtro.py",
+      "estado": "probando",
+      "resultado": null
     }
   ]
 }
