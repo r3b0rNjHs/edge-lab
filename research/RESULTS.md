@@ -2481,6 +2481,13 @@ Dos informes completos (agentes B y A) con la copia del 23-12 04:32. Lo esencial
 | v4 | +10,9 $ (712) | −6,2 $ (56) | −10,7 $ (26) |
 
   Visto a posteriori (la duración se sabe al final). Cortar a los 5 o 15 min si va un 1-5 % en contra no mejora de forma estable.
+  **Ojo (lo señaló el usuario):** la duración la producen las reglas de salida. La v4 y la v10 no cortan una operación en contra:
+  esperan, bajan el objetivo al empate a los 30 min y solo salen con el stop del 10 % o a las 4 h. «Larga» quiere decir «se puso
+  en contra y siguió». Comparando la **misma entrada** (misma moneda, lado y precio, ±2 s) en varias versiones, sin reinicios, la
+  regla de esperar de la v4 gana a todas las de cortar: −0,004 % frente a −0,076 % (v6, 402 entradas), −0,030 % frente a −0,100 %
+  (v5, 323), −0,010 % frente a −0,044 % (v3, 655), +0,032 % frente a −0,064 % (v2, 310). En las que se pusieron en contra, cortar
+  pierde menos (v5 −0,22 % frente a −0,44 %), pero corta también las que se habrían recuperado. **La palanca no es la salida: es la
+  entrada.**
 - **Contexto (regla fijada, 40 variables):** ninguna pasa (AUC ≥ 0,62 en las dos mitades). Lo único con signo constante es lo
   nerviosa que estaba **la propia moneda** en las 1-24 h previas (rango de 4 h: AUC 0,66 y 0,58). Exploratorio: no abrir con
   rango de 4 h > ~16-18 % quita 8 de los 12 sustos de la v10, pero la deja negativa en la 2.ª mitad.
