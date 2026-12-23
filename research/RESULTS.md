@@ -2096,3 +2096,46 @@ tendencia, y aquí no hay forma de saber de antemano cuál toca.
 Cuatro preguntas: (1) un fondo de dos monedas que se muevan juntas (por ejemplo, stETH/ETH o USDC/USDT) no tiene ese problema;
 queda apuntado como idea. (2) `feeGrowthGlobal` sigue sirviendo de dato de volumen. (3) No mejora a escala. (4) Repetir cuando
 haya un año lateral en el historial.
+
+## 83. Monedas que estrenan perpetuo: ¿se desangran frente a BTC? (23-12-2026, tarde) — `research/monedas_nuevas.py`
+
+Regla fijada antes de bajar precios (idea `monedas-nuevas-desangre`). Corto en la moneda y largo en BTC por el mismo importe,
+desde la apertura del día 8 tras el estreno del perpetuo en Binance, sin stop, con funding real. 641 estrenos de 2020-02 a
+2026-04, incluidas las monedas retiradas. Dos hipótesis: 30 días (A) y 90 días (B). Costes ×1 de 30 pb ida y vuelta en total.
+
+| | n | A: media ×1 | A: mediana | A: gana | B: media ×1 | B: mediana | B: gana |
+|---|---|---|---|---|---|---|---|
+| Entradas hasta 2023 | 246 | +6,8 % (t 1,31) | +17,2 % | 78 % | +2,0 % (t −0,32) | +31,9 % | 76 % |
+| Entradas desde 2024 | 395 | −18,8 % (t −0,86) | +19,9 % | 73 % | −65,0 % (t −1,00) | +40,4 % | 76 % |
+| Desde 2025-05 | 199 | −48,4 % (t −1,31) | +17,1 % | 70 % | −160,7 % (t −1,61) | +26,2 % | 70 % |
+| **Total** | 641 | **−9,0 %** (t 0,00) | +18,8 % | 75 % | **−39,3 %** (t −0,95) | +36,3 % | 76 % |
+
+El t va por meses de entrada (cada mes pesa igual), y por eso puede llevar otro signo que la media por suceso.
+
+**NO PASA ninguna.** Tampoco gana al control, la misma posición en monedas con un año o más: diferencia de +3,6 puntos en A
+(t 0,63) y −18,3 en B (t −1,04), con 572 sucesos con control.
+
+**Todo está en la cola.** Sin los 10 peores casos de 641, A daría +11,7 % y B +20,3 %. Los dos mayores:
+- COAI (10-2025): de 0,25 a 19 $ en dos semanas. El corto a 30 días pierde 100 veces lo puesto: 5 por el precio
+  (que había bajado ya a 6 veces el de entrada) y 95 por funding, que se cobra sobre el precio disparado (hasta −2 % por liquidación).
+- MYX (06-2025): de 0,09 a 16,8 $ en doce semanas. El corto a 90 días pierde 218 veces lo puesto
+  (103 por el precio y 115 por funding).
+
+**Diagnóstico hecho después de ver el resultado (no es la regla).** Nadie pierde 100 veces lo puesto: con margen aislado, el corto
+se liquida antes. Dando por perdido el 100 % cuando la subida más el funding pagado llegan al 95 %:
+
+| | Media | t | Cortos liquidados | Desde 2025-05 |
+|---|---|---|---|---|
+| A, 30 días | +4,7 % | 0,73 | 17 % | −4,4 % |
+| B, 90 días | +8,3 % | 0,36 | 30 % | −16,2 % |
+
+Así deja de ser una ruina, pero no se distingue de cero y pierde en el último año. No se propone.
+
+Límites: el control no lleva funding; 10 pb por lado es poco en monedas nuevas (favorece a la idea); una liquidación real en un
+salto puede costar más. Quedan fuera los estrenos desde 2026-05, donde casi todo son acciones. La edad es la del perpetuo en
+Binance, no la de la moneda: alguna ya era vieja (CHZ, ANKR).
+
+Cuatro preguntas: (1) solo serviría con la pérdida limitada de antemano (una opción de venta), que no existe para estas monedas;
+la vuelta, el largo, vive de esas mismas pocas monedas y sin las 10 mejores pierde. (2) **Sí, como aviso:** un perpetuo joven es
+donde un corto puede liquidarse; idea `edad-filtro-cortos` para s010, s011, s012 y s015. (3) No es poco: la caída típica es enorme,
+lo que falla es la cola. (4) El último año es el peor; repetir en 12-2027.

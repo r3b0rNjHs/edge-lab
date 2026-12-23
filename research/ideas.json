@@ -1312,6 +1312,28 @@
       "donde": "research/lp_historia.py",
       "estado": "probando",
       "resultado": null
+    },
+    {
+      "id": "monedas-nuevas-desangre",
+      "fecha": "2026-12-23",
+      "familia": "edad de la moneda",
+      "origen": "investigador",
+      "idea": "Territorio nuevo: la edad de la moneda. Las monedas que acaban de estrenar perpetuo suelen ser fichas con poca oferta en circulación y mucha por salir (airdrops, equipo, creadores de mercado). ¿Se desangran frente a BTC en las semanas siguientes al estreno? No es el golpe del anuncio (§33, §38, §39), sino la caída lenta de después: no exige velocidad.",
+      "regla": "research/monedas_nuevas.py. Datos: archivo público de Binance, velas diarias y funding real. SUCESO: cada perpetuo USDT de cripto cuyo primer archivo mensual está entre 2020-02 y 2026-04, incluidos los retirados; día de estreno = su primera vela diaria. Fuera, fijados a mano por el nombre: acciones, índices, materias primas, estables, y fichas que solo cambian de nombre o de contrato (LUNA2, POL, S, RENDER, A, SKY). POSICIÓN: corto en la moneda y largo en BTC por el mismo importe, sin recolocar y sin stop (§71: el stop empeora), entrando a la apertura del día 8 tras el estreno. DOS hipótesis, contadas: (A) salida a los 30 días; (B) salida a los 90 días. Si la moneda se retira antes, sale a su último cierre con volumen. Funding real en las dos patas. Coste por lado 10 pb en la moneda y 5 pb en BTC (×1); el doble (×2). Mitades por fecha de entrada: hasta 2023-12-31 y desde 2024-01-01. t por meses: se promedian los sucesos que entran en el mismo mes y se usa el error de Newey-West con 1 retardo en A y 3 en B, porque las posiciones se solapan. PASA cada una si: media por suceso > 0 con ×1 y ×2 en las DOS mitades; t ≥ 2,3 en el total (2 pruebas); > 0 en las entradas de los últimos 12 meses (2025-05 a 2026-04 y lo que siga); > 0 sin los 10 mejores sucesos; y CONTROL: gana a la misma posición abierta el mismo día en las monedas con ≥ 365 días de perpetuo (media de todas, sin funding en ninguno de los dos lados), con diferencia > 0 en las dos mitades y t ≥ 2. Si pasa la posición pero no el control, no es la edad sino que las monedas pequeñas caen frente a BTC: se dice y sería una idea nueva. Si sale al revés, no se da la vuelta. Antes de fijar esto solo se ha mirado la lista de nombres y de meses con archivo, ningún precio.",
+      "estado": "descartada",
+      "donde": "research/monedas_nuevas.py · RESULTS §83",
+      "resultado": "NO PASA (§83, 23-12, 641 estrenos). La moneda típica cae (mediana +18,8 % a 30 días y +36,3 % a 90 para el corto; gana el 75 %), pero la media es −9,0 % y −39,3 %: unos pocos cortos se multiplican por 50-200 (COAI, MYX) y el funding, que se cobra sobre el precio ya disparado, remata. No gana al control (t 0,63 y −1,04). Diagnóstico posterior con margen aislado: +4,7 % (t 0,7) y +8,3 % (t 0,4), con un 17 % y un 30 % de cortos liquidados, y en los últimos 12 meses pierde. La vuelta (largo) depende de esas mismas pocas monedas. Cuatro preguntas: (1) ¿Otra estrategia? Una con pérdida limitada de antemano (comprar una opción de venta), que no existe para estas monedas. (2) ¿Dato? Sí: la edad del perpetuo avisa de quién puede multiplicarse por 10 contra un corto; idea edad-filtro-cortos. (3) ¿Poco de verdad? No es poco: la caída típica es enorme, lo que falla es la cola. (4) ¿Cambia? Los últimos 12 meses son los peores; repetir en 12-2027 con la misma regla."
+    },
+    {
+      "id": "edad-filtro-cortos",
+      "fecha": "2026-12-23",
+      "familia": "edad de la moneda",
+      "origen": "investigador",
+      "idea": "Los cortos tras un suceso de euforia (altas y prima de Corea, prima de Coinbase) ¿van peor cuando el perpetuo de la moneda tiene menos de 90 días? Son las monedas que en §83 se multiplican por 10 o más contra el corto.",
+      "regla": "Fijada el 23-12-2026, antes de mirar. Con los sucesos cerrados en papel de s010, s011, s012 y s015 juntos, cuando haya ≥ 60 y al menos 20 con perpetuo joven. Joven = menos de 90 días entre el estreno del perpetuo en OKX (listTime de su API de instrumentos) y la entrada. PASA si la media neta por suceso de los jóvenes es menor que la del resto en las dos mitades por fecha, con t ≥ 2 en la diferencia, y si quitar los jóvenes mejora también la suma de resultados, no solo la media. Si pasa, sale una variante nueva sin monedas jóvenes; las que están en marcha no se tocan. Se cuenta como hermana de posicion-filtro-euforia y corea-control-subida: tres filtros sobre los mismos sucesos, así que con t < 2,4 queda en indicio.",
+      "estado": "pendiente",
+      "resultado": "",
+      "donde": ""
     }
   ]
 }
