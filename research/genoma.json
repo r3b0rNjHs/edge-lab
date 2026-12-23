@@ -247,6 +247,41 @@
         "stop": 0.3,
         "max_abiertas": 5
       }
+    },
+    {
+      "familia": "sucesos",
+      "regla": "ideas.json posicion-filtro-historia (§94) y posicion-filtro-euforia: papel hacia delante con reglas fijas del torneo para sucesos y comparación con su gemela sin filtro (s012). Fijada el 23-12-2026 antes de ver ningún suceso en vivo.",
+      "id": "s016",
+      "fecha": "2026-12-23",
+      "idea": "§94: gemela de s012 (prima coreana) que solo entra si el ratio de cuentas largas/cortas de OKX del día anterior está por encima de su mediana de 30 días (en la historia: +3,7 % frente a −0,6 %, t 2,29; en Corea solo desde 2025).",
+      "params": {
+        "fuente": "prima",
+        "lado": "corto",
+        "umbral": 0.1,
+        "entrada_h": 1,
+        "plazo_h": 72,
+        "stop": 0.3,
+        "max_abiertas": 5,
+        "minoristas": 1.0
+      }
+    },
+    {
+      "familia": "sucesos",
+      "regla": "ideas.json posicion-filtro-historia (§94) y posicion-filtro-euforia: papel hacia delante con reglas fijas del torneo para sucesos y comparación con su gemela sin filtro (s015). Fijada el 23-12-2026 antes de ver ningún suceso en vivo.",
+      "id": "s017",
+      "fecha": "2026-12-23",
+      "idea": "§94: gemela de s015 (prima de Coinbase) que solo entra si el ratio de cuentas largas/cortas de OKX del día anterior está por encima de su mediana de 30 días (en la historia: +3,7 % frente a −0,6 %, t 2,29; en Corea solo desde 2025).",
+      "params": {
+        "fuente": "prima",
+        "plaza": "coinbase",
+        "lado": "corto",
+        "umbral": 0.05,
+        "entrada_h": 1,
+        "plazo_h": 24,
+        "stop": 0.3,
+        "max_abiertas": 5,
+        "minoristas": 1.0
+      }
     }
   ]
 }
