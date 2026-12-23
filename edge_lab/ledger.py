@@ -161,9 +161,16 @@ class Ledger:
         self.__dict__.get("_eq_cache", {}).pop(strategy, None)
 
     def round_trips(self, strategy: str, limit: int | None = None) -> list[dict]:
-        q = "SELECT * FROM round_trips WHERE strategy=? ORDER BY id DESC"
-        rows = self.conn.execute(q + (f" LIMIT {int(limit)}" if limit else ""), (strategy,)).fetchall()
-        return [dict(r) for r in rows]
+        """Operaciones cerradas, de la más reciente a la más antigua. 23-12-2026 (a106): el panel y los resúmenes las
+        pedían enteras cada 15 s (atascos del bucle); ahora se guardan y solo se leen las nuevas. La tabla solo recibe
+        INSERT (ids crecientes). Devuelve copias: quien las use puede modificarlas sin tocar la caché."""
+        cache = self.__dict__.setdefault("_rt_cache", {})
+        rows = cache.setdefault(strategy, [])
+        last = rows[-1]["id"] if rows else -1
+        rows.extend(dict(r) for r in self.conn.execute(
+            "SELECT * FROM round_trips WHERE strategy=? AND id>? ORDER BY id", (strategy, last)))
+        sel = rows[-int(limit):] if limit else rows
+        return [dict(r) for r in reversed(sel)]
 
     def closed_returns(self, strategy: str, inst: str, since: float = 0.0) -> list[tuple[float, float]]:
         """(cierre, rentabilidad neta) de las operaciones cerradas de una estrategia en un mercado, de la más antigua
@@ -180,10 +187,14 @@ class Ledger:
         return [dict(r) for r in rows]
 
     def open_cost(self, strategy: str, inst: str) -> tuple[float, float]:
-        """(posición, precio medio de entrada) reconstruidos con todas las ejecuciones, de la más antigua a la última."""
-        pos, avg = 0.0, 0.0
-        for side, qty, px in self.conn.execute(
-                "SELECT side, qty, px FROM fills WHERE strategy=? AND inst=? ORDER BY id", (strategy, inst)):
+        """(posición, precio medio de entrada) reconstruidos con todas las ejecuciones, de la más antigua a la última.
+        23-12 (a106): se guarda el resultado y el último id, y solo se siguen las ejecuciones nuevas (la tabla solo crece)."""
+        cache = self.__dict__.setdefault("_oc_cache", {})
+        last, pos, avg = cache.get((strategy, inst), (-1, 0.0, 0.0))
+        for fid, side, qty, px in self.conn.execute(
+                "SELECT id, side, qty, px FROM fills WHERE strategy=? AND inst=? AND id>? ORDER BY id",
+                (strategy, inst, last)):
+            last = fid
             q = qty if side == "buy" else -qty
             if pos == 0 or (pos > 0) == (q > 0):  # abre o amplía: nuevo precio medio
                 avg = (avg * abs(pos) + px * abs(q)) / (abs(pos) + abs(q))
@@ -196,6 +207,7 @@ class Ledger:
                     pos, avg = new, px
                 else:
                     pos = new
+        cache[(strategy, inst)] = (last, pos, avg)
         return pos, avg
 
     def events(self, limit: int = 50) -> list[dict]:
@@ -209,5 +221,11 @@ class Ledger:
         return [dict(r) for r in rows]
 
     def fee_total(self, strategy: str) -> float:
-        row = self.conn.execute("SELECT COALESCE(SUM(fee),0) AS f FROM fills WHERE strategy=?", (strategy,)).fetchone()
-        return float(row["f"])
+        cache = self.__dict__.setdefault("_fee_cache", {})
+        last, tot = cache.get(strategy, (-1, 0.0))
+        row = self.conn.execute("SELECT MAX(id) AS m, COALESCE(SUM(fee),0) AS f FROM fills WHERE strategy=? AND id>?",
+                                (strategy, last)).fetchone()
+        if row["m"] is not None:
+            last, tot = row["m"], tot + float(row["f"])
+            cache[strategy] = (last, tot)
+        return tot
