@@ -43,7 +43,8 @@ En este orden:
    y `git fetch` de cada rama), y lee su diario, sus ideas en `research/ideas.json` y sus secciones de `RESULTS.md`. Lo
    que esté en un PR abierto cuenta como hecho: no lo repitas (el 19 y 20-12 se probaron dos veces el régimen de
    volatilidad y los avisos de Upbit por no mirarlo). Para numerar tu sección de `RESULTS.md`, tus ids de idea y tus
-   scripts, usa lo siguiente a lo más alto de `main` **y** de los PR abiertos, para que no choquen al fusionar.
+   scripts, usa lo siguiente a lo más alto de `main` **y** de los PR abiertos, para que no choquen al fusionar
+   (`python research/siguiente_seccion.py` lo calcula; en `main` también se numera así desde el 23-12).
 3. Tu **diario anterior** (`docs/investigador/diario/`, el más reciente, también los de los PR abiertos) y lo que dejaste pendiente.
 4. El **registro de ideas**: `python -m edge_lab ideas`.
 5. `ROADMAP.md` (sobre todo las decisiones del usuario) y `python -m edge_lab calendario`.
