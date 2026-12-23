@@ -1312,6 +1312,16 @@
       "donde": "research/lp_historia.py",
       "estado": "pendiente",
       "resultado": null
+    },
+    {
+      "id": "monedas-nuevas-desangre",
+      "fecha": "2026-12-23",
+      "familia": "edad de la moneda",
+      "origen": "investigador",
+      "idea": "Territorio nuevo: la edad de la moneda. Las monedas que acaban de estrenar perpetuo suelen ser fichas con poca oferta en circulación y mucha por salir (airdrops, equipo, creadores de mercado). ¿Se desangran frente a BTC en las semanas siguientes al estreno? No es el golpe del anuncio (§33, §38, §39), sino la caída lenta de después: no exige velocidad.",
+      "regla": "research/monedas_nuevas.py. Datos: archivo público de Binance, velas diarias y funding real. SUCESO: cada perpetuo USDT de cripto cuyo primer archivo mensual está entre 2020-02 y 2026-04, incluidos los retirados; día de estreno = su primera vela diaria. Fuera, fijados a mano por el nombre: acciones, índices, materias primas, estables, y fichas que solo cambian de nombre o de contrato (LUNA2, POL, S, RENDER, A, SKY). POSICIÓN: corto en la moneda y largo en BTC por el mismo importe, sin recolocar y sin stop (§71: el stop empeora), entrando a la apertura del día 8 tras el estreno. DOS hipótesis, contadas: (A) salida a los 30 días; (B) salida a los 90 días. Si la moneda se retira antes, sale a su último cierre con volumen. Funding real en las dos patas. Coste por lado 10 pb en la moneda y 5 pb en BTC (×1); el doble (×2). Mitades por fecha de entrada: hasta 2023-12-31 y desde 2024-01-01. t por meses: se promedian los sucesos que entran en el mismo mes y se usa el error de Newey-West con 1 retardo en A y 3 en B, porque las posiciones se solapan. PASA cada una si: media por suceso > 0 con ×1 y ×2 en las DOS mitades; t ≥ 2,3 en el total (2 pruebas); > 0 en las entradas de los últimos 12 meses (2025-05 a 2026-04 y lo que siga); > 0 sin los 10 mejores sucesos; y CONTROL: gana a la misma posición abierta el mismo día en las monedas con ≥ 365 días de perpetuo (media de todas, sin funding en ninguno de los dos lados), con diferencia > 0 en las dos mitades y t ≥ 2. Si pasa la posición pero no el control, no es la edad sino que las monedas pequeñas caen frente a BTC: se dice y sería una idea nueva. Si sale al revés, no se da la vuelta. Antes de fijar esto solo se ha mirado la lista de nombres y de meses con archivo, ningún precio.",
+      "estado": "probando",
+      "donde": "research/monedas_nuevas.py"
     }
   ]
 }
