@@ -847,6 +847,15 @@
       "accion": "apuntar",
       "objetivo": "market_maker_v10_xp",
       "motivo": "La tabla «RESULTADO POR MONEDA Y ESTRATEGIA» del aviso solo enseña las 10 monedas con peor suma (coin_table en edge_lab/watcher.py, max_coins=10). El 23-12 avisó O en la v10_xp y O no salía en la tabla, así que no se podía ver si la variante gana o pierde con ella, que es lo que VIGILANTE.md pide mirar antes de pausar. Arreglo propuesto: incluir siempre las monedas de los sucesos que despiertan al vigilante, además de las 10 peores."
+    },
+    {
+      "id": "a097",
+      "ts": "2026-12-23T01:47:58Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10_kr",
+      "moneda": "PF_ZECUSD",
+      "horas": 24,
+      "motivo": "ZEC está desbocada: subió de 600 a 844 (+40 %) en unas tres horas y desde entonces cae sin parar hasta 740 (-12 %), con mínimos nuevos ahora mismo; el stop de una compra se ejecutó a -10,4 % (cada acierto deja solo un +0,1 %). En 7 días esta variante pierde con ella (-1,18 € en 13 operaciones): 24 h sin abrir en ZEC, solo en esta, que es la única que la ha operado en 24 h."
     }
   ]
 }
