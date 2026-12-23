@@ -1276,9 +1276,9 @@
       "origen": "§79: el primer día hábil del mes rinde 2-5 veces un día normal en SPY y QQQ (1993-2026)",
       "idea": "IBS con una excepción de calendario: si toca vender al cierre del último día hábil del mes, se aguanta hasta el cierre del primer día hábil del mes siguiente.",
       "regla": "research/ibs_primer_dia.py. QQQ y SMH (Yahoo, diarios), regla de IBS de edge_lab/strategies/ibs.py (comprar al cierre con IBS < 0,3; vender al cierre del primer día con IBS ≥ 0,3). Variante: si esa venta cae en el último día hábil del mes, se vende al cierre del primer día hábil del siguiente. Diseño = 60 % inicial y validación = 40 % final, como §21. Costes 0,01 % por lado (ETF) y, aparte, 0,05 % (perpetuo). PASA si en la validación, para QQQ y para SMH, la variante tiene más rentabilidad total y Sharpe ≥ que la base con los dos costes, y en el diseño también mejora la rentabilidad. Informativo: media de los días añadidos.",
-      "donde": "research/ibs_primer_dia.py",
-      "estado": "probando",
-      "resultado": "Pendiente (regla fijada el 23-12 antes de mirar precios)."
+      "donde": "research/ibs_primer_dia.py · RESULTS §80",
+      "estado": "descartada",
+      "resultado": "NO PASA (§80, 23-12): mejora en el diseño de QQQ y SMH y en la validación de QQQ (+0,24 % por día añadido), pero empeora en la validación de SMH (−0,27 %, 28 días). Ruido con ~25 casos; las IBS no se tocan."
     }
   ]
 }

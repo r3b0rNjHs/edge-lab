@@ -2025,3 +2025,19 @@ Cuatro preguntas:
 3. ¿Poco de verdad? +0,2 % por mes son unos +2,4 % al año antes de costes, con el riesgo de un índice durante 4 días.
    Con comisión de perpetuo no compensa; con acciones o ETF sin comisión, casi.
 4. ¿Cambia con el tiempo? Se ha ido diluyendo desde que se publicó, como se espera de una anomalía conocida.
+
+## 80. IBS aguantando hasta el primer día hábil del mes (23-12-2026) — `research/ibs_primer_dia.py`
+
+Regla fijada antes (`ideas.json`, `ibs-primer-dia`, commit ccc6f91), a partir de §79. Si la IBS tocaba vender el último día
+hábil del mes, se aguanta un día más.
+
+| Validación (40 % final) | Días añadidos | Media | Base (0,01 %) | Variante (0,01 %) |
+|---|---|---|---|---|
+| QQQ (desde 2015-10) | 23 | +0,24 % | +478 %, Sharpe 1,26 | +509 %, Sharpe 1,27 |
+| SMH (desde 2016-04) | 28 | −0,27 % | +1.343 %, Sharpe 1,31 | +1.227 %, Sharpe 1,25 |
+
+En el diseño mejora en los dos (días añadidos +0,58 % y +0,83 %). **NO PASA:** en la validación de SMH empeora. Con unos
+25 días añadidos por periodo, todo esto es ruido. Las IBS en papel no se tocan.
+
+Cuatro preguntas: (1) no hay otra estrategia aquí; (2) el primer día hábil queda como variable de calendario para
+`features.py`; (3) son unas 2-3 operaciones al año, poco de verdad; (4) repetir si las IBS acumulan años de datos en vivo.
