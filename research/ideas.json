@@ -1279,6 +1279,17 @@
       "donde": "research/ibs_primer_dia.py · RESULTS §80",
       "estado": "descartada",
       "resultado": "NO PASA (§80, 23-12): mejora en el diseño de QQQ y SMH y en la validación de QQQ (+0,24 % por día añadido), pero empeora en la validación de SMH (−0,27 %, 28 días). Ruido con ~25 casos; las IBS no se tocan."
+    },
+    {
+      "id": "lp-historia-base",
+      "fecha": "2026-12-23",
+      "familia": "liquidez",
+      "origen": "lp_wide va +1,3 % sobre HODL en 9 días con comisiones al 79 % anual: ¿es lo normal o una racha? (la literatura: la mitad de los LP pierden frente a HODL)",
+      "idea": "Backtest de un año del proveedor de liquidez de lp_wide con los contadores reales del fondo WETH/USDC 0,05 % de Base (feeGrowthGlobal, precio y liquidez leídos de la blockchain cada hora), con las mismas cuentas que la estrategia en vivo.",
+      "regla": "research/lp_historia.py. Fondo 0xd0b53d92… (Base), una lectura por hora (bloques cada 1.800) del 2025-12-20 al 2026-12-20, por RPC público de archivo. Simulación = la de edge_lab/strategies/liquidity.py: 100 $, rango [p/(1+w), p·(1+w)] centrado al abrir; comisiones de un intervalo solo si el precio está dentro al principio y al final; recolocar si lleva ≥ 1 h fuera (3 transacciones a 0,10 $ y comisión del fondo por el cambio). Anchos ±10 %, ±20 % (el de lp_wide) y ±30 %. Referencia: HODL de la misma mezcla inicial. PASA (para lp_wide) si con ±20 % el LP supera a HODL en las dos mitades del año (seis meses cada una) y en el año entero. Informativo: comisiones anualizadas, pérdida impermanente, recolocaciones, y la versión cubierta aproximada (LP − HODL, sin costes de cobertura).",
+      "donde": "research/lp_historia.py",
+      "estado": "probando",
+      "resultado": "Pendiente (regla fijada el 23-12 antes de bajar datos)."
     }
   ]
 }
