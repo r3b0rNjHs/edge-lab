@@ -1265,9 +1265,9 @@
       "origen": "Literatura: Ariel (1987), Lakonishok y Smidt (1988), McConnell y Xu (2008, persiste 1926-2005). Hueco en ideas.json (ningún efecto de calendario de bolsa probado).",
       "idea": "Los índices de EE. UU. suben sobre todo en el cambio de mes: del último día hábil a los tres primeros del mes siguiente. Operable con QQQ/SPY en X-Perps, Hyperliquid o Kraken con poco capital.",
       "regla": "research/cambio_de_mes.py. SPY (1993-) y QQQ (1999-), diarios de Yahoo (cierre ajustado no: cierre). Ventana: comprar al cierre del penúltimo día hábil del mes y vender al cierre del tercer día hábil del mes siguiente (4 sesiones). Coste 0,20 % ida y vuelta (taker de perpetuo con margen). Diseño 1993-2009; validación 2010-2026 (posterior a la publicación de 2008: fuera de muestra de verdad). PASA si en la validación, para SPY y para QQQ, la media neta por cambio de mes es > 0 con t ≥ 2 (cada mes, un suceso), supera a la media de 4 sesiones del resto del mes, y en el diseño también es > 0. Informativo: 2018-2026, días sueltos (−1, +1, +2, +3) y la víspera de festivos.",
-      "donde": "research/cambio_de_mes.py",
-      "estado": "probando",
-      "resultado": "Pendiente (regla fijada el 23-12 antes de mirar precios)."
+      "donde": "research/cambio_de_mes.py · RESULTS §79",
+      "estado": "descartada",
+      "resultado": "NO PASA (§79, 23-12): validación 2010-2026 SPY neto +0,09 % (t 0,69), QQQ +0,20 % (t 1,23); apenas supera a 4 sesiones normales. Se repite el primer día hábil del mes (+0,14 a +0,29 % frente a +0,03-0,07 %): dato para IBS y deriva nocturna."
     }
   ]
 }

@@ -1998,3 +1998,30 @@ Cuatro preguntas:
 2. ¿Dato o señal? Las altas de Coinbase no se graban: no aportan señal propia.
 3. ¿Poco de verdad? Con la peor operación en −107 %, ni con más capital.
 4. ¿Cambia con el tiempo? 2025 fue bueno y 2026 malo: no hay tendencia que vigilar.
+
+## 79. Efecto cambio de mes en SPY y QQQ (23-12-2026) — `research/cambio_de_mes.py`
+
+Regla fijada antes (`ideas.json`, `cambio-de-mes`, commit f143f2c). Se compra al cierre del penúltimo día hábil y se vende
+al cierre del tercer día hábil del mes siguiente. Coste 0,20 % ida y vuelta. Datos diarios de Yahoo. La validación
+(2010-2026) es **posterior** a la publicación de McConnell y Xu (2008).
+
+| | n | Bruto | Neto | t | 4 sesiones del resto |
+|---|---|---|---|---|---|
+| SPY, diseño 1993-2009 | 202 | +0,33 % | +0,13 % | 0,80 | +0,07 % |
+| SPY, validación 2010-2026 | 203 | +0,29 % | +0,09 % | 0,69 | +0,18 % |
+| QQQ, diseño 1999-2009 | 129 | +0,43 % | +0,23 % | 0,61 | −0,01 % |
+| QQQ, validación 2010-2026 | 203 | +0,40 % | +0,20 % | 1,23 | +0,26 % |
+
+**NO PASA.** El cambio de mes sí rinde algo más que cuatro sesiones normales, pero la diferencia se ha encogido desde
+2010 (+0,11 y +0,14 puntos) y no llega a t 2 ni antes de comisiones. Lo único que se repite en los dos índices y en los
+dos periodos es **el primer día hábil del mes**: +0,14 a +0,29 %, frente a +0,03-0,07 % de un día cualquiera (2 a 5
+veces más). El último día del mes no aporta nada.
+
+Cuatro preguntas:
+1. ¿Otra estrategia? Como **dato para las IBS y la deriva nocturna** que ya están en papel: no cerrar un largo la víspera
+   del primer día hábil. Se apunta en la lista única, para mirarlo con sus datos y no a ojo.
+2. ¿Dato o señal? El primer día hábil es una variable de calendario gratuita: candidata para el cerebro (`features.py`) si
+   algún día hay estrategias de bolsa con suficientes operaciones.
+3. ¿Poco de verdad? +0,2 % por mes son unos +2,4 % al año antes de costes, con el riesgo de un índice durante 4 días.
+   Con comisión de perpetuo no compensa; con acciones o ETF sin comisión, casi.
+4. ¿Cambia con el tiempo? Se ha ido diluyendo desde que se publicó, como se espera de una anomalía conocida.
