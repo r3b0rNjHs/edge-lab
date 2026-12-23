@@ -73,7 +73,7 @@ def detect(ledger, since: float, now: float) -> list[dict]:
     rows = ledger.conn.execute("SELECT strategy, inst, net_ret, exit_ts FROM round_trips WHERE exit_ts > ? AND "
                                "exit_ts <= ? AND net_ret < ?", (since, now, BIG_LOSS)).fetchall()
     for r in rows:
-        out.append({"kind": f"perdida:{r['strategy']}", "strategy": r["strategy"],
+        out.append({"kind": f"perdida:{r['strategy']}", "strategy": r["strategy"], "inst": r["inst"],
                     "text": f"{r['strategy']} perdió {r['net_ret']:.1%} en {r['inst']}"})
     ev = ledger.conn.execute("SELECT ts, level, strategy, message FROM events WHERE ts > ? AND ts <= ? ORDER BY ts",
                              (since, now)).fetchall()
@@ -154,7 +154,7 @@ def payload(ledger, state: dict, events: list[dict], now: float, audit_lines: li
                          f"salida {datetime.fromtimestamp(t['exit_ts'] or 0, timezone.utc):%d/%m %H:%M}")
         pos = (strategies[name].get("positions") or strategies[name].get("inventory") or {})
         lines.append(f"  abierto: {json.dumps(pos, default=str)[:800]}")
-    lines += ["", *coin_table(ledger, now)]
+    lines += ["", *coin_table(ledger, now, events=events)]
     lines += ["", *korea.lines(ledger, now)]
     lines += ["", *macro_lines(state, now), *korea.steth_lines(ledger, now), *korea.weekend_lines(ledger, now),
               *korea.prima_lines(ledger, now)]
@@ -171,9 +171,10 @@ def payload(ledger, state: dict, events: list[dict], now: float, audit_lines: li
     return text[:PAYLOAD_MAX]
 
 
-def coin_table(ledger, now: float, days: int = 7, max_coins: int = 10) -> list[str]:
+def coin_table(ledger, now: float, days: int = 7, max_coins: int = 10, events: list[dict] | None = None) -> list[str]:
     """Resultado de cada estrategia de microtransacciones en cada moneda operada en las últimas 24 h (para que el
-    vigilante pause una moneda solo donde pierde, no a todas en bloque)."""
+    vigilante pause una moneda solo donde pierde, no a todas en bloque). Las 10 peores y, siempre, las monedas de los
+    sucesos que lo despiertan (a096, 23-12: O no salía)."""
     rows = ledger.conn.execute(
         "SELECT inst, strategy, COUNT(*) n, SUM(net_ret*qty*entry_px) eur FROM round_trips "
         "WHERE strategy LIKE 'market_maker%' AND net_ret IS NOT NULL AND exit_ts > ? "
@@ -185,6 +186,8 @@ def coin_table(ledger, now: float, days: int = 7, max_coins: int = 10) -> list[s
     for r in rows:
         by.setdefault(r["inst"], []).append((r["strategy"].replace("market_maker", "mm"), r["n"], r["eur"] or 0.0))
     worst = sorted(by, key=lambda i: sum(x[2] for x in by[i]))[:max_coins]
+    texts = " ".join(e.get("text") or "" for e in events or [])
+    worst += sorted(i for i in by if i not in worst and (i in texts or any(e.get("inst") == i for e in events or [])))
     out = [f"RESULTADO POR MONEDA Y ESTRATEGIA ({days} días, € netos y operaciones; monedas operadas en las últimas 24 h):"]
     for inst in worst:
         out.append(f"- {inst}: " + " · ".join(f"{s} {e:+.2f} ({n})" for s, n, e in by[inst]))

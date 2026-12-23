@@ -303,3 +303,21 @@ def test_steth_line_flags_stress(tmp_path):
     led.kv_set(korea.STETH_KEY, {"ts": NOW - 600, "px": 0.98})
     assert "TENSIÓN" in korea.steth_lines(led, NOW)[0]
     assert korea.steth_lines(led, NOW + 7 * 3600) == []  # dato viejo: no se enseña
+
+
+def test_coin_table_always_shows_event_coins(tmp_path):
+    """a096: la moneda del suceso que despierta al vigilante sale aunque no esté entre las 10 peores."""
+    from edge_lab.ledger import Ledger
+
+    led = Ledger(tmp_path / "l.sqlite")
+    for k in range(12):
+        led.record_round_trip(strategy="market_maker_v10", inst=f"C{k}-USDT-SWAP", day="d", status="closed",
+                              entry_ts=NOW - 300, entry_px=1.0, exit_ts=NOW - 100, exit_px=1.0, qty=10.0,
+                              gross_ret=-0.1, net_ret=-0.1 - k / 100, fees=0.0, ideal_ret=0.0, note="")
+    led.record_round_trip(strategy="market_maker_v10", inst="O-USDT-SWAP", day="d", status="closed",
+                          entry_ts=NOW - 300, entry_px=1.0, exit_ts=NOW - 100, exit_px=1.0, qty=10.0,
+                          gross_ret=0.0, net_ret=+0.01, fees=0.0, ideal_ret=0.0, note="")
+    assert not any("O-USDT-SWAP" in l for l in W.coin_table(led, NOW))
+    ev = [{"kind": "perdida:x", "strategy": "x", "inst": "O-USDT-SWAP", "text": "x perdió en O-USDT-SWAP"}]
+    t = W.coin_table(led, NOW, events=ev)
+    assert len(t) == 12 and t[-1].startswith("- O-USDT-SWAP:")
