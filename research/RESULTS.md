@@ -1945,3 +1945,28 @@ Cuatro preguntas:
 2. ¿Dato o señal? La prima turca no se graba: con s012 y s015 ya se mide la misma idea donde sí apuntó.
 3. ¿Poco de verdad? +1 % por suceso con t 0,9 es ruido.
 4. ¿Cambia con el tiempo? El año más reciente es el mejor en las tres plazas: es lo que hay que vigilar hacia delante.
+
+## 77. ¿Va por detrás el EUR de OKX en los saltos? (23-12-2026) — `research/okx_eur_retraso.py`
+
+Regla fijada antes (`ideas.json`, `okx-eur-retraso`, commit 3e17142). Sale de la revisión del arbitraje en papel, cuyas
+«oportunidades» venían todas de saltos bruscos. Pregunta: operando **solo en OKX Europe**, ¿se puede comprar el par en
+EUR cuando el USDT ya ha saltado y el EUR no? Se usaron los archivos públicos de operaciones de OKX (BTC, ETH y SOL en
+EUR y en USDT), del 2026-09-01 al 2026-12-21. Señal: el USDT se mueve ≥ 0,4 % en ≤ 10 s y el EUR se queda ≥ 0,4 % por
+detrás. Entrada a los 1-15 s y salida a los 5 min. Coste 0,40 % ida y vuelta.
+
+- **Solo 48 señales en 112 días.** En 40 no se llegó a entrar: cuando íbamos a hacerlo, el EUR ya se había puesto al día.
+- **Las 8 entradas perdieron todas:** bruto −0,96 %, neto −1,36 %, t −5,2. El EUR que «iba por detrás» tenía razón: era
+  el salto del USDT el que se pasaba y volvía.
+- Mirando un caso al milisegundo (20-12, 13:09:21), los pares en EUR se barren **en 200 ms** en cuanto se mueve el USDT. A
+  las 14:00:02 el EUR bajó incluso **antes** que el USDT. Los bots profesionales no dejan vivo un precio viejo ni un
+  segundo.
+
+**NO PASA.** Y aclara de paso el arbitraje en papel: sus oportunidades de ≥ 2 s eran **retraso nuestro**. Los precios se
+fechan al llegar, y en los saltos el laboratorio va segundos por detrás. Arreglado el 23-12 (solo cuenta con < 0,5 s de
+retraso en los dos exchanges; medición reiniciada) y añadido un vigilante de atascos del bucle (`edge_lab/loopwatch.py`).
+
+Cuatro preguntas:
+1. ¿Otra estrategia? Ninguna que dependa de ganar en velocidad a los bots desde un VPS compartido.
+2. ¿Dato o señal? Sí, de calidad: el retraso de nuestros datos se mide ahora en cada exchange y en el bucle.
+3. ¿Poco de verdad? −1,4 % por operación con t −5: es una pérdida clara, no algo pequeño.
+4. ¿Cambia con el tiempo? Solo con infraestructura de baja latencia (servidor junto al exchange), que no es este proyecto.
