@@ -1411,6 +1411,17 @@
       "donde": "research/lp_pares.py",
       "estado": "descartada",
       "resultado": "NO PASA (§89). La simulación con el contador global decía +16,6 % (USDC/USDT) y +59,7 % (DAI/USDC), pero ese contador se infla en rangos estrechos. Con el contador de dentro del rango (ticks reales), 100 $ con ±0,5 % cobran 3,2 % y 3,6 % al año: menos que prestar USDC al 4 %."
+    },
+    {
+      "id": "edad-filtro-historia",
+      "fecha": "2026-12-23",
+      "familia": "sucesos",
+      "origen": "§83 (pregunta 2) y la idea edad-filtro-cortos, que espera a tener sucesos en papel: con los sucesos históricos de §73 y §75 se puede mirar ya, como prueba aparte",
+      "idea": "¿Los cortos tras un subidón de prima (Corea §73, a 72 h; Coinbase §75, a 24 h) van peor cuando el perpetuo de la moneda en Binance tiene menos de 90 días? Si es así, filtrar los perpetuos jóvenes quitaría la cola que arruina los cortos.",
+      "regla": "Fijada el 23-12 antes de cruzar los datos. Sucesos de research/prima_corea.py y research/prima_coinbase.py (subidones, ficheros sucesos_sub.csv), con su rendimiento ya calculado (corto = −r72 en Corea, −r24 en Coinbase), sin costes (son los mismos para los dos grupos). Edad = días desde la primera vela diaria del perpetuo USDT en el archivo público de Binance hasta el suceso; sin perpetuo en Binance va aparte (informativo). PASA como filtro si, en los dos estudios, (a) la media del corto en perpetuos de < 90 días es menor que en los de ≥ 90 días y (b) quitar los de < 90 días sube la media y mejora la peor operación. Si pasa, se propone una versión nueva de s012 y s015 con el filtro (no se tocan las que están en papel).",
+      "donde": "research/edad_filtro.py",
+      "estado": "probando",
+      "resultado": null
     }
   ]
 }
