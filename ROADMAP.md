@@ -69,6 +69,7 @@ que lleva y sus cambios.
 
 ## Tareas pendientes (lista única)
 
+- **Tamaño de mercado como filtro de los cortos tras euforia (23-12, §90):** la edad del perpetuo no sirve (sale al revés); las pérdidas grandes de §73 y §75 son monedas pequeñas y antiguas que se disparan (ALICE, UMA, DIA). Medirlo con los sucesos en papel de s012 y s015, con regla fijada antes, a la vez que `edad-filtro-cortos` y `posicion-filtro-euforia`.
 - ~~**LP de un par que se mueve junto (23-12, §82):** stETH/ETH, cbBTC/WBTC o USDC/USDT con rango estrecho. Medir un año con `research/lp_historia.py` (idea `lp-par-correlado`).~~ **Hecho (§88):** wstETH/WETH pasa, pero con +1 % al año en ETH; no es fuente de dinero.
 - ~~**LP de dos dólares (23-12, §88, `lp-dolares`):** USDC/USDT con rango estrecho, rendimiento en dólares sin riesgo de precio; comparar con prestar USDC. Buscar el fondo con volumen y medir un año.~~ **Hecho (§89): no pasa** (3,2-3,6 % al año con el contador de dentro del rango).
 - **LP en papel con el contador de dentro del rango (23-12, §89):** `liquidity.py` cobra con `feeGrowthGlobal`; en ±20 % y ±10 % el error es pequeño, pero lo exacto es `feeGrowthInside` (leer `ticks()` de los extremos). Cambiarlo en una versión nueva si se crean LP de rango estrecho; de momento no hace falta.

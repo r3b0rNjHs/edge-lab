@@ -2301,3 +2301,28 @@ liquidez justo alrededor de cada compraventa; no es terreno nuestro. El préstam
 riesgo de precio. (2) **Dato:** los saltos de precio de un fondo de dólares (USDC/USDT a 1,024 un momento) son golpes de
 liquidez, no desenganches. (3) Un 3 % es poco de verdad; a escala, la liquidez del fondo es pequeña. (4) Las comisiones de la
 2.ª mitad triplican las de la 1.ª: si el volumen de Base sigue creciendo, repetir en 12-2027 **con el contador de dentro**.
+
+## 90. Edad del perpetuo como filtro de los cortos tras euforia, con la historia de §73 y §75 (23-12-2026) — `research/edad_filtro.py`
+
+Regla fijada antes de cruzar los datos (idea `edad-filtro-historia`). Es una prueba aparte de `edad-filtro-cortos`, que sigue
+esperando sucesos en papel. Sucesos de subidón de prima de §73 (Corea, corto 72 h) y §75 (Coinbase, corto 24 h); edad = días desde
+la primera vela del perpetuo USDT en el archivo de Binance. Sin costes, que son iguales para los dos grupos.
+
+| | n | Media del corto | Gana | Peor |
+|---|---|---|---|---|
+| Corea, perpetuo < 90 días | 6 | +2,1 % | 50 % | −13 % |
+| Corea, perpetuo ≥ 90 días | 80 | +1,5 % | 52 % | −73 % |
+| Coinbase, perpetuo < 90 días | 9 | +10,4 % | 67 % | −8 % |
+| Coinbase, perpetuo ≥ 90 días | 145 | +1,1 % | 64 % | −102 % |
+
+**NO PASA, y sale al revés:** en los perpetuos jóvenes los cortos van mejor, aunque con muy pocos casos (6 y 9). Todas las monedas
+tenían perpetuo en Binance. La cola que arruina estos cortos viene de **monedas pequeñas y antiguas** que se disparan: ALICE
+(05-2024, −73 % a 72 h), ZRX (−30 %), UMA (01-2024, −102 % a 24 h) y DIA (07-2025, −62 %), con perpetuos de 8 meses a casi 4 años.
+
+Lo que sí protege es lo que ya llevan s012 y s015: el stop de catástrofe del 30 %. Con él, UMA y DIA habrían costado −30 %
+en vez de −102 % y −62 %.
+
+Cuatro preguntas: (1) la edad no sirve de filtro; si acaso, sería un indicio para **entrar** en las jóvenes, con muy pocos
+casos y visto después: no se propone. (2) Las monedas pequeñas y antiguas con subidón son el riesgo: medir el tamaño de mercado
+como filtro cuando s012 y s015 tengan sucesos (se apunta). (3) No aplica. (4) `edad-filtro-cortos` sigue en pie con los sucesos
+en papel, con su regla.
