@@ -1845,6 +1845,11 @@ Cuatro preguntas:
 3. ¿Poco de verdad? −3,9 % en 3 días con 52 casos en 2 años y medio no es poco; falta saber si sigue.
 4. ¿Cambia con el tiempo? Corea pesa cada vez más (§53). Se repite hacia delante con la misma regla.
 
+**Nota del 23-12 (calidad de datos):** 18 de los 86 subidones tenían primas de más del 50 %, algunas absurdas (CRV +575 %,
+EDU +564 %, EGLD +308 %). Son monedas distintas con el mismo nombre o unidades distintas, no euforia. Sin ellas, la
+conclusión se mantiene: el corto 72 h en validación da +3,67 % (t 1,99, n 42), frente a +3,64 % (t 2,14, n 52) con todas.
+En vivo se descartan las primas de más de ±50 % (`korea.PRIMA_MAX`).
+
 ## 74. Filtro coreano en las microtransacciones (22-12-2026) — `research/mm_filtro_corea.py`
 
 Regla fijada antes (`ideas.json`, `mm-filtro-corea`, commit ff3c002), con el método y la aprobación de `mm_coin_filter.py`.

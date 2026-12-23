@@ -107,6 +107,7 @@ DATA: list[tuple[str, str]] = [
     ("2026-12-22 13:00", "tokens de bolsa el fin de semana (kv tokens.weekend: QQQ, SPY, SOXL, EWY, INTC y TSLA del contado de OKX Europe frente al cierre del viernes; cada 10 min con la bolsa cerrada; solo para el vigilante, de §62)"),
     ("2026-12-22 18:00", "prima coreana por moneda (kv korea.prima: frente a la de BTC, precio de Bithumb y del perpetuo de OKX; ahora cada 10 min y foto diaria a las 15:00 UTC; §73). Fuente «prima» de la plantilla de sucesos. Y arreglo: el centro de sucesos reentrega 26 h cada suceso; hasta ahora una variante con entrada_h > 0 (s010, s011) no llegaba a entrar (ninguna había tenido suceso todavía)"),
     ("2026-12-22 20:00", "sucesos del genoma: una posición por moneda, como funding_extreme (s005 llegó a tener 4 abiertas en O y 3 en BTW porque cada liquidación de funding era un suceso nuevo); el suceso repetido se apunta como «ya dentro» (contador dup), no como perdido. Afecta a los resultados de s005 y s006 desde el despliegue"),
+    ("2026-12-23 01:00", "prima de Coinbase por moneda (kv coinbase.prima, foto diaria a las 00:00 UTC; §75) y parámetro plaza de la fuente «prima» (bithumb o coinbase). Y filtro de calidad para las dos primas: más de ±50 % se descarta como otra moneda con el mismo nombre (QNT de OKX 63 $ frente a 121 $ en Coinbase); afecta a s012 desde el despliegue")
 ]
 
 

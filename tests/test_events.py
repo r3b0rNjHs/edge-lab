@@ -534,6 +534,7 @@ def test_prima_premiums_daily_snapshot_and_source(tmp_path):
     from edge_lab.events import EventHub
 
     assert korea.premiums({"BTC": 100.0, "XRP": 2.2, "USDT": 1.5, "ZZZ": 5.0}, {"BTC": 1.0, "XRP": 0.02}) == {"XRP": 0.1}
+    assert korea.premiums({"BTC": 100.0, "QNT": 190.0}, {"BTC": 1.0, "QNT": 1.0}) == {}   # +90 %: otro QNT
 
     class R:
         def __init__(self, d):
@@ -543,12 +544,16 @@ def test_prima_premiums_daily_snapshot_and_source(tmp_path):
             return self.d
 
     krw = {"BTC": 100.0, "XRP": 2.0}
+    cb = {"BTC": 1.0, "XRP": 0.02}
 
     class Http:
         async def get(self, url, **kw):
             if "ticker" in url and "bithumb" in url:
                 ms = kw["params"]["markets"].split(",")
                 return R([{"market": m, "trade_price": krw[m[4:]]} for m in ms if m[4:] in krw])
+            if "coinbase" in url:
+                return R({"products": [{"base_currency_id": k, "quote_currency_id": "USD", "status": "online",
+                                        "price": str(v), "volume_24h": "5"} for k, v in cb.items()]})
             return R({"data": [{"instId": "BTC-USDT-SWAP", "last": "1", "volCcy24h": "9"},
                                {"instId": "XRP-USDT-SWAP", "last": "0.02", "volCcy24h": "9"},
                                {"instId": "DEAD-USDT-SWAP", "last": "1", "volCcy24h": "0"}]})
@@ -589,3 +594,50 @@ def test_one_position_per_coin(tmp_path):
               px, {}, T + 3 * 3600 + 40)
     assert sorted(x["sym"] for x in s.st["open"].values()) == ["O", "X"]
     assert s.st["dup"] == 3 and s.st["missed"] == 0
+
+
+def test_prima_coinbase_plaza(tmp_path):
+    """§75: la prima de Coinbase (foto a las 00:00 UTC, subidón ≥ +5 % desde < +2 %) con su propia plaza; s012 no la ve."""
+    import asyncio
+
+    from edge_lab import korea
+    from edge_lab.events import EventHub
+
+    class R:
+        def __init__(self, d):
+            self.d = d
+
+        def json(self):
+            return self.d
+
+    cb = {"BTC": 1.0, "SOL": 0.5}
+
+    class Http:
+        async def get(self, url, **kw):
+            if "bithumb" in url:
+                return R([])
+            if "coinbase" in url:
+                return R({"products": [{"base_currency_id": k, "quote_currency_id": "USD", "status": "online",
+                                        "price": str(v), "volume_24h": "5"} for k, v in cb.items()]
+                          + [{"base_currency_id": "SOL", "quote_currency_id": "EUR", "status": "online", "price": "9"}]})
+            return R({"data": [{"instId": "BTC-USDT-SWAP", "last": "1", "volCcy24h": "9"},
+                               {"instId": "SOL-USDT-SWAP", "last": "0.5", "volCcy24h": "9"}]})
+
+    led = Ledger(tmp_path / "l.sqlite")
+    day0 = 20000 * 86400
+    asyncio.run(korea.refresh_prima(Http(), led, day0 + 60, []))
+    cb["SOL"] = 0.53                                                  # +6 % al día siguiente
+    asyncio.run(korea.refresh_prima(Http(), led, day0 + 86400 + 60, []))
+    st = led.kv_get("coinbase.prima")
+    assert st["prev"] == {"SOL": 0.0} and abs(st["prem"]["SOL"] - 0.06) < 1e-9
+    assert any("EUFORIA EN COINBASE" in x and "SOL +6%" in x for x in korea.prima_lines(led, day0 + 86400 + 120))
+    hub = EventHub(led, Http())
+    ev = [e for e in asyncio.run(hub.step(day0 + 86400 + 120, {"prima"}, set())) if e["kind"] == "prima"]
+    assert [(e["sym"], e["plaza"], e["key"].split("|")[0]) for e in ev] == [("SOL", "coinbase", "prima-cb")]
+    p = {"fuente": "prima", "plaza": "coinbase", "lado": "corto", "umbral": 0.05, "entrada_h": 1, "plazo_h": 24}
+    assert validate_params(p) == [] and validate_params({**p, "umbral": 0.03}) != []
+    assert validate_params({**p, "plaza": "bithumb"}) != []                 # en Bithumb el mínimo es 0,10
+    s14 = EventVariant("suceso_s015", "t", "s", p, led, 100.0, 0.0005)
+    s12 = EventVariant("suceso_s012", "t", "s", {"fuente": "prima", "lado": "corto", "umbral": 0.10, "entrada_h": 1,
+                                                 "plazo_h": 72}, led, 100.0, 0.0005)
+    assert s14.wants(ev[0]) == -1 and s12.wants(ev[0]) is None

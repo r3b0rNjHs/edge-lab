@@ -47,6 +47,9 @@ DAY = 86400
 MIN_VOL = 5e6
 SLIP = 0.0005          # por lado en la moneda (BTC: solo comisión)
 HALT_DD = -0.20        # freno del torneo
+# plaza -> (clave de korea.py, subidón mínimo, prima máxima del día anterior, prefijo de «una vez», etiqueta de la clave)
+PRIMA_PLAZAS = {"bithumb": ("korea.prima", 0.10, 0.05, "", "prima"),        # §73 (s012)
+                "coinbase": ("coinbase.prima", 0.05, 0.02, "cb:", "prima-cb")}  # §75
 ENTRY_WINDOW = {"funding": 3600, "listado": 300, "desbloqueo": 12 * 3600, "coinbase": 300, "bybit": 300, "upbit": 300, "bithumb": 300, "prima": 300}
 COINBASE = "https://api.exchange.coinbase.com/products"
 BITHUMB_MARKETS = "https://api.bithumb.com/v1/market/all"   # bithumb: mercado KRW nuevo que Upbit no tiene (§64)
@@ -68,6 +71,7 @@ PARAMS: dict[str, tuple] = {
                                                        # prima: prima mínima del subidón (§73: 0,10)
     "grupo": (str, ("todos", "insiders", "otros")),    # desbloqueo
     "tipo_listado": (str, ("contado", "perpetuo", "ambos")),  # listado y bybit
+    "plaza": (str, ("bithumb", "coinbase")),          # prima: de qué plaza minorista (por defecto bithumb)
     "tipo_upbit": (str, ("alta", "riesgo")),           # upbit: alta (por defecto) o «moneda de riesgo» (유의 종목 지정)
     "entrada_h": (float, -336.0, 24.0),                # horas respecto al suceso; negativo solo en desbloqueo
     "plazo_h": (float, 0.25, 720.0),                   # horas desde la entrada
@@ -134,8 +138,10 @@ def validate_params(p: dict) -> list[str]:
             errs.append("en el contado de OKX Europe no hay cobertura con BTC")
         if p.get("orden") == "limite":
             errs.append("en el contado de OKX Europe solo órdenes a mercado (de momento)")
-    if src == "prima" and p.get("umbral", 0.10) < 0.10:
-        errs.append("umbral de prima como mínimo 0,10 (el centro solo avisa de subidones de +10 % o más)")
+    if src == "prima":
+        low = PRIMA_PLAZAS.get(p.get("plaza", "bithumb"), PRIMA_PLAZAS["bithumb"])[1]
+        if p.get("umbral", low) < low:
+            errs.append(f"umbral de prima como mínimo {low:g} en {p.get('plaza', 'bithumb')} (el centro no avisa de menos)")
     if src == "desbloqueo" and p.get("umbral", 1) < MIN_UNLOCK:
         errs.append(f"umbral de desbloqueo como mínimo {MIN_UNLOCK}")
     return errs
@@ -417,17 +423,19 @@ class EventHub:
                                                "t": now, "tipo": tipo, "krw": True, "title": f"lista de mercados: {tipo}"})
             except Exception as e:  # noqa: BLE001
                 log.info("sucesos: lista de mercados de Upbit no disponible (%s)", type(e).__name__)
-        if "prima" in needs:  # §73: la foto diaria de korea.py (15:00 UTC); subidón ≥ +10 % desde < +5 % el día anterior
-            ps = self.ledger.kv_get("korea.prima") or {}
+        if "prima" in needs:  # fotos diarias de korea.py: Bithumb (§73, 15:00 UTC) y Coinbase (§75, 00:00 UTC)
             once = {k: v for k, v in self.st["prima_once"].items() if now - v < 7 * DAY}
-            if ps.get("prem") and ps.get("prev") and now - ps.get("day_ts", 0) < 3600:
+            for plaza, (kv, up, calm, pre, tag) in PRIMA_PLAZAS.items():
+                ps = self.ledger.kv_get(kv) or {}
+                if not (ps.get("prem") and ps.get("prev") and now - ps.get("day_ts", 0) < 3600):
+                    continue
                 for c, r in ps["prem"].items():
                     prev = ps["prev"].get(c)
-                    if r >= 0.10 and prev is not None and prev < 0.05 and c not in once \
+                    if r >= up and prev is not None and prev < calm and pre + c not in once \
                             and f"{c}-USDT-SWAP" in self.prices:
-                        once[c] = now
-                        events.append({"key": f"prima|{c}|{ps['day']}", "kind": "prima", "sym": c, "t": ps["day_ts"],
-                                       "prem": r, "prev": prev})
+                        once[pre + c] = now
+                        events.append({"key": f"{tag}|{c}|{ps['day']}", "kind": "prima", "sym": c, "t": ps["day_ts"],
+                                       "prem": r, "prev": prev, "plaza": plaza})
             self.st["prima_once"] = once
         if "desbloqueo" in needs and now - self.st["unlock_refresh"] > DAY:
             try:
@@ -551,7 +559,8 @@ class EventVariant:
             if p.get("tipo_upbit", "alta") != ev.get("tipo", "alta"):
                 return None
         elif ev["kind"] == "prima":
-            if ev["prem"] < p.get("umbral", 0.10):
+            plaza = p.get("plaza", "bithumb")
+            if ev.get("plaza", "bithumb") != plaza or ev["prem"] < p.get("umbral", PRIMA_PLAZAS[plaza][1]):
                 return None
         elif ev["kind"] == "desbloqueo":
             size = ev["size"].get(p.get("grupo", "todos"), 0.0)

@@ -28,6 +28,11 @@ BITHUMB_TICKER = "https://api.bithumb.com/v1/ticker"     # precios en won, de 10
 OKX_SWAPS = "https://www.okx.com/api/v5/market/tickers"
 PRIMA_KEY = "korea.prima"   # prima coreana por moneda frente a la de BTC (§73): ahora y la foto diaria de las 15:00 UTC
 PRIMA_HOUR = 15             # cierre diario de Bithumb (medianoche de Corea)
+COINBASE_PRODUCTS = "https://api.coinbase.com/api/v3/brokerage/market/products"   # todos los precios de una vez
+PRIMA_CB_EUPHORIA = 0.05    # el subidón de §75
+PRIMA_CB_KEY = "coinbase.prima"   # prima de Coinbase (USD) por moneda frente a la de BTC (§75): foto diaria a las 00:00 UTC
+PRIMA_MAX = 0.5             # 23-12: más del 50 % es casi siempre otra moneda con el mismo nombre (QNT de OKX: 63 $
+                            # frente a 121 $ en Coinbase; CRV +575 % en el historial de §73): se descarta
 PRIMA_EUPHORIA = 0.15       # el vigilante la ve: euforia minorista, mala para entrar largo
 PRIMA_STABLES = {"USDT", "USDC", "USDS", "USDE", "DAI", "TUSD", "FDUSD", "USD1", "PYUSD"}
 CAUTIONS = {"PRICE_FLUCTUATIONS": "precio muy volátil", "TRADING_VOLUME_SOARING": "volumen disparado",
@@ -147,8 +152,9 @@ def premiums(krw: dict[str, float], usd: dict[str, float]) -> dict[str, float]:
     if not krw.get("BTC") or not usd.get("BTC"):
         return {}
     ref = krw["BTC"] / usd["BTC"]
-    return {c: round(krw[c] / usd[c] / ref - 1, 5) for c in krw
-            if c != "BTC" and c not in PRIMA_STABLES and usd.get(c) and krw[c] > 0}
+    out = {c: round(krw[c] / usd[c] / ref - 1, 5) for c in krw
+           if c != "BTC" and c not in PRIMA_STABLES and usd.get(c) and krw[c] > 0}
+    return {c: p for c, p in out.items() if abs(p) <= PRIMA_MAX}
 
 
 async def refresh_prima(http, ledger, now: float, markets: list[str]) -> dict:
@@ -162,25 +168,43 @@ async def refresh_prima(http, ledger, now: float, markets: list[str]) -> dict:
     for x in (await http.get(OKX_SWAPS, params={"instType": "SWAP"}, timeout=20)).json()["data"]:
         if x["instId"].endswith("-USDT-SWAP") and x.get("last") and float(x.get("volCcy24h") or 0) > 0:
             usd[x["instId"][:-10]] = float(x["last"])
-    st = ledger.kv_get(PRIMA_KEY) or {}
-    st["ts"], st["now"] = now, premiums(krw, usd)
+    st = _snapshot(ledger, PRIMA_KEY, PRIMA_HOUR, premiums(krw, usd), now)
+    try:  # §75: la misma prima con Coinbase (una llamada para todas las monedas en USD)
+        cb = {x["base_currency_id"]: float(x["price"]) for x in
+              (await http.get(COINBASE_PRODUCTS, params={"product_type": "SPOT"}, timeout=20)).json()["products"]
+              if x.get("quote_currency_id") == "USD" and x.get("status") == "online" and not x.get("trading_disabled")
+              and x.get("price") and float(x.get("volume_24h") or 0) > 0}
+        _snapshot(ledger, PRIMA_CB_KEY, 0, premiums(cb, usd), now)
+    except Exception:  # noqa: BLE001
+        pass
+    return st
+
+
+def _snapshot(ledger, key: str, hour: int, prem: dict, now: float) -> dict:
+    """Prima de ahora y, la primera vez de cada día después de `hour` UTC, la foto diaria (la anterior pasa a `prev`)."""
+    st = ledger.kv_get(key) or {}
+    st["ts"], st["now"] = now, prem
     day = int(now) // 86400
-    if int(now) % 86400 >= PRIMA_HOUR * 3600 and st.get("day") != day and st["now"]:
+    if int(now) % 86400 >= hour * 3600 and st.get("day") != day and prem:
         st["prev"] = st.get("prem") if st.get("day") == day - 1 else {}
-        st["day"], st["prem"], st["day_ts"] = day, st["now"], now
-    ledger.kv_set(PRIMA_KEY, st)
+        st["day"], st["prem"], st["day_ts"] = day, prem, now
+    ledger.kv_set(key, st)
     return st
 
 
 def prima_lines(ledger, now: float) -> list[str]:
-    st = ledger.kv_get(PRIMA_KEY)
-    if not st or now - st.get("ts", 0) > 3600:
-        return []
-    hot = sorted(((p, c) for c, p in st["now"].items() if p >= PRIMA_EUPHORIA), reverse=True)[:10]
-    if not hot:
-        return []
-    return ["EUFORIA COREANA (prima en Bithumb frente a la de BTC ≥ +15 %; §73: a 72 h el precio mundial suele bajar, "
-            "no entrar largo): " + " · ".join(f"{c} {p:+.0%}" for p, c in hot)]
+    out = []
+    for key, thr, text in ((PRIMA_KEY, PRIMA_EUPHORIA, "EUFORIA COREANA (prima en Bithumb frente a la de BTC ≥ +15 %; §73: "
+                            "a 72 h el precio mundial suele bajar, no entrar largo): "),
+                           (PRIMA_CB_KEY, PRIMA_CB_EUPHORIA, "EUFORIA EN COINBASE (prima frente a la de BTC ≥ +5 %; §75: al "
+                            "día siguiente suele bajar, no entrar largo): ")):
+        st = ledger.kv_get(key)
+        if not st or now - st.get("ts", 0) > 3600:
+            continue
+        hot = sorted(((p, c) for c, p in st["now"].items() if p >= thr), reverse=True)[:10]
+        if hot:
+            out.append(text + " · ".join(f"{c} {p:+.0%}" for p, c in hot))
+    return out
 
 
 def weekend_lines(ledger, now: float) -> list[str]:
