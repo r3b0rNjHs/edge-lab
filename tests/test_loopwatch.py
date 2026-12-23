@@ -58,3 +58,18 @@ def test_shadow_rows_reads_only_recent_after_first_time(monkeypatch):
     again = lab_view.shadow_rows(None, "db", now + 300)
     assert [r["ts"] for r in first] == [r["ts"] for r in again] == [10.0, 200_000.0]
     assert calls == [0.0, now - 86400, now - 86400]  # tras la primera vez, solo lo reciente
+
+
+def test_equity_series_cache_reads_only_new_rows(tmp_path):
+    led = Ledger(tmp_path / "l.sqlite")
+    for t in (1.0, 2.0, 3.0):
+        led.record_equity("a", t, 100 + t, 0, 0)
+    assert led.equity_series("a") == [(1.0, 101.0), (2.0, 102.0), (3.0, 103.0)]
+    led.record_equity("a", 4.0, 104.0, 0, 0)
+    led.conn.execute("INSERT INTO equity VALUES (5.0, 'a', 105.0, 0, 0)")  # también lo que se escribe por fuera
+    assert [t for t, _ in led.equity_series("a")] == [1.0, 2.0, 3.0, 4.0, 5.0]
+    assert led.equity_series("a", since=3.0) == [(3.0, 103.0), (4.0, 104.0), (5.0, 105.0)]
+    assert led.equity_series("b") == [] and led.equity_series("b", since=9) == []
+    led.conn.execute("DELETE FROM equity WHERE strategy='a' AND equity < 103")
+    led.forget_equity("a")
+    assert [t for t, _ in led.equity_series("a")] == [3.0, 4.0, 5.0]

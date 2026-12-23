@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import bisect
 import json
 import sqlite3
 import time
+from array import array
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -138,10 +140,25 @@ class Ledger:
 
     # --- consultas para el panel --------------------------------------------
     def equity_series(self, strategy: str, since: float = 0.0) -> list[tuple[float, float]]:
-        rows = self.conn.execute(
-            "SELECT ts, equity FROM equity WHERE strategy=? AND ts>=? ORDER BY ts", (strategy, since)
-        ).fetchall()
-        return [(r["ts"], r["equity"]) for r in rows]
+        """Curva de capital. 23-12-2026: el panel la pedía entera para ~60 estrategias cada 15 s (atascos del bucle);
+        ahora se guarda lo leído y solo se piden las filas nuevas. La tabla solo crece por el final (los borrados
+        llaman a forget_equity)."""
+        cache = self.__dict__.setdefault("_eq_cache", {})
+        c = cache.get(strategy)
+        if c is None:  # arrays compactos (16 bytes por fila): la tabla no se poda y crece cada día
+            c = cache[strategy] = (array("d"), array("d"))
+            last = float("-inf")
+        else:
+            last = c[0][-1] if c[0] else float("-inf")
+        for r in self.conn.execute("SELECT ts, equity FROM equity WHERE strategy=? AND ts>? ORDER BY ts",
+                                   (strategy, last)):
+            c[0].append(r["ts"])
+            c[1].append(r["equity"])
+        k = bisect.bisect_left(c[0], since) if since > 0 else 0
+        return list(zip(c[0][k:], c[1][k:]))
+
+    def forget_equity(self, strategy: str) -> None:
+        self.__dict__.get("_eq_cache", {}).pop(strategy, None)
 
     def round_trips(self, strategy: str, limit: int | None = None) -> list[dict]:
         q = "SELECT * FROM round_trips WHERE strategy=? ORDER BY id DESC"

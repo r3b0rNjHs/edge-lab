@@ -86,6 +86,7 @@ class MarketMakerStrategy:
             ledger.kv_set(f"{NAME}.halted", False)
             with ledger.conn:
                 ledger.conn.execute("DELETE FROM equity WHERE strategy=? AND equity < ?", (NAME, capital * 0.5))
+                ledger.forget_equity(NAME)
             ledger.kv_set(f"{NAME}.halt_fix", True)
         self.halted = bool(ledger.kv_get(f"{NAME}.halted", False))
         self.last_prices: dict[str, float] = {}
