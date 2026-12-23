@@ -1464,8 +1464,8 @@
       "idea": "Los cortos tras un subidón de prima (Corea, Coinbase), ¿ganan más cuando las cuentas pequeñas están muy largas en esa moneda?",
       "regla": "Fijada el 23-12 antes de bajar las posiciones. Sucesos de §73 (Corea, corto 72 h) y §75 (Coinbase, corto 24 h). Dato: count_long_short_ratio de Binance «metrics» (parte de TODAS las cuentas larga/corta) del último dato del día UTC anterior al suceso, dividido por la mediana de los 30 días previos (último dato de cada día). Dos grupos por la mediana de ese cociente en cada juego. PASA si en los dos juegos la media del corto del grupo alto supera a la del bajo, con t ≥ 2 de la diferencia juntando los dos juegos (cada suceso, su corto). Sin costes (iguales en los dos grupos). No sustituye a posicion-filtro-euforia, que sigue esperando sucesos en papel.",
       "donde": "research/posicion_filtro.py",
-      "estado": "probando",
-      "resultado": null
+      "estado": "probada",
+      "resultado": "PASA (§94): con las cuentas muy largas el corto gana +2,90 % (Corea) y +4,09 % (Coinbase), frente a −0,25 % y −0,80 %; juntos t 2,29. No mide el tamaño del subidón. Fuera de la regla: en Corea 2022-06/2025 sale al revés; casi todo viene de 2025-2026. Siguiente: variante nueva en papel con el filtro (dato de OKX rubik), sin tocar s012 ni s015."
     }
   ]
 }

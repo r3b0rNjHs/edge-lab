@@ -2383,3 +2383,29 @@ limita es el stop del 30 % de s012 y s015 (el tope de la tabla es optimista: con
 
 Cuatro preguntas: (1) si acaso, en Corea las monedas pequeñas no rinden (−0,07 %): un indicio, visto después, para mirar con los
 sucesos en papel de s012, no para cambiarla; (2) el volumen ya es variable del cerebro; (3) no aplica; (4) repetir con los sucesos en papel.
+
+## 94. Posición de los minoristas como filtro de los cortos tras euforia (23-12-2026) — `research/posicion_filtro.py`
+
+Regla fijada antes de bajar las posiciones (idea `posicion-filtro-historia`, versión con historia de `posicion-filtro-euforia`).
+Dato: parte de todas las cuentas de Binance que va larga frente a la corta (`count_long_short_ratio`) el día antes del suceso,
+dividida por su mediana de los 30 días previos. Grupos por la mediana en cada juego.
+
+| | n | Media del corto | Gana | Peor | Con tope del 30 % |
+|---|---|---|---|---|---|
+| Corea, cuentas muy largas | 42 | **+2,90 %** | 55 % | −73 % | +3,93 % |
+| Corea, poco largas | 41 | −0,25 % | 49 % | −30 % | −0,25 % |
+| Coinbase, cuentas muy largas | 77 | **+4,09 %** | 66 % | −11 % | +4,09 % |
+| Coinbase, poco largas | 76 | −0,80 % | 62 % | −102 % | +0,57 % |
+| Juntos | 119 / 117 | +3,67 % / −0,61 % | | t **2,29** | |
+
+**PASA la regla.** El cociente no mide el tamaño del subidón (correlación con la prima 0,02 y 0,09), y quitando las 3 operaciones
+extremas de cada lado se mantiene (+2,8 % frente a −0,05 % en Corea; +3,4 % frente a +0,9 % en Coinbase).
+
+**Pero no es robusto en el tiempo** (información, fuera de la regla): por mitades de fecha, en Corea 2022-06/2025 sale al revés (muy
+largas −2,90 %, poco largas +0,69 %) y en 2025-2026 a favor (+8,70 % frente a −1,06 %); en Coinbase, a favor en las dos (+1,12 % frente
+a −2,54 %; +5,28 % frente a +3,45 %). Son pocos sucesos por mitad (19-55) y casi todo viene de 2025-2026.
+
+Cuatro preguntas: (1) es el mejor candidato a filtro de s012 y s015 hasta hoy: se propone una **variante nueva en papel** con el
+filtro (las que están en marcha no se tocan), con el dato en vivo de OKX (rubik) que ya fijó `posicion-filtro-euforia`; (2) el
+cociente es buena variable para el cerebro; (3) con 236 sucesos en 5 años son ~50 al año, de los que la mitad pasaría el filtro;
+(4) `posicion-filtro-euforia` sigue siendo el juez con los sucesos en papel.
