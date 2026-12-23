@@ -1431,8 +1431,8 @@
       "idea": "¿El empujón del primer día hábil del mes llega de noche (cierre del último día del mes → apertura del primero)? Si es así, las estrategias de deriva nocturna podrían cargar más esa noche.",
       "regla": "Fijada el 23-12 antes de mirar las noches. SPY y QQQ, velas diarias de Yahoo (las de §79). Noche = apertura de hoy / cierre de ayer − 1. Se compara la noche que lleva al primer día hábil del mes con el resto de noches. Diseño 1993-2009, validación 2010-2026. PASA si en los dos índices la noche del cambio de mes rinde más que la noche media en diseño y en validación, con t ≥ 2 de la diferencia en validación. Informativo: el tramo de día (apertura → cierre) del primer día, para ver dónde está el empujón. Sin costes (es una comparación entre noches).",
       "donde": "research/cambio_de_mes_noche.py",
-      "estado": "probando",
-      "resultado": null
+      "estado": "descartada",
+      "resultado": "NO PASA por poco (§91): SPY t 2,16 en validación, QQQ t 1,86. Desde 2010 el empujón del primer día del mes llega entero de noche (noche +0,13-0,15 % frente a +0,03-0,04 % normal; tramo de día normal). Queda como variable de calendario y para mirar aparte en las revisiones de la deriva nocturna."
     }
   ]
 }

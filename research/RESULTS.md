@@ -2326,3 +2326,23 @@ Cuatro preguntas: (1) la edad no sirve de filtro; si acaso, sería un indicio pa
 casos y visto después: no se propone. (2) Las monedas pequeñas y antiguas con subidón son el riesgo: medir el tamaño de mercado
 como filtro cuando s012 y s015 tengan sucesos (se apunta). (3) No aplica. (4) `edad-filtro-cortos` sigue en pie con los sucesos
 en papel, con su regla.
+
+## 91. ¿El empujón del cambio de mes llega de noche? (23-12-2026) — `research/cambio_de_mes_noche.py`
+
+Regla fijada antes de mirar las noches (idea `cambio-de-mes-noche`). Noche = apertura del primer día hábil del mes frente al
+cierre del último día del mes anterior, comparada con el resto de noches. SPY y QQQ (Yahoo, los de §79).
+
+| | Noche del cambio de mes | Noche normal | t de la diferencia | Tramo de día del primer día (normal) |
+|---|---|---|---|---|
+| SPY, diseño 1993-2009 | +0,073 % | +0,035 % | 0,84 | +0,214 % (−0,019 %) |
+| SPY, validación 2010-2026 | +0,134 % | +0,025 % | **2,16** | +0,014 % (+0,020 %) |
+| QQQ, diseño | +0,225 % | +0,053 % | 1,95 | +0,039 % (−0,045 %) |
+| QQQ, validación | +0,149 % | +0,043 % | **1,86** | +0,038 % (+0,023 %) |
+
+**NO PASA por poco:** QQQ se queda en t 1,86 en la validación (se pedía 2). Pero el dibujo es el mismo en los cuatro casos: la
+noche del cambio de mes rinde de 2 a 5 veces una noche normal y, **desde 2010, el empujón del primer día llega entero de noche**
+(el tramo de día es como cualquier otro). Antes de 2010, en SPY estaba de día. El mercado lo ha adelantado.
+
+Cuatro preguntas: (1) encaja con la deriva nocturna en papel (world_overnight, asia_overnight): en sus revisiones, mirar aparte
+las noches de cambio de mes (se apunta); (2) **variable de calendario** «noche de cambio de mes» para `features.py`, ya candidata
+desde §79; (3) son 12 noches al año a +0,1 % de más: poco por sí solo, útil como refuerzo; (4) repetir con 2027.
