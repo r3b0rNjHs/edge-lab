@@ -831,6 +831,22 @@
       "accion": "apuntar",
       "objetivo": "market_maker_v12",
       "motivo": "Para la revisión de la v12 (19-01), mirar aparte el caso de JELLYJELLY del 23-12: a las 00:14 UTC hubo una vela de 1 minuto con un rango de un 4 %, por encima del 3 % que activa su freno, y la v4 y la v10 perdieron después un -10,9 % en un corto; la v12 no aparece en el aviso con esa pérdida. Comprobar en sus registros a qué hora abrieron la v4 y la v10 y si fue el freno lo que la libró, o simplemente no cotizaba la moneda. Es un solo caso (v4 y v10 hicieron la misma operación), no una prueba, y no cambia la regla fijada."
+    },
+    {
+      "id": "a095",
+      "ts": "2026-12-23T00:58:55Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10_xp",
+      "moneda": "O-USD_UM_XPERP-310620",
+      "horas": 12,
+      "motivo": "O está disparada ahora mismo: de 0,219 a 0,241 (+10 %) en unos 10 minutos, tras haber caído cerca de un 45 % en el día, y el stop de un corto se ejecutó a -10,1 % (cada acierto deja un +0,3-0,5 %). Es el segundo golpe así en O en esta variante (el 18-12 fue -10,7 %): 12 h sin abrir en ella. Solo en esta, que es la que ha avisado."
+    },
+    {
+      "id": "a096",
+      "ts": "2026-12-23T00:58:55Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v10_xp",
+      "motivo": "La tabla «RESULTADO POR MONEDA Y ESTRATEGIA» del aviso solo enseña las 10 monedas con peor suma (coin_table en edge_lab/watcher.py, max_coins=10). El 23-12 avisó O en la v10_xp y O no salía en la tabla, así que no se podía ver si la variante gana o pierde con ella, que es lo que VIGILANTE.md pide mirar antes de pausar. Arreglo propuesto: incluir siempre las monedas de los sucesos que despiertan al vigilante, además de las 10 peores."
     }
   ]
 }
