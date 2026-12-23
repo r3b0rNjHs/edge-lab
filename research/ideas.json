@@ -1235,6 +1235,17 @@
       "donde": "research/prima_turquia.py · RESULTS §76",
       "estado": "descartada",
       "resultado": "NO PASA (§76, 23-12), con el corto fijado de antemano: diseño −8,32 % (n 9), validación +1,01 % (t 0,90, n 44). 2026 +3,4 % (21 casos). Turquía no confirma la euforia que se deshace de Corea y Coinbase; repetir en 12-2027."
+    },
+    {
+      "id": "okx-eur-retraso",
+      "fecha": "2026-12-23",
+      "familia": "sucesos",
+      "origen": "Revisión del arbitraje (23-12): sus oportunidades salen de saltos bruscos en los que el EUR de OKX va segundos por detrás",
+      "idea": "En los saltos bruscos, los pares en EUR de OKX (poco líquidos) tardan segundos en moverse. Operar SOLO en OKX Europe: comprar (o vender) el par en EUR cuando el par en USDT de OKX ya ha saltado y el EUR no.",
+      "regla": "research/okx_eur_retraso.py. Archivos diarios públicos de operaciones de OKX (traderecords) de BTC, ETH y SOL en EUR y en USDT, 2026-09-01 → 2026-12-21. Referencia: precio en USDT × mediana de (EUR/USDT) de los 30 min anteriores. Señal en el instante t: el USDT se mueve ≥ 0,4 % en ≤ 10 s y el último precio en EUR está ≥ 0,4 % por detrás de lo esperado, en ese sentido; tras una señal, 10 min sin otra en ese par. Entrada: la primera operación en EUR del lado comprador (si sube; vendedor si baja) entre t+1 s y t+15 s, a su precio, solo si sigue ≥ 0,2 % por detrás. Salida: la primera operación del lado contrario a partir de t+5 min. Coste 0,40 % ida y vuelta (taker 0,20 % ×2, la comisión real de la cuenta). PASA si la media neta es > 0 en las dos mitades (días 1-56 y 57-112), hay ≥ 30 operaciones en total y la segunda mitad tiene t ≥ 2 y mediana > 0. Aviso fijado ya: solo con operaciones (sin libro) no se sabe si el precio seguía ahí; si pasa, el siguiente paso es un gemelo en papel con el libro real, no dinero.",
+      "donde": "research/okx_eur_retraso.py",
+      "estado": "probando",
+      "resultado": "Pendiente (regla fijada el 23-12; solo vistas las oportunidades del arbitraje del 14 al 22-12)."
     }
   ]
 }
