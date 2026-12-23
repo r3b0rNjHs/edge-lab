@@ -1334,6 +1334,28 @@
       "estado": "pendiente",
       "resultado": "",
       "donde": ""
+    },
+    {
+      "id": "funding-extremo-binance",
+      "fecha": "2026-12-22",
+      "familia": "sucesos",
+      "origen": "investigador",
+      "idea": "Darle la vuelta a un fracaso: en papel, los largos tras funding muy negativo se hunden (BTW −46 y −52 %, O −36 %, STRN −18 %, AXIS −18 %). ¿Un funding muy negativo avisa de que la moneda seguirá cayendo (seguir a los cortos, pagando el funding) en vez de rebotar? Y de paso, ¿aguanta la regla de funding_extreme (§32) en años de historia y con las monedas retiradas?",
+      "regla": "research/funding_binance.py. Datos: TODOS los perpetuos USDT de Binance con archivo público de funding (incluidos los retirados), 2020-01-01 → 2026-09-14 (antes de lo visto en §32 y §57 y de las pérdidas en papel que inspiran la idea). Configuración ÚNICA, la de §32 sin tocar: |funding normalizado a 8 h| ≥ 0,2 %, entrada a la apertura de la vela de 1 h que empieza en la liquidación T, salida a las 72 h, una posición a la vez por moneda; el funding de la propia T no se cobra; el posterior, real, se cobra o se paga. Solo cuenta si la moneda movió ≥ 5 M$ en las 24 h anteriores a T (dato de ese momento). Si la moneda se retira antes de las 72 h, se sale en su última vela. Costes ×1 20 pb ida y vuelta, ×2 40 pb. TRES hipótesis, contadas: (A) en contra, los dos lados (la estrategia en papel); (B) solo corto tras funding ≥ +0,2 %; (C) corto tras funding ≤ −0,2 %, pagando (la vuelta). PASA cada una si: media neta > 0 con ×1 y ×2; t ≥ 2,4 sobre las medias diarias (corregido por 3 pruebas); ≥ 100 sucesos y ≥ 30 días; media > 0 en las dos mitades (corte: mediana de la fecha) y en los últimos 12 meses (desde 2025-09-15); ninguna moneda > 30 % de la ganancia; y sigue > 0 sin los 10 mejores sucesos. Informativo: por año, precio y funding por separado, mediana y peor suceso. Si pasa C: prueba hacia delante en papel (la plantilla de sucesos solo deja «contra» en funding: necesita código en PR o variante si «corto» está permitido). No se toca funding_extreme ni s005/s006 pase lo que pase.",
+      "donde": "research/funding_binance.py · RESULTS §84",
+      "estado": "descartada",
+      "resultado": "NO PASA ninguna (§84): 10.108 sucesos, 735 monedas, 1.675 días. A (la regla en papel): −0,60 % neto, t diario +0,01, −0,94 % en los últimos 12 meses. B (corto tras positivo): −2,36 %, t −1,06, peor −1.640 % (MYX ×17). C (la vuelta): −0,45 %, t −1,10; mediana +2,57 % pero la cola se la come. El largo tras funding negativo cobra +2,07 % y el precio cae 1,82 %: el funding paga casi exactamente la caída. Cuatro preguntas: (1) ¿Otra estrategia? Como filtro de riesgo de las microtransacciones: idea mm-filtro-funding. (2) ¿Dato o señal? Sí, de tamaño del movimiento (p1/p99 del precio a 72 h de decenas de %), no de dirección. (3) ¿Poco de verdad? Media cero con 10.000 casos, no es cuestión de capital. (4) ¿Cambia con el tiempo? El signo cambia de un año a otro sin patrón; s005, s006 y funding_extreme siguen en papel y se juzgan con sus reglas."
+    },
+    {
+      "id": "mm-filtro-funding",
+      "fecha": "2026-12-22",
+      "familia": "microtransacciones",
+      "origen": "investigador, revelación de §84",
+      "idea": "No abrir microtransacciones en una moneda con funding extremo: es la marca de las monedas que se mueven decenas de % en tres días, donde el stop del 10 % no protege.",
+      "regla": "Con las operaciones de papel ya cerradas de v2-v12 y gemelos (ledger de la copia), sin repetir la misma moneda, lado y tramo de 5 min entre versiones. Marcada = |último funding liquidado de OKX antes de la entrada, normalizado a 8 h| ≥ 0,2 % (umbral único, el de §32). Corte por la mediana de la fecha de entrada. PASA si en las DOS mitades: la media neta de las no marcadas es mayor que la de todas, también con comisiones ×2, y las marcadas tienen media < 0; ≥ 30 marcadas por mitad, ≥ 30 pérdidas ≤ −5 % en total y sigue mejorando sin las 3 peores marcadas. Con menos pérdidas grandes, indicio.",
+      "donde": "—",
+      "estado": "pendiente",
+      "resultado": null
     }
   ]
 }

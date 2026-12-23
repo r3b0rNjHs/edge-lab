@@ -2139,3 +2139,29 @@ Cuatro preguntas: (1) solo serviría con la pérdida limitada de antemano (una o
 la vuelta, el largo, vive de esas mismas pocas monedas y sin las 10 mejores pierde. (2) **Sí, como aviso:** un perpetuo joven es
 donde un corto puede liquidarse; idea `edad-filtro-cortos` para s010, s011, s012 y s015. (3) No es poco: la caída típica es enorme,
 lo que falla es la cola. (4) El último año es el peor; repetir en 12-2027.
+
+## 84. Funding extremo con todo el historial de Binance, y su vuelta (22-12-2026) — `research/funding_binance.py`
+
+Idea `funding-extremo-binance`, regla fijada antes de bajar datos (commit 7126ce7). La configuración de §32 sin tocar (funding
+≥ 0,2 % por 8 h, 72 h, una posición por moneda) sobre los 935 perpetuos USDT de Binance con archivo, **incluidos los
+retirados**, de 2020-01 al 14-09-2026, con ≥ 5 M$ movidos en las 24 h anteriores. 10.108 sucesos en 1.675 días y 735 monedas.
+
+| Hipótesis | n | Neta ×1 | ×2 | Mediana | t diario | Mitades | Desde 15-09-2025 | Peor |
+|---|---|---|---|---|---|---|---|---|
+| A · en contra, dos lados (la de papel) | 10.108 | −0,60 % | −0,80 % | −1,87 % | +0,01 | +0,12 / −1,32 % | −0,94 % | −1.640 % |
+| B · corto tras funding positivo | 2.734 | −2,36 % | −2,56 % | +1,37 % | −1,06 | −1,96 / −2,76 % | −1,77 % | −1.640 % |
+| C · corto tras funding negativo (la vuelta) | 7.374 | −0,45 % | −0,65 % | +2,57 % | −1,10 | −1,51 / +0,62 % | +0,36 % | −674 % |
+
+**NO PASA ninguna de las tres.** Las tres fallan en ×1 y ×2, t, mitades y sin los 10 mejores sucesos.
+
+**Revelación: el funding extremo es un precio justo, no un regalo.** Quien compra tras un funding muy negativo cobra de media
++2,07 % en 72 h y el precio cae 1,82 %: tras costes queda +0,05 %. La moneda **sí** suele caer después, con funding de
+cualquier signo (la mediana del corto es positiva en B y en C), pero unas pocas subidas brutales (MYX ×17 y ×11, LSK ×7,7,
+TNSR ×6,6) se comen todo. Las pérdidas de papel de estos días (BTW, O, STRN) son lo normal de la estrategia, no mala suerte:
+el largo tras funding negativo solo gana el 39 % de las veces.
+
+Calibración (informativa, después del veredicto): en la ventana de §32 y §57 (15-09 → 27-11-2026), Binance da −0,20 % (n 702,
+t diario 0,58) frente a +2,45 % en OKX (n 132, t 0,51, solo monedas vivas hoy). El indicio de §32 no se repite en el exchange
+con más monedas. Límites: 10 pb de deslizamiento es poco para monedas así (favorece a las tres hipótesis); un corto que
+pierde más del 100 % se habría liquidado antes (con margen aislado la cola sería menor, y la media de B y C mejor); Binance
+no es OKX, aunque el funding extremo suele ser de la moneda y no del exchange. Las cuatro preguntas, en `ideas.json`.
