@@ -1224,6 +1224,17 @@
       "estado": "probando",
       "resultado": "En papel hacia delante desde el 23-12 (s015). Revisión con ≥ 30 sucesos contados por días.",
       "donde": "edge_lab/korea.py (coinbase.prima) · edge_lab/events.py (plaza coinbase) · genoma s015"
+    },
+    {
+      "id": "posicion-minorista",
+      "fecha": "2026-12-23",
+      "familia": "posicionamiento",
+      "origen": "investigador",
+      "idea": "Territorio nuevo: quién está a cada lado. Binance publica qué parte de TODAS las cuentas va larga y cómo están las posiciones de los grandes. Si la euforia minorista se deshace (§63, §64, §73, §75), ¿ganan las monedas donde los grandes están más largos que la gente a las monedas donde pasa lo contrario?",
+      "regla": "research/posicion_minorista.py. Datos: archivos públicos de Binance «metrics» (posiciones cada 5 min) y velas diarias. Universo en cada lunes: los 60 perpetuos USDT con más volumen medio en los 30 días anteriores (con ≥ 30 días de historia), incluidos los retirados; fuera estables, oro tokenizado e índices (USDC, PAXG, XAUT, USDEX, USDBRL, BTCDOM, DEFI, FOOTBALL, BLUEBIRD) y todo lo listado desde el 01-09-2025 (ahí llegan las acciones; se dice como límite). Señal con el último dato ≤ domingo 23:00 UTC; entrada a la apertura del lunes 00:00 UTC y salida el lunes siguiente (si la moneda se retira, su último cierre). Largo el 20 % con mayor señal y corto el 20 % con menor, mismo dinero en cada moneda y pata; funding real; coste 10 pb por lado sobre lo que rota (×1) y 20 pb (×2). Mitades: 2022-01 → 2024-06 y 2024-07 → 2026-11. DOS hipótesis, contadas: (A) NIVEL: S = ln(ratio largo/corto de las posiciones de los grandes, sum_toptrader_long_short_ratio) − ln(ratio de cuentas de todos, count_long_short_ratio); (B) CAMBIO: S de este domingo − S del domingo anterior. PASA cada una si: media semanal neta > 0 con ×1 y ×2 en las DOS mitades; t ≥ 2,3 en el total (2 pruebas); > 0 en las últimas 52 semanas; > 0 sin las 10 mejores semanas; y CONTROL (revelación de §74 del PR 11): con S limpia de la subida de los 7 y 30 días previos (residuo de una regresión por rangos cada semana) sigue > 0 en las dos mitades con t ≥ 2. Si sale al revés, no se da la vuelta: sería una idea nueva. Antes de fijar esto solo se ha mirado el formato de dos archivos (DOGE, 10-12-2021 y 10-12-2026).",
+      "donde": "research/posicion_minorista.py",
+      "estado": "probando",
+      "resultado": null
     }
   ]
 }
