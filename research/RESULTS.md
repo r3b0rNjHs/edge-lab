@@ -2074,3 +2074,25 @@ Cuatro preguntas: (1) **sí, otra estrategia:** el LP solo gana cuando el precio
 recolocar» y «LP solo con volatilidad baja», que se prueban con este mismo historial. (2) **Dato:** `feeGrowthGlobal` es
 el volumen real del fondo, hora a hora, y sirve de variable para el cerebro. (3) Es un porcentaje, y en porcentaje no
 mejora a escala. (4) Este año el ETH bajó un 48 %. En un año lateral el resultado sería otro: repetir con cada año nuevo de datos.
+
+## 82. LP ancho sin recolocar y LP solo en calma (23-12-2026) — `research/lp_historia.py`
+
+Regla fijada antes de mirar (idea `lp-ancho-sin-recolocar`), con el mismo año de historia que §81.
+
+| Variante | LP − HODL (año) | 1.ª mitad | 2.ª mitad | Notas |
+|---|---|---|---|---|
+| A) ±30 % sin recolocar | −13,8 pp | −13,3 | +9,7 | en rango el 39 % del tiempo |
+| B) ±50 % sin recolocar | −9,7 pp | −8,5 | +9,2 | en rango el 63 % |
+| C) ±20 % solo en calma | −29,9 pp | −13,4 | −21,9 | 42 entradas y salidas, 25,6 $ de costes |
+
+**NO PASA ninguna.** Sin recolocar, el precio se sale del rango y el LP se queda con todo en ETH justo mientras baja (la
+2.ª mitad, que acaba en el rango, sale a favor). Entrar y salir según la calma cuesta más que lo que cobra: cada vuelta son
+6 transacciones y un cambio de monedas, y la calma no avisa de antemano de las caídas.
+
+Conclusión de la familia LP (§81-§82): en ETH/USDC, con un año en que el ETH baja un 48 %, ninguna forma sencilla de poner
+liquidez supera a guardar las monedas. Lo que gana un LP es, de verdad, **vender volatilidad**: gana en lateral y pierde en
+tendencia, y aquí no hay forma de saber de antemano cuál toca.
+
+Cuatro preguntas: (1) un fondo de dos monedas que se muevan juntas (por ejemplo, stETH/ETH o USDC/USDT) no tiene ese problema;
+queda apuntado como idea. (2) `feeGrowthGlobal` sigue sirviendo de dato de volumen. (3) No mejora a escala. (4) Repetir cuando
+haya un año lateral en el historial.

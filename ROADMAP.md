@@ -69,7 +69,8 @@ que lleva y sus cambios.
 
 ## Tareas pendientes (lista única)
 
-- **LP sin recolocar o solo en calma (23-12, §81):** el LP ±20 % pierde −12 pp frente a HODL en un año de historia real; con ±30 % queda en tablas. Probar con el mismo historial: ±30/±50 % sin recolocar y ±20 % solo con volatilidad baja (idea `lp-ancho-sin-recolocar`). lp_wide y lp_hedged **no son candidatas a dinero real**; siguen en papel hasta el 12-02. También: `feeGrowthGlobal` como variable de volumen para el cerebro.
+- **LP de un par que se mueve junto (23-12, §82):** stETH/ETH, cbBTC/WBTC o USDC/USDT con rango estrecho. Medir un año con `research/lp_historia.py` (idea `lp-par-correlado`).
+- ~~**LP sin recolocar o solo en calma (23-12, §81):** el LP ±20 % pierde −12 pp frente a HODL en un año de historia real; con ±30 % queda en tablas. Probar con el mismo historial: ±30/±50 % sin recolocar y ±20 % solo con volatilidad baja (idea `lp-ancho-sin-recolocar`). lp_wide y lp_hedged **no son candidatas a dinero real**; siguen en papel hasta el 12-02. También: `feeGrowthGlobal` como variable de volumen para el cerebro.~~ Probado en §82: no pasa ninguna.
 **Regla:** toda tarea que se proponga o se pida se apunta aquí en el mismo momento, aunque no se vaya a hacer ya. Al hacerla,
 se tacha aquí y se apunta en «Hecho recientemente». El investigador apunta aquí las suyas en cada PR, y el resumen diario de
 Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisiones con fecha van en el calendario de arriba.

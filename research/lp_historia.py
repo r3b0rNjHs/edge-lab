@@ -123,8 +123,25 @@ def fetch(cache: Path, days: int, end_ts: float) -> list[dict]:
     return rows
 
 
-def simulate(rows: list[dict], w: float, capital: float = 100.0) -> dict:
-    """Misma lógica que LiquidityStrategy.on_pool, con una lectura por hora."""
+def calm_flags(rows: list[dict]) -> list[bool]:
+    """Calma en la hora i: volatilidad de las 168 h anteriores por debajo de la mediana de esa volatilidad en los 30 días
+    anteriores. Solo datos pasados."""
+    r = [0.0] + [math.log(b["p"] / a["p"]) for a, b in zip(rows[:-1], rows[1:])]
+    vol = [None] * len(rows)
+    for i in range(168, len(rows)):
+        w = r[i - 167:i + 1]
+        m = sum(w) / len(w)
+        vol[i] = math.sqrt(sum((x - m) ** 2 for x in w) / len(w))
+    out = [False] * len(rows)
+    for i in range(168 + 720, len(rows)):
+        hist = sorted(v for v in vol[i - 720:i] if v is not None)
+        out[i] = vol[i] < hist[len(hist) // 2]
+    return out
+
+
+def simulate(rows: list[dict], w: float, capital: float = 100.0, rebalance: bool = True, calm: bool = False) -> dict:
+    """Misma lógica que LiquidityStrategy.on_pool, con una lectura por hora. rebalance=False: nunca se recoloca.
+    calm=True: dentro del fondo solo en calma (calm_flags); fuera se guardan las monedas tal cual."""
     def rng(p):
         return p / (1 + w), p * (1 + w)
 
@@ -144,8 +161,23 @@ def simulate(rows: list[dict], w: float, capital: float = 100.0) -> dict:
     hodl = (x0 * k, y0 * k)
     fees_usd, out_h, reb, hours_in = 0.0, 0, 0, 0
     series = []
-    for a, b in zip(rows[:-1], rows[1:]):
+    flags = calm_flags(rows) if calm else None
+    held = None  # (eth, usdc) cuando se está fuera del fondo
+    for idx, (a, b) in enumerate(zip(rows[:-1], rows[1:]), start=1):
         p = b["p"]
+        if calm:
+            if held is None and not flags[idx - 1]:  # sale: retira y se queda las monedas
+                x, y = amounts(pos["L"], a["p"], pos["pa"], pos["pb"])
+                held = (x + pos["fe"], y + pos["fu"] - 3 * GAS)
+                costs += 3 * GAS
+            elif held is not None and flags[idx - 1]:  # entra: rango nuevo centrado en el precio
+                pos, c = mint(held[0] * a["p"] + held[1], held[0], a["p"], 3)
+                costs += c
+                reb += 1
+                held = None
+            if held is not None:
+                series.append((held[0] * p + held[1], hodl[0] * p + hodl[1], p))
+                continue
         in_a = pos["pa"] <= a["p"] <= pos["pb"]
         in_b = pos["pa"] <= p <= pos["pb"]
         if in_a and in_b:
@@ -156,7 +188,7 @@ def simulate(rows: list[dict], w: float, capital: float = 100.0) -> dict:
             pos["fu"] += fu
             fees_usd += fe * p + fu
         out_h = 0 if in_b else out_h + 1
-        if out_h >= 1 and not in_a and not in_b:  # ≥ 1 h fuera: recolocar
+        if rebalance and out_h >= 1 and not in_a and not in_b:  # ≥ 1 h fuera: recolocar
             x, y = amounts(pos["L"], p, pos["pa"], pos["pb"])
             value = (x + pos["fe"]) * p + y + pos["fu"]
             pos, c = mint(value, x + pos["fe"], p, 3)
@@ -194,6 +226,18 @@ def main() -> None:
             if w == 0.20:
                 verdict = (verdict if verdict is not None else True) and lp > hodl
     print(f"\nVeredicto (±20 %, el de lp_wide): {'PASA' if verdict else 'no pasa'}")
+    print("\n== Idea lp-ancho-sin-recolocar (regla del 23-12)")
+    for lab, w, kw in (("A) ±30 % sin recolocar", 0.30, {"rebalance": False}),
+                       ("B) ±50 % sin recolocar", 0.50, {"rebalance": False}),
+                       ("C) ±20 % solo en calma", 0.20, {"calm": True})):
+        ok = True
+        for plab, part in (("año entero", rows), ("1.ª mitad", rows[:half + 1]), ("2.ª mitad", rows[half:])):
+            s = simulate(part, w, **kw)
+            lp, hodl, _ = s["series"][-1]
+            ok = ok and lp > hodl
+            print(f"  {lab} · {plab}: LP − HODL {lp - hodl:+.1f} pp (LP {lp - 100:+.1f} %) · comisiones {s['fees']:.1f} $ · "
+                  f"costes {s['costs']:.2f} $ · entradas/recolocaciones {s['reb']} · en rango {s['in']:.0%}")
+        print(f"  {lab}: {'PASA' if ok else 'no pasa'}")
 
 
 if __name__ == "__main__":

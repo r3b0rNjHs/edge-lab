@@ -1299,7 +1299,18 @@
       "idea": "LP con rango muy ancho que no recoloca nunca, o que solo entra cuando la volatilidad está baja, con el historial de §81.",
       "regla": "Fijada el 23-12 antes de mirar (historial de §81, 8.760 horas). Variantes: A) ±30 % y B) ±50 % sin recolocar nunca; C) ±20 % solo en calma: dentro del fondo cuando la volatilidad de 7 días (rendimientos horarios) está por debajo de su mediana de los 30 días anteriores; si no, fuera (retirar y quedarse con lo que haya, 3 transacciones al salir y al entrar). Solo datos pasados. PASA la variante que supere a HODL en el año y en las dos mitades. Si pasan varias, informativo.",
       "donde": "research/lp_historia.py",
-      "estado": "probando",
+      "estado": "descartada",
+      "resultado": "NO PASA (§82): A) ±30 % sin recolocar −13,8 pp; B) ±50 % −9,7 pp; C) ±20 % solo en calma −29,9 pp (los costes de entrar y salir se comen las comisiones)."
+    },
+    {
+      "id": "lp-par-correlado",
+      "fecha": "2026-12-23",
+      "familia": "liquidez",
+      "origen": "§82, pregunta 1: la pérdida impermanente viene de que las dos monedas se separen; en un par que se mueve junto casi no la hay",
+      "idea": "Fondo de liquidez de dos monedas que se mueven juntas (stETH/ETH, cbBTC/WBTC o USDC/USDT en Base o en otra red), con rango estrecho.",
+      "regla": "Pendiente de fijar: medir con el mismo método que §81 (contadores feeGrowthGlobal de un año) y superar a HODL en las dos mitades, con costes de recolocar.",
+      "donde": "research/lp_historia.py",
+      "estado": "pendiente",
       "resultado": null
     }
   ]
