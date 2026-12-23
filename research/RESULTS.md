@@ -1970,3 +1970,31 @@ Cuatro preguntas:
 2. ¿Dato o señal? Sí, de calidad: el retraso de nuestros datos se mide ahora en cada exchange y en el bucle.
 3. ¿Poco de verdad? −1,4 % por operación con t −5: es una pérdida clara, no algo pequeño.
 4. ¿Cambia con el tiempo? Solo con infraestructura de baja latencia (servidor junto al exchange), que no es este proyecto.
+
+## 78. Altas de contado en Coinbase (23-12-2026) — `research/altas_coinbase.py`
+
+Regla fijada antes (`ideas.json`, `altas-coinbase`, commit 678d303). El suceso es la primera vela horaria de un producto en
+USD de Coinbase Exchange. Hay 223 altas entre 2022-01 y 2026-11, de las que se miden 109: las otras 114 no tenían todavía
+perpetuo en Binance. La operación, fijada de antemano, es un corto en el perpetuo de Binance de la hora +1 a la +24.
+Costes 13/26 pb.
+
+| | n | Media | Mediana | t (por días) |
+|---|---|---|---|---|
+| Diseño (< 2024-07), corto h1→h24 | 30 | −2,32 % | −0,27 % | −0,80 |
+| Validación, corto h1→h24 | 79 | +1,16 % | +0,92 % | 1,36 |
+| Informativo: validación, largo h0→h1 | 79 | +1,14 % | +1,11 % | 1,67 |
+
+**NO PASA.** El corto pierde en el diseño y en la validación no tiene fuerza. Por años: 2022 −1,1 %, 2023 −10,2 %, 2024
+−0,3 %, 2025 **+4,0 %** (49 casos) y 2026 **−4,1 %**. La peor operación es −107 %. En los dos periodos hay un poco de subida
+en la primera hora, pero tampoco tiene fuerza. Ojo a un sesgo: solo están los productos que siguen hoy en Coinbase, y eso
+juega en contra del corto.
+
+**Para el MAPA:** con §76 (Turquía), es la segunda prueba en el mismo día que **no confirma** «la euforia que se deshace»
+fuera de Corea. Que salga solo en Corea y en la prima de Coinbase (§75, visto después) huele cada vez más a casualidad o a
+algo propio de Corea. s012 y s015 lo juzgarán hacia delante.
+
+Cuatro preguntas:
+1. ¿Otra estrategia? La primera hora (+1,1 %, t 1,7 en validación) no llega a indicio: no se monta.
+2. ¿Dato o señal? Las altas de Coinbase no se graban: no aportan señal propia.
+3. ¿Poco de verdad? Con la peor operación en −107 %, ni con más capital.
+4. ¿Cambia con el tiempo? 2025 fue bueno y 2026 malo: no hay tendencia que vigilar.
