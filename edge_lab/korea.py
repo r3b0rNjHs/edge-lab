@@ -7,9 +7,12 @@ es barato vigilarlo: si coinciden, el vigilante lo ve en su resumen y decide. So
 
 from __future__ import annotations
 
+import logging
 import time
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
+
+logger = logging.getLogger(__name__)
 
 UPBIT = "https://api.upbit.com/v1/market/all"
 BITHUMB = "https://api.bithumb.com/v1/market/all"
@@ -160,23 +163,45 @@ def premiums(krw: dict[str, float], usd: dict[str, float]) -> dict[str, float]:
 async def refresh_prima(http, ledger, now: float, markets: list[str]) -> dict:
     """Prima de ahora y, la primera vez de cada día después de las 15:00 UTC, la foto diaria (`day`, `prem`; la del día
     anterior pasa a `prev`). Precio mundial: último del perpetuo USDT de OKX con volumen en 24 h."""
-    krw = {}
-    for i in range(0, len(markets), 100):
-        for x in (await http.get(BITHUMB_TICKER, params={"markets": ",".join(markets[i:i + 100])}, timeout=20)).json():
-            krw[x["market"][4:]] = float(x["trade_price"])
+    # 23-12: una moneda o un lote raro tumbaba las dos primas durante horas sin avisar. Ahora cada parte va por su lado.
     usd = {}
     for x in (await http.get(OKX_SWAPS, params={"instType": "SWAP"}, timeout=20)).json()["data"]:
-        if x["instId"].endswith("-USDT-SWAP") and x.get("last") and float(x.get("volCcy24h") or 0) > 0:
-            usd[x["instId"][:-10]] = float(x["last"])
-    st = _snapshot(ledger, PRIMA_KEY, PRIMA_HOUR, premiums(krw, usd), now)
+        try:
+            if x["instId"].endswith("-USDT-SWAP") and x.get("last") and float(x.get("volCcy24h") or 0) > 0:
+                usd[x["instId"][:-10]] = float(x["last"])
+        except (TypeError, ValueError):
+            continue
+    st = {}
+    krw, bad = {}, 0
+    for i in range(0, len(markets), 100):
+        try:
+            rows = (await http.get(BITHUMB_TICKER, params={"markets": ",".join(markets[i:i + 100])}, timeout=20)).json()
+            for x in rows if isinstance(rows, list) else []:
+                try:
+                    krw[x["market"][4:]] = float(x["trade_price"])
+                except (TypeError, ValueError, KeyError):
+                    bad += 1
+            if not isinstance(rows, list):
+                bad += 100
+        except Exception as e:  # noqa: BLE001
+            bad += 100
+            logger.warning("prima coreana: lote %d de Bithumb no leído (%s)", i // 100, type(e).__name__)
+    if krw.get("BTC"):
+        st = _snapshot(ledger, PRIMA_KEY, PRIMA_HOUR, premiums(krw, usd), now)
+    else:
+        logger.warning("prima coreana: sin precio de BTC en Bithumb (%d mercados raros); no se apunta", bad)
     try:  # §75: la misma prima con Coinbase (una llamada para todas las monedas en USD)
-        cb = {x["base_currency_id"]: float(x["price"]) for x in
-              (await http.get(COINBASE_PRODUCTS, params={"product_type": "SPOT"}, timeout=20)).json()["products"]
-              if x.get("quote_currency_id") == "USD" and x.get("status") == "online" and not x.get("trading_disabled")
-              and x.get("price") and float(x.get("volume_24h") or 0) > 0}
+        cb = {}
+        for x in (await http.get(COINBASE_PRODUCTS, params={"product_type": "SPOT"}, timeout=20)).json()["products"]:
+            try:
+                if x.get("quote_currency_id") == "USD" and x.get("status") == "online" and not x.get("trading_disabled") \
+                        and x.get("price") and float(x.get("volume_24h") or 0) > 0:
+                    cb[x["base_currency_id"]] = float(x["price"])
+            except (TypeError, ValueError):
+                continue
         _snapshot(ledger, PRIMA_CB_KEY, 0, premiums(cb, usd), now)
-    except Exception:  # noqa: BLE001
-        pass
+    except Exception as e:  # noqa: BLE001
+        logger.warning("prima de Coinbase no leída (%s: %s)", type(e).__name__, e)
     return st
 
 
@@ -228,8 +253,8 @@ async def refresh(http, ledger, now: float | None = None) -> int:
         pass
     try:
         await refresh_prima(http, ledger, now, [m["market"] for m in bt if m.get("market", "").startswith("KRW-")])
-    except Exception:  # noqa: BLE001
-        pass
+    except Exception as e:  # noqa: BLE001
+        logger.warning("primas no leídas (%s: %s)", type(e).__name__, e)
     try:
         await refresh_weekend(http, ledger, now)
     except Exception:  # noqa: BLE001

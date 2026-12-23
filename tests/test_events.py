@@ -641,3 +641,37 @@ def test_prima_coinbase_plaza(tmp_path):
     s12 = EventVariant("suceso_s012", "t", "s", {"fuente": "prima", "lado": "corto", "umbral": 0.10, "entrada_h": 1,
                                                  "plazo_h": 72}, led, 100.0, 0.0005)
     assert s14.wants(ev[0]) == -1 and s12.wants(ev[0]) is None
+
+
+def test_prima_survives_bad_rows(tmp_path):
+    """23-12: un lote de Bithumb que falla o un precio vacío no tumban la prima (ni la de Coinbase)."""
+    import asyncio
+
+    from edge_lab import korea
+
+    class R:
+        def __init__(self, d):
+            self.d = d
+
+        def json(self):
+            return self.d
+
+    class Http:
+        async def get(self, url, **kw):
+            if "bithumb" in url:
+                ms = kw["params"]["markets"].split(",")
+                if "KRW-BAD" in ms:
+                    raise RuntimeError("404")
+                return R([{"market": m, "trade_price": {"KRW-BTC": 100.0, "KRW-XRP": 2.0}.get(m)} for m in ms])
+            if "coinbase" in url:
+                return R({"products": [{"base_currency_id": "BTC", "quote_currency_id": "USD", "status": "online",
+                                        "price": "1", "volume_24h": "5"},
+                                       {"base_currency_id": "XRP", "quote_currency_id": "USD", "status": "online",
+                                        "price": None, "volume_24h": "5"}]})
+            return R({"data": [{"instId": "BTC-USDT-SWAP", "last": "1", "volCcy24h": "9"},
+                               {"instId": "XRP-USDT-SWAP", "last": "0.02", "volCcy24h": None}]})
+
+    led = Ledger(tmp_path / "l.sqlite")
+    mk = ["KRW-BTC", "KRW-XRP", "KRW-NULL"] + [f"KRW-Z{i}" for i in range(97)] + ["KRW-BAD"]
+    asyncio.run(korea.refresh_prima(Http(), led, 20000 * 86400 + 16 * 3600, mk))
+    assert led.kv_get("korea.prima")["ts"] and led.kv_get("coinbase.prima")["ts"]
