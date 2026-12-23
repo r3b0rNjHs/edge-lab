@@ -230,6 +230,23 @@
         "exchange": "okx",
         "max_abiertas": 10
       }
+    },
+    {
+      "familia": "sucesos",
+      "regla": "ideas.json prima-coinbase-corto: papel hacia delante con reglas fijas del torneo para sucesos. Fijada el 23-12-2026 antes de ver ningún suceso en vivo.",
+      "id": "s015",
+      "fecha": "2026-12-23",
+      "idea": "§75: tras un subidón de la prima de Coinbase (≥ +5 % frente a la de BTC desde < +2 % el día anterior, foto de las 00:00 UTC) la moneda baja al día siguiente (corto 24 h +3,3 %, t 2,5, 98 sucesos en 2024-2026, visto después: solo vale hacia delante). Gemela de s012 con Coinbase. OKX, stop de catástrofe 30 %.",
+      "params": {
+        "fuente": "prima",
+        "plaza": "coinbase",
+        "lado": "corto",
+        "umbral": 0.05,
+        "entrada_h": 1,
+        "plazo_h": 24,
+        "stop": 0.3,
+        "max_abiertas": 5
+      }
     }
   ]
 }
