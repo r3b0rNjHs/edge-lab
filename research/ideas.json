@@ -1246,6 +1246,17 @@
       "donde": "research/okx_eur_retraso.py · RESULTS §77",
       "estado": "descartada",
       "resultado": "NO PASA (§77, 23-12): 48 señales en 112 días; en 40 el EUR ya se había puesto al día; las 8 entradas pierden todas (neto −1,36 %, t −5,2). Los pares en EUR se barren en ~200 ms. Las oportunidades del arbitraje en papel eran retraso nuestro (arreglado)."
+    },
+    {
+      "id": "altas-coinbase",
+      "fecha": "2026-12-23",
+      "familia": "sucesos",
+      "origen": "Efecto Coinbase (documentado 2018-2021) y la pista de la euforia minorista que se deshace (§73, §75); Coinbase sin probar en la familia de altas",
+      "idea": "Cuando una moneda empieza a cotizar en Coinbase (contado en USD), ¿qué hace su perpetuo de Binance? Como en Corea (§64), se espera que la subida se deshaga en el día siguiente.",
+      "regla": "research/altas_coinbase.py. Sucesos: productos en USD de Coinbase Exchange (lista actual, api.exchange.coinbase.com) cuya primera vela diaria es de 2022-01 o posterior; hora del suceso = primera vela horaria. Solo si el perpetuo USDT de Binance ya cotizaba con volumen > 0 las 24 h anteriores. Operación principal fijada de antemano: CORTO en el perpetuo de Binance de la apertura de la hora +1 a la de la hora +24. Informativo: largo de la hora 0 a la +1 y corto hasta la +72. Costes 13/26 pb. Diseño < 2024-07-01, validación ≥ 2024-07-01. PASA si el corto gana en el diseño (media neta > 0) y en la validación con ×1 y ×2, ≥ 30 sucesos, t ≥ 2 (medias por día) y mediana > 0; peor operación > −60 %. Sesgo conocido y apuntado ya: solo están los productos que siguen hoy en Coinbase (las retiradas, que suelen caer más, faltan): juega en contra del corto.",
+      "donde": "research/altas_coinbase.py",
+      "estado": "probando",
+      "resultado": "Pendiente (regla fijada el 23-12 antes de mirar precios)."
     }
   ]
 }
