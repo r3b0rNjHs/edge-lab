@@ -1297,9 +1297,9 @@
       "familia": "liquidez",
       "origen": "§81, pregunta 1: con ±30 % (4 recolocaciones) el LP queda en tablas con HODL; las recolocaciones son lo que lo hunde",
       "idea": "LP con rango muy ancho que no recoloca nunca, o que solo entra cuando la volatilidad está baja, con el historial de §81.",
-      "regla": "Pendiente de fijar antes de probar: anchos ±30/±50 % sin recolocar; y ±20 % solo con volatilidad de 7 días por debajo de su mediana. Mismo criterio que §81: superar a HODL en las dos mitades.",
+      "regla": "Fijada el 23-12 antes de mirar (historial de §81, 8.760 horas). Variantes: A) ±30 % y B) ±50 % sin recolocar nunca; C) ±20 % solo en calma: dentro del fondo cuando la volatilidad de 7 días (rendimientos horarios) está por debajo de su mediana de los 30 días anteriores; si no, fuera (retirar y quedarse con lo que haya, 3 transacciones al salir y al entrar). Solo datos pasados. PASA la variante que supere a HODL en el año y en las dos mitades. Si pasan varias, informativo.",
       "donde": "research/lp_historia.py",
-      "estado": "pendiente",
+      "estado": "probando",
       "resultado": null
     }
   ]
