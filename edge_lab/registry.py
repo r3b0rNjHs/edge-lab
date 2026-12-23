@@ -80,6 +80,7 @@ CHANGES: list[tuple[str, tuple[str, ...], str]] = [
     ("2026-12-18 20:55", _MM_RUNNING + ("market_maker_v10", "market_maker_v10_xp"), "laboratorio caído ~1 h (≈ 20:55-21:55 UTC, import asyncio en main): sin operar ni vigilar lo abierto; no es un cambio de reglas (6319d52)"),
     ("2026-12-18 23:00", ("market_maker_v10_spot",), "comisiones reales de contado de la cuenta (0,20 % maker, 0,35 % taker) en vez de las prudentes 0,10/0,15 % de la primera hora; contar desde aquí"),
     ("2026-12-21 01:00", ("market_maker_v10_spot",), "comisión real de contado por grupo de pares (también los sucesos s007/s008): todos los pares en USDC y USDT son del grupo 12 de la cuenta (0,10 % maker, 0,20 % taker), no la general de 0,20/0,35 % (okx-comprobar e instruments de eea.okx.com, 21-12); contar desde aquí"),
+    ("2026-12-23 12:00", ("arbitrage", "trend", "grid"), "comisión real del contado de OKX Europe: taker 0,20 % (antes 0,10 %) y maker 0,10 % (antes 0,08 %), grupos 12/18 de la cuenta. Variables nuevas EDGE_OKX_SPOT_TAKER_FEE / EDGE_OKX_SPOT_MAKER_FEE porque el .env del VPS fijaba 0,10 %. Con la comisión real, el arbitraje del 14 al 22-12 habría ganado +2,36 $ en vez de +3,98 $"),
 ]
 
 # Datos grabados: desde cuándo hay cada cosa (para saber qué periodo puede usar un estudio)

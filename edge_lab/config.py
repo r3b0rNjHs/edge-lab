@@ -93,7 +93,9 @@ class Settings:
             # las de la cuenta del usuario, nivel Lv1 (leídas con `okx-comprobar` el 18-12-2026)
             spot_eea_maker_fee=float(env("EDGE_SPOT_EEA_MAKER_FEE", "0.0010")),
             spot_eea_taker_fee=float(env("EDGE_SPOT_EEA_TAKER_FEE", "0.0020")),
-            spot_fee=float(env("EDGE_SPOT_FEE", "0.001")),
+            # 23-12: comisión real del contado de OKX Europe (grupos 12 y 18 de la cuenta: 0,10 % maker y 0,20 % taker, palanca 2b).
+            # Nombre nuevo a propósito: el .env del VPS traía EDGE_SPOT_FEE=0.001 (de deploy/setup.sh) y lo habría tapado.
+            spot_fee=float(env("EDGE_OKX_SPOT_TAKER_FEE", "0.002")),
             night_instruments=_csv(env("EDGE_NIGHT_INSTRUMENTS", "BTC-USDT-SWAP,ETH-USDT-SWAP")),
             trend_universe=_csv(
                 env(
@@ -106,7 +108,7 @@ class Settings:
             arb_pairs=_csv(env("EDGE_ARB_PAIRS", "BTC-EUR,ETH-EUR,BTC-USDT,ETH-USDT")),
             kraken_taker_fee=float(env("EDGE_KRAKEN_TAKER_FEE", "0.004")),  # Kraken Pro, nivel base
             bitvavo_taker_fee=float(env("EDGE_BITVAVO_TAKER_FEE", "0.0025")),  # Bitvavo, nivel base
-            spot_maker_fee=float(env("EDGE_SPOT_MAKER_FEE", "0.0008")),  # OKX contado, maker nivel base
+            spot_maker_fee=float(env("EDGE_OKX_SPOT_MAKER_FEE", "0.001")),  # OKX Europe contado, maker (grupos 12/18)
             lp_rpc_url=env("EDGE_LP_RPC_URL", "https://mainnet.base.org,https://base-rpc.publicnode.com,https://base.drpc.org"),
             lp_pool=env("EDGE_LP_POOL", "0xd0b53d9277642d899df5c87a3966a349a798f224"),  # WETH/USDC 0,05 % (Base)
             lp_gas_usd=float(env("EDGE_LP_GAS_USD", "0.10")),
