@@ -1210,9 +1210,20 @@
       "origen": "§73 (prima coreana): la misma pregunta con otra fuente de dinero minorista (EE. UU.)",
       "idea": "Cuando una moneda se pone mucho más cara en Coinbase que en Binance (prima frente a la de BTC), ¿qué hace después el precio mundial?",
       "regla": "Universo: pares en USD de Coinbase con perpetuo USDT en Binance (data.binance.vision), sin BTC ni estables; 2022-01-01 → 2026-11-30. Limitación: solo monedas listadas hoy en los dos. Cada día a las 00:00 UTC (cierre diario de Coinbase): prima relativa = (cierre Coinbase / cierre de la vela de 1 h de Binance que acaba a las 00:00) / (lo mismo con BTC) − 1; solo con volumen > 0 en las dos velas de Binance (la anterior y la de entrada) y en la vela diaria de Coinbase. Suceso: prima ≥ +5 % con la del día anterior < +2 % (umbral menor que en Corea porque dólar y USDT van casi a la par y el arbitraje es mayor; fijado antes de mirar); uno por moneda cada 7 días. Operación en el perpetuo de Binance de la apertura de las 01:00 UTC a las 01:00 del día siguiente (24 h); informativo a 72 h. Costes 13 pb (×1) y 26 pb (×2). Sentido elegido en el diseño (2022-01 → 2024-06) y probado sin tocar en la validación (2024-07 → 2026-11). PASA si en validación: ≥ 40 sucesos, media neta > 0 con ×1 y ×2, t ≥ 2 (medias por día) y mediana > 0. Informativo: el descuento (≤ −5 %) y si la prima se cierra a las 24 h.",
-      "donde": "research/prima_coinbase.py",
-      "estado": "probando",
-      "resultado": "Pendiente (regla fijada el 23-12 antes de mirar precios)."
+      "donde": "research/prima_coinbase.py · RESULTS §75",
+      "estado": "descartada",
+      "resultado": "NO PASA (§75, 23-12): diseño con 16 sucesos eligió seguir (t 0,68); validación seguir −2,58 % (t −2,70, n 138). Visto después: el corto 24 h gana +3,33 % (t 2,50, 98 sucesos sin el 11-10-2025, día del desplome con precios descolocados); 72 h +4,33 %. Misma imagen que Corea (§73) → idea nueva prima-coinbase-corto, solo hacia delante."
+    },
+    {
+      "id": "prima-coinbase-corto",
+      "fecha": "2026-12-23",
+      "familia": "sucesos",
+      "origen": "RESULTS §75 (informativo), con §73, §63 y §64",
+      "idea": "Corto de 24 h en el perpetuo tras un subidón de la prima de Coinbase de una moneda (≥ +5 % frente a la de BTC desde < +2 %). Visto a la vista de los datos (+3,33 %, t 2,50 en 2024-2026 sin el día del desplome): solo vale hacia delante.",
+      "regla": "Hacia delante, sin tocar: prima igual que en §75 pero con los precios en vivo (último de Coinbase en USD y último del perpetuo de OKX con volumen, foto diaria al primer minuto después de las 00:00 UTC). Suceso: ≥ +5 % con la foto del día anterior < +2 %, uno por moneda cada 7 días. Corto en OKX de la entrada (1 h después de la foto) a las 24 h, stop de catástrofe 30 %, coste 13 pb (×1) y 26 pb (×2). Revisión con ≥ 30 sucesos contados por días: pasa si media neta > 0 con ×1 y ×2, t ≥ 2 y mediana > 0. Días con ≥ 10 sucesos a la vez (desplome con precios descolocados) cuentan como uno y se anotan aparte.",
+      "estado": "pendiente",
+      "resultado": "",
+      "donde": ""
     }
   ]
 }

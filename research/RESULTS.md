@@ -1869,3 +1869,41 @@ Las cuatro preguntas:
 3. ¿Poco de verdad? Con cero cruces no hay nada que medir.
 4. ¿Cambia con el tiempo? Si el escáner empieza a elegir monedas con euforia coreana, el vigilante lo verá («EUFORIA
    COREANA») y se puede repetir con la misma regla.
+
+## 75. Subidones de la prima de Coinbase (23-12-2026) — `research/prima_coinbase.py`
+
+Regla fijada antes (`ideas.json`, `prima-coinbase-subidon`, commit d11b1b3). Es la gemela de §73 con Coinbase (USD) en lugar
+de Bithumb. Son 274 monedas con perpetuo en Binance, 2022-01 → 2026-11. Cada día, a las 00:00 UTC, se calcula la prima
+frente a la de BTC. Hay suceso si salta a ≥ +5 % desde < +2 % el día anterior; solo cuentan las horas con volumen en las
+dos plazas.
+
+| Subidón | n | Media | Mediana | t (por días) |
+|---|---|---|---|---|
+| Diseño (2022-01 → 2024-06): seguir 24 h (elegido) | 16 | +4,84 % | −2,91 % | 0,68 |
+| **Validación (2024-07 → 2026-11), seguir 24 h** | 138 | **−2,58 %** | −2,23 % | **−2,70** |
+
+**NO PASA.** En el diseño casi no había sucesos (16): Coinbase listaba pocas monedas pequeñas antes de 2024. Con eso se
+eligió «seguir», y en la validación seguir pierde con claridad. Es decir, **el lado contrario gana**:
+
+| Informativo, visto después (corto) | n | Media | Mediana | t (por días) | Ganadoras |
+|---|---|---|---|---|---|
+| Validación, 24 h | 138 | +2,32 % | +1,97 % | 2,50 | 64 % |
+| Validación sin el 11-10-2025, 24 h | 98 | **+3,33 %** | +2,97 % | **2,50** | 68 % |
+| Validación sin el 11-10-2025, 72 h | 98 | **+4,33 %** | +4,76 % | 2,24 | 69 % |
+
+El 11-10-2025 concentra 40 sucesos en un solo día: es el día después del gran desplome, con los precios de Binance
+descolocados (la «prima» de ese día es un artefacto, y a 72 h todo rebotó). Por años, el corto a 24 h ganó en 2024 (5
+casos), en 2025 (+1,3 %, 68 casos) y en 2026 (+3,5 %, 65 casos). La prima se cierra en un día (mediana de +7,3 % a +0,2 %).
+
+**Revelación (cuarta vez):** igual que en Corea (§63, §64 y §73), **cuando el minorista de una plaza se calienta con una
+moneda, días después la moneda baja**, y en Coinbase con más casos que en Corea. Ya no es una casualidad coreana: es
+euforia minorista que se deshace.
+
+Cuatro preguntas:
+1. ¿Otra estrategia? Sí: corto de 24 h tras un subidón de la prima de Coinbase. Visto después, así que va hacia delante
+   (`prima-coinbase-corto`), con la misma maquinaria que s012.
+2. ¿Dato o señal? La prima de Coinbase por moneda sirve de termómetro de euforia, igual que la coreana: el vigilante
+   puede verla.
+3. ¿Poco de verdad? +3 % por suceso, con unos 40 sucesos al año, no es poco. Falta que se confirme hacia delante.
+4. ¿Cambia con el tiempo? Coinbase lista cada vez más monedas pequeñas, así que habrá más sucesos. Hay que vigilar que la
+   ventaja no se gaste al hacerse conocida (§33).
