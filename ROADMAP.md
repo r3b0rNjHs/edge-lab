@@ -70,7 +70,8 @@ que lleva y sus cambios.
 ## Tareas pendientes (lista única)
 
 - ~~**LP de un par que se mueve junto (23-12, §82):** stETH/ETH, cbBTC/WBTC o USDC/USDT con rango estrecho. Medir un año con `research/lp_historia.py` (idea `lp-par-correlado`).~~ **Hecho (§88):** wstETH/WETH pasa, pero con +1 % al año en ETH; no es fuente de dinero.
-- **LP de dos dólares (23-12, §88, `lp-dolares`):** USDC/USDT con rango estrecho, rendimiento en dólares sin riesgo de precio; comparar con prestar USDC. Buscar el fondo con volumen y medir un año.
+- ~~**LP de dos dólares (23-12, §88, `lp-dolares`):** USDC/USDT con rango estrecho, rendimiento en dólares sin riesgo de precio; comparar con prestar USDC. Buscar el fondo con volumen y medir un año.~~ **Hecho (§89): no pasa** (3,2-3,6 % al año con el contador de dentro del rango).
+- **LP en papel con el contador de dentro del rango (23-12, §89):** `liquidity.py` cobra con `feeGrowthGlobal`; en ±20 % y ±10 % el error es pequeño, pero lo exacto es `feeGrowthInside` (leer `ticks()` de los extremos). Cambiarlo en una versión nueva si se crean LP de rango estrecho; de momento no hace falta.
 - ~~**LP sin recolocar o solo en calma (23-12, §81):** el LP ±20 % pierde −12 pp frente a HODL en un año de historia real; con ±30 % queda en tablas. Probar con el mismo historial: ±30/±50 % sin recolocar y ±20 % solo con volatilidad baja (idea `lp-ancho-sin-recolocar`). lp_wide y lp_hedged **no son candidatas a dinero real**; siguen en papel hasta el 12-02. También: `feeGrowthGlobal` como variable de volumen para el cerebro.~~ Probado en §82: no pasa ninguna.
 **Regla:** toda tarea que se proponga o se pida se apunta aquí en el mismo momento, aunque no se vaya a hacer ya. Al hacerla,
 se tacha aquí y se apunta en «Hecho recientemente». El investigador apunta aquí las suyas en cada PR, y el resumen diario de

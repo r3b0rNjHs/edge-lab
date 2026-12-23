@@ -2251,7 +2251,7 @@ Regla fijada antes de bajar datos (idea `lp-par-correlado`). Fondos de Uniswap v
 | wstETH/WETH | −0,4 pp (no) | **+1,0 pp al año; +0,4 y +0,4 en cada mitad: PASA** | +0,6 pp (pasa) | 2,4 % anual |
 | cbETH/WETH | +1,5 pp (pasa) | **+0,5 pp; −0,05 en la 1.ª mitad: no pasa** | −0,1 pp (no) | 2,0 % anual |
 
-**PASA wstETH/WETH, pero gana poco:** alrededor de un +1 % al año sobre HODL, medido en ETH. Con 100 € es menos de 1 € al año, y
+*(Corrección del 23-12, §89: con rangos estrechos el contador global sobrestima las comisiones; este +1 % puede estar inflado y no cuenta como «pasa».)* **PASA wstETH/WETH, pero gana poco:** alrededor de un +1 % al año sobre HODL, medido en ETH. Con 100 € es menos de 1 € al año, y
 el capital sigue expuesto al precio del ETH, que este año bajó un 48 %. cbETH/WETH no pasa por muy poco. El mínimo de cbETH (0,913 ETH,
 frente a ~1,11) es **una sola lectura** (04-12-2026 23:00 UTC): un golpe de precio en el fondo que el arbitraje deshizo antes
 de la hora siguiente, no un desenganche.
@@ -2264,3 +2264,40 @@ riesgo de precio. Se apunta como idea `lp-dolares`. (2) Un golpe así (cbETH a 0
 ocasión de arbitraje de segundos, fuera de nuestro alcance; para la tensión ya está la señal de stETH de korea.py. (3) Un 1 % es poco de verdad con 100 €,
 pero con capital que se tenga en ETH de todos modos, es un 1 % extra. (4) Las comisiones dependen del volumen: repetir con cada
 año nuevo.
+
+## 89. LP de dos dólares: USDC/USDT y DAI/USDC (23-12-2026) — `research/lp_pares.py --juego dolares`
+
+Regla fijada antes de bajar el año (idea `lp-dolares`): con ±0,5 %, ganar más que prestar USDC al 4 % anual en el año y en las
+dos mitades. Fondos de Uniswap v3 en Base al 0,01 %.
+
+**La simulación decía que pasaba de largo:** USDC/USDT +16,6 % en el año y DAI/USDC +59,7 %. Demasiado bueno, así que se
+comprobó el método, y estaba mal para rangos estrechos.
+
+**El fallo.** La simulación (§81) cobra con el contador global del fondo (`feeGrowthGlobal`), que sube por cada unidad de
+liquidez **que esté activa en ese momento**. Cuando una compraventa grande arrastra el precio fuera de nuestro rango, por zonas
+con poca liquidez, ese contador se dispara aunque nuestra posición no cobre nada. Leyendo una vez por hora, la simulación lo
+cuenta como nuestro si el precio vuelve al rango antes de la hora siguiente. Lo correcto es el contador **de dentro del rango**
+(global menos lo acumulado por debajo y por encima, con `ticks()` de los dos extremos), que es lo que paga Uniswap de verdad.
+
+**Con el contador de dentro**, para 100 $ con ±0,5 % (extremos reales del fondo más cercanos, ±0,5-0,6 %):
+
+| Fondo | 1.ª mitad | 2.ª mitad | Año | Con el contador global |
+|---|---|---|---|---|
+| USDC/USDT | 0,83 $ | 2,36 $ | **3,2 %** | 18,3 % |
+| DAI/USDC | 0,44 $ | 3,19 $ | **3,6 %** | 43,9 % |
+
+**NO PASA ninguno:** quedan por debajo del 4 % de prestar USDC (y antes de restar el gas). En la 1.ª mitad, ni el 2 %.
+
+**Qué afecta a lo anterior.** El contador global solo coincide con el de dentro cuando casi todas las compraventas caen dentro
+del rango:
+- **§81 (±10-30 %), §82 (±30-50 %) y lp_wide y lp_hedged en papel (±20 % y ±10 %):** rangos anchos; el error es pequeño (el vivo
+  cuadró con la blockchain), y sus conclusiones (pierden frente a HODL) solo pueden empeorar.
+- **§88 (±0,5-2 % en wstETH y cbETH):** el +1 % al año de wstETH/WETH puede estar inflado. Su conclusión («no es fuente de
+  dinero») no cambia; deja de contar como «pasa».
+- **Para cualquier rango estrecho**, `research/lp_historia.py` sobrestima las comisiones. No usarlo así sin el contador de dentro.
+
+Cuatro preguntas: (1) ¿otra estrategia? Ser LP de verdad en rangos estrechos es una carrera contra bots que ponen y quitan
+liquidez justo alrededor de cada compraventa; no es terreno nuestro. El préstamo de USDC (palanca 5) sigue siendo lo mejor sin
+riesgo de precio. (2) **Dato:** los saltos de precio de un fondo de dólares (USDC/USDT a 1,024 un momento) son golpes de
+liquidez, no desenganches. (3) Un 3 % es poco de verdad; a escala, la liquidez del fondo es pequeña. (4) Las comisiones de la
+2.ª mitad triplican las de la 1.ª: si el volumen de Base sigue creciendo, repetir en 12-2027 **con el contador de dentro**.

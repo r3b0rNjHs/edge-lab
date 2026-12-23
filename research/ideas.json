@@ -1311,7 +1311,7 @@
       "regla": "Fijada el 23-12 antes de bajar datos. Fondos de Uniswap v3 en Base al 0,01 %: wstETH/WETH (0x20e068d7…) y cbETH/WETH (0xa9dafa44…). Un año (20-12-2025 a 20-12-2026), una lectura por hora, mismas cuentas que §81 (recolocar tras ≥ 1 h fuera: 3 transacciones; gas = 0,1 % del capital por transacción, como 0,10 $ sobre 100 $; cambio de monedas al 0,01 %). Valor medido en la moneda 1 del fondo. Rangos ±0,5 %, ±1 % y ±2 %. PASA un fondo si con ±1 % el LP supera a HODL en el año y en las dos mitades. Informativo: el resto de rangos y la rentabilidad anual sobre HODL.",
       "donde": "research/lp_historia.py",
       "estado": "descartada",
-      "resultado": "§88: wstETH/WETH ±1 % PASA, pero solo +1,0 pp al año sobre HODL (medido en ETH; <1 € al año con 100 €). cbETH/WETH ±1 % no pasa (−0,05 pp en la 1.ª mitad). Rendimiento pequeño para quien ya tenga ETH, no una fuente de dinero."
+      "resultado": "§88: wstETH/WETH ±1 % PASA, pero solo +1,0 pp al año sobre HODL (medido en ETH; <1 € al año con 100 €). cbETH/WETH ±1 % no pasa (−0,05 pp en la 1.ª mitad). Rendimiento pequeño para quien ya tenga ETH, no una fuente de dinero. Corrección (§89): con rangos estrechos el contador global sobrestima las comisiones; el +1 % de wstETH/WETH puede estar inflado y deja de contar como «pasa»."
     },
     {
       "id": "monedas-nuevas-desangre",
@@ -1409,8 +1409,8 @@
       "idea": "LP en un fondo de dos dólares (USDC/USDT o similar) con rango estrecho, en Base u otra red con volumen: rendimiento en dólares sin exposición al ETH. Comparar con prestar USDC (palanca 5: ~2,6-4 % al año).",
       "regla": "Fijada el 23-12 antes de bajar el año (solo se miraron las comisiones de los últimos 30 días, que piden medirlo). Fondos de Uniswap v3 en Base al 0,01 %: USDC/USDT (0xd56da2b7…) y DAI/USDC (0xc18f50d6…). Un año (20-12-2025 a 20-12-2026), una lectura por hora, mismas cuentas que §81 (100 $, gas 0,10 $ por transacción, recolocar tras ≥ 1 h fuera: 3 transacciones; cambio al 0,01 %). Valor en la moneda 1 del fondo. Rangos ±0,25 %, ±0,5 % y ±1 %. PASA un fondo si con ±0,5 % el LP gana más que prestar USDC al 4 % anual (lo mejor que se ha visto en palancas) en el año y en las dos mitades. Límite conocido: con una lectura por hora no se ven las salidas del rango dentro de la hora (con rangos estrechos puede inflar las comisiones); por eso la regla es ±0,5 % y no el más estrecho. Informativo: la parte del tiempo en rango y el resto de rangos.",
       "donde": "research/lp_pares.py",
-      "estado": "probando",
-      "resultado": null
+      "estado": "descartada",
+      "resultado": "NO PASA (§89). La simulación con el contador global decía +16,6 % (USDC/USDT) y +59,7 % (DAI/USDC), pero ese contador se infla en rangos estrechos. Con el contador de dentro del rango (ticks reales), 100 $ con ±0,5 % cobran 3,2 % y 3,6 % al año: menos que prestar USDC al 4 %."
     }
   ]
 }
