@@ -2346,3 +2346,21 @@ noche del cambio de mes rinde de 2 a 5 veces una noche normal y, **desde 2010, e
 Cuatro preguntas: (1) encaja con la deriva nocturna en papel (world_overnight, asia_overnight): en sus revisiones, mirar aparte
 las noches de cambio de mes (se apunta); (2) **variable de calendario** «noche de cambio de mes» para `features.py`, ya candidata
 desde §79; (3) son 12 noches al año a +0,1 % de más: poco por sí solo, útil como refuerzo; (4) repetir con 2027.
+
+## 92. Efecto cambio de mes en BTC y ETH (23-12-2026) — `research/cambio_de_mes_cripto.py`
+
+Regla fijada antes de bajar datos (idea `cambio-de-mes-cripto`). Velas diarias UTC del contado de OKX; ventana = último día
+del mes y los dos primeros del siguiente; se compara con el resto de días.
+
+| | Ventana (por día) | Día normal | t |
+|---|---|---|---|
+| BTC, diseño 2018-2021 | +0,53 % | +0,13 % | 1,26 |
+| BTC, validación 2022-2026 | −0,05 % | +0,06 % | −0,51 |
+| ETH, diseño 2018-2021 | +1,04 % | +0,13 % | 2,30 |
+| ETH, validación 2022-2026 | −0,06 % | +0,03 % | −0,36 |
+
+**NO PASA.** Hubo efecto hasta 2021, sobre todo los días 1 y 2 (ETH +1,4 % y +1,1 % de media), y desde 2022 no queda nada:
+igual que en otros sitios, en cripto lo conocido se ha arbitrado.
+
+Cuatro preguntas: (1) no hay otra estrategia aquí; (2) no sirve de variable, porque ya no se mueve; (3) no aplica; (4) repetir
+con 2027 por si vuelve.

@@ -1442,8 +1442,8 @@
       "idea": "Efecto cambio de mes en BTC y ETH: ¿rinden más los últimos y primeros días del mes que un día normal?",
       "regla": "Fijada el 23-12 antes de bajar datos. Velas diarias de OKX (BTC-USDT y ETH-USDT, contado), días UTC. Ventana = último día del mes y los dos primeros del siguiente (3 días); se compara el rendimiento diario medio de esos días con el del resto. Diseño 2018-2021, validación 2022-2026. PASA si en los dos activos la ventana rinde más que un día normal en diseño y en validación, con t ≥ 2 de la diferencia en validación. Sin costes (es una comparación entre días).",
       "donde": "research/cambio_de_mes_cripto.py",
-      "estado": "probando",
-      "resultado": null
+      "estado": "descartada",
+      "resultado": "NO PASA (§92): en 2018-2021 la ventana rendía +0,53 % (BTC) y +1,04 % (ETH, t 2,30) al día; en 2022-2026, −0,05 % y −0,06 % (t negativos). Arbitrado."
     }
   ]
 }
