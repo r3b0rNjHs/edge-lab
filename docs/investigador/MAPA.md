@@ -11,6 +11,7 @@ nada de matched betting, sin API de Claude de pago.
 
 | Fecha | Revelación | Puerta que abre |
 |---|---|---|
+| 23-12 (investigador) | **Saber quién está a cada lado ya no basta.** Ir con los grandes y contra las cuentas pequeñas ganaba +1,4 % por semana hasta mediados de 2024 (t 2,3, 89 semanas) y desde entonces pierde −0,7 % (126 semanas, §76). El cambio de posición de la semana apunta bien en los cinco años, pero no se distingue del azar (t 1,1). Un dato gratis que todos miran caduca, igual que los listados de Binance (§33). | La posición de la gente no elige moneda por sí sola; quizá sirva para saber **qué euforias** se deshacen (`posicion-filtro-euforia`, con los sucesos en papel). |
 | 23-12 | **No es Corea: es euforia minorista que se deshace.** El subidón de la prima de Coinbase (≥ +5 % frente a BTC) también se cierra en un día y la moneda baja: corto 24 h +3,3 % (t 2,5, 98 sucesos en 2024-2026, §75), visto después. Cuarta vez que sale la misma imagen (§63, §64, §73). | Una familia «euforia minorista → corto de días» con varias plazas (Upbit, Bithumb, Coinbase): s010-s012 y `prima-coinbase-corto` hacia delante; buscar más termómetros de euforia minorista (otras plazas, búsquedas, redes). |
 | 22-12 (tarde) | **Cuando Corea se calienta, días después la moneda baja.** Un subidón de la prima de Bithumb (≥ +10 % frente a BTC) se cierra en 24 h porque baja el precio coreano, y a 72 h el precio mundial cae (−3,9 %, t −2,25 en 2024-2026, §73). Es lo mismo que tras las altas de Upbit (§63) y Bithumb (§64). | Una familia «euforia coreana → corto de días»: s010, s011 y `prima-corea-corto` hacia delante; y la prima como termómetro de euforia para el vigilante. |
 | 22-12 | **Ni en milisegundos.** Binance y OKX cruzan el mismo 0,5 % en la misma casilla de 50 ms (5.107 golpes, §70); el adelanto que queda es de décimas de segundo y con correlación 0,1. Además, el libro no anticipa las entradas malas (§67), la v4 y la v10 empatan por operación (§66) y el tono de GDELT no dice nada (§51). | Para un minorista, el precio de las monedas es un solo mercado: la ventaja no está en la velocidad, sino en sucesos que pocos miran (Corea, desbloqueos) y en plazos de horas o días. |
@@ -53,6 +54,7 @@ Estado: ⬜ sin explorar · 🔍 explorando · 📄 en papel · ❌ descartado (
 | Tendencia y ruptura | 📄 | En papel | velas |
 | Liquidez concentrada en DEX (LP) | 📄 | En papel | precios on-chain |
 | Arbitraje entre exchanges (precio) | 📄 | En papel | precios |
+| **Posición de los minoristas frente a los grandes** | ❌ como cesta semanal (§76) · ⬜ como filtro de los sucesos de euforia | Ir con los grandes y contra la gente | Binance «metrics» (archivo público, 2020-hoy) · OKX rubik (en vivo) |
 | Funding y basis (cobro) | ❌ | Rentabilidad menor que los costes con 100 € | — |
 | Opciones (prima de volatilidad) | ❌ | Sin acceso a opciones con este capital | — |
 | Análisis técnico de corto plazo, ICT | ❌ | Sin ventaja tras costes | — |

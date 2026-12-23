@@ -13,7 +13,7 @@ import io
 import re
 import sys
 import zipfile
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 import httpx
@@ -31,8 +31,8 @@ LISTED_BEFORE = pd.Timestamp("2025-09-01", tz="UTC")
 MONDAYS = pd.date_range("2022-01-03", "2026-11-23", freq="W-MON", tz="UTC")
 HALF = pd.Timestamp("2024-07-01", tz="UTC")
 TOP, Q = 60, 0.2
-http = httpx.Client(timeout=60, limits=httpx.Limits(max_connections=32, max_keepalive_connections=32),
-                    transport=httpx.HTTPTransport(retries=3))
+# sin límites explícitos por el proxy, cada petición abriría una conexión nueva (15 veces más lento)
+http = httpx.Client(timeout=60, limits=httpx.Limits(max_connections=32, max_keepalive_connections=32))
 
 
 def get(url: str) -> bytes | None:
@@ -92,6 +92,10 @@ def fetch_metric(job: tuple[str, pd.Timestamp]) -> tuple:
     return sym, day, x.sum_toptrader_long_short_ratio, x.count_long_short_ratio
 
 
+def _metrics(jobs: list) -> list:
+    return pmap(fetch_metric, jobs, 16)
+
+
 def fetch_funding(job: tuple[str, str]) -> pd.DataFrame | None:
     sym, m = job
     b = get(f"{BV}/monthly/fundingRate/{sym}/{sym}-fundingRate-{m}.zip")
@@ -128,7 +132,9 @@ def download(part: str = "") -> None:
         print("funding:", len(jobs), "archivos", flush=True)
     if part in ("", "posiciones") and not (C / "m.pkl").exists():
         jobs = {(s, d - pd.Timedelta(days=n)) for d, ss in uni.items() for s in ss for n in (1, 8)}
-        m = pd.DataFrame(pmap(fetch_metric, sorted(jobs)), columns=["sym", "day", "big", "all"])
+        with ProcessPoolExecutor(3) as ex:  # leer los zip gasta CPU: tres procesos, 16 descargas cada uno
+            parts = ex.map(_metrics, [sorted(jobs)[i::3] for i in range(3)])
+        m = pd.DataFrame([r for x in parts for r in x], columns=["sym", "day", "big", "all"])
         m.to_pickle(C / "m.pkl")
         print("posiciones:", len(m), "archivos, sin dato", m.big.isna().sum(), flush=True)
 

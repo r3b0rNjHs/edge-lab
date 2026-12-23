@@ -1232,8 +1232,19 @@
       "origen": "investigador",
       "idea": "Territorio nuevo: quién está a cada lado. Binance publica qué parte de TODAS las cuentas va larga y cómo están las posiciones de los grandes. Si la euforia minorista se deshace (§63, §64, §73, §75), ¿ganan las monedas donde los grandes están más largos que la gente a las monedas donde pasa lo contrario?",
       "regla": "research/posicion_minorista.py. Datos: archivos públicos de Binance «metrics» (posiciones cada 5 min) y velas diarias. Universo en cada lunes: los 60 perpetuos USDT con más volumen medio en los 30 días anteriores (con ≥ 30 días de historia), incluidos los retirados; fuera estables, oro tokenizado e índices (USDC, PAXG, XAUT, USDEX, USDBRL, BTCDOM, DEFI, FOOTBALL, BLUEBIRD) y todo lo listado desde el 01-09-2025 (ahí llegan las acciones; se dice como límite). Señal con el último dato ≤ domingo 23:00 UTC; entrada a la apertura del lunes 00:00 UTC y salida el lunes siguiente (si la moneda se retira, su último cierre). Largo el 20 % con mayor señal y corto el 20 % con menor, mismo dinero en cada moneda y pata; funding real; coste 10 pb por lado sobre lo que rota (×1) y 20 pb (×2). Mitades: 2022-01 → 2024-06 y 2024-07 → 2026-11. DOS hipótesis, contadas: (A) NIVEL: S = ln(ratio largo/corto de las posiciones de los grandes, sum_toptrader_long_short_ratio) − ln(ratio de cuentas de todos, count_long_short_ratio); (B) CAMBIO: S de este domingo − S del domingo anterior. PASA cada una si: media semanal neta > 0 con ×1 y ×2 en las DOS mitades; t ≥ 2,3 en el total (2 pruebas); > 0 en las últimas 52 semanas; > 0 sin las 10 mejores semanas; y CONTROL (revelación de §74 del PR 11): con S limpia de la subida de los 7 y 30 días previos (residuo de una regresión por rangos cada semana) sigue > 0 en las dos mitades con t ≥ 2. Si sale al revés, no se da la vuelta: sería una idea nueva. Antes de fijar esto solo se ha mirado el formato de dos archivos (DOGE, 10-12-2021 y 10-12-2026). PRECISIÓN (23-12, vistas las velas y antes de tener las posiciones o ningún resultado): no cuentan las monedas sin volumen el domingo (retiradas cuyas velas Binance sigue publicando congeladas; sin esto, el nombre LIT, reutilizado por otra moneda, daría un salto falso de ×6).",
-      "donde": "research/posicion_minorista.py",
-      "estado": "probando",
+      "donde": "research/posicion_minorista.py · RESULTS §76",
+      "estado": "descartada",
+      "resultado": "NO PASA (§76, 23-12). A nivel: +1,38 %/semana (t 2,27, 89 semanas) en la mitad 1 y −0,73 % (126) en la 2; últimas 52 semanas −1,62 %. B cambio: +1,17 % y +0,56 %, positiva a ×2 y en los cinco años, pero t 1,11 y −0,75 % sin las 10 mejores semanas de 211. Limpias de la subida previa: t 0,20 y 0,86. Binance dejó vacío el dato de los grandes en gran parte de 2022 (faltan ~40 semanas). Cuatro preguntas: (1) ¿Otra estrategia? Como filtro de los cortos tras euforia (s010-s012, s015) sí se puede medir: idea posicion-filtro-euforia. (2) ¿Dato? Sí: OKX lo publica gratis y en vivo (API rubik), sirve para el vigilante y el cerebro. (3) ¿Poco de verdad? +0,8 % a la semana sería mucho, pero la desviación semanal es del 10 %: no se distingue de cero. (4) ¿Cambia? B con un año más (12-2027), misma regla."
+    },
+    {
+      "id": "posicion-filtro-euforia",
+      "fecha": "2026-12-23",
+      "familia": "posicionamiento",
+      "origen": "investigador, puerta de §76",
+      "idea": "Los cortos tras un suceso de euforia (altas y prima de Corea, prima de Coinbase) ¿ganan más cuando además las cuentas pequeñas están muy largas en esa moneda?",
+      "regla": "Fijada el 23-12-2026, antes de mirar. Con los sucesos cerrados en papel de s010, s011, s012 y s015 juntos, cuando haya ≥ 60. Dato: ratio largo/corto de cuentas de OKX de la moneda (API rubik, long-short-account-ratio-contract) del último día UTC cerrado antes de la entrada, dividido por su mediana de los 30 días anteriores. Dos grupos por la mediana de ese cociente entre los sucesos. PASA si la media neta por suceso del grupo alto supera a la del bajo en las dos mitades por fecha, con t ≥ 2 en la diferencia por días, y el grupo alto es > 0 con costes ×2. No cambia las variantes en marcha.",
+      "donde": "—",
+      "estado": "pendiente",
       "resultado": null
     }
   ]
