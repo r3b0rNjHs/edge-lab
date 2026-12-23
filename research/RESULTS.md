@@ -2252,14 +2252,15 @@ Regla fijada antes de bajar datos (idea `lp-par-correlado`). Fondos de Uniswap v
 | cbETH/WETH | +1,5 pp (pasa) | **+0,5 pp; −0,05 en la 1.ª mitad: no pasa** | −0,1 pp (no) | 2,0 % anual |
 
 **PASA wstETH/WETH, pero gana poco:** alrededor de un +1 % al año sobre HODL, medido en ETH. Con 100 € es menos de 1 € al año, y
-el capital sigue expuesto al precio del ETH, que este año bajó un 48 %. cbETH/WETH no pasa por muy poco. Ojo: cbETH llegó a
-0,913 ETH en el año (por debajo de su valor de ~1,11), un desenganche que el LP aguantó porque volvió.
+el capital sigue expuesto al precio del ETH, que este año bajó un 48 %. cbETH/WETH no pasa por muy poco. El mínimo de cbETH (0,913 ETH,
+frente a ~1,11) es **una sola lectura** (04-12-2026 23:00 UTC): un golpe de precio en el fondo que el arbitraje deshizo antes
+de la hora siguiente, no un desenganche.
 
 Conclusión: con monedas que se mueven juntas desaparece la pérdida impermanente, pero también casi toda la comisión. Es un
 rendimiento pequeño para quien ya tenga ETH, no una fuente de dinero.
 
 Cuatro preguntas: (1) **otra estrategia:** el mismo truco con dos dólares (USDC/USDT) daría el rendimiento en dólares, sin
-riesgo de precio. Se apunta como idea `lp-dolares`. (2) Los desenganches (cbETH a 0,913) son un suceso: vigilar el precio de
-cbETH/ETH y wstETH/ETH como aviso de tensión, igual que el de stETH que ya graba korea.py. (3) Un 1 % es poco de verdad con 100 €,
+riesgo de precio. Se apunta como idea `lp-dolares`. (2) Un golpe así (cbETH a 0,913 durante un bloque) es una
+ocasión de arbitraje de segundos, fuera de nuestro alcance; para la tensión ya está la señal de stETH de korea.py. (3) Un 1 % es poco de verdad con 100 €,
 pero con capital que se tenga en ETH de todos modos, es un 1 % extra. (4) Las comisiones dependen del volumen: repetir con cada
 año nuevo.
