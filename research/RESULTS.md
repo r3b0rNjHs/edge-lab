@@ -2457,3 +2457,37 @@ operaciones normales tampoco cubren costes); pero pone la familia v10 cerca del 
 Cuatro preguntas: (1) cualquier estrategia con posiciones abiertas durante un reinicio tiene el mismo sesgo (sucesos, IBS,
 grid): revisar (se apunta); (2) no aplica; (3) es una quinta parte de toda la pérdida de las microtransacciones; (4) cuantos
 menos despliegues, menos sesgo: agruparlos.
+
+## 97. Por qué cayó la v10 y dónde está la pérdida de las microtransacciones (23-12-2026) — `research/mm_caida_v10/`, `research/mm_auditoria/`
+
+Dos informes completos (agentes B y A) con la copia del 23-12 04:32. Lo esencial:
+
+- **No es un cambio nuestro.** Ninguno en la v10 desde el 16-12 (solo la caída del laboratorio del 18-12). La v4, con las mismas
+  reglas y 30 $ fijos, hace lo mismo. Las operaciones sin pérdida grande suman lo mismo antes y después del máximo (+11,3 $ y
+  +11,2 $, ~+10,6 pb por operación); lo que cambió fueron los sustos (3 en 344 operaciones, luego 9 en 374). Empata con un 1,2 %
+  de sustos; tuvo un 1,7 % (intervalo por azar 0,9-2,9 %). El «+18 % / −20 %» de la web es la rentabilidad **sobre el capital
+  usado**, no la de la cuenta (máximo real +7,3 %).
+- **Tamaño:** size_by_active ayudó en conjunto (con 30 $ fijos, −12,5 $ en vez de −8,2 $), pero los dos peores golpes fueron por
+  tamaño (AXIS 96,7 $ y WOO 66,9 $).
+- **Markout (8.545 entradas):** no hay deriva en contra general (a 1 min, mediana −1 pb; a 5 min, +8 pb). El problema son las
+  colas, y las entradas que acaban en susto van mal **desde el primer minuto** (−73 pb a 1 min, −323 pb a 5 min).
+- **Por duración, sin las operaciones que atraviesan un reinicio (§96):**
+
+| | < 5 min | 5-30 min | > 30 min |
+|---|---|---|---|
+| v10 | +17,2 $ (628) | −7,2 $ (52) | −11,3 $ (24) |
+| v10_xp | +12,2 $ (511) | +0,3 $ (200) | −7,8 $ (102) |
+| v10_kr | +8,2 $ (431) | +3,7 $ (200) | −17,0 $ (125) |
+| v4 | +10,9 $ (712) | −6,2 $ (56) | −10,7 $ (26) |
+
+  Visto a posteriori (la duración se sabe al final). Cortar a los 5 o 15 min si va un 1-5 % en contra no mejora de forma estable.
+- **Contexto (regla fijada, 40 variables):** ninguna pasa (AUC ≥ 0,62 en las dos mitades). Lo único con signo constante es lo
+  nerviosa que estaba **la propia moneda** en las 1-24 h previas (rango de 4 h: AUC 0,66 y 0,58). Exploratorio: no abrir con
+  rango de 4 h > ~16-18 % quita 8 de los 12 sustos de la v10, pero la deja negativa en la 2.ª mitad.
+- **Auditoría (31 pruebas):** el hueco principal es que siempre se intentó predecir el stop y nunca el markout de 5-60 s, y que
+  ninguna versión ha cotizado lejos ni de un solo lado. 10 hipótesis ordenadas en `research/mm_auditoria/INFORME.md`; 7 se prueban
+  con el simulador sobre la grabadora.
+
+Cuatro preguntas: (1) sí: freno por moneda nerviosa (como la v12, la única en positivo con 74 operaciones) y tamaño con tope;
+(2) el rango de 4 h es variable del cerebro; (3) el margen es fino: +10 pb por operación contra sustos de −1.000 pb; (4) se
+repite con la grabadora y el simulador, con reglas fijadas antes.
