@@ -941,9 +941,11 @@ class App:
                 log.info("vigilante: %d pausas por moneda vigentes repuestas tras el arranque", n)
         except Exception:  # noqa: BLE001
             log.exception("no se pudo apuntar el arranque")
+        from .loopwatch import LoopWatch
+        self.loopwatch = LoopWatch(self.ledger)
         tasks = [
             asyncio.create_task(c())
-            for c in (self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
+            for c in (self.loopwatch.run, self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
                       self.breakout_loop, self.contract_values_loop, self.scanner_loop, self.xp_scanner_loop, self.xp_feed_loop, self.kr_scanner_loop, self.kr_feed_loop, self.overnight_loop, self.funding_extreme_loop, self.listing_binance_loop, self.token_unlocks_loop, self.events_loop, self.pool_loop,
                       self.venues_loop, self.hl_loop, self.hl_radar_loop, self.xperp_loop, self.korea_loop, self.upbit_watch_loop, self.news_loop, self.ibs_hl.run, self.ibs_hl_ewy.run, self.ibs_hl_intc.run, self.ibs_hl_smh.run, self.ibs_hl_soxl.run, self.ibs_xp_qqq.run, self.ibs_xp_soxl.run, self.vix_xp_soxl.run, self.ibs_hl_baba.run, self.vix_hl_soxl.run, self.vix_hl_lite.run, self.rev_hl_tsla.run, *(s.run for s in self.ibs_kr), self.executor.run, self.executor_okx.run,
                       self.dashboard_loop, self.genome_loop, self.watcher_loop, self.maintenance_loop, self.summary_loop, self.notifier.run)
