@@ -1202,6 +1202,17 @@
       "donde": "research/mm_filtro_corea.py · RESULTS §74",
       "estado": "descartada",
       "resultado": "NO PASA (§74, 22-12): 6.792 operaciones reales, 32 monedas; ninguna con prima ≥ +5 % (máx. +2,6 %). «Cotiza en won» quita el 61 % de la actividad y el 60 % de la ganancia (falla c); por operación, las monedas sin won pierden más (−0,12 % frente a −0,08 %). Repetir si el vigilante ve euforia coreana en monedas del escáner."
+    },
+    {
+      "id": "prima-coinbase-subidon",
+      "fecha": "2026-12-23",
+      "familia": "sucesos",
+      "origen": "§73 (prima coreana): la misma pregunta con otra fuente de dinero minorista (EE. UU.)",
+      "idea": "Cuando una moneda se pone mucho más cara en Coinbase que en Binance (prima frente a la de BTC), ¿qué hace después el precio mundial?",
+      "regla": "Universo: pares en USD de Coinbase con perpetuo USDT en Binance (data.binance.vision), sin BTC ni estables; 2022-01-01 → 2026-11-30. Limitación: solo monedas listadas hoy en los dos. Cada día a las 00:00 UTC (cierre diario de Coinbase): prima relativa = (cierre Coinbase / cierre de la vela de 1 h de Binance que acaba a las 00:00) / (lo mismo con BTC) − 1; solo con volumen > 0 en las dos velas de Binance (la anterior y la de entrada) y en la vela diaria de Coinbase. Suceso: prima ≥ +5 % con la del día anterior < +2 % (umbral menor que en Corea porque dólar y USDT van casi a la par y el arbitraje es mayor; fijado antes de mirar); uno por moneda cada 7 días. Operación en el perpetuo de Binance de la apertura de las 01:00 UTC a las 01:00 del día siguiente (24 h); informativo a 72 h. Costes 13 pb (×1) y 26 pb (×2). Sentido elegido en el diseño (2022-01 → 2024-06) y probado sin tocar en la validación (2024-07 → 2026-11). PASA si en validación: ≥ 40 sucesos, media neta > 0 con ×1 y ×2, t ≥ 2 (medias por día) y mediana > 0. Informativo: el descuento (≤ −5 %) y si la prima se cierra a las 24 h.",
+      "donde": "research/prima_coinbase.py",
+      "estado": "probando",
+      "resultado": "Pendiente (regla fijada el 23-12 antes de mirar precios)."
     }
   ]
 }
