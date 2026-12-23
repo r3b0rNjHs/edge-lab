@@ -24,7 +24,7 @@ def test_reviews_sorted():
 def test_split_late_due_soon():
     late, due, soon = split(ts(2027, 1, 14))
     assert any("v2" in r[1] for r in late)
-    assert len(due) == 3 and any("Arbitraje" in r[1] for r in due) and any("sombra" in r[1] for r in due)
+    assert len(due) == 2 and any("sombra" in r[1] for r in due)  # el arbitraje pasó al 22-01 (reinicio del 23-12)
     assert any("Liquidaciones" in r[1] for r in soon) and all(r[0].month == 1 for r in soon)
     lines = "\n".join(summary_lines(ts(2027, 1, 14)))
     assert "ATRASADA" in lines and "HOY" in lines
