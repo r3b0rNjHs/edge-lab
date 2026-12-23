@@ -1288,8 +1288,19 @@
       "idea": "Backtest de un año del proveedor de liquidez de lp_wide con los contadores reales del fondo WETH/USDC 0,05 % de Base (feeGrowthGlobal, precio y liquidez leídos de la blockchain cada hora), con las mismas cuentas que la estrategia en vivo.",
       "regla": "research/lp_historia.py. Fondo 0xd0b53d92… (Base), una lectura por hora (bloques cada 1.800) del 2025-12-20 al 2026-12-20, por RPC público de archivo. Simulación = la de edge_lab/strategies/liquidity.py: 100 $, rango [p/(1+w), p·(1+w)] centrado al abrir; comisiones de un intervalo solo si el precio está dentro al principio y al final; recolocar si lleva ≥ 1 h fuera (3 transacciones a 0,10 $ y comisión del fondo por el cambio). Anchos ±10 %, ±20 % (el de lp_wide) y ±30 %. Referencia: HODL de la misma mezcla inicial. PASA (para lp_wide) si con ±20 % el LP supera a HODL en las dos mitades del año (seis meses cada una) y en el año entero. Informativo: comisiones anualizadas, pérdida impermanente, recolocaciones, y la versión cubierta aproximada (LP − HODL, sin costes de cobertura).",
       "donde": "research/lp_historia.py",
-      "estado": "probando",
-      "resultado": "Pendiente (regla fijada el 23-12 antes de bajar datos)."
+      "estado": "descartada",
+      "resultado": "NO PASA (§81): con ±20 % el LP pierde −12,1 pp frente a HODL en el año (−5,2 y −6,5 en cada mitad), con comisiones al 36 % anual; ±10 % −18 pp; ±30 % −0,5 pp. Las recolocaciones fijan la pérdida impermanente. La simulación cuadra con el vivo (1,634 $ frente a 1,605 $)."
+    },
+    {
+      "id": "lp-ancho-sin-recolocar",
+      "fecha": "2026-12-23",
+      "familia": "liquidez",
+      "origen": "§81, pregunta 1: con ±30 % (4 recolocaciones) el LP queda en tablas con HODL; las recolocaciones son lo que lo hunde",
+      "idea": "LP con rango muy ancho que no recoloca nunca, o que solo entra cuando la volatilidad está baja, con el historial de §81.",
+      "regla": "Pendiente de fijar antes de probar: anchos ±30/±50 % sin recolocar; y ±20 % solo con volatilidad de 7 días por debajo de su mediana. Mismo criterio que §81: superar a HODL en las dos mitades.",
+      "donde": "research/lp_historia.py",
+      "estado": "pendiente",
+      "resultado": null
     }
   ]
 }

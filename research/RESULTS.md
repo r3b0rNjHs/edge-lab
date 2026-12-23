@@ -2041,3 +2041,36 @@ En el diseño mejora en los dos (días añadidos +0,58 % y +0,83 %). **NO PASA:*
 
 Cuatro preguntas: (1) no hay otra estrategia aquí; (2) el primer día hábil queda como variable de calendario para
 `features.py`; (3) son unas 2-3 operaciones al año, poco de verdad; (4) repetir si las IBS acumulan años de datos en vivo.
+
+## 81. Un año de historia del proveedor de liquidez de Base (23-12-2026) — `research/lp_historia.py`
+
+Pregunta: lp_wide va +1,3 % sobre HODL en 9 días, con comisiones al ~79 % anual. ¿Es lo normal o una racha? Regla fijada antes
+de bajar datos (idea `lp-historia-base`). Datos: el fondo WETH/USDC 0,05 % de Base leído de la blockchain cada hora del
+20-12-2025 al 20-12-2026 (8.760 lecturas: precio y contadores de comisiones `feeGrowthGlobal`). Simulación con las mismas cuentas
+que la estrategia en vivo. **Comprobación:** con los contadores de la blockchain, las comisiones de lp_wide desde su apertura dan
+1,634 $ y el vivo apuntó 1,605 $. La simulación cuadra con el vivo.
+
+El ETH bajó de 2.978 a 1.562 USDC (−48 %). HODL de la mezcla: −23,8 %.
+
+| Rango | LP − HODL (año) | 1.ª mitad | 2.ª mitad | Comisiones anuales | Recolocaciones |
+|---|---|---|---|---|---|
+| ±10 % | −18,0 pp | −14,4 | −17,2 | 59 % | 29 |
+| **±20 % (lp_wide)** | **−12,1 pp** | −5,2 | −6,5 | 36 % | 10 |
+| ±30 % | −0,5 pp | +0,3 | +0,1 | 28 % | 4 |
+
+**NO PASA.** Con ±20 % el LP pierde frente a HODL en las dos mitades y en el año entero. Las comisiones (36 % anual) no tapan
+la pérdida impermanente y, sobre todo, cada recolocación **fija** esa pérdida: vendes el ETH barato y lo vuelves a meter en un
+rango nuevo, que te lo vuelve a vender si sigue bajando. Cuanto más estrecho el rango, más recolocaciones y peor (±10 %: −18 pp).
+Con ±30 % casi no se recoloca y queda en tablas con HODL.
+
+La versión cubierta (lp_hedged) se aproxima por LP − HODL, sin los costes del corto: con ±10 % sale −18 pp al año, así que
+la cobertura no salva lo que pierde el LP.
+
+Los 9 días en vivo son una racha de lateral: ETH se movió poco y dentro del rango. Las dos estrategias siguen en papel hasta el
+12-02 como estaba previsto, pero **no son candidatas a dinero real**.
+
+Cuatro preguntas: (1) **sí, otra estrategia:** el LP solo gana cuando el precio se queda en el rango. Un LP que no recoloca
+(rango muy ancho) o que solo entra cuando la volatilidad está baja podría ganar. Se apunta en la lista única: «LP ±30 % sin
+recolocar» y «LP solo con volatilidad baja», que se prueban con este mismo historial. (2) **Dato:** `feeGrowthGlobal` es
+el volumen real del fondo, hora a hora, y sirve de variable para el cerebro. (3) Es un porcentaje, y en porcentaje no
+mejora a escala. (4) Este año el ETH bajó un 48 %. En un año lateral el resultado sería otro: repetir con cada año nuevo de datos.
