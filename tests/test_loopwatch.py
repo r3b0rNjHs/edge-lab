@@ -30,3 +30,31 @@ def test_block_counted_once_with_duration_and_culprit(tmp_path):
     lines = summary(st, st["since"] + 3600)
     assert "1 en 1.0 h" in lines[0] and len(lines) == 2
     assert summary(None, 0) == []
+
+
+def test_ledger_has_indexes_for_strategy_queries(tmp_path):
+    """23-12: sin índice por estrategia, el panel recorría fills y round_trips enteras ~60 veces cada 15 s."""
+    led = Ledger(tmp_path / "l.sqlite")
+    names = {r[0] for r in led.conn.execute("SELECT name FROM sqlite_master WHERE type='index'")}
+    assert {"fills_idx", "trips_idx", "trips_inst_idx"} <= names
+    plan = " ".join(str(tuple(r)) for r in led.conn.execute(
+        "EXPLAIN QUERY PLAN SELECT side, qty, px FROM fills WHERE strategy=? AND inst=? ORDER BY id", ("a", "b")))
+    assert "fills_idx" in plan
+
+
+def test_shadow_rows_reads_only_recent_after_first_time(monkeypatch):
+    from edge_lab import lab_view
+    from edge_lab.brain import shadow
+    calls = []
+
+    def fake(mem, since=0.0):
+        calls.append(since)
+        return [{"ts": t} for t in (10.0, 200_000.0) if t >= since]
+
+    monkeypatch.setattr(shadow, "load_rows", fake)
+    lab_view._SHADOW.clear()
+    now = 200_100.0
+    first = lab_view.shadow_rows(None, "db", now)
+    again = lab_view.shadow_rows(None, "db", now + 300)
+    assert [r["ts"] for r in first] == [r["ts"] for r in again] == [10.0, 200_000.0]
+    assert calls == [0.0, now - 86400, now - 86400]  # tras la primera vez, solo lo reciente

@@ -66,7 +66,7 @@ def audit(data_dir: Path) -> dict | None:
 
 def brain(data_dir: Path, engine=None) -> dict:
     from .brain.memory import Memory
-    from .brain.shadow import evaluate, kinds, load_rows
+    from .brain.shadow import evaluate, kinds
 
     out: dict = {"live": engine.summary()["counts"] if engine else None, "models": [], "memory": [], "shadow": {}}
     if engine is not None:
@@ -84,7 +84,7 @@ def brain(data_dir: Path, engine=None) -> dict:
         mem = Memory(db)
         try:
             out["memory"] = mem.counts()
-            rows = load_rows(mem)
+            rows = shadow_rows(mem, db, time.time())
             for k in kinds(rows):
                 e = evaluate(rows, k)
                 if e:
@@ -95,6 +95,22 @@ def brain(data_dir: Path, engine=None) -> dict:
         finally:
             mem.close()
     return out
+
+
+_SHADOW: dict = {}  # ruta -> (corte, filas anteriores al corte)
+
+
+def shadow_rows(mem, db, now: float) -> list[dict]:
+    """Filas de la sombra sin releer todo cada vez (23-12: leerlo todo atascaba el bucle 4 s). Lo anterior a un corte
+    se guarda; lo posterior se relee siempre, porque el resultado de una oportunidad llega horas después. El corte se
+    renueva cada semana (a más de un día del presente)."""
+    from .brain.shadow import load_rows
+    c = _SHADOW.get(str(db))
+    if c is None or now - c[0] > 8 * 86400:
+        cut = now - 86400
+        c = (cut, [r for r in load_rows(mem) if r["ts"] < cut])
+        _SHADOW[str(db)] = c
+    return c[1] + load_rows(mem, since=c[0])
 
 
 def diaries(limit: int = 10) -> list[dict]:

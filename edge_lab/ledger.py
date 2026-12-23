@@ -21,6 +21,9 @@ CREATE TABLE IF NOT EXISTS equity (ts REAL, strategy TEXT, equity REAL, cash REA
 CREATE TABLE IF NOT EXISTS events (ts REAL, level TEXT, strategy TEXT, message TEXT);
 CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT);
 CREATE INDEX IF NOT EXISTS equity_idx ON equity (strategy, ts);
+CREATE INDEX IF NOT EXISTS fills_idx ON fills (strategy, inst, id);
+CREATE INDEX IF NOT EXISTS trips_idx ON round_trips (strategy, id);
+CREATE INDEX IF NOT EXISTS trips_inst_idx ON round_trips (strategy, inst, exit_ts);
 """
 
 
