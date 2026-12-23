@@ -138,7 +138,7 @@ genoma y el VPS la arranca sola en papel en menos de 30 min (`docs/autonomia.md`
   `variantes`: nunca borres ni modifiques una existente (el VPS las congela al admitirlas; cambiar un parámetro es otra
   variante con id nuevo). Ids `g001`, `g002`…, sin reutilizar.
 - Cada variante: `id`, `familia`, `fecha`, `idea`, **`regla`** (qué esperas y por qué) y `params`. Como mucho 3 nuevas
-  al día y 12 vivas por familia: elige las que tengan una razón en la auditoría o en una prueba, no barridos a ciegas.
+  al día y 12 vivas por familia (16 en sucesos desde el 23-12): elige las que tengan una razón en la auditoría o en una prueba, no barridos a ciegas.
 - Commit «Genoma: <id> <idea>» y push de la rama `genoma`. Apúntalo en el diario.
 - El torneo (`edge_lab/tournament.py`, reglas fijas) decide cada noche cuáles se retiran y cuáles ganan; tú no
   decides. Su estado está en el estado del panel (`lab.genome`) y en `python -m edge_lab genoma`.

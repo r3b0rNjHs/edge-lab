@@ -53,7 +53,7 @@ solo. La solución: separar **la familia** (código revisado una vez) de **sus v
   son datos validados y siempre empiezan en papel, **entran solas** en el laboratorio sin que el usuario despliegue.
   Las ideas que necesitan código nuevo siguen yendo en un PR.
 - **El torneo**, con reglas fijas, cada noche:
-  - Plazas limitadas (p. ej. 12 variantes vivas por familia), para no probar infinitas cosas y acabar eligiendo
+  - Plazas limitadas (p. ej. 12 variantes vivas por familia; 16 en sucesos desde el 23-12, porque comparten una sola lectura de las fuentes), para no probar infinitas cosas y acabar eligiendo
     a la afortunada.
   - Una variante se **retira** si, pasado su periodo mínimo, va peor que la versión base de su familia en todo el
     periodo y en las dos mitades.

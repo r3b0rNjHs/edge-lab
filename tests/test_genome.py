@@ -107,3 +107,17 @@ def test_app_admits_variants_from_genome_and_runs_tournament(tmp_path, monkeypat
     # el director no le da capital mientras no gane el torneo
     state = {"strategies": {"market_maker_g001": {"criteria": [], "equity_series": []}}}
     assert all(r["name"] != "market_maker_g001" for r in app2.director.decide(state, NOW)["rows"])
+
+
+def test_sucesos_allows_sixteen_alive():
+    """23-12 (decisión del usuario): la familia sucesos admite 16 vivas; el resto sigue en 12."""
+    assert G.max_alive("sucesos") == 16 and G.max_alive("microtransacciones") == G.MAX_ALIVE == 12
+    known = {f"s{i:03d}": {"id": f"s{i:03d}", "familia": "sucesos", "status": "viva", "admitted_day": "x"}
+             for i in range(1, 13)}
+    cand = {"id": "s014", "familia": "sucesos", "fecha": "2026-12-23", "idea": "i", "regla": "r",
+            "params": {"fuente": "funding", "lado": "contra", "umbral": 0.002, "entrada_h": 0, "plazo_h": 72}}
+    known, msgs = G.admit(known, [cand], "2026-12-23")
+    assert "s014" in known, msgs
+    for i in range(15, 19):
+        known, msgs = G.admit(known, [{**cand, "id": f"s{i:03d}"}], f"2026-12-{i + 9}")
+    assert sum(v["status"] == "viva" for v in known.values()) == 16 and any("ya hay 16" in m for m in msgs)

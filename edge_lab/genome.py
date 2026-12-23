@@ -10,7 +10,7 @@ Garantías (las impone el VPS, no el archivo):
 - Solo familias y parámetros de `FAMILIES`, dentro de su rango. Nada de código.
 - Una variante se congela la primera vez que se ve: cambiarle un parámetro después no tiene efecto (sería una idea
   nueva, con otro id).
-- Como mucho MAX_ALIVE vivas por familia y MAX_NEW_PER_DAY nuevas al día; el resto espera.
+- Como mucho MAX_ALIVE vivas por familia (sucesos: 16, MAX_ALIVE_BY_FAMILY) y MAX_NEW_PER_DAY nuevas al día; el resto espera.
 - Todas en papel. El dinero real sigue dependiendo del director y de las reglas de éxito.
 """
 
@@ -29,6 +29,14 @@ ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / "research" / "genoma.json"
 BRANCH = "genoma"
 MAX_ALIVE = 12
+# 23-12-2026 (decisión del usuario): sucesos sube a 16. Sus variantes comparten una sola lectura de las fuentes por minuto
+# (events.EventHub) y apenas gastan; con 12 se quedaron en espera s014 (control del filtro de flujo) y s015 (Coinbase).
+MAX_ALIVE_BY_FAMILY = {"sucesos": 16}
+
+
+def max_alive(familia: str) -> int:
+    return MAX_ALIVE_BY_FAMILY.get(familia, MAX_ALIVE)
+
 MAX_NEW_PER_DAY = 3
 ID_RE = re.compile(r"^g\d{3}$")
 EVENT_ID_RE = re.compile(r"^s\d{3}$")  # variantes de la familia «sucesos»
@@ -156,8 +164,8 @@ def admit(known: dict, candidates: list[dict], day: str) -> tuple[dict, list[str
             msgs.append("rechazada: " + "; ".join(errs))
             continue
         alive = sum(1 for k in known.values() if k["familia"] == v["familia"] and k.get("status", "viva") == "viva")
-        if alive >= MAX_ALIVE:
-            msgs.append(f"{vid}: en espera (ya hay {MAX_ALIVE} vivas en {v['familia']})")
+        if alive >= max_alive(v["familia"]):
+            msgs.append(f"{vid}: en espera (ya hay {max_alive(v['familia'])} vivas en {v['familia']})")
             continue
         if new_today >= MAX_NEW_PER_DAY:
             msgs.append(f"{vid}: en espera (máximo {MAX_NEW_PER_DAY} nuevas al día)")
