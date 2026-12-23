@@ -35,7 +35,6 @@ REVIEWS: list[tuple[date, str, str]] = [
      "python -m edge_lab comparar · y analizar market_maker_vN"),
     (date(2027, 1, 14), "🧠 Cerebro a la sombra: 4 semanas (regla fijada el 16-12; si no pasa, §7.7: dejar de "
      "invertir tiempo en anticipar las pérdidas de microtransacciones)", "python -m edge_lab cerebro sombra"),
-    (date(2027, 1, 14), "🔀 Arbitraje (30 días desde el reinicio)", "python -m edge_lab analizar arbitrage"),
     (date(2027, 1, 15), "💥 Liquidaciones (método fijado en RESULTS)", "python -m edge_lab liquidations"),
     (date(2027, 1, 15), "📰 Noticias: ¿algún tipo de noticia anticipa el precio? (H1-H4 fijadas)", "python research/news_study.py"),
     (date(2027, 1, 15), "🧠 Pieza C: ¿hay ~2.000 operaciones para decidir el modelo de entrada?",
@@ -49,6 +48,8 @@ REVIEWS: list[tuple[date, str, str]] = [
      "en ideas.json, mm-v10-kraken)", "python -m edge_lab analizar market_maker_v10_kr"),
     (date(2027, 1, 19), "🔁 Microtransacciones v12: la v10 con freno de volatilidad (30 días; regla fijada el 20-12 en "
      "ideas.json, mm-v12-freno)", "python -m edge_lab analizar market_maker_v12 · y comparar con la v10"),
+    (date(2027, 1, 22), "🔀 Arbitraje (30 días desde el 2.º reinicio, 23-12, con el control de retraso de los datos)",
+     "python -m edge_lab analizar arbitrage"),
     (date(2027, 1, 23), "🌙 Hora mágica (40 días)", "python -m edge_lab analizar night_hour"),
     (date(2027, 2, 12), "⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días)",
      "python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid"),

@@ -38,6 +38,8 @@ def make_arb(live: bool = True):
     ledger, m = Ledger(":memory:"), MarketState()
     if live:  # los dos mercados han tenido operaciones reales hace poco
         m.last_trade_ts.update({"BTC-EUR": T0, "KRAKEN:BTC-EUR": T0})
+        for v in ("OKX", "KRAKEN"):  # y llegan al momento (retraso < 0,5 s)
+            m.venue_lags[v] = __import__("collections").deque([0.1] * 5, maxlen=2000)
     return ledger, m, ArbitrageMonitor(ledger, m, {"BTC-EUR": ("OKX", "KRAKEN")}, FEES, 100.0)
 
 
@@ -167,11 +169,23 @@ def test_arb_measurement_restarts_once_with_guard():
     ledger, m, a = make_arb()
     a.account.cash = 100.32
     ledger.save_account(a.account)
-    ledger.kv_set("arbitrage.guard_since", None)  # como un registro anterior al control
-    ledger.conn.execute("DELETE FROM kv WHERE key='arbitrage.guard_since'")
+    ledger.conn.execute("DELETE FROM kv WHERE key='arbitrage.lag_guard_since'")  # como un registro anterior al control
     a2 = ArbitrageMonitor(ledger, m, {"BTC-EUR": ("OKX", "KRAKEN")}, FEES, 100.0)
     assert a2.account.cash == 100.0 and a2.since is not None
     a2.account.cash = 100.05
     ledger.save_account(a2.account)
     a3 = ArbitrageMonitor(ledger, m, {"BTC-EUR": ("OKX", "KRAKEN")}, FEES, 100.0)
     assert a3.account.cash == 100.05 and a3.since == a2.since  # solo se reinicia una vez
+
+
+def test_arb_ignores_lagging_feed():
+    """23-12: si los datos de un exchange llegan con retraso (salto brusco, laboratorio atascado) no se cuenta nada."""
+    import collections
+    ledger, m, arb = make_arb()
+    m.venue_lags["KRAKEN"] = collections.deque([2.0] * 5, maxlen=2000)
+    m.on_quote(Quote("BTC-EUR", 44000.0, 44001.0, 1, 1, T0))
+    m.on_quote(Quote("KRAKEN:BTC-EUR", 43000.0, 43001.0, 1, 1, T0))  # «oportunidad» enorme, pero con datos viejos
+    for i in range(3):
+        arb.tick(T0 + i)
+    assert ledger.round_trips("arbitrage") == [] and arb.stats["BTC-EUR KRAKEN→OKX"]["lagged"] == 3
+    assert m.recent_lag("KRAKEN") == 2.0 and m.recent_lag("BITVAVO") is None

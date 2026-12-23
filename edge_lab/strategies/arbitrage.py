@@ -34,6 +34,7 @@ NAME = "arbitrage"
 MIN_DAYS = 30
 MIN_OPPS_PER_DAY = 1.0
 MIN_EDGE = 0.0005  # 0,05 %
+GUARD_KEY = f"{NAME}.lag_guard_since"  # antes «guard_since» (15-12); cambiar la clave reinicia la medición una vez
 
 
 @dataclass(frozen=True)
@@ -45,6 +46,10 @@ class ArbConfig:
     # El 15-12-2026 Kraken estuvo 22 min sin operaciones (parado) mientras su precio seguía publicado: 20 de las 22
     # «oportunidades» del primer día eran precios congelados, imposibles de operar.
     max_trade_age: float = 120.0
+    # 23-12-2026: los precios se fechan al llegar, no con la hora de la bolsa. En los saltos el laboratorio va segundos por
+    # detrás (p99 de 1,5 s en calma) y un precio viejo parecía fresco: el 20-12 el EUR de OKX se movió en el mismo segundo
+    # que el USDT, pero aquí salían «oportunidades» de ≥ 2 s. Solo cuenta si los dos exchanges llegan con < 0,5 s de retraso.
+    max_feed_lag: float = 0.5
 
 
 def venue_inst(venue: str, pair: str) -> str:
@@ -67,12 +72,13 @@ class ArbitrageMonitor:
         self.open: dict[str, dict] = {}  # ruta -> oportunidad en curso
         # La medición cuenta desde que existe el control de mercado parado (max_trade_age): lo anterior incluía
         # precios congelados de Kraken. Las operaciones antiguas se quedan en el registro, pero no cuentan.
-        self.since = ledger.kv_get(f"{NAME}.guard_since", None)
+        # 23-12-2026: segundo reinicio, con el control de retraso (max_feed_lag): lo anterior contaba precios viejos.
+        self.since = ledger.kv_get(GUARD_KEY, None)
         if self.since is None:
             self.since = time.time()
             self.stats = {}
             self.account.cash, self.account.positions = self.account.start_capital, {}
-            ledger.kv_set(f"{NAME}.guard_since", self.since)
+            ledger.kv_set(GUARD_KEY, self.since)
             ledger.kv_set(f"{NAME}.stats", self.stats)
             ledger.save_account(self.account)
             ledger.event("info", NAME, "medición reiniciada: ahora solo cuenta si los dos exchanges están operando "
@@ -108,9 +114,17 @@ class ArbitrageMonitor:
         last = self.market.last_trade_ts.get(venue_inst(venue, pair), 0.0)
         return now - last <= self.cfg.max_trade_age
 
+    def _fresh(self, venue: str) -> bool:
+        lag = self.market.recent_lag(venue)
+        return lag is not None and lag <= self.cfg.max_feed_lag
+
     def _check(self, pair: str, a: str, b: str, qa, qb, now: float) -> None:
         key = f"{pair} {a}→{b}"
         st = self._route_stats(key)
+        if not (self._fresh(a) and self._fresh(b)):
+            st["lagged"] = st.get("lagged", 0) + 1  # segundos sin poder fiarse de los precios: no cuentan
+            self.open.pop(key, None)
+            return
         st["secs"] += 1
         gross = qb.bid / qa.ask - 1
         net = qb.bid * (1 - self.fees[b]) / (qa.ask * (1 + self.fees[a])) - 1

@@ -89,6 +89,14 @@ class MarketState:
         for fn in self._quote_listeners:
             fn(q)
 
+    def recent_lag(self, venue: str, n: int = 5) -> float | None:
+        """Retraso actual con el que llegan los datos de un exchange: mediana de los n últimos (llegada − hora de la bolsa)."""
+        lags = self.venue_lags.get(venue)
+        if not lags:
+            return None
+        last = sorted(list(lags)[-n:])
+        return last[len(last) // 2]
+
     def on_trade(self, t: Trade) -> None:
         self._touch()
         if t.ts > self.last_trade_ts.get(t.inst, 0.0):
