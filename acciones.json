@@ -933,6 +933,22 @@
       "accion": "apuntar",
       "objetivo": "laboratorio",
       "motivo": "Los atascos del bucle siguen después del último reinicio (23-12 11:58 UTC): 45 atascos y 62 s parados en unos 12-14 minutos (cerca de un 8 % del tiempo), el peor de 3,0 s. Culpables: ledger.equity_series desde dashboard.build_state (17 veces, 21 s), ledger.round_trips desde market_maker_v2.capital_use (11, 14 s), equity_series desde liquidity.summary (5, 6 s) y desde compare._start (2, 6 s), round_trips desde market_maker_v2.summary (4, 5 s). Comprobar si ese reinicio ya llevaba el arreglo de los índices (87d2fcd, 11:54): si lo llevaba, no basta y conviene no esperar a la lectura de 24 h; propuesta: guardar en memoria esos resultados o calcularlos fuera del bucle. Parte puede ser del arranque. No consta que causaran la pérdida de RIVER."
+    },
+    {
+      "id": "a107",
+      "ts": "2026-12-23T13:55:05Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10_xp",
+      "moneda": "HOME-USD_UM_XPERP-310808",
+      "horas": 24,
+      "motivo": "HOME está subiendo con fuerza ahora mismo (de 0,0069 a 0,0079, un +14 % en hora y media, y un +5 % en los dos últimos minutos) y el stop de un corto se ejecutó a -10,25 %, cuando los aciertos suelen dejar un +0,1 %. Es el segundo golpe así en HOME en dos días (el 22-12 fue -12,5 %) y es la moneda en la que más pierde esta variante en 7 días (-5,60 € en 216 operaciones): 24 h sin abrir en ella. Solo en esta, la única que la ha operado en 24 h."
+    },
+    {
+      "id": "a108",
+      "ts": "2026-12-23T13:55:05Z",
+      "accion": "apuntar",
+      "objetivo": "laboratorio",
+      "motivo": "Los atascos del bucle no eran del arranque (sigue a a106): a las 13:54 UTC del 23-12, 425 atascos y 588 s parados en 1,9 h desde el reinicio de las 11:58 (cerca de un 9 % del tiempo), el peor de 3,4 s. Culpables: ledger.equity_series desde dashboard.build_state (152 veces, 195 s), ledger.round_trips desde market_maker_v2.capital_use (86, 111 s) y desde market_maker_v2.summary (55, 72 s), equity_series desde compare._start (15, 46 s) y ledger.fee_total desde dashboard.build_state (32, 42 s). Si ese reinicio ya llevaba los índices (87d2fcd; comprobarlo), no bastan. Propuesta: no esperar a la lectura de 24 h y guardar en memoria esos resultados o calcularlos fuera del bucle. No consta que causaran la pérdida de HOME."
     }
   ]
 }
