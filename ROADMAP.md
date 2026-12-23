@@ -116,7 +116,7 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
   por el movimiento acumulado en 30-60 min. Es un solo caso.
 - **Vigilante a106 y a108 (23-12):** atascos del bucle, ~9 % del tiempo parado entre las 11:58 y las 13:54 UTC (588 s), por `equity_series`,
   `round_trips` y `fee_total`. Es anterior a la caché de la curva de capital (desplegada sobre las 15:00), que solo quita la primera: en la
-  lectura del 24-12, comprobar si `round_trips` y `fee_total` siguen atascando y, si es así, guardarlos también en memoria. Lo hace Claude. **Hecho el 23-12 (noche):** `round_trips`, `fee_total` y `open_cost` también se guardan en memoria y solo leen lo nuevo; falta desplegar. Comprobar en la lectura del 24-12.
+  lectura del 24-12, comprobar si `round_trips` y `fee_total` siguen atascando y, si es así, guardarlos también en memoria. Lo hace Claude. **Hecho el 23-12 (noche):** `round_trips`, `fee_total` y `open_cost` también se guardan en memoria y solo leen lo nuevo; desplegado el 23-12. Comprobar en la lectura del 24-12.
 - **Posición de los minoristas (investigador 23-12, RESULTS §87, `posicion-minorista`):** no pasa. Quedan: (a) `posicion-filtro-euforia`
   (regla fijada), cuando s010, s011, s012 y s015 sumen ≥ 60 sucesos; (b) repetir la hipótesis B en 12-2027 con la misma regla
   (`python research/posicion_minorista.py bajar` y luego sin `bajar`); (c) el interés abierto de Binance `metrics`, sin probar.
