@@ -69,7 +69,9 @@ que lleva y sus cambios.
 
 ## Tareas pendientes (lista única)
 
-- **LP de un par que se mueve junto (23-12, §82):** stETH/ETH, cbBTC/WBTC o USDC/USDT con rango estrecho. Medir un año con `research/lp_historia.py` (idea `lp-par-correlado`).
+- ~~**LP de un par que se mueve junto (23-12, §82):** stETH/ETH, cbBTC/WBTC o USDC/USDT con rango estrecho. Medir un año con `research/lp_historia.py` (idea `lp-par-correlado`).~~ **Hecho (§88):** wstETH/WETH pasa, pero con +1 % al año en ETH; no es fuente de dinero.
+- **LP de dos dólares (23-12, §88, `lp-dolares`):** USDC/USDT con rango estrecho, rendimiento en dólares sin riesgo de precio; comparar con prestar USDC. Buscar el fondo con volumen y medir un año.
+- **Desenganches de cbETH y wstETH como aviso (23-12, §88):** cbETH llegó a 0,913 ETH en el año. Añadirlos a la señal de tensión de stETH (korea.py) si es barato leerlos.
 - ~~**LP sin recolocar o solo en calma (23-12, §81):** el LP ±20 % pierde −12 pp frente a HODL en un año de historia real; con ±30 % queda en tablas. Probar con el mismo historial: ±30/±50 % sin recolocar y ±20 % solo con volatilidad baja (idea `lp-ancho-sin-recolocar`). lp_wide y lp_hedged **no son candidatas a dinero real**; siguen en papel hasta el 12-02. También: `feeGrowthGlobal` como variable de volumen para el cerebro.~~ Probado en §82: no pasa ninguna.
 **Regla:** toda tarea que se proponga o se pida se apunta aquí en el mismo momento, aunque no se vaya a hacer ya. Al hacerla,
 se tacha aquí y se apunta en «Hecho recientemente». El investigador apunta aquí las suyas en cada PR, y el resumen diario de

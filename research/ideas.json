@@ -1310,8 +1310,8 @@
       "idea": "Fondo de liquidez de dos monedas que se mueven juntas (stETH/ETH, cbBTC/WBTC o USDC/USDT en Base o en otra red), con rango estrecho.",
       "regla": "Fijada el 23-12 antes de bajar datos. Fondos de Uniswap v3 en Base al 0,01 %: wstETH/WETH (0x20e068d7…) y cbETH/WETH (0xa9dafa44…). Un año (20-12-2025 a 20-12-2026), una lectura por hora, mismas cuentas que §81 (recolocar tras ≥ 1 h fuera: 3 transacciones; gas = 0,1 % del capital por transacción, como 0,10 $ sobre 100 $; cambio de monedas al 0,01 %). Valor medido en la moneda 1 del fondo. Rangos ±0,5 %, ±1 % y ±2 %. PASA un fondo si con ±1 % el LP supera a HODL en el año y en las dos mitades. Informativo: el resto de rangos y la rentabilidad anual sobre HODL.",
       "donde": "research/lp_historia.py",
-      "estado": "probando",
-      "resultado": null
+      "estado": "descartada",
+      "resultado": "§88: wstETH/WETH ±1 % PASA, pero solo +1,0 pp al año sobre HODL (medido en ETH; <1 € al año con 100 €). cbETH/WETH ±1 % no pasa (−0,05 pp en la 1.ª mitad). Rendimiento pequeño para quien ya tenga ETH, no una fuente de dinero."
     },
     {
       "id": "monedas-nuevas-desangre",
@@ -1398,6 +1398,17 @@
       "idea": "Los cortos tras un suceso de euforia (altas y prima de Corea, prima de Coinbase) ¿ganan más cuando además las cuentas pequeñas están muy largas en esa moneda?",
       "regla": "Fijada el 23-12-2026, antes de mirar. Con los sucesos cerrados en papel de s010, s011, s012 y s015 juntos, cuando haya ≥ 60. Dato: ratio largo/corto de cuentas de OKX de la moneda (API rubik, long-short-account-ratio-contract) del último día UTC cerrado antes de la entrada, dividido por su mediana de los 30 días anteriores. Dos grupos por la mediana de ese cociente entre los sucesos. PASA si la media neta por suceso del grupo alto supera a la del bajo en las dos mitades por fecha, con t ≥ 2 en la diferencia por días, y el grupo alto es > 0 con costes ×2. No cambia las variantes en marcha.",
       "donde": "—",
+      "estado": "pendiente",
+      "resultado": null
+    },
+    {
+      "id": "lp-dolares",
+      "fecha": "2026-12-23",
+      "familia": "liquidez",
+      "origen": "§88, pregunta 1: con dos monedas que se mueven juntas no hay pérdida impermanente; con dos dólares tampoco hay riesgo de precio",
+      "idea": "LP en un fondo de dos dólares (USDC/USDT o similar) con rango estrecho, en Base u otra red con volumen: rendimiento en dólares sin exposición al ETH. Comparar con prestar USDC (palanca 5: ~2,6-4 % al año).",
+      "regla": "Pendiente de fijar: medir un año con research/lp_historia.py y research/lp_pares.py; pasa si supera a quedarse en USDC (y al préstamo de USDC) en las dos mitades, con costes.",
+      "donde": "research/lp_pares.py",
       "estado": "pendiente",
       "resultado": null
     }

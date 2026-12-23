@@ -2239,3 +2239,27 @@ Fuera lo listado desde el 01-09-2025. Sin deslizamiento propio de cada moneda: 1
 idea. Con 100 € no caben 24 posiciones de 10 $ a 1×: aunque pasara, habría que reducir la cesta.
 
 Cuatro preguntas: en `ideas.json`. Queda la puerta `posicion-filtro-euforia` y repetir B en 12-2027 con la misma regla.
+
+## 88. LP en pares que se mueven juntos: wstETH/WETH y cbETH/WETH (23-12-2026) — `research/lp_pares.py`
+
+Regla fijada antes de bajar datos (idea `lp-par-correlado`). Fondos de Uniswap v3 en Base al 0,01 %, un año hora a hora
+(20-12-2025 a 20-12-2026), con las mismas cuentas que §81. El valor se mide en la moneda 1 del fondo (ETH), y el gas, como el
+0,1 % del capital por transacción. PASA un fondo si con ±1 % supera a HODL en el año y en las dos mitades.
+
+| Fondo | ±0,5 % | **±1 % (regla)** | ±2 % | Comisiones con ±1 % |
+|---|---|---|---|---|
+| wstETH/WETH | −0,4 pp (no) | **+1,0 pp al año; +0,4 y +0,4 en cada mitad: PASA** | +0,6 pp (pasa) | 2,4 % anual |
+| cbETH/WETH | +1,5 pp (pasa) | **+0,5 pp; −0,05 en la 1.ª mitad: no pasa** | −0,1 pp (no) | 2,0 % anual |
+
+**PASA wstETH/WETH, pero gana poco:** alrededor de un +1 % al año sobre HODL, medido en ETH. Con 100 € es menos de 1 € al año, y
+el capital sigue expuesto al precio del ETH, que este año bajó un 48 %. cbETH/WETH no pasa por muy poco. Ojo: cbETH llegó a
+0,913 ETH en el año (por debajo de su valor de ~1,11), un desenganche que el LP aguantó porque volvió.
+
+Conclusión: con monedas que se mueven juntas desaparece la pérdida impermanente, pero también casi toda la comisión. Es un
+rendimiento pequeño para quien ya tenga ETH, no una fuente de dinero.
+
+Cuatro preguntas: (1) **otra estrategia:** el mismo truco con dos dólares (USDC/USDT) daría el rendimiento en dólares, sin
+riesgo de precio. Se apunta como idea `lp-dolares`. (2) Los desenganches (cbETH a 0,913) son un suceso: vigilar el precio de
+cbETH/ETH y wstETH/ETH como aviso de tensión, igual que el de stETH que ya graba korea.py. (3) Un 1 % es poco de verdad con 100 €,
+pero con capital que se tenga en ETH de todos modos, es un 1 % extra. (4) Las comisiones dependen del volumen: repetir con cada
+año nuevo.
