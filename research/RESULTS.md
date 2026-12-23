@@ -2432,3 +2432,28 @@ moneda) y la **gestión tras el llenado** (cortar según los primeros segundos),
 grabadora; (2) el interés abierto de OKX no se graba: haría falta para AXIS, OL, PI y PROS (sin perpetuo en Binance); (3) son
 −226 $ en papel en 8 días entre 15 versiones; (4) repetir con más días de grabadora. 25 pruebas dentro de la regla y 10
 exploratorias: como no pasó ninguna, no hay nada que descontar.
+
+## 96. Los reinicios del laboratorio explican buena parte de las pérdidas de las microtransacciones (23-12-2026)
+
+Medido en la copia del 23-12 04:32 (`bk2`), con los 108 arranques que apunta la tabla `events`. Exploratorio: lo encontré mirando
+la auditoría (agente A), sin regla previa; es un fallo de la simulación, no una estrategia.
+
+- Solo el **2,9 %** de las operaciones (300 de 10.237) atraviesan un arranque, pero ahí está el **24,8 %** de las pérdidas
+  grandes (52 de 210). Media por operación: **−1,07 %** atravesando un arranque frente a −0,09 % el resto.
+- Por versión (total · en reinicios · sin reinicios): v10 −8,21 \$ · **−6,90** (14 operaciones) · −1,30 \$ (−0,030 % por
+  operación); **v10_xp −7,69 · −12,40 · +4,71 \$** (positiva sin reinicios); v10_kr −16,21 · −11,15 · −5,06; v4 −12,32 · −6,32 ·
+  −6,00. Las de stop cercano casi no se ven afectadas (v5 −0,20, v6 −0,42). Todas juntas: −49,6 \$ de −228,5 \$.
+
+**Por qué es un fallo:** con dinero real, la orden límite de cierre y el stop siguen puestos en OKX aunque el laboratorio se
+reinicie; en papel no existían durante el reinicio, y al volver se cerraba tarde, a lo que hubiera. Muchos reinicios eran
+despliegues.
+
+**Arreglo (23-12):** al arrancar, `reconcile_mm_gap` (app.py) recorre las velas de 1 min desde la última vez que la versión
+estaba viva (`<versión>.alive`) y aplica lo que habrían hecho esas órdenes en el exchange (objetivo atravesado → cierre maker;
+stop tocado → taker al stop o a la apertura si abrió más allá; en el mismo minuto, el stop; también empate y tiempo máximo).
+Kraken queda fuera (otra API de velas). No arregla lo de fondo: sin reinicios la v10 sigue en −0,03 % por operación (§95: las
+operaciones normales tampoco cubren costes); pero pone la familia v10 cerca del empate y la v10_xp en positivo.
+
+Cuatro preguntas: (1) cualquier estrategia con posiciones abiertas durante un reinicio tiene el mismo sesgo (sucesos, IBS,
+grid): revisar (se apunta); (2) no aplica; (3) es una quinta parte de toda la pérdida de las microtransacciones; (4) cuantos
+menos despliegues, menos sesgo: agruparlos.

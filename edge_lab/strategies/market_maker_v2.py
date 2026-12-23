@@ -24,6 +24,7 @@ Cambios de la v2 (fijados antes de probarla):
 from __future__ import annotations
 
 import logging
+import time
 from dataclasses import dataclass
 from typing import Callable
 
@@ -173,6 +174,8 @@ class MarketMakerV2:
         self.halted = bool(ledger.kv_get(f"{self.name}.halted", False))
         # pausa del vigilante (docs/autonomia.md §6): no abre operaciones nuevas, pero gestiona y cierra lo abierto
         self.paused = bool(ledger.kv_get(f"{self.name}.paused", False))
+        # última vez que el laboratorio estaba vivo y vigilando (para el reinicio: reconcile_gap)
+        self.alive_ts: float | None = ledger.kv_get(f"{self.name}.alive", None)
         self.last_prices: dict[str, float] = {}
         # velas de 1 min para el freno de volatilidad: {moneda: {inicio: (máximo, mínimo)}} y cuándo se bajaron
         self.bars: dict[str, dict[int, tuple[float, float]]] = {}
@@ -244,6 +247,7 @@ class MarketMakerV2:
         return self.scanner.specs.get(inst, {"tick": 0.0, "ct": 1.0})
 
     def _save(self) -> None:
+        self.ledger.kv_set(f"{self.name}.alive", time.time())
         self.ledger.kv_set(f"{self.name}.inv", self.inv)
         self.ledger.kv_set(f"{self.name}.counters", self.counters)
         self.ledger.save_account(self.account)
@@ -410,6 +414,50 @@ class MarketMakerV2:
         else:
             self._close_trip(inst, o.px, ts, fee, "maker-empate" if self.inv.get(inst, {}).get("even") else "maker")
         self._dirty = True
+
+    def reconcile_gap(self, inst: str, bars: list[tuple[int, float, float, float, float]], now: float) -> str | None:
+        """Tras un reinicio (23-12-2026, RESULTS §96): lo que habrían hecho en el exchange las órdenes de una posición
+        abierta mientras el laboratorio estaba caído. Con dinero real el cierre límite y el stop siguen puestos en OKX;
+        en papel no existían, y el 25 % de las pérdidas grandes atravesaban un reinicio. `bars` son velas de 1 min
+        cerradas (inicio, apertura, máximo, mínimo, cierre). Si en el mismo minuto se tocan el objetivo y el stop, cuenta
+        el stop (lo prudente); el objetivo solo si el precio lo atraviesa. Devuelve cómo se cerró, o None."""
+        inv = self.inv.get(inst)
+        pos = self.account.positions.get(inst, 0.0)
+        if not inv or not pos:
+            return None
+        cfg = self._exit_cfg(inst)
+        long = pos > 0
+        since = max(inv["entry_ts"], self.alive_ts or 0.0)
+        entry = inv["entry_px"]
+        f = 2.5 * self.maker_fee
+        even = entry * (1 + f) if long else entry * (1 - f)
+        stop = entry * (1 - cfg.stop_bp / 1e4) if long else entry * (1 + cfg.stop_bp / 1e4)
+        for t, o, h, lo, c in sorted(bars):
+            if t + 60 <= since or t + 60 > now:
+                continue
+            target = inv["target"]
+            if cfg.breakeven_after_secs is not None and t - inv["entry_ts"] > cfg.breakeven_after_secs:
+                target = min(target, even) if long else max(target, even)
+            if (lo <= stop) if long else (h >= stop):
+                px = min(stop, o) if long else max(stop, o)  # si abrió más allá del stop, a la apertura
+                how = "stop-reinicio"
+                fee_rate, liq = self.taker_fee, "taker"
+            elif (h > target) if long else (lo < target):
+                px, how, fee_rate, liq = target, "reinicio", self.maker_fee, "maker"
+            elif t + 60 - inv["entry_ts"] > cfg.max_hold_secs:
+                px, how, fee_rate, liq = c, "timeout-reinicio", self.taker_fee, "taker"
+            else:
+                continue
+            side = "sell" if long else "buy"
+            ts = float(t + 60)
+            self.orders.get(inst, {}).clear()
+            fee = self.account.apply_fill(side, inst, abs(pos), px, fee_rate)
+            self.ledger.record_fill(self.name, inst, side, abs(pos), px, fee, liq, ts, note=how)
+            self._close_trip(inst, px, ts, fee, f"{liq}-{how}")
+            self._count(f"reinicio.{how}")
+            self._dirty = True
+            return how
+        return None
 
     def _taker_close(self, inst: str, q, now: float, reason: str) -> None:
         pos = self.account.positions.get(inst, 0.0)

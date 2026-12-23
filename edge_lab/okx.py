@@ -92,6 +92,26 @@ class OkxRest:
         data = await self.get("/api/v5/market/candles", {"instId": inst, "bar": "1m", "limit": str(min(n, 300))})
         return [(int(c[0]) // 1000, float(c[2]), float(c[3])) for c in data]
 
+    async def history_minutes(self, inst: str, since: float, until: float) -> list[tuple[int, float, float, float, float]]:
+        """Velas de 1 min cerradas entre `since` y `until` (s): (inicio, apertura, máximo, mínimo, cierre), de antigua a
+        reciente. Como mucho 24 h hacia atrás (para el reinicio de las microtransacciones)."""
+        since = max(since, until - 86400)
+        out: dict[int, tuple] = {}
+        after = int(until * 1000)
+        for _ in range(20):
+            data = await self.get("/api/v5/market/history-candles", {"instId": inst, "bar": "1m", "limit": "100",
+                                                                     "after": str(after)})
+            if not data:
+                break
+            for c in data:
+                t = int(c[0]) // 1000
+                if since - 60 < t and t + 60 <= until:
+                    out[t] = (t, float(c[1]), float(c[2]), float(c[3]), float(c[4]))
+            after = int(data[-1][0])
+            if after / 1000 <= since:
+                break
+        return sorted(out.values())
+
     async def daily_candles(self, inst: str, n: int = 30) -> list[tuple[int, float, float, float, float, bool]]:
         """Últimas velas diarias UTC (ts, apertura, máximo, mínimo, cierre, cerrada), de antigua a reciente.
 

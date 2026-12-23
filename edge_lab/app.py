@@ -931,6 +931,26 @@ class App:
                 self.notifier(f"⚠️ {msg}")
             await asyncio.sleep(3600)
 
+    async def reconcile_mm_gap(self) -> None:
+        """Microtransacciones tras un reinicio (RESULTS §96): lo que habrían hecho en OKX el cierre y el stop de cada
+        posición abierta mientras el laboratorio estaba caído (velas de 1 min). Kraken no: otra API de velas."""
+        now = time.time()
+        pairs = [(s, self.rest) for s in (self.mm2, self.mm3, self.mm4, self.mm5, self.mm6, self.mm7, self.mm8, self.mm9,
+                                          self.mm10, self.mm11, self.mm12, self.mma)]
+        pairs += [(self.mm10xp, self.xp_rest), (self.mm10spot, self.xp_rest)]
+        for s, rest in pairs:
+            for inst in list(s.inv):
+                try:
+                    since = max(s.inv[inst]["entry_ts"], s.alive_ts or 0.0)
+                    bars = await rest.history_minutes(inst, since, now)
+                    how = s.reconcile_gap(inst, bars, now)
+                    if how:
+                        self.ledger.event("info", s.name, f"reinicio: {inst} cerrada como en el exchange ({how}, "
+                                          f"{len(bars)} min mirados)", now)
+                except Exception:  # noqa: BLE001
+                    log.exception("[%s] no se pudo reconciliar %s tras el reinicio", s.name, inst)
+            s._save()
+
     async def run(self, duration: float | None = None) -> None:
         self.ledger.event("info", "app", f"laboratorio iniciado (datos: {self.s.feed_mode})")
         self.notifier("🧪 edge-lab iniciado")
@@ -944,6 +964,7 @@ class App:
                 log.info("vigilante: %d pausas por moneda vigentes repuestas tras el arranque", n)
         except Exception:  # noqa: BLE001
             log.exception("no se pudo apuntar el arranque")
+        await self.reconcile_mm_gap()
         from .loopwatch import LoopWatch
         self.loopwatch = LoopWatch(self.ledger)
         tasks = [
