@@ -1497,7 +1497,18 @@
       "idea": "Probar con dos meses de historia de OKX que nadie ha mirado (octubre y noviembre de 2026) las tres formas de entrar que salieron positivas en la rejilla de diciembre.",
       "regla": "Fijada el 24-12 antes de bajar ningún dato de octubre o noviembre. Simulador research/mm_replay (llenado 'tick' exacto con operaciones y libro L2 de OKX), salida de la v10 sin cambios, comisiones 0,02 % maker y 0,05 % taker. Universo: las monedas de la grabadora del 15 al 22-12 o que operó alguna versión (copia bk2), si tenían perpetuo USDT activo ese día; el escáner (≥ 12 pb dejando un tick, ≥ 5 M$ de volumen en 24 h según velas de 1 min) se aplica dentro del simulador (sesgo conocido: universo elegido con información de diciembre). 4 fases del escáner (0, 15, 30 y 45 s), promediadas. K = 4 políticas: v10 (control), (a) spread ≥ 12 pb + 2·σ de 60 s, (b) spread ≥ 16 pb + freno 30 min ≥ 10 %, (c) las dos. PASA una política si: neto medio por operación > 0 en octubre y en noviembre; > 0 también con comisiones ×1,5 en los dos meses; t ≥ 2,5 de la media diaria (61 días) del neto; ≥ 300 operaciones por mes (media de las fases); y mejor que la v10 en los dos meses. Si pasa, se propone como versión nueva en papel (sin tocar las que están en marcha).",
       "donde": "research/mm_replay/ · RESULTS",
-      "estado": "probando",
+      "estado": "probada",
+      "resultado": "24-12: no pasa ninguna (RESULTS §99). (a) ≥ 12 pb + 2·σ60s: +0,243 % (oct) y +0,151 % (nov) por operación, t 6,3, positiva con ×1,5 y en las 4 fases, mitad de sustos; falla solo por operaciones (72 y 322 por mes). La v10 pierde también en oct-nov. Pasa a papel como v13 (mm-v13-papel)."
+    },
+    {
+      "id": "mm-v13-papel",
+      "fecha": "2026-12-24",
+      "familia": "microtransacciones",
+      "origen": "RESULTS §98-§99 (simulador y octubre-noviembre)",
+      "idea": "La v13 en papel: la v10 que solo abre si el spread que queda es ≥ 12 pb + 2 veces la desviación típica de los cambios de 1 s del precio medio en los últimos 60 s.",
+      "regla": "Fijada el 24-12 antes de desplegar. 30 días desde el despliegue (revisión 23-01-2027). PASA si: neto medio por operación > 0; t ≥ 2 de la media por día (días con operaciones); ≥ 150 operaciones; mejor que la v10 en el mismo periodo; y sin AKE sigue > 0. Si pasa, candidata a la escalera de dinero real según el README; si no, se apunta la revelación y se sigue con el simulador (más monedas, Kraken, X-Perps).",
+      "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV13) · RESULTS §99",
+      "estado": "papel",
       "resultado": null
     }
   ]

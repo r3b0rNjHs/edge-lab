@@ -36,12 +36,14 @@ def features(a: np.ndarray):
     hi[k], lo[k], vq[k] = a[:, 1], a[:, 2], a[:, 3]
 
     def roll(w):
-        out = np.full(M, np.nan)
-        for m in range(1, M):
-            s = max(0, m - w)
-            h, l = np.nanmax(hi[s:m]) if np.any(~np.isnan(hi[s:m])) else np.nan, np.nanmin(lo[s:m]) if np.any(~np.isnan(lo[s:m])) else np.nan
-            if h == h and l == l and l > 0:
-                out[m] = h / l - 1
+        """out[m] = máx(hi[m−w:m]) / mín(lo[m−w:m]) − 1 (solo velas ya cerradas antes de m)."""
+        from numpy.lib.stride_tricks import sliding_window_view
+        H = np.concatenate([np.full(w, -np.inf), np.where(np.isnan(hi), -np.inf, hi)])
+        Lo = np.concatenate([np.full(w, np.inf), np.where(np.isnan(lo), np.inf, lo)])
+        mh = sliding_window_view(H, w).max(axis=1)[:M]  # ventana [m−w, m) en índices originales
+        ml = sliding_window_view(Lo, w).min(axis=1)[:M]
+        with np.errstate(all="ignore"):
+            out = np.where(np.isfinite(mh) & np.isfinite(ml) & (ml > 0), mh / ml - 1, np.nan)
         return out
     cs = np.concatenate([[0.0], np.cumsum(vq)])
     mm = np.arange(M)

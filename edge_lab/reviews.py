@@ -50,6 +50,8 @@ REVIEWS: list[tuple[date, str, str]] = [
      "ideas.json, mm-v12-freno)", "python -m edge_lab analizar market_maker_v12 · y comparar con la v10"),
     (date(2027, 1, 22), "🔀 Arbitraje (30 días desde el 2.º reinicio, 23-12, con el control de retraso de los datos)",
      "python -m edge_lab analizar arbitrage"),
+    (date(2027, 1, 23), "🔁 Microtransacciones v13: la v10 con spread según la volatilidad (30 días; regla fijada el 24-12 "
+     "en ideas.json, mm-v13-papel)", "python -m edge_lab analizar market_maker_v13 · y comparar con la v10"),
     (date(2027, 1, 23), "🌙 Hora mágica (40 días)", "python -m edge_lab analizar night_hour"),
     (date(2027, 2, 12), "⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días)",
      "python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid"),

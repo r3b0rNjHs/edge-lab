@@ -24,6 +24,7 @@ Cambios de la v2 (fijados antes de probarla):
 from __future__ import annotations
 
 import logging
+import math
 import time
 from dataclasses import dataclass
 from typing import Callable
@@ -63,6 +64,11 @@ class MMv2Config:
     # tuvo un rango (máximo/mínimo − 1) ≥ vol_brake_range. 0 = sin freno
     vol_brake_range: float = 0.0
     vol_brake_secs: float = 1800.0
+    # spread exigido según la volatilidad (v13, RESULTS §98-§99): solo abre si el spread que queda dejando un tick a cada
+    # lado es ≥ min_inner_bp + vol_widen_k · σ, con σ la desviación típica de los cambios de 1 s del precio medio (en pb)
+    # en los últimos vol_secs segundos. 0 = sin esta regla
+    vol_widen_k: float = 0.0
+    vol_secs: int = 60
 
 
 def inner_spread_bp(bid: float, ask: float, tick: float) -> float:
@@ -180,6 +186,8 @@ class MarketMakerV2:
         # velas de 1 min para el freno de volatilidad: {moneda: {inicio: (máximo, mínimo)}} y cuándo se bajaron
         self.bars: dict[str, dict[int, tuple[float, float]]] = {}
         self.bars_ts: dict[str, float] = {}
+        # precio medio de cada segundo para la σ de la v13: {moneda: (último segundo, [medios])}
+        self.mids: dict[str, tuple[int, list[float]]] = {}
         self._dirty = False
         state.subscribe_trades(self.on_trade)
 
@@ -203,6 +211,44 @@ class MarketMakerV2:
             if m - self.cfg.vol_brake_secs <= k < m and lo > 0 and h / lo - 1 >= r:
                 return "agitada"
         return None
+
+    # --- spread según la volatilidad (v13) ---------------------------------------------
+    def note_mid(self, inst: str, mid: float, now: float) -> None:
+        """Apunta el precio medio de este segundo; los segundos sin dato repiten el último (como la grabadora)."""
+        if self.cfg.vol_widen_k <= 0 or mid <= 0:
+            return
+        sec = int(now)
+        last, xs = self.mids.get(inst, (sec - 1, []))
+        if sec <= last and xs:
+            xs[-1] = mid
+        else:
+            gap = sec - last - 1
+            if xs and 0 < gap:
+                xs.extend([xs[-1]] * min(gap, self.cfg.vol_secs + 1))
+            xs.append(mid)
+        del xs[: max(0, len(xs) - self.cfg.vol_secs - 1)]
+        self.mids[inst] = (sec, xs)
+
+    def vol_bp(self, inst: str, now: float) -> float | None:
+        """σ de los cambios de 1 s del precio medio en los últimos vol_secs (pb); None si no hay datos suficientes."""
+        last, xs = self.mids.get(inst, (0, []))
+        if now - last > 5 or len(xs) < self.cfg.vol_secs // 2 + 1:
+            return None
+        r = [math.log(b / a) * 1e4 for a, b in zip(xs, xs[1:]) if a > 0 and b > 0]
+        if not r:
+            return None
+        m = sum(r) / len(r)
+        return math.sqrt(max(0.0, sum(x * x for x in r) / len(r) - m * m))
+
+    def too_narrow(self, inst: str, inner_bp: float, now: float) -> str | None:
+        """Motivo para no abrir por spread corto frente a la volatilidad (None = puede abrir)."""
+        k = self.cfg.vol_widen_k
+        if k <= 0:
+            return None
+        sg = self.vol_bp(inst, now)
+        if sg is None:
+            return "sin-datos-vol"
+        return "spread-vol" if inner_bp < self.cfg.min_inner_bp + k * sg else None
 
     # --- utilidades ------------------------------------------------------------
     def wanted(self) -> set[str]:
@@ -285,6 +331,7 @@ class MarketMakerV2:
                     orders.clear()
                 continue
             self.last_prices[inst] = q.mid
+            self.note_mid(inst, q.mid, now)
             pos = self.account.positions.get(inst, 0.0)
             if pos == 0:
                 self._quote_flat(inst, q, orders, now)
@@ -301,7 +348,7 @@ class MarketMakerV2:
         if not ok:
             orders.clear()
             return
-        why = self.braked(inst, now)
+        why = self.braked(inst, now) or self.too_narrow(inst, inner_spread_bp(q.bid, q.ask, tick), now)
         if why:
             orders.clear()
             self._count(f"brake_secs.{why}")
@@ -749,6 +796,23 @@ class MarketMakerV12(MarketMakerV10):
     SUBTITLE = "La v10 con freno de volatilidad: no entra si algún minuto de la última media hora se movió un 3 % o más"
     DEFAULT_CFG = MMv2Config(stop_bp=1000.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0,
                              size_by_active=True, vol_brake_range=0.03, vol_brake_secs=1800.0)
+
+
+class MarketMakerV13(MarketMakerV10):
+    """Microtransacciones v13 (24-12-2026, idea mm-sim-historia): la v10 exigiendo más spread cuando la moneda se agita.
+
+    RESULTS §98-§99: con el simulador y el historial completo de OKX (cada operación y el libro), de 46 formas de entrar
+    solo sale bien exigir un spread ≥ 12 pb + 2·σ de los últimos 60 s. En octubre y noviembre de 2026, meses que nadie
+    había mirado y con la regla fijada antes: +0,243 % y +0,151 % por operación (v10: −0,120 % y −0,008 %), positiva con
+    comisiones ×1,5 y en las 4 fases, t 6,3, la mitad de sustos; no pasa porque opera poco (72 y 322 por mes). Se mide
+    hacia delante en papel. Todo lo demás igual que la v10, que no se toca.
+    """
+
+    name = "market_maker_v13"
+    TITLE = "🔁 Microtransacciones v13"
+    SUBTITLE = "La v10 exigiendo más spread cuando la moneda se agita (≥ 0,12 % + 2 veces su volatilidad del último minuto)"
+    DEFAULT_CFG = MMv2Config(stop_bp=1000.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0,
+                             size_by_active=True, vol_widen_k=2.0, vol_secs=60)
 
 
 SPOT_CFG = XPERP_CFG

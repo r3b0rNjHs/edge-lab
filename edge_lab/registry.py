@@ -60,6 +60,7 @@ CREATED: dict[str, tuple[str, str]] = {
     "market_maker_v10_xp": ("2026-12-18 22:00", "gemelo de la v10 en las X-Perps de OKX Europe (idea mm-v10-xperps)"),
     "market_maker_v10_kr": ("2026-12-19 01:00", "gemelo de la v10 en los perpetuos de Kraken (idea mm-v10-kraken)"),
     "market_maker_v12": ("2026-12-20 22:00", "v10 con freno de volatilidad: 3 % en 30 min (idea mm-v12-freno, RESULTS §55)"),
+    "market_maker_v13": ("2026-12-24 12:00", "v10 con spread ≥ 12 pb + 2·σ de 60 s (idea mm-sim-historia, RESULTS §98-§99)"),
     "market_maker_v11": ("2026-12-19 00:00", "v10 con spread ≥ 0,10 % (idea mm-v11-spread-10)"),
     "market_maker_v10_spot": ("2026-12-19 00:00", "gemelo de la v10 en el contado de OKX Europe; comisiones prudentes 0,10/0,15 % hasta confirmarlas (idea mm-v10-spot-eea)"),
 }

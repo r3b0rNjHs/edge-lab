@@ -2523,3 +2523,28 @@ normal pero entran más sustos. El tamaño no cambia el % por operación.
 Cuatro preguntas: (1) las tres candidatas se prueban con dos meses de historia de OKX que nadie ha mirado (regla en
 `mm-sim-historia`); (2) que el escáner grabe lo que mira cada minuto (`scanner_1m`), porque es lo único que no se descarga
 después; (3) el margen: +0,10 % por operación normal frente a −8,3 % por susto, se empata con 1,25 % de sustos; (4) sí: con más meses.
+
+## 99. Las tres candidatas del simulador con octubre y noviembre de 2026 (regla fijada antes; 24-12-2026) — `research/mm_replay/HISTORIA.md`
+
+Idea `mm-sim-historia`, regla escrita y subida antes de bajar ningún dato. Historial completo de OKX (cada operación y el libro
+L2, llenado exacto), salida de la v10, comisiones 0,02/0,05 %, 81 perpetuos, 4 fases del escáner, días encadenados.
+
+| política | oct ops/fase | oct neto/op | nov ops/fase | nov neto/op | t media diaria | falla |
+|---|---|---|---|---|---|---|
+| v10 (control) | 820 | −0,120 % | 1.618 | −0,008 % | −2,22 | neto, ×1,5, t |
+| **(a) ≥ 12 pb + 2·σ60s** | 72 | **+0,243 %** | 322 | **+0,151 %** | **6,29** | solo ≥ 300 ops/mes |
+| (b) ≥ 16 pb + freno 30 min ≥ 10 % | 108 | +0,046 % | 398 | +0,145 % | −0,86 | t y ops |
+| (c) las dos | 37 | +0,197 % | 227 | +0,176 % | 5,32 | solo ops |
+
+**No pasa ninguna** (la regla no se cambia), pero (a) y (c) cumplen todo menos el mínimo de operaciones: positivas en los 2 meses ×
+4 fases, también con comisiones ×1,5, mejores que la v10 y con la mitad de sustos (0,8-1,0 % frente a 2,1 %). **La v10 pierde
+también en octubre y noviembre:** lo de diciembre no fue mala suerte, la v10 no tiene ventaja.
+
+Avisos: AKE es la moneda que más opera y gana +0,28-0,30 % por operación; sin ella siguen positivas, pero noviembre baja a
++0,06-0,07 %. BTC y ETH fuera del universo (su spread no llega a 12 pb). En esos meses los ticks eran 10-100 veces mayores en 20
+monedas: corregido (la primera corrida, errónea, se descartó). Sesgos que quedan: universo elegido con información de diciembre;
+llenado de papel optimista en ticks gruesos; sin funding.
+
+**Decisión:** la v13 (= (a)) en papel desde el 24-12, con regla fijada para medirla hacia delante (`mm-v13-papel`). Cuatro
+preguntas: (1) la σ de 1 s puede servir de freno a otras estrategias de entrada rápida; (2) es una variable para el cerebro; (3)
+opera poco: con más monedas o más exchanges (Kraken, X-Perps) se multiplica; (4) los ticks y spreads cambian: medirlo cada mes.

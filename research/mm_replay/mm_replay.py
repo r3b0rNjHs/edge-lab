@@ -69,6 +69,7 @@ class Policy:
     # volatilidad
     vol_secs: int = 60  # ventana de la volatilidad de 1 s (precio medio)
     vol_widen_k: float = 0.0  # spread mínimo = min_inner_bp + k · σ(1 s en bp)
+    vol_base_bp: float | None = None  # si se da: spread mínimo = máx(min_inner_bp, vol_base_bp + k·σ)
     pause_range: float = 0.0  # no abre si (máx/mín − 1) del precio medio en pause_secs ≥ pause_range (0 = no)
     pause_secs: int = 1800
     # freno por moneda nerviosa con velas de 1 min de OKX (Sim(ext=…), research/candles.py): no abre si el rango
@@ -274,11 +275,12 @@ class Result:
 class Sim:
     def __init__(self, ds: Dataset, pol: Policy, start_ts: float | None = None, end_ts: float | None = None,
                  pauses: list[tuple[float, str, float | None]] = (), down: list[tuple[float, float]] = (),
-                 ext: dict | None = None):
+                 ext: dict | None = None, vol_from_ext: bool = False):
         """pauses: (cuándo, moneda, hasta | None = quitar la pausa), como «pausar_moneda» del vigilante (usa el
         cooldown). down: intervalos con el laboratorio caído (ni cotiza, ni vigila, ni se ejecuta nada)."""
         self.ds, self.p = ds, pol
         self.ext = ext or {}
+        self.vol_from_ext = vol_from_ext  # volumen de 24 h del escáner con velas de 1 min (ext[inst][3])
         self.pauses = sorted(pauses, key=lambda x: x[0])
         self.down = [(int(a) - ds.t0, int(b) - ds.t0) for a, b in down]
         self.start_i = 0 if start_ts is None else max(0, int(start_ts) - ds.t0)
@@ -295,6 +297,19 @@ class Sim:
         self.mid_now: dict[str, float] = {}
         if pol.fill_mode == "tick" and any(d.tt is None for d in ds.insts.values() if d.n.sum() > 0):
             raise ValueError("fill_mode='tick' necesita la tabla trades_tick; usa 'agg' o 'agg_pes'")
+        self._prep()
+
+    def set_dataset(self, ds: "Dataset") -> None:
+        """Encadena otro tramo (p. ej. el día siguiente) conservando posiciones, órdenes, pausas y la cuenta."""
+        self.ds = ds
+        for i in ds.insts:
+            self.orders.setdefault(i, {})
+        self.start_i, self.end_i = 0, ds.T
+        self.down = []
+        self._prep()
+
+    def _prep(self) -> None:
+        ds, pol = self.ds, self.p
         # volatilidad y rango del precio medio (para vol_widen y pause)
         self._mid = {i: (d.bid + d.ask) / 2 for i, d in ds.insts.items()}
         if pol.vol_widen_k > 0:
@@ -358,7 +373,8 @@ class Sim:
                 continue
             if (ds.t0 + i) % p.scan_secs == p.scan_phase % p.scan_secs or i == self.start_i:
                 self._scan(i)
-            active = sorted(set(self.selected) | set(self.pos) | {k for k, o in self.orders.items() if o})
+            active = sorted(x for x in set(self.selected) | set(self.pos) | {k for k, o in self.orders.items() if o}
+                            if x in ds.insts)  # al encadenar días, una moneda puede faltar ese día
             if not active:
                 # nada que hacer hasta el próximo escaneo (o la próxima pausa): salto
                 nxt = i + 1 + ((p.scan_phase - (ds.t0 + i + 1)) % p.scan_secs)
@@ -412,8 +428,14 @@ class Sim:
             if not (b == b) or b <= 0 or a <= b:
                 continue
             inner = inner_spread_bp(b, a, d.tick)
-            if inner >= p.min_inner_bp and d.vol24[li] >= p.min_volume_usd:
-                ok.append((-d.vol24[li], inst))
+            if self.vol_from_ext:
+                e = self.ext.get(inst)
+                m = (self.ds.t0 + i) // 60 - e[0] if e else -1
+                vol = e[3][m] if e and 0 <= m < len(e[3]) else 0.0
+            else:
+                vol = d.vol24[li]
+            if inner >= p.min_inner_bp and vol >= p.min_volume_usd:
+                ok.append((-vol, inst))
         ok.sort()
         self.selected = [x[1] for x in ok[: p.max_instruments]]
 
@@ -429,7 +451,8 @@ class Sim:
         need = p.min_inner_bp
         if p.vol_widen_k > 0:
             sg = self._sig[inst][i]
-            need += p.vol_widen_k * (sg if sg == sg else 0.0)
+            extra = p.vol_widen_k * (sg if sg == sg else 0.0)
+            need = max(p.min_inner_bp, p.vol_base_bp + extra) if p.vol_base_bp is not None else need + extra
         ok = (not self.halted and inst in self.selected and tick > 0 and now >= self.cooldown.get(inst, 0)
               and need <= inner <= p.max_inner_bp)
         if ok and p.pause_range > 0:
