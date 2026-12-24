@@ -1495,8 +1495,10 @@
       "familia": "cestas",
       "idea": "Territorio nuevo: la moneda «billete de lotería». Quien busca multiplicar compra las monedas que más se mueven y las paga caras (en bolsa, efecto MAX y baja volatilidad). La cola que arruinó el corto de una sola moneda (§83) se reparte aquí entre una docena, con menos dinero en las más movidas: largo las tranquilas, corto las nerviosas.",
       "regla": "Fijada el 24-12-2026 (tarde), antes de bajar datos. Perpetuos USDT de Binance con los retirados (sin acciones: solo lo listado antes del 01-09-2025), cada lunes a las 00:00 UTC desde 2020-10-05 hasta 2026-11-23; universo: los 60 con más volumen medio de los 30 días anteriores (≥ 30 días de historia; si hay menos de 60, los que haya, mínimo 25). Todo se calcula con velas cerradas hasta el domingo. Una semana, funding real, 10 pb por lado sobre la rotación (×1) y 20 (×2). Señal: desviación típica de los rendimientos diarios de 30 días. Largo el 20 % más tranquilo, corto el 20 % más nervioso; dentro de cada pata, peso ∝ 1/volatilidad. Pata larga = 1; pata corta = beta de la larga / beta de la corta (betas con BTC a 30 días, limitado entre 0,25 y 1), para no apostar a que baja el mercado. PASA si la media semanal neta es > 0 en las dos mitades (hasta 2023-12 y desde 2024-01) a ×1 y a ×2, t ≥ 2,3 en el total (dos hipótesis en la tanda), > 0 en las últimas 52 semanas, y > 0 sin las 10 mejores semanas. Se mira una sola configuración. Si pasa: versión nueva en papel, no dinero real. Aviso: §87 vio 2022-2026 con otra señal; no se ha mirado la volatilidad.",
-      "estado": "probando",
-      "origen": "investigador"
+      "estado": "descartada",
+      "origen": "investigador",
+      "resultado": "NO PASA (RESULTS §102): +0,39 % neto por semana (321 semanas, t 0,78), mitades +0,08 y +0,73 % (la primera −0,02 % a ×2), últimas 52 semanas +0,29 %, sin las 10 mejores −0,29 %. En precio gana +0,96 % por semana, pero el funding cuesta 0,48 % (1,49 % en el último año). Cuatro preguntas: (1) sí, como control de cualquier corto de monedas nerviosas; (2) la volatilidad no dice hacia dónde, sí el riesgo: en el 20 % más nervioso, 1 de cada 85 monedas-semana se dobla o más; (3) no es poco dinero: es que la peor semana quita un 59 %; (4) el funding en contra crece cada año, así que empeora.",
+      "donde": "research/RESULTS.md §102 · research/cestas.py"
     },
     {
       "id": "cesta-corta-alts",
@@ -1504,8 +1506,10 @@
       "familia": "cestas",
       "idea": "Darle la vuelta a §83: la moneda típica se desangra frente a BTC, pero en un corto suelto manda la cola. Corto de TODA la cesta de monedas alternativas contra BTC, repartido y con menos dinero en las más movidas, y solo mientras la cesta ya va perdiendo frente a BTC (fuera cuando es temporada de alternativas).",
       "regla": "Fijada el 24-12-2026 (tarde), antes de bajar datos. Perpetuos USDT de Binance con los retirados (sin acciones: solo lo listado antes del 01-09-2025), cada lunes a las 00:00 UTC desde 2020-10-05 hasta 2026-11-23; universo: los 60 con más volumen medio de los 30 días anteriores (≥ 30 días de historia; si hay menos de 60, los que haya, mínimo 25). Todo se calcula con velas cerradas hasta el domingo. Una semana, funding real, 10 pb por lado sobre la rotación (×1) y 20 (×2). Cesta: el universo sin BTC, peso ∝ 1/volatilidad de 30 días, suma 1, en corto; largo 1 en BTC. Índice cesta/BTC: producto semanal de (1 + rendimiento de la cesta)/(1 + rendimiento de BTC). Se entra solo si el índice está por debajo de su media de las 8 semanas anteriores (incluida la última cerrada); si no, sin posición (la semana cuenta 0). La primera media se forma con las 8 primeras semanas. PASA si la media semanal neta es > 0 en las dos mitades (hasta 2023-12 y desde 2024-01) a ×1 y a ×2, t ≥ 2,3 en el total (dos hipótesis en la tanda), > 0 en las últimas 52 semanas, y > 0 sin las 10 mejores semanas. Se mira una sola configuración. Si pasa: versión nueva en papel, no dinero real. Aviso: §83 y §87 ya enseñaron que las alternativas caen frente a BTC en 2022-2026, así que el signo no es una sorpresa: lo nuevo es la cesta, los pesos, la tendencia y 2020-2021. Además tiene que ganar por semana dentro más que la misma cesta en las semanas de fuera (si no, la tendencia no aporta).",
-      "estado": "probando",
-      "origen": "investigador"
+      "estado": "descartada",
+      "origen": "investigador",
+      "resultado": "NO PASA (RESULTS §102): +0,06 % neto por semana (321 semanas, t 0,21), mitades −0,06 y +0,20 %, últimas 52 semanas −0,27 %. La tendencia no aporta: dentro (196 semanas) +0,15 %, fuera (125) +0,23 %. Siempre dentro, +0,18 % (t 0,47): gana desde 2024 (+0,74 %) y pierde antes (−0,32 %; en 2021, −3,31 % por semana). Cuatro preguntas: (1) sirve de cobertura para quien tenga monedas alternativas, que nosotros no; (2) el índice cesta/BTC como dato de régimen no separó semanas buenas de malas; (3) aunque se escale, pierde un 66 % en su peor racha; (4) sí cambia: depende de si hay temporada de alternativas, y no la vemos venir. Repetir en 12-2027.",
+      "donde": "research/RESULTS.md §102 · research/cestas.py"
     },
     {
       "id": "cesta-nerviosas-baratas",
@@ -1513,8 +1517,10 @@
       "familia": "cestas",
       "idea": "Ataca el porqué de `cesta-baja-volatilidad`: el precio daba +0,96 % por semana, pero el funding que pagan los cortos se llevaba la mitad. El corto solo en monedas nerviosas donde NO hay cola para ponerse corto (funding de los 7 días anteriores ≥ 0).",
       "regla": "Fijada el 24-12-2026 (tarde), DESPUÉS de ver `cesta-baja-volatilidad` en los mismos datos (solo el resumen por periodos, no qué monedas ni qué semanas) y antes de calcular nada con el funding previo. Todo igual que en aquella (universo, semanas, pesos, betas, costes), salvo la pata corta: del 20 % más nervioso, solo las monedas con suma de funding ≥ 0 en los 7 días anteriores al lunes; si quedan menos de 3, esa semana fuera (cuenta 0). PASA si la media semanal neta es > 0 en las dos mitades (hasta 2023-12 y desde 2024-01) a ×1 y ×2, t ≥ 2,4 en el total (tres hipótesis en la tanda), > 0 en las últimas 52 semanas, > 0 sin las 10 mejores semanas y mayor que `cesta-baja-volatilidad` en las dos mitades. Al ser una idea sacada de los mismos datos, aunque pase solo da derecho a una versión en papel.",
-      "estado": "probando",
-      "origen": "investigador"
+      "estado": "descartada",
+      "origen": "investigador",
+      "resultado": "NO PASA (RESULTS §102): +0,35 % neto por semana (321 semanas, 304 dentro, t 0,55), mitades +0,38 y +0,31 %, últimas 52 semanas −0,71 %, sin las 10 mejores −0,46 %. Quita el coste del funding (−0,02 %) y con él la ganancia en precio: las monedas con funding en contra son las que más caen. Una sola moneda (AIN, 26-10-2026, ×7,6 en una semana) costó más que toda la cuenta. Cuatro preguntas: (1) no; (2) sí: el funding negativo marca las que más caen, pero ya lo cobra; (3) no es cuestión de tamaño; (4) empeora en el último año.",
+      "donde": "research/RESULTS.md §102 · research/cestas.py"
     },
     {
       "id": "mm-sim-historia",

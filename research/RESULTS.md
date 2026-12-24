@@ -2524,6 +2524,35 @@ Cuatro preguntas: (1) las tres candidatas se prueban con dos meses de historia d
 `mm-sim-historia`); (2) que el escáner grabe lo que mira cada minuto (`scanner_1m`), porque es lo único que no se descarga
 después; (3) el margen: +0,10 % por operación normal frente a −8,3 % por susto, se empata con 1,25 % de sustos; (4) sí: con más meses.
 
+## 102. Cestas: cortos repartidos entre muchas monedas (24-12-2026, tarde) — `research/cestas.py`
+
+Reglas fijadas antes (`ideas.json`). §83 enseñó que el corto de una moneda suelta lo arruina la cola; aquí se reparte. Cada lunes, los 60
+perpetuos de Binance con más volumen (440 en total, con los retirados), 321 semanas (10-2020 a 11-2026), peso ∝ 1/volatilidad, funding real.
+- **A, `cesta-baja-volatilidad`:** largo el 20 % más tranquilo, corto el 20 % más nervioso, betas con BTC igualadas.
+- **B, `cesta-corta-alts`:** corto de toda la cesta contra BTC, solo si la cesta/BTC está bajo su media de 8 semanas.
+- **C, `cesta-nerviosas-baratas`:** como A, con el corto solo donde el funding de la semana anterior no era negativo. Fijada tras ver A.
+
+| Por semana | Precio | Funding | Neto ×1 (t) | Hasta 2023 | Desde 2024 | Neto ×2 | Últ. 52 | Sin las 10 mejores | Peor semana |
+|---|---|---|---|---|---|---|---|---|---|
+| **A** | +0,96 % | −0,48 % | +0,39 % (0,78) | +0,08 % | +0,73 % | +0,29 % | +0,29 % | −0,29 % | −59 % |
+| **B** | +0,22 % | −0,11 % | +0,06 % (0,21) | −0,06 % | +0,20 % | +0,01 % | −0,27 % | −0,44 % | −24 % |
+| **C** | +0,47 % | −0,02 % | +0,35 % (0,55) | +0,38 % | +0,31 % | +0,24 % | −0,71 % | −0,46 % | −125 % |
+| B sin tendencia (control) | +0,33 % | −0,11 % | +0,18 % (0,47) | −0,32 % | +0,74 % | +0,15 % | +0,05 % | −0,38 % | −24 % |
+
+**NO PASA ninguna** (se pedía t ≥ 2,3 en A y B y 2,4 en C). La tendencia de B no aporta: dentro +0,15 % (196 semanas), fuera +0,23 % (125).
+
+**Diagnóstico hecho después de ver el resultado (no es la regla).** Las monedas nerviosas que A vende (3.845 monedas-semana):
+- La mediana baja un 3,5 % y el 60 % baja, pero la media es +0,16 %: el corto no gana en precio.
+- 45 (el 1,2 %) se doblan o más, y restan 4,75 veces el capital de una pata; A ganó 1,56 en total en los seis años.
+- Con funding previo negativo (1.394), la mediana cae más (−4,4 %) y el corto paga un 1,8 % por semana; con funding ≥ 0 (2.428), cae un 2,9 %.
+- La peor: AIN, de 0,038 a 0,29 $ en la semana del 26-10-2026, comprobada en las velas. No venía de funding raro.
+
+**Límites.** A favor de la idea: 10 pb por lado es poco en monedas nerviosas, y no se simula la liquidación (C habría perdido la cuenta entera).
+En contra: revisar solo los lunes deja correr las subidas toda la semana. Fuera lo listado desde el 01-09-2025. §83 y §87 ya
+habían enseñado parte de 2022-2026. Con 100 € no caben 24 posiciones de 10 $ a 1×.
+
+Cuatro preguntas: en `ideas.json`.
+
 ## 99. Las tres candidatas del simulador con octubre y noviembre de 2026 (regla fijada antes; 24-12-2026) — `research/mm_replay/HISTORIA.md`
 
 Idea `mm-sim-historia`, regla escrita y subida antes de bajar ningún dato. Historial completo de OKX (cada operación y el libro
