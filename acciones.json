@@ -965,6 +965,13 @@
       "moneda": "O-USD_UM_XPERP-310620",
       "horas": 24,
       "motivo": "O está subiendo con fuerza ahora mismo (de 0,184 a 0,193, un +5 % en 15 minutos) y un corto se cerró por tiempo a -6,7 %, cuando los aciertos suelen dejar un +0,1 %. Es el tercer golpe grande en O en esta variante en seis días (18-12: -10,7 %; 23-12: -10,1 %) y en 7 días ya resta (-0,53 € en 107 operaciones): 24 h sin abrir en ella. Solo en esta, la única que la ha operado en 24 h."
+    },
+    {
+      "id": "a111",
+      "ts": "2026-12-24T13:04:45Z",
+      "accion": "apuntar",
+      "objetivo": "funding_extreme",
+      "motivo": "Para la revisión del 17-02: contar también por cadenas de la misma moneda, además de por días. La estrategia vuelve a entrar en la misma moneda en cuanto cierra si el funding sigue extremo: O cerró a -36,3 % el 21-12 a las 12:02 UTC y la compra siguiente, abierta sobre las 13:00, ha cerrado hoy a -36,3 %; BTW cerró a -36,8 % el 23-12 a las 16:01 y se volvió a comprar sobre las 17:00. La cuenta por días las da por sucesos independientes, pero son la misma racha. Dar las dos cuentas, sin cambiar la regla fijada. Son dos monedas, no una prueba."
     }
   ]
 }
