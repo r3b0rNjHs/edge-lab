@@ -1527,8 +1527,8 @@
    "fecha": "2026-12-24",
    "familia": "microtransacciones",
    "idea": "La ganancia normal de las microtransacciones es estable (+0,11 %); lo que la hunde es el ~1,7 % de entradas que acaban en un golpe de más del 2 % en contra. Aprender qué precede a esos golpes con el simulador (miles de casos en ago-nov de 2026) y no entrar cuando se den esas señales.",
-   "regla": "Por fijar antes de probar: variables solo del pasado de cada momento (features.py), entrenar con ago-sep y probar con oct-nov; pasa si la v13 con el filtro mejora el neto en los dos meses de prueba con t ≥ 2,6 y ≥ 150 operaciones, sin AKE, y quitando menos de la mitad de las operaciones normales.",
-   "estado": "pendiente",
+   "regla": "Fijada el 24-12, antes de mirar los golpes. Golpe = operación de la v13 con pérdida neta de más del 2 %. Variables en el momento de la entrada, solo con datos anteriores: σ de 1 s en 60 y 300 s, rendimiento de 60, 300 y 3600 s, desequilibrio del libro en los 5 primeros niveles, flujo neto de operaciones (OFI) en 60 s, spread interior, volumen de 24 h y cambio de volumen en la última hora. Modelo: una sola regresión logística (K = 1) entrenada SOLO con agosto-septiembre. El umbral se elige allí: el que más $ da, quitando como mucho un 30 % de las entradas. Prueba: una sola vez con octubre-noviembre. Pasa si la v13 con filtro supera a la v13 sin filtro en $ en los dos meses, tiene neto > 0 en los dos, t ≥ 2,6 de la media diaria, ≥ 150 operaciones, sigue > 0 sin AKE y quita < 50 % de las operaciones normales. Informar también con comisiones ×1,5.",
+   "estado": "probando",
    "resultado": null,
    "donde": "research/mm_replay/",
    "origen": "§97 y §103"
