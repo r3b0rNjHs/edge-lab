@@ -1510,6 +1510,17 @@
       "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV13) · RESULTS §99",
       "estado": "papel",
       "resultado": null
+    },
+    {
+      "id": "interes-abierto-golpe",
+      "fecha": "2026-12-24",
+      "familia": "sucesos",
+      "idea": "Territorio nuevo: el interés abierto en los días de golpe (dato que quedó sin probar en §87 y §95). Un golpe de precio con contratos que desaparecen es gente expulsada (ventas forzadas) y debería rebotar; una subida con muchos contratos nuevos es euforia apalancada y debería deshacerse. A) venta forzada → largo; B) euforia apalancada → corto. Con control: monedas que se movieron lo mismo sin ese cambio de interés abierto.",
+      "regla": "Fijada el 24-12-2026 antes de bajar datos. Perpetuos USDT de Binance (retirados incluidos, sin estables ni índices), 2022-01 a 2026-11, volumen medio de los 30 días anteriores ≥ 10 M$ y ≥ 30 días de historia. Día UTC d: x = subida de la moneda − subida de BTC; oi = cambio del interés abierto EN CONTRATOS entre el primer dato del día y el último hasta las 23:00 (archivo «metrics»). A: x ≤ −10 % y oi ≤ −15 % → largo moneda / corto BTC. Control A: x ≤ −10 % y oi ≥ 0. B: x ≥ +15 % y oi ≥ +30 % → corto moneda / largo BTC. Control B: x ≥ +15 % y oi ≤ +10 %. Entrada en la apertura de d+1, salida a las 72 h (24 h solo informativo). Un suceso por moneda y grupo cada 3 días. Coste ×1: 0,10 % por lado y pata (0,40 % ida y vuelta las dos patas); ×2: 0,80 %. Funding real de la moneda. Margen aislado a 1×: si la pata de la moneda llega a −95 % con el máximo diario, se liquida (−100 %). Resultado por DÍA de suceso (media de los sucesos de ese día), porque los golpes vienen juntos. PASA cada hipótesis si: ≥ 100 sucesos y ≥ 60 días; media por día > 0 en las dos mitades (corte 01-07-2024) con costes ×1 y ×2; t por día ≥ 2,3 (dos hipótesis) a ×1; últimos 12 meses > 0; mediana > 0; sigue > 0 sin los 10 mejores días; y supera a su control en las dos mitades. Si pasa, propuesta de papel; un indicio visto después solo vale hacia delante.",
+      "estado": "probando",
+      "resultado": null,
+      "donde": "research/interes_abierto.py",
+      "origen": "investigador"
     }
   ]
 }
