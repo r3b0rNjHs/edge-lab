@@ -1488,6 +1488,17 @@
       "donde": "research/mm_senales/ · RESULTS",
       "estado": "descartada",
       "resultado": "NO PASA ninguna de 25. La mejor (cuentas frente a 7 días, AUC 0,70) cae a 0,53 en la mitad 2: mide la moneda, no el momento. Revelación: las operaciones no tóxicas también pierden (−0,02 $ por operación): no cubren comisión y resbalones."
+    },
+    {
+      "id": "mm-sim-historia",
+      "fecha": "2026-12-24",
+      "familia": "microtransacciones",
+      "origen": "§98 (rejilla del simulador): las tres únicas políticas positivas en las dos mitades, con pocos datos",
+      "idea": "Probar con dos meses de historia de OKX que nadie ha mirado (octubre y noviembre de 2026) las tres formas de entrar que salieron positivas en la rejilla de diciembre.",
+      "regla": "Fijada el 24-12 antes de bajar ningún dato de octubre o noviembre. Simulador research/mm_replay (llenado 'tick' exacto con operaciones y libro L2 de OKX), salida de la v10 sin cambios, comisiones 0,02 % maker y 0,05 % taker. Universo: las monedas de la grabadora del 15 al 22-12 o que operó alguna versión (copia bk2), si tenían perpetuo USDT activo ese día; el escáner (≥ 12 pb dejando un tick, ≥ 5 M$ de volumen en 24 h según velas de 1 min) se aplica dentro del simulador (sesgo conocido: universo elegido con información de diciembre). 4 fases del escáner (0, 15, 30 y 45 s), promediadas. K = 4 políticas: v10 (control), (a) spread ≥ 12 pb + 2·σ de 60 s, (b) spread ≥ 16 pb + freno 30 min ≥ 10 %, (c) las dos. PASA una política si: neto medio por operación > 0 en octubre y en noviembre; > 0 también con comisiones ×1,5 en los dos meses; t ≥ 2,5 de la media diaria (61 días) del neto; ≥ 300 operaciones por mes (media de las fases); y mejor que la v10 en los dos meses. Si pasa, se propone como versión nueva en papel (sin tocar las que están en marcha).",
+      "donde": "research/mm_replay/ · RESULTS",
+      "estado": "probando",
+      "resultado": null
     }
   ]
 }

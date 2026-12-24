@@ -2498,3 +2498,28 @@ Dos informes completos (agentes B y A) con la copia del 23-12 04:32. Lo esencial
 Cuatro preguntas: (1) sí: freno por moneda nerviosa (como la v12, la única en positivo con 74 operaciones) y tamaño con tope;
 (2) el rango de 4 h es variable del cerebro; (3) el margen es fino: +10 pb por operación contra sustos de −1.000 pb; (4) se
 repite con la grabadora y el simulador, con reglas fijadas antes.
+
+## 98. Simulador fuera de línea de las microtransacciones y rejilla de 46 formas de entrar (23-12-2026) — `research/mm_replay/`
+
+Informe completo en `research/mm_replay/INFORME.md` (agente C). `mm_replay.py` reproduce la lógica de `market_maker_v2.py` con la
+configuración de la v10 (escáner, un tick por dentro, llenado de `on_trade` con parciales, objetivo, empate a 30 min, stop 10 %,
+4 h, pausas, size_by_active); la política es un objeto `Policy`. 8 días y 77 monedas en ~10 s. 10 tests.
+
+**Datos nuevos:** OKX publica gratis y se descarga desde aquí, al día siguiente, **cada operación y el libro L2 de 400 niveles de
+todos los perpetuos** (`okx_hist.py`: static.okx.com, ~15 MB por moneda y día). Con eso el llenado es exacto (cada cambio del
+libro, no cada segundo) y se pueden probar **meses** de historia, no solo los días de la grabadora.
+
+**Validación contra la v10 real** (sin operaciones que atraviesan un reinicio): con el historial de OKX (17 monedas), 737
+operaciones simuladas frente a 662 reales; media sin sustos +0,106 % frente a +0,108 %; sustos 1,4 % frente a 1,2 %. Operación a
+operación casa solo el 5-12 % (dependencia de trayectoria y fase del escáner, que cambia con cada arranque): **sirve para comparar
+políticas por agregados**, no para reproducir operaciones.
+
+**Rejilla (regla fijada antes en el informe; K = 46): no pasa ninguna.** La v10 simulada: −0,032 % y −0,073 % por operación. La
+única palanca con signo bueno en las dos mitades: **exigir más spread cuando la volatilidad reciente es alta** (spread ≥ 12 pb +
+2·σ de 60 s: +0,132 % y +0,023 %, t 0,99). Los filtros de un lado (libro, flujo, deriva) empeoran en los dos sentidos: el susto es
+un salto que no se anuncia en 10-60 s. Cotizar más dentro cobra menos y no baja los sustos; detrás de la cola sube la ganancia
+normal pero entran más sustos. El tamaño no cambia el % por operación.
+
+Cuatro preguntas: (1) las tres candidatas se prueban con dos meses de historia de OKX que nadie ha mirado (regla en
+`mm-sim-historia`); (2) que el escáner grabe lo que mira cada minuto (`scanner_1m`), porque es lo único que no se descarga
+después; (3) el margen: +0,10 % por operación normal frente a −8,3 % por susto, se empata con 1,25 % de sustos; (4) sí: con más meses.
