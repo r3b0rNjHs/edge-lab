@@ -603,9 +603,9 @@
       "familia": "microtransacciones",
       "idea": "Palanca 2a (docs/palancas.md): microtransacciones donde se podría operar desde España. Hyperliquid cobra 0,015 % de maker (OKX 0,02 %), así que el spread mínimo baja de 12 a 9 pb (3× las dos comisiones de maker). Una foto del 17-12 a las ~18 UTC: de 25 mercados con ≥ 5 M$/día ninguno tenía spread ≥ 6 pb; de 30 con 1-5 M$/día, 5 tenían ≥ 9 pb (NOT 31, EIGEN 13, PURR 11, CASHCAT 10, MON 9,5). Medir una semana antes de construir nada.",
       "regla": "Medidor en el VPS (tabla hl_spread de la grabadora): cada 10 min, mejor compra y venta de los perpetuos de cripto de Hyperliquid con ≥ 1 M$/día. Revisión el 24-12-2026 con research/hl_mm_spreads.py sobre los días completos grabados (≥ 5). Una moneda «sirve» si tiene ≥ 1 M$/día de media y spread ≥ 9 pb en ≥ 30 % de las fotos. Se construye una versión de microtransacciones en papel para Hyperliquid solo si sirven ≥ 3 monedas. Si no, descartada y se apunta en el MAPA. Fijada antes de tener datos.",
-      "estado": "pendiente",
-      "resultado": null,
-      "donde": null,
+      "estado": "probada",
+      "resultado": "24-12: PASA su regla. 6 días en la grabadora (17 al 22-12; el 17 solo desde las 18 h), 80 monedas medidas, sirven 14 (EIGEN, NOT, GALA, MEME, XTEN, GRIFFAIN, PURR, MNT, RESOLV, CASHCAT, CHIP, FOGO, KAS, STBL). Solo 4 tienen ≥ 300 fotos (EIGEN, XTEN, PURR, CASHCAT). Hay spread, pero eso no es ganancia: la v10 con spreads parecidos pierde (§99). Construir la versión en papel lo decide el usuario; propuesta: con el filtro de la v13.",
+      "donde": "research/RESULTS.md §101 · research/hl_mm_spreads.py",
       "origen": null
     },
     {
@@ -1517,9 +1517,20 @@
       "familia": "sucesos",
       "idea": "Territorio nuevo: el interés abierto en los días de golpe (dato que quedó sin probar en §87 y §95). Un golpe de precio con contratos que desaparecen es gente expulsada (ventas forzadas) y debería rebotar; una subida con muchos contratos nuevos es euforia apalancada y debería deshacerse. A) venta forzada → largo; B) euforia apalancada → corto. Con control: monedas que se movieron lo mismo sin ese cambio de interés abierto.",
       "regla": "Fijada el 24-12-2026 antes de bajar datos. Perpetuos USDT de Binance (retirados incluidos, sin estables ni índices), 2022-01 a 2026-11, volumen medio de los 30 días anteriores ≥ 10 M$ y ≥ 30 días de historia. Día UTC d: x = subida de la moneda − subida de BTC; oi = cambio del interés abierto EN CONTRATOS entre el primer dato del día y el último hasta las 23:00 (archivo «metrics»). A: x ≤ −10 % y oi ≤ −15 % → largo moneda / corto BTC. Control A: x ≤ −10 % y oi ≥ 0. B: x ≥ +15 % y oi ≥ +30 % → corto moneda / largo BTC. Control B: x ≥ +15 % y oi ≤ +10 %. Entrada en la apertura de d+1, salida a las 72 h (24 h solo informativo). Un suceso por moneda y grupo cada 3 días. Coste ×1: 0,10 % por lado y pata (0,40 % ida y vuelta las dos patas); ×2: 0,80 %. Funding real de la moneda. Margen aislado a 1×: si la pata de la moneda llega a −95 % con el máximo diario, se liquida (−100 %). Resultado por DÍA de suceso (media de los sucesos de ese día), porque los golpes vienen juntos. PASA cada hipótesis si: ≥ 100 sucesos y ≥ 60 días; media por día > 0 en las dos mitades (corte 01-07-2024) con costes ×1 y ×2; t por día ≥ 2,3 (dos hipótesis) a ×1; últimos 12 meses > 0; mediana > 0; sigue > 0 sin los 10 mejores días; y supera a su control en las dos mitades. Si pasa, propuesta de papel; un indicio visto después solo vale hacia delante.",
-      "estado": "probando",
+      "estado": "descartada",
+      "resultado": "NO PASA ninguna. A (venta forzada → largo 72 h): +0,39 % por día (t 0,38; mitades −0,28 % y +0,70 %; mediana −2,81 %; 1.332 sucesos en 571 días). B (euforia apalancada → corto 72 h): −1,12 % (t −1,49; mitades −0,70 % y −1,46 %; mediana +3,60 %; 1.472 sucesos en 965 días, 46 liquidados). Los controles sin cambio de contratos dan casi la misma mediana. Cuatro preguntas. 1) ¿Otra estrategia? El largo pierde a 24 h y gana a 72 h: venta-forzada-segundo-dia, solo con datos nuevos. 2) ¿Dato o señal? El interés abierto no dirige ni en microtransacciones (§95) ni aquí; no hace falta grabarlo para estas dos cosas. 3) ¿Poco en euros o poco de verdad? Poco de verdad: la media de A sale de menos de 10 días y B pierde. 4) ¿Cambia con el tiempo? B es positiva en los últimos 12 meses (+0,35 %, t 0,18), sin peso; repetir en 12-2027 con la misma regla.",
+      "donde": "research/RESULTS.md §100 · research/interes_abierto.py",
+      "origen": "investigador"
+    },
+    {
+      "id": "venta-forzada-segundo-dia",
+      "fecha": "2026-12-24",
+      "familia": "sucesos",
+      "idea": "Tras una caída con ventas forzadas (§100, grupo A), ¿el suelo llega al día siguiente? El largo pierde a 24 h y gana a 72 h. Entrar 24 h más tarde.",
+      "regla": "Fijada el 24-12-2026, vista en los datos de 2022 a 2026-11: solo vale con sucesos desde el 01-12-2026. Mismo grupo A de interes-abierto-golpe (x ≤ −10 % y contratos ≤ −15 %, volumen ≥ 10 M$), largo moneda / corto BTC desde la apertura de d+2 hasta 48 h después, mismos costes y funding, media por día. Se mira una sola vez, en 12-2027, con ≥ 60 días de suceso. PASA si: media > 0 a costes ×1 y ×2, en las dos mitades del periodo, t ≥ 2, mediana > 0, sin los 5 mejores días sigue > 0 y supera al control (contratos ≥ 0).",
+      "estado": "pendiente",
       "resultado": null,
-      "donde": "research/interes_abierto.py",
+      "donde": null,
       "origen": "investigador"
     }
   ]
