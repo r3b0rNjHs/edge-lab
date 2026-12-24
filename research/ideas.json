@@ -1508,6 +1508,15 @@
       "origen": "investigador"
     },
     {
+      "id": "cesta-nerviosas-baratas",
+      "fecha": "2026-12-24",
+      "familia": "cestas",
+      "idea": "Ataca el porqué de `cesta-baja-volatilidad`: el precio daba +0,96 % por semana, pero el funding que pagan los cortos se llevaba la mitad. El corto solo en monedas nerviosas donde NO hay cola para ponerse corto (funding de los 7 días anteriores ≥ 0).",
+      "regla": "Fijada el 24-12-2026 (tarde), DESPUÉS de ver `cesta-baja-volatilidad` en los mismos datos (solo el resumen por periodos, no qué monedas ni qué semanas) y antes de calcular nada con el funding previo. Todo igual que en aquella (universo, semanas, pesos, betas, costes), salvo la pata corta: del 20 % más nervioso, solo las monedas con suma de funding ≥ 0 en los 7 días anteriores al lunes; si quedan menos de 3, esa semana fuera (cuenta 0). PASA si la media semanal neta es > 0 en las dos mitades (hasta 2023-12 y desde 2024-01) a ×1 y ×2, t ≥ 2,4 en el total (tres hipótesis en la tanda), > 0 en las últimas 52 semanas, > 0 sin las 10 mejores semanas y mayor que `cesta-baja-volatilidad` en las dos mitades. Al ser una idea sacada de los mismos datos, aunque pase solo da derecho a una versión en papel.",
+      "estado": "probando",
+      "origen": "investigador"
+    },
+    {
       "id": "mm-sim-historia",
       "fecha": "2026-12-24",
       "familia": "microtransacciones",
