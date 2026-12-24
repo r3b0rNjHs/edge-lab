@@ -956,6 +956,15 @@
       "accion": "apuntar",
       "objetivo": "laboratorio",
       "motivo": "Para la lectura de atascos del 24-12 (sigue a a106 y a108): han bajado de cerca del 9 % del tiempo a cerca del 3 % (171 s en 1,5 h, 263 atascos, el peor de 2,1 s, a las 00:49 UTC del 24-12), pero siguen por encima del límite de 60 s por hora. El culpable principal ahora es otro: dashboard.write_state desde app.dashboard_loop (159 veces, 92 s), que convierte a JSON todo el estado del panel cada 15 s dentro del bucle; después dashboard._clean (29, 19 s), ledger.round_trips (10, 13 s), ledger.equity_series desde compare._start (5, 7 s) y ledger.kv_set desde director.decide (8, 5 s). Propuestas a medir: adelgazar state.json, escribirlo con menos frecuencia o generarlo en otro proceso (un hilo puede no bastar, porque json.dumps retiene el intérprete). No consta que causaran la parada de la v5 y la v6."
+    },
+    {
+      "id": "a110",
+      "ts": "2026-12-24T01:34:15Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10_xp",
+      "moneda": "O-USD_UM_XPERP-310620",
+      "horas": 24,
+      "motivo": "O está subiendo con fuerza ahora mismo (de 0,184 a 0,193, un +5 % en 15 minutos) y un corto se cerró por tiempo a -6,7 %, cuando los aciertos suelen dejar un +0,1 %. Es el tercer golpe grande en O en esta variante en seis días (18-12: -10,7 %; 23-12: -10,1 %) y en 7 días ya resta (-0,53 € en 107 operaciones): 24 h sin abrir en ella. Solo en esta, la única que la ha operado en 24 h."
     }
   ]
 }
