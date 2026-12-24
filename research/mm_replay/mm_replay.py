@@ -82,6 +82,9 @@ class Policy:
     flow_secs: int = 0  # flujo = (compras − ventas)/total en los últimos N s
     flow_thr: float = 0.0  # no compra si flujo < −thr; no vende si flujo > thr
     flow_invert: bool = False
+    # filtro de golpes (mm-golpes-filtro): no cotiza el lado cuya probabilidad de golpe (Sim.gate[inst] = (p_compra,
+    # p_venta) por segundo, calculada fuera con datos anteriores) supera gate_thr; sin puntuación, no filtra
+    gate_thr: float | None = None
     # deriva: no vende si el precio medio subió ≥ drift_bp en drift_secs; no compra si cayó ≥ drift_bp
     drift_secs: int = 0
     drift_bp: float = 0.0
@@ -297,6 +300,8 @@ class Sim:
         self.res = Result(pol)
         self.peak = pol.capital
         self.mid_now: dict[str, float] = {}
+        self.gate: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+        self.gate_blocked: dict[str, int] = {"buy": 0, "sell": 0}  # segundos con el lado quitado por el filtro
         if pol.fill_mode == "tick" and any(d.tt is None for d in ds.insts.values() if d.n.sum() > 0):
             raise ValueError("fill_mode='tick' necesita la tabla trades_tick; usa 'agg' o 'agg_pes'")
         self._prep(share)
@@ -510,6 +515,13 @@ class Sim:
                 sides.discard("buy")
             if buy_flow:
                 sides.discard("sell")
+        if p.gate_thr is not None:
+            g = self.gate.get(inst)
+            if g is not None:
+                for side, arr in (("buy", g[0]), ("sell", g[1])):
+                    if side in sides and arr[i] > p.gate_thr:
+                        sides.discard(side)
+                        self.gate_blocked[side] += 1
         self.res.quoted_secs[inst] = self.res.quoted_secs.get(inst, 0) + 1
         lot = self.lot_usd(inst) / ((bid + ask) / 2)
         if lot <= 0:

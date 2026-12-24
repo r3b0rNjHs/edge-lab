@@ -2577,3 +2577,32 @@ opera poco: con más monedas o más exchanges (Kraken, X-Perps) se multiplica; (
 2. ¿Dato o señal? El simulador y los 7,4 GB de agosto-septiembre sirven para entrenar un filtro de golpes, porque ahora hay miles de casos.
 3. ¿Poco en euros o poco de verdad? La diferencia por operación es pequeña, pero el signo es negativo y sistemático. Con más capital sería peor.
 4. ¿Cambia con el tiempo? Con comisiones maker más bajas (nivel VIP o reembolsos), la ganancia normal crece sin tocar la cola. Hay que volver a medirlo si cambian las comisiones (palancas).
+
+## 104. Filtro de golpes para la v13 (regla fijada antes; 24-12-2026) — `research/mm_replay/GOLPES.md`
+
+**Pregunta:** ¿se pueden evitar las entradas que acaban en un golpe (pérdida de más del 2 %) con una regresión logística sobre diez variables del momento de entrar? El modelo se entrena con agosto-septiembre y se prueba una sola vez con octubre-noviembre (`mm-golpes-filtro`, K = 1). El filtro está simulado de verdad: no se pone la orden del lado que el filtro descarta.
+
+| (a) en oct-nov | ops por fase (oct · nov) | neto (oct · nov) | comisiones ×1,5 | $ por fase | t diaria |
+|---|---|---|---|---|---|
+| sin filtro | 72 · 322 | +0,243 % · +0,151 % | +0,223 % · +0,130 % | +6,44 · +22,91 | 6,29 |
+| con filtro | 123 · 204 | +0,045 % · +0,036 % | +0,025 % · +0,016 % | +2,16 · +1,78 | 3,51 |
+
+**Veredicto: no pasa.** Con el filtro se ganan menos $ en los dos meses, y quita el 54 % de las operaciones normales, por encima del límite de < 50 %.
+
+| periodo | golpe filtrado | golpe que pasa | normal filtrada | normal que pasa |
+|---|---|---|---|---|
+| ago-sep (entrenamiento) | 30 | 33 | 935 | 2.661 |
+| oct-nov (prueba) | 3 | 12 | 840 | 720 |
+
+**Revelaciones:**
+1. **Hay muy pocos golpes para aprender de ellos.** Son 63 golpes en 3.659 entradas, y en realidad unos 16 sucesos distintos repetidos en las cuatro fases. Con tan pocos casos, un modelo de diez variables solo aprende ruido.
+2. **La única señal real es el desequilibrio del libro en 5 niveles** (coeficiente −0,30 ± 0,13): con el libro en contra, hay más golpes. Las otras nueve variables no se separan del cero. Como señal sola ya se ha visto en octubre-noviembre, así que solo puede valer hacia delante.
+3. **Los periodos son distintos.** En octubre-noviembre las entradas tenían el volumen 2,3 desviaciones por encima y más σ y más spread. El filtro aprendido en verano quitó el 98 % de AKE, que era la que ganaba. Un filtro entrenado en un periodo no sirve para otro con otro tipo de mercado.
+
+**Decisión:** no se añade ningún filtro. La v13 sigue en papel sin cambios hasta el 23-01. El desequilibrio de 5 niveles se apunta como variable para grabar en vivo, para el cerebro y para comprobarlo hacia delante, no para usarlo ya.
+
+**Cuatro preguntas:**
+1. ¿Otra estrategia? Los golpes son demasiado pocos para filtrarlos, pero como sucesos (caídas de más del 2 % en minutos en monedas con volumen) pueden ser señal para las estrategias de sucesos.
+2. ¿Dato o señal? El desequilibrio en 5 niveles es la primera variable de libro con un efecto medible. Hay que grabarlo en vivo (`features.py`).
+3. ¿Poco en euros o poco de verdad? Poco de verdad: con 16 sucesos no se puede decidir nada.
+4. ¿Cambia con el tiempo? Con meses de grabación propia habrá cientos de golpes. Volver a probarlo con la grabadora en marzo de 2027.
