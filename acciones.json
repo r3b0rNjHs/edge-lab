@@ -988,6 +988,24 @@
       "accion": "apuntar",
       "objetivo": "laboratorio",
       "motivo": "Lectura de atascos del 24-12 a las 14:02 UTC (sigue a a109): 275 atascos y 182 s parados en 1,3 h desde el reinicio de las 12:43 (cerca del 4 % del tiempo, unos 140 s por hora, por encima del límite de 60), el peor de 2,1 s. No baja respecto a a109 (cerca del 3 %). Culpables: dashboard.write_state desde app.dashboard_loop (156 veces, 93 s) y dashboard._clean (65, 43 s), tres cuartas partes del total; después ledger.equity_series desde compare._start (8, 12 s), director.decide (9, 6 s) y ledger.round_trips (4, 5 s). Prioridad: el volcado del panel (propuestas en a109). No consta que causaran la pérdida de ZIL."
+    },
+    {
+      "id": "a114",
+      "ts": "2026-12-24T16:25:39Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v4",
+      "moneda": "CYPH-USDT-SWAP",
+      "horas": 24,
+      "motivo": "CYPH está subiendo con fuerza ahora mismo (de 12,2 a 13,7, un +12 %, en dos horas, y un +4 % en los últimos 20 minutos) y el stop de un corto de la v4 se ejecutó a -10,1 %, cuando los aciertos suelen dejar un +0,1-0,4 %: 24 h sin abrir en ella. En 7 días la v4 pierde 2,22 € en CYPH (87 operaciones)."
+    },
+    {
+      "id": "a115",
+      "ts": "2026-12-24T16:25:39Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v12",
+      "moneda": "CYPH-USDT-SWAP",
+      "horas": 24,
+      "motivo": "CYPH está subiendo con fuerza ahora mismo (de 12,2 a 13,7, un +12 %, en dos horas, y un +4 % en los últimos 20 minutos) y el stop de un corto de la v4 se ejecutó a -10,1 %, cuando los aciertos suelen dejar un +0,1-0,4 %: 24 h sin abrir en ella. La v12 también pierde en CYPH en 7 días (-0,77 € en 95 operaciones). A la v13 no se le pausa: ahí va ligeramente en positivo."
     }
   ]
 }
