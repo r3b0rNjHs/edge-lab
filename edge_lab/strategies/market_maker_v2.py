@@ -815,6 +815,50 @@ class MarketMakerV13(MarketMakerV10):
                              size_by_active=True, vol_widen_k=2.0, vol_secs=60)
 
 
+V13_HL_CFG = MMv2Config(stop_bp=1000.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, size_by_active=True,
+                        vol_widen_k=2.0, vol_secs=60, min_volume_usd=1e6)
+
+
+class HLScanner(SpreadScanner):
+    """La regla de la v13 en los perpetuos de cripto de Hyperliquid (≥ 1 M$/día, idea mm-hyperliquid). El salto de
+    precio de Hyperliquid depende del precio (5 cifras significativas): se recalcula en cada escaneo."""
+
+    KEY = "market_maker_v13_hl.scanner"
+
+    def __init__(self, ledger: Ledger, cfg: MMv2Config = V13_HL_CFG):
+        super().__init__(ledger, cfg)
+
+    async def scan(self, rest, now: float) -> list[str]:
+        """`rest` es un hyperliquid.HLRest."""
+        from ..hyperliquid import hl_tick
+
+        if now - self.specs_ts > 3600 or not self.specs:
+            self.specs = await rest.perp_specs()
+            self.specs_ts = now
+        tickers = await rest.perp_tickers(self.cfg.min_volume_usd, self.cfg.candidate_min_bp)
+        for t in tickers:
+            sp = self.specs.get(t["inst"])
+            if sp is not None and t["ask"] > t["bid"] > 0:
+                sp["tick"] = hl_tick((t["bid"] + t["ask"]) / 2, sp.get("sz", 0))
+        self.last_tickers = tickers
+        return self.evaluate(tickers, now)
+
+
+class MarketMakerV13HL(MarketMakerV13):
+    """La v13 en papel en Hyperliquid (24-12-2026, ideas mm-hyperliquid y mm-v13-papel).
+
+    La revisión del medidor de spreads pasó el 24-12 (14 monedas con ≥ 9 pb el 30 % del tiempo), pero en muchas el
+    spread es un solo salto de precio y no se puede cotizar por dentro; con hueco de ≥ 12 pb dejando un salto a cada
+    lado: XTEN y PURR (62 % del tiempo), RESOLV (51 %), MNT (30 %), CASHCAT (20 %), INIT (15 %). Comisiones del nivel
+    base: 0,015 % maker y 0,045 % taker. Sin funding simulado; tras un reinicio no se reconcilia el hueco (velas de OKX).
+    """
+
+    name = "market_maker_v13_hl"
+    TITLE = "🔁 Microtransacciones v13 en Hyperliquid"
+    SUBTITLE = "La v13 en los perpetuos de cripto de Hyperliquid: 0,015 % maker · 0,045 % taker, ≥ 1 M$/día"
+    DEFAULT_CFG = V13_HL_CFG
+
+
 SPOT_CFG = XPERP_CFG
 SPOT_QUOTES = ("USDT", "USDC")
 

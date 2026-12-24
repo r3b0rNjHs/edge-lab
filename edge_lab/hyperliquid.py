@@ -16,7 +16,9 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import math
 import time
+from typing import Callable
 
 import httpx
 
@@ -151,3 +153,94 @@ async def run_rest(state: MarketState, coins: tuple[str, ...], client: httpx.Asy
             except Exception as e:  # noqa: BLE001
                 log.debug("Hyperliquid REST %s: %s", coin, e)
         await asyncio.sleep(interval)
+
+
+# --- microtransacciones en papel (v13 en Hyperliquid, 24-12-2026) -------------------------------------------------
+def hl_tick(px: float, sz_decimals: int) -> float:
+    """Salto de precio de un perpetuo de Hyperliquid: como mucho 5 cifras significativas y 6 − szDecimals decimales
+    (los enteros siempre valen). Comprobado el 24-12 con los libros de EIGEN, GALA y NOT."""
+    if px <= 0:
+        return 0.0
+    if px >= 1e5:
+        return 1.0
+    return max(10.0 ** (math.floor(math.log10(px)) - 4), 10.0 ** -(6 - sz_decimals))
+
+
+class HLRest:
+    """Escáner de Hyperliquid para las microtransacciones: tamaños de cantidad y mejor compra y venta."""
+
+    def __init__(self, http: httpx.AsyncClient):
+        self.http = http
+
+    async def perp_specs(self) -> dict[str, dict]:
+        r = await self.http.post(INFO_URL, json={"type": "meta"})
+        r.raise_for_status()
+        return {PREFIX + u["name"]: {"ct": 1.0, "tick": 0.0, "sz": int(u.get("szDecimals", 0))}
+                for u in r.json()["universe"] if not u.get("isDelisted")}
+
+    async def perp_tickers(self, min_vlm: float, min_impact_bp: float, pause: float = 0.1) -> list[dict]:
+        """Libro de los perpetuos de cripto con volumen. Solo se pide el libro de los que pueden servir: el spread a
+        los precios de impacto es siempre ≥ el del mejor precio, así que si aquel no llega, este tampoco."""
+        out = []
+        for c in await contexts(self.http):
+            ib, ia, mid = c.get("ib"), c.get("ia"), c.get("mid")
+            if c["vlm"] < min_vlm or not (ib and ia and mid) or (ia - ib) / mid * 1e4 < min_impact_bp:
+                continue
+            try:
+                resp = await self.http.post(INFO_URL, json={"type": "l2Book", "coin": c["coin"]})
+                bids, asks = resp.json()["levels"]
+                if bids and asks:
+                    out.append({"inst": PREFIX + c["coin"], "bid": float(bids[0]["px"]), "ask": float(asks[0]["px"]),
+                                "vol_usd": c["vlm"]})
+            except Exception as e:  # noqa: BLE001
+                log.debug("libro %s: %s", c["coin"], e)
+            await asyncio.sleep(pause)
+        return out
+
+
+async def run_ws_dynamic(state: MarketState, extra: Callable[[], set[str]]) -> None:
+    """WebSocket de Hyperliquid que se suscribe y desuscribe sobre la marcha (mejor precio y operaciones) a lo que
+    devuelve `extra` (nombres con el prefijo HL:)."""
+    import websockets
+
+    backoff = 1.0
+    while True:
+        try:
+            async with websockets.connect(WS_URL, ping_interval=None, open_timeout=20, close_timeout=2, max_size=2**22) as ws:
+                state.connected = True
+                backoff, subs, last_check, last_ping = 1.0, set(), 0.0, time.time()
+                log.info("WebSocket Hyperliquid (microtransacciones) conectado")
+                while True:
+                    now = time.time()
+                    if now - last_check >= 5:
+                        last_check = now
+                        want = {i[len(PREFIX):] for i in extra() if i.startswith(PREFIX)}
+                        for method, coins in (("subscribe", want - subs), ("unsubscribe", subs - want)):
+                            for coin in sorted(coins):
+                                for kind in ("bbo", "trades"):
+                                    await ws.send(json.dumps({"method": method,
+                                                              "subscription": {"type": kind, "coin": coin}}))
+                        if want - subs:
+                            log.info("WebSocket Hyperliquid: suscrito a %s", ", ".join(sorted(want - subs)))
+                        for coin in subs - want:
+                            state.quotes.pop(PREFIX + coin, None)
+                        subs = want
+                    if now - last_ping > 45:
+                        await ws.send(json.dumps({"method": "ping"}))
+                        last_ping = now
+                    try:
+                        raw = await asyncio.wait_for(ws.recv(), timeout=5)
+                    except asyncio.TimeoutError:
+                        continue
+                    msg = json.loads(raw)
+                    if msg.get("channel") == "error":
+                        log.warning("Hyperliquid: %s", msg.get("data"))
+                    else:
+                        parse_ws(msg, state)
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:  # noqa: BLE001 — reconectar siempre
+            log.warning("WebSocket Hyperliquid (microtransacciones) caído: %s — reconectando en %.0fs", e, backoff)
+        state.connected = False
+        await asyncio.sleep(backoff)
+        backoff = min(backoff * 2, 60)
