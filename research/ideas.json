@@ -1490,6 +1490,24 @@
       "resultado": "NO PASA ninguna de 25. La mejor (cuentas frente a 7 días, AUC 0,70) cae a 0,53 en la mitad 2: mide la moneda, no el momento. Revelación: las operaciones no tóxicas también pierden (−0,02 $ por operación): no cubren comisión y resbalones."
     },
     {
+      "id": "cesta-baja-volatilidad",
+      "fecha": "2026-12-24",
+      "familia": "cestas",
+      "idea": "Territorio nuevo: la moneda «billete de lotería». Quien busca multiplicar compra las monedas que más se mueven y las paga caras (en bolsa, efecto MAX y baja volatilidad). La cola que arruinó el corto de una sola moneda (§83) se reparte aquí entre una docena, con menos dinero en las más movidas: largo las tranquilas, corto las nerviosas.",
+      "regla": "Fijada el 24-12-2026 (tarde), antes de bajar datos. Perpetuos USDT de Binance con los retirados (sin acciones: solo lo listado antes del 01-09-2025), cada lunes a las 00:00 UTC desde 2020-10-05 hasta 2026-11-23; universo: los 60 con más volumen medio de los 30 días anteriores (≥ 30 días de historia; si hay menos de 60, los que haya, mínimo 25). Todo se calcula con velas cerradas hasta el domingo. Una semana, funding real, 10 pb por lado sobre la rotación (×1) y 20 (×2). Señal: desviación típica de los rendimientos diarios de 30 días. Largo el 20 % más tranquilo, corto el 20 % más nervioso; dentro de cada pata, peso ∝ 1/volatilidad. Pata larga = 1; pata corta = beta de la larga / beta de la corta (betas con BTC a 30 días, limitado entre 0,25 y 1), para no apostar a que baja el mercado. PASA si la media semanal neta es > 0 en las dos mitades (hasta 2023-12 y desde 2024-01) a ×1 y a ×2, t ≥ 2,3 en el total (dos hipótesis en la tanda), > 0 en las últimas 52 semanas, y > 0 sin las 10 mejores semanas. Se mira una sola configuración. Si pasa: versión nueva en papel, no dinero real. Aviso: §87 vio 2022-2026 con otra señal; no se ha mirado la volatilidad.",
+      "estado": "probando",
+      "origen": "investigador"
+    },
+    {
+      "id": "cesta-corta-alts",
+      "fecha": "2026-12-24",
+      "familia": "cestas",
+      "idea": "Darle la vuelta a §83: la moneda típica se desangra frente a BTC, pero en un corto suelto manda la cola. Corto de TODA la cesta de monedas alternativas contra BTC, repartido y con menos dinero en las más movidas, y solo mientras la cesta ya va perdiendo frente a BTC (fuera cuando es temporada de alternativas).",
+      "regla": "Fijada el 24-12-2026 (tarde), antes de bajar datos. Perpetuos USDT de Binance con los retirados (sin acciones: solo lo listado antes del 01-09-2025), cada lunes a las 00:00 UTC desde 2020-10-05 hasta 2026-11-23; universo: los 60 con más volumen medio de los 30 días anteriores (≥ 30 días de historia; si hay menos de 60, los que haya, mínimo 25). Todo se calcula con velas cerradas hasta el domingo. Una semana, funding real, 10 pb por lado sobre la rotación (×1) y 20 (×2). Cesta: el universo sin BTC, peso ∝ 1/volatilidad de 30 días, suma 1, en corto; largo 1 en BTC. Índice cesta/BTC: producto semanal de (1 + rendimiento de la cesta)/(1 + rendimiento de BTC). Se entra solo si el índice está por debajo de su media de las 8 semanas anteriores (incluida la última cerrada); si no, sin posición (la semana cuenta 0). La primera media se forma con las 8 primeras semanas. PASA si la media semanal neta es > 0 en las dos mitades (hasta 2023-12 y desde 2024-01) a ×1 y a ×2, t ≥ 2,3 en el total (dos hipótesis en la tanda), > 0 en las últimas 52 semanas, y > 0 sin las 10 mejores semanas. Se mira una sola configuración. Si pasa: versión nueva en papel, no dinero real. Aviso: §83 y §87 ya enseñaron que las alternativas caen frente a BTC en 2022-2026, así que el signo no es una sorpresa: lo nuevo es la cesta, los pesos, la tendencia y 2020-2021. Además tiene que ganar por semana dentro más que la misma cesta en las semanas de fuera (si no, la tendencia no aporta).",
+      "estado": "probando",
+      "origen": "investigador"
+    },
+    {
       "id": "mm-sim-historia",
       "fecha": "2026-12-24",
       "familia": "microtransacciones",
