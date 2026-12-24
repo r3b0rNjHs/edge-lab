@@ -44,6 +44,41 @@ def by_day(rts: list) -> list[str]:
             + (f"{t:.2f}" if t == t else "— (hacen falta 3 días o más)")]
 
 
+CHAIN_GAP = 6 * 3600.0
+
+
+def by_chain(rts: list, gap: float = CHAIN_GAP) -> list[str]:
+    """Operaciones agrupadas en cadenas de la misma moneda: si vuelve a entrar en la misma moneda menos de `gap` después
+    de cerrar (el funding sigue extremo, el mismo anuncio…), es la misma racha (vigilante a111, 24-12-2026: O y BTW
+    perdieron −36 % dos veces seguidas). El resultado de cada cadena es la suma de sus operaciones. Solo informa: no
+    cambia ninguna regla fijada."""
+    by: dict[str, list] = {}
+    for r in rts:
+        if r[1] is not None and r[7] is not None:
+            by.setdefault(r[0], []).append(r)
+    chains: list[float] = []
+    for rows in by.values():
+        rows.sort(key=lambda r: r[1])
+        cur, end = None, None
+        for r in rows:
+            if cur is not None and end is not None and r[1] - end <= gap:
+                cur += r[7]
+            else:
+                if cur is not None:
+                    chains.append(cur)
+                cur = r[7]
+            end = r[2] if r[2] is not None else r[1]
+        chains.append(cur)
+    if not chains:
+        return []
+    t = (statistics.mean(chains) / statistics.stdev(chains) * len(chains) ** 0.5
+         if len(chains) > 2 and statistics.stdev(chains) > 0 else float("nan"))
+    return [f"  por cadenas de la misma moneda (reentrada < {gap / 3600:.0f} h = la misma racha): {len(chains)} cadenas · "
+            f"media {statistics.mean(chains):+.3%} · mediana {statistics.median(chains):+.3%} · ganadoras "
+            f"{sum(c > 0 for c in chains)}/{len(chains)} · t por cadenas "
+            + (f"{t:.2f}" if t == t else "— (hacen falta 3 o más)")]
+
+
 def regime_days(closes: dict[str, float]) -> dict[str, str]:
     """Día (AAAA-MM-DD, UTC) → «tranquilo» o «nervioso»: volatilidad de 30 días de BTC frente a su mediana de los 365
     días anteriores (de §52; sin mirar al futuro: la del día usa cierres hasta el día anterior)."""
@@ -171,6 +206,7 @@ def report(name: str, state: dict, db: Path, robust: dict | None = None, n_event
                 out.append(f"    {inst:22s} {note[:22]:22s} n={len(rows):4d} neto medio {statistics.mean(nn):+.3%} "
                            f"total {sum((x[7] or 0) * (x[5] or 0) * (x[3] or 0) for x in rows):+.2f} $")
         out += by_day(rts)
+        out += by_chain(rts)
         out += by_regime(rts, regime or {})
         out.append("  últimas:")
         for r in rts[-12:]:

@@ -53,3 +53,13 @@ def test_regime_split_without_lookahead():
     line = by_regime(rts, reg)[0]
     assert "tranquilos 1 días, media por día +2.000%" in line and "nerviosos 1 días, media por día -3.000%" in line
     assert by_regime(rts, {}) == []
+
+
+def test_by_chain_joins_quick_reentries_in_same_coin():
+    """Vigilante a111: volver a entrar en la misma moneda poco después de cerrar es la misma racha."""
+    from edge_lab.analyze import by_chain
+    h = 3600.0
+    rts = [("O", 0.0, 10 * h, 1, 1, 1, 0, -0.363, 0, 0, ""), ("O", 11 * h, 30 * h, 1, 1, 1, 0, -0.363, 0, 0, ""),
+           ("O", 60 * h, 70 * h, 1, 1, 1, 0, 0.05, 0, 0, ""), ("B", 5 * h, 8 * h, 1, 1, 1, 0, 0.02, 0, 0, "")]
+    line = by_chain(rts)[0]
+    assert "3 cadenas" in line and "ganadoras 2/3" in line and "mediana +2.000%" in line
