@@ -2548,3 +2548,32 @@ llenado de papel optimista en ticks gruesos; sin funding.
 **Decisión:** la v13 (= (a)) en papel desde el 24-12, con regla fijada para medirla hacia delante (`mm-v13-papel`). Cuatro
 preguntas: (1) la σ de 1 s puede servir de freno a otras estrategias de entrada rápida; (2) es una variable para el cerebro; (3)
 opera poco: con más monedas o más exchanges (Kraken, X-Perps) se multiplica; (4) los ticks y spreads cambian: medirlo cada mes.
+
+## 103. La v13 y cuatro ampliaciones con todos los perpetuos de OKX en agosto-septiembre de 2026 (regla fijada antes; 24-12-2026) — `research/mm_replay/AMPLIAR.md`
+
+**Pregunta:** ¿la v13 aguanta en un tercer periodo que no se ha mirado, y operar con más monedas (volumen ≥ 2 M$ o ≥ 1 M$) o con una base más estrecha (8 pb + 2σ60) da más dinero? Regla fijada antes en `mm-v13-ampliar` (K = 5).
+
+**Datos:** historial público de OKX: libro L2 de 400 niveles y todas las operaciones. Universo: 696 perpetuos USDT sin BTC ni ETH, contando también los ya retirados; cada día había entre 419 y 477 activos. En total, 16.567 moneda-días y 502 GB de libro procesados, sin que faltara ningún archivo. Ticks corregidos por moneda y día en 2.772 casos.
+
+| política | ops por fase (ago · sep) | neto (ago · sep) | con comisiones ×1,5 | $ por fase | t diaria |
+|---|---|---|---|---|---|
+| A0 = v13 (≥ 5 M$, 12 pb + 2σ60) | 348 · 567 | +0,046 % · −0,001 % | +0,025 % · −0,021 % | +3,1 · −8,2 | −0,92 |
+| A1 (≥ 2 M$) | 1.790 · 1.892 | −0,005 % · −0,011 % | −0,025 % · −0,031 % | +3,0 · −15,5 | −1,43 |
+| A2 (≥ 1 M$) | 4.304 · 4.466 | −0,020 % · −0,021 % | −0,041 % · −0,042 % | −14,5 · −12,4 | −1,83 |
+| A3 (8 pb + 2σ60) | 1.061 · 2.014 | −0,034 % · −0,015 % | −0,054 % · −0,035 % | −10,7 · −8,8 | −2,36 |
+| A4 (8 pb, ≥ 1 M$) | 8.272 · 9.771 | −0,029 % · −0,042 % | −0,049 % · −0,062 % | −28,5 · −27,4 | −7,72 |
+
+**Veredicto: no pasa ninguna.** Todas cumplen el mínimo de ≥ 300 operaciones. Todas fallan neto > 0 en los dos meses, comisiones ×1,5 > 0 y t ≥ 2,6. Sin la moneda que más opera (UP en las cinco) sigue sin pasar ninguna. Así, A0 da +0,042 % · +0,017 %, pero −0,003 % con comisiones ×1,5 en septiembre y t −0,77.
+
+**Revelaciones:**
+1. **Más monedas o un spread más estrecho = peor.** Cuanto más se abre el filtro, más se pierde, y lo hace de forma regular de A0 a A4. La ventaja, si existe, está solo en los huecos anchos de las monedas con volumen.
+2. **El problema no es la ganancia normal, es la cola.** Las operaciones normales de A0 ganan +0,113 %, casi lo mismo que la v10 real (+0,107 %). Pero el 1,7 % de las operaciones pierde más de un 2 % (−5,5 % de media) y se come la ganancia. Es el mismo patrón que en §97: la palanca es evitar las entradas que acaban en golpe, no la salida.
+3. **El periodo importa más que la elección de monedas.** Las 79 monedas de octubre-noviembre dan aquí −0,14 % y −0,03 %. El +0,24 % / +0,15 % de octubre-noviembre (§99) puede ser un buen periodo y no una ventaja estable.
+
+**Decisión:** la regla no prevé nada para la v13 si A0 falla. La v13 sigue en papel hasta su revisión fijada (23-01, `mm-v13-papel`), que es la prueba que manda. Lo de agosto-septiembre baja la confianza previa, pero no cambia esa regla. No se propone ninguna versión ampliada.
+
+**Cuatro preguntas antes de descartar la ampliación:**
+1. ¿Otra estrategia? Los golpes de la cola (más del 2 % en contra en minutos) son justo lo que buscan las estrategias de sucesos: estudiar qué los precede y usarlos como señal (apuntado en la lista única).
+2. ¿Dato o señal? El simulador y los 7,4 GB de agosto-septiembre sirven para entrenar un filtro de golpes, porque ahora hay miles de casos.
+3. ¿Poco en euros o poco de verdad? La diferencia por operación es pequeña, pero el signo es negativo y sistemático. Con más capital sería peor.
+4. ¿Cambia con el tiempo? Con comisiones maker más bajas (nivel VIP o reembolsos), la ganancia normal crece sin tocar la cola. Hay que volver a medirlo si cambian las comisiones (palancas).

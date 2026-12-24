@@ -275,8 +275,10 @@ class Result:
 class Sim:
     def __init__(self, ds: Dataset, pol: Policy, start_ts: float | None = None, end_ts: float | None = None,
                  pauses: list[tuple[float, str, float | None]] = (), down: list[tuple[float, float]] = (),
-                 ext: dict | None = None, vol_from_ext: bool = False):
-        """pauses: (cuándo, moneda, hasta | None = quitar la pausa), como «pausar_moneda» del vigilante (usa el
+                 ext: dict | None = None, vol_from_ext: bool = False, share: "Sim | None" = None):
+        """share: otra Sim con la misma política salvo scan_phase sobre el mismo ds: reutiliza sus series
+        precalculadas (ahorra memoria con varias fases).
+        pauses: (cuándo, moneda, hasta | None = quitar la pausa), como «pausar_moneda» del vigilante (usa el
         cooldown). down: intervalos con el laboratorio caído (ni cotiza, ni vigila, ni se ejecuta nada)."""
         self.ds, self.p = ds, pol
         self.ext = ext or {}
@@ -297,19 +299,24 @@ class Sim:
         self.mid_now: dict[str, float] = {}
         if pol.fill_mode == "tick" and any(d.tt is None for d in ds.insts.values() if d.n.sum() > 0):
             raise ValueError("fill_mode='tick' necesita la tabla trades_tick; usa 'agg' o 'agg_pes'")
-        self._prep()
+        self._prep(share)
 
-    def set_dataset(self, ds: "Dataset") -> None:
+    def set_dataset(self, ds: "Dataset", share: "Sim | None" = None) -> None:
         """Encadena otro tramo (p. ej. el día siguiente) conservando posiciones, órdenes, pausas y la cuenta."""
         self.ds = ds
         for i in ds.insts:
             self.orders.setdefault(i, {})
         self.start_i, self.end_i = 0, ds.T
         self.down = []
-        self._prep()
+        self._prep(share)
 
-    def _prep(self) -> None:
+    def _prep(self, share: "Sim | None" = None) -> None:
         ds, pol = self.ds, self.p
+        if share is not None and share.ds is ds:
+            for k in ("_mid", "_sig", "_rng", "_flow"):
+                if hasattr(share, k):
+                    setattr(self, k, getattr(share, k))
+            return
         # volatilidad y rango del precio medio (para vol_widen y pause)
         self._mid = {i: (d.bid + d.ask) / 2 for i, d in ds.insts.items()}
         if pol.vol_widen_k > 0:
@@ -569,7 +576,7 @@ class Sim:
             for j in range(a, b):
                 if not self.orders[inst]:
                     return
-                self._on_trade(inst, d, d.tt[j], d.tp[j], d.tsz[j], "buy" if d.tbuy[j] else "sell")
+                self._on_trade(inst, d, d.tt[j], d.tp[j], float(d.tsz[j]), "buy" if d.tbuy[j] else "sell")
             return
         j = i + self.p.agg_lag
         if j >= d.L or d.n[j] <= 0:

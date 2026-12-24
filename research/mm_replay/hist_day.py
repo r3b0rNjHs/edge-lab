@@ -4,10 +4,10 @@ libro, guarda el formato mínimo del simulador comprimido y borra los crudos.
   hist_day.py OUT_DIR TMP_DIR INST AAAA-MM-DD
 
 Salida OUT_DIR/AAAA-MM-DD/INST.npz:
-  t0, tick (inferido del libro), spec_tick, ok12 (si el spread interior llegó alguna vez a ≥ 12 pb), keep_secs
+  t0, tick (inferido del libro), spec_tick, ok12 (si el spread interior llegó alguna vez a ≥ umbral, 12 pb por defecto; 6.º argumento), keep_secs
   bbo: bid, ask (float64), bsz, asz (float32) por segundo, foto del libro en s + 0,5 (como okx_hist)
   trades: tt, tp (float64), tsz (float32), tbuy (bool)
-Si el spread no llegó nunca a 12 pb, solo se guardan las primeras 4,5 h (para gestionar posiciones que crucen la
+Si el spread no llegó nunca al umbral, solo se guardan las primeras 4,5 h (para gestionar posiciones que crucen la
 medianoche; ninguna entrada nueva es posible ese día). Imprime una línea JSON con el resultado.
 """
 from __future__ import annotations
@@ -113,7 +113,12 @@ BOOK_BIN = Path(__file__).resolve().parent.parent / "cpp" / "book"
 
 def read_book_fast(path: Path, t0: int, t1: int):
     """Lo mismo que read_book con el programa en C++ (cpp/book.cpp; comprobado idéntico): ~3 veces más rápido."""
-    cmd = f"tar xzf {str(path)!r} -O | {str(BOOK_BIN)!r} {t0} {t1}"
+    try:  # descompresión con isa-l (igzip): ~5 veces más rápida que gzip; mismo resultado (comprobado en SOL 07-08)
+        import isal  # noqa: F401
+        unz = f"{sys.executable!r} -m isal.igzip -d -c {str(path)!r} | tar xf - -O"
+    except ImportError:
+        unz = f"tar xzf {str(path)!r} -O"
+    cmd = f"{unz} | {str(BOOK_BIN)!r} {t0} {t1}"
     r = subprocess.run(["bash", "-o", "pipefail", "-c", cmd], capture_output=True, check=True)
     a = np.frombuffer(r.stdout, dtype=np.float64)
     ti = float(a[-1])
@@ -122,24 +127,30 @@ def read_book_fast(path: Path, t0: int, t1: int):
 
 
 def read_trades(files, t0, t1):
-    tt, tp, tsz, tb = [], [], [], []
+    """Operaciones [t0, t1) ordenadas por tiempo (pandas; comprobado idéntico a la versión con csv en GRVT 02-08)."""
+    import pandas as pd
+    parts = []
     for f in files:
         with zipfile.ZipFile(f) as z:
-            for member in z.namelist():
-                rd = csv.reader(io.TextIOWrapper(z.open(member), encoding="utf-8"))
-                next(rd, None)
-                for row in rd:
-                    ts = int(row[5]) / 1000.0
-                    if t0 <= ts < t1:
-                        tt.append(ts)
-                        tp.append(float(row[3]))
-                        tsz.append(float(row[4]))
-                        tb.append(row[2] == "buy")
-    o = np.argsort(np.array(tt), kind="stable")
-    return np.array(tt)[o], np.array(tp)[o], np.array(tsz, dtype=np.float32)[o], np.array(tb, dtype=bool)[o]
+            for m in z.namelist():
+                parts.append(pd.read_csv(z.open(m), usecols=[2, 3, 4, 5],
+                                         dtype={"side": str, "price": np.float64, "size": np.float64,
+                                                "created_time": np.int64}))
+    if not parts:
+        return np.zeros(0), np.zeros(0), np.zeros(0, np.float32), np.zeros(0, bool)
+    df = pd.concat(parts, ignore_index=True)
+    ts = df.iloc[:, 3].to_numpy() / 1000.0
+    sel = (ts >= t0) & (ts < t1)
+    ts = ts[sel]
+    px = df.iloc[:, 1].to_numpy()[sel]
+    sz = df.iloc[:, 2].to_numpy()[sel].astype(np.float32)
+    b = df.iloc[:, 0].to_numpy()[sel] == "buy"
+    o = np.argsort(ts, kind="stable")
+    return ts[o], px[o], sz[o], b[o]
 
 
-def main(out_dir, tmp_dir, inst, day_s, spec_tick):
+def main(out_dir, tmp_dir, inst, day_s, spec_tick, thr=12.0):
+    """spec_tick = 0: moneda sin especificación hoy (retirada); se usa el tick inferido del libro."""
     day = date.fromisoformat(day_s)
     out = Path(out_dir) / day_s / f"{inst}.npz"
     if out.exists():
@@ -157,13 +168,13 @@ def main(out_dir, tmp_dir, inst, day_s, spec_tick):
         mb = l2.stat().st_size / 1e6
         bid, ask, bsz, asz, tick_inf = (read_book_fast if BOOK_BIN.exists() else read_book)(l2, t0, t1)
         l2.unlink()
-        tick = spec_tick
-        if tick_inf == tick_inf and tick_inf > 0 and abs(tick_inf - spec_tick) > 1e-12 * max(1, spec_tick):
+        tick = spec_tick if spec_tick > 0 else tick_inf
+        if spec_tick > 0 and tick_inf == tick_inf and tick_inf > 0 and abs(tick_inf - spec_tick) > 1e-12 * max(1, spec_tick):
             tick = float(f"{tick_inf:.12g}") if tick_inf < spec_tick * 0.999 else spec_tick
         mid = (bid + ask) / 2
         with np.errstate(invalid="ignore"):
             inner = (ask - bid - 2 * tick) / mid * 1e4
-        ok12 = bool(np.nanmax(inner) >= 12) if np.any(~np.isnan(inner)) else False
+        ok12 = bool(np.nanmax(inner) >= thr) if np.any(~np.isnan(inner)) else False
         tfiles = []
         for k, d in enumerate((day, day + timedelta(days=1))):
             f = tmp / f"t{k}.zip"
@@ -186,4 +197,5 @@ def main(out_dir, tmp_dir, inst, day_s, spec_tick):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], float(sys.argv[5]))
+    main(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], float(sys.argv[5]),
+         float(sys.argv[6]) if len(sys.argv) > 6 else 12.0)
