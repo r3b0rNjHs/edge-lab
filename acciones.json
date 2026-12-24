@@ -949,6 +949,13 @@
       "accion": "apuntar",
       "objetivo": "laboratorio",
       "motivo": "Los atascos del bucle no eran del arranque (sigue a a106): a las 13:54 UTC del 23-12, 425 atascos y 588 s parados en 1,9 h desde el reinicio de las 11:58 (cerca de un 9 % del tiempo), el peor de 3,4 s. Culpables: ledger.equity_series desde dashboard.build_state (152 veces, 195 s), ledger.round_trips desde market_maker_v2.capital_use (86, 111 s) y desde market_maker_v2.summary (55, 72 s), equity_series desde compare._start (15, 46 s) y ledger.fee_total desde dashboard.build_state (32, 42 s). Si ese reinicio ya llevaba los índices (87d2fcd; comprobarlo), no bastan. Propuesta: no esperar a la lectura de 24 h y guardar en memoria esos resultados o calcularlos fuera del bucle. No consta que causaran la pérdida de HOME."
+    },
+    {
+      "id": "a109",
+      "ts": "2026-12-24T00:50:12Z",
+      "accion": "apuntar",
+      "objetivo": "laboratorio",
+      "motivo": "Para la lectura de atascos del 24-12 (sigue a a106 y a108): han bajado de cerca del 9 % del tiempo a cerca del 3 % (171 s en 1,5 h, 263 atascos, el peor de 2,1 s, a las 00:49 UTC del 24-12), pero siguen por encima del límite de 60 s por hora. El culpable principal ahora es otro: dashboard.write_state desde app.dashboard_loop (159 veces, 92 s), que convierte a JSON todo el estado del panel cada 15 s dentro del bucle; después dashboard._clean (29, 19 s), ledger.round_trips (10, 13 s), ledger.equity_series desde compare._start (5, 7 s) y ledger.kv_set desde director.decide (8, 5 s). Propuestas a medir: adelgazar state.json, escribirlo con menos frecuencia o generarlo en otro proceso (un hilo puede no bastar, porque json.dumps retiene el intérprete). No consta que causaran la parada de la v5 y la v6."
     }
   ]
 }
