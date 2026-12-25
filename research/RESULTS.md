@@ -2606,3 +2606,31 @@ opera poco: con más monedas o más exchanges (Kraken, X-Perps) se multiplica; (
 2. ¿Dato o señal? El desequilibrio en 5 niveles es la primera variable de libro con un efecto medible. Hay que grabarlo en vivo (`features.py`).
 3. ¿Poco en euros o poco de verdad? Poco de verdad: con 16 sucesos no se puede decidir nada.
 4. ¿Cambia con el tiempo? Con meses de grabación propia habrá cientos de golpes. Volver a probarlo con la grabadora en marzo de 2027.
+
+## 106. Resultados trimestrales de grandes empresas: antes, durante y después (25-12-2026, tarde) — `research/resultados_empresas.py`
+
+Territorio nuevo. Reglas fijadas antes de bajar datos (`ideas.json`). 98 empresas grandes de EE. UU., fechas y horas de los 8-K de la SEC (punto 2.02) y
+cierres de Yahoo, 09-2004 a 12-2026. Siempre la acción contra SPY, mismo importe, con 0,30 % de coste ida y vuelta de las dos patas. t agrupada por semanas.
+Control: la misma empresa en ventanas iguales sin anuncio cerca.
+
+| Media por operación | Casos | Bruto | Neto ×1 (t) | Hasta 2015 | Desde 2016 | Desde 2016, ×2 | Desde 2024 | Sin el 1 % mejor | Sobre control (t) |
+|---|---|---|---|---|---|---|---|---|---|
+| **A `resultados-previa`**: largo 5 sesiones antes | 8.350 | +0,19 % | −0,11 % (−2,28) | −0,05 % | −0,17 % | −0,47 % | −0,18 % | −0,26 % | +0,06 % (1,27) |
+| **B `resultados-anuncio`**: largo durante el anuncio | 8.350 | +0,14 % | −0,16 % (−2,90) | −0,08 % | −0,24 % | −0,54 % | −0,35 % | −0,37 % | +0,11 % (2,00) |
+| **C `resultados-deriva`**: seguir una reacción ≥ 5 %, 20 sesiones | 2.020 | +0,70 % | +0,40 % (2,11) | +0,55 % | +0,29 % | −0,01 % | +0,10 % | +0,04 % | +0,59 % (3,18) |
+
+**NO PASA ninguna** (se pedía t ≥ 2,4 y todas las columnas en positivo). A y B no cubren los costes. C se queda cerca: falla la t y el coste doble desde 2016.
+
+- **La prima por aguantar el anuncio ha caducado:** sobre el control, +0,18 % hasta 2015 (t 2,2) y +0,05 % desde 2016 (t 0,7).
+- **En C, el control cambia la lectura.** Los largos ganan +0,88 % neto (1.053 casos, t 3,6), pero esas empresas suben casi lo mismo frente a SPY sin anuncio:
+  sobre el control quedan +0,17 % (t 0,7). Los cortos pierden 0,13 % neto (967 casos), aunque caen 1,05 % más de lo que les tocaría (t 3,5).
+- **Con perpetuo en Hyperliquid, desde 2016:** A da +0,38 % neto (1.045 casos, 24 empresas, t 2,6; sobre el control +0,31 %, t 2,2) y C +0,67 % (454, t 1,5).
+  Es un subgrupo, y son las empresas famosas de hoy: AMAT, MU y WDC suman dos tercios de lo ganado por las 24. Era una condición de la regla, no una vía para aprobar.
+
+**Calibración.** El día del anuncio la acción se mueve de media un 3,7 % frente a SPY; un día cualquiera, un 1,1 %: las fechas son buenas.
+
+**Límites.** A favor de las ideas: solo empresas que han sobrevivido (la lista se hizo de memoria y XOM quedó fuera porque su identificador no coincidía), no se
+cuenta el funding y se usa la fecha real del anuncio, que en vivo se conoce con días de antelación pero puede moverse. En contra: algunas empresas envían el
+8-K horas o un día después de publicar, lo que emborrona B y C; y cierres sin dividendos.
+
+Cuatro preguntas: en `ideas.json`. Abre `resultados-empresas-nuevas` (regla fijada): A y C en las empresas de Hyperliquid que aquí no se miraron.

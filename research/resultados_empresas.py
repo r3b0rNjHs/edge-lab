@@ -3,7 +3,7 @@
 Ideas resultados-previa, resultados-anuncio y resultados-deriva (reglas fijadas el 25-12-2026, antes de bajar datos).
 
 Uso:  python research/resultados_empresas.py bajar <carpeta>     (SEC y Yahoo, ~1 min)
-      python research/resultados_empresas.py probar <carpeta>
+      python research/resultados_empresas.py probar <carpeta> [AAAA-MM-DD: solo anuncios desde esa fecha]
 
 Fechas: formularios 8-K con el punto 2.02 («resultados de operaciones») de la SEC, con su hora de aceptación. Si llega
 antes de las 16:00 de Nueva York, el último cierre previo es el del día anterior; si llega después, el de ese mismo día.
@@ -163,8 +163,9 @@ def line(name: str, x: pd.DataFrame) -> None:
           f"sin 1% mejor {cut.mean()*100:+.3f} | sobre control {ex.mean()*100:+.3f} (t {tcl(ex, x.w):+.2f})")
 
 
-def test(folder: Path) -> None:
+def test(folder: Path, since: str = "2004-01-01") -> None:
     df = cases(folder)
+    df = df[df.d >= since]
     print("empresas", df.sym.nunique(), "· de", df.d.min().date(), "a", df.d.max().date())
     b = df[df.idea == "B"]
     print(f"calibración: movimiento medio del día del anuncio {b.r.abs().mean()*100:.2f} %")
@@ -183,4 +184,4 @@ def test(folder: Path) -> None:
 
 if __name__ == "__main__":
     folder = Path(sys.argv[2])
-    download(folder) if sys.argv[1] == "bajar" else test(folder)
+    download(folder) if sys.argv[1] == "bajar" else test(folder, *sys.argv[3:4])
