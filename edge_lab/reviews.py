@@ -13,13 +13,6 @@ from zoneinfo import ZoneInfo
 
 # (fecha, qué, cómo). Las fechas con «~» en el ROADMAP son aproximadas: aquí se fija un día concreto.
 REVIEWS: list[tuple[date, str, str]] = [
-    (date(2026, 12, 22), "Pieza C con una semana grabada; comparar v4 con v10; llenar la memoria del cerebro con "
-     "la grabadora", "python research/mm_book.py --cada 30 · luego python research/mm_features.py · "
-     "python research/brain_build.py grabadora · python research/brain_train.py --fuente grabadora · "
-     "python research/mm_entry_book.py (indicio)"),
-    (date(2026, 12, 24), "🔁 ¿Microtransacciones en Hyperliquid? Spreads de una semana (regla fijada el 17-12 en "
-     "ideas.json, mm-hyperliquid: ≥ 3 monedas con spread ≥ 9 pb en ≥ 30 % de las fotos)",
-     "python research/hl_mm_spreads.py"),
     (date(2026, 12, 28), "🇪🇺 ¿Microtransacciones en las X-Perps de OKX Europe (vía regulada)? Spreads de una semana "
      "(regla fijada el 18-12 en ideas.json, mm-xperps: ≥ 3 monedas con spread ≥ 12 pb en ≥ 30 % de las fotos)",
      "python research/xperp_spreads.py"),

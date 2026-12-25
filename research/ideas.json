@@ -326,8 +326,8 @@
    "familia": "cerebro",
    "idea": "Cerebro con libro de órdenes, flujo y liquidaciones (grabadora)",
    "regla": "docs/cerebro.md §7",
-   "estado": "pendiente",
-   "resultado": "Revisión el 22-12-2026",
+   "estado": "probando",
+   "resultado": "§67 (22-12): con una semana de libro, ningún modelo anuncia las entradas tóxicas (AUC ≈ 0,5). La prueba que cuenta es la del 06-01, con la grabadora ampliada (~20 días); desde el 26-12 también con el libro en 5 niveles (§104).",
    "donde": "research/brain_build.py grabadora · research/brain_train.py --fuente grabadora",
    "origen": "conversación"
   },
@@ -370,8 +370,8 @@
    "familia": "microtransacciones",
    "idea": "Versiones v11 y v12 de microtransacciones (propuestas, no lanzadas)",
    "regla": "",
-   "estado": "pendiente",
-   "resultado": "El usuario decidió no lanzarlas todavía",
+   "estado": "papel",
+   "resultado": "Al final se lanzaron: v11 (spread ≥ 0,10 %) el 18-12 y v12 (freno de volatilidad) el 20-12. Revisiones el 18-01 y el 19-01.",
    "donde": "",
    "origen": "usuario"
   },
@@ -393,7 +393,7 @@
    "idea": "Objetivo y distancia que crecen con la volatilidad (Avellaneda-Stoikov)",
    "regla": "",
    "estado": "pendiente",
-   "resultado": "Idea de la literatura",
+   "resultado": "Parcialmente en papel: la v13 (24-12) exige más spread cuando hay más volatilidad (12 pb + 2·σ60), sin mover el objetivo ni el tamaño. El Avellaneda-Stoikov completo (inventario y objetivo) sigue sin probar; esperar a la revisión de la v13 (23-01).",
    "donde": "docs/cerebro.md",
    "origen": "conversación"
   },
@@ -471,8 +471,8 @@
    "familia": "microtransacciones",
    "idea": "Lo mismo que mm-cuando-cotizar-velas pero con el libro de órdenes y el flujo de los segundos anteriores (grabadora): ¿se ve antes de entrar qué entradas reales acabarán en stop?",
    "regla": "Se ejecuta en el VPS (la grabadora no se copia): research/mm_entry_book.py. Datos: entradas reales únicas (moneda, lado, tramo de 5 s) de todas las versiones de microtransacciones con libro grabado en los 900 s anteriores; 'tóxica' = acabó en taker-stop en la mayoría de las versiones que la tomaron. Variables SOLO de edge_lab/brain/features.py (snapshot sin contexto: velas construidas desde la grabadora + libro y flujo + derivadas), calculadas en t = entrada − 2 s (lo que se habría visto a tiempo de retirar la orden). Corte por la mediana de la fecha; entrenar en una mitad y probar en la otra, en los dos sentidos. Modelos (2, contados): la logística de edge_lab/brain/model.py con todas las variables, y la mejor variable de libro/flujo sola elegida en la mitad de entrenamiento. Referencia: la misma logística solo con las variables de velas, sobre las mismas entradas. En prueba no se toma el 20 % más tóxico (umbral de entrenamiento). Pasa un modelo si en los DOS sentidos: (a) AUC ≥ 0,58 y mayor que el de la referencia de velas; (b) la suma neta real de todas las versiones en la mitad de prueba mejora con comisiones ×1 y ×2 y MÁS que el percentil 95 de quitar el mismo número de entradas al azar (500 sorteos); (c) mejora en ≥ 2/3 de las versiones con ≥ 30 operaciones en esa mitad; (d) quita ≤ 30 % de la ganancia de las ganadoras. Sin decisión si hay < 200 entradas con libro o < 30 tóxicas en alguna mitad: entonces dice 'esperar'. Primera mirada el 22-12 (indicio); la que cuenta, el 06-01-2027. Si pasa, no cambia nada en marcha: se propone como versión nueva en papel que deja de cotizar cuando el modelo lo marca.",
-   "estado": "pendiente",
-   "resultado": "Mirada temprana (17-12, 424 entradas con libro del 15-12 12:23 al 17-12 12:16, 114 tóxicas: 49 y 65 por mitad): NO PASA, sin cambiar la regla. Logística con todo: AUC 0,56 y 0,54 (velas en las mismas entradas: 0,46 y 0,45). La mejor variable sola sale la misma en las dos mitades, rush_10 (ráfaga de operaciones en los 10 s previos frente a lo normal): AUC 0,60 y 0,69; entre lo que quitaría hay un 40 % y un 61 % de tóxicas frente al 31 % y 23 % de base. Falla solo en (b): mejora +0,77 y +0,38, por debajo del p95 de quitar al azar (+0,90 y +0,53), que es alto porque una sola pérdida del −10 % mueve mucho. Indicio a seguir. Revisión el 22-12 y la que cuenta el 06-01-2027.",
+   "estado": "probada",
+   "resultado": "§67 (22-12): con 2.012 entradas con libro, ninguna variable ni modelo anuncia las tóxicas (AUC ≈ 0,5). §104 (24-12): con el historial de OKX, solo el desequilibrio en 5 niveles tiene algo de efecto (−0,30 ± 0,13), y pocos golpes para aprender. Se vuelve a probar con la grabadora en marzo de 2027.",
    "donde": "research/mm_entry_book.py",
    "origen": "conversación"
   },
@@ -713,8 +713,8 @@
    "familia": "microtransacciones",
    "idea": "Palanca 1e (docs/palancas.md): microtransacciones por la vía regulada desde España, las X-Perps de OKX Europe (MiFID II). La API pública da 274 X-Perps, incluidas monedas pequeñas. Comisión estándar de X-Perps: 0,02 % maker y 0,05 % taker (web de OKX Europe), así que el spread mínimo sigue en 12 pb (3× las dos de maker). Foto del 18-12: 8 con ≥ 12 pb y ≥ 0,5 M$/día (NOT, WLD, CAP, TRUMP, ADA, PIEVERSE, ZK, FET). Medir antes de construir.",
    "regla": "Medidor en el VPS (tabla xperp_spread de la grabadora): cada 10 min, mejor compra y venta de las 274 X-Perps y del perpetuo global USDT-SWAP de la misma moneda. Revisión el 28-12-2026 con research/xperp_spreads.py sobre los días completos (≥ 5). Una X-Perp «sirve» si tiene ≥ 0,5 M$/día de media y spread ≥ 12 pb en ≥ 30 % de las fotos. Se construye una versión de microtransacciones en papel sobre X-Perps solo si sirven ≥ 3 monedas. Si no, descartada y se apunta en el MAPA. El cociente con el spread del perpetuo global es informativo. Fijada antes de tener datos.",
-   "estado": "pendiente",
-   "resultado": null,
+   "estado": "probando",
+   "resultado": "Medidor de spreads de las X-Perps en marcha desde el 18-12 (tabla xperp_spread). Revisión el 28-12 con la regla fijada.",
    "donde": null,
    "origen": "palanca 1e (18-12)"
   },
@@ -1046,8 +1046,8 @@
    "idea": "Medir hacia delante nuestra latencia real con los avisos de Upbit: cuándo publica Upbit (first_listed_at), cuándo lo ve el vigilante y el precio del perpetuo en Hyperliquid en cada momento (0, ver, +1, +5, +15 min). Si el VPS lo viera en < 60 s de forma habitual (sondeo cada 10-15 s de la API de avisos, dentro de sus límites), el corto en el primer minuto sería operable. Sin prueba histórica de la latencia: hacia delante pura.",
    "regla": "Fijada el 21-12-2026 antes de medir nada. Medidor aparte (edge_lab/upbit_watch.py) que sondea la API de avisos de Upbit con ritmo adaptativo (empieza cada 60 s; si Upbit responde 429, dobla la espera hasta 10 min; tras 1 h sin 429 baja 10 s, mínimo 20 s) y apunta por aviso nuevo de alta o de riesgo: hora de publicación (first_listed_at), hora en que lo ve, latencia, y el precio medio del perpetuo de Hyperliquid (si existe) al verlo y a +1, +5 y +15 min. Revisión con ≥ 30 avisos con moneda (alta o riesgo): ES OPERABLE si la mediana de la latencia es ≤ 60 s y el 70 % o más está por debajo de 90 s, con un 429 en menos del 5 % de las lecturas. Si es operable, se fija entonces la regla de una variante en papel de «primer minuto» (§56: el golpe dura 1-2 min). Si no, se apunta la latencia real como límite del VPS y se descarta la vía de segundos (con las cuatro preguntas). · CAMBIO del 21-12 (noche), con 0 avisos medidos: el medidor activo recibió 3 respuestas 429 en 4 lecturas y el lector de sucesos se frenó 37 veces; una segunda lectura desde la misma IP perjudica a las variantes en papel. Ahora es PASIVO: lo alimenta EventHub (lectura cada 120 s) y mide nuestra latencia real de hoy, el precio de Hyperliquid a 0/+1/+5/+15 min y cuántas lecturas del lector de sucesos reciben 429. Criterio de revisión sin cambios (≥ 30 avisos; mediana ≤ 60 s y 70 % ≤ 90 s, < 5 % de 429). Con lecturas cada 2 min lo esperable es que no se cumpla: entonces la vía de segundos queda descartada desde este VPS salvo un canal más rápido (websocket oficial o servidor en Asia), con las cuatro preguntas. Informativo y útil por sí solo: si más del 5 % de las lecturas reciben 429, las variantes de Upbit (s002, s008, s009, s010) pierden avisos y hay que mirarlo.",
    "donde": "edge_lab/upbit_watch.py (kv upbit.latency)",
-   "estado": "pendiente",
-   "resultado": null
+   "estado": "probando",
+   "resultado": "Medidor de latencia en marcha desde el 21-12 (kv upbit.latency). Revisión el 15-02 con la regla fijada."
   },
   {
    "id": "funding-extremo-stop",
@@ -1376,8 +1376,8 @@
    "idea": "¿Es Corea o es la subida? Las variantes de corto tras un suceso coreano (s010, s011, s012) entran en monedas que suelen venir de subir mucho, y cualquier moneda que sube ≥ 10 % en un día baja después (mediana ≈ −2,7 % a 72 h, §85). Comparar cada suceso coreano con monedas que subieron lo mismo sin suceso.",
    "regla": "Fijada el 22-12-2026, antes de mirar. Con los sucesos cerrados en papel de s010, s011 y s012, cuando cada una tenga ≥ 30. Pareja de cada suceso: las monedas con perpetuo USDT en Binance que en las 24 h anteriores a la entrada subieron lo mismo ± 5 puntos, sin suceso coreano en los 7 días anteriores (como mucho las 5 más parecidas; su media); mismo plazo, mismos costes y sin stop en los dos lados. Diferencia = corto del suceso − corto de la pareja. La ventaja es «coreana» si la diferencia media es > 0 con t ≥ 2 por días y la mediana > 0. Si no, la variante se lee como reversión tras una subida. No cambia las reglas del torneo: solo dice cómo interpretar un ganador antes de llevarlo a dinero real.",
    "donde": "—",
-   "estado": "pendiente",
-   "resultado": null
+   "estado": "probada",
+   "resultado": "§85 (22-12, investigador): tras un día de ≥ +10 %, la moneda baja casi igual se haya calentado Upbit o no (corto +0,8 % en los dos grupos, t 1,3 y 1,5). La subida explica buena parte; s010, s011 y s012 siguen en papel y se juzgan hacia delante con este control en mente."
   },
   {
    "id": "posicion-minorista",

@@ -32,5 +32,6 @@ def test_split_late_due_soon():
 
 def test_quiet_period_shows_next():
     lines = summary_lines(ts(2026, 12, 10))
-    assert len(lines) == 1 and "Próxima revisión" in lines[0] and "Pieza C" in lines[0]
+    from edge_lab.reviews import REVIEWS
+    assert len(lines) == 1 and "Próxima revisión" in lines[0] and REVIEWS[0][1][:30] in lines[0]
     assert "📌" in table(ts(2027, 1, 23))
