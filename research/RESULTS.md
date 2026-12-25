@@ -2751,3 +2751,15 @@ Cuatro preguntas: en `ideas.json`. Abre `resultados-empresas-nuevas` (regla fija
 **Veredicto:** no hay pruebas de que las pausas más largas ayuden en general. BTW y HOME son casos reales, pero son dos monedas en una sola versión (v10_xp, donde en conjunto no se ve el efecto). No se cambia la pausa de 24 h. Si se quiere probar, que sea una versión nueva con la regla fijada antes de mirar, y solo en la familia v7, que es donde sí aparece.
 
 **Lo que se dejaría de ganar:** nada. Las operaciones de los 7 días después de un golpe suman −66,7 $ en total, igual que el resto: todas las versiones pierden en conjunto, salvo la v13, que en esos 7 días tiene 52 operaciones y +0,56 $.
+
+## 108. Microtransacciones y euforia en Coinbase o Corea (vigilante a125; 25-12-2026) — `research/mm_euforia.py`
+
+**Pregunta:** ¿las market_maker pierden más en monedas que el día anterior tenían una prima ≥ +5 % en Coinbase o ≥ +15 % en Bithumb? (regla fijada antes en `mm-euforia`).
+
+**Datos:** 13.011 operaciones cerradas en la copia del ledger, del 10-12 al 25-12 a las 04:10 UTC, en 112 monedas. 101 tienen perpetuo en OKX, 56 están en Coinbase y 69 en Bithumb. La prima es la del cierre diario anterior a la entrada, relativa a BTC y frente al cierre horario de OKX a esa hora.
+
+**Resultado: ninguna operación se abrió con euforia.** En esos 16 días solo cruzaron el umbral O y UP en Coinbase (+5 %) y CFX, STRN, UP y EGLD en Bithumb, y en esos días las microtransacciones no operaron esas monedas. El caso de UP que vio el vigilante (25-12 a las 09:10) es posterior a la copia. Hay además 5.851 operaciones (45 %) en monedas sin prima medible, porque no cotizan en Coinbase ni en Bithumb.
+
+**Veredicto:** no pasa (falla el mínimo de ≥ 30 operaciones con euforia). Un filtro así casi nunca actuaría: el escáner elige monedas con spread ancho, y esas rara vez son las que se calientan en Coinbase o Corea. No se propone ninguna versión.
+
+**Cuatro preguntas:** (1) ¿Otra estrategia? La euforia sigue siendo señal para s012 y s015, que ya están en papel. (2) ¿Dato o señal? La prima de las dos fuentes ya se graba en vivo, así que la medida se puede repetir con más meses sin bajar nada. (3) ¿Poco de verdad? Sí: cero casos en 13.011. (4) ¿Cambia con el tiempo? Repetirla en la revisión de la v13 (23-01) con la copia de entonces, que ya incluirá el caso de UP.
