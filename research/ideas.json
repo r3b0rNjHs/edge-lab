@@ -1609,6 +1609,50 @@
    "resultado": "NO PASA (RESULTS §105): +0,15 % neto por semana (t 0,39), mitades +0,86 y −0,63 %, ×2 −0,13 %, últimas 52 semanas −1,29 %, sin las 10 mejores −0,53 %. Sin costes ni funding, +0,01 %. Cuatro preguntas: (1) no: cubrir con BTC quita la parte que sube con el mercado y no deja ventaja propia; (2) confirma que lo ganado sin cubrir en 2020-2021 era sobre todo subida general; (3) poco de verdad: el precio solo da cero; (4) igual que `cola-a-favor`, empeora desde 2024. Repetir en 12-2027.",
    "donde": "research/RESULTS.md §105 · research/cola_a_favor.py",
    "origen": "investigador"
+  },
+  {
+   "id": "resultados-previa",
+   "fecha": "2026-12-25",
+   "familia": "resultados de empresas",
+   "idea": "Territorio nuevo: los resultados trimestrales, un suceso programado que se repite cuatro veces al año. ¿Sube una empresa grande frente a la bolsa en los días anteriores a presentar resultados (la prima de los anuncios de la literatura)?",
+   "regla": "Fijada el 25-12 (tarde), antes de bajar datos. ~100 empresas grandes de EE. UU., fechas de la SEC (8-K, punto 2.02), 2004-2026, siempre contra SPY con el mismo importe. Coste 0,30 % ida y vuelta de las dos patas. Tres ideas a la vez. Pasa si: media neta > 0 en las dos mitades (hasta 2015 y desde 2016) a costes ×1 y ×2; t ≥ 2,4 en todo, agrupando por semanas; > 0 desde 2024; > 0 sin el 1 % de mejores operaciones; > 0 desde 2016 en las que tienen perpetuo en Hyperliquid; y mejor que la misma empresa en ventanas iguales sin anuncio (diferencia con t ≥ 2). A: largo de la acción y corto de SPY desde 5 sesiones antes hasta el último cierre previo al anuncio.",
+   "estado": "descartada",
+   "resultado": "§106: no pasa. 8.350 anuncios de 98 empresas (2004-2026): +0,19 % en bruto y −0,11 % neto (t −2,3); −0,05 % y −0,17 % en las dos mitades; frente a la misma empresa sin anuncio, +0,06 % (t 1,3). Solo en las 24 con perpetuo en Hyperliquid sale +0,38 % desde 2016 (1.045 casos, t 2,6), pero son las estrellas de hoy, elegidas a toro pasado. Cuatro preguntas: (1) ¿otra estrategia? Sí: el calendario de resultados sirve para saber cuándo una IBS o una deriva nocturna sobre una acción suelta va a dar un salto (el día del anuncio se mueve 3,7 % frente a 1,1 % normal). (2) ¿Dato o señal? Las fechas de la SEC son gratis y con hora exacta: sirven de filtro de riesgo. (3) ¿Poco en euros o poco de verdad? Poco de verdad: el movimiento bruto es menor que el coste de las dos patas. (4) ¿Cambia con el tiempo? Sí: probar en empresas que no se han mirado (`resultados-empresas-nuevas`).",
+   "donde": "research/resultados_empresas.py",
+   "origen": "investigador"
+  },
+  {
+   "id": "resultados-anuncio",
+   "fecha": "2026-12-25",
+   "familia": "resultados de empresas",
+   "idea": "¿Paga el mercado por aguantar el susto de los resultados? Comprar la acción en el último cierre previo y vender en el primero posterior.",
+   "regla": "Fijada el 25-12 (tarde), antes de bajar datos. ~100 empresas grandes de EE. UU., fechas de la SEC (8-K, punto 2.02), 2004-2026, siempre contra SPY con el mismo importe. Coste 0,30 % ida y vuelta de las dos patas. Tres ideas a la vez. Pasa si: media neta > 0 en las dos mitades (hasta 2015 y desde 2016) a costes ×1 y ×2; t ≥ 2,4 en todo, agrupando por semanas; > 0 desde 2024; > 0 sin el 1 % de mejores operaciones; > 0 desde 2016 en las que tienen perpetuo en Hyperliquid; y mejor que la misma empresa en ventanas iguales sin anuncio (diferencia con t ≥ 2). B: largo de la acción y corto de SPY del último cierre previo al primer cierre posterior.",
+   "estado": "descartada",
+   "resultado": "§106: no pasa. 8.350 anuncios: +0,14 % en bruto y −0,16 % neto (t −2,9), negativo en las dos mitades. La prima sobre el control existía hasta 2015 (+0,18 %, t 2,2) y ha desaparecido desde 2016 (+0,05 %, t 0,7). Cuatro preguntas: (1) ¿otra estrategia? Sí: el calendario de resultados sirve para saber cuándo una IBS o una deriva nocturna sobre una acción suelta va a dar un salto (el día del anuncio se mueve 3,7 % frente a 1,1 % normal). (2) ¿Dato o señal? Las fechas de la SEC son gratis y con hora exacta: sirven de filtro de riesgo. (3) ¿Poco en euros o poco de verdad? Poco de verdad, y con saltos grandes en contra. (4) ¿Cambia con el tiempo? Ha ido a menos; no hay motivo para repetirla.",
+   "donde": "research/resultados_empresas.py",
+   "origen": "investigador"
+  },
+  {
+   "id": "resultados-deriva",
+   "fecha": "2026-12-25",
+   "familia": "resultados de empresas",
+   "idea": "¿Sigue el precio en la dirección de la reacción a los resultados durante semanas (deriva posterior al anuncio)?",
+   "regla": "Fijada el 25-12 (tarde), antes de bajar datos. ~100 empresas grandes de EE. UU., fechas de la SEC (8-K, punto 2.02), 2004-2026, siempre contra SPY con el mismo importe. Coste 0,30 % ida y vuelta de las dos patas. Tres ideas a la vez. Pasa si: media neta > 0 en las dos mitades (hasta 2015 y desde 2016) a costes ×1 y ×2; t ≥ 2,4 en todo, agrupando por semanas; > 0 desde 2024; > 0 sin el 1 % de mejores operaciones; > 0 desde 2016 en las que tienen perpetuo en Hyperliquid; y mejor que la misma empresa en ventanas iguales sin anuncio (diferencia con t ≥ 2). C: si la reacción frente a SPY es ≥ 5 % en valor absoluto, seguirla 20 sesiones desde el primer cierre posterior.",
+   "estado": "descartada",
+   "resultado": "§106: no pasa, aunque es la que más se acerca. 2.020 reacciones de ≥ 5 %: +0,40 % neto en 20 sesiones (t 2,11; se pedía 2,4); +0,55 % y +0,29 % en las dos mitades, pero a coste doble la segunda queda en −0,01 % y sin el 1 % de mejores, +0,04 %. Sobre el control, +0,59 % (t 3,2). Los largos ganan casi solo porque son empresas ganadoras (+1,18 % en bruto, +0,17 % sobre el control). Cuatro preguntas: (1) ¿otra estrategia? Sí: el calendario de resultados sirve para saber cuándo una IBS o una deriva nocturna sobre una acción suelta va a dar un salto (el día del anuncio se mueve 3,7 % frente a 1,1 % normal). (2) ¿Dato o señal? Las fechas de la SEC son gratis y con hora exacta: sirven de filtro de riesgo. (3) ¿Poco en euros o poco de verdad? Son 90 casos al año y 0,4 % cada uno antes del funding: poco, pero no es cero. (4) ¿Cambia con el tiempo? Probar en empresas que no se han mirado (`resultados-empresas-nuevas`).",
+   "donde": "research/resultados_empresas.py",
+   "origen": "investigador"
+  },
+  {
+   "id": "resultados-empresas-nuevas",
+   "fecha": "2026-12-25",
+   "familia": "resultados de empresas",
+   "idea": "Lo que asoma en §106 (subida previa en las empresas con perpetuo en Hyperliquid y deriva tras reacciones de ≥ 5 %), en empresas que §106 no miró: todas las de EE. UU. con perpetuo en Hyperliquid (dex xyz) y formularios 8-K en la SEC que no están en su lista de 98 (MRVL, PLTR, COIN, HOOD, DELL, CRWD, PANW, NOW, SNOW, MRNA, LITE, RKLB, SMCI, NET, STX, COHR…).",
+   "regla": "Fijada el 25-12, después de ver §106 pero sin haber bajado datos de ninguna de estas empresas. Mismas reglas A (previa, 5 sesiones) y C (deriva, ≥ 5 %, 20 sesiones), mismos costes y control. K = 2. Cada una pasa si: ≥ 300 casos; media neta > 0 en las dos mitades (partidas por la mediana de fechas, porque muchas son recientes) a costes ×1 y ×2; t ≥ 2,3 agrupando por semanas; > 0 desde 2024; > 0 sin el 1 % mejor; y mejor que el control con t ≥ 2. Ojo: también son empresas elegidas por su fama de hoy; el control manda.",
+   "estado": "pendiente",
+   "resultado": "",
+   "donde": "research/resultados_empresas.py",
+   "origen": "§106"
   }
  ]
 }
