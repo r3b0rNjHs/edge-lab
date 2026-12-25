@@ -52,13 +52,35 @@ def ideas() -> list[dict]:
                                         "origen")} for i in load()]
 
 
+REVIEWS = Path(__file__).resolve().parent.parent / "research" / "auditoria_revisada.json"
+
+
+def attach_reviews(findings: list[dict], date: str | None, path: Path = REVIEWS) -> int:
+    """Pone a cada hallazgo la revisión de Claude que le corresponde (misma fecha de auditoría y texto que coincide).
+    Devuelve cuántos quedan revisados."""
+    try:
+        revs = [r for r in json.loads(path.read_text(encoding="utf-8")).get("revisiones", []) if r.get("auditoria") == date]
+    except (OSError, ValueError):
+        return 0
+    n = 0
+    for f in findings:
+        text = (f.get("text") or "").lower()
+        r = next((r for r in revs if r.get("contiene", "").lower() in text), None)
+        if r:
+            f["review"] = {"estado": r.get("estado", ""), "nota": r.get("nota", "")}
+            n += 1
+    return n
+
+
 def audit(data_dir: Path) -> dict | None:
     p = data_dir / "audit" / "latest.json"
     if not p.exists():
         return None
     rep = json.loads(p.read_text(encoding="utf-8"))
     t = rep.get("tables", {})
-    return {"date": rep.get("date"), "ts": rep.get("ts"), "findings": rep.get("findings", []),
+    findings = [dict(f) for f in rep.get("findings", [])]
+    reviewed = attach_reviews(findings, rep.get("date"))
+    return {"date": rep.get("date"), "ts": rep.get("ts"), "findings": findings, "reviewed": reviewed,
             "adverse": t.get("adverse_selection"), "health": t.get("health"),
             "strategies": {k: {x: v.get(x) for x in ("n", "mean", "wins", "account", "n_24h", "sum_24h")}
                            for k, v in (t.get("strategies") or {}).items()}}

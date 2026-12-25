@@ -253,6 +253,7 @@
   .find { display: grid; grid-template-columns: 22px 1fr; gap: 4px 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px; }
   .find:first-child { border-top: 0; }
   .find svg { margin-top: 2px; } .find.alta svg { color: var(--down); } .find.media svg { color: var(--warn); } .find.baja svg { color: var(--faint); }
+  .find .rev { grid-column: 2; font-size: 12px; color: var(--muted); border-left: 2px solid var(--line); padding-left: 8px; }
   .find .meta { grid-column: 2; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 11.5px; color: var(--muted); }
   .tag.ev { color: var(--up); border-color: rgba(38,181,160,.35); } .tag.in { color: var(--muted); }
   .tag.bad { color: var(--down); border-color: rgba(240,112,60,.4); } .tag.info { color: var(--accent); border-color: rgba(88,166,255,.35); }
@@ -707,11 +708,14 @@ function viewResumen(st) {
   const counts = {}; keys.forEach(k => { const x = statusOf(k, S[k], D); counts[x] = (counts[x] || 0) + 1; });
   const plural = { "aprobada": ["aprobada", "aprobadas"], "en prueba": ["en prueba", "en prueba"], "revisar": ["a revisar", "a revisar"], "detenida": ["detenida", "detenidas"] };
   const ex = st.execution || {}, al = alerts(st), d = st.director || {};
-  const L = LAB(st), A = L.audit, aF = A ? A.findings.filter(f => f.importance !== "baja") : [], aHigh = aF.filter(f => f.importance === "alta").length;
+  const L = LAB(st), A = L.audit, aAll = A ? A.findings.filter(f => f.importance !== "baja") : [];
+  // lo pendiente primero; lo ya revisado (research/auditoria_revisada.json) cuenta aparte y va al final
+  const aF = aAll.filter(f => !f.review).concat(aAll.filter(f => f.review)), aOpen = aAll.filter(f => !f.review);
+  const aHigh = aOpen.filter(f => f.importance === "alta").length, aRev = aAll.length - aOpen.length;
   const cal = (L.calendar || []).filter(r => r.days <= 0).concat((L.calendar || []).filter(r => r.days > 0).slice(0, 4));
   const sh = ((L.brain || {}).shadow || {}), shk = sh.lightgbm ? "lightgbm" : Object.keys(sh)[0], she = shk && sh[shk];
   const today = `<h3 class="sec">Hoy</h3><div class="grid2">
-    <div class="panel"><h4>${icon("search")}Lo que ha visto el auditor</h4><div class="sub">${A ? "Auditoría del " + dayFmt(A.date) + " · lo más importante" : "Todavía no hay auditoría"}</div>
+    <div class="panel"><h4>${icon("search")}Lo que ha visto el auditor</h4><div class="sub">${A ? "Auditoría del " + dayFmt(A.date) + (aOpen.length ? " · lo pendiente primero" : " · todo revisado") + (aRev ? ` · revisados ${aRev} de ${aAll.length}` : "") : "Todavía no hay auditoría"}</div>
       <div class="finds">${aF.slice(0, 5).map(findRow).join("") || "<p class='note'>Nada que señalar.</p>"}</div>
       ${aF.length > 5 ? `<p class="note"><a href="#investigacion">Ver los ${aF.length} hallazgos</a></p>` : ""}</div>
     <div class="stack"><div class="panel"><h4>${icon("calendar-days")}Próximas revisiones</h4><div class="cal">${cal.map(calRow).join("") || "<p class='note'>Ninguna.</p>"}</div>
@@ -729,7 +733,7 @@ function viewResumen(st) {
     <div class="tile"><div class="k">${icon("shield-check")}Dinero real</div><div class="v word ${ex.halted ? "down" : ""}">${ex.halted ? "Parado" : ({ ensayo: "Ensayo", real: "Real", papel: "Papel" }[ex.mode] || "—")}</div>
       <div class="d">${ex.mode === "real" ? "envía órdenes de verdad" : "0 € en riesgo"} · ${(ex.orders || []).length} ${(ex.orders || []).length === 1 ? "orden" : "órdenes"}</div></div>
     <div class="tile"><div class="k">${icon("search")}Auditor</div><div class="v ${aHigh ? "warn" : ""}">${A ? aHigh : "—"}</div>
-      <div class="d">${A ? `importantes · ${aF.length - aHigh} a mirar · ${dayFmt(A.date)}` : "primera auditoría esta noche (04:20)"}${al.length ? ` · ${al.length} avisos 24 h` : ""}</div></div></div>`;
+      <div class="d">${A ? `importantes sin revisar · ${aOpen.length - aHigh} a mirar${aRev ? ` · ${aRev} revisados` : ""} · ${dayFmt(A.date)}` : "primera auditoría esta noche (04:20)"}${al.length ? ` · ${al.length} avisos 24 h` : ""}</div></div></div>`;
 
   const holds = keys.map(k => [k, nowLine(k, S[k])]).filter(([k, n]) => n.on && k !== "arbitrage");
   const holdHtml = holds.length ? `<div class="holdlist">${holds.map(([k, n]) => `<span class="hold" data-go="${k}" role="button" tabindex="0">
@@ -895,7 +899,10 @@ const IMP = { alta: ["bad", "triangle-alert", "importante"], media: ["warn", "ci
 const findRow = f => { const [c, i, l] = IMP[f.importance] || IMP.baja;
   return `<div class="find ${esc(f.importance)}">${icon(i)}<span>${esc(f.text)}</span>
     <span class="meta"><span class="tag ${c}">${esc(l)}</span><span class="tag">${esc(f.kind)}</span>
-    ${f.n ? `<span class="tag ${f.level === "evidencia" ? "ev" : "in"}">${f.n} ${f.n === 1 ? "caso" : "casos"}${f.level ? " · " + esc(f.level) : ""}</span>` : ""}</span></div>`; };
+    ${f.n ? `<span class="tag ${f.level === "evidencia" ? "ev" : "in"}">${f.n} ${f.n === 1 ? "caso" : "casos"}${f.level ? " · " + esc(f.level) : ""}</span>` : ""}
+    ${f.review ? `<span class="tag ${REV_TAG[f.review.estado] || ""}">${icon("check")}revisado · ${esc(f.review.estado)}</span>` : ""}</span>
+    ${f.review ? `<span class="rev">${esc(f.review.nota)}</span>` : ""}</div>`; };
+const REV_TAG = { "arreglado": "ev", "conocido": "", "sin acción": "", "a medir": "warn" };
 const dayFmt = iso => { const [y, m, d] = String(iso).split("-"); return `${d}/${m}/${y}`; };
 const whenTxt = d => d < 0 ? `atrasada ${-d} d` : d === 0 ? "hoy" : d === 1 ? "mañana" : `en ${d} días`;
 const calRow = r => `<div class="it ${r.days < 0 ? "late" : r.days === 0 ? "today" : r.days <= 7 ? "soon" : ""}">
@@ -971,12 +978,13 @@ function viewInvestigacion(st) {
   const chips = sub.map(([k, l, i]) => `<button class="chip" data-inv="${k}" aria-pressed="${ui.inv === k}">${icon(i)}${l}${k === "calendario" && late ? ` <span class="c warn">${late}</span>` : k === "ideas" ? ` <span class="c">${ideas.length}</span>` : ""}</button>`).join("");
   let body = "";
   if (ui.inv === "auditoria") {
-    const F = A ? A.findings : [], shown = F.filter(f => ui.findImp === "todas" || f.importance !== "baja");
+    const F0 = A ? A.findings : [], F = F0.filter(f => !f.review).concat(F0.filter(f => f.review)),
+      shown = F.filter(f => ui.findImp === "todas" || f.importance !== "baja");
     const fchips = [["importantes", "Importantes y a mirar"], ["todas", "Todo"]].map(([k, l]) =>
       `<button class="chip" data-imp="${k}" aria-pressed="${ui.findImp === k}">${l}</button>`).join("");
     const adv = A && A.adverse, h = A && A.health;
     body = A ? `<div class="grid2"><div class="panel"><h4>${icon("search")}Hallazgos del ${dayFmt(A.date)}</h4>
-        <div class="sub">Reglas fijas (edge_lab/audit.py), cada noche a las 04:20. «evidencia» = ≥ 30 casos y diferencia clara; si no, «indicio».</div>
+        <div class="sub">Reglas fijas (edge_lab/audit.py), cada noche a las 04:20. «evidencia» = ≥ 30 casos y diferencia clara; si no, «indicio».${A.reviewed ? ` Revisados por Claude: ${A.reviewed} de ${F.length} (research/auditoria_revisada.json).` : ""}</div>
         <div class="filters">${fchips}</div><div class="finds">${shown.map(findRow).join("") || "<p class='note'>Nada que señalar.</p>"}</div></div>
       <div class="stack"><div class="panel"><h4>${icon("activity")}Ejecución de microtransacciones (24 h)</h4>
         ${adv ? `<dl class="kv"><dt>Ejecuciones medidas</dt><dd>${adv.n}</dd><dt>Precio 60 s después</dt><dd class="${cls(adv.mean_bp)}">${adv.mean_bp > 0 ? "+" : ""}${nf(adv.mean_bp, 1)} pb</dd>

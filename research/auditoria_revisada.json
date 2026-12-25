@@ -1,0 +1,24 @@
+{
+ "_nota": "Revisiones de la auditoría nocturna. Cada entrada se aplica a los hallazgos de esa fecha de auditoría cuyo texto contiene «contiene» (sin distinguir mayúsculas). estado: arreglado · conocido · sin acción · a medir. Lo lee edge_lab/lab_view.py y lo muestra el panel.",
+ "revisiones": [
+  {"auditoria": "2026-12-25", "contiene": "reinicios del laboratorio", "estado": "arreglado", "nota": "Lo hacían las actualizaciones automáticas de Ubuntu cada mañana a las 06:10, que reiniciaban PM2 a través de needrestart. PM2 ya queda fuera (aplicado el 25-12)."},
+  {"auditoria": "2026-12-25", "contiene": "errores en 24 h", "estado": "sin acción", "nota": "Es el aviso del freno de la v10 en Kraken: la cuenta cayó un 20 % y el freno la detuvo, que es para lo que está."},
+  {"auditoria": "2026-12-25", "contiene": "parada por su freno", "estado": "sin acción", "nota": "El freno funcionó. La versión está detenida hasta su revisión."},
+  {"auditoria": "2026-12-25", "contiene": "varias posiciones abiertas en la misma moneda", "estado": "conocido", "nota": "Se abrieron el 22-12, antes del arreglo de una posición por moneda, y cerraron por plazo el 25-12. No es un fallo nuevo."},
+  {"auditoria": "2026-12-25", "contiene": "suceso_s005: pierde", "estado": "conocido", "nota": "s005 está parada por su freno desde el 22-12, así que no abre nada. Sigue en papel hasta su revisión del 17-02 (decisión del usuario)."},
+  {"auditoria": "2026-12-25", "contiene": "taker-stop, con solo", "estado": "conocido", "nota": "Es el problema central de las microtransacciones: el ~3 % de operaciones que acaban en stop se come la ganancia. Medido en §97, §103 y §104; la v13 en papel lo comprueba hacia delante hasta el 23-01."},
+  {"auditoria": "2026-12-25", "contiene": "duración = 30 min-4 h", "estado": "conocido", "nota": "Es el mismo problema visto por la duración: las posiciones largas son las que acaban en stop. La salida no es la palanca (§97); la entrada sí."},
+  {"auditoria": "2026-12-25", "contiene": "CRML-USDT-SWAP", "estado": "conocido", "nota": "Cuatro golpes en 45 min en tres versiones, todos cortos durante una subida. Justo después, CRML dio decenas de operaciones buenas: una pausa habría salido peor (§107)."},
+  {"auditoria": "2026-12-25", "contiene": "XPERP", "estado": "conocido", "nota": "Stops de la v10 en OKX Europe (BTW, HOME, ZIL). Las pausas de 24 h no se quedan cortas en esta versión (§107)."},
+  {"auditoria": "2026-12-25", "contiene": "CYPH-USDT-SWAP", "estado": "conocido", "nota": "Stop de la v4; es el mismo patrón de golpes (§104)."},
+  {"auditoria": "2026-12-25", "contiene": "HL:INIT -", "estado": "a medir", "nota": "Dos stops de la v13 en Hyperliquid con INIT bajo aviso en Corea. Va a la medida de avisos de Corea del 13-01 (vigilante a117)."},
+  {"auditoria": "2026-12-25", "contiene": "moneda = HL:INIT", "estado": "a medir", "nota": "Lo mismo: medida de avisos de Corea del 13-01."},
+  {"auditoria": "2026-12-25", "contiene": "en 🔥 Funding extremo", "estado": "conocido", "nota": "Funding extremo sigue hasta el 17-02 (decisión del usuario); se cuenta por días y por rachas de la misma moneda."},
+  {"auditoria": "2026-12-25", "contiene": "en suceso_s006", "estado": "conocido", "nota": "Cierre por plazo de una de las posiciones dobles del 22-12; revisión de s006 el 17-02."},
+  {"auditoria": "2026-12-25", "contiene": "UP-USDT-SWAP -31", "estado": "conocido", "nota": "Es una sola operación, contada dos veces porque s017 es s015 con filtro. En sus revisiones cuenta como un solo suceso."},
+  {"auditoria": "2026-12-25", "contiene": "pierde en total pero gana con", "estado": "sin acción", "nota": "Grupos pequeños de una moneda o una hora: mirando tantas combinaciones siempre sale alguno bueno por casualidad. No se usa sin una regla fijada antes de mirar."},
+  {"auditoria": "2026-12-25", "contiene": "lo perdido se concentra en", "estado": "sin acción", "nota": "Concentración en una moneda u hora con pocas operaciones: se mira, pero no se cambia nada sin una regla fijada antes."},
+  {"auditoria": "2026-12-25", "contiene": "en los últimos 7 días gana", "estado": "sin acción", "nota": "Pierde menos, pero sigue en negativo."},
+  {"auditoria": "2026-12-25", "contiene": "Cerebro a la sombra", "estado": "conocido", "nota": "Evita la mayoría de las pérdidas grandes, pero se lleva por delante el 68 % de las ganadoras, y la v4 seguiría en negativo. Revisión del cerebro el 06-01."}
+ ]
+}

@@ -73,7 +73,7 @@ Qué mira cada noche, por estrategia:
 | **Salud:** reinicios, huecos de datos, errores y latencia | «la grabadora no guardó 2 h de GRVT» |
 | **Cerebro:** calibración de la sombra y lo que predijo mal | «dijo 1 % y pasó un 5 % en monedas recién elegidas» |
 
-El auditor escribe `audit/AAAA-MM-DD.json` (cifras) y `.md` (texto), que van a la copia de seguridad, y manda por
+Claude apunta en `research/auditoria_revisada.json` lo que ya ha revisado de cada auditoría: estado (arreglado, conocido, sin acción o a medir) y una nota que remite a la sección o tarea. El panel lo muestra en cada hallazgo y cuenta aparte lo pendiente. **El investigador lo lee antes de elegir:** lo marcado como «conocido» o «sin acción» no se vuelve a investigar, salvo que traiga una idea nueva con su regla. El auditor escribe `audit/AAAA-MM-DD.json` (cifras) y `.md` (texto), que van a la copia de seguridad, y manda por
 Telegram solo lo que salta un umbral fijado. Cada hallazgo lleva un **tamaño de muestra** y la etiqueta «indicio» o
 «evidencia», para no confundir el ruido con la señal.
 
