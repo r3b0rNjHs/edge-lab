@@ -52,6 +52,12 @@ En este orden:
    Nota llana, de una o dos frases, sin adornos. Nunca marques como «arreglado» ni como «sin acción» algo para que el
    número del panel baje: si no lo sabes, «a medir». Mira primero las entradas de días anteriores: un hallazgo que se
    repite lleva la misma nota, actualizada si ha cambiado algo. Va en el PR de la mañana, en su propio commit.
+   **Hallazgos «desfase»** (`edge_lab/staleness.py`: una revisión del calendario pasada de fecha, o una idea abierta cuya
+   revisión ya fue o que lleva > 21 días sin resultado): resuélvelos **siempre** en la tanda de la mañana, antes de elegir
+   ideas nuevas. Si se puede hacer con la copia, hazla y apunta el resultado. Si hace falta el VPS, deja en tu mensaje
+   final el comando para el usuario y mueve la fecha a mañana diciendo por qué. Al terminar, quítala de `edge_lab/reviews.py`
+   y de la tabla del ROADMAP y pon el estado de la idea en `research/ideas.json`, en el mismo commit que el resultado.
+   El calendario y las ideas tienen que coincidir siempre con lo real (petición del usuario del 25-12).
 2. **Tus PR abiertos sin fusionar, todos** (no solo el de la mañana): el usuario puede tardar días en revisarlos y `main`
    no los ve. `gh pr list --repo r3b0rNjHs/edge-lab --state open` (o `git ls-remote origin 'refs/heads/investigador/*'`
    y `git fetch` de cada rama), y lee su diario, sus ideas en `research/ideas.json` y sus secciones de `RESULTS.md`. Lo

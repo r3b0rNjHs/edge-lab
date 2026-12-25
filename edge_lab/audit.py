@@ -303,8 +303,18 @@ def run(data_dir: Path, now: float, labels: dict | None = None) -> dict:
         if line:
             findings.append(_f("cerebro", "baja", None, line.removeprefix("🧠 ")))
 
+    try:  # calendario e ideas desfasados (staleness.py): el investigador lo resuelve por la mañana
+        from .reviews import today as _today
+        from .staleness import check as _stale
+
+        for x in _stale(_today(now, "UTC")):
+            findings.append(_f("desfase", "alta" if x["kind"] == "revisión atrasada" else "media", None,
+                               f"{x['kind'].capitalize()} ({x['days']} d): {x['what']}. {x['fix']}"))
+    except Exception:  # noqa: BLE001 — una comprobación de mantenimiento nunca debe tumbar la auditoría
+        pass
+
     order = {"alta": 0, "media": 1, "baja": 2}
-    kinds = {"salud": 0, "patrón común": 1, "selección adversa": 2, "pérdida grande": 3, "punto débil": 4,
+    kinds = {"salud": 0, "desfase": 0.5, "patrón común": 1, "selección adversa": 2, "pérdida grande": 3, "punto débil": 4,
              "cambio": 5, "punto fuerte": 6, "cerebro": 7}
     findings.sort(key=lambda f: (order[f["importance"]], kinds.get(f["kind"], 9)))
     return {"date": _day(now), "ts": now, "findings": findings, "tables": tables}

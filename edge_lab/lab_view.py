@@ -37,6 +37,13 @@ def reviews_by_strategy(cal: list[dict], names) -> dict:
     return out
 
 
+def stale(now: float, tz: str) -> list[dict]:
+    from .reviews import today
+    from .staleness import check
+
+    return check(today(now, tz))
+
+
 def registry() -> dict:
     from .registry import CHANGES, CREATED, DATA
 
@@ -137,7 +144,8 @@ def shadow_rows(mem, db, now: float) -> list[dict]:
 
 def diaries(limit: int = 10) -> list[dict]:
     out = []
-    for f in sorted((ROOT / "docs" / "investigador" / "diario").glob("20*.md"), reverse=True)[:limit]:
+    for f in sorted((ROOT / "docs" / "investigador" / "diario").glob("20*.md"),
+                    key=lambda f: (f.stem[:10], f.stem.endswith("tarde")), reverse=True)[:limit]:
         text = f.read_text(encoding="utf-8")
         out.append({"date": f.stem, "text": text[:4000]})
     return out
@@ -178,7 +186,7 @@ def compare_lines(data_dir: Path, now: float) -> list[str] | None:
 def build(data_dir: Path, now: float, tz: str = "Atlantic/Canary", engine=None, names=()) -> dict:
     out: dict = {"ts": now, "investigator": {"schedule": "cada día a las 05:43 y a las 17:43 UTC (la de la mañana, después de la auditoría de las "
                                                           "04:20)", "repo": "https://github.com/r3b0rNjHs/edge-lab/pulls"}}
-    parts = {"calendar": lambda: calendar(now, tz), "registry": registry, "ideas": ideas,
+    parts = {"calendar": lambda: calendar(now, tz), "registry": registry, "ideas": ideas, "stale": lambda: stale(now, tz),
              "audit": lambda: audit(data_dir), "brain": lambda: brain(data_dir, engine),
              "diaries": diaries, "compare": lambda: compare_lines(data_dir, now),
              "scoreboard": lambda: scoreboard(data_dir, now), "genome": lambda: genome(data_dir)}

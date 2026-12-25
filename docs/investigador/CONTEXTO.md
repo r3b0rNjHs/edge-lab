@@ -67,6 +67,7 @@ hallazgos se repiten, así que reutiliza la nota y actualízala.
 | Freno saltado o estrategia parada por su freno | **sin acción**: el freno está para eso. |
 | Errores en 24 h | Lee el texto: si es el aviso de un freno, **sin acción**; si es una excepción del código, **a medir** y avísalo. |
 | Cerebro a la sombra | **conocido**: evita la mayoría de las pérdidas grandes, pero también muchas ganadoras. Revisión del cerebro el 06-01. |
+| «desfase»: revisión atrasada o idea desfasada | **Resuélvelo primero** (INSTRUCCIONES §2.1): hazla o mueve la fecha con el motivo, y pon el estado de la idea. Nunca lo marques como revisado sin arreglarlo. |
 | Selección adversa (precio 60 s después) | Neutra hasta ahora (−2 pb, t −0,5). Muy negativa (t < −3) sería nueva: avisa. |
 
 ## 5. Salud del sistema: lo que ya pasó

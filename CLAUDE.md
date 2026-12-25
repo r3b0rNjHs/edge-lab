@@ -34,6 +34,7 @@ textos, logs y documentación en español).
 - `docs/autonomia.md`: hacia dónde va todo (torneo, escalera de dinero real, IA por eventos).
   `edge_lab/genome.py` (variantes como datos; la familia «sucesos» usa `edge_lab/events.py`) y `edge_lab/tournament.py` (reglas fijas del torneo), `edge_lab/portfolio.py` (cartera de ventajas en papel), `edge_lab/watcher.py`
   (vigilante: oyente, despertador de la IA y buzón de acciones; `docs/investigador/VIGILANTE.md`).
+- **El calendario y las ideas siempre al día** (petición del usuario, 25-12): al hacer una revisión o probar una idea, en el mismo commit se quita de `edge_lab/reviews.py` y del ROADMAP y se cambia su estado en `research/ideas.json`. `edge_lab/staleness.py` detecta lo desfasado: el auditor lo apunta cada noche, el panel lo enseña y el investigador lo resuelve por la mañana.
 - `ROADMAP.md`: lo pendiente y las fechas de revisión. Actualizarlo en cada cambio. **Toda tarea propuesta o pedida se apunta
   en su «Tareas pendientes (lista única)» en el mismo momento**, aunque no se vaya a hacer ya: el usuario no quiere perder ninguna.
 - `edge_lab/registry.py`: fecha de creación de cada estrategia y de cada cambio que afecte a sus resultados (y

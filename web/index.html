@@ -253,6 +253,7 @@
   .find { display: grid; grid-template-columns: 22px 1fr; gap: 4px 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px; }
   .find:first-child { border-top: 0; }
   .find svg { margin-top: 2px; } .find.alta svg { color: var(--down); } .find.media svg { color: var(--warn); } .find.baja svg { color: var(--faint); }
+  .panel.stale { border-color: var(--warn); margin-bottom: 14px; }
   .find .rev { grid-column: 2; font-size: 12px; color: var(--muted); border-left: 2px solid var(--line); padding-left: 8px; }
   .find .meta { grid-column: 2; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 11.5px; color: var(--muted); }
   .tag.ev { color: var(--up); border-color: rgba(38,181,160,.35); } .tag.in { color: var(--muted); }
@@ -401,7 +402,7 @@ const pill = st => { const [c, i] = STATUS[st] || ["", "clock"]; return `<span c
 const TABS = [["resumen", "Resumen", "layout-dashboard", "Resumen"], ["estrategias", "Estrategias", "chart-line", "Estrategias"],
               ["cerebro", "Cerebro", "brain", "Cerebro"], ["investigacion", "Investigación", "microscope", "Investigar"],
               ["dinero", "Dinero real", "wallet", "Dinero"], ["sistema", "Sistema", "activity", "Sistema"]];
-const ui = { filter: "todas", logLevel: "todo", inv: "auditoria", ideaState: "todas", findImp: "importantes", open: new Set(), ST: null };
+const ui = { filter: "todas", logLevel: "todo", inv: "auditoria", ideaState: "abiertas", findImp: "importantes", open: new Set(), ST: null };
 const tab = () => { const h = location.hash.slice(1); return TABS.some(t => t[0] === h) ? h : "resumen"; };
 
 /* ---------- piezas comunes ---------- */
@@ -723,7 +724,7 @@ function viewResumen(st) {
       <div class="panel"><h4>${icon("brain")}Cerebro e investigador</h4>
         <p class="note" style="margin-top:4px">${she ? `A la sombra (${esc(shk)}): ${she.n} oportunidades con resultado · habría evitado ${pctInt(she.evita)} de las pérdidas grandes y perdido ${pctInt(she.quita)} de las ganadoras.` : "El cerebro está a la sombra: todavía sin oportunidades valoradas con resultado."}
           <a href="#cerebro">Detalle</a></p>
-        <p class="note">Investigador diario: ${esc((L.investigator || {}).schedule || "—")}. ${(L.diaries || []).length ? `Último diario aprobado: ${dayFmt(L.diaries[0].date)}.` : "Sus propuestas llegan como PR en borrador."}
+        <p class="note">Investigador diario: ${esc((L.investigator || {}).schedule || "—")}. ${(L.diaries || []).length ? `Último diario aprobado: ${dayFmt(L.diaries[0].date.slice(0, 10))}.` : "Sus propuestas llegan como PR en borrador."}
           <a href="#investigacion" data-inv-go="investigador">Ver</a></p></div></div></div>`;
   const tiles = `<div class="hero">
     <div class="tile"><div class="k">${icon("wallet")}Capital ficticio total</div><div class="v">${fmtUsd(eq)}</div>
@@ -908,7 +909,12 @@ const whenTxt = d => d < 0 ? `atrasada ${-d} d` : d === 0 ? "hoy" : d === 1 ? "m
 const calRow = r => `<div class="it ${r.days < 0 ? "late" : r.days === 0 ? "today" : r.days <= 7 ? "soon" : ""}">
   <span class="d">${dayFmt(r.date)}<small>${whenTxt(r.days)}</small></span><span>${esc(r.what)}</span><span class="how">${esc(r.how)}</span></div>`;
 const STATE_TAG = { pendiente: "info", probando: "warn", probada: "", papel: "ev", aprobada: "ev", descartada: "bad", reabierta: "warn" };
-const ideaRow = i => `<div class="it"><div class="top"><b>${esc(i.idea)}</b><span class="tag ${STATE_TAG[i.estado] || ""}">${esc(i.estado)}</span></div>
+// lo desfasado (edge_lab/staleness.py): revisiones pasadas de fecha e ideas abiertas cuya revisión ya fue
+const staleHtml = S => S && S.length ? `<div class="panel stale"><h4>${icon("triangle-alert")}Desfasado: ${S.length} ${S.length === 1 ? "cosa" : "cosas"} por poner al día</h4>
+  <div class="sub">Lo detecta solo el laboratorio (edge_lab/staleness.py); el auditor lo apunta cada noche y el investigador lo resuelve en su PR de la mañana.</div>
+  <div class="finds">${S.map(x => `<div class="find ${x.kind === "revisión atrasada" ? "alta" : "media"}">${icon("clock")}<span><b>${esc(x.kind)} · ${x.days} d</b> — ${esc(x.what)}</span>
+    <span class="rev">${esc(x.fix)}</span></div>`).join("")}</div></div>` : "";
+const ideaRow = (i, stale) => `<div class="it"><div class="top"><b>${esc(i.idea)}</b><span>${stale ? `<span class="tag warn">desfasada</span> ` : ""}<span class="tag ${STATE_TAG[i.estado] || ""}">${esc(i.estado)}</span></span></div>
   <div class="res">${esc(i.resultado)}</div>${i.regla ? `<div class="rule"><b>Regla:</b> ${esc(i.regla)}</div>` : ""}
   <div class="src">${esc(dayFmt(i.fecha))} · ${esc(i.familia)} · ${esc(i.origen)}${i.donde ? " · " + esc(i.donde) : ""}</div></div>`;
 const created = (L, k) => { const c = ((L.registry || {}).created || {})[k]; return c ? c.ts.slice(0, 10) : null; };
@@ -975,7 +981,7 @@ function viewInvestigacion(st) {
   const sub = [["auditoria", "Auditoría", "search"], ["calendario", "Calendario", "calendar-days"], ["ideas", "Ideas", "lightbulb"],
                ["investigador", "Investigador", "sparkles"], ["marcador", "Marcador", "target"], ["fechas", "Fechas", "history"]];
   const late = cal.filter(r => r.days <= 0).length;
-  const chips = sub.map(([k, l, i]) => `<button class="chip" data-inv="${k}" aria-pressed="${ui.inv === k}">${icon(i)}${l}${k === "calendario" && late ? ` <span class="c warn">${late}</span>` : k === "ideas" ? ` <span class="c">${ideas.length}</span>` : ""}</button>`).join("");
+  const chips = sub.map(([k, l, i]) => `<button class="chip" data-inv="${k}" aria-pressed="${ui.inv === k}">${icon(i)}${l}${k === "calendario" && late ? ` <span class="c warn">${late}</span>` : k === "ideas" ? ` <span class="c">${ideas.filter(i => ["probando", "pendiente", "reabierta"].includes(i.estado)).length} abiertas</span>` : ""}</button>`).join("");
   let body = "";
   if (ui.inv === "auditoria") {
     const F0 = A ? A.findings : [], F = F0.filter(f => !f.review).concat(F0.filter(f => f.review)),
@@ -996,10 +1002,16 @@ function viewInvestigacion(st) {
     body = `<div class="panel"><h4>${icon("calendar-days")}Todas las revisiones</h4><div class="sub">La misma lista que el resumen diario y <span class="mono">python -m edge_lab calendario</span>. Cuando una se hace, se quita y su resultado va al ROADMAP.</div>
       <div class="cal">${cal.map(calRow).join("")}</div></div>`;
   } else if (ui.inv === "ideas") {
-    const states = ["todas", ...new Set(ideas.map(i => i.estado))];
-    const ichips = states.map(k => `<button class="chip" data-idea="${esc(k)}" aria-pressed="${ui.ideaState === k}">${esc(k)} <span class="c">${k === "todas" ? ideas.length : ideas.filter(i => i.estado === k).length}</span></button>`).join("");
-    body = `<div class="panel"><h4>${icon("lightbulb")}Registro de ideas</h4><div class="sub">Todo lo probado y lo pendiente (research/ideas.json). Antes de probar algo se apunta con su regla: así no se repite lo descartado y se sabe cuántas cosas se han probado.</div>
-      <div class="filters">${ichips}</div><div class="ideas">${ideas.filter(i => ui.ideaState === "todas" || i.estado === ui.ideaState).map(ideaRow).join("")}</div></div>`;
+    // lo abierto primero y lo más nuevo arriba; «abiertas» = pendiente, probando y reabierta (lo que falta por decidir)
+    const OPEN = ["probando", "pendiente", "reabierta"], ORDER = ["probando", "pendiente", "reabierta", "papel", "aprobada", "probada", "descartada"];
+    const staleIds = new Set((L.stale || []).filter(x => x.kind === "idea desfasada").map(x => x.what.split(":")[0]));
+    const sorted = ideas.slice().sort((a, b) => (ORDER.indexOf(a.estado) - ORDER.indexOf(b.estado)) || String(b.fecha).localeCompare(String(a.fecha)));
+    const states = ["abiertas", ...ORDER.filter(k => ideas.some(i => i.estado === k)), "todas"];
+    const count = k => k === "todas" ? ideas.length : k === "abiertas" ? ideas.filter(i => OPEN.includes(i.estado)).length : ideas.filter(i => i.estado === k).length;
+    const ichips = states.map(k => `<button class="chip" data-idea="${esc(k)}" aria-pressed="${ui.ideaState === k}">${esc(k)} <span class="c">${count(k)}</span></button>`).join("");
+    const keep = i => ui.ideaState === "todas" || (ui.ideaState === "abiertas" ? OPEN.includes(i.estado) : i.estado === ui.ideaState);
+    body = `<div class="panel"><h4>${icon("lightbulb")}Registro de ideas</h4><div class="sub">Todo lo probado y lo pendiente (research/ideas.json). Antes de probar algo se apunta con su regla: así no se repite lo descartado y se sabe cuántas cosas se han probado. Lo abierto, primero; dentro de cada estado, lo más nuevo arriba.</div>
+      <div class="filters">${ichips}</div><div class="ideas">${sorted.filter(keep).map(i => ideaRow(i, staleIds.has(i.id))).join("")}</div></div>`;
   } else if (ui.inv === "investigador") {
     const D = L.diaries || [];
     body = `<div class="panel"><h4>${icon("sparkles")}Investigador diario</h4>
@@ -1008,14 +1020,14 @@ function viewInvestigacion(st) {
         <div class="step"><span class="t">05:43</span><b>${icon("sparkles")}Investigador</b>Prueba ideas y escribe el diario.</div>
         <div class="step"><span class="t">AL TERMINAR</span><b>${icon("bell")}Aviso al móvil</b>3 líneas: lo importante y qué hacer.</div>
         <div class="step"><span class="t">TÚ</span><b>${icon("git-pull-request")}Apruebas o no</b><a href="${esc(inv.repo || "#")}" target="_blank" rel="noopener">Ver propuestas ${icon("external-link")}</a></div></div>
-      <h5>Diarios aprobados</h5>${D.length ? D.map(d => `<details><summary class="mono">${dayFmt(d.date)}</summary><div class="diary">${esc(d.text)}</div></details>`).join("")
+      <h5>Diarios aprobados</h5>${D.length ? D.map(d => `<details><summary class="mono">${dayFmt(d.date.slice(0, 10))} · ${d.date.endsWith("tarde") ? "tarde" : "mañana"}</summary><div class="diary">${esc(d.text)}</div></details>`).join("")
         : "<p class='note'>Ninguno todavía: los diarios llegan aquí cuando apruebas (fusionas) su propuesta. Mientras, están en sus PR.</p>"}</div>`;
   } else if (ui.inv === "marcador") {
     const SB = L.scoreboard, T = SB && SB.totals;
     const part = p => `<span class="mono">${esc(p.part)}: <span class="${cls(p.version)}">${fmtPct(p.version)}</span> / <span class="${cls(p.base)}">${fmtPct(p.base)}</span></span>`;
     const short = x => esc((x || "").replace("market_maker_", ""));
     const tagOf = v => v.startsWith("✅") ? "up" : v.startsWith("❌") ? "bad" : v.startsWith("⏳") ? "warn" : "";
-    const rows = SB ? SB.rows.map(r => `<div class="it"><div class="top"><b>${esc(r.idea)}</b><span class="tag ${tagOf(r.verdict || "")}">${esc((r.verdict || "").split(" (")[0])}</span></div>
+    const rows = SB ? SB.rows.slice().sort((a, b) => String(b.fecha).localeCompare(String(a.fecha))).map(r => `<div class="it"><div class="top"><b>${esc(r.idea)}</b><span class="tag ${tagOf(r.verdict || "")}">${esc((r.verdict || "").split(" (")[0])}</span></div>
       ${(r.verdict || "").includes(" (") ? `<div class="res">${esc((r.verdict.split(" (")[1] || "").replace(/\)$/, ""))}</div>` : ""}
       ${(r.parts || []).length ? `<div class="res">${r.parts.map(part).join("<br>")}</div>` : ""}
       <div class="src">${esc(dayFmt(r.fecha))}${r.version ? ` · ${short(r.version)} frente a ${short(r.base)} (versión / base)` : ""}</div></div>`).join("") : "";
@@ -1041,7 +1053,7 @@ function viewInvestigacion(st) {
   }
   return `<h2 class="view">Investigación</h2>
     <p class="lead">Lo que el laboratorio piensa de sí mismo: el auditor busca puntos débiles y fuertes, el calendario dice qué toca revisar, el registro guarda todo lo probado y el investigador propone mejoras cada día.</p>
-    <div class="filters">${chips}</div>${body}`;
+    <div class="filters">${chips}</div>${staleHtml(L.stale)}${body}`;
 }
 
 /* ---------- cabecera y navegación ---------- */
