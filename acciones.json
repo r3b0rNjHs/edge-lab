@@ -1093,6 +1093,22 @@
       "accion": "apuntar",
       "objetivo": "laboratorio",
       "motivo": "Lectura de atascos del 25-12 a las 09:10 UTC (sigue a a121): 665 atascos y 464 s parados en las 3 h desde el reinicio de las 06:10 (cerca del 4 % del tiempo, unos 155 s por hora, por encima del límite de 60), el peor de 2,4 s. No era solo el arranque: sigue igual 3 h después. Culpables: dashboard._clean (235 veces, 161 s) y dashboard.write_state desde app.dashboard_loop (219, 134 s), casi dos tercios del total; después ledger.equity_series desde compare._start (23, 35 s), director.decide (43, 28 s) y ledger.kv_set desde portfolio.step (24, 15 s). Prioridad: el volcado del panel (propuestas en a109). No consta que causaran la pérdida de UP."
+    },
+    {
+      "id": "a127",
+      "ts": "2026-12-25T10:34:51Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10_xp",
+      "moneda": "HOME-USD_UM_XPERP-310808",
+      "horas": 24,
+      "motivo": "HOME está subiendo con fuerza ahora mismo (de 0,0086 a 0,0090, un +4 %, en menos de 5 minutos, y cerca de un +15 % desde las 08:20 UTC) y el stop de un corto se ejecutó a -10,2 %, cuando los aciertos suelen dejar un +0,1 %. Es el tercer golpe así en HOME en cuatro días (22-12: -12,5 %; 23-12: -10,25 %) y es la moneda en la que más pierde esta variante en 7 días (-8,77 € en 246 operaciones): 24 h sin abrir en ella. Solo en esta, la única que la ha operado en 24 h."
+    },
+    {
+      "id": "a128",
+      "ts": "2026-12-25T10:34:51Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v10_xp",
+      "motivo": "Caso de HOME para la medida de a087 (¿se quedan cortas las pausas de 24 h?): el 25-12 a las 10:33 UTC el stop de un corto salió a -10,2 %, unas 20 h después de acabar la pausa a107, tras los de -12,5 % (22-12) y -10,25 % (23-12). Con BTW ya son dos monedas que repiten golpe en la v10_xp. Idea a medir, con la regla fijada antes de mirar: tras dos stops grandes en la misma moneda en pocos días, dejar de cotizarla más tiempo o hasta que se calme, contando lo que se habría dejado de ganar. Para la medida de a079: esta vez HOME no salía en las etiquetas de Corea del aviso, así que esas etiquetas no habrían avisado. Son pocos casos, no una prueba."
     }
   ]
 }
