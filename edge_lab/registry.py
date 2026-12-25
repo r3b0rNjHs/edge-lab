@@ -115,6 +115,7 @@ DATA: list[tuple[str, str]] = [
     ("2026-12-23 01:00", "prima de Coinbase por moneda (kv coinbase.prima, foto diaria a las 00:00 UTC; §75) y parámetro plaza de la fuente «prima» (bithumb o coinbase). Y filtro de calidad para las dos primas: más de ±50 % se descarta como otra moneda con el mismo nombre (QNT de OKX 63 $ frente a 121 $ en Coinbase); afecta a s012 desde el despliegue"),
     ("2026-12-23 14:00", "atascos del bucle asyncio (kv loop.blocks: cuántos > 0,5 s, cuánto duran y qué función del laboratorio los provoca); empieza al desplegar"),
     ("2026-12-23 20:00", "ratio de cuentas largas/cortas de OKX (rubik) por moneda, leído solo cuando una variante con el filtro «minoristas» va a entrar (§94); empieza al desplegar"),
+    ("2026-12-26 00:00", "grabadora: libro en 5 niveles de las monedas del escáner de OKX y X-Perps (tabla book5_1s: suma de tamaños de los 5 primeros niveles de cada lado, cada segundo; canal books5) para el desequilibrio en 5 niveles, la única señal del filtro de golpes (§104); empieza al desplegar"),
 ]
 
 

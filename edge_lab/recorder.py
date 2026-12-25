@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS bbo_1s (ts INTEGER, inst TEXT, bid REAL, ask REAL, bi
 CREATE TABLE IF NOT EXISTS trades_1s (ts INTEGER, inst TEXT, buy_vol REAL, sell_vol REAL, n INTEGER,
                                       vwap REAL, hi REAL, lo REAL);
 CREATE TABLE IF NOT EXISTS liquidations (ts REAL, inst TEXT, side TEXT, pos_side TEXT, px REAL, sz REAL);
+CREATE TABLE IF NOT EXISTS book5_1s (ts INTEGER, inst TEXT, bid5_sz REAL, ask5_sz REAL);
 CREATE TABLE IF NOT EXISTS funding (ts REAL, inst TEXT, rate REAL, next_ts REAL);
 CREATE TABLE IF NOT EXISTS hl_ctx_1m (ts INTEGER, coin TEXT, mark REAL, mid REAL, oracle REAL, funding REAL,
                                       oi REAL, day_vlm REAL, impact_bid REAL, impact_ask REAL);
@@ -113,6 +114,14 @@ class MarketRecorder:
                 rows.append((int(now), inst, q.bid, q.ask, q.bid_sz, q.ask_sz))
         self._pending["bbo_1s"].extend(rows)
         self._emit("bbo_1s", rows)
+        d5 = []
+        for inst in sorted(set(self.extra()) | set(self.instruments)):
+            v = self.state.depth5.get(inst)
+            if v and now - v[2] <= 5:
+                d5.append((int(now), inst, v[0], v[1]))
+        if d5:
+            self._pending["book5_1s"].extend(d5)
+            self._emit("book5_1s", d5)
 
     def close_seconds(self, now: float | None = None) -> None:
         """Cierra los segundos ya terminados de operaciones (llamar cada segundo; flush también lo hace)."""

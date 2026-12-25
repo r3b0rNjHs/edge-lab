@@ -62,6 +62,8 @@ class MarketState:
     venue_lags: dict = field(default_factory=dict)  # lo mismo, por exchange ("OKX", "HL", "KRAKEN"…)
     last_trade_ts: dict = field(default_factory=dict)  # hora de la última operación real de cada instrumento
     venue_status: dict = field(default_factory=dict)  # estado que anuncia cada exchange ("online", "maintenance"…)
+    # suma de tamaños en los 5 primeros niveles de cada lado (canal books5 de OKX, monedas del escáner): inst → (bid5, ask5, ts)
+    depth5: dict = field(default_factory=dict)
     _trade_listeners: list[Callable[[Trade], None]] = field(default_factory=list)
     _quote_listeners: list[Callable[[Quote], None]] = field(default_factory=list)
     _liq_listeners: list[Callable[[Liquidation], None]] = field(default_factory=list)

@@ -1,0 +1,33 @@
+import sqlite3
+import time
+
+from edge_lab.feed import _inst_args, parse_ws_message
+from edge_lab.market import MarketState, Quote
+from edge_lab.recorder import MarketRecorder
+
+
+def test_books5_parsed_into_depth5():
+    st = MarketState()
+    msg = {"arg": {"channel": "books5", "instId": "X-USDT-SWAP"},
+           "data": [{"bids": [["1.0", "2", "0", "1"], ["0.9", "3", "0", "1"]], "asks": [["1.1", "5", "0", "1"]]}]}
+    parse_ws_message(msg, st)
+    b, a, ts = st.depth5["X-USDT-SWAP"]
+    assert (b, a) == (5.0, 5.0) and abs(ts - time.time()) < 5
+
+
+def test_dynamic_instruments_subscribe_books5():
+    assert {"channel": "books5", "instId": "X-USDT-SWAP"} in _inst_args(["X-USDT-SWAP"])
+
+
+def test_recorder_writes_book5(tmp_path):
+    st = MarketState()
+    now = time.time()
+    st.on_quote(Quote("X-USDT-SWAP", 1.0, 1.1, 2.0, 5.0, now))
+    st.depth5["X-USDT-SWAP"] = (7.0, 9.0, now)
+    st.depth5["OLD-USDT-SWAP"] = (1.0, 1.0, now - 60)
+    rec = MarketRecorder(st, tmp_path, (), extra=lambda: {"X-USDT-SWAP", "OLD-USDT-SWAP"})
+    rec.sample_quotes(now)
+    rec.flush(now)
+    day = next(tmp_path.glob("*.sqlite"))
+    rows = sqlite3.connect(day).execute("SELECT inst, bid5_sz, ask5_sz FROM book5_1s").fetchall()
+    assert rows == [("X-USDT-SWAP", 7.0, 9.0)]

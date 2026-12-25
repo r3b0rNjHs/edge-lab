@@ -38,6 +38,12 @@ def parse_ws_message(msg: dict, state: MarketState) -> None:
                     now,
                 )
             )
+    elif channel == "books5":
+        inst = arg["instId"]
+        for d in data:
+            b, a = d.get("bids") or [], d.get("asks") or []
+            if b and a:
+                state.depth5[inst] = (sum(float(x[1]) for x in b[:5]), sum(float(x[1]) for x in a[:5]), now)
     elif channel == "trades":
         for d in data:
             state.on_trade(
@@ -59,7 +65,9 @@ def parse_ws_message(msg: dict, state: MarketState) -> None:
 
 
 def _inst_args(insts) -> list[dict]:
+    # books5 solo en las monedas que cambian (las del escáner de las microtransacciones): desequilibrio en 5 niveles (§104)
     return ([{"channel": "bbo-tbt", "instId": i} for i in insts] + [{"channel": "trades", "instId": i} for i in insts]
+            + [{"channel": "books5", "instId": i} for i in insts]
             + [{"channel": "funding-rate", "instId": i} for i in insts if i.endswith("-SWAP") or "_XPERP-" in i])
 
 
