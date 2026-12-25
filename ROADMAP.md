@@ -166,6 +166,12 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
   compararlos con monedas que subieron lo mismo sin suceso coreano, antes de pensar en dinero real.
 - **Filtro de funding en las microtransacciones (22-12 tarde, RESULTS §86, `mm-filtro-funding`):** no pasa. Repetir
   `python research/mm_funding.py <ledger.sqlite>` en la revisión del 13-14/01, con más operaciones y la misma regla.
+- **Cestas de cortos (investigador 24-12 tarde, RESULTS §102):** no pasa ninguna de las tres. Quedan: (a) **`riesgo-corto-x8`**, regla de riesgo para el
+  dinero real: ningún corto sin stop debe poder perder más del 10 % de la cuenta si la moneda se multiplica por 8 en una semana (AIN lo hizo el
+  26-10-2026), es decir, como mucho un 1,4 % de la cuenta por corto, o margen aislado; decide el usuario cuando toque. Mirar antes cuánto pierden así
+  los cortos en papel sin stop; (b) repetir en 12-2027 (`python research/cestas.py bajar` y luego sin `bajar`, cambiando antes las fechas del script).
+- **Vigilante a113 (24-12, 14:02 UTC): los atascos no bajan** (sigue a a109, PR 14): 275 atascos y 182 s en 1,3 h, unos 140 s por hora (límite, 60). Tres
+  cuartas partes son `dashboard.write_state` y `dashboard._clean`. Prioridad: el volcado del panel. Lo hace Claude.
 - Vigilante a085 (22-12): en la medida de avisos de Corea del 13-14/01, añadir el caso de INIT (stop de la v4 y la v10 a −10,2 % con
   Upbit «en vigilancia» y Bithumb «precaución») y mirar si las etiquetas ya estaban antes de entrar.
 - Vigilante a087 (22-12): medir si las pausas de 24 h por moneda se quedan cortas (BTW en la v10_xp: −6,4, −10,1 y −10,2 % en tres
