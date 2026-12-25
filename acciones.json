@@ -1022,6 +1022,13 @@
       "accion": "apuntar",
       "objetivo": "market_maker_v13_hl",
       "motivo": "Segundo caso de INIT para la medida de avisos de Corea del 13-14/01 (sigue a a085): el 25-12 a las 02:51 UTC el stop de un corto de la v13 de Hyperliquid salió a -10,7 %, con Upbit «en vigilancia» y Bithumb «precaución» en la foto del momento. El 22-12 ya estaban las dos etiquetas en el aviso de la v4 y la v10, así que una regla de no cotizar monedas en vigilancia habría evitado esta pérdida, si las etiquetas siguieron puestas entre medias (comprobarlo). Incluir también los mercados de Hyperliquid (HL:INIT) en la medida, y contar lo que se habría dejado de ganar. Son dos saltos de una sola moneda, no una prueba."
+    },
+    {
+      "id": "a118",
+      "ts": "2026-12-25T04:04:06Z",
+      "accion": "apuntar",
+      "objetivo": "suceso_s006",
+      "motivo": "Compra abierta en una moneda con euforia coreana: s006 está larga en BTW (entrada a 1,3697) y BTW tiene una prima del +18 % en Bithumb. §73 dice que a 72 h el precio mundial suele bajar. El 25-12 a las 04:03 UTC cotizaba a 0,81, un -41 % sin contar el funding, que compensa una parte. Para la revisión de funding extremo (s006, s014 y funding_extreme): contar cuántas compras se abrieron con la prima de Corea en +15 % o más y cómo acabaron frente al resto, por si sirve de filtro en una variante nueva con su regla fijada antes de mirar. No consta qué prima tenía BTW al entrar: comprobarlo en lo grabado. Es una sola moneda, no una prueba, y no cambia la regla de s006."
     }
   ]
 }
