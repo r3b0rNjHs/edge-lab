@@ -2606,3 +2606,31 @@ opera poco: con más monedas o más exchanges (Kraken, X-Perps) se multiplica; (
 2. ¿Dato o señal? El desequilibrio en 5 niveles es la primera variable de libro con un efecto medible. Hay que grabarlo en vivo (`features.py`).
 3. ¿Poco en euros o poco de verdad? Poco de verdad: con 16 sucesos no se puede decidir nada.
 4. ¿Cambia con el tiempo? Con meses de grabación propia habrá cientos de golpes. Volver a probarlo con la grabadora en marzo de 2027.
+
+## 105. Ponerse del lado de la cola: comprar rupturas en todas las monedas (25-12-2026) — `research/cola_a_favor.py`
+
+Reglas fijadas antes de bajar datos (`ideas.json`). Es la vuelta de §83, §100 y §102: allí el corto acierta a menudo y lo arruinan unas pocas
+monedas que se multiplican. Aquí se compra cada máximo de 20 días, con stop a 2 ATR y salida en el mínimo de 10 días, arriesgando el 0,5 % de la
+cuenta por moneda y sin pasar del 100 % invertido. 544 perpetuos de Binance con los retirados (158 de media con ≥ 10 M$/día), 322 semanas
+(10-2020 a 11-2026), funding real. Control: entradas al azar en monedas que no rompen, con las mismas salidas (20 sorteos).
+
+| Por semana, sobre la cuenta | Neto ×1 (t) | Hasta 2023 | Desde 2024 | Neto ×2 | Últ. 52 | Sin las 10 mejores op. | Control | Peor caída |
+|---|---|---|---|---|---|---|---|---|
+| **`cola-a-favor`** | +0,50 % (1,06) | +1,13 % | −0,20 % | +0,25 % | −1,04 % | −0,15 % | +0,22 % | −80 % |
+| **`cola-a-favor-cubierta`** (corto igual en BTC) | +0,15 % (0,39) | +0,86 % | −0,63 % | −0,13 % | −1,29 % | −0,53 % | −0,21 % | −86 % |
+
+**NO PASA ninguna** (se pedía t ≥ 2,3, las dos mitades y el último año en positivo). Las dos superan a su control en las dos mitades, pero la
+diferencia no se distingue de cero (t 1,13 y 1,36).
+
+**La cola existe, pero no paga las pérdidas pequeñas.** De 2.590 compras gana el 24 %, la mediana es −11,7 % y 155 suben ≥ 50 %. Las 30 mejores suman
+casi 4 veces la cuenta; las demás restan 2,3. La mejor, TRB (28-08 a 09-11-2023): el precio subió un 557 %, y el funding que pagaban los cortos
+añadió casi otro tanto. Comprobada a mano con las velas.
+
+**Diagnóstico hecho después de ver el resultado (no es la regla).** No son solo los costes: desde 2024 la primera, sin costes, se
+queda en cero (+0,04 % por semana), y sin costes ni funding pierde un 0,51 %. Las compras que suben ≥ 50 % bajan del 7,7 % (1.104 operaciones hasta 2023) al 4,7 % (1.486 desde 2024).
+
+**Límites.** A favor de la idea: 10 pb por lado y 0,5 % en el stop es poco en monedas que se desploman. En contra: velas de un día y fuera lo listado
+desde el 01-09-2025 (COAI, por ejemplo), que pesa en el último año. El tope del 100 % deja fuera muchas señales, y cuando no caben todas entran antes las de
+más volumen. Los años ya se habían usado en §83-§102. El universo no es el que se podría operar: Hyperliquid tiene 19 perpetuos cripto con ≥ 5 M$/día.
+
+Cuatro preguntas: en `ideas.json`.

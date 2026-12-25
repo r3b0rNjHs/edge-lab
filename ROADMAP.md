@@ -124,6 +124,17 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
 5c. Hacia el 15-03-2027: repetir §64 con las altas de Corea grabadas hacia delante (`korea.new_markets`, ≥ 30 casos), con la misma regla. Y valorar en las microtransacciones no ponerse largo el primer día tras un alta en Corea (§64, pregunta 1). **Mirado el 22-12 (§74, `mm-filtro-corea`): no pasa.** Las monedas del escáner no han tenido prima coreana alta (máximo +2,6 %); repetir si el vigilante ve «EUFORIA COREANA» en una moneda de las microtransacciones.
 
 **Del investigador (apuntado por él o al revisar su PR)**
+- **Comprar rupturas en muchas monedas (investigador 25-12, RESULTS §105, `cola-a-favor`):** no pasa, ni sola ni cubierta con BTC. Quedan: (a) repetir en
+  12-2027 con la misma regla (`python research/cola_a_favor.py bajar` y luego sin `bajar`, cambiando antes las fechas del script); (b) el investigador deja
+  las apuestas de dirección en monedas pequeñas y busca en índices y acciones en las próximas tandas.
+- **Vigilante a117 (25-12), sigue a a085:** en la medida de avisos de Corea del 13-14/01, añadir el segundo caso de INIT (corto de la v13 de Hyperliquid a
+  −10,7 %, con Upbit «en vigilancia» y Bithumb «precaución»). Incluir los mercados de Hyperliquid, comprobar si las etiquetas siguieron puestas desde el
+  22-12 y contar también lo que se habría dejado de ganar. Son dos saltos de una sola moneda.
+- **Vigilante a118 (25-12):** en la revisión del funding extremo (s006, s014 y `funding_extreme`, 17-02), contar cuántas compras se abrieron con la prima de
+  Corea en +15 % o más y cómo acabaron frente al resto (caso: BTW en s006, −41 % sin contar el funding). Falta saber qué prima tenía al entrar. No
+  cambia la regla de s006.
+- **s015 y s017 abren la misma operación (auditoría del 25-12):** el −31 % de UP cuenta en las dos porque una es la otra con filtro. En sus revisiones, contarlo
+  como un solo suceso.
 - **Monedas que estrenan perpetuo (investigador 23-12 tarde, RESULTS §83, `monedas-nuevas-desangre`):** el corto no pasa. Quedan:
   (a) `edad-filtro-cortos` (regla fijada), cuando s010, s011, s012 y s015 sumen ≥ 60 sucesos, a la vez que `posicion-filtro-euforia` (PR 12);
   (b) repetir §83 en 12-2027 con la misma regla (`python research/monedas_nuevas.py bajar` y luego sin `bajar`).

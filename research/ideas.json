@@ -1539,9 +1539,9 @@
    "familia": "sucesos",
    "idea": "Darle la vuelta a §83, §100 y §102: los cortos aciertan mucho y los arruinan unas pocas monedas que se multiplican. Ponerse del lado de esas pocas: comprar cada ruptura al alza en muchas monedas, con pérdida pequeña y fijada de antemano por un stop, y dejar correr las ganadoras. Se acertará poco; la pregunta es si la cola paga las pérdidas pequeñas.",
    "regla": "Fijada el 25-12-2026 antes de bajar datos. Perpetuos USDT de Binance con los retirados (sin acciones: solo lo listado antes del 01-09-2025), 2020-10-05 a 2026-11-30; velas de 1 día. Universo cada día: volumen medio de los 30 días anteriores ≥ 10 M$ y ≥ 30 días de historia. Señal: el cierre del día supera el máximo de los 20 días anteriores. Compra en la apertura del día siguiente. Stop inicial a 2 ATR (media de 20 días) de la entrada; después, el mayor entre ese y el mínimo de los 10 días anteriores (nunca baja). Si el mínimo del día toca el stop, sale al peor entre la apertura y el stop, con 0,50 % más de deslizamiento. Cartera única: cada posición arriesga el 0,5 % de la cuenta (0,5 % / distancia al stop), máximo 10 % por moneda y 100 % en total (si no cabe entera, no entra; si hay varias, primero la de más volumen), una por moneda. Costes ×1: 0,10 % por lado; ×2: 0,20 % por lado y 1 % de deslizamiento en el stop. Funding real. Control: la misma cartera y las mismas salidas comprando, por cada señal, una moneda al azar del universo de ese día que no rompe (media de 20 sorteos). PASA si el rendimiento semanal medio de la cuenta es > 0 en las dos mitades (hasta 2023-12 y desde 2024-01) a ×1 y ×2, t ≥ 2,3 en el total (dos hipótesis en la tanda), > 0 en las últimas 52 semanas, > 0 quitando las 10 mejores operaciones, y mayor que el control en las dos mitades. Aunque pase, si menos de 30 operaciones explican la ganancia es un indicio.",
-   "estado": "probando",
-   "resultado": null,
-   "donde": null,
+   "estado": "descartada",
+   "resultado": "NO PASA (RESULTS §105): +0,50 % neto por semana (322 semanas, t 1,06), mitades +1,13 y −0,20 %, ×2 +0,25 %, últimas 52 semanas −1,04 %, sin las 10 mejores operaciones −0,15 %. Gana al control en las dos mitades, pero la diferencia no se distingue de cero (t 1,13). 2.590 operaciones, gana el 24 %, mediana −11,7 %, 155 con ≥ +50 %, peor caída −80 %. Cuatro preguntas: (1) sí: la salida (stop y mínimo de 10 días) acota bien la pérdida por operación (peor, −0,93 % de la cuenta) y sirve de regla de riesgo; (2) la ruptura avisa poco: mejora al azar 0,28 puntos por semana, sin significación; (3) poco de verdad: con 100 € además no caben posiciones del 0,5 % de riesgo en la mayoría de monedas; (4) sí cambia, a peor: las subidas de +50 % pasan del 7,7 al 4,7 % de las compras. Repetir en 12-2027.",
+   "donde": "research/RESULTS.md §105 · research/cola_a_favor.py",
    "origen": "investigador"
   },
   {
@@ -1550,9 +1550,9 @@
    "familia": "sucesos",
    "idea": "Como `cola-a-favor`, con un corto de BTC del mismo importe que cada compra: separa la cola de cada moneda de la subida general del mercado, que en 2020-2021 y 2024 haría ganar a cualquier compra.",
    "regla": "Fijada el 25-12-2026 antes de bajar datos. Todo igual que `cola-a-favor`, sin BTC en el universo, más un corto de BTC del mismo importe desde la entrada hasta la salida de cada compra (en la salida, al cierre del día si salta el stop), con 0,10 % por lado (×2: 0,20 %) y su funding. Mismos criterios, contra el mismo control también cubierto.",
-   "estado": "probando",
-   "resultado": null,
-   "donde": null,
+   "estado": "descartada",
+   "resultado": "NO PASA (RESULTS §105): +0,15 % neto por semana (t 0,39), mitades +0,86 y −0,63 %, ×2 −0,13 %, últimas 52 semanas −1,29 %, sin las 10 mejores −0,53 %. Sin costes ni funding, +0,01 %. Cuatro preguntas: (1) no: cubrir con BTC quita la parte que sube con el mercado y no deja ventaja propia; (2) confirma que lo ganado sin cubrir en 2020-2021 era sobre todo subida general; (3) poco de verdad: el precio solo da cero; (4) igual que `cola-a-favor`, empeora desde 2024. Repetir en 12-2027.",
+   "donde": "research/RESULTS.md §105 · research/cola_a_favor.py",
    "origen": "investigador"
   }
  ]
