@@ -151,9 +151,9 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
 - **Resultados trimestrales (investigador 25-12 tarde, RESULTS §106):** no pasa ni comprar antes, ni aguantar el anuncio, ni seguir la reacción. Quedan:
   (a) `resultados-empresas-nuevas` (regla fijada), en las empresas de Hyperliquid que no se miraron; (b) `calendario-resultados`: mirar si las IBS de acciones
   sueltas (Intel, por ejemplo) pierden más cuando hay resultados en la ventana, con la regla fijada antes.
-- **Vigilante a120 y a128 (25-12), siguen a a087:** BTW (cuarto stop, −10,1 %, unas 42 h después de acabar su pausa) y HOME (tercero, −10,2 %, unas 20 h
+- ~~**Vigilante a120 y a128 (25-12), siguen a a087:** BTW (cuarto stop, −10,1 %, unas 42 h después de acabar su pausa) y HOME (tercero, −10,2 %, unas 20 h
   después) repiten golpe en la v10_xp. Medir si tras dos stops grandes en pocos días conviene dejar la moneda más tiempo o hasta que se calme, contando lo
-  que se habría dejado de ganar. En HOME las etiquetas de Corea no avisaban esta vez (para la medida de a079).
+  que se habría dejado de ganar. En HOME las etiquetas de Corea no avisaban esta vez (para la medida de a079).~~ **Hecho el 25-12 (§107): no se sostiene por estrategias; la pausa sigue en 24 h.**
 - **Vigilante a121 y a126 (25-12), siguen a a113:** los atascos del bucle siguen en unos 155 s por hora (límite, 60) tres horas después del reinicio. Casi dos
   tercios son `dashboard._clean` y `dashboard.write_state`. Lo hace Claude (propuestas en a109).
 - **Vigilante a125 (25-12):** medir cómo acaban las compras de las microtransacciones en monedas con prima ≥ +5 % en Coinbase o ≥ +15 % en Bithumb frente al resto,
@@ -195,9 +195,9 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
   cuartas partes son `dashboard.write_state` y `dashboard._clean`. Prioridad: el volcado del panel. Lo hace Claude.
 - Vigilante a085 (22-12): en la medida de avisos de Corea del 13-14/01, añadir el caso de INIT (stop de la v4 y la v10 a −10,2 % con
   Upbit «en vigilancia» y Bithumb «precaución») y mirar si las etiquetas ya estaban antes de entrar.
-- Vigilante a087 (22-12): medir si las pausas de 24 h por moneda se quedan cortas (BTW en la v10_xp: −6,4, −10,1 y −10,2 % en tres
+- ~~Vigilante a087 (22-12): medir si las pausas de 24 h por moneda se quedan cortas (BTW en la v10_xp: −6,4, −10,1 y −10,2 % en tres
   días) y si es mejor esperar a que la moneda se calme. El funding extremo no sirve de aviso (§86); probar el movimiento de las últimas
-  horas, con la regla fijada antes.
+  horas, con la regla fijada antes.~~ **Hecho el 25-12 (§107): no se sostiene por estrategias; la pausa sigue en 24 h.**
 - Vigilante a088 (22-12): s005 saltó su freno con 15 operaciones y la pareja `flujo-filtro-sucesos` pide 40 en el control.
   **Propuesta:** cerrarla «sin decidir» en funding (decide el usuario). Un tope de una posición por moneda queda apuntado, sin
   prioridad: el PR 10 no encuentra ventaja en esa familia.

@@ -2732,3 +2732,22 @@ cuenta el funding y se usa la fecha real del anuncio, que en vivo se conoce con 
 8-K horas o un día después de publicar, lo que emborrona B y C; y cierres sin dividendos.
 
 Cuatro preguntas: en `ideas.json`. Abre `resultados-empresas-nuevas` (regla fijada): A y C en las empresas de Hyperliquid que aquí no se miraron.
+
+## 107. ¿Se quedan cortas las pausas de 24 h tras un golpe? (vigilante a087, a120 y a128; 25-12-2026) — medida con la copia del ledger
+
+**Pregunta:** después de un golpe (operación de microtransacciones con un −5 % o más) en una moneda, ¿las siguientes operaciones de esa misma estrategia en esa moneda acaban peor? Si es así, la pausa de 24 h se queda corta.
+
+**Datos:** las 13.011 operaciones cerradas de todas las market_maker en la copia hasta el 25-12, con 137 golpes en 72 parejas de estrategia y moneda.
+
+| tiempo desde el último golpe (misma estrategia y moneda) | ops | media | golpes |
+|---|---|---|---|
+| ningún golpe antes | 10.052 | −0,105 % | 0,7 % |
+| 0-24 h | 2.206 | −0,121 % | 2,2 % |
+| 24-72 h | 639 | −0,142 % | 2,2 % |
+| 72 h-7 d | 114 | −0,241 % | 2,6 % |
+
+**Juntándolo todo parece que sí:** tras un golpe, hay tres veces más golpes durante al menos 72 h. **Por estrategias, no se sostiene.** El efecto solo aparece claro en la v7 (7,6 % frente a 1,1 %), un poco en la v10_kr (1,8 % frente a 1,3 %) y en la v4 (1,9 % frente a 1,5 %). En la v10, la v10_xp, la v11, la v12 y la v13 los golpes después de un golpe son iguales o menos que en el resto. La subida del total sale de juntarlas: las versiones con más golpes son también las que tienen más operaciones después de un golpe. Tampoco avisa de una estrategia a otra: si una estrategia tuvo un golpe en una moneda, las demás no tienen más golpes en esa moneda durante los 7 días siguientes (0,3 %).
+
+**Veredicto:** no hay pruebas de que las pausas más largas ayuden en general. BTW y HOME son casos reales, pero son dos monedas en una sola versión (v10_xp, donde en conjunto no se ve el efecto). No se cambia la pausa de 24 h. Si se quiere probar, que sea una versión nueva con la regla fijada antes de mirar, y solo en la familia v7, que es donde sí aparece.
+
+**Lo que se dejaría de ganar:** nada. Las operaciones de los 7 días después de un golpe suman −66,7 $ en total, igual que el resto: todas las versiones pierden en conjunto, salvo la v13, que en esos 7 días tiene 52 operaciones y +0,56 $.
