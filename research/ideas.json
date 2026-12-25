@@ -1532,6 +1532,39 @@
    "resultado": "§104 (24-12): no pasa. Con filtro, +2,16 / +1,78 $ por fase frente a +6,44 / +22,91 sin filtro en oct-nov, y quita el 54 % de las operaciones normales. Hay solo unos 16 golpes distintos para aprender. La única señal es el desequilibrio del libro en 5 niveles (−0,30 ± 0,13). Volver a probarlo con la grabadora en marzo de 2027.",
    "donde": "research/mm_replay/",
    "origen": "§97 y §103"
+  },
+  {
+   "id": "resultados-previa",
+   "fecha": "2026-12-25",
+   "familia": "resultados de empresas",
+   "idea": "Territorio nuevo: los resultados trimestrales, un suceso programado que se repite cuatro veces al año. ¿Sube una empresa grande frente a la bolsa en los días anteriores a presentar resultados (la prima de los anuncios de la literatura)?",
+   "regla": "Fijada el 25-12 (tarde), antes de bajar datos. ~100 empresas grandes de EE. UU., fechas de la SEC (8-K, punto 2.02), 2004-2026, siempre contra SPY con el mismo importe. Coste 0,30 % ida y vuelta de las dos patas. Tres ideas a la vez. Pasa si: media neta > 0 en las dos mitades (hasta 2015 y desde 2016) a costes ×1 y ×2; t ≥ 2,4 en todo, agrupando por semanas; > 0 desde 2024; > 0 sin el 1 % de mejores operaciones; > 0 desde 2016 en las que tienen perpetuo en Hyperliquid; y mejor que la misma empresa en ventanas iguales sin anuncio (diferencia con t ≥ 2). A: largo de la acción y corto de SPY desde 5 sesiones antes hasta el último cierre previo al anuncio.",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/resultados_empresas.py",
+   "origen": "investigador"
+  },
+  {
+   "id": "resultados-anuncio",
+   "fecha": "2026-12-25",
+   "familia": "resultados de empresas",
+   "idea": "¿Paga el mercado por aguantar el susto de los resultados? Comprar la acción en el último cierre previo y vender en el primero posterior.",
+   "regla": "Fijada el 25-12 (tarde), antes de bajar datos. ~100 empresas grandes de EE. UU., fechas de la SEC (8-K, punto 2.02), 2004-2026, siempre contra SPY con el mismo importe. Coste 0,30 % ida y vuelta de las dos patas. Tres ideas a la vez. Pasa si: media neta > 0 en las dos mitades (hasta 2015 y desde 2016) a costes ×1 y ×2; t ≥ 2,4 en todo, agrupando por semanas; > 0 desde 2024; > 0 sin el 1 % de mejores operaciones; > 0 desde 2016 en las que tienen perpetuo en Hyperliquid; y mejor que la misma empresa en ventanas iguales sin anuncio (diferencia con t ≥ 2). B: largo de la acción y corto de SPY del último cierre previo al primer cierre posterior.",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/resultados_empresas.py",
+   "origen": "investigador"
+  },
+  {
+   "id": "resultados-deriva",
+   "fecha": "2026-12-25",
+   "familia": "resultados de empresas",
+   "idea": "¿Sigue el precio en la dirección de la reacción a los resultados durante semanas (deriva posterior al anuncio)?",
+   "regla": "Fijada el 25-12 (tarde), antes de bajar datos. ~100 empresas grandes de EE. UU., fechas de la SEC (8-K, punto 2.02), 2004-2026, siempre contra SPY con el mismo importe. Coste 0,30 % ida y vuelta de las dos patas. Tres ideas a la vez. Pasa si: media neta > 0 en las dos mitades (hasta 2015 y desde 2016) a costes ×1 y ×2; t ≥ 2,4 en todo, agrupando por semanas; > 0 desde 2024; > 0 sin el 1 % de mejores operaciones; > 0 desde 2016 en las que tienen perpetuo en Hyperliquid; y mejor que la misma empresa en ventanas iguales sin anuncio (diferencia con t ≥ 2). C: si la reacción frente a SPY es ≥ 5 % en valor absoluto, seguirla 20 sesiones desde el primer cierre posterior.",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/resultados_empresas.py",
+   "origen": "investigador"
   }
  ]
 }
