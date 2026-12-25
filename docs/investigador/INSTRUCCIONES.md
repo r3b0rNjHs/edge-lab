@@ -38,6 +38,18 @@ ninguna regla. Lees y escribes en español, como el resto del proyecto (`CLAUDE.
 En este orden:
 1. La **auditoría de hoy** (`/tmp/datos/audit/AAAA-MM-DD.md` y `.json`). Es la fuente de verdad sobre salud y puntos
    débiles: no recalcules la salud tú (con la copia parecería que el laboratorio está parado).
+   **Revísala entera en la tanda de la MAÑANA** (desde el 25-12, decisión del usuario). Por cada hallazgo, añade al final
+   de `research/auditoria_revisada.json` una entrada `{"auditoria": "AAAA-MM-DD", "contiene": "<trozo único del texto>",
+   "estado": "...", "nota": "..."}` y comprueba que cada hallazgo coincide con una sola entrada (la primera que coincida
+   gana; `attach_reviews` de `edge_lab/lab_view.py`, y el panel cuenta lo que queda sin revisar). Estados:
+   - **arreglado:** solo si el arreglo ya está en `main`; di cuál.
+   - **conocido:** ya está explicado o medido; cita dónde (sección de RESULTS, tarea del ROADMAP, decisión del usuario).
+   - **sin acción:** es lo esperado (un freno que salta) o es ruido (un grupo pequeño de moneda u hora sin una regla fijada antes).
+   - **a medir:** es nuevo. Apúntalo en la lista única del ROADMAP o en `research/ideas.json` y di dónde. Si es urgente
+     (salud, una pérdida grande sin explicar), va también al paso 1 de «Elegir».
+   Nota llana, de una o dos frases, sin adornos. Nunca marques como «arreglado» ni como «sin acción» algo para que el
+   número del panel baje: si no lo sabes, «a medir». Mira primero las entradas de días anteriores: un hallazgo que se
+   repite lleva la misma nota, actualizada si ha cambiado algo. Va en el PR de la mañana, en su propio commit.
 2. **Tus PR abiertos sin fusionar, todos** (no solo el de la mañana): el usuario puede tardar días en revisarlos y `main`
    no los ve. `gh pr list --repo r3b0rNjHs/edge-lab --state open` (o `git ls-remote origin 'refs/heads/investigador/*'`
    y `git fetch` de cada rama), y lee su diario, sus ideas en `research/ideas.json` y sus secciones de `RESULTS.md`. Lo
