@@ -1029,6 +1029,29 @@
       "accion": "apuntar",
       "objetivo": "suceso_s006",
       "motivo": "Compra abierta en una moneda con euforia coreana: s006 está larga en BTW (entrada a 1,3697) y BTW tiene una prima del +18 % en Bithumb. §73 dice que a 72 h el precio mundial suele bajar. El 25-12 a las 04:03 UTC cotizaba a 0,81, un -41 % sin contar el funding, que compensa una parte. Para la revisión de funding extremo (s006, s014 y funding_extreme): contar cuántas compras se abrieron con la prima de Corea en +15 % o más y cómo acabaron frente al resto, por si sirve de filtro en una variante nueva con su regla fijada antes de mirar. No consta qué prima tenía BTW al entrar: comprobarlo en lo grabado. Es una sola moneda, no una prueba, y no cambia la regla de s006."
+    },
+    {
+      "id": "a119",
+      "ts": "2026-12-25T06:42:58Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10_xp",
+      "moneda": "BTW-USD_UM_XPERP-311024",
+      "horas": 24,
+      "motivo": "BTW está subiendo con fuerza ahora mismo (de 0,85 a 0,90, un +6 %, en unos 20 minutos, y cerca de un +16 % desde el mínimo de las 02:30 UTC) y el stop de un corto se ejecutó a -10,1 %, cuando los aciertos suelen dejar un +0,1-0,2 %. Es al menos el cuarto golpe grande en BTW en seis días y en 7 días ya resta 4,23 € (566 operaciones): 24 h sin abrir en ella. Solo en esta, la única que la ha operado en 24 h."
+    },
+    {
+      "id": "a120",
+      "ts": "2026-12-25T06:42:58Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v10_xp",
+      "motivo": "Caso nuevo de BTW para la medida de a087 (¿se quedan cortas las pausas de 24 h?): el 25-12 a las 06:41 UTC el stop de un corto salió a -10,1 %, tras los de -6,4 % (20-12), -10,1 % (21-12) y -10,2 % (22-12). Esta vez no fue nada más acabar la pausa: la a086 terminó el 23-12 a las 12:54, unas 42 h antes. Al medir la regla de «esperar a que se calme», incluir este caso y contar también lo que se habría dejado de ganar en esas horas. Es una sola moneda, no una prueba."
+    },
+    {
+      "id": "a121",
+      "ts": "2026-12-25T06:42:58Z",
+      "accion": "apuntar",
+      "objetivo": "laboratorio",
+      "motivo": "Lectura de atascos del 25-12 a las 06:42 UTC (sigue a a113): 112 atascos y 76 s parados en la media hora desde el reinicio de las 06:10 (cerca del 4 % del tiempo, por encima del límite de 60 s por hora), el peor de 2,4 s. Sin mejora frente al 24-12. Culpables: dashboard.write_state desde app.dashboard_loop (40 veces, 24 s) y dashboard._clean (33, 22 s), más de la mitad del total; después director.decide (10, 6 s), ledger.equity_series desde compare._start (4, 6 s) y ledger.kv_set desde director.decide (6, 4 s). Parte puede ser del arranque. No consta que causaran la pérdida de BTW."
     }
   ]
 }
