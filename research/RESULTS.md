@@ -2773,3 +2773,21 @@ Cuatro preguntas: en `ideas.json`. Abre `resultados-empresas-nuevas` (regla fija
 **Revelación:** la pérdida no tiene lado. Viene de quedarse con la posición cuando el precio se va, sea hacia arriba o hacia abajo, que es la misma cola de §97 y §104. Quitar un lado solo la cambia de sitio.
 
 **Cuatro preguntas:** (1) ¿Otra estrategia? Para los sucesos de euforia (cortos de días) el lado sí importa; aquí no. (2) ¿Dato o señal? El lado de la pérdida de cada semana sigue a la tendencia de esa semana: puede servir como variable de régimen para el cerebro. (3) Poco de verdad: las dos mitades se contradicen. (4) ¿Cambia con el tiempo? Repetirlo con la copia del 23-01, en la revisión de la v13.
+
+## 110. Spread que crece con la volatilidad (mm-dynamic-spread, regla fijada el 25-12) — `research/mm_replay/sim_spread.py`
+
+**Pregunta:** ¿la v13 mejora si su spread mínimo crece más con la volatilidad, al estilo Avellaneda-Stoikov? Se usa el mismo simulador, los mismos datos (todos los perpetuos de OKX en agosto y septiembre de 2026, 4 fases) y los mismos 5 criterios de §103. La base es A0 = v13.
+
+| política | ops/fase | media ago | media sep | ×1,5 ago / sep | golpes ago / sep | $/fase ago / sep | t por días |
+|---|---|---|---|---|---|---|---|
+| A0 (k = 2, 60 s) | 915 | +0,046 % | −0,001 % | +0,025 / −0,021 % | 1,4 / 1,9 % | +3,13 / −8,20 | −0,92 |
+| D1 (k = 4, 60 s) | 609 | +0,041 % | −0,010 % | +0,021 / −0,030 % | 1,2 / 2,3 % | +8,97 / −6,72 | −1,12 |
+| D2 (k = 6, 60 s) | 488 | +0,050 % | +0,016 % | +0,029 / −0,004 % | 1,3 / 1,6 % | +6,12 / +0,39 | −0,79 |
+| D3 (k = 4, 300 s) | 305 | +0,107 % | +0,073 % | +0,087 / +0,053 % | 0,8 / 1,6 % | +6,76 / +2,45 | −0,66 |
+| D4 (k = 2, 300 s) | 678 | +0,101 % | −0,005 % | +0,081 / −0,025 % | 1,0 / 2,0 % | +11,19 / −0,57 | −0,06 |
+
+**Resultado: no pasa ninguna.** D3 cumple 4 de los 5 criterios: es positiva en los dos meses, aguanta comisiones ×1,5 y gana más $ que A0 en los dos meses. Falla en el que más pesa: la t por días es −0,66. La media por operación sale positiva gracias a unos pocos días buenos, mientras que la mayoría de los días con operaciones pierden.
+
+**Revelación:** medir la volatilidad en una ventana más larga (300 s en vez de 60 s) ayuda más que ensanchar con más fuerza. D3 y D4 duplican la media por operación de agosto y reducen los golpes, de 1,4 a 0,8-1,0 %. Esto apunta a que el peligro llega con la agitación de varios minutos, no con la del último minuto. Es la misma pista que el «golpe precedido de nervios» de §104.
+
+**Cuatro preguntas:** (1) ¿Otra estrategia? La σ de 300 s puede servir de variable de entrada para el cerebro (features.py) y como freno de la v13. (2) ¿Dato o señal? Sí: es una medida de riesgo por moneda. (3) Con 305 operaciones por fase, todavía es poco de verdad. (4) ¿Cambia con el tiempo? Repetirlo con octubre y noviembre cuando estén bajados (pendiente en el ROADMAP), y con la v13 en vivo en la revisión del 23-01.

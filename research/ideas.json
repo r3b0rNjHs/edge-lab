@@ -392,8 +392,8 @@
    "familia": "microtransacciones",
    "idea": "Objetivo y distancia que crecen con la volatilidad (Avellaneda-Stoikov)",
    "regla": "Fijada el 25-12-2026 antes de simular. Mismo simulador, datos (todos los perpetuos de OKX, agosto y septiembre de 2026, 4 fases) y criterios que §103 (research/mm_replay/sim_spread.py). Base A0 = v13 (spread mínimo 12 pb + 2·σ de 1 s en 60 s). Políticas: D1 k = 4; D2 k = 6; D3 k = 4 con σ de 300 s; D4 k = 2 con σ de 300 s. Una pasa si cumple los 5 criterios de §103: media > 0 en agosto y en septiembre, también con comisiones ×1,5, t por días ≥ 2,6 (cubre K = 4), ≥ 300 operaciones por fase en dos meses y más $ que A0 en agosto y en septiembre. El objetivo de salida ya crece solo con el spread (la otra orden).",
-   "estado": "probando",
-   "resultado": "Parcialmente en papel: la v13 (24-12) exige más spread cuando hay más volatilidad (12 pb + 2·σ60), sin mover el objetivo ni el tamaño. El Avellaneda-Stoikov completo (inventario y objetivo) sigue sin probar; esperar a la revisión de la v13 (23-01).",
+   "estado": "probada",
+   "resultado": "§110 (25-12): no pasa ninguna. D3 (k = 4, σ de 300 s) es positiva en los dos meses y con ×1,5 y gana más $ que la v13, pero su t por días es −0,66. Pista: la ventana larga de volatilidad reduce los golpes.",
    "donde": "docs/cerebro.md",
    "origen": "conversación"
   },
