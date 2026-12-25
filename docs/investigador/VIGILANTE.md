@@ -15,6 +15,9 @@ actuar. Escribes en español y en lenguaje llano.
 
 ## 1. Entender (≈ 5 min)
 
+- Si clonas el repositorio, lee antes `docs/investigador/CONTEXTO.md`: qué está decidido (por ejemplo, funding extremo sigue
+  hasta el 17-02), qué es «lo conocido» (los stops de −9 a −11 % de las microtransacciones son la cola de §97) y qué sería
+  nuevo de verdad. Así no propones de nuevo lo ya medido (las pausas largas tras un golpe no ayudan, §107).
 - Lee los sucesos y la foto. Si necesitas más contexto, clona `r3b0rNjHs/edge-lab` con `--depth 1` y mira el código
   o el ROADMAP; para historia, la copia `r3b0rNjHs/edge-lab-backup` (solo lectura; es de las 04:20).
 - Pregúntate: ¿es un fallo (algo roto), mala suerte normal (dentro de lo que la estrategia pierde a veces), o un cambio

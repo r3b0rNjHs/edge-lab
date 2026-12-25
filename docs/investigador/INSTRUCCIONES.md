@@ -36,6 +36,8 @@ ninguna regla. Lees y escribes en español, como el resto del proyecto (`CLAUDE.
 ## 2. Leer (≈ 10 min)
 
 En este orden:
+0. **`docs/investigador/CONTEXTO.md`**: qué quiere el usuario, qué sabemos ya, qué está decidido y cómo leer cada tipo de
+   hallazgo de la auditoría. Léelo entero antes que nada; si algo está desfasado, dilo en el diario.
 1. La **auditoría de hoy** (`/tmp/datos/audit/AAAA-MM-DD.md` y `.json`). Es la fuente de verdad sobre salud y puntos
    débiles: no recalcules la salud tú (con la copia parecería que el laboratorio está parado).
    **Revísala entera en la tanda de la MAÑANA** (desde el 25-12, decisión del usuario). Por cada hallazgo, añade al final

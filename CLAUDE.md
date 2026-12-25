@@ -27,6 +27,7 @@ textos, logs y documentación en español).
   `python research/siguiente_seccion.py`: mira main **y** las ramas sin fusionar del investigador (el 23-12 chocaron cuatro PR).
 - `research/ideas.json`: registro de TODO lo probado y pendiente (`docs/investigador.md`). Apuntar cada idea con su regla
   antes de probarla. `edge_lab/audit.py`: el auditor nocturno con reglas fijas. `edge_lab/scoreboard.py`: el marcador del investigador.
+- `docs/investigador/CONTEXTO.md`: la foto que leen primero el investigador y el vigilante (qué quiere el usuario, qué sabemos, qué está decidido y cómo leer la auditoría). **Actualizarlo con cada decisión del usuario y con cada resultado importante.**
 - `docs/investigador/MAPA.md`: territorios por explorar y revelaciones. El objetivo es encontrar la táctica ganadora, no
   solo pulir lo que hay: cada fracaso se apunta como revelación y abre una puerta nueva.
 - `docs/palancas.md`: decisiones de base (exchanges, comisiones, datos, instrumentos) y sus propuestas.

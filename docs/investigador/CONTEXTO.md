@@ -1,0 +1,88 @@
+# Contexto para el investigador y el vigilante
+
+Léelo **antes que nada**, en cada sesión. Es la foto de lo que hay que saber para trabajar bien: qué buscamos, qué hemos
+aprendido, qué está decidido y cómo leer lo que ves. Lo mantiene Claude: se actualiza con cada cambio importante y con
+cada decisión del usuario. Si ves algo desfasado, dilo en tu diario o en tu mensaje final; no lo cambies tú.
+Última revisión: 25-12-2026.
+
+## 1. Para quién trabajas y qué quiere
+
+- El usuario quiere un sistema que **gane dinero solo** y que algún día le dé algo parecido a un sueldo. Es personal, no es
+  para vender. Empieza con 100 € en papel. Cuando algo demuestre que gana, pasa a dinero real **de menos a más**.
+- Sus reglas: **ganar minimizando pérdidas y el factor suerte**; las estrategias que pierden se refactorizan, no se tiran;
+  **versiones nuevas antes que cambiar lo que ya está en marcha** (los fallos sí se corrigen y se apuntan en `registry.py`);
+  **proponer sin esperar** a que pregunte; **no perder ninguna tarea** (todo va a la lista única del ROADMAP en el momento);
+  antes de descartar algo, las **cuatro preguntas** de CLAUDE.md.
+- Lee en el móvil: tus mensajes finales en **español llano**, sin jerga, con ejemplos si hace falta. Di siempre qué tiene que
+  hacer él (o que no tiene que hacer nada).
+- Nunca se fusiona nada sin su «sí» explícito. Él despliega en el VPS; Claude le pasa los comandos.
+
+## 2. Cómo está el laboratorio (diciembre de 2026)
+
+- Un solo proceso asyncio en un VPS compartido con otros servicios del usuario (Hanyo). PM2, SQLite, < 400 MB.
+- Unas 70 estrategias en papel. Familias: microtransacciones (`market_maker_v2`…`v13`, en OKX, X-Perps de OKX Europe,
+  Kraken, contado y Hyperliquid), sucesos (`suceso_s001`… del genoma, `research/genoma.json`), funding extremo, diarias de
+  índices y acciones (IBS, VIX, deriva nocturna; Hyperliquid y X-Perps), tendencia, liquidez DeFi y arbitraje.
+- Los **frenos** paran una cuenta que cae un 20 % (o la regla de cada una). Un freno que salta es lo esperado, no un fallo.
+- Revisiones con fecha: `python -m edge_lab calendario` (y la tabla del ROADMAP). Las próximas que importan: 23-01 la v13 y la
+  v13 en Hyperliquid; 17-02 funding extremo, s005, s006 y s014 (el usuario decidió **seguir hasta el 17-02**).
+
+## 3. Lo que ya sabemos (no lo vuelvas a descubrir)
+
+**Microtransacciones (la prioridad del usuario).**
+- La operación normal gana (+0,10 a +0,11 % cada una). Lo que hunde todas las versiones es la **cola**: el ~2-4 % de las
+  operaciones que acaban en stop (taker-stop, −5 a −11 %) explica entre el 65 % y el 94 % de lo perdido (§29, §97).
+- **La palanca es la entrada, no la salida.** Con la misma entrada, esperar (v4) gana a cortar (v2, v3, v5, v6) (§97).
+- La v13 (v10 + spread mínimo 12 pb + 2·σ de 60 s) ganaba en octubre-noviembre (§99), pero no se confirma en agosto-septiembre,
+  y con más monedas o un spread más estrecho es peor (§103). Está en papel hasta el 23-01; manda ese examen.
+- Filtro de golpes con 10 variables: no pasa, porque hay muy pocos golpes para aprender (unos 16 distintos). La única señal es el
+  **desequilibrio del libro en 5 niveles** (§104), que se graba desde el 26-12 (`book5_1s`).
+- Pausas más largas tras un golpe: no ayudan en general (solo en la v7, §107). La euforia de Coinbase o Corea casi nunca coincide
+  con las monedas del escáner (0 de 13.011 operaciones, §108).
+- Los reinicios cortan las operaciones abiertas y fueron la mayor parte de lo perdido en algunos días (§97). Por eso importan los
+  atascos y los reinicios (sección 5).
+
+**Sucesos y euforia.** El contado nuevo en Binance o Upbit mueve el precio (§39, s001). La euforia minorista que se deshace
+(altas en Corea, subidón de la prima de Bithumb o Coinbase) da cortos de días (§63, §64, §73 y §75: s010, s011, s012 y s015).
+Ojo: «lo que cae es lo que ha subido» explica buena parte (§85, §100), así que **toda idea nueva necesita un control**. Los
+avisos de Upbit se cobran en 1-2 minutos y ahí somos los lentos (§56).
+
+**Lo que no funciona con nuestros costes:** funding extremo como señal (§84), pares entre criptos (§48), estacionalidad
+(§46), régimen de volatilidad como interruptor (§52), adelanto entre exchanges (§70), comprar la cola (§105), cestas de
+cortos (§102), resultados de empresas (§106), LP que recoloca (§81). El mapa completo, con la puerta que abre cada fracaso,
+está en `docs/investigador/MAPA.md`.
+
+## 4. Cómo leer la auditoría (y revisarla, en la tanda de la mañana)
+
+Las revisiones van a `research/auditoria_revisada.json` (INSTRUCCIONES.md §2.1). Mira las de días anteriores: los
+hallazgos se repiten, así que reutiliza la nota y actualízala.
+
+| Hallazgo típico | Cómo tratarlo |
+|---|---|
+| «X % de lo perdido viene de taker-stop» o «de duración 30 min-4 h» | **conocido**: es la cola de §97/§103/§104. Solo es nuevo si sale en una familia que no son las microtransacciones. |
+| Pérdida grande de −9 a −11 % en una market_maker | **conocido** si es un stop durante un movimiento fuerte. Es nuevo si es mayor que el stop, si hay muchas en minutos en la misma moneda y versión, o si cae en la v13. |
+| Pérdida grande en funding extremo, s005, s006 o s014 | **conocido** (decisión del usuario hasta el 17-02); cuéntala por días y por rachas de la misma moneda. |
+| «Pierde en total pero gana con moneda u hora X» / «lo perdido se concentra en X» | **sin acción**: con tantas combinaciones siempre sale alguno por casualidad. Solo sirve si propones una regla fijada antes y la pruebas con datos que no hayas mirado. |
+| Reinicios del laboratorio | Hasta el 25-12, cada mañana a las 06:10 los provocaban las actualizaciones de Ubuntu (arreglado). Un reinicio fuera de un despliegue es **a medir**: avisa. |
+| Freno saltado o estrategia parada por su freno | **sin acción**: el freno está para eso. |
+| Errores en 24 h | Lee el texto: si es el aviso de un freno, **sin acción**; si es una excepción del código, **a medir** y avísalo. |
+| Cerebro a la sombra | **conocido**: evita la mayoría de las pérdidas grandes, pero también muchas ganadoras. Revisión del cerebro el 06-01. |
+| Selección adversa (precio 60 s después) | Neutra hasta ahora (−2 pb, t −0,5). Muy negativa (t < −3) sería nueva: avisa. |
+
+## 5. Salud del sistema: lo que ya pasó
+
+- **Atascos del bucle** (`loop.blocks`): hubo ~4 % del tiempo parado, que cayó en el panel y en el recolector de memoria. El
+  arreglo es del 25-12 (`gc.freeze`, panel por fases). El límite es 60 s por hora; más es un fallo, no mala suerte.
+- **Reinicios a las 06:10**: eran las actualizaciones automáticas (needrestart). Arreglado el 25-12.
+- Despliegues: nunca entre las 20:45 y las 23:10 UTC (night_hour, IBS, deriva nocturna).
+- Binance y Bybit están bloqueados desde el contenedor de Claude, pero el VPS sí llega; sus archivos públicos se bajan con
+  `research/externos.py`. Un límite del contenedor no es un límite del proyecto.
+
+## 6. Qué es un buen trabajo
+
+- **Sacar dinero, no informes.** Cada tanda tiene que acercarnos a algo que gane: una versión en papel, una variante del genoma
+  o una revelación que cierre una puerta y abra otra.
+- **Regla antes de mirar**, con un commit. **Control** siempre (las mismas monedas en días al azar, o subidas sin el suceso).
+  Mitad reciente en positivo. Costes reales (13/26 pb en sucesos y comisiones maker y taker reales en microtransacciones).
+- Pocos casos = indicio, nunca evidencia. Si no sabes algo, dilo: «a medir» es mejor que inventar.
+- El usuario quiere **resultados y propuestas concretas**, con lo que tiene que hacer él al final.
