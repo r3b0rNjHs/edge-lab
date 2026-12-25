@@ -2763,3 +2763,13 @@ Cuatro preguntas: en `ideas.json`. Abre `resultados-empresas-nuevas` (regla fija
 **Veredicto:** no pasa (falla el mínimo de ≥ 30 operaciones con euforia). Un filtro así casi nunca actuaría: el escáner elige monedas con spread ancho, y esas rara vez son las que se calientan en Coinbase o Corea. No se propone ninguna versión.
 
 **Cuatro preguntas:** (1) ¿Otra estrategia? La euforia sigue siendo señal para s012 y s015, que ya están en papel. (2) ¿Dato o señal? La prima de las dos fuentes ya se graba en vivo, así que la medida se puede repetir con más meses sin bajar nada. (3) ¿Poco de verdad? Sí: cero casos en 13.011. (4) ¿Cambia con el tiempo? Repetirla en la revisión de la v13 (23-01) con la copia de entonces, que ya incluirá el caso de UP.
+
+## 109. ¿Las microtransacciones pierden por el lado comprador? (regla fijada el 23-12; medido el 25-12) — `research/mm_lados.py`
+
+**Pregunta** (`mm-solo-cortos`): las monedas pequeñas caen de golpe más que suben, así que, ¿viene la pérdida de los largos? Si fuera así, convendría cotizar solo el lado vendedor. Se miden las operaciones reales de la copia del 23-12, sin simular, en 11 versiones (todas salvo la v10, que ya estaba vista) y en dos mitades separadas por el 19-12 a las 12:00 UTC.
+
+**Resultado: no pasa.** Solo en 3 de 11 versiones (v3, v5 y v6) los cortos suman más que los largos en las dos mitades, y hacían falta 8. Los cortos solos, juntando todas las versiones, pierden −49,57 $ en la primera mitad y −25,12 $ en la segunda. En la segunda mitad los largos pierden más en casi todas (v4, v7, v10_xp y v11), pero en la primera es al revés (v4, v7). Depende de hacia dónde se mueva el mercado esa semana, no de un lado fijo.
+
+**Revelación:** la pérdida no tiene lado. Viene de quedarse con la posición cuando el precio se va, sea hacia arriba o hacia abajo, que es la misma cola de §97 y §104. Quitar un lado solo la cambia de sitio.
+
+**Cuatro preguntas:** (1) ¿Otra estrategia? Para los sucesos de euforia (cortos de días) el lado sí importa; aquí no. (2) ¿Dato o señal? El lado de la pérdida de cada semana sigue a la tendencia de esa semana: puede servir como variable de régimen para el cerebro. (3) Poco de verdad: las dos mitades se contradicen. (4) ¿Cambia con el tiempo? Repetirlo con la copia del 23-01, en la revisión de la v13.

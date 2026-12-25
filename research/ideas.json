@@ -1475,8 +1475,8 @@
    "idea": "¿Las microtransacciones pierden sobre todo por el lado comprador? Las monedas pequeñas caen de golpe (cascadas de liquidaciones) más que suben. Si es así, cotizar solo el lado vendedor (o con menos tamaño en la compra).",
    "regla": "Fijada el 23-12 antes de mirar ninguna versión salvo la v10. Datos: operaciones REALES cerradas de la copia del 23-12 (bk2), sin simular. Versiones con ≥ 300 operaciones, SIN la v10 (ya vista): v2-v9, v11, adaptativa, v10_kr, v10_xp, v10_spot (en el contado solo hay largos: se excluye). Mitades por fecha: antes y después del 19-12 12:00 UTC. Para cada versión y mitad se compara la suma neta en $ de los cortos con la de los largos. PASA si en ≥ 2/3 de las versiones los cortos suman más que los largos en las DOS mitades, y la suma de solo cortos de todas juntas es > 0 en las dos mitades. Limitación: quitar los largos cambia el inventario y el capital libre; esto solo mide de qué lado viene la pérdida.",
    "donde": "research/mm_lados.py",
-   "estado": "probando",
-   "resultado": null
+   "estado": "probada",
+   "resultado": "§109 (25-12): no pasa. Los cortos van mejor en las dos mitades solo en 3 de 11 versiones; los cortos solos pierden −49,6 $ y −25,1 $. La pérdida no tiene lado: es la cola de §97."
   },
   {
    "id": "mm-senales-otras",
