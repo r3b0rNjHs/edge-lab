@@ -878,18 +878,21 @@ class App:
         while True:
             try:
                 state = self._state()
+                await asyncio.sleep(0)  # dejar pasar a los demás entre fase y fase: el panel entero de una vez paraba el bucle
                 try:
                     self.director_view = self.director.decide(state)
                     state["director"] = self.director_view
                 except Exception:  # noqa: BLE001
                     log.exception("error en el director")
+                await asyncio.sleep(0)
                 try:
                     from .genome import name_of
                     gs = {name_of(k): v.get("status", "viva") for k, v in self.genome.items()}
                     state["portfolio"] = self.portfolio_view = self.portfolio.step(state, time.time(), gs)
                 except Exception:  # noqa: BLE001
                     log.exception("error en la cartera de ventajas")
-                write_state(path, state)
+                await asyncio.sleep(0)
+                await asyncio.to_thread(write_state, path, state)  # el volcado a JSON (1,5 MB), fuera del bucle
             except Exception:  # noqa: BLE001
                 log.exception("error generando el panel")
             await asyncio.sleep(15)
@@ -993,6 +996,11 @@ class App:
         except Exception:  # noqa: BLE001
             log.exception("no se pudo apuntar el arranque")
         await self.reconcile_mm_gap()
+        # Lo cargado al arrancar (cachés, mercados, estados) no se libera: sacarlo de las recogidas completas del recolector,
+        # que con cientos de miles de objetos paraban el bucle (atascos del 24/25-12 atribuidos al panel).
+        import gc
+        gc.collect()
+        gc.freeze()
         from .loopwatch import LoopWatch
         self.loopwatch = LoopWatch(self.ledger)
         tasks = [

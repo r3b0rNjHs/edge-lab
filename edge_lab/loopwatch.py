@@ -15,6 +15,7 @@ Cómo mide, sin coste apreciable:
 from __future__ import annotations
 
 import asyncio
+import gc
 import os
 import sys
 import threading
@@ -52,6 +53,22 @@ class LoopWatch:
         self._cur: dict | None = None  # atasco en curso: {"start", "who"}
         self._lock = threading.Lock()
         self._stop = threading.Event()
+        self._gc_t0 = 0.0
+        self.stats["gc"] = {"n": 0, "secs": 0.0, "max": 0.0, "slow": 0}  # recogidas completas (generación 2) del recolector
+
+    def _gc_cb(self, phase: str, info: dict) -> None:
+        """Mide las recogidas de la generación 2: con muchos objetos en memoria pueden parar el bucle más de 0,5 s."""
+        if info.get("generation") != 2:
+            return
+        if phase == "start":
+            self._gc_t0 = time.perf_counter()
+            return
+        dur = time.perf_counter() - self._gc_t0
+        g = self.stats["gc"]
+        g["n"] += 1
+        g["secs"] = round(g["secs"] + dur, 3)
+        g["max"] = round(max(g["max"], dur), 3)
+        g["slow"] += dur > BLOCK_S
 
     # --- hilo vigilante ---
     def check(self, now: float | None = None) -> None:
@@ -85,6 +102,8 @@ class LoopWatch:
     # --- bucle asyncio ---
     async def run(self) -> None:
         threading.Thread(target=self._thread, name="loopwatch", daemon=True).start()
+        if self._gc_cb not in gc.callbacks:
+            gc.callbacks.append(self._gc_cb)
         n = 0
         try:
             while True:
@@ -99,6 +118,7 @@ class LoopWatch:
     def save(self) -> None:
         with self._lock:
             st = dict(self.stats)
+            st["gc"] = dict(self.stats["gc"])
             # solo las 15 culpables con más segundos, para que la clave no crezca sin fin
             st["culprits"] = dict(sorted(self.stats["culprits"].items(), key=lambda kv: -kv[1][1])[:15])
             self.stats["culprits"] = dict(st["culprits"])
@@ -114,4 +134,8 @@ def summary(st: dict | None, now: float) -> list[str]:
     out = [f"Atascos del bucle (> {BLOCK_S:.1f} s): {st['n']} en {hours:.1f} h · {st['secs']:.0f} s en total · "
            f"el peor {st['max']:.1f} s"]
     out += [f"  {who}: {n} veces, {secs:.0f} s" for who, (n, secs) in top]
+    g = st.get("gc")
+    if g and g.get("n"):
+        out.append(f"  recolector de memoria (generación 2): {g['n']} veces, {g['secs']:.0f} s, la peor {g['max']:.2f} s, "
+                   f"{g['slow']} de más de {BLOCK_S:.1f} s")
     return out

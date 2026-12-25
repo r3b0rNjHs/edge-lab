@@ -101,3 +101,15 @@ def test_fee_total_and_open_cost_follow_new_fills(tmp_path):
     assert abs(led.fee_total("a") - 0.3) < 1e-12 and led.open_cost("a", "X") == (2.0, 15.0)
     led.record_fill("a", "X", "sell", 2.0, 30.0, 0.0, "maker", 3.0)
     assert led.open_cost("a", "X") == (0.0, 0.0) and led.fee_total("b") == 9.0
+
+
+def test_gc_callback_counts_full_collections():
+    w = LoopWatch()
+    w._gc_cb("start", {"generation": 1})
+    w._gc_cb("stop", {"generation": 1})
+    assert w.stats["gc"]["n"] == 0
+    w._gc_cb("start", {"generation": 2})
+    w._gc_cb("stop", {"generation": 2})
+    assert w.stats["gc"]["n"] == 1 and w.stats["gc"]["slow"] == 0
+    st = dict(w.stats, n=1, secs=1.0, max=1.0, culprits={"x": [1, 1.0]})
+    assert any("recolector" in line for line in summary(st, st["since"] + 3600))
