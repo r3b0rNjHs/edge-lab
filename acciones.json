@@ -1052,6 +1052,47 @@
       "accion": "apuntar",
       "objetivo": "laboratorio",
       "motivo": "Lectura de atascos del 25-12 a las 06:42 UTC (sigue a a113): 112 atascos y 76 s parados en la media hora desde el reinicio de las 06:10 (cerca del 4 % del tiempo, por encima del límite de 60 s por hora), el peor de 2,4 s. Sin mejora frente al 24-12. Culpables: dashboard.write_state desde app.dashboard_loop (40 veces, 24 s) y dashboard._clean (33, 22 s), más de la mitad del total; después director.decide (10, 6 s), ledger.equity_series desde compare._start (4, 6 s) y ledger.kv_set desde director.decide (6, 4 s). Parte puede ser del arranque. No consta que causaran la pérdida de BTW."
+    },
+    {
+      "id": "a122",
+      "ts": "2026-12-25T09:11:31Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v13",
+      "moneda": "UP-USDT-SWAP",
+      "horas": 24,
+      "motivo": "UP se está desplomando ahora mismo (de 0,048 a 0,045, un -6 %, en unos 5 minutos, y cerca de un -13 % desde las 08:20 UTC, tras subir cerca de un 50 % en un día) y el stop de una compra de la v13 se ejecutó a -10,1 %, cuando los aciertos suelen dejar un +0,1-0,2 %: 24 h sin abrir en ella. En 7 días la v13 ya resta 1,74 € en UP (53 operaciones)."
+    },
+    {
+      "id": "a123",
+      "ts": "2026-12-25T09:11:31Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v12",
+      "moneda": "UP-USDT-SWAP",
+      "horas": 24,
+      "motivo": "UP se está desplomando ahora mismo (de 0,048 a 0,045, un -6 %, en unos 5 minutos, y cerca de un -13 % desde las 08:20 UTC, tras subir cerca de un 50 % en un día) y el stop de una compra de la v13 se ejecutó a -10,1 %, cuando los aciertos suelen dejar un +0,1-0,2 %: 24 h sin abrir en ella. La v12 gana en UP en 7 días (+2,25 € en 73 operaciones), pero se pausa por la excepción de desplome en curso."
+    },
+    {
+      "id": "a124",
+      "ts": "2026-12-25T09:11:31Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v4",
+      "moneda": "UP-USDT-SWAP",
+      "horas": 24,
+      "motivo": "UP se está desplomando ahora mismo (de 0,048 a 0,045, un -6 %, en unos 5 minutos, y cerca de un -13 % desde las 08:20 UTC, tras subir cerca de un 50 % en un día) y el stop de una compra de la v13 se ejecutó a -10,1 %, cuando los aciertos suelen dejar un +0,1-0,2 %: 24 h sin abrir en ella. La v4 gana en UP en 7 días (+2,16 € en 109 operaciones), pero se pausa por la excepción de desplome en curso."
+    },
+    {
+      "id": "a125",
+      "ts": "2026-12-25T09:11:31Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v13",
+      "motivo": "Caso para medir si las microtransacciones deberían dejar de comprar monedas con euforia en Coinbase: el 25-12 a las 09:10 UTC el stop de una compra de la v13 en UP salió a -10,1 %, y la foto del momento daba a UP una prima del +12 % en Coinbase (§75: al día siguiente suele bajar). Medir, con la regla fijada antes de mirar, cómo acaban las compras de las market_maker en monedas con prima ≥ +5 % en Coinbase o ≥ +15 % en Bithumb frente al resto, contando lo que se habría dejado de ganar (la v4 y la v12 ganan en UP en 7 días). Es una sola moneda, no una prueba."
+    },
+    {
+      "id": "a126",
+      "ts": "2026-12-25T09:11:31Z",
+      "accion": "apuntar",
+      "objetivo": "laboratorio",
+      "motivo": "Lectura de atascos del 25-12 a las 09:10 UTC (sigue a a121): 665 atascos y 464 s parados en las 3 h desde el reinicio de las 06:10 (cerca del 4 % del tiempo, unos 155 s por hora, por encima del límite de 60), el peor de 2,4 s. No era solo el arranque: sigue igual 3 h después. Culpables: dashboard._clean (235 veces, 161 s) y dashboard.write_state desde app.dashboard_loop (219, 134 s), casi dos tercios del total; después ledger.equity_series desde compare._start (23, 35 s), director.decide (43, 28 s) y ledger.kv_set desde portfolio.step (24, 15 s). Prioridad: el volcado del panel (propuestas en a109). No consta que causaran la pérdida de UP."
     }
   ]
 }
