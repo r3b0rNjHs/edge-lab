@@ -11,6 +11,7 @@ import io
 import json
 import multiprocessing as mp
 import pickle
+import os
 import sys
 import zipfile
 from datetime import date, datetime, timedelta, timezone
@@ -21,7 +22,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import candles as cd  # noqa: E402
 
-D0, D1 = date(2026, 8, 1), date(2026, 9, 30)
+D0 = date.fromisoformat(os.environ.get("MM_D0", "2026-08-01"))  # fuera de muestra (25-12): MM_D0/MM_D1/MM_M2
+D1 = date.fromisoformat(os.environ.get("MM_D1", "2026-09-30"))
 VOL_MIN = 1e6
 FOLDER = None
 

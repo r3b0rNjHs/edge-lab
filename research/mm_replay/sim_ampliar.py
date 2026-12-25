@@ -12,6 +12,7 @@ import argparse
 import math
 import multiprocessing as mp
 import pickle
+import os
 import sys
 from dataclasses import replace
 from datetime import date, timedelta
@@ -32,8 +33,9 @@ POLICIES = [
     replace(A0, name="A3", min_inner_bp=8.0, vol_base_bp=8.0),
     replace(A0, name="A4", min_inner_bp=8.0, vol_base_bp=8.0, min_volume_usd=1e6),
 ]
-D0, D1 = date(2026, 8, 1), date(2026, 9, 30)
-M2 = 1788220800  # 2026-09-01 00:00 UTC
+D0 = date.fromisoformat(os.environ.get("MM_D0", "2026-08-01"))  # fuera de muestra (25-12): MM_D0/MM_D1/MM_M2
+D1 = date.fromisoformat(os.environ.get("MM_D1", "2026-09-30"))
+M2 = int(os.environ.get("MM_M2", 1788220800))  # inicio del 2.º mes (2026-09-01 00:00 UTC por defecto)
 
 
 def round_tick(spec: float, inf: float, prices=None) -> float:

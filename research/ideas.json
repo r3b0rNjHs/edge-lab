@@ -1664,6 +1664,17 @@
    "resultado": "§108 (25-12): 0 de 13.011 operaciones abiertas con euforia (O, UP, CFX, STRN y EGLD cruzaron el umbral, pero esos días no se operaron). No pasa: falla el mínimo de ≥ 30. Repetir el 23-01 con la copia de entonces.",
    "donde": "research/mm_euforia.py",
    "origen": "vigilante a125"
+  },
+  {
+   "id": "mm-vol300-fuera",
+   "fecha": "2026-12-25",
+   "familia": "microtransacciones",
+   "idea": "Prueba fuera de muestra de la pista de §110: la v13 con la volatilidad medida en 300 s (D3: k = 4; D4: k = 2) en octubre y noviembre de 2026, meses que no se han mirado.",
+   "regla": "Fijada el 25-12-2026, antes de bajar ningún dato de octubre o noviembre. Mismo simulador y mismos 5 criterios de §103, con los meses octubre (1.ª mitad) y noviembre (2.ª): media > 0 en los dos, también con comisiones ×1,5, t por días ≥ 2,6, ≥ 300 operaciones por fase y más $ que A0 (= v13) en los dos meses. Solo D3 y D4, sin tocar nada. Si una pasa, sale una versión nueva en papel (no se cambia la v13). Si ninguna pasa, la σ de 300 s queda solo como variable para el cerebro.",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/mm_replay/sim_spread.py (MM_D0=2026-10-01 MM_D1=2026-11-30 MM_M2=1793491200; A0 se vuelve a simular en estos meses)",
+   "origen": "Claude (§110)"
   }
  ]
 }
