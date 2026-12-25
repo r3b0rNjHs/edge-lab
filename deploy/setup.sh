@@ -109,6 +109,11 @@ sudo systemctl reload caddy
 CRON="40 3 * * * sqlite3 $APP_DIR/data/ledger.sqlite \".backup '$APP_DIR/data/backups/ledger-\$(date +\\%F).sqlite'\" && find $APP_DIR/data/backups -name 'ledger-*.sqlite' -mtime +14 -delete"
 sudo -u "$DEPLOY_USER" bash -c "mkdir -p $APP_DIR/data/backups; (crontab -l 2>/dev/null | grep -v 'ledger.sqlite'; echo \"$CRON\") | crontab -"
 
+# Las actualizaciones automáticas de Ubuntu (apt-daily-upgrade, ~06:10 UTC) reiniciaban pm2-deploy cada día mediante
+# needrestart y cortaban las operaciones abiertas (25-12-2026). PM2 queda fuera: lo reinicia cada despliegue.
+sudo mkdir -p /etc/needrestart/conf.d
+echo '$nrconf{override_rc}{qr(^pm2-)} = 0;' | sudo tee /etc/needrestart/conf.d/50-edge-lab-pm2.conf >/dev/null
+
 IP=$(curl -4 -s --max-time 10 ifconfig.me || echo "<IPv4_DEL_VPS>")
 RESOLVED=$(getent ahostsv4 "$DOMAIN" 2>/dev/null | awk 'NR==1{print $1}' || true)
 if [ "$RESOLVED" = "$IP" ]; then
