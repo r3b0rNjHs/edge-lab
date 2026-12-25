@@ -1653,6 +1653,17 @@
    "resultado": "",
    "donde": "research/resultados_empresas.py",
    "origen": "§106"
+  },
+  {
+   "id": "mm-euforia",
+   "fecha": "2026-12-25",
+   "familia": "microtransacciones",
+   "idea": "Vigilante a125: las microtransacciones no deberían comprar ni vender monedas con euforia en Coinbase o Corea (caso de UP en la v13, −10,1 % con la prima de Coinbase en +12 %).",
+   "regla": "Fijada el 25-12, antes de mirar. Operaciones: todas las market_maker cerradas en la copia del ledger hasta el 25-12. Euforia en la entrada = en la última foto diaria ANTERIOR a la entrada, la moneda tenía prima relativa a BTC ≥ +5 % en Coinbase (cierre a las 00:00 UTC) o ≥ +15 % en Bithumb (cierre a las 15:00 UTC). La referencia mundial es el cierre horario del perpetuo de OKX a esa hora; la de BTC, BTC-USDT-SWAP. Se compara euforia con el resto: media neta, golpes (≤ −5 %) y $. Para proponer una versión nueva con el filtro hace falta: ≥ 30 operaciones con euforia; media peor con t de Welch ≤ −2; golpes ×2 o más; que se vea en al menos 3 estrategias por separado; y que quitar esas operaciones no haga perder dinero, es decir, que su suma en $ sea < 0. Informar también por separado de compras y ventas, y de Coinbase y Bithumb.",
+   "estado": "probando",
+   "resultado": null,
+   "donde": "research/mm_euforia.py",
+   "origen": "vigilante a125"
   }
  ]
 }
