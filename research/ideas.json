@@ -1532,6 +1532,28 @@
    "resultado": "§104 (24-12): no pasa. Con filtro, +2,16 / +1,78 $ por fase frente a +6,44 / +22,91 sin filtro en oct-nov, y quita el 54 % de las operaciones normales. Hay solo unos 16 golpes distintos para aprender. La única señal es el desequilibrio del libro en 5 niveles (−0,30 ± 0,13). Volver a probarlo con la grabadora en marzo de 2027.",
    "donde": "research/mm_replay/",
    "origen": "§97 y §103"
+  },
+  {
+   "id": "interes-abierto-golpe",
+   "fecha": "2026-12-24",
+   "familia": "sucesos",
+   "idea": "Territorio nuevo: el interés abierto en los días de golpe (dato que quedó sin probar en §87 y §95). Un golpe de precio con contratos que desaparecen es gente expulsada (ventas forzadas) y debería rebotar; una subida con muchos contratos nuevos es euforia apalancada y debería deshacerse. A) venta forzada → largo; B) euforia apalancada → corto. Con control: monedas que se movieron lo mismo sin ese cambio de interés abierto.",
+   "regla": "Fijada el 24-12-2026 antes de bajar datos. Perpetuos USDT de Binance (retirados incluidos, sin estables ni índices), 2022-01 a 2026-11, volumen medio de los 30 días anteriores ≥ 10 M$ y ≥ 30 días de historia. Día UTC d: x = subida de la moneda − subida de BTC; oi = cambio del interés abierto EN CONTRATOS entre el primer dato del día y el último hasta las 23:00 (archivo «metrics»). A: x ≤ −10 % y oi ≤ −15 % → largo moneda / corto BTC. Control A: x ≤ −10 % y oi ≥ 0. B: x ≥ +15 % y oi ≥ +30 % → corto moneda / largo BTC. Control B: x ≥ +15 % y oi ≤ +10 %. Entrada en la apertura de d+1, salida a las 72 h (24 h solo informativo). Un suceso por moneda y grupo cada 3 días. Coste ×1: 0,10 % por lado y pata (0,40 % ida y vuelta las dos patas); ×2: 0,80 %. Funding real de la moneda. Margen aislado a 1×: si la pata de la moneda llega a −95 % con el máximo diario, se liquida (−100 %). Resultado por DÍA de suceso (media de los sucesos de ese día), porque los golpes vienen juntos. PASA cada hipótesis si: ≥ 100 sucesos y ≥ 60 días; media por día > 0 en las dos mitades (corte 01-07-2024) con costes ×1 y ×2; t por día ≥ 2,3 (dos hipótesis) a ×1; últimos 12 meses > 0; mediana > 0; sigue > 0 sin los 10 mejores días; y supera a su control en las dos mitades. Si pasa, propuesta de papel; un indicio visto después solo vale hacia delante.",
+   "estado": "descartada",
+   "resultado": "NO PASA ninguna. A (venta forzada → largo 72 h): +0,39 % por día (t 0,38; mitades −0,28 % y +0,70 %; mediana −2,81 %; 1.332 sucesos en 571 días). B (euforia apalancada → corto 72 h): −1,12 % (t −1,49; mitades −0,70 % y −1,46 %; mediana +3,60 %; 1.472 sucesos en 965 días, 46 liquidados). Los controles sin cambio de contratos dan casi la misma mediana. Cuatro preguntas. 1) ¿Otra estrategia? El largo pierde a 24 h y gana a 72 h: venta-forzada-segundo-dia, solo con datos nuevos. 2) ¿Dato o señal? El interés abierto no dirige ni en microtransacciones (§95) ni aquí; no hace falta grabarlo para estas dos cosas. 3) ¿Poco en euros o poco de verdad? Poco de verdad: la media de A sale de menos de 10 días y B pierde. 4) ¿Cambia con el tiempo? B es positiva en los últimos 12 meses (+0,35 %, t 0,18), sin peso; repetir en 12-2027 con la misma regla.",
+   "donde": "research/RESULTS.md §100 · research/interes_abierto.py",
+   "origen": "investigador"
+  },
+  {
+   "id": "venta-forzada-segundo-dia",
+   "fecha": "2026-12-24",
+   "familia": "sucesos",
+   "idea": "Tras una caída con ventas forzadas (§100, grupo A), ¿el suelo llega al día siguiente? El largo pierde a 24 h y gana a 72 h. Entrar 24 h más tarde.",
+   "regla": "Fijada el 24-12-2026, vista en los datos de 2022 a 2026-11: solo vale con sucesos desde el 01-12-2026. Mismo grupo A de interes-abierto-golpe (x ≤ −10 % y contratos ≤ −15 %, volumen ≥ 10 M$), largo moneda / corto BTC desde la apertura de d+2 hasta 48 h después, mismos costes y funding, media por día. Se mira una sola vez, en 12-2027, con ≥ 60 días de suceso. PASA si: media > 0 a costes ×1 y ×2, en las dos mitades del periodo, t ≥ 2, mediana > 0, sin los 5 mejores días sigue > 0 y supera al control (contratos ≥ 0).",
+   "estado": "pendiente",
+   "resultado": null,
+   "donde": null,
+   "origen": "investigador"
   }
  ]
 }

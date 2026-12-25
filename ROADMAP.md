@@ -125,6 +125,15 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
 5c. Hacia el 15-03-2027: repetir §64 con las altas de Corea grabadas hacia delante (`korea.new_markets`, ≥ 30 casos), con la misma regla. Y valorar en las microtransacciones no ponerse largo el primer día tras un alta en Corea (§64, pregunta 1). **Mirado el 22-12 (§74, `mm-filtro-corea`): no pasa.** Las monedas del escáner no han tenido prima coreana alta (máximo +2,6 %); repetir si el vigilante ve «EUFORIA COREANA» en una moneda de las microtransacciones.
 
 **Del investigador (apuntado por él o al revisar su PR)**
+- **Decisión del usuario: ¿microtransacciones en Hyperliquid? (investigador 24-12, RESULTS §101, `mm-hyperliquid`).** La regla del 17-12 pasa:
+  14 monedas con spread ≥ 9 pb (hacían falta 3) en 6 días grabados. **Propuesta:** si se construye, que sea con el filtro de volatilidad de la v13 y
+  no una copia de la v10, que pierde también en octubre y noviembre (§99). Lo programa Claude, en papel. Nada urgente: se puede esperar a la v13 (23-01).
+- **Interés abierto en los días de golpe (investigador 24-12, RESULTS §100, `interes-abierto-golpe`):** no pasa ni el largo ni el corto. Quedan para
+  12-2027: repetir con la misma regla (`python research/interes_abierto.py bajar`, luego sin `bajar`, cambiando antes las fechas del script) y mirar
+  `venta-forzada-segundo-dia` (regla fijada; solo sucesos desde el 01-12-2026).
+- **Vigilante a109 (24-12): atascos del bucle, siguen por encima del límite.** Lectura con la copia de las 04:20 UTC del 24-12: 1.056 atascos y 690 s
+  desde las 23:16 UTC del 23-12 (unos 138 s por hora; el límite es 60), el peor de 2,1 s. Casi la mitad es `dashboard.write_state` (323 s) y luego
+  `dashboard._clean` (95 s). A medir: adelgazar `state.json`, escribirlo menos a menudo o generarlo en otro proceso. Lo hace Claude.
 - **Monedas que estrenan perpetuo (investigador 23-12 tarde, RESULTS §83, `monedas-nuevas-desangre`):** el corto no pasa. Quedan:
   (a) `edad-filtro-cortos` (regla fijada), cuando s010, s011, s012 y s015 sumen ≥ 60 sucesos, a la vez que `posicion-filtro-euforia` (PR 12);
   (b) repetir §83 en 12-2027 con la misma regla (`python research/monedas_nuevas.py bajar` y luego sin `bajar`).
@@ -136,7 +145,7 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
   lectura del 24-12, comprobar si `round_trips` y `fee_total` siguen atascando y, si es así, guardarlos también en memoria. Lo hace Claude. **Hecho el 23-12 (noche):** `round_trips`, `fee_total` y `open_cost` también se guardan en memoria y solo leen lo nuevo; desplegado el 23-12. Comprobar en la lectura del 24-12.
 - **Posición de los minoristas (investigador 23-12, RESULTS §87, `posicion-minorista`):** no pasa. Quedan: (a) `posicion-filtro-euforia`
   (regla fijada), cuando s010, s011, s012 y s015 sumen ≥ 60 sucesos; (b) repetir la hipótesis B en 12-2027 con la misma regla
-  (`python research/posicion_minorista.py bajar` y luego sin `bajar`); (c) el interés abierto de Binance `metrics`, sin probar.
+  (`python research/posicion_minorista.py bajar` y luego sin `bajar`); (c) ~~el interés abierto de Binance `metrics`, sin probar~~ (24-12, §100: no pasa).
 - Vigilante a094 (23-12): en la revisión de la v12 (19-01), mirar aparte JELLYJELLY del 23-12: la v4 y la v10 perdieron un −10,9 % en un
   corto tras una vela de 1 min con un 4 % de rango. Comprobar a qué hora abrieron y si a la v12 la libró su freno o no la cotizaba. Es un caso.
 - ~~Vigilante a096 (23-12): la tabla «resultado por moneda y estrategia» del aviso solo trae las 10 peores monedas (`coin_table`,

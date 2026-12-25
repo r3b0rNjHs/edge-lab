@@ -2606,3 +2606,44 @@ opera poco: con más monedas o más exchanges (Kraken, X-Perps) se multiplica; (
 2. ¿Dato o señal? El desequilibrio en 5 niveles es la primera variable de libro con un efecto medible. Hay que grabarlo en vivo (`features.py`).
 3. ¿Poco en euros o poco de verdad? Poco de verdad: con 16 sucesos no se puede decidir nada.
 4. ¿Cambia con el tiempo? Con meses de grabación propia habrá cientos de golpes. Volver a probarlo con la grabadora en marzo de 2027.
+## 100. Interés abierto en los días de golpe (24-12-2026) — `research/interes_abierto.py`
+
+Regla fijada antes (`ideas.json`, `interes-abierto-golpe`). Perpetuos USDT de Binance con los retirados, 2022-01 → 2026-11, volumen
+≥ 10 M$/día: 13.906 días en que una moneda cae ≥ 10 % o sube ≥ 15 % más que BTC, el 99,7 % con dato de contratos abiertos.
+A: caída con ≥ 15 % menos de contratos (ventas forzadas) → largo. B: subida con ≥ 30 % más de contratos (euforia apalancada) → corto.
+72 h desde la apertura siguiente, cubierto con BTC, funding real, 0,40 % de coste por suceso, y media por día de suceso.
+
+| 72 h, neto ×1 por día | Sucesos / días | Mitad 1 | Mitad 2 | Total (t) | Mediana | Últ. 12 m | Sin los 10 mejores días |
+|---|---|---|---|---|---|---|---|
+| **A, venta forzada → largo** | 1.332 / 571 | −0,28 % | +0,70 % | +0,39 % (0,38) | −2,81 % | +0,46 % | −1,73 % |
+| control A (contratos ≥ 0) | 2.889 / 837 | −1,91 % | +0,05 % | −0,42 % (−0,70) | −1,64 % | −0,14 % | −1,41 % |
+| **B, euforia apalancada → corto** | 1.472 / 965 | −0,70 % | −1,46 % | −1,12 % (−1,49) | +3,60 % | +0,35 % | −1,66 % |
+| control B (contratos ≤ +10 %) | 2.126 / 742 | +0,10 % | −2,18 % | −1,63 % (−2,03) | +2,91 % | −2,05 % | −2,23 % |
+
+**NO PASA ninguna.** A falla en la mitad 1, la t, la mediana, el coste ×2 y sin los 10 mejores días. B pierde en las dos mitades y no supera a su
+control en la primera.
+
+- **Los contratos no separan los golpes buenos de los malos.** Tras una subida, el corto típico gana un 4,3 % si entró dinero apalancado y un 3,8 %
+  si no (medianas por suceso). Es lo mismo que salió con el volumen coreano (§85): lo que baja después es «lo que ha subido», no la señal añadida.
+- **Y ese corto pierde de media**, otra vez por la cola: acierta el 62 % de las veces, pero 46 de 1.472 se liquidan (la moneda casi se dobla en
+  tres días) y el funding le cuesta un 0,76 % de media. Es la forma de §83, ahora en monedas de cualquier edad.
+- **Las ventas forzadas no han terminado al cierre del día.** El largo pierde un 1,8 % por suceso a 24 h y gana un 1,8 % a 72 h. Visto después de
+  los datos y con mucho peso de unos pocos casos (ALPACA +591 % en 04-2025): queda como `venta-forzada-segundo-dia`, solo con datos nuevos.
+
+**Límites.** El interés abierto se lee hasta las 23:00 y se entra a las 00:00 exactas: algo optimista. Un coste de 10 pb por lado es poco en monedas
+que acaban de moverse un 15 %, y no se cobra el funding de BTC (pequeño). Todo eso favorece a la idea, y aun así no pasa. La liquidación se
+mira con el máximo diario de Binance, que incluye mechas: perjudica algo al corto. En los liquidados no se suma el funding ya pagado.
+
+Cuatro preguntas: en `ideas.json`.
+
+## 101. Spreads de Hyperliquid para microtransacciones (24-12-2026, revisión del calendario) — `research/hl_mm_spreads.py`
+
+Regla del 17-12 (`mm-hyperliquid`): ≥ 3 monedas con ≥ 1 M$/día y spread ≥ 9 pb en ≥ 30 % de las fotos, con ≥ 5 días. Medido con la grabadora de
+la copia (17 al 22-12; el 17 solo desde las 18 h, así que son 5 días enteros), 80 monedas, sin usar el VPS.
+
+**PASA:** 14 monedas (EIGEN, NOT, GALA, MEME, XTEN, GRIFFAIN, PURR, MNT, RESOLV, CASHCAT, CHIP, FOGO, KAS, STBL). Muchas solo superan el
+millón de dólares al día a ratos: con ≥ 300 fotos de unas 757 quedan cuatro (EIGEN 100 %, XTEN 89 %, PURR 81 %, CASHCAT 52 %).
+
+**Qué dice y qué no.** Dice que hay spread, no que se gane. En OKX y Kraken el spread también está y la v10 pierde (§99). De esas 14, las
+microtransacciones en papel solo han operado tres en otros exchanges (RESOLV, NOT y EIGEN): 254 operaciones, −0,05 % de media y 5 pérdidas de
+más del 2 %. Por eso la propuesta es construirla, si se construye, con el filtro de volatilidad de la v13 (§99). Decide el usuario.
