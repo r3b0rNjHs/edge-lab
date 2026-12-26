@@ -168,9 +168,13 @@ class Ledger:
 
     def equity_first_ts(self, strategy: str) -> float | None:
         """Primera hora de la curva de capital, sin copiar la curva entera (compare._start la copiaba para leer un dato)."""
-        self.equity_series(strategy, since=float("inf"))
         c = self.__dict__.get("_eq_cache", {}).get(strategy)
-        return c[0][0] if c and c[0] else None
+        if c is not None and c[0]:
+            return c[0][0]
+        # 26-12-2026 (lectura): llenar la caché entera solo para leer este dato atascaba el bucle hasta 1 s; con el
+        # índice (strategy, ts) basta una fila
+        r = self.conn.execute("SELECT ts FROM equity WHERE strategy=? ORDER BY ts LIMIT 1", (strategy,)).fetchone()
+        return r["ts"] if r else None
 
     def forget_equity(self, strategy: str) -> None:
         self.__dict__.get("_eq_cache", {}).pop(strategy, None)
