@@ -2940,3 +2940,36 @@ pieza que queda es esa: qué hacer con las pocas que no vuelven.
 **Cuatro preguntas:** (1) ¿otra estrategia? Ninguna nueva. (2) ¿Dato o señal? Señal en la misma dirección que la medida rápida de
 los stops reales (`research/mm_stops_recuperan.py`, 26-12: 41 de 61 vuelven en 7 días). (3) ¿Poco en euros? Unos +5 $ por fase en dos meses con 100 $. (4)
 Probar fuera de muestra (octubre-noviembre) y, si aguanta, una versión nueva en papel con máximo de 24 h.
+
+## 116. Esperar 24 h con un stop más lejano (26-12-2026) — ampliación de `mm-esperar-empate` fijada antes (commit 6964795)
+
+Misma prueba que §115 (A0 = v13, simulador, agosto-septiembre, 4 fases, $ por fase), con máximo de 24 h y el stop en otro sitio.
+
+| Salida | $ total | agosto | septiembre | golpes (ago · sep) | t por días | $ por fase (0 · 15 · 30 · 45 s) |
+|---|---|---|---|---|---|---|
+| **S20: 24 h, stop 20 %** | **+25,20** | **+14,33** | **+10,87** | 1,8 · 1,2 | **+3,06** | 24,8 · 18,3 · 26,2 · 31,4 |
+| S30: 24 h, stop 30 % | +25,20 | +14,33 | +10,87 | 1,8 · 1,2 | +3,06 | igual que S20 |
+| S15: 24 h, stop 15 % | +11,04 | +14,32 | −3,28 | 1,8 · 2,2 | +0,73 | |
+| H72: 3 días, stop 10 % | +6,84 | +7,14 | −0,29 | 2,0 · 3,8 | +0,62 | 20,7 · −8,2 · 5,6 · 9,3 |
+| H24: 24 h, stop 10 % (§115) | +5,27 | +6,92 | −1,65 | 2,8 · 4,0 | +0,43 | |
+| S5: 24 h, stop 5 % | −7,74 | +11,33 | −19,07 | 3,5 · 17,2 | −0,64 | |
+| A0 = v13 (4 h, stop 10 %) | −5,06 | +3,13 | −8,20 | 4,8 · 11,0 | −0,44 | |
+
+En S20, por fase: 707 cierres con su orden (+31,21 $), 88,8 de empate (+0,49 $) y 3,0 cierres por tiempo a las 24 h (−6,50 $);
+**ningún stop**. La peor operación fue de −14,6 %: por eso S20 y S30 dan lo mismo. Duración mediana: 2 minutos.
+
+**Veredicto (dentro de muestra):** S20 cumple los cinco criterios de §103 en agosto-septiembre: los dos meses en positivo, t ≥ 2,6,
+≥ 300 operaciones y más $ que A0 en los dos meses (falta comprobar el de comisiones ×1,5). **No vale nada hasta que pase la prueba
+única de octubre-noviembre**: se ha elegido entre 12 salidas con los mismos datos.
+
+**Por qué puede ser real:** las posiciones de la v13 que caen un 10-15 % suelen volver en horas. El stop al 10 % las cerraba justo
+antes, y el máximo de 4 h, demasiado pronto. Coincide con la medida de los stops reales de diciembre
+(`research/mm_stops_recuperan.py`: 41 de 61 vuelven al precio de entrada en 7 días) y con la idea del usuario.
+
+**El riesgo que no se ve aquí:** en agosto-septiembre no hubo desplomes extremos, y en diciembre sí (JELLYJELLY −107 %, O −88 %).
+Con stop al 20 %, esos se cortan en −20 %: con unos 30 $ por posición son unos −6 $ cada uno. Hay que medirlo con octubre-noviembre
+y con la grabadora de diciembre.
+
+**Cuatro preguntas:** (1) ¿otra estrategia? La misma salida puede probarse en las demás versiones de microtransacciones. (2) ¿Dato o
+señal? Pendiente de la prueba fuera de muestra. (3) ¿Poco en euros? +25 $ en dos meses con 100 $, si aguanta. (4) Comprobar en
+octubre-noviembre (hist4) y en diciembre (grabadora propia, con los desplomes reales).
