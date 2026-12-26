@@ -3102,3 +3102,30 @@ suelen volver, que es una estrategia de reversión distinta) o para **el tamaño
 (2) ¿Dato o señal? El rango de 24 h y el carácter de la moneda son señal real (AUC 0,64 fuera de muestra). (3) ¿Poco en euros? La
 diferencia es de 2-3 $ al mes. (4) ¿Cambia con el tiempo? Repetir cuando la v14 tenga operaciones reales (26-01) y con el libro de
 5 niveles. Ideas nuevas: `reversion-caidas-vuelta` y `mm-tamano-vuelta`.
+
+## 124. Comprar caídas que suelen volver (26-12-2026) — `research/mm_dinamica/rev_caidas.py`
+
+Idea `reversion-caidas-vuelta` (regla fijada antes de mirar, commit 3c07c03), salida de §123. Caídas de ≥ 3 % frente al
+máximo de 2 h (espejo en corto). Entrada a mercado, objetivo +3 % con orden límite, stop −17 %, máximo 24 h. Una abierta por moneda.
+Filtro: probabilidad de volver del modelo de §123, entrenado solo con agosto. Septiembre (mes para elegir el umbral):
+
+| Filtro | operaciones | media por operación | mes 1 / mes 2 | t por días | objetivo / stop / tiempo |
+|---|---|---|---|---|---|
+| sin filtro | 7.780 | −0,231 % | −0,165 / −0,284 | −1,60 | 60 / 5 / 35 % |
+| ≥ cuantil 50 | 4.110 | −0,158 % | −0,285 / −0,069 | −1,04 | 72 / 8 / 20 % |
+| ≥ cuantil 70 | 2.934 | −0,135 % | −0,071 / −0,183 | −0,77 | 76 / 10 / 13 % |
+| ≥ cuantil 90 | 1.539 | −0,098 % | −0,051 / −0,135 | −0,47 | 82 / 13 / 5 % |
+
+**No pasa:** todas pierden ya en el mes de elegir, incluso con las comisiones normales. Por la regla, no hay prueba en
+octubre-noviembre.
+
+**Por qué (revelación):** el filtro funciona (cuanto más exigente, más llegan al objetivo: del 60 % al 82 %), pero **sube también
+el stop** (del 5 % al 13 %). Las que más vuelven son las que más se mueven, y cuando no vuelven, se van hasta el −17 %. Con un
+objetivo de +3 % y un stop de −17 %, hace falta acertar más del 85 % para cubrir comisiones. Es la misma asimetría que en las
+microtransacciones: muchas ganancias pequeñas y pocas pérdidas grandes.
+
+**Cuatro preguntas:** (1) ¿Otra estrategia? La probabilidad de volver va mejor como **freno o tamaño** que como entrada
+(`mm-tamano-vuelta` sigue pendiente). (2) ¿Dato o señal? La señal existe (82 % de objetivo en el 10 % mejor), pero no paga sola.
+(3) ¿Poco en euros? Es negativo, no poco. (4) ¿Cambia con el tiempo? Con comisión maker en la entrada (orden límite en la caída)
+cambiaría la cuenta en ~0,03 %, que no basta. No se prueba más con estos datos: mirar umbrales más altos ahora sería elegir a la
+vista del resultado.

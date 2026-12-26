@@ -1815,9 +1815,9 @@
    "donde": "research/mm_dinamica/fase_d.py",
    "origen": "§123 (cuatro preguntas)",
    "idea": "Comprar caídas ≥ 3 % frente al máximo de 2 h solo en monedas/momentos con alta probabilidad de volver (modelo de §123), salida +3 % o 24 h. Estrategia de reversión distinta de las micro.",
-   "estado": "probando",
+   "estado": "probada",
    "regla": "Fijada el 26-12 antes de mirar resultados. Sucesos: los de §123 (caída ≥ 3 % frente al máximo de 2 h; espejo en corto), los dos lados. Operación: entrada a mercado (compra al ask / venta al bid, comisión taker 0,05 %); objetivo +3 % con orden límite (maker 0,02 %, se llena solo si el bid pasa el objetivo, en corto el ask); stop −17 % y máximo 24 h, a mercado. Una operación abierta por moneda a la vez. Filtro: probabilidad de volver del modelo de §123 (entrenado solo con agosto) ≥ u, con u el cuantil 50, 70 o 90 de septiembre, elegido con septiembre (y comparado con «sin filtro»). Prueba única en octubre-noviembre (con el modelo de agosto, sin reentrenar). Pasa si: (1) media por operación > 0 con comisiones ×1,5 en octubre y en noviembre, (2) t por días ≥ 2,6, (3) gana a «sin filtro», (4) ≥ 100 operaciones al mes y (5) ningún día pierde más de 5 veces la ganancia media diaria × 10.",
-   "resultado": ""
+   "resultado": "§124 (26-12): no pasa. En septiembre todas pierden: sin filtro −0,231 %, ≥ q90 −0,098 % por operación. El filtro sube el objetivo del 60 al 82 %, pero también el stop del 5 al 13 %: con +3 %/−17 % haría falta > 85 % de acierto."
   },
   {
    "id": "mm-tamano-vuelta",
