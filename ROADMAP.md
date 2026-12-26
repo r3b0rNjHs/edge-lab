@@ -27,7 +27,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 19-01-2027 | 🔁 Microtransacciones v12: la v10 con freno de volatilidad (30 días; regla fijada el 20-12 en ideas.json, mm-v12-freno) | `python -m edge_lab analizar market_maker_v12 · y comparar con la v10` |
 | 22-01-2027 | 🔀 Arbitraje (30 días desde el 2.º reinicio, 23-12, con el control de retraso de los datos) | `python -m edge_lab analizar arbitrage` |
 | 23-01-2027 | 🔁 Microtransacciones v13: la v10 con spread según la volatilidad (30 días; regla fijada el 24-12 en ideas.json, mm-v13-papel) | `python -m edge_lab analizar market_maker_v13 · y comparar con la v10` |
-| 23-01-2027 | 🔁 Microtransacciones v13 en Hyperliquid (30 días; misma regla que la v13, mm-v13-papel, y mm-hyperliquid) | `python -m edge_lab analizar market_maker_v13_hl · y comparar con la v13` |
+| 23-01-2027 | 🔁 Microtransacciones v13 en Hyperliquid (30 días; misma regla que la v13, mm-v13-papel, y mm-hyperliquid) | `python -m edge_lab analizar market_maker_v13_hl · y comparar con la v13 · con funding: python research/mm_hl_funding.py COPIA.sqlite` |
 | 23-01-2027 | 🌙 Hora mágica (40 días) | `python -m edge_lab analizar night_hour` |
 | 26-01-2027 | 🔁 Microtransacciones v14: la v13 aguantando hasta 24 h con stop al 20 % (30 días; regla fijada el 26-12 en ideas.json, mm-v14-papel) | `python -m edge_lab analizar market_maker_v14 · y comparar con la v13` |
 | 12-02-2027 | ⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días) | `python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid` |
@@ -70,7 +70,7 @@ que lleva y sus cambios.
 
 ## Tareas pendientes (lista única)
 
-- ~~Funding en el simulador de S20 (vigilante a130)~~: medido en §126, despreciable (−0,16 $ en dos meses). **Sigue pendiente:** la v13 de Hyperliquid no simula funding en vivo (se cobra cada hora; en INIT −0,5 %/h el 24 y 25-12): añadírselo.
+- ~~Funding en el simulador de S20 (vigilante a130)~~: medido en §126, despreciable (−0,16 $ en dos meses). La v13 de Hyperliquid no simula funding: **decisión del usuario (26-12): no se toca la versión en marcha**; en su revisión del 23-01 se corrige con `research/mm_hl_funding.py` (funding horario real de Hyperliquid). Primera medida: −0,31 $ → −1,08 $ en 87 operaciones (casi todo INIT).
 - **Precio separado entre exchanges (vigilante a130, 26-12):** INIT llegó a valer en Hyperliquid un 14 % menos que en OKX, y en contado iba de 0,17 (KuCoin) a 0,28 (Gate). Idea a medir con regla fijada antes de mirar: no cotizar una moneda cuando su precio se separa más de un X % del de otro exchange grande, contando lo que se habría dejado de ganar (`mm-precio-separado`). Una sola moneda: no es una prueba.
 - **Revisión de s014 del 17-02 (vigilante a132):** dar el resultado con y sin INIT (cerró a +80,9 %, unos 8 $, casi toda la ganancia; un 31 % de precio y el resto funding cobrado) y contar aparte las compras con Upbit «en vigilancia» o Bithumb «precaución».
 - **Atascos (vigilante a133):** recogido en la tarea de atascos del 26-12 (medición `loop.panel`).
