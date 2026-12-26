@@ -1935,6 +1935,18 @@
    "resultado": "Sin probar. Origen: diagnóstico de §127 (2002-2026), que no cuenta como prueba.",
    "donde": "RESULTS §127, research/flujos_obligados.py",
    "siguiente": "Por hacer (investigador, próxima tanda): la prueba con los datos de 1986-2002, aún sin mirar."
+  },
+  {
+   "id": "mm-dias-frenesi",
+   "fecha": "2026-12-26",
+   "familia": "microtransacciones",
+   "donde": "research/mm_dinamica/concentracion.py",
+   "origen": "Claude (diagnóstico §131)",
+   "idea": "Reconocer en el momento los días de frenesí de una moneda (spread muy ancho y órdenes que se llenan en segundos por los dos lados, como AKE el día que dio el 70 % de lo ganado en octubre-noviembre) y operarlos más; el resto, menos.",
+   "estado": "pendiente",
+   "regla": "Por fijar antes de mirar, cuando haya más casos: con 3-5 días así en cuatro meses (§131) es un indicio.",
+   "siguiente": "Esperando datos: bajar diciembre y enero del historial de OKX (mediados de febrero) para tener ≥ 10 días de frenesí; entonces fijar la regla con agosto-noviembre y probar con diciembre-enero.",
+   "resultado": ""
   }
  ]
 }

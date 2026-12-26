@@ -3335,3 +3335,33 @@ caídas, §125 B4, y ahora tamaño).
 al aguantar hasta 24 h: lo que el modelo sabe (que una caída suele volver) es justo lo que la espera ya aprovecha, y los casos en que
 no vuelve son pocos y no se reconocen antes. La siguiente palanca no es «cuándo salir» sino **dónde y cuánto cotizar** (5 niveles del
 libro, mediados de enero) y **qué monedas** (la lista corta de 6-8 que sostiene casi todo el resultado).
+
+## 131. ¿De cuántas monedas sale lo que gana la v14? (26-12-2026, diagnóstico) — `research/mm_dinamica/concentracion.py`
+
+No es una prueba: es una mirada a las operaciones simuladas de S20 (= v14) de §116 y §121 para entender la fiabilidad
+(preferencia del usuario, 26-12). Salida completa en `research/mm_dinamica/concentracion_s20.txt`.
+
+| tramo | total | sin la mejor moneda | sin las 3 mejores | la mejor |
+|---|---|---|---|---|
+| agosto-septiembre | +25,20 $ | +16,59 $ | +7,55 $ | UP, +8,60 $ (239 operaciones en 16 días) |
+| octubre-noviembre | +28,05 $ | **+8,53 $** | **+2,73 $** | **AKE, +19,53 $ en un solo día** (124 operaciones, +0,30 % cada una, 6 s de espera mediana) |
+
+**Lo que dice:**
+1. **La ganancia está muy concentrada.** En octubre-noviembre, el 70 % sale de una moneda en un solo día. Sin ella, la v14 sigue
+   ganando (+8,53 $), pero mucho menos y con menos fiabilidad. Por eso la t por días de octubre-noviembre es solo 1,36.
+2. **Las monedas buenas cambian cada mes.** En noviembre, 19,28 de los 24,61 $ son de monedas que no se operaron en octubre. Una
+   «memoria por moneda» (seguir con las que ganaron el mes anterior) no las habría encontrado: no se prueba.
+3. **Los días buenos se parecen:** spread muy ancho, operaciones que se llenan en segundos (AKE 6 s, APR 5 s, frente a 50-260 s
+   del resto) y casi ningún golpe. Es un día de frenesí (el estreno de una moneda o una noticia), no un goteo.
+4. **Las pérdidas también se concentran:** BB −4,88 $ (espera mediana de 1 h, 27 % de golpes) y PURR −1,27 $.
+
+**Consecuencias:**
+- En la revisión de la v14 (26-01) se da el resultado **con y sin la moneda que más gana** (solo informa; la regla `mm-v14-papel`
+  no cambia).
+- Idea nueva `mm-dias-frenesi`: reconocer esos días en el momento (spread ancho y llenado en segundos en ambos lados) y operarlos más.
+  Con 3-5 casos en cuatro meses es un indicio: necesita más días de historial antes de fijar una regla.
+
+**Cuatro preguntas** (no se descarta nada, pero sí se apunta): (1) ¿Otra estrategia? Los días de frenesí pueden ser un suceso para la
+familia de sucesos (estrenos de perpetuo, §83). (2) ¿Dato o señal? El tiempo hasta llenarse es una variable que el cerebro no tiene:
+candidata para `features.py`. (3) ¿Poco en euros? Un día así son 20 $ con 100 $: con más capital, el libro de ese día limita.
+(4) ¿Cambia con el tiempo? Depende de que sigan saliendo estrenos con frenesí; contarlos cada mes.

@@ -56,6 +56,10 @@ datos. Indicio a favor: en §110, la volatilidad de 5 min redujo los golpes fren
 
 ## Lo que dicen los datos (para no engañarnos)
 
+- **La ganancia de la v14 depende de pocos días (§131).** En octubre-noviembre, el 70 % salió de AKE en un solo día de frenesí
+  (spread ancho, llenado en 6 s). Las monedas buenas cambian cada mes: no sirve quedarse con las que ganaron; hay que reconocer el
+  día en el momento (`mm-dias-frenesi`).
+
 - **El problema está en la entrada y en las colas, no en el lado.** Largos y cortos pierden igual (§109). La pérdida viene de los
   «golpes»: unas pocas operaciones grandes en contra se comen cientos de pequeñas ganadoras (v10: 681 × +0,11 % frente a
   10 × −10,6 %).

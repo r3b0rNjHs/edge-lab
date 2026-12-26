@@ -109,6 +109,8 @@ deriva nocturna y hora mágica, §96).
 - **`prima-corea-corto` (s012) y `prima-coinbase-corto` (s015, s017):** revisión con ≥ 30 sucesos. s015 y s017 abren la misma operación:
   contarla como un solo suceso (auditoría del 25-12).
 - **Noticias (H1-H4):** con ≥ 30 sucesos por hipótesis (calendario: 15-01).
+- **Días de frenesí (`mm-dias-frenesi`, §131):** con ≥ 10 días así (bajar diciembre y enero de OKX, ~mediados de febrero), fijar la regla
+  con agosto-noviembre y probar con diciembre-enero. Y el «tiempo hasta llenarse» como variable del cerebro.
 - **Libro de 5 niveles (`mm-libro5-segundos`, §122):** mediados de enero, con ≥ 3 semanas de grabadora: dirección a 10-60 s y si quitar la
   orden del lado amenazado mejora la v14. Y el filtro de golpes con el libro (§104), cuando haya cientos de golpes (~03-2027).
 - **Módulo de órdenes reales de microtransacciones en OKX Europe:** cuando una versión de micro pase su revisión y la v10_xp lleve días
@@ -126,6 +128,8 @@ deriva nocturna y hora mágica, §96).
 - **19-01, v12:** qué monedas y horas tumbaron la v3 y la v10 (detenidas el 23-12; no se reabren a mano), JELLYJELLY (a094) y DGAI (a104).
 - **23-01, v13 y v13 en Hyperliquid:** funding real con `research/mm_hl_funding.py` (decisión del usuario: no se toca la versión), STRN
   frente a la v12 (a138), repetir `research/mm_euforia.py` (§108), `mm-precio-separado` (a130, regla antes de mirar) y el peso de AKE.
+- **26-01, v14:** dar el resultado con y sin la moneda que más gana (§131: en el simulador, AKE fue el 70 % de octubre-noviembre en un
+  solo día). Solo informa; la regla `mm-v14-papel` no cambia.
 - **17-02, funding extremo y sucesos (s005, s006, s014):** dos cuentas, por operación y por moneda y ráfaga (a077; `analizar` ya da días y
   cadenas); s014 con y sin INIT y las compras con etiquetas de Corea (a132); prima coreana ≥ +15 % al entrar (a118); s005 «sin decidir» si el
   control no llega a 40 (a088); recalcular con tamaño = min(1, 4 % / volatilidad de 30 días) como regla de riesgo (§72).
