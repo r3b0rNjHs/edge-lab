@@ -1726,7 +1726,7 @@
    "idea": "Microtransacciones: cotizar solo del lado que favorece el desequilibrio del libro en 5 niveles (hipótesis 3; única señal de §104).",
    "estado": "pendiente",
    "regla": "Por fijar antes de simular (26-12).",
-   "resultado": "Debilitada por la fase A de mm-salida-dinamica (26-12): con el mejor nivel del libro y 30 variables, el lado del golpe se acierta el 52 % de las veces. Queda por probar el libro de 5 niveles, que no está en los datos de agosto-septiembre.",
+   "resultado": "Debilitada por la fase A de mm-salida-dinamica (26-12): con el mejor nivel del libro y 30 variables, el lado del golpe se acierta el 52 % de las veces. Queda por probar el libro de 5 niveles, que no está en los datos de agosto-septiembre. Corregido por §122 (26-12): a 10 s el mejor nivel del libro acierta la dirección el 55,3 % (se apaga a 51-52 % en 5-10 min). La señal existe en segundos; no salva las pérdidas de horas. Repetir con 5 niveles (mm-libro5-segundos).",
    "familia": "microtransacciones",
    "donde": "docs/cerebro.md",
    "origen": "auditoría de las microtransacciones (research/mm_auditoria/INFORME.md)"
@@ -1795,6 +1795,17 @@
    "idea": "Salida dinámica encima de la v14: cuando una operación va perdiendo (por ejemplo −3 % o más tras 1 h), decidir con el estado de esa moneda (su rebote propio, nerviosismo, libro, flujo, termómetro) si aguantar hasta 24 h o cortar ya. Así 24 h y 20 % dejan de ser fijos.",
    "estado": "pendiente",
    "regla": "Por fijar antes de simular.",
+   "resultado": ""
+  },
+  {
+   "id": "mm-libro5-segundos",
+   "fecha": "2026-12-26",
+   "familia": "microtransacciones",
+   "donde": "edge_lab/recorder.py",
+   "origen": "§122 (pregunta del usuario: mirar cada segundo)",
+   "idea": "Con el libro de 5 niveles de la grabadora propia (desde el 25-12): ¿cuánto acierta la dirección a 10-60 s, y sirve para quitar la orden del lado amenazado en los primeros segundos (llenados tóxicos) en la v14?",
+   "estado": "pendiente",
+   "regla": "Por fijar cuando haya ≥ 3 semanas grabadas (mediados de enero).",
    "resultado": ""
   }
  ]

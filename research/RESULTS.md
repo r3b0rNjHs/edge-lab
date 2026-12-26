@@ -3038,3 +3038,31 @@ pierde (octubre) lo hace por 2 $ y sigue en positivo. En ningún periodo ha empe
 **Cuatro preguntas:** (1) ¿otra estrategia? Probar la misma salida en las otras versiones. (2) ¿Dato o señal? Señal consistente en
 cinco tramos, aunque no cumple la regla al pie de la letra. (3) ¿Poco en euros? +4,5 $ por fase en dos meses frente a A0 fuera de
 muestra; +28 $ en total. (4) Una versión en papel daría la prueba en vivo; decisión del usuario, porque la regla no la aprueba.
+
+## 122. ¿Hay dirección mirando segundo a segundo? (26-12-2026) — `research/mm_dinamica/direccion_horizonte.py`
+
+Pregunta del usuario: «puede que haya que mirarlo a cada segundo». Mismas muestras y variables que §111 (agosto para entrenar,
+septiembre para medir). Para cada horizonte, entre los momentos en que el medio se mueve al menos el umbral, ¿se acierta el signo?
+
+| Horizonte (umbral) | casos en septiembre | modelo (30 variables) | solo el desequilibrio del mejor nivel | solo el flujo de 10 s | seguir el último minuto |
+|---|---|---|---|---|---|
+| 10 s (≥ 0,10 %) | 18.189 | **55,0 %** | **55,3 %** | 51,7 % | 49,1 % |
+| 30 s (≥ 0,15 %) | 23.045 | 53,7 % | 53,6 % | 51,0 % | 48,4 % |
+| 60 s (≥ 0,20 %) | 26.246 | 53,5 % | 53,2 % | 50,6 % | 48,1 % |
+| 5 min (≥ 0,5 %) | 26.024 | 51,3 % | 52,0 % | 50,3 % | 48,2 % |
+| 10 min (≥ 0,8 %) | 22.633 | 51,6 % | 51,4 % | 50,3 % | 48,6 % |
+
+**Lo que dice:**
+1. **El usuario tenía parte de razón:** hay dirección en los segundos (55 % a 10 s) y se apaga con el horizonte (51-52 % a 5-10 min).
+   Corrige §111: allí solo se miró a 10 min.
+2. **Casi toda viene del libro** (desequilibrio del mejor nivel); el modelo con 30 variables no añade nada. Con el libro en 5
+   niveles (§104 ya lo señalaba) debería haber más.
+3. **A corto plazo el precio tiende a darse la vuelta**: seguir el último minuto acierta menos del 50 %.
+4. **Por qué no salva a la v13/v14:** la pérdida está en las posiciones que se quedan horas (§112). A esa distancia la señal ya no
+   existe. En §98, cotizar de un solo lado con el mejor nivel del libro empeoró la v10. Y como estrategia propia, un 55 % sobre
+   movimientos del 0,1 % no paga una comisión taker del 0,05 % por lado.
+
+**Cuatro preguntas:** (1) ¿otra estrategia? Sirve para **cuándo poner o quitar las órdenes** en los primeros segundos (llenados
+tóxicos), no para cuándo salir. (2) ¿Dato o señal? Señal de libro, de segundos. (3) ¿Poco en euros? Con comisión maker y el libro en
+5 niveles puede valer algo; hay que medirlo. (4) Repetir con el libro de 5 niveles de la grabadora (desde el 25-12) en cuanto haya
+unas semanas: `mm-libro5-segundos`.
