@@ -1,0 +1,3 @@
+S20                          $  +28.05 · mes1   198 ops +0.115%  +3.45$ golpes  1.8 · mes2   492 ops +0.153% +24.61$ golpes  1.8 · peligro  0.0 · t +1.36
+H24                          $  +24.99 · mes1   198 ops +0.114%  +3.41$ golpes  1.8 · mes2   494 ops +0.109% +21.58$ golpes  3.8 · peligro  0.0 · t +1.18
+A0                           $  +23.57 · mes1   222 ops +0.119%  +5.48$ golpes  1.5 · mes2   524 ops +0.097% +18.09$ golpes  8.0 · peligro  0.0 · t +1.13

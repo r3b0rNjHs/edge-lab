@@ -2997,3 +2997,44 @@ hablar de rentabilidad, solo de riesgo. El stop al 20 % sí salta una vez (XDP),
 **Cuatro preguntas:** (1) ¿otra estrategia? La misma salida para las demás versiones de microtransacciones. (2) ¿Dato o señal?
 Va en la misma dirección en agosto, septiembre y diciembre. (3) ¿Poco en euros? Diferencia de +9 $ en 9 días con 100 $. (4) Falta la
 prueba única de octubre-noviembre (hist4).
+
+## 120. Volatilidad de 5 min fuera de muestra (26-12-2026) — `mm-vol300-fuera`, `research/mm_replay/sim_spread.py`
+
+Regla fijada antes (commit 133c90d). D3 y D4 de §110 contra A0, una sola vez con octubre-noviembre (hist4: 542 monedas, 17.451
+días de libro), criterios de §103.
+
+| Política | octubre $ (media) | noviembre $ (media) | t por días | ops por fase | criterios |
+|---|---|---|---|---|---|
+| A0 = v13 | +5,48 (+0,119 %) | +18,09 (+0,097 %) | 2,18 | 747 | t ✘ |
+| D3 (k = 4, σ 300 s) | +5,06 (+0,296 %) | +4,31 (+0,077 %) | 1,39 | 185 | t ✘, ≥ 300 ✘, $ > A0 ✘ |
+| D4 (k = 2, σ 300 s) | +7,25 (+0,180 %) | +25,28 (+0,114 %) | **2,54** | 595 | **t ✘ (por 0,06)** |
+
+**Veredicto: no pasa ninguna.** D4 mejora a A0 en los dos meses y con comisiones ×1,5, pero se queda en t 2,54, por debajo de 2,6.
+La σ de 300 s queda como variable del cerebro, como decía la regla. **Dato importante:** en octubre-noviembre la propia v13 gana
+(+23,6 $ por fase en dos meses, t 2,18), igual que en §104. Septiembre y diciembre fueron los meses malos.
+
+## 121. S20 (24 h, stop 20 %) fuera de muestra: octubre-noviembre (26-12-2026) — `research/mm_dinamica/fase_b.py`
+
+Regla fijada antes (`mm-esperar-empate`, commits 4137b6a y 6964795): S20 y H24 contra A0, una sola vez con octubre-noviembre
+(hist4), con los criterios de §103 (`sim_ampliar.evaluate`).
+
+| Salida | octubre $ (media) | noviembre $ (media) | total $ | t por días | ops por fase | criterios |
+|---|---|---|---|---|---|---|
+| A0 = v13 | **+5,48** (+0,119 %) | +18,09 (+0,097 %) | +23,57 | 2,18 | 747 | — |
+| **S20** | +3,45 (+0,115 %) | **+24,61** (+0,153 %) | **+28,05** | **5,13** | 690 | 1 ✔ 2 ✔ 3 ✔ 4 ✔ **5 ✘** |
+| H24 | +3,41 (+0,114 %) | +21,58 (+0,109 %) | +24,99 | 2,13 | 691 | 3 ✘ 5 ✘ |
+
+En S20, por fase: 633,8 cierres con su orden (+36,40 $), 3,2 por tiempo a las 24 h (−7,42 $) y 0,2 stops (−1,18 $); peor operación
+−8,9 %; las 4 fases entre +24,3 y +33,3 $. Con comisiones ×1,5: +0,095 % y +0,133 %. Sin AKE (la moneda que más opera) cumple lo
+mismo.
+
+**Veredicto por la regla: no pasa.** Falla un criterio, el 5 (más $ que A0 en cada mes): en octubre gana 2,03 $ menos, porque
+al aguantar más tiempo hace menos operaciones (198 frente a 222 por fase). Cumple los otros cuatro con holgura (t 5,13).
+
+**Resumen de S20 en los cuatro periodos (A0 → S20):** agosto +3,13 → +14,33 $ · septiembre −8,20 → +10,87 $ · octubre +5,48 → +3,45 $ ·
+noviembre +18,09 → +24,61 $ · diciembre (grabadora, 9 días) −10,99 → −2,07 $. Gana a A0 en cuatro de cinco tramos, y en el que
+pierde (octubre) lo hace por 2 $ y sigue en positivo. En ningún periodo ha empeorado la cola.
+
+**Cuatro preguntas:** (1) ¿otra estrategia? Probar la misma salida en las otras versiones. (2) ¿Dato o señal? Señal consistente en
+cinco tramos, aunque no cumple la regla al pie de la letra. (3) ¿Poco en euros? +4,5 $ por fase en dos meses frente a A0 fuera de
+muestra; +28 $ en total. (4) Una versión en papel daría la prueba en vivo; decisión del usuario, porque la regla no la aprueba.
