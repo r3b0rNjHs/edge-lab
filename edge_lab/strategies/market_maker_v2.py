@@ -98,6 +98,24 @@ class SpreadScanner:
         self.last: list[dict] = []
         self.last_tickers: list[dict] = []
 
+    SCAN_ROW_MIN_BP = 6.0
+
+    def scan_rows(self, now: float) -> list[tuple]:
+        """Lo que vio el escáner en su última pasada, para la grabadora (`scanner_1m`, RESULTS §98): cada perpetuo con
+        spread interior ≥ 6 pb, cumpla o no el volumen. Es lo único que no se puede descargar después. El segundo del
+        minuto en que pasa el escáner (la fase) queda en `ts`."""
+        sel = set(self.selected)
+        out = []
+        for t in self.last_tickers:
+            spec = self.specs.get(t["inst"])
+            if spec is None or t["bid"] <= 0 or t["ask"] <= t["bid"]:
+                continue
+            inner = inner_spread_bp(t["bid"], t["ask"], spec["tick"])
+            if inner >= self.SCAN_ROW_MIN_BP:
+                out.append((int(now), t["inst"], t["bid"], t["ask"], round(t["vol_usd"]), round(inner, 2),
+                            int(t["inst"] in sel)))
+        return out
+
     def evaluate(self, tickers: list[dict], now: float) -> list[str]:
         ok = []
         for t in tickers:

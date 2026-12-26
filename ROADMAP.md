@@ -91,8 +91,9 @@ deriva nocturna y hora mágica, §96).
   `imb_l5` e `imb_l5_60` (desequilibrio de 5 niveles, de `book5_1s`; vacías sin ese libro) y `bday_month` / `bday_left` (día hábil de
   la bolsa de EE. UU.; festivos de NYSE de 2026 añadidos a `korea.NYSE_CLOSED`). Iguales en vivo y en la grabadora (test). Las pruebas
   fijadas antes (cerebro 06-01, sombra 14-01) van sin ellas: `brain_train.py` solo las usa con `--v2`. **Falta desplegar.**
-- **Escáner grabado cada minuto (Claude, §98):** tabla `scanner_1m (ts, inst, bid, ask, vol_usd, inner_bp, selected)` de cada perpetuo
-  con spread interior ≥ 6 pb: lo único que no se descarga después. Agrupar con el próximo despliegue.
+- ~~**Escáner grabado cada minuto (§98)**~~ hecho el 26-12: tabla `scanner_1m (ts, inst, bid, ask, vol_usd, inner_bp, selected)` en la
+  grabadora, con cada perpetuo de spread interior ≥ 6 pb en cada pasada del escáner principal; la fase (segundo del minuto) queda en `ts`.
+  **Falta desplegar** (va con las variables v2 del cerebro).
 - **`reequilibrio-comprar` (investigador, próxima tanda, §127):** prueba única con 1986-2002 (regla fijada). Si pasa, papel en `xyz:SP500`.
 - **`calendario-resultados` (investigador, §106):** ¿pierden más las IBS de acciones sueltas (Intel) con resultados en la ventana? Regla antes.
 - **Reiniciar el servidor una vez (usuario, sin prisa):** corre el núcleo 6.8.0-134 y está instalado el 6.8.0-155. Nunca entre las 20:45 y

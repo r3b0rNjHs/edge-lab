@@ -29,6 +29,8 @@ CREATE TABLE IF NOT EXISTS trades_1s (ts INTEGER, inst TEXT, buy_vol REAL, sell_
 CREATE TABLE IF NOT EXISTS liquidations (ts REAL, inst TEXT, side TEXT, pos_side TEXT, px REAL, sz REAL);
 CREATE TABLE IF NOT EXISTS book5_1s (ts INTEGER, inst TEXT, bid5_sz REAL, ask5_sz REAL);
 CREATE TABLE IF NOT EXISTS funding (ts REAL, inst TEXT, rate REAL, next_ts REAL);
+CREATE TABLE IF NOT EXISTS scanner_1m (ts INTEGER, inst TEXT, bid REAL, ask REAL, vol_usd REAL, inner_bp REAL,
+                                       selected INTEGER);
 CREATE TABLE IF NOT EXISTS hl_ctx_1m (ts INTEGER, coin TEXT, mark REAL, mid REAL, oracle REAL, funding REAL,
                                       oi REAL, day_vlm REAL, impact_bid REAL, impact_ask REAL);
 CREATE TABLE IF NOT EXISTS hl_spread (ts INTEGER, coin TEXT, bid REAL, ask REAL, bid_sz REAL, ask_sz REAL,

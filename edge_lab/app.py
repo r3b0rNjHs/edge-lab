@@ -630,7 +630,12 @@ class App:
         last, fails = None, 0
         while True:
             try:
-                sel = await self.scanner.scan(self.rest, time.time())
+                t_scan = time.time()
+                sel = await self.scanner.scan(self.rest, t_scan)
+                try:
+                    self.recorder.add_rows("scanner_1m", self.scanner.scan_rows(t_scan))
+                except Exception:  # noqa: BLE001 — grabar el escáner nunca para el escáner
+                    log.exception("grabadora: no se pudo apuntar el escáner")
                 sel11 = self.scanner11.follow(self.scanner, time.time())
                 await self.brake_bars()
                 if sel11 != self.__dict__.get("_last11"):
