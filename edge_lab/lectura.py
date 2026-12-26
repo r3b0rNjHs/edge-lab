@@ -60,7 +60,39 @@ def snapshot(root: Path, db: Path, now: float | None = None) -> dict:
                           c.execute("select ts, level, strategy, message from events where ts >= ? and level != 'info' "
                                     "order by ts desc limit 200", (now - 86400,))]
     c.close()
+    out["grabadora"] = recorder_counts(db.parent / "market", now)
+    out["cerebro"] = brain_versions(db.parent / "brain" / "memory.sqlite", now)
     return out
+
+
+def recorder_counts(market: Path, now: float) -> dict | None:
+    """Filas grabadas hoy por tabla (para comprobar un despliegue sin pedir comandos)."""
+    p = market / f"{time.strftime('%Y-%m-%d', time.gmtime(now))}.sqlite"
+    if not p.exists():
+        return None
+    c = sqlite3.connect(f"file:{p}?mode=ro", uri=True, timeout=10)
+    try:
+        out = {}
+        for (t,) in c.execute("select name from sqlite_master where type='table'"):
+            r = c.execute(f"select count(*), max(ts) from {t}").fetchone()
+            out[t] = {"filas": r[0], "ultima": r[1]}
+        return out
+    finally:
+        c.close()
+
+
+def brain_versions(mem: Path, now: float) -> dict | None:
+    """Versión de las fórmulas de las oportunidades de las últimas 6 h (la 2 desde el 26-12)."""
+    if not mem.exists():
+        return None
+    c = sqlite3.connect(f"file:{mem}?mode=ro", uri=True, timeout=10)
+    try:
+        return {str(v): n for v, n in c.execute("select fver, count(*) from opportunities where ts >= ? group by fver",
+                                                 (now - 6 * 3600,))}
+    except sqlite3.Error:
+        return None
+    finally:
+        c.close()
 
 
 def write(root: Path, db: Path, public: Path) -> Path:
