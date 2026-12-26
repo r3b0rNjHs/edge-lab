@@ -1109,6 +1109,29 @@
       "accion": "apuntar",
       "objetivo": "market_maker_v10_xp",
       "motivo": "Caso de HOME para la medida de a087 (¿se quedan cortas las pausas de 24 h?): el 25-12 a las 10:33 UTC el stop de un corto salió a -10,2 %, unas 20 h después de acabar la pausa a107, tras los de -12,5 % (22-12) y -10,25 % (23-12). Con BTW ya son dos monedas que repiten golpe en la v10_xp. Idea a medir, con la regla fijada antes de mirar: tras dos stops grandes en la misma moneda en pocos días, dejar de cotizarla más tiempo o hasta que se calme, contando lo que se habría dejado de ganar. Para la medida de a079: esta vez HOME no salía en las etiquetas de Corea del aviso, así que esas etiquetas no habrían avisado. Son pocos casos, no una prueba."
+    },
+    {
+      "id": "a129",
+      "ts": "2026-12-26T06:09:04Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v13_hl",
+      "moneda": "HL:INIT",
+      "horas": 24,
+      "motivo": "INIT se está desplomando en Hyperliquid (de 0,252 a 0,216, un -14 %, en menos de dos horas) mientras en OKX sigue en 0,25, y el stop de una compra se ejecutó a -10,1 %, unas 3 h después de acabar la pausa anterior (a116). Es el segundo golpe así en INIT en dos días y ya resta 9,88 € en 26 operaciones, más que toda la pérdida de esta estrategia; además Upbit la tiene «en vigilancia» y Bithumb con «precaución»: 24 h sin abrir en ella. Solo en esta, la única que la ha operado en 24 h."
+    },
+    {
+      "id": "a130",
+      "ts": "2026-12-26T06:09:04Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v13_hl",
+      "motivo": "Tercer caso de INIT para la medida de avisos de Corea del 13-14/01 (sigue a a085 y a117) y una idea nueva. El 26-12 a las 06:07 UTC el stop de una compra salió a -10,1 %, con las mismas etiquetas de Upbit y Bithumb. Lo nuevo: INIT tiene un precio distinto en cada exchange. Hyperliquid pasó de estar un 4 % por debajo de OKX (03:00) a un 14 % (06:00), y a las 06:08 el contado iba de 0,17 (KuCoin) y 0,20 (Kraken) a 0,26 (Bitget) y 0,28 (Gate), con poco volumen. Puede ser que no se pueda mover la moneda entre exchanges; sin comprobar. Idea a medir, con la regla fijada antes de mirar: no cotizar una moneda cuando su precio se separa más de un X % del de otro exchange grande, contando lo que se habría dejado de ganar. Ojo además: la v13 de Hyperliquid no simula el funding, que en INIT estuvo en -0,5 % por hora buena parte del 24 y el 25-12, así que sus resultados en esa moneda (cortos sobre todo) no son fiables. Es una sola moneda, no una prueba."
+    },
+    {
+      "id": "a131",
+      "ts": "2026-12-26T06:09:04Z",
+      "accion": "apuntar",
+      "objetivo": "laboratorio",
+      "motivo": "Lectura de atascos del 26-12 a las 06:08 UTC (sigue a a126), la primera tras el reinicio de las 23:15 del 25-12: 812 atascos y 549 s parados en 6,9 h, unos 80 s por hora. Baja casi a la mitad frente a los 155 de a126, pero sigue por encima del límite de 60; el peor, de 2,3 s. Culpables: dashboard._clean (282 veces, 169 s), ledger.equity_series desde compare._start (57, 85 s), app.dashboard_loop (110, 63 s), ledger.kv_set desde director.decide (53, 30 s) y portfolio.daily_values (36, 21 s). El recolector de memoria ya no da atascos de más de 0,5 s. Lo siguiente por peso: dashboard._clean y ledger.equity_series. No consta que causaran la pérdida de INIT."
     }
   ]
 }
