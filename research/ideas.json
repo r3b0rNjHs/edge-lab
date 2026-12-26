@@ -1862,6 +1862,33 @@
    "resultado": "§118: no pasa. 29 meses, 275 depósitos: −1,03 % al mes (t −0,87); +2,78 % hasta 08-2025 y −4,58 % desde 09-2025; caída máxima −52,5 %. El historial no predice nada (correlación de rangos +0,004, t 0,1) y 10 depósitos perdieron más de la mitad en un mes. Cuatro preguntas: (1) ¿otra estrategia? Ir contra ellos no sale de aquí: el alfa es −1,8 % al mes con t −1,5, y ya se probó algo parecido con las cuentas pequeñas (§87). (2) ¿Dato o señal? Sus posiciones son públicas en el momento: sin probar, solo valdría hacia delante. (3) ¿Poco en euros o poco de verdad? Pérdida de verdad. (4) ¿Cambia con el tiempo? Ganaban con BTC subiendo (beta +0,38): en otra subida volverán a parecer buenos.",
    "donde": "research/fondos_hl.py",
    "origen": "investigador"
+  },
+  {
+   "id": "reequilibrio-previa",
+   "fecha": "2026-12-26",
+   "familia": "flujos obligados",
+   "idea": "Los fondos de pensiones y mixtos vuelven a su reparto fijo (60/40) a fin de mes: si la bolsa ha ganado a los bonos, venden bolsa. Ir por delante: contra la bolsa si ha ganado, a favor si ha perdido, en las últimas sesiones del mes (Harvey, Mazzoleni y Melone, 2025).",
+   "regla": "Fijada el 26-12-2026 (tarde) antes de bajar datos. Yahoo diario, SPY, QQQ y TLT con dividendos (cierre ajustado), del 08-2002 al 11-2026. Sesión −1 = última del mes, +1 = primera del siguiente. Señal x = rentabilidad de la bolsa menos la de TLT desde el cierre del mes anterior hasta el cierre de la sesión −6 (se conoce un día antes de entrar). Solo meses con |x| ≥ 2 puntos. Operación: entrar al cierre de −5 y salir al cierre de −1, corto si x > 0 y largo si x < 0. Coste 0,15 % ida y vuelta (×2 = 0,30 %). Pasa si, en SPY Y en QQQ: neto > 0 a costes ×1 y ×2 en las dos mitades (08-2002 a 06-2014 y 07-2014 a 11-2026); neto > 0 desde 2020; t ≥ 2,4 en todo a coste ×1 (K = 3 en esta tanda); neto > 0 quitando el 2 % de mejores casos; y mejor que su control en las dos mitades. Control: la misma regla con la misma señal (rentabilidad relativa de las sesiones equivalentes) desplazada 10 sesiones antes, a mitad de mes, donde no hay reequilibrio. ",
+   "estado": "probando",
+   "origen": "investigador"
+  },
+  {
+   "id": "reequilibrio-vuelta",
+   "fecha": "2026-12-26",
+   "familia": "flujos obligados",
+   "idea": "La otra cara del reequilibrio de fin de mes: pasada la presión de los fondos, ¿el precio vuelve en los primeros días del mes siguiente?",
+   "regla": "Fijada el 26-12-2026 (tarde) antes de bajar datos. Yahoo diario, SPY, QQQ y TLT con dividendos (cierre ajustado), del 08-2002 al 11-2026. Sesión −1 = última del mes, +1 = primera del siguiente. Señal x = rentabilidad de la bolsa menos la de TLT desde el cierre del mes anterior hasta el cierre de la sesión −6 (se conoce un día antes de entrar). Solo meses con |x| ≥ 2 puntos. Operación: entrar al cierre de −1 y salir al cierre de +3, largo si x > 0 y corto si x < 0. Coste 0,15 % ida y vuelta (×2 = 0,30 %). Pasa si, en SPY Y en QQQ: neto > 0 a costes ×1 y ×2 en las dos mitades (08-2002 a 06-2014 y 07-2014 a 11-2026); neto > 0 desde 2020; t ≥ 2,4 en todo a coste ×1 (K = 3 en esta tanda); neto > 0 quitando el 2 % de mejores casos; y mejor que su control en las dos mitades. Control: la misma regla con la misma señal (rentabilidad relativa de las sesiones equivalentes) desplazada 10 sesiones antes, a mitad de mes, donde no hay reequilibrio. ",
+   "estado": "probando",
+   "origen": "investigador"
+  },
+  {
+   "id": "semana-vencimiento",
+   "fecha": "2026-12-26",
+   "familia": "flujos obligados",
+   "idea": "Semana del vencimiento mensual de opciones (tercer viernes): los creadores de mercado deshacen coberturas y la bolsa sube (Stivers y Sun, 2013). ¿Sigue vivo?",
+   "regla": "Fijada el 26-12-2026 (tarde) antes de bajar datos. SPY y QQQ, Yahoo diario con dividendos, del 08-2002 al 11-2026. Largo del último cierre de la semana anterior al último cierre de la semana del tercer viernes. Coste 0,15 % ida y vuelta (×2 = 0,30 %). Pasa si, en SPY Y en QQQ: neto > 0 a costes ×1 y ×2 en las dos mitades (08-2002 a 06-2014 y 07-2014 a 11-2026); neto > 0 desde 2020; t ≥ 2,4 en todo a coste ×1 (K = 3 en esta tanda); neto > 0 quitando el 2 % de mejores casos; y mejor que su control en las dos mitades. Control: la media de las demás semanas.",
+   "estado": "probando",
+   "origen": "investigador"
   }
  ]
 }
