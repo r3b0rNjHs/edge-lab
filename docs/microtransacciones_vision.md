@@ -56,6 +56,10 @@ datos. Indicio a favor: en §110, la volatilidad de 5 min redujo los golpes fren
 
 ## Lo que dicen los datos (para no engañarnos)
 
+- **Paciencia con tope (§133-§135).** Cortar antes empeora siempre, también con un stop distinto para cada moneda. Los golpes suelen deshacerse
+  en unos días: aguantar hasta 7 días (stop del 40 %) con un tope de 1/3 del capital por moneda gana en los tres tramos, diciembre incluido.
+  Lo que sí ayuda es limitar el tamaño, no adivinar la entrada.
+
 - **Diciembre (§132): la v14 pierde en el simulador (−5,31 $; la v13, −3,01 $).** Sin días de frenesí, los golpes se comen el goteo.
   Y el simulador puede ser optimista: el 24-25-12 dio +3,72 $ a la v13 y la real hizo −7,99 $ (`mm-sim-calibrar`).
 

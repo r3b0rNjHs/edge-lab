@@ -84,6 +84,8 @@ deriva nocturna y hora mágica, §96).
 
 ### 1. Ahora (no espera datos)
 
+- **v16 en papel = v15 + aparcar el golpe (7 días, stop del 40 %; `mm-aparcar`, §135): decide el usuario.** La primera variante que gana en
+  los tres tramos (t 3,95; caída máxima −2,54 $). Prueba de verdad con el historial del 26-12 al 25-01 (~27-01, Claude).
 - **v15 en papel = v14 con tope de 1/3 del capital por moneda (`mm-tope-tamano`, §134): decide el usuario.** Más fiable que la v14 en los
   tres tramos (t 2,06 frente a 1,92; caída máxima de diciembre −7,5 $ frente a −11,4 $) a cambio de ganar menos. Claude la prepara si dice que sí.
 - ~~**Atascos del bucle**~~ **resueltos (26-12, 20:30 UTC, lectura de 1 h tras el despliegue de 373b774):** 11 s por hora después del

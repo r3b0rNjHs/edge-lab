@@ -3488,3 +3488,41 @@ con un final medio cercano a 0, pero por el camino llegan hasta −40 %. De ahí
 **Cuatro preguntas** (sobre los stops por moneda): (1) ¿Otra estrategia? Para las que buscan movimientos grandes, un stop por
 volatilidad sí puede servir. (2) ¿Dato o señal? La recuperación de los golpes en 7 días es una señal: se mide con `mm-aparcar`. (3) ¿Poco
 en euros? Empeora en todo. (4) ¿Cambia con el tiempo? Se repite en los tres tramos.
+
+## 135. Aparcar el golpe (`mm-aparcar`): hasta 7 días, stop de catástrofe del 40 % y tope de 1/3 (26-12-2026) — `fase_b.py`
+
+Regla fijada antes de simular (commit 27e9bd6). La idea sale de los mismos tres tramos (§134: los golpes de S20, esperando 7 días,
+vuelven a la entrada 9 de 12 veces): **la simulación comprueba el mecanismo, no es la prueba de verdad**. Variante: S20 con
+MM_MAX_HOLD = 7 días, MM_STOP_BP = 4000 y MM_SIZING = cap. Cuatro fases, $ por fase (`research/mm_golpes/salidas/aparcar.txt`).
+**El capital final cuenta las posiciones abiertas al acabar el tramo**, valoradas a su precio (con salidas de 7 días importa:
+en diciembre las operaciones cerradas dan +11,64 $ y el capital final, +4,25 $).
+
+| variante | $ (cerradas) | t por días | días ganadores | peor día | caída máxima | capital final por tramo | suma |
+|---|---|---|---|---|---|---|---|
+| S20 (v14) | +47,94 | +1,92 | 89 % | −6,18 | −11,85 | +25,20 · +28,05 · −6,55 | +46,70 |
+| CAP (v15) | +29,46 | +2,06 | 88 % | −4,54 | −7,57 | +15,09 · +17,52 · −4,38 | +28,23 |
+| **APARCAR** | +49,23 | **+3,95** | **98 %** | **−2,54** | **−2,54** | **+18,26 · +17,70 · +4,25** | +40,21 |
+
+Por tramo (operaciones cerradas): agosto-septiembre t 4,38 y peor día −0,21 $ (S20: 3,06 y −2,49); octubre-noviembre t 1,77 y
+−2,52 $ (S20: 1,36 y −4,61); diciembre t 2,54 y −2,54 $ (S20: −0,47 y −6,18).
+
+**Criterios:** (1) t de los tres juntos 3,95 > 1,92 ✔; (2) gana en los tres tramos, también con el capital final ✔; (3) caída máxima no
+peor que S20 en ninguno ✔. **Pasa el control del mecanismo.** Es la primera variante de las microtransacciones que gana en los tres
+tramos, diciembre incluido.
+
+**Por qué funciona:** los golpes de las monedas pequeñas suelen ser movimientos bruscos que se deshacen en unos días. Cerrar a las 24 h,
+o en el stop del 20 %, hace real una pérdida que en la mayoría de los casos habría desaparecido. El tope de 1/3 hace que esperar sea
+soportable: el peor caso (−40 % de 30 $) son −12 $.
+
+**Pegas (para no engañarnos):**
+- La idea se sacó mirando estos tramos. La prueba de verdad es el mes siguiente (historial del 26-12 al 25-01) y el papel.
+- La t por días cuenta las operaciones cerradas: los días con una posición aparcada perdiendo no restan hasta que se cierra. El
+  capital final sí las cuenta, y por eso es la cifra justa: +40,21 $, algo menos que S20 (+46,70 $), pero sin tramos en negativo.
+- Una operación puede perder hasta un −40 % (en agosto-septiembre la peor fue −18,6 %; en octubre-noviembre, −28,5 %).
+- El simulador fue optimista el 24-25-12 (§132, `mm-sim-calibrar`).
+- Con posiciones de varios días, el funding del perpetuo empieza a contar, y el simulador no lo cobra. Se medirá en papel (el ledger sí lo registra).
+
+**Además:** la puerta del spread estable con tope (`mm-spread-estable` + cap) opera muy poco (70-90 operaciones por fase y tramo) y en
+diciembre pierde (−3,72 $): no es la solución de los golpes (su prueba de verdad de enero sigue fijada).
+
+**Propuesta:** v16 en papel = v15 (tope de 1/3) + aparcar (7 días, stop del 40 %). Decide el usuario.
