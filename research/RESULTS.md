@@ -2959,7 +2959,7 @@ En S20, por fase: 707 cierres con su orden (+31,21 $), 88,8 de empate (+0,49 $) 
 **ningún stop**. La peor operación fue de −14,6 %: por eso S20 y S30 dan lo mismo. Duración mediana: 2 minutos.
 
 **Veredicto (dentro de muestra):** S20 cumple los cinco criterios de §103 en agosto-septiembre: los dos meses en positivo, t ≥ 2,6,
-≥ 300 operaciones y más $ que A0 en los dos meses (falta comprobar el de comisiones ×1,5). **No vale nada hasta que pase la prueba
+≥ 300 operaciones y más $ que A0 en los dos meses y, con comisiones ×1,5, +0,076 % y +0,078 % por operación. **No vale nada hasta que pase la prueba
 única de octubre-noviembre**: se ha elegido entre 12 salidas con los mismos datos.
 
 **Por qué puede ser real:** las posiciones de la v13 que caen un 10-15 % suelen volver en horas. El stop al 10 % las cerraba justo
