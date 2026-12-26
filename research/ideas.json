@@ -1947,6 +1947,18 @@
    "regla": "Por fijar antes de mirar, cuando haya más casos: con 3-5 días así en cuatro meses (§131) es un indicio.",
    "siguiente": "Esperando datos: bajar diciembre y enero del historial de OKX (mediados de febrero) para tener ≥ 10 días de frenesí; entonces fijar la regla con agosto-noviembre y probar con diciembre-enero.",
    "resultado": ""
+  },
+  {
+   "id": "mm-v14-diciembre",
+   "fecha": "2026-12-26",
+   "familia": "microtransacciones",
+   "donde": "research/mm_dinamica/fase_b.py (S20, hist5)",
+   "origen": "Claude (tras §131, preferencia del usuario por la fiabilidad)",
+   "idea": "Tercera prueba fuera de muestra de la v14 (S20) en el simulador: del 1 al 25 de diciembre de 2026, con el historial público de OKX, antes de que la v14 empezara en papel (26-12).",
+   "estado": "probando",
+   "regla": "Fijada el 26-12 antes de bajar los datos. Misma S20 (MM_MAX_HOLD=86400, MM_STOP_BP=2000, A0 de sim_ampliar, 4 fases), sin tocar nada. Pasa si: (1) total > 0 $, (2) t por días ≥ 2, (3) sin la moneda que más gana sigue > 0 $, (4) peor operación no peor que −21 % y (5) ≥ 150 operaciones por fase. Se dan también días ganadores, peor día y caída máxima (fiabilidad.py) y la concentración (concentracion.py). Si no pasa, la v14 sigue en papel hasta el 26-01 igual (no cambia su regla).",
+   "siguiente": "Por hacer ahora (Claude, 26-12): bajando velas, operaciones y libro de diciembre (hist5).",
+   "resultado": ""
   }
  ]
 }
