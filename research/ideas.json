@@ -1717,13 +1717,13 @@
    "id": "mm-tick-grande",
    "fecha": "2026-12-26",
    "idea": "Microtransacciones en monedas de tick grande (salto mínimo ≥ ~0,1 % del precio): el spread queda ancho por obligación (hipótesis 8 de la auditoría).",
-   "estado": "pendiente",
-   "regla": "Por fijar antes de simular (26-12).",
+   "estado": "probando",
+   "regla": "Fijada el 26-12 antes de mirar. Con las operaciones simuladas de S20 (= v14): agosto-septiembre (hist3) y octubre-noviembre (hist4). Tick grande = salto mínimo de precio ≥ 10 pb del precio medio de esa moneda en ese mes (tickSz de OKX). Pasa si en los dos tramos: (1) la media por operación del grupo de tick grande es mayor que la del resto, (2) es > 0 con comisiones ×1,5, (3) tiene ≥ 100 operaciones y (4) t por días ≥ 2. Si pasa, versión nueva en papel que priorice esas monedas; la v14 no se toca.",
    "resultado": "",
    "familia": "microtransacciones",
    "donde": "docs/cerebro.md",
    "origen": "auditoría de las microtransacciones (research/mm_auditoria/INFORME.md)",
-   "siguiente": "Por hacer ahora (Claude, modo automático 26-12): simular con el historial de agosto a noviembre."
+   "siguiente": "Por hacer ahora (Claude, 26-12): análisis de las operaciones de S20."
   },
   {
    "id": "mm-cortar-pronto",
