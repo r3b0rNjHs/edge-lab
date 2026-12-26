@@ -3232,3 +3232,45 @@ funding real (`FundingSettler`), así que su revisión del 26-01 lo incluye igua
 
 **Queda pendiente:** la v13 de Hyperliquid sí que no simula funding en vivo, y allí se cobra cada hora (en INIT llegó a −0,5 % por
 hora). Hay que añadírselo para que sus resultados sean fiables.
+
+## 127. Flujos obligados de calendario en la bolsa: reequilibrio de fin de mes y vencimientos (26-12-2026, tarde) — `research/flujos_obligados.py`
+
+Territorio nuevo. Reglas fijadas antes de bajar datos (`ideas.json`, commit 30394d0). Los fondos de reparto fijo (60 % bolsa, 40 % bonos) tienen que
+vender bolsa a fin de mes si ha ganado a los bonos, y comprarla si ha perdido (Harvey, Mazzoleni y Melone, 2025). x = bolsa menos TLT desde el fin del
+mes anterior hasta seis sesiones antes del final; solo meses con |x| ≥ 2 puntos. Agosto de 2002 a noviembre de 2026, con dividendos. Coste 0,15 % ida y vuelta.
+
+- **A (`reequilibrio-previa`):** contra x, del cierre de −5 al de −1 (último día del mes).
+- **B (`reequilibrio-vuelta`):** a favor de x, del cierre de −1 al del tercer día hábil siguiente.
+- **C (`semana-vencimiento`):** largo la semana del tercer viernes.
+
+| | n | Neto | t | 2002-06/2014 | 07/2014-2026 | Desde 2020 | Sin el 2 % mejor | Falla |
+|---|---|---|---|---|---|---|---|---|
+| A, SPY | 207 | **+0,49 %** | 2,95 | +0,55 % | +0,43 % | +0,42 % | +0,25 % | nada |
+| A, QQQ | 218 | +0,36 % | **1,98** | +0,35 % | +0,37 % | +0,32 % | +0,16 % | t ≥ 2,4 |
+| B, SPY | 207 | +0,14 % | 1,03 | +0,25 % | +0,04 % | +0,52 % | +0,02 % | coste ×2, t |
+| B, QQQ | 218 | +0,17 % | 0,99 | +0,04 % | +0,29 % | +0,64 % | +0,01 % | coste ×2, t |
+| C, SPY | 292 | −0,01 % | −0,07 | +0,12 % | −0,13 % | −0,46 % | −0,13 % | todo |
+| C, QQQ | 292 | +0,05 % | 0,28 | +0,14 % | −0,04 % | −0,38 % | −0,10 % | todo |
+
+**NO PASA ninguna.** A se queda a una condición: la regla pedía los dos índices, y en QQQ la t no llega. En su control (lo mismo diez sesiones antes)
+el bruto es +0,23 / −0,07 % en SPY y +0,02 / −0,15 % en QQQ, frente a +0,70 / +0,58 % y +0,50 / +0,52 % de la idea.
+
+**Visto después del resultado (no cuenta como prueba):**
+
+| A, por lado | SPY | QQQ |
+|---|---|---|
+| Vender cuando la bolsa va ganando | −0,03 % (134, t −0,2) | −0,10 % (143, t −0,6) |
+| **Comprar cuando va perdiendo** | **+1,45 %** (73, t 3,9) | **+1,23 %** (75, t 3,1) |
+| … por mitades | +1,72 / +1,15 % | +1,12 / +1,36 % |
+| … desde 2020 | +1,02 % (18) | +1,44 % (19) |
+| … sin los 5 mejores | +0,86 % | +0,69 % |
+| … aciertos y peor caso | 71 %, −4,1 % | 64 %, −5,8 % |
+| Lo mismo a mitad de mes (11 fechas distintas) | de −0,52 a +0,71 % | de −0,44 a +1,08 % |
+
+No es solo comprar tras una caída: hecho a mitad de mes rinde menos en las 11 fechas probadas, aunque en QQQ una se acerca (+1,08 %). Octubre y noviembre de
+2008 (+15,2 y +13,1 %) son algo más de la cuarta parte de lo ganado en SPY. Son unas tres compras al año.
+
+**Límites.** A favor: SPY y QQQ se mueven casi igual, así que son poco más de una prueba; el lado comprador se eligió a la vista del resultado; TLT solo existe
+desde 2002. En contra: el coste es mayor que el de hoy en xyz:SP500 (spread < 0,1 pb). No se cuenta el funding.
+
+**Siguiente:** `reequilibrio-comprar`, con la regla ya fijada, en 1986-2002, que nadie ha mirado aquí. Cuatro preguntas: en `ideas.json`.
