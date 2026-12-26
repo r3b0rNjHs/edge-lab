@@ -18,29 +18,37 @@ Las variables se calculan sin lado; `signed()` les pone el signo de la posición
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
 import numpy as np
 
 MICRO_LOOKBACK = 900   # segundos de libro y operaciones que se miran
 BAR_LOOKBACK = 60      # velas de 1 min que se miran
-VERSION = 1            # subir al cambiar cualquier fórmula (se guarda con cada fila)
+VERSION = 2            # subir al cambiar cualquier fórmula (se guarda con cada fila). 2 (26-12-2026): vol_300, imb_l5,
+                       # imb_l5_60, bday_month y bday_left; las de la versión 1 no cambian
 
 BAR_FEATURES = ["b_ret_1", "b_ret_5", "b_ret_15", "b_ret_60", "b_range_5", "b_range_15", "b_range_60",
                 "b_maxbar_15", "b_vsurge_5", "b_pos_60", "btc_ret_5", "btc_ret_60"]
 MICRO_FEATURES = ["spread_bp", "imb_l1", "ofi_10", "ofi_60", "flow_10", "flow_60", "ret_60", "ret_300", "vol_60",
-                  "jump_300", "rush_10", "vsurge_60", "liq_long_300", "liq_short_300"]
+                  "jump_300", "rush_10", "vsurge_60", "liq_long_300", "liq_short_300",
+                  # versión 2 (26-12-2026): σ de 300 s (§110, §111: la que más pesa en el detector de golpes) y el
+                  # desequilibrio de los 5 primeros niveles del libro (§104: la única variable con efecto en los golpes)
+                  "vol_300", "imb_l5", "imb_l5_60"]
 CONTEXT_FEATURES = ["hour", "dow", "side", "macro_to", "macro_since", "news_coin_30m", "ann_coin_24h",
-                    "loss_coin_24h"]
+                    "loss_coin_24h", "bday_month", "bday_left"]  # versión 2: día hábil de la bolsa de EE. UU. (§79)
 DERIVED = ["range_5_sp", "maxbar_15_sp", "vol_60_sp"]
 # nombres finales (tras poner el lado): las liquidaciones pasan a «en contra» y «a favor» de la posición
 ALL = (BAR_FEATURES + [k for k in MICRO_FEATURES if not k.startswith("liq_")] + ["liq_against_300", "liq_with_300"]
        + CONTEXT_FEATURES + DERIVED)
 
+# Las de la versión 2: las pruebas fijadas antes del 26-12 (cerebro 06-01 y sombra 14-01) se hacen SIN ellas, para no
+# cambiar una prueba ya fijada; research/brain_train.py solo las usa con --v2.
+V2_FEATURES = ["vol_300", "imb_l5", "imb_l5_60", "bday_month", "bday_left"]
+
 # con lado: positivo = a favor de la posición
 SIGNED = {"b_ret_1", "b_ret_5", "b_ret_15", "b_ret_60", "b_pos_60", "btc_ret_5", "btc_ret_60", "imb_l1", "ofi_10",
-          "ofi_60", "flow_10", "flow_60", "ret_60", "ret_300"}
+          "ofi_60", "flow_10", "flow_60", "ret_60", "ret_300", "imb_l5", "imb_l5_60"}
 MACRO_CAP = 240.0  # minutos
 
 
@@ -74,6 +82,10 @@ class Micro:
     l_ts: np.ndarray
     l_long: np.ndarray
     l_val: np.ndarray
+    # libro en 5 niveles (book5_1s, grabado desde el 25-12-2026): suma de tamaños de los 5 primeros niveles por lado
+    k_ts: np.ndarray = field(default_factory=lambda: np.zeros(0))
+    bid5: np.ndarray = field(default_factory=lambda: np.zeros(0))
+    ask5: np.ndarray = field(default_factory=lambda: np.zeros(0))
 
 
 def empty_micro() -> Micro:
@@ -193,12 +205,22 @@ def micro_features(m: Micro, t1: int) -> dict | None:
     lv, ll = m.l_val[k0:k1], m.l_long[k0:k1]
     scale = notional / secs * 300 if notional > 0 else np.nan
     spread = (ask[-1] - bid[-1]) / mid[-1]
+    imb5 = imb5_60 = np.nan
+    q0, q1 = np.searchsorted(m.k_ts, t1 - 60), np.searchsorted(m.k_ts, t1)
+    if q1 > q0 and m.k_ts[q1 - 1] >= t1 - 5:  # sin libro de 5 niveles reciente, vacías (nunca inventadas)
+        b5, a5 = m.bid5[q0:q1], m.ask5[q0:q1]
+        tot = b5 + a5
+        imb5 = float((b5[-1] - a5[-1]) / tot[-1]) if tot[-1] > 0 else 0.0
+        ok = tot > 0
+        imb5_60 = float(((b5[ok] - a5[ok]) / tot[ok]).mean()) if ok.any() else 0.0
     return {
         "spread_bp": spread * 1e4,
         "imb_l1": (bs[-1] - az[-1]) / (bs[-1] + az[-1]) if bs[-1] + az[-1] > 0 else 0.0,
         "ofi_10": e[bts >= t1 - 10].sum() / depth, "ofi_60": e[bts >= t1 - 60].sum() / depth,
         "flow_10": flow(10), "flow_60": flow(60), "ret_60": ret(60), "ret_300": ret(300),
         "vol_60": float(np.std(r1[-60:])) if len(r1) >= 10 else np.nan,
+        "vol_300": float(np.std(r1[bts[1:] >= t1 - 300])) if (bts[1:] >= t1 - 300).sum() >= 60 else np.nan,
+        "imb_l5": imb5, "imb_l5_60": imb5_60,
         "jump_300": float(np.abs(r1[bts[1:] >= t1 - 300]).max()) if len(r1) else np.nan,
         "rush_10": surge(n.astype(float), 10) if len(n) else np.nan,
         "vsurge_60": surge(buy + sell, 60) if len(buy) else np.nan,
@@ -226,10 +248,30 @@ def _count(arr: np.ndarray | None, a: float, b: float) -> int:
     return int(np.searchsorted(arr, b) - np.searchsorted(arr, a))
 
 
+def _nyse_open(d) -> bool:
+    from ..korea import NYSE_CLOSED
+    return d.weekday() < 5 and d.strftime("%Y-%m-%d") not in NYSE_CLOSED
+
+
+def business_day(d) -> tuple[int, int]:
+    """(n.º de día hábil de la bolsa de EE. UU. en el mes, días hábiles que quedan después). En un día sin bolsa, los del
+    siguiente día hábil. Solo depende del calendario publicado (korea.NYSE_CLOSED), no del futuro de los precios."""
+    from datetime import timedelta
+    while not _nyse_open(d):
+        d = d + timedelta(days=1)
+    first = d.replace(day=1)
+    n = sum(_nyse_open(first + timedelta(days=i)) for i in range(d.day))
+    nxt = (first + timedelta(days=32)).replace(day=1)
+    left = sum(_nyse_open(d + timedelta(days=i)) for i in range(1, (nxt - d).days))
+    return n, left
+
+
 def context_features(t1: int, coin: str, side: int, inst: str, ctx: ContextArrays | None) -> dict:
     d = datetime.fromtimestamp(t1, timezone.utc)
+    bd, bl = business_day(d.date())
     out = {"hour": d.hour, "dow": d.weekday(), "side": side, "macro_to": np.nan, "macro_since": np.nan,
-           "news_coin_30m": np.nan, "ann_coin_24h": np.nan, "loss_coin_24h": np.nan}
+           "news_coin_30m": np.nan, "ann_coin_24h": np.nan, "loss_coin_24h": np.nan, "bday_month": bd,
+           "bday_left": bl}
     if ctx is None or t1 < ctx.start:
         return out
     k = np.searchsorted(ctx.macro, t1)

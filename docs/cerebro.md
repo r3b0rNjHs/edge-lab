@@ -307,6 +307,11 @@ decidir.
 | **Historial de la moneda** | Pérdidas grandes recientes en esa moneda; tiempo en el escáner; funding | Algunas monedas son más peligrosas |
 | **Contexto** | Hora, día; lado (compra o venta) frente a la dirección del movimiento | La hora cambia quién opera |
 
+**Versión 2 de las fórmulas (26-12-2026):** `vol_300` (volatilidad de 5 min, la que más pesa en el detector de golpes de
+RESULTS §111), `imb_l5` e `imb_l5_60` (desequilibrio de los 5 primeros niveles del libro, la única variable con efecto en
+los golpes en §104; tabla `book5_1s`, grabada desde el 25-12) y `bday_month` / `bday_left` (día hábil del mes de la bolsa
+de EE. UU., §79). Las 39 de la versión 1 no cambian. Las pruebas fijadas antes (06-01 y sombra 14-01) se hacen sin ellas.
+
 **Principio clave:** el código que calcula las variables es **el mismo** en vivo y al entrenar. Si no, el modelo
 aprende con unas variables y decide con otras ligeramente distintas, que es un error clásico y silencioso.
 

@@ -87,8 +87,10 @@ deriva nocturna y hora mágica, §96).
 - **Atascos del bucle (Claude, 26-12 20:33 UTC con la lectura).** Panel por pasos desplegado el 26-12 ~19:00 (medición: montar el
   panel bloqueaba 0,56 s de media y hasta 2,4 s). Objetivo: < 60 s por hora tras el arranque y ninguno > 2 s. Si no basta, sacar el
   panel a otro proceso. (Recoge a106, a108, a109, a113, a121, a126, a131, a133 y a139.)
-- **Variables nuevas en `features.py` (Claude):** `sigma_300s` (§110, §120: la variable que más pesa en el detector de §111) y el
-  desequilibrio del libro en 5 niveles (§104) y «primer día hábil del mes» (§79); grabarlas en vivo para el cerebro. Agrupar con el próximo despliegue.
+- ~~**Variables nuevas en `features.py`**~~ hechas el 26-12 (versión 2 de las fórmulas; las de la 1 no cambian): `vol_300` (σ de 300 s),
+  `imb_l5` e `imb_l5_60` (desequilibrio de 5 niveles, de `book5_1s`; vacías sin ese libro) y `bday_month` / `bday_left` (día hábil de
+  la bolsa de EE. UU.; festivos de NYSE de 2026 añadidos a `korea.NYSE_CLOSED`). Iguales en vivo y en la grabadora (test). Las pruebas
+  fijadas antes (cerebro 06-01, sombra 14-01) van sin ellas: `brain_train.py` solo las usa con `--v2`. **Falta desplegar.**
 - **Escáner grabado cada minuto (Claude, §98):** tabla `scanner_1m (ts, inst, bid, ask, vol_usd, inner_bp, selected)` de cada perpetuo
   con spread interior ≥ 6 pb: lo único que no se descarga después. Agrupar con el próximo despliegue.
 - **`reequilibrio-comprar` (investigador, próxima tanda, §127):** prueba única con 1986-2002 (regla fijada). Si pasa, papel en `xyz:SP500`.

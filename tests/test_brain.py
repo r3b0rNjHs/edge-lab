@@ -182,3 +182,47 @@ def test_build_from_recorder(tmp_path):
         else:
             assert abs(x - v) <= 1e-5 * max(1.0, abs(v)), (k, x, v)
     mem.close()
+
+
+def test_v2_features_live_equals_recorder_and_no_leak(tmp_path):
+    """Versión 2 (26-12-2026): vol_300, imb_l5, imb_l5_60, bday_month y bday_left, iguales en vivo y en la grabadora."""
+    bbo, tr, lq = synth()
+    write_day(tmp_path / "market", bbo, tr, lq)
+    rng = np.random.default_rng(3)
+    b5 = [(T0 + i, INST, float(rng.integers(50, 500)), float(rng.integers(50, 500))) for i in range(3 * 3600)]
+    from datetime import datetime, timezone
+    p = tmp_path / "market" / f"{datetime.fromtimestamp(T0, timezone.utc):%Y-%m-%d}.sqlite"
+    c = sqlite3.connect(p)
+    c.executemany("INSERT INTO book5_1s VALUES (?,?,?,?)", b5)
+    c.commit()
+    c.close()
+    eng = BrainEngine(Memory(":memory:"), None, None, strategy=Sel())
+    eng._watch = {INST, "BTC-USDT-SWAP"}
+    t1 = T0 + 2 * 3600 + 17
+    for tbl, rows in (("bbo_1s", bbo), ("trades_1s", tr), ("book5_1s", b5)):
+        eng.on_rows(tbl, [r for r in rows if r[0] < t1])
+    live = eng.snapshot(INST, 1, t1)
+    m = load_micro(tmp_path / "market", INST)
+    rec = F.snapshot(t1, INST, 1, F.bars_from_micro(m, t1), None, m, None)
+    for k in ("vol_300", "imb_l5", "imb_l5_60", "bday_month", "bday_left"):
+        assert live[k] == rec[k] or abs(live[k] - rec[k]) < 1e-12, k
+        assert not math.isnan(live[k]), k
+    last = [r for r in b5 if r[0] < t1][-1]
+    assert abs(live["imb_l5"] - (last[2] - last[3]) / (last[2] + last[3])) < 1e-12
+    assert eng.snapshot(INST, -1, t1)["imb_l5"] == -live["imb_l5"]  # con lado: + = a favor
+    # lo de después de t1 no cambia nada
+    later = F.Micro(m.b_ts, m.bid, m.ask, m.bid_sz, m.ask_sz, m.t_ts, m.buy, m.sell, m.n, m.hi, m.lo, m.vwap,
+                    m.l_ts, m.l_long, m.l_val, m.k_ts, m.bid5 * np.where(m.k_ts >= t1, 9.0, 1.0), m.ask5)
+    assert F.snapshot(t1, INST, 1, F.bars_from_micro(later, t1), None, later, None)["imb_l5"] == rec["imb_l5"]
+    # sin libro de 5 niveles: vacías, no inventadas
+    m0 = F.Micro(*(getattr(m, f) for f in ("b_ts", "bid", "ask", "bid_sz", "ask_sz", "t_ts", "buy", "sell", "n", "hi",
+                                           "lo", "vwap", "l_ts", "l_long", "l_val")))
+    assert math.isnan(F.snapshot(t1, INST, 1, F.bars_from_micro(m0, t1), None, m0, None)["imb_l5"])
+
+
+def test_business_day_of_month():
+    from datetime import date
+    assert F.business_day(date(2027, 1, 4)) == (1, 18)    # 1 ene festivo (viernes): el primer día hábil es el lunes 4
+    assert F.business_day(date(2027, 1, 2)) == (1, 18)    # sábado: cuenta como el siguiente día hábil
+    assert F.business_day(date(2026, 12, 31)) == (22, 0)  # 25-12 cerrado: 23 días laborables y 22 hábiles
+    assert F.business_day(date(2026, 9, 8)) == (5, 16)    # el 7-09 (Labor Day) no cuenta

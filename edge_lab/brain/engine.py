@@ -41,6 +41,7 @@ class BrainEngine:
         self.bbo: dict[str, deque] = {}
         self.trades: dict[str, deque] = {}
         self.liqs: dict[str, deque] = {}
+        self.book5: dict[str, deque] = {}
         self.ctx: F.ContextArrays | None = None
         self.ctx_ts = 0.0
         self.last_sample = 0.0
@@ -55,13 +56,16 @@ class BrainEngine:
         elif table == "trades_1s":
             for r in rows:  # (ts, inst, buy, sell, n, vwap, hi, lo)
                 self.trades.setdefault(r[1], deque()).append((r[0], r[2], r[3], r[4], r[5], r[6], r[7]))
+        elif table == "book5_1s":
+            for r in rows:  # (ts, inst, bid5_sz, ask5_sz)
+                self.book5.setdefault(r[1], deque()).append((r[0], r[2], r[3]))
         elif table == "liquidations":
             for r in rows:  # (ts, inst, side, pos_side, px, sz)
                 self.liqs.setdefault(r[1], deque()).append((r[0], 1 if r[3] == "long" else 0, r[4] * r[5]))
 
     def _prune(self, now: float) -> None:
         cut = now - KEEP_SECS
-        for d in (*self.bbo.values(), *self.trades.values(), *self.liqs.values()):
+        for d in (*self.bbo.values(), *self.trades.values(), *self.liqs.values(), *self.book5.values()):
             while d and d[0][0] < cut:
                 d.popleft()
 
@@ -69,9 +73,10 @@ class BrainEngine:
         b = np.array(self.bbo.get(inst) or [], dtype=float).reshape(-1, 5)
         t = np.array(self.trades.get(inst) or [], dtype=float).reshape(-1, 7)
         lq = np.array(self.liqs.get(inst) or [], dtype=float).reshape(-1, 3)
+        k = np.array(self.book5.get(inst) or [], dtype=float).reshape(-1, 3)
         return F.Micro(b[:, 0], b[:, 1], b[:, 2], b[:, 3], b[:, 4],
                        t[:, 0], t[:, 1], t[:, 2], t[:, 3], t[:, 5], t[:, 6], t[:, 4],
-                       lq[:, 0], lq[:, 1], lq[:, 2])
+                       lq[:, 0], lq[:, 1], lq[:, 2], k[:, 0], k[:, 1], k[:, 2])
 
     def context(self, now: float) -> F.ContextArrays | None:
         if self.news_db is None and self.ledger_db is None:

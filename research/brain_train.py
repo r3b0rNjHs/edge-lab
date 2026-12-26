@@ -60,9 +60,14 @@ def load(db: Path, sources: list[str]) -> pd.DataFrame:
     return d
 
 
+USE_V2 = False
+
+
 def usable(d: pd.DataFrame) -> list[str]:
     out = []
     for c in F.ALL:
+        if c in F.V2_FEATURES and not USE_V2:  # las pruebas fijadas antes del 26-12 van con la versión 1
+            continue
         if c in d and d[c].notna().mean() >= 0.5 and d[c].nunique(dropna=True) > 1:
             out.append(c)
     return out
@@ -136,7 +141,11 @@ def main() -> None:
     ap.add_argument("--datos", default="data")
     ap.add_argument("--fuente", default="historial", help="fuentes separadas por comas")
     ap.add_argument("--bloque", type=float, default=5.0, help="días por bloque de prueba")
+    ap.add_argument("--v2", action="store_true",
+                    help="usar también las variables de la versión 2 (26-12); NO en las pruebas fijadas antes")
     a = ap.parse_args()
+    global USE_V2
+    USE_V2 = a.v2
     datos = Path(a.datos)
     t = time.time()
     d = load(datos / "brain" / "memory.sqlite", a.fuente.split(","))
