@@ -15,6 +15,8 @@ textos, logs y documentación en español).
    de retiro.
 5. **Ligero.** El VPS comparte recursos con otros servicios: un solo proceso asyncio, SQLite, < 400 MB.
 6. **Tests.** `python -m pytest -q` debe pasar; deploy.sh no despliega si fallan.
+7. **Microtransacciones: cada moneda es única y las salidas son dinámicas.** Antes de tocar esa familia, leer
+   `docs/microtransacciones_vision.md` (acordado con el usuario el 26-12).
 
 ## Mapa
 

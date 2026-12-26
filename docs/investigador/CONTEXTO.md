@@ -15,6 +15,9 @@ cada decisión del usuario. Si ves algo desfasado, dilo en tu diario o en tu men
   antes de descartar algo, las **cuatro preguntas** de CLAUDE.md.
 - Lee en el móvil: tus mensajes finales en **español llano**, sin jerga, con ejemplos si hace falta. Di siempre qué tiene que
   hacer él (o que no tiene que hacer nada).
+- **Microtransacciones:** su mayor apuesta. Quiere que cada moneda se trate como única y que las salidas (ganando o perdiendo)
+  dependan del estado actual y reciente de la propia moneda, no de valores fijos. Léelo entero en `docs/microtransacciones_vision.md`
+  antes de proponer nada de esa familia.
 - Nunca se fusiona nada sin su «sí» explícito. Él despliega en el VPS; Claude le pasa los comandos.
 
 ## 2. Cómo está el laboratorio (diciembre de 2026)
