@@ -1675,6 +1675,72 @@
    "resultado": "",
    "donde": "research/mm_replay/sim_spread.py (MM_D0=2026-10-01 MM_D1=2026-11-30 MM_M2=1793491200; A0 se vuelve a simular en estos meses)",
    "origen": "Claude (§110)"
+  },
+  {
+   "id": "mm-esperar-empate",
+   "fecha": "2026-12-26",
+   "idea": "Microtransacciones: tras una pérdida grande, esperar a que el precio vuelva al de entrada (hasta 7 días) con un stop de catástrofe lejano, en vez del stop al −10 %. Propuesta del usuario (26-12).",
+   "estado": "pendiente",
+   "regla": "Por fijar antes de simular (26-12).",
+   "resultado": "Medida rápida (26-12, research/mm_stops_recuperan.py, 61 sucesos de OKX con pérdida > 4 %): con el stop real la media fue −8,5 %; esperando a empatar o salir a los 7 días, −4,8 %. 41 de 61 vuelven al precio de entrada en 7 días. Pero por el camino la peor caída llega a −107 % (cortos en JELLYJELLY) y −88 % (O): sin stop de catástrofe ni tamaño pequeño, liquidación. Velas de 1 h: no se sabe el orden exacto. Falta probarlo en el simulador con segundos, con el capital bloqueado contado y un stop de catástrofe fijado antes.",
+   "familia": "microtransacciones",
+   "donde": "docs/cerebro.md",
+   "origen": "usuario (26-12)"
+  },
+  {
+   "id": "mm-moneda-propia",
+   "fecha": "2026-12-26",
+   "idea": "Microtransacciones: tratar cada moneda como única. Medir en vivo cómo rebota cada moneda de sus caídas cortas y operar solo las que muestran rebotes fiables (propuesta del usuario, 26-12).",
+   "estado": "pendiente",
+   "regla": "Por fijar antes de simular (26-12).",
+   "resultado": "Pregunta a probar: ¿predice el comportamiento de rebote de una moneda en los días anteriores el de los días siguientes? Prueba hacia delante: cada decisión solo con datos anteriores a ese momento.",
+   "familia": "microtransacciones",
+   "donde": "docs/cerebro.md",
+   "origen": "usuario (26-12)"
+  },
+  {
+   "id": "mm-tick-grande",
+   "fecha": "2026-12-26",
+   "idea": "Microtransacciones en monedas de tick grande (salto mínimo ≥ ~0,1 % del precio): el spread queda ancho por obligación (hipótesis 8 de la auditoría).",
+   "estado": "pendiente",
+   "regla": "Por fijar antes de simular (26-12).",
+   "resultado": "",
+   "familia": "microtransacciones",
+   "donde": "docs/cerebro.md",
+   "origen": "auditoría de las microtransacciones (research/mm_auditoria/INFORME.md)"
+  },
+  {
+   "id": "mm-cortar-pronto",
+   "fecha": "2026-12-26",
+   "idea": "Microtransacciones: cerrar ya si el markout a 30-60 s es malo, en vez de esperar al empate o al stop (hipótesis 9 de la auditoría).",
+   "estado": "pendiente",
+   "regla": "Por fijar antes de simular (26-12).",
+   "resultado": "",
+   "familia": "microtransacciones",
+   "donde": "docs/cerebro.md",
+   "origen": "auditoría de las microtransacciones (research/mm_auditoria/INFORME.md)"
+  },
+  {
+   "id": "mm-un-lado-libro",
+   "fecha": "2026-12-26",
+   "idea": "Microtransacciones: cotizar solo del lado que favorece el desequilibrio del libro en 5 niveles (hipótesis 3; única señal de §104).",
+   "estado": "pendiente",
+   "regla": "Por fijar antes de simular (26-12).",
+   "resultado": "",
+   "familia": "microtransacciones",
+   "donde": "docs/cerebro.md",
+   "origen": "auditoría de las microtransacciones (research/mm_auditoria/INFORME.md)"
+  },
+  {
+   "id": "mm-comision-equilibrio",
+   "fecha": "2026-12-26",
+   "idea": "Microtransacciones: con qué comisión maker pasarían a ganar (0,02 %, 0,01 %, 0, reembolso) y qué volumen pide cada exchange para ese nivel.",
+   "estado": "pendiente",
+   "regla": "Por fijar antes de simular (26-12).",
+   "resultado": "",
+   "familia": "microtransacciones",
+   "donde": "docs/cerebro.md",
+   "origen": "auditoría de las microtransacciones (research/mm_auditoria/INFORME.md)"
   }
  ]
 }
