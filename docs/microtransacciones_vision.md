@@ -22,14 +22,18 @@ vigilante) lo lee antes de proponer o probar nada en esa familia.
 
 1. **Cada moneda es única.** Tratarlas todas igual es perder: cada una tiene su forma de ganar o de perder. Se analiza el
    **flujo de la propia moneda** (quién compra y quién vende, el libro, cómo se mueve) para decidir cómo actuar en ella.
-2. **Nada de valores fijos para salir.** Ni objetivo fijo, ni stop fijo, ni tiempo fijo. Cada segundo tras entrar se decide
+2. **Cada entrada se piensa, siempre.** Antes de cada operación se decide si entrar o no, con la probabilidad de que la moneda
+   se desplome según cómo se la ha visto hasta ese momento. Haber ganado muchas veces seguidas en una moneda **no** da
+   confianza para seguir entrando sin pensar. Si el riesgo es alto, esa moneda no opera, aunque otras sigan operando (o todas
+   paradas, si ninguna lo merece): depende de cada moneda en ese momento.
+3. **Nada de valores fijos para salir.** Ni objetivo fijo, ni stop fijo, ni tiempo fijo. Cada segundo tras entrar se decide
    seguir o cerrar con el estado de esa moneda **ahora y en los N minutos u horas anteriores**: si sigue empujando a favor, se
    deja correr; si todo apunta a que va a más en contra, se corta pronto; si esa moneda suele rebotar en ese estado, se aguanta.
-3. **Análisis en vivo, 24/7.** No basta con «cómo fue los últimos días»: la IA que algún día opere con dinero real tiene que estar
+4. **Análisis en vivo, 24/7.** No basta con «cómo fue los últimos días»: la IA que algún día opere con dinero real tiene que estar
    mirando cada moneda en directo antes de cada operación y ajustarse a lo que ve, como haría una persona muy experta a mano.
-4. **Entrar donde se ven tramos de oportunidad.** No operar monedas al azar: entrar en las que muestran tramos con alta tasa de
+5. **Entrar donde se ven tramos de oportunidad.** No operar monedas al azar: entrar en las que muestran tramos con alta tasa de
    éxito, salir, analizar y volver a entrar donde se vuelva a ver.
-5. **«Si la gente gana, sabe algo que aún no usamos».** No es solo velocidad. Lo que suele separar a quien gana: control del riesgo
+6. **«Si la gente gana, sabe algo que aún no usamos».** No es solo velocidad. Lo que suele separar a quien gana: control del riesgo
    (operar pequeño, sobrevivir a las colas), selección (solo las situaciones que entiende) y leer el flujo. Hay que llegar ahí.
 
 ## Lo que dicen los datos (para no engañarnos)
@@ -43,6 +47,7 @@ vigilante) lo lee antes de proponer o probar nada en esa familia.
   vuelven al precio de entrada en 7 días. Esperar a empatar (o salir a los 7 días) deja −4,8 % de media frente al −8,5 % del stop.
   El usuario acierta en eso. **Pero** por el camino hay caídas de −107 % (cortos en JELLYJELLY) y −88 % (O): sin tamaño pequeño
   y un stop de catástrofe lejano, eso es liquidación. Una tasa de acierto cercana al 100 % suele ser la señal de ese peligro.
+- **Filtros de entrada probados hasta ahora:** ninguno pasa con reglas generales para todas las monedas (§97: 40 variables, AUC < 0,62; §104: solo 63 golpes en 3.659 entradas, demasiado pocos). Lo único con signo constante es **lo nerviosa que estaba la propia moneda** en las 1-24 h anteriores. Un filtro por moneda y en vivo no se ha probado.
 - La única variable de libro con señal contra los golpes es el **desequilibrio en 5 niveles** (§104). Se graba en vivo desde el
   25-12.
 - Lo que pasó en un periodo no siempre vale para otro (§104: el filtro de verano quitó AKE, la que ganaba en otoño). Por eso
@@ -60,7 +65,7 @@ vigilante) lo lee antes de proponer o probar nada en esa familia.
 
 | id | qué |
 |---|---|
-| `mm-salida-dinamica` | La central: salir según el estado de la moneda (agrupa las tres siguientes) |
+| `mm-salida-dinamica` | La central: decidir **entrar** y **salir** según el estado de la moneda (agrupa las tres siguientes) |
 | `mm-esperar-empate` | Aguantar hasta empatar con stop de catástrofe lejano |
 | `mm-cortar-pronto` | Cerrar ya si los primeros 30-60 s van mal |
 | `mm-moneda-propia` | Cada moneda como única, aprendiendo en vivo cómo rebota |
