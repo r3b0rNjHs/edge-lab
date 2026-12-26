@@ -24,6 +24,7 @@ import traceback
 from collections import defaultdict
 
 BLOCK_S = 0.5
+WARMUP_S = 600  # los primeros 10 min tras arrancar: se cuentan también aparte
 TICK = 0.1
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OWN = (os.path.join(ROOT, "edge_lab") + os.sep, os.path.join(ROOT, "research") + os.sep)
@@ -87,6 +88,10 @@ class LoopWatch:
         st["n"] += 1
         st["secs"] = round(st["secs"] + dur, 2)
         st["max"] = round(max(st["max"], dur), 2)
+        if time.time() - st["since"] < WARMUP_S:  # 26-12: el arranque (cachés y disco en frío) aparte
+            w = st.setdefault("warmup", {"n": 0, "secs": 0.0})
+            w["n"] += 1
+            w["secs"] = round(w["secs"] + dur, 2)
         c = st["culprits"].setdefault(self._cur["who"], [0, 0.0])
         c[0] += 1
         c[1] = round(c[1] + dur, 2)
@@ -119,6 +124,8 @@ class LoopWatch:
         with self._lock:
             st = dict(self.stats)
             st["gc"] = dict(self.stats["gc"])
+            if "warmup" in self.stats:
+                st["warmup"] = dict(self.stats["warmup"])
             # solo las 15 culpables con más segundos, para que la clave no crezca sin fin
             st["culprits"] = dict(sorted(self.stats["culprits"].items(), key=lambda kv: -kv[1][1])[:15])
             self.stats["culprits"] = dict(st["culprits"])
@@ -133,6 +140,11 @@ def summary(st: dict | None, now: float) -> list[str]:
     top = sorted(st["culprits"].items(), key=lambda kv: -kv[1][1])[:5]
     out = [f"Atascos del bucle (> {BLOCK_S:.1f} s): {st['n']} en {hours:.1f} h · {st['secs']:.0f} s en total · "
            f"el peor {st['max']:.1f} s"]
+    w = st.get("warmup")
+    if w and w.get("n"):
+        rest_h = max(hours - WARMUP_S / 3600, 1e-9)
+        out.append(f"  de ellos en el arranque (primeros {WARMUP_S // 60} min): {w['n']} atascos, {w['secs']:.0f} s · "
+                   f"después: {(st['secs'] - w['secs']) / rest_h:.0f} s por hora")
     out += [f"  {who}: {n} veces, {secs:.0f} s" for who, (n, secs) in top]
     g = st.get("gc")
     if g and g.get("n"):

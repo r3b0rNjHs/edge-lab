@@ -28,7 +28,8 @@ def test_block_counted_once_with_duration_and_culprit(tmp_path):
     w.save()
     st = led.kv_get("loop.blocks")
     lines = summary(st, st["since"] + 3600)
-    assert "1 en 1.0 h" in lines[0] and len(lines) == 2
+    assert "1 en 1.0 h" in lines[0] and len(lines) == 3
+    assert "arranque" in lines[1] and st["warmup"]["n"] == 1   # nada más arrancar: cuenta también como arranque
     assert summary(None, 0) == []
 
 
