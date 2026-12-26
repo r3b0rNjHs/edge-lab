@@ -143,7 +143,7 @@ def coin_series(data: Path, inst: str, days: list[date], T0: int):
     return dict(bid=bid, ask=ask, bsz=bsz, asz=asz, buy=buy, sell=sell, ntr=ntr, tick=tick)
 
 
-def build_coin(data: Path, inst: str, days, T0, ext, acc):
+def build_coin(data: Path, inst: str, days, T0, ext, acc, all_points: bool = False):
     s = coin_series(data, inst, days, T0)
     if s is None:
         return None
@@ -200,6 +200,8 @@ def build_coin(data: Path, inst: str, days, T0, ext, acc):
     # rejilla de muestras
     g = np.arange(0, N, STEP)
     cand = (inner[g] >= MIN_INNER) & (vol[g] >= MIN_VOL) & np.isfinite(mid[g]) & (g + H < N)
+    if all_points:  # fase B: puntuar todos los momentos (también dentro de una posición), sin etiqueta
+        cand = np.isfinite(mid[g])
     # carácter de la moneda (con olvido, solo etiquetas ya cerradas): tasa de golpes y tasa de rebote
     known = np.isfinite(mid[g]) & (g + H < N)
     ch = {}

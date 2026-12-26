@@ -1,0 +1,254 @@
+"""mm-salida-dinamica, FASE B (regla fijada en research/ideas.json el 26-12, commit 4ecad41).
+
+La puntuación de peligro de la fase A dentro del simulador de las microtransacciones, contra A0 (= v13):
+  B1  puerta: no cotiza el lado con p ≥ u1
+  B2  B1 + tamaño a la mitad con u2 ≤ p < u1
+  B3  B2 + salida: dentro, si la p de su lado ≥ u3, cierra a mercado; stop de catástrofe al 30 % y máximo de 24 h
+  B4  B3 + freno por moneda: 2 golpes (pérdida > 2 %) en 24 h entrando con p < u2 → esa moneda 24 h fuera
+
+  score  <data> <ext.pkl> <d0> <d1> <dir_fase_a> <modelo.txt> <desde> <out>
+         puntúa cada 20 s todas las monedas que alguna vez fueron candidatas (desde = primer día que se guarda)
+  sim    <data> <ext.pkl> <ct.json> <specs.json> <scores> <d0> <d1> <m2> <variante> <u1> <u2> <u3> <out.pkl>
+"""
+from __future__ import annotations
+
+import json
+import math
+import pickle
+import sys
+from dataclasses import replace
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "mm_replay"))
+import fase_a as A  # noqa: E402
+
+STEP = A.STEP
+
+
+def rows(z: dict, th, T0: int, side: int) -> np.ndarray:
+    idx = z["t"] - T0
+    sg = float(side)
+    c = {}
+    for k in A.DIRECTIONAL:
+        c[k] = z[k] * sg
+    for k in A.SYMMETRIC:
+        c[k] = z[k]
+    c["m_ret300"] = th["m_ret300"][idx] * sg
+    c["m_big"] = th["m_big"][idx]
+    c["m_drop"] = (th["m_drop"] if side == 1 else th["m_jump"])[idx]
+    c["m_jump"] = (th["m_jump"] if side == 1 else th["m_drop"])[idx]
+    c["ch_golpe"] = z["ch_golpe_b"] if side == 1 else z["ch_golpe_s"]
+    c["ch_rebote"] = z["ch_rebote_b"] if side == 1 else z["ch_rebote_s"]
+    c["hour"] = ((z["t"] % 86400) // 3600).astype(np.float32)
+    c["side"] = np.full(len(idx), side, np.float32)
+    return np.column_stack([np.asarray(c[k], np.float32) for k in A.FEATS])
+
+
+def score(data, ext_path, d0, d1, fase_dir, model_path, since, out):
+    import lightgbm as lgb
+    data, fase_dir, out = Path(data), Path(fase_dir), Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    d0, d1, since = date.fromisoformat(d0), date.fromisoformat(d1), date.fromisoformat(since)
+    days = [d0 + timedelta(days=i) for i in range((d1 - d0).days + 1)]
+    T0 = int(datetime(d0.year, d0.month, d0.day, tzinfo=timezone.utc).timestamp())
+    t_since = int(datetime(since.year, since.month, since.day, tzinfo=timezone.utc).timestamp())
+    th = np.load(fase_dir / "thermo.npz")
+    assert int(th["T0"]) == T0, "el termómetro debe empezar el mismo día"
+    th = {k: th[k] for k in th.files}
+    ext = pickle.load(open(ext_path, "rb"))
+    booster = lgb.Booster(model_file=str(model_path))
+    insts = sorted(f.stem for f in (fase_dir / "coins").glob("*.npz")
+                   if len(np.load(f)["t"]) and int(np.load(f)["t"].max()) >= t_since)
+    N = len(days) * 86400
+    acc = {k: np.zeros(N, np.int32) for k in ("n", "big", "drop", "jump")}
+    acc["sum300"] = np.zeros(N)
+    for inst in insts:
+        o = out / f"{inst}.npz"
+        if o.exists():
+            continue
+        z = A.build_coin(data, inst, days, T0, ext, acc, all_points=True)
+        if z is None:
+            continue
+        keep = z["t"] >= t_since
+        z = {k: v[keep] for k, v in z.items()}
+        if not len(z["t"]):
+            continue
+        pb = booster.predict(rows(z, th, T0, 1)).astype(np.float32)
+        ps = booster.predict(rows(z, th, T0, -1)).astype(np.float32)
+        np.savez(o, t=z["t"], pb=pb, ps=ps)
+        print(f"{inst} {len(pb)} puntos · p media {pb.mean():.3f} {ps.mean():.3f}", file=sys.stderr, flush=True)
+
+
+# --- simulador ----------------------------------------------------------------------------------------------------
+def day_arrays(scores: Path, inst: str, t0: int, cache: dict):
+    """(p_compra, p_venta) por segundo del día que empieza en t0; cada punto vale para sus 20 s; NaN sin dato."""
+    if inst not in cache:
+        f = scores / f"{inst}.npz"
+        cache[inst] = np.load(f) if f.exists() else None
+    z = cache[inst]
+    if z is None:
+        return None
+    t = z["t"]
+    a, b = np.searchsorted(t, t0), np.searchsorted(t, t0 + 86400)
+    if a == b:
+        return None
+    pb = np.full(86400, np.nan, np.float32)
+    ps = np.full(86400, np.nan, np.float32)
+    for k in range(STEP):  # cada punto cubre [t, t+20)
+        s = t[a:b] - t0 + k
+        ok = s < 86400
+        pb[s[ok]] = z["pb"][a:b][ok]
+        ps[s[ok]] = z["ps"][a:b][ok]
+    return pb, ps
+
+
+def make_sim_class(mr):
+    class SimDyn(mr.Sim):
+        variant = "A0"
+        u1 = u2 = u3 = None
+
+        def _p(self, inst, li, side):
+            g = self.gate.get(inst)
+            if g is None or not (0 <= li < len(g[0])):
+                return math.nan
+            v = (g[0] if side == "buy" else g[1])[li]
+            return float(v)
+
+        def _quote_flat(self, inst, d, i, now, orders):
+            self._cur = (inst, i)
+            return super()._quote_flat(inst, d, i, now, orders)
+
+        def lot_usd(self, inst):
+            lot = super().lot_usd(inst)
+            if self.variant in ("B2", "B3", "B4") and getattr(self, "_cur", (None,))[0] == inst:
+                i = self._cur[1]
+                p = max(self._p(inst, i, "buy"), self._p(inst, i, "sell"))
+                if p == p and self.u2 <= p < self.u1:
+                    lot *= 0.5
+            return lot
+
+        def _manage(self, inst, d, i, now, orders):
+            if self.variant in ("B3", "B4"):
+                side = "buy" if self.pos[inst] > 0 else "sell"
+                p = self._p(inst, i, side)
+                if p == p and p >= self.u3:
+                    bid, ask = d.bid[i], d.ask[i]
+                    self._taker_close(inst, bid, ask, now, "peligro")
+                    return
+            return super()._manage(inst, d, i, now, orders)
+
+        def _apply(self, inst, o, side, ts, qty):
+            flat = self.pos.get(inst, 0.0) == 0
+            super()._apply(inst, o, side, ts, qty)
+            if flat and inst in self.inv:
+                li = int(ts - self.ds.t0)
+                self.inv[inst]["p0"] = self._p(inst, li, side)
+
+        def _close_trip(self, inst, px, ts, fee, how):
+            p0 = self.inv.get(inst, {}).get("p0", math.nan)
+            super()._close_trip(inst, px, ts, fee, how)
+            t = self.res.trips[-1]
+            t["p0"] = p0
+            if self.variant == "B4" and t["net_ret"] < -0.02 and p0 == p0 and p0 < self.u2:
+                h = self.__dict__.setdefault("_hits", {}).setdefault(inst, [])
+                h.append(ts)
+                h[:] = [x for x in h if ts - x <= 86400]
+                if len(h) >= 2:
+                    self.cooldown[inst] = max(self.cooldown.get(inst, 0.0), ts + 86400)
+                    h.clear()
+    return SimDyn
+
+
+def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2, u3, out_pkl):
+    import os
+    os.environ["MM_D0"], os.environ["MM_D1"], os.environ["MM_M2"] = d0, d1, str(m2)
+    import mm_replay as mr
+    import sim_ampliar as sa
+    SimDyn = make_sim_class(mr)
+    u1, u2, u3 = float(u1), float(u2), float(u3)
+    pol = replace(sa.A0, name=f"{variant}")
+    if variant in ("B1", "B2", "B3", "B4"):
+        pol = replace(pol, gate_thr=u1)
+    if variant in ("B3", "B4"):
+        pol = replace(pol, stop_bp=3000.0, max_hold_secs=86400.0)
+    specs = mr.load_specs(Path(specs_path))
+    ctd = json.load(open(ct_path))
+    ext = pickle.load(open(ext_path, "rb"))
+    ext = {k: (v[0], None, None, v[3]) for k, v in ext.items()}
+    scores = Path(scores)
+    cache = {}
+    sims = {}
+    day = date.fromisoformat(d0)
+    end = date.fromisoformat(d1)
+    while day <= end:
+        ds, _ = sa.load_day(Path(data), day, specs, ctd)
+        gates = {}
+        for inst in ds.insts:
+            g = day_arrays(scores, inst, ds.t0, cache)
+            if g is not None:
+                gates[inst] = g
+        for ph in sa.PHASES:
+            p = replace(pol, scan_phase=ph)
+            sh = sims.get(sa.PHASES[0]) if ph != sa.PHASES[0] else None
+            if ph not in sims:
+                s = SimDyn(ds, p, ext=ext, vol_from_ext=True, share=sh)
+                s.variant, s.u1, s.u2, s.u3 = variant, u1, u2, u3
+                sims[ph] = s
+            else:
+                sims[ph].set_dataset(ds, share=sh)
+            sims[ph].gate = gates
+            sims[ph].run()
+        print(f"{variant} {day} operaciones {[len(s.res.trips) for s in sims.values()]}", file=sys.stderr, flush=True)
+        day += timedelta(days=1)
+        for s in sims.values():
+            s.ds = None
+            for k in ("_mid", "_sig", "_rng", "_flow"):
+                s.__dict__.pop(k, None)
+        del ds
+    out = {ph: [(t["entry_ts"], t["net_ret"], t["fees"] / t["notional"], t["how"], t["inst"], t["pnl_usd"],
+                 t["exit_ts"] - t["entry_ts"], t.get("p0", math.nan)) for t in s.res.trips] for ph, s in sims.items()}
+    pickle.dump((variant, out, [], {ph: s.res.equity_end for ph, s in sims.items()}), open(out_pkl, "wb"))
+
+
+def summary(pkls, m2):
+    m2 = int(m2)
+    res = {}
+    for f in pkls:
+        name, out, _, eq = pickle.load(open(f, "rb"))
+        allt = [t for ph in out for t in out[ph]]
+        nph = len(out)
+        r = {}
+        for lab, sel in (("m1", lambda t: t[0] < m2), ("m2", lambda t: t[0] >= m2)):
+            ts = [t for t in allt if sel(t)]
+            r[lab] = dict(n=len(ts) / nph, mean=float(np.mean([t[1] for t in ts])) if ts else 0.0,
+                          usd=sum(t[5] for t in ts) / nph, golpes=sum(t[1] < -0.02 for t in ts) / nph,
+                          peligro=sum(t[3] == "taker-peligro" for t in ts) / nph)
+        days = {}
+        for t in allt:
+            d = int(t[0] // 86400)
+            days[d] = days.get(d, 0.0) + t[5] / nph
+        v = np.array(list(days.values()))
+        r["t_dia"] = float(v.mean() / (v.std(ddof=1) / math.sqrt(len(v)))) if len(v) > 2 and v.std() > 0 else 0.0
+        r["usd"] = r["m1"]["usd"] + r["m2"]["usd"]
+        res[Path(f).stem] = r
+    return res
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1]
+    if cmd == "score":
+        score(*sys.argv[2:10])
+    elif cmd == "sim":
+        sim(*sys.argv[2:15])
+    elif cmd == "summary":
+        r = summary(sys.argv[3:], sys.argv[2])
+        for k, v in sorted(r.items(), key=lambda x: -x[1]["usd"]):
+            print(f"{k:28s} $ {v['usd']:+7.2f} · mes1 {v['m1']['n']:5.0f} ops {v['m1']['mean']*100:+.3f}% {v['m1']['usd']:+6.2f}$ "
+                  f"golpes {v['m1']['golpes']:4.1f} · mes2 {v['m2']['n']:5.0f} ops {v['m2']['mean']*100:+.3f}% "
+                  f"{v['m2']['usd']:+6.2f}$ golpes {v['m2']['golpes']:4.1f} · peligro {v['m1']['peligro']+v['m2']['peligro']:4.1f} "
+                  f"· t {v['t_dia']:+.2f}")
