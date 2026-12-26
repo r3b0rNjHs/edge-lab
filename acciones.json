@@ -1196,6 +1196,15 @@
       "accion": "apuntar",
       "objetivo": "laboratorio",
       "motivo": "Lectura de atascos del 26-12 a las 16:16 UTC (sigue a a133), tras el reinicio de las 14:02: 110 atascos y 88 s parados en 2,2 h, unos 40 s por hora. Baja de los 68 de a133 y queda por debajo del límite de 60; el peor, de 2,3 s. Lo que más pesa: ledger.equity_series desde equity_first_ts (16 veces, 23 s), dashboard._clean (25, 15 s) y ledger.round_trips (6, 8 s). Son solo 2 horas: confirmar con una lectura más larga. No consta que influyeran en la pérdida de STRN."
+    },
+    {
+      "id": "a140",
+      "ts": "2026-12-26T16:22:53Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10_xp",
+      "moneda": "HOME-USD_UM_XPERP-310808",
+      "horas": 24,
+      "motivo": "HOME está subiendo ahora mismo (cerca de un +3 % en unos 10 minutos y un +9 % desde el mínimo de las 14:55 UTC) y el stop de un corto se ejecutó a -8,1 %, cuando los aciertos suelen dejar entre un +0,1 y un +0,2 %. Es el cuarto golpe así en HOME en cinco días (22, 23, 25 y 26-12), unas 6 h después de acabar la pausa anterior (a127), y es la moneda en la que más pierde esta variante en 7 días (-8,96 € en 269 operaciones): 24 h sin abrir en ella. Solo en esta, la única que la ha operado en 24 h."
     }
   ]
 }
