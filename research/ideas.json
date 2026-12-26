@@ -1786,10 +1786,10 @@
    "donde": "research/mm_dinamica/",
    "origen": "§111 y §113",
    "idea": "El modelo de §111 prevé bien cuánto se va a mover una moneda en los próximos 10 min (AUC 0,80), aunque no hacia dónde. ¿Sirve para una estrategia de volatilidad (por ejemplo, una orquilla de compra y venta lejos solo cuando se prevé mucho movimiento, o evitar entrar cuando se prevé calma)?",
-   "estado": "pendiente",
-   "regla": "Por fijar.",
+   "estado": "probando",
+   "regla": "Fijada el 26-12 antes de mirar. Aviso = la probabilidad de golpe del modelo de §111 (el mayor de los dos lados) ≥ 0,375 (q95 de septiembre) en un punto de 20 s. Tras el aviso, si en los 600 s siguientes el medio se mueve ±0,5 %, se entra a mercado en esa dirección (compra al ask / venta al bid, taker 0,05 %). Salida: objetivo +1,5 % con límite (maker 0,02 %, se llena si el bid lo pasa; en corto el ask), stop −0,75 % o 600 s, a mercado. Una abierta por moneda. Modelo de agosto para septiembre; modelo de agosto-septiembre para octubre-noviembre (mismo umbral). Pasa si: (1) media por operación > 0 con comisiones ×1,5 en septiembre, octubre y noviembre, (2) t por días ≥ 2,6 en octubre-noviembre, (3) ≥ 100 operaciones al mes y (4) sin la moneda que más opera sigue > 0. Nada se elige a la vista: es una sola prueba.",
    "resultado": "",
-   "siguiente": "Por hacer ahora (Claude, modo automático 26-12): estrategia de volatilidad con el modelo de §111."
+   "siguiente": "Por hacer ahora (Claude, 26-12)."
   },
   {
    "id": "mm-v14-papel",
