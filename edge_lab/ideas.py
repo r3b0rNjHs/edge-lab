@@ -26,6 +26,9 @@ def validate(ideas: list[dict]) -> list[str]:
             errs.append(f"{i.get('id')}: estado desconocido {i.get('estado')!r}")
         if i.get("version") and not i.get("base"):
             errs.append(f"{i.get('id')}: tiene version pero no base (la estrategia de la que sale)")
+        if i.get("estado") in ("pendiente", "probando", "reabierta") and not i.get("siguiente"):
+            # 26-12-2026 (petición del usuario): lo abierto tiene que decir qué falta y cuándo, para que no parezca olvidado
+            errs.append(f"{i.get('id')}: abierta sin «siguiente» (qué falta y cuándo)")
         if i.get("id") in seen:
             errs.append(f"{i.get('id')}: repetida")
         seen.add(i.get("id"))

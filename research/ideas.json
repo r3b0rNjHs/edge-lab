@@ -329,7 +329,8 @@
    "estado": "probando",
    "resultado": "§67 (22-12): con una semana de libro, ningún modelo anuncia las entradas tóxicas (AUC ≈ 0,5). La prueba que cuenta es la del 06-01, con la grabadora ampliada (~20 días); desde el 26-12 también con el libro en 5 niveles (§104).",
    "donde": "research/brain_build.py grabadora · research/brain_train.py --fuente grabadora",
-   "origen": "conversación"
+   "origen": "conversación",
+   "siguiente": "Medidor en marcha; revisión del cerebro el 06-01-2027."
   },
   {
    "id": "brain-shadow",
@@ -340,7 +341,8 @@
    "estado": "probando",
    "resultado": "Revisión el 14-01-2027",
    "donde": "python -m edge_lab cerebro sombra",
-   "origen": "conversación"
+   "origen": "conversación",
+   "siguiente": "Medidor en marcha; revisión del cerebro a la sombra el 14-01-2027."
   },
   {
    "id": "news",
@@ -351,7 +353,8 @@
    "estado": "probando",
    "resultado": "Revisión el 15-01-2027",
    "donde": "research/news_study.py",
-   "origen": "conversación"
+   "origen": "conversación",
+   "siguiente": "Medidor en marcha (H1-H4 fijadas); revisar cuando haya ≥ 30 sucesos por hipótesis."
   },
   {
    "id": "liquidations",
@@ -362,7 +365,8 @@
    "estado": "probando",
    "resultado": "Revisión el 15-01-2027",
    "donde": "python -m edge_lab liquidations",
-   "origen": "conversación"
+   "origen": "conversación",
+   "siguiente": "Grabando liquidaciones desde el 14-12; se usa en §100 (ventas forzadas)."
   },
   {
    "id": "mm-v11-v12",
@@ -406,7 +410,8 @@
    "estado": "pendiente",
    "resultado": "Repasado el 22-12: de 140 mercados xyz, los de ≥ 1 M$/día que no están en el escáner son (a) equivalentes ya cubiertos (XYZ100, SP500, oro, plata, petróleo, gas, cobre, JPY, EUR, JP225), (b) empresas con < 3 años de bolsa o que no cotizan (CRWV, CRCL, SNDK, KIOXIA, NBIS, SPCX, ANT, ZHIPU, UNITREE, CXMT, MINIMAX…) o (c) solo dos con historia larga (TWST, GigaDevice 603986.SS). No compensa una ronda para dos. Repetir el 01-03-2027 junto con la ronda 6, o antes si hay ≥ 5 mercados nuevos con ≥ 5 años de historia.",
    "donde": "research/scanner/",
-   "origen": "conversación"
+   "origen": "conversación",
+   "siguiente": "Esperando: repetir el repaso de mercados de Hyperliquid el 01-03-2027 (ronda 6)."
   },
   {
    "id": "hl-funding-carry",
@@ -428,7 +433,8 @@
    "estado": "pendiente",
    "resultado": "Parte del investigador (docs/investigador.md)",
    "donde": "docs/investigador.md",
-   "origen": "conversación"
+   "origen": "conversación",
+   "siguiente": "Sin fecha: el investigador no etiqueta titulares todavía; se retoma si las noticias (idea news, en prueba) dan señal."
   },
   {
    "id": "mm-v4-stop-intermedio",
@@ -705,7 +711,8 @@
    "idea": "Cobrar el funding de xyz:JPY / xyz:EUR (3-6 % al año) cubriendo el cambio con el par contrario en futuros del CME o en un bróker (Interactive Brokers).",
    "regla": "Pendiente de fijar cuando haya cuenta de papel de Interactive Brokers (ROADMAP: pendiente de construir n.º 3).",
    "estado": "pendiente",
-   "resultado": null
+   "resultado": null,
+   "siguiente": "Esperando: hace falta una cuenta de papel de Interactive Brokers para cubrir el cambio."
   },
   {
    "id": "mm-xperps",
@@ -716,7 +723,8 @@
    "estado": "probando",
    "resultado": "Medidor de spreads de las X-Perps en marcha desde el 18-12 (tabla xperp_spread). Revisión el 28-12 con la regla fijada.",
    "donde": null,
-   "origen": "palanca 1e (18-12)"
+   "origen": "palanca 1e (18-12)",
+   "siguiente": "Medidor en marcha; revisión de los spreads de las X-Perps el 28-12-2026."
   },
   {
    "id": "ibs-xperps",
@@ -1003,7 +1011,8 @@
    "regla": "Solo hacia delante (22-12, antes de ver ningún suceso nuevo): variante s013 del genoma, fuente upbit con tipo_upbit «riesgo» (avisos y lista de mercados), largo en OKX, entrada_h 1, plazo_h 23 (de la segunda hora a las 24 h), stop de catástrofe 30 %, máx. 5 abiertas. Gemela contraria de s009 (corto 0→24 h): las dos ven los mismos sucesos. Revisión con ≥ 30 sucesos (contados por días): pasa si media neta > 0 con comisiones ×1 y ×2, t ≥ 2 y mediana > 0.",
    "donde": "genoma s013",
    "estado": "probando",
-   "resultado": "En papel hacia delante desde el 22-12 (s013)."
+   "resultado": "En papel hacia delante desde el 22-12 (s013).",
+   "siguiente": "En papel (s013); revisión con los avisos de Corea el 13-01-2027."
   },
   {
    "id": "mm-v10-tope",
@@ -1047,7 +1056,8 @@
    "regla": "Fijada el 21-12-2026 antes de medir nada. Medidor aparte (edge_lab/upbit_watch.py) que sondea la API de avisos de Upbit con ritmo adaptativo (empieza cada 60 s; si Upbit responde 429, dobla la espera hasta 10 min; tras 1 h sin 429 baja 10 s, mínimo 20 s) y apunta por aviso nuevo de alta o de riesgo: hora de publicación (first_listed_at), hora en que lo ve, latencia, y el precio medio del perpetuo de Hyperliquid (si existe) al verlo y a +1, +5 y +15 min. Revisión con ≥ 30 avisos con moneda (alta o riesgo): ES OPERABLE si la mediana de la latencia es ≤ 60 s y el 70 % o más está por debajo de 90 s, con un 429 en menos del 5 % de las lecturas. Si es operable, se fija entonces la regla de una variante en papel de «primer minuto» (§56: el golpe dura 1-2 min). Si no, se apunta la latencia real como límite del VPS y se descarta la vía de segundos (con las cuatro preguntas). · CAMBIO del 21-12 (noche), con 0 avisos medidos: el medidor activo recibió 3 respuestas 429 en 4 lecturas y el lector de sucesos se frenó 37 veces; una segunda lectura desde la misma IP perjudica a las variantes en papel. Ahora es PASIVO: lo alimenta EventHub (lectura cada 120 s) y mide nuestra latencia real de hoy, el precio de Hyperliquid a 0/+1/+5/+15 min y cuántas lecturas del lector de sucesos reciben 429. Criterio de revisión sin cambios (≥ 30 avisos; mediana ≤ 60 s y 70 % ≤ 90 s, < 5 % de 429). Con lecturas cada 2 min lo esperable es que no se cumpla: entonces la vía de segundos queda descartada desde este VPS salvo un canal más rápido (websocket oficial o servidor en Asia), con las cuatro preguntas. Informativo y útil por sí solo: si más del 5 % de las lecturas reciben 429, las variantes de Upbit (s002, s008, s009, s010) pierden avisos y hay que mirarlo.",
    "donde": "edge_lab/upbit_watch.py (kv upbit.latency)",
    "estado": "probando",
-   "resultado": "Medidor de latencia en marcha desde el 21-12 (kv upbit.latency). Revisión el 15-02 con la regla fijada."
+   "resultado": "Medidor de latencia en marcha desde el 21-12 (kv upbit.latency). Revisión el 15-02 con la regla fijada.",
+   "siguiente": "Medidor en marcha; revisión de la latencia el 15-02-2027."
   },
   {
    "id": "funding-extremo-stop",
@@ -1190,7 +1200,8 @@
    "regla": "Hacia delante, sin tocar: suceso y prima igual que en §73 (cierre de Bithumb a las 15:00 UTC, precio del perpetuo con volumen). Corto en el perpetuo de las 16:00 UTC a las 16:00 de tres días después, coste 13 pb (×1) y 26 pb (×2). Revisión con ≥ 30 sucesos: pasa si media neta > 0 con ×1 y ×2, t ≥ 2 y mediana > 0. Para grabarlo hace falta que korea.py guarde la prima diaria por moneda (o una fuente «prima» en la plantilla de sucesos). Montado el 22-12 (antes de ver ningún suceso en vivo): korea.py guarda la prima diaria (kv korea.prima) y la fuente «prima» de la plantilla avisa del subidón. Una diferencia con §73, decidida ahora y anotada: el precio mundial es el último del perpetuo de OKX (con volumen en 24 h), no el cierre de Binance, porque es donde opera la variante. Variante s012: corto, entrada_h 1, plazo_h 72, stop 30 %, OKX. Corrección de calidad de datos (23-12, sin cambiar la idea): las primas de más de ±50 % se descartan (otra moneda con el mismo nombre en OKX, como QNT). En el historial de §73, quitar esos casos deja el corto 72 h en validación en +3,67 % (t 1,99, n 42) frente a +3,64 % (t 2,14, n 52).",
    "estado": "probando",
    "resultado": "En papel hacia delante desde el 22-12 (s012). Revisión con ≥ 30 sucesos.",
-   "donde": "edge_lab/korea.py (refresh_prima) · edge_lab/events.py (fuente prima) · genoma s012"
+   "donde": "edge_lab/korea.py (refresh_prima) · edge_lab/events.py (fuente prima) · genoma s012",
+   "siguiente": "En papel (s012); revisión con ≥ 30 sucesos."
   },
   {
    "id": "mm-filtro-corea",
@@ -1223,7 +1234,8 @@
    "regla": "Hacia delante, sin tocar: prima igual que en §75 pero con los precios en vivo (último de Coinbase en USD y último del perpetuo de OKX con volumen, foto diaria al primer minuto después de las 00:00 UTC). Suceso: ≥ +5 % con la foto del día anterior < +2 %, uno por moneda cada 7 días. Corto en OKX de la entrada (1 h después de la foto) a las 24 h, stop de catástrofe 30 %, coste 13 pb (×1) y 26 pb (×2). Revisión con ≥ 30 sucesos contados por días: pasa si media neta > 0 con ×1 y ×2, t ≥ 2 y mediana > 0. Días con ≥ 10 sucesos a la vez (desplome con precios descolocados) cuentan como uno y se anotan aparte. Montado el 23-12 (antes de ver ningún suceso en vivo): korea.py graba coinbase.prima y la fuente «prima» con plaza «coinbase» avisa del subidón; mismo filtro de ±50 % (en el historial de §75 ninguna prima real pasó del 49 %). Variante s015: corto, entrada_h 1, plazo_h 24, stop 30 %, OKX.",
    "estado": "probando",
    "resultado": "En papel hacia delante desde el 23-12 (s015). Revisión con ≥ 30 sucesos contados por días.",
-   "donde": "edge_lab/korea.py (coinbase.prima) · edge_lab/events.py (plaza coinbase) · genoma s015"
+   "donde": "edge_lab/korea.py (coinbase.prima) · edge_lab/events.py (plaza coinbase) · genoma s015",
+   "siguiente": "En papel (s015 y s017); revisión con ≥ 30 sucesos."
   },
   {
    "id": "prima-turquia-subidon",
@@ -1333,7 +1345,8 @@
    "regla": "Fijada el 23-12-2026, antes de mirar. Con los sucesos cerrados en papel de s010, s011, s012 y s015 juntos, cuando haya ≥ 60 y al menos 20 con perpetuo joven. Joven = menos de 90 días entre el estreno del perpetuo en OKX (listTime de su API de instrumentos) y la entrada. PASA si la media neta por suceso de los jóvenes es menor que la del resto en las dos mitades por fecha, con t ≥ 2 en la diferencia, y si quitar los jóvenes mejora también la suma de resultados, no solo la media. Si pasa, sale una variante nueva sin monedas jóvenes; las que están en marcha no se tocan. Se cuenta como hermana de posicion-filtro-euforia y corea-control-subida: tres filtros sobre los mismos sucesos, así que con t < 2,4 queda en indicio.",
    "estado": "pendiente",
    "resultado": "",
-   "donde": ""
+   "donde": "",
+   "siguiente": "Esperando datos: cuando s010, s011, s012 y s015 sumen ≥ 60 sucesos (regla ya fijada)."
   },
   {
    "id": "funding-extremo-binance",
@@ -1399,7 +1412,8 @@
    "regla": "Fijada el 23-12-2026, antes de mirar. Con los sucesos cerrados en papel de s010, s011, s012 y s015 juntos, cuando haya ≥ 60. Dato: ratio largo/corto de cuentas de OKX de la moneda (API rubik, long-short-account-ratio-contract) del último día UTC cerrado antes de la entrada, dividido por su mediana de los 30 días anteriores. Dos grupos por la mediana de ese cociente entre los sucesos. PASA si la media neta por suceso del grupo alto supera a la del bajo en las dos mitades por fecha, con t ≥ 2 en la diferencia por días, y el grupo alto es > 0 con costes ×2. No cambia las variantes en marcha.",
    "donde": "—",
    "estado": "pendiente",
-   "resultado": null
+   "resultado": null,
+   "siguiente": "Esperando datos: a la vez que edad-filtro-cortos (≥ 60 sucesos); las gemelas s016 y s017 ya están en papel."
   },
   {
    "id": "lp-dolares",
@@ -1553,7 +1567,8 @@
    "estado": "pendiente",
    "resultado": null,
    "donde": null,
-   "origen": "investigador"
+   "origen": "investigador",
+   "siguiente": "Esperando datos: solo vale con sucesos desde el 01-12-2026 (regla ya fijada); mirar cuando haya ≥ 30."
   },
   {
    "id": "cesta-baja-volatilidad",
@@ -1691,9 +1706,9 @@
    "id": "mm-moneda-propia",
    "fecha": "2026-12-26",
    "idea": "Microtransacciones: tratar cada moneda como única. Medir en vivo cómo rebota cada moneda de sus caídas cortas y operar solo las que muestran rebotes fiables (propuesta del usuario, 26-12).",
-   "estado": "pendiente",
+   "estado": "probada",
    "regla": "Por fijar antes de simular (26-12).",
-   "resultado": "Pregunta a probar: ¿predice el comportamiento de rebote de una moneda en los días anteriores el de los días siguientes? Prueba hacia delante: cada decisión solo con datos anteriores a ese momento.",
+   "resultado": "Pregunta a probar: ¿predice el comportamiento de rebote de una moneda en los días anteriores el de los días siguientes? Prueba hacia delante: cada decisión solo con datos anteriores a ese momento. Probada el 26-12 (§123-§124): el carácter propio de cada moneda sí ayuda a prever si una caída vuelve (AUC 0,64, con el rango de 24 h), pero operar solo las que vuelven no paga (§124) y cortar las que no vuelven empeora la v14 (§123). Sigue en mm-tamano-vuelta.",
    "familia": "microtransacciones",
    "donde": "docs/cerebro.md",
    "origen": "usuario (26-12)"
@@ -1707,7 +1722,8 @@
    "resultado": "",
    "familia": "microtransacciones",
    "donde": "docs/cerebro.md",
-   "origen": "auditoría de las microtransacciones (research/mm_auditoria/INFORME.md)"
+   "origen": "auditoría de las microtransacciones (research/mm_auditoria/INFORME.md)",
+   "siguiente": "Por hacer ahora (Claude, modo automático 26-12): simular con el historial de agosto a noviembre."
   },
   {
    "id": "mm-cortar-pronto",
@@ -1724,9 +1740,9 @@
    "id": "mm-un-lado-libro",
    "fecha": "2026-12-26",
    "idea": "Microtransacciones: cotizar solo del lado que favorece el desequilibrio del libro en 5 niveles (hipótesis 3; única señal de §104).",
-   "estado": "pendiente",
+   "estado": "probada",
    "regla": "Por fijar antes de simular (26-12).",
-   "resultado": "Debilitada por la fase A de mm-salida-dinamica (26-12): con el mejor nivel del libro y 30 variables, el lado del golpe se acierta el 52 % de las veces. Queda por probar el libro de 5 niveles, que no está en los datos de agosto-septiembre. Corregido por §122 (26-12): a 10 s el mejor nivel del libro acierta la dirección el 55,3 % (se apaga a 51-52 % en 5-10 min). La señal existe en segundos; no salva las pérdidas de horas. Repetir con 5 niveles (mm-libro5-segundos).",
+   "resultado": "Debilitada por la fase A de mm-salida-dinamica (26-12): con el mejor nivel del libro y 30 variables, el lado del golpe se acierta el 52 % de las veces. Queda por probar el libro de 5 niveles, que no está en los datos de agosto-septiembre. Corregido por §122 (26-12): a 10 s el mejor nivel del libro acierta la dirección el 55,3 % (se apaga a 51-52 % en 5-10 min). La señal existe en segundos; no salva las pérdidas de horas. Repetir con 5 niveles (mm-libro5-segundos). Cerrada el 26-12: cotizar de un lado con el mejor nivel empeora la v10 (§98) y la señal del libro solo dura segundos (§122). Sigue con 5 niveles en mm-libro5-segundos.",
    "familia": "microtransacciones",
    "donde": "docs/cerebro.md",
    "origen": "auditoría de las microtransacciones (research/mm_auditoria/INFORME.md)"
@@ -1773,7 +1789,8 @@
    "idea": "El modelo de §111 prevé bien cuánto se va a mover una moneda en los próximos 10 min (AUC 0,80), aunque no hacia dónde. ¿Sirve para una estrategia de volatilidad (por ejemplo, una orquilla de compra y venta lejos solo cuando se prevé mucho movimiento, o evitar entrar cuando se prevé calma)?",
    "estado": "pendiente",
    "regla": "Por fijar.",
-   "resultado": ""
+   "resultado": "",
+   "siguiente": "Por hacer ahora (Claude, modo automático 26-12): estrategia de volatilidad con el modelo de §111."
   },
   {
    "id": "mm-v14-papel",
@@ -1806,7 +1823,8 @@
    "idea": "Con el libro de 5 niveles de la grabadora propia (desde el 25-12): ¿cuánto acierta la dirección a 10-60 s, y sirve para quitar la orden del lado amenazado en los primeros segundos (llenados tóxicos) en la v14?",
    "estado": "pendiente",
    "regla": "Por fijar cuando haya ≥ 3 semanas grabadas (mediados de enero).",
-   "resultado": ""
+   "resultado": "",
+   "siguiente": "Esperando datos: ≥ 3 semanas de libro en 5 niveles (grabado desde el 25-12) → mediados de enero."
   },
   {
    "id": "reversion-caidas-vuelta",
@@ -1828,7 +1846,8 @@
    "idea": "En la v14, tamaño según la probabilidad de volver de la moneda (§123): menos capital donde vuelve poco, en vez de cortar.",
    "estado": "pendiente",
    "regla": "Por fijar antes de simular.",
-   "resultado": ""
+   "resultado": "",
+   "siguiente": "Por hacer ahora (Claude, modo automático 26-12): simular sobre la v14 con el modelo de §123."
   },
   {
    "id": "mm-precio-separado",
@@ -1839,7 +1858,8 @@
    "idea": "No cotizar una moneda cuando su precio se separa más de un X % del de otro exchange grande (señal de que no se puede mover entre exchanges o de que algo pasa), contando lo que se habría dejado de ganar.",
    "estado": "pendiente",
    "regla": "Por fijar antes de mirar.",
-   "resultado": ""
+   "resultado": "",
+   "siguiente": "Esperando datos: hace falta el precio de otro exchange grande a la vez (la grabadora lo tiene desde el 14-12); probar en la revisión de la v13 (23-01)."
   },
   {
    "id": "hlp-deposito",

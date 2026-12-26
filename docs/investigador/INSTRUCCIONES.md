@@ -109,7 +109,9 @@ que diga si vale la pena seguir; solo si da señal, la prueba completa con su re
 
 Para cada idea, antes de ejecutar ninguna prueba, añade (o actualiza) su entrada en `research/ideas.json` con:
 `id`, `fecha`, `familia`, `idea`, **`regla`** (qué tiene que salir para que pase), `estado: "probando"`,
-`origen: "investigador"`. Haz commit de ese cambio solo, con el mensaje «Investigador: regla fijada para <id>». Así
+`origen: "investigador"`, `donde` (el script o archivo) y **`siguiente`** (qué falta y cuándo, p. ej. «por hacer en esta
+tanda» o «esperando datos: ≥ 60 sucesos»). Toda idea abierta (pendiente, probando o reabierta) lleva `siguiente`: lo
+comprueba un test y lo enseña el panel, para que el usuario vea que no está olvidada (petición del usuario, 26-12). Haz commit de ese cambio solo, con el mensaje «Investigador: regla fijada para <id>». Así
 queda constancia de que la regla fue anterior al resultado.
 
 Reglas mínimas para cualquier idea, salvo que haya una más estricta:

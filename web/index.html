@@ -916,7 +916,7 @@ const staleHtml = S => S && S.length ? `<div class="panel stale"><h4>${icon("tri
   <div class="finds">${S.map(x => `<div class="find ${x.kind === "revisión atrasada" ? "alta" : "media"}">${icon("clock")}<span><b>${esc(x.kind)} · ${x.days} d</b> — ${esc(x.what)}</span>
     <span class="rev">${esc(x.fix)}</span></div>`).join("")}</div></div>` : "";
 const ideaRow = (i, stale) => `<div class="it"><div class="top"><b>${esc(i.idea)}</b><span>${stale ? `<span class="tag warn">desfasada</span> ` : ""}<span class="tag ${STATE_TAG[i.estado] || ""}">${esc(i.estado)}</span></span></div>
-  <div class="res">${esc(i.resultado)}</div>${i.regla ? `<div class="rule"><b>Regla:</b> ${esc(i.regla)}</div>` : ""}
+  ${i.siguiente ? `<div class="rule"><b>Siguiente paso:</b> ${esc(i.siguiente)}</div>` : ""}<div class="res">${esc(i.resultado)}</div>${i.regla ? `<div class="rule"><b>Regla:</b> ${esc(i.regla)}</div>` : ""}
   <div class="src">${esc(dayFmt(i.fecha))} · ${esc(i.familia)} · ${esc(i.origen)}${i.donde ? " · " + esc(i.donde) : ""}</div></div>`;
 const created = (L, k) => { const c = ((L.registry || {}).created || {})[k]; return c ? c.ts.slice(0, 10) : null; };
 function cardDates(k) {

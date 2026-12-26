@@ -56,7 +56,7 @@ def ideas() -> list[dict]:
     from .ideas import load
 
     return [{k: i.get(k, "") for k in ("id", "fecha", "familia", "idea", "regla", "estado", "resultado", "donde",
-                                        "origen")} for i in load()]
+                                        "origen", "siguiente")} for i in load()]
 
 
 REVIEWS = Path(__file__).resolve().parent.parent / "research" / "auditoria_revisada.json"
