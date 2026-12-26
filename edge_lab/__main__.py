@@ -55,6 +55,7 @@ def main() -> None:
     sub.add_parser("okx-comprobar", help="comprueba la clave de OKX Europe (solo lee: permisos, IP, modo, saldo)")
     sub.add_parser("parar", help="parada de emergencia de las órdenes reales (cierra posiciones en modo real)")
     sub.add_parser("reanudar", help="quita la parada de emergencia")
+    sub.add_parser("lectura", help="foto de solo lectura para Claude (lectura.json; la lanza cron cada 10 min)")
     args = p.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -99,6 +100,10 @@ def main() -> None:
             raise SystemExit(1)
         return
 
+    if args.cmd == "lectura":
+        from .lectura import write
+        print(write(Path.cwd(), settings.data_dir / "ledger.sqlite", settings.public_dir))
+        return
     if args.cmd == "ayuda":
         import httpx
 

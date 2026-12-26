@@ -104,6 +104,8 @@ sudo cp /etc/caddy/Caddyfile "/etc/caddy/Caddyfile.bak.$(date +%s)"
 sudo install -m 644 "$CANDIDATE" /etc/caddy/Caddyfile
 sudo rm -f "$CANDIDATE"
 sudo systemctl reload caddy
+# la lectura de Claude (deploy/setup_lectura.sh) vive en ese mismo archivo: si ya estaba, se vuelve a poner
+if sudo test -s /etc/caddy/edge-lab-lectura.token; then bash "$APP_DIR/deploy/setup_lectura.sh" >/dev/null; fi
 
 # Copia de seguridad diaria de la contabilidad (03:40 UTC, 14 días)
 CRON="40 3 * * * sqlite3 $APP_DIR/data/ledger.sqlite \".backup '$APP_DIR/data/backups/ledger-\$(date +\\%F).sqlite'\" && find $APP_DIR/data/backups -name 'ledger-*.sqlite' -mtime +14 -delete"
