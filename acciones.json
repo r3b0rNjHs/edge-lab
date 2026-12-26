@@ -1146,6 +1146,56 @@
       "accion": "apuntar",
       "objetivo": "laboratorio",
       "motivo": "Lectura de atascos del 26-12 a las 12:02 UTC (sigue a a131), tras el reinicio de las 10:03: 198 atascos y 136 s parados en 2 h, unos 68 s por hora. Baja frente a los 80 de a131, pero sigue algo por encima del límite de 60; el peor, de 2,4 s. Culpables: dashboard._clean (58 veces, 34 s), ledger.equity_series desde compare._start (16, 24 s), app.dashboard_loop (23, 13 s) y ledger.kv_set desde director.decide (14, 8 s). No consta que afectaran a WLFI, que cerró por plazo."
+    },
+    {
+      "id": "a134",
+      "ts": "2026-12-26T16:17:02Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v4",
+      "moneda": "STRN-USDT-SWAP",
+      "horas": 24,
+      "motivo": "STRN se está desplomando ahora mismo (de 0,065 a 0,056, un -13 %, en unos 15 minutos, después de subir cerca de un 35 % en la media hora anterior) y el stop de una compra de la v4 se ejecutó a -10,3 %, cuando los aciertos suelen dejar un +0,1 %: 24 h sin abrir en ella. Es la única que la ha operado en 24 h; en 7 días va casi a cero en STRN (+0,27 € en 23 operaciones)."
+    },
+    {
+      "id": "a135",
+      "ts": "2026-12-26T16:17:02Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v12",
+      "moneda": "STRN-USDT-SWAP",
+      "horas": 24,
+      "motivo": "STRN se está desplomando ahora mismo (de 0,065 a 0,056, un -13 %, en unos 15 minutos, después de subir cerca de un 35 % en la media hora anterior) y el stop de una compra de la v4 se ejecutó a -10,3 %, cuando los aciertos suelen dejar un +0,1 %: 24 h sin abrir en ella. La v12 no la ha operado en 24 h; se pausa por la excepción de desplome en curso."
+    },
+    {
+      "id": "a136",
+      "ts": "2026-12-26T16:17:02Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v13",
+      "moneda": "STRN-USDT-SWAP",
+      "horas": 24,
+      "motivo": "STRN se está desplomando ahora mismo (de 0,065 a 0,056, un -13 %, en unos 15 minutos, después de subir cerca de un 35 % en la media hora anterior) y el stop de una compra de la v4 se ejecutó a -10,3 %, cuando los aciertos suelen dejar un +0,1 %: 24 h sin abrir en ella. La v13 no la ha operado en 24 h; se pausa por la excepción de desplome en curso."
+    },
+    {
+      "id": "a137",
+      "ts": "2026-12-26T16:17:02Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v14",
+      "moneda": "STRN-USDT-SWAP",
+      "horas": 24,
+      "motivo": "STRN se está desplomando ahora mismo (de 0,065 a 0,056, un -13 %, en unos 15 minutos, después de subir cerca de un 35 % en la media hora anterior) y el stop de una compra de la v4 se ejecutó a -10,3 %, cuando los aciertos suelen dejar un +0,1 %: 24 h sin abrir en ella. La v14 aún no la ha operado; se pausa por la excepción de desplome en curso, y porque aguanta las pérdidas hasta el -20 %."
+    },
+    {
+      "id": "a138",
+      "ts": "2026-12-26T16:17:02Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v4",
+      "motivo": "Caso de STRN para la revisión de la v13 del 23-01 (y para comparar con la v12): el 26-12 STRN pasó en OKX de 0,048 (15:33 UTC) a 0,065 (16:00) y a 0,056 (16:15). La v4 siguió cotizando durante la subida y la bajada: encadenó aciertos de +0,1 % y una compra salió por el stop a -10,3 % a las 16:15. La v12 (freno de volatilidad) y la v13 (spread según la volatilidad) no la operaron en 24 h. Comprobar si las frenó su regla o si no la tenían en su lista, y contar también lo que dejaron de ganar. Es una sola moneda, no una prueba."
+    },
+    {
+      "id": "a139",
+      "ts": "2026-12-26T16:17:02Z",
+      "accion": "apuntar",
+      "objetivo": "laboratorio",
+      "motivo": "Lectura de atascos del 26-12 a las 16:16 UTC (sigue a a133), tras el reinicio de las 14:02: 110 atascos y 88 s parados en 2,2 h, unos 40 s por hora. Baja de los 68 de a133 y queda por debajo del límite de 60; el peor, de 2,3 s. Lo que más pesa: ledger.equity_series desde equity_first_ts (16 veces, 23 s), dashboard._clean (25, 15 s) y ledger.round_trips (6, 8 s). Son solo 2 horas: confirmar con una lectura más larga. No consta que influyeran en la pérdida de STRN."
     }
   ]
 }
