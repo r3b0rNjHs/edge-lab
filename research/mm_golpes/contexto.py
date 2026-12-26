@@ -49,6 +49,8 @@ def closes(folder: Path, inst: str):
 
 
 rows = []
+if __name__ != "__main__":
+    sys.argv = sys.argv[:1] + [None]  # al importarlo, no hace nada
 for arg in sys.argv[1:-1]:
     tramo, pkl, folder = arg.split(":")
     folder = Path(folder)
