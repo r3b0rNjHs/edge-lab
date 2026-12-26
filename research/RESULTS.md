@@ -3246,3 +3246,30 @@ tick al precio. El grupo de tick grande tiene 0 operaciones, y la regla pedía �
 monedas de 100-1.000 ₩ son 10-100 pb), y en el contado de algunos exchanges europeos también. Allí no se puede operar desde aquí, pero
 es donde la idea tendría sentido. (2) ¿Dato o señal? El tick de Corea explica parte de por qué sus precios saltan a escalones.
 (3) ¿Poco en euros? No aplica. (4) ¿Cambia con el tiempo? Si OKX o Hyperliquid cambian su política de ticks. Se queda «probada».
+
+## 129. Operar la volatilidad prevista, a favor y en contra (26-12-2026) — `research/mm_dinamica/vol_prevista.py`
+
+El modelo de §111 prevé bien **cuánto** se va a mover una moneda en 10 min (AUC 0,80), pero no hacia dónde. ¿Se puede ganar sin saber
+la dirección? Aviso = probabilidad de golpe ≥ 0,375 (q95). Tras el aviso, se espera al primer movimiento de ±0,5 % en 600 s.
+
+**`volatilidad-prevista` (a favor, regla fijada antes, commit 9cba31c):** entrar en la dirección del movimiento; objetivo +1,5 %,
+stop −0,75 %, 600 s. Septiembre: 35.382 operaciones, **−0,214 %** por operación (×1,5: −0,260 %), t por días −9,53. Objetivo 9.754,
+stop 22.448. **No pasa.**
+
+**`volatilidad-contra` (en contra; vista en septiembre, así que solo cuenta octubre-noviembre):** objetivo +0,75 %, stop −1,5 %.
+
+| Mes | operaciones | media | ×1,5 | t por días | objetivo / stop / tiempo |
+|---|---|---|---|---|---|
+| octubre | 32.089 | −0,281 % | −0,322 % | −5,76 | 18.644 / 11.569 / 1.876 |
+| noviembre | 41.153 | −0,267 % | −0,308 % | −11,53 | 24.137 / 14.763 / 2.253 |
+
+**No pasa.**
+
+**Revelación:** tras un primer 0,5 %, el precio se da la vuelta más a menudo de lo que sigue (58 % de objetivos yendo en contra), pero
+ni a favor ni en contra paga. Entrar a mercado en una moneda agitada cuesta el spread (ancho justo en ese momento) más dos comisiones
+taker, alrededor de 0,2 % por operación. La ventaja de dirección que hay es de unas décimas y no lo cubre. Es la misma conclusión de
+§122: la señal de los segundos solo puede servir a quien **no paga el spread**, es decir, a quien pone órdenes límite (las micro).
+
+**Cuatro preguntas:** (1) ¿Otra estrategia? Sí, solo como freno o tamaño en las micro (ya probado como freno en §112, sin éxito) o en
+un exchange con comisión 0 para quien toma. (2) ¿Dato o señal? Señal real de volatilidad (AUC 0,80) que no se monetiza tomando.
+(3) ¿Poco en euros? Pérdida de verdad. (4) ¿Cambia con el tiempo? Con comisiones taker mucho más bajas; no se espera.
