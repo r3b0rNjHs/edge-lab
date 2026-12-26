@@ -130,6 +130,11 @@ def make_sim_class(mr):
                 p = max(self._p(inst, i, "buy"), self._p(inst, i, "sell"))
                 if p == p and self.u2 <= p < self.u1:
                     lot *= 0.5
+            if self.variant == "T1" and getattr(self, "_cur", (None,))[0] == inst:  # mm-tamano-vuelta
+                i = self._cur[1]
+                p = min(self._p(inst, i, "buy"), self._p(inst, i, "sell"))  # probabilidad de volver (modelo de §123)
+                if p == p and p < self.u1:
+                    lot *= 0.5
             return lot
 
         def _manage(self, inst, d, i, now, orders):

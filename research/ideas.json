@@ -1844,10 +1844,10 @@
    "donde": "research/mm_dinamica/fase_d.py",
    "origen": "§123 (cuatro preguntas)",
    "idea": "En la v14, tamaño según la probabilidad de volver de la moneda (§123): menos capital donde vuelve poco, en vez de cortar.",
-   "estado": "pendiente",
-   "regla": "Por fijar antes de simular.",
+   "estado": "probando",
+   "regla": "Fijada el 26-12 antes de simular. T1 = S20 (v14) + tamaño a la mitad cuando la probabilidad de volver del modelo de §123 (entrenado con agosto) está por debajo de u en el lado más débil. u = cuantil 10, 20 o 30 de las caídas de septiembre (0,481 / 0,544 / 0,593), elegido con septiembre frente a S20. Prueba única en octubre-noviembre (modelo de agosto, sin reentrenar) contra S20 con los 5 criterios de §103: (1) gana a S20 en los dos meses, (2) media por operación > 0 con comisiones ×1,5, (3) t por días ≥ 2,6, (4) la peor operación no empeora, (5) sin la moneda que más opera sigue ganando a S20.",
    "resultado": "",
-   "siguiente": "Por hacer ahora (Claude, modo automático 26-12): simular sobre la v14 con el modelo de §123."
+   "siguiente": "Por hacer ahora (Claude, 26-12): septiembre en marcha."
   },
   {
    "id": "mm-precio-separado",
