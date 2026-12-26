@@ -1994,6 +1994,18 @@
    "regla": "Fijada el 26-12 antes de simular. Variante S20 + MM_SIZING=cap en los tres tramos (agosto-septiembre, octubre-noviembre, diciembre 1-25). Pasa si (1) la t por días de los tres tramos juntos es mayor que la de S20, (2) el peor día y la caída máxima son mejores (menos negativos) que los de S20 en los tres tramos y (3) gana dinero en al menos 2 de los 3 tramos. El total puede ser menor (preferencia del usuario por la fiabilidad). Si pasa: versión nueva en papel (decide el usuario).",
    "siguiente": "Por hacer ahora (Claude, 26-12): simular los tres tramos.",
    "resultado": ""
+  },
+  {
+   "id": "mm-spread-estable",
+   "fecha": "2026-12-26",
+   "familia": "microtransacciones",
+   "donde": "research/mm_golpes/spread_previo.py; research/mm_dinamica/fase_b.py (MM_SPREAD_ESTABLE=0.8,3600)",
+   "origen": "Claude (búsqueda de cómo evitar los golpes; idea: spread ancho «de siempre» frente a spread que se acaba de abrir)",
+   "idea": "Cotizar una moneda solo si su spread interior ya llevaba ancho (≥ 12 pb) al menos el 80 % de la hora anterior: es un spread estructural (pocos creadores de mercado), no uno que se abre por una noticia o por alguien que sabe más. Exploración (26-12): con ≥ 95 %, 0 golpes en los tres tramos simulados (~300 operaciones por fase; +4,5, +23,6 y +2,5 $); en las operaciones reales en papel, el grupo 80-95 % es el ÚNICO que gana (150 operaciones, 0 golpes, +0,096 % de media), y todo lo demás pierde.",
+   "estado": "probando",
+   "regla": "Fijada el 26-12. Los tres tramos y el papel ya se han mirado: la simulación en ellos solo comprueba que la puerta funciona (no es prueba). Variantes SE (S20 + MM_SPREAD_ESTABLE=0.8,3600) y SE+cap (además MM_SIZING=cap). PRUEBA DE VERDAD, sin tocar nada: historial de OKX del 26-12-2026 al 25-01-2027 (bajarlo ~27-01). Pasa si (1) gana dinero, (2) t por días ≥ 2 y (3) golpes (< −2 %) por operación < la mitad que S20 en el mismo mes. Mientras tanto, si la simulación de los tres tramos sale bien, se propone al usuario una versión nueva en papel (v15) con la misma puerta, que da la segunda prueba en vivo.",
+   "siguiente": "Por hacer ahora (Claude, 26-12): simular SE y SE+cap en los tres tramos; después, preparar la v15 si sale bien.",
+   "resultado": ""
   }
  ]
 }

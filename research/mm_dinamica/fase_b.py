@@ -207,6 +207,11 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
         pol = replace(pol, maker_fee=float(os.environ["MM_MAKER_FEE"]))
     if variant in ("B1", "B2", "B3", "B4"):
         pol = replace(pol, gate_thr=u1)
+    se = os.environ.get("MM_SPREAD_ESTABLE")  # mm-spread-estable: "frac,segundos" (p. ej. 0.8,3600)
+    if se:
+        se_frac, se_w = float(se.split(",")[0]), int(se.split(",")[1])
+        pol = replace(pol, gate_thr=1.0 - se_frac)
+        se_tail = {}  # inst -> (t_fin, últimos se_w segundos «ancho» del día anterior)
     if variant in ("B3", "B4"):
         pol = replace(pol, stop_bp=3000.0, max_hold_secs=86400.0)
     specs = mr.load_specs(Path(specs_path))
@@ -225,6 +230,27 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
             g = day_arrays(scores, inst, ds.t0, cache)
             if g is not None:
                 gates[inst] = g
+        if se:
+            new_tail = {}
+            for inst, d in ds.insts.items():
+                with np.errstate(all="ignore"):
+                    mid = (d.bid + d.ask) / 2
+                    wide = ((d.bid > 0) & (d.ask > 0) & ((d.ask - d.bid - 2 * d.tick) / mid * 1e4 >= 12.0)).astype(np.float64)
+                prev = se_tail.get(inst)
+                if prev is not None and prev[0] == ds.t0:
+                    w = np.concatenate([prev[1], wide]); off = len(prev[1])
+                else:
+                    w = np.concatenate([np.full(se_w, np.nan), wide]); off = se_w
+                cs = np.concatenate([[0.0], np.cumsum(np.nan_to_num(w, nan=0.0))])
+                cn = np.concatenate([[0.0], np.cumsum(~np.isnan(w))])
+                idx = np.arange(len(wide)) + off  # ventana [i − se_w, i): solo segundos anteriores
+                num, den = cs[idx] - cs[idx - se_w], cn[idx] - cn[idx - se_w]
+                frac = np.where(den >= se_w * 0.5, num / np.maximum(den, 1), 0.0)
+                val = (1.0 - frac).astype(np.float32)  # bloquea si 1 − frac > 1 − se_frac
+                gates[inst] = (val, val)
+                if len(wide) == 86400:
+                    new_tail[inst] = (ds.t0 + 86400, wide[-se_w:])
+            se_tail = new_tail
         for ph in sa.PHASES:
             p = replace(pol, scan_phase=ph)
             sh = sims.get(sa.PHASES[0]) if ph != sa.PHASES[0] else None
