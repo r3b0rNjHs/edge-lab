@@ -871,6 +871,22 @@ class MarketMakerV15(MarketMakerV14):
     SUBTITLE = "La v14 con un tope de 1/3 del capital por moneda (un golpe no se lleva la cuenta)"
     DEFAULT_CFG = replace(MarketMakerV14.DEFAULT_CFG, lot_cap_frac=1 / 3)
 
+
+class MarketMakerV16(MarketMakerV15):
+    """Microtransacciones v16 (26-12-2026, idea mm-aparcar): la v15 aparcando el golpe hasta 7 días.
+
+    RESULTS §133-§135: cortar antes empeora siempre (también con un stop distinto por moneda), y los golpes de las monedas
+    pequeñas suelen deshacerse en unos días. Con el simulador y los tres tramos (agosto-diciembre), aguantar hasta 7 días con
+    el stop de catástrofe al 40 % y el tope de 1/3 de la v15: t por días 3,95 (v14: 1,92), 98 % de días ganadores, caída
+    máxima −2,54 $, y el capital sube en los tres tramos (+18,26, +17,70 y +4,25 $; la v14 pierde en diciembre). El
+    peor caso de una operación es −40 % de 30 $. Todo lo demás igual que la v15, que no se toca.
+    """
+
+    name = "market_maker_v16"
+    TITLE = "🔁 Microtransacciones v16"
+    SUBTITLE = "La v15 aparcando el golpe: hasta 7 días dentro, stop de seguridad al 40 % y tope de 1/3 por moneda"
+    DEFAULT_CFG = replace(MarketMakerV15.DEFAULT_CFG, stop_bp=4000.0, max_hold_secs=7 * 86400.0)
+
 V13_HL_CFG = MMv2Config(stop_bp=1000.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, size_by_active=True,
                         vol_widen_k=2.0, vol_secs=60, min_volume_usd=1e6)
 

@@ -63,6 +63,7 @@ CREATED: dict[str, tuple[str, str]] = {
     "market_maker_v13": ("2026-12-24 12:00", "v10 con spread ≥ 12 pb + 2·σ de 60 s (idea mm-sim-historia, RESULTS §98-§99)"),
     "market_maker_v14": ("2026-12-26 12:00", "la v13 aguantando hasta 24 h con stop al 20 % (idea mm-esperar-empate, RESULTS §115-§121; decisión del usuario)"),
     "market_maker_v15": ("2026-12-27 00:00", "la v14 con tope de 1/3 del capital por moneda (idea mm-tope-tamano, RESULTS §133-§134; decisión del usuario)"),
+    "market_maker_v16": ("2026-12-27 00:00", "la v15 aparcando el golpe hasta 7 días con stop al 40 % (idea mm-aparcar, RESULTS §135; decisión del usuario)"),
     "market_maker_v13_hl": ("2026-12-24 13:00", "la v13 en los perpetuos de Hyperliquid, 0,015/0,045 % (ideas mm-hyperliquid, mm-v13-papel)"),
     "market_maker_v11": ("2026-12-19 00:00", "v10 con spread ≥ 0,10 % (idea mm-v11-spread-10)"),
     "market_maker_v10_spot": ("2026-12-19 00:00", "gemelo de la v10 en el contado de OKX Europe; comisiones prudentes 0,10/0,15 % hasta confirmarlas (idea mm-v10-spot-eea)"),
