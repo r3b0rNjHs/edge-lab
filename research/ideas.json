@@ -1978,10 +1978,9 @@
    "donde": "research/mm_golpes/contexto.py (+ variante en fase_b.py si pasa)",
    "origen": "Claude (exploración de diciembre, búsqueda de cómo evitar los golpes)",
    "idea": "No perseguir: en las microtransacciones, no abrir hacia el lado del movimiento fuerte de las últimas 24 h (comprar tras subir > 10 % o ponerse corto tras caer > 10 %). En diciembre esas entradas tienen 1,7 % de golpes y pierden −10,4 $; las contrarias, 0,3 % y +4,2 $. Los grandes movimientos de las monedas pequeñas se dan la vuelta con violencia.",
-   "estado": "probando",
+   "estado": "probada",
    "regla": "Fijada el 26-12 con diciembre como exploración, ANTES de mirar agosto-septiembre y octubre-noviembre (S20 con lado, en marcha). Filtro: se quitan las entradas con lado × rendimiento de 24 h (velas de 1 min cerradas antes) > +10 %. Paso 1 (aproximado, quitando operaciones de S20): pasa si en LOS DOS tramos (agosto-septiembre y octubre-noviembre) (a) las operaciones quitadas suman < 0 $ y (b) su tasa de golpes es ≥ 2 veces la del resto. Paso 2, si pasa: variante NP en el simulador (la puerta de verdad) en los tres tramos; pasa si mejora a S20 en los tres y la t por días de los tres juntos ≥ 2. Si pasa, versión nueva en papel (decide el usuario).",
-   "siguiente": "Por hacer ahora (Claude, 26-12): esperar a S20 con lado de agosto-septiembre y octubre-noviembre y aplicar el paso 1.",
-   "resultado": ""
+   "resultado": "NO PASA (§133, 26-12): en agosto-septiembre y octubre-noviembre las entradas «a favor de las 24 h» ganan (+8,03 y +12,45 $) y tienen menos golpes que el resto (0,00 % y 0,35 % frente a 0,58 %). Lo de diciembre era ruido. Tampoco se ve en las operaciones reales en papel."
   },
   {
    "id": "mm-tope-tamano",

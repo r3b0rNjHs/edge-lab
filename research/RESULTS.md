@@ -3411,3 +3411,45 @@ el simulador es optimista en general, pero **el tamaño de la posición acumulad
 **Cuatro preguntas:** (1) ¿Otra estrategia? Los golpes de los cortos son subidas bruscas: lo mismo que busca la familia de sucesos
 (§83, estrenos). (2) ¿Dato o señal? Falta calibrar el simulador. (3) ¿Poco en euros? No: aquí se pierde. (4) ¿Cambia con el
 tiempo? Sí, mucho: depende de que haya días de frenesí.
+
+## 133. ¿Qué tienen en común los golpes de la v14? Exploración y `mm-no-perseguir` (26-12-2026) — `research/mm_golpes/`
+
+**Pregunta:** antes de que entremos, ¿hay algo en la moneda que avise de un golpe (operación < −2 %)? Las operaciones simuladas de S20
+(v14) de los tres tramos: agosto-septiembre, octubre-noviembre y diciembre 1-25. Hay unos 30 golpes por fase en cuatro meses: con tan
+pocos, cualquier filtro corre el riesgo de ajustarse al ruido. Por eso solo cuenta lo que se repite en los tres tramos.
+
+**Lo que NO los separa** (tasa de golpes parecida en todos los grupos, o un orden distinto en cada tramo; `rasgos.py`):
+- el rango de las velas de 30 min y de 4 h, el volumen de 24 h, la edad del perpetuo, la hora UTC, el día de la semana;
+- los golpes previos de la misma moneda (memoria) y las operaciones de las 24 h anteriores;
+- cuántas otras posiciones había abiertas hacia el mismo lado (diciembre: 0,17 con golpe frente a 0,22 sin él): los golpes van sueltos,
+  no en racha de mercado;
+- la puntuación de peligro de la fase A en la entrada (octubre-noviembre, con B4 y T1): hay golpes en los grupos de menos peligro;
+- la rapidez de las vueltas anteriores de la misma moneda: va bien en octubre-noviembre y en diciembre, pero no en agosto-septiembre.
+
+**`mm-no-perseguir` (regla fijada con diciembre antes de mirar los otros dos tramos, commit 15a8bd2): NO PASA.** En diciembre, entrar a
+favor del movimiento de 24 h (lado × rendimiento de 24 h > +10 %) tenía 1,7 % de golpes y −10,4 $, frente a 0,3 % y +4,2 $ en contra. En los
+otros tramos se da la vuelta (`contexto.py`, S20 vuelta a simular guardando el lado):
+
+| tramo | quitadas | golpes | $ | resto | golpes | $ |
+|---|---|---|---|---|---|---|
+| agosto-septiembre | 202 | 0,00 % | +8,03 | 518 | 0,58 % | +11,83 |
+| octubre-noviembre | 212 | 0,35 % | +12,45 | 474 | 0,58 % | +15,47 |
+
+En las operaciones reales en papel (10.042 de todas las market_maker, 14-25 de diciembre) tampoco se ve la dirección: los dos extremos
+pierden igual (> +10 %: 1,5 % de golpes; < −10 %: 1,6 %).
+
+**Lo que sí se aprende de diciembre:**
+- **Calibración:** en la v13 real, los golpes son las posiciones más grandes (73 $ de mediana frente a 19 $ de la operación típica). Cuando
+  el escáner elige solo una o dos monedas, el tamaño «activo» mete casi todo el capital en una (`mm-tope-tamano`, en marcha).
+- **Salida:** en diciembre, H24 (máximo 24 h, stop del 10 %) gana +1,44 $, frente a −5,31 $ de S20 (stop del 20 %). Con los tres tramos
+  juntos, S20 sigue siendo la más fiable (`tres_tramos.py`):
+
+| variante | $ | t por días | días ganadores | peor día | caída máxima | por tramo |
+|---|---|---|---|---|---|---|
+| S20 (v14) | +47,94 | **+1,92** | 89 % | −6,18 | −11,85 | +25,20 · +28,05 · −5,31 |
+| H24 | +31,69 | +1,22 | 85 % | −6,65 | −9,90 | +5,27 · +24,99 · +1,44 |
+| A0 (v13) | +15,49 | +0,61 | 78 % | −6,21 | −12,08 | −5,06 · +23,57 · −3,01 |
+
+**Cuatro preguntas** (sobre `mm-no-perseguir`): (1) ¿Otra estrategia? No: ni para las microtransacciones ni al revés (seguir la
+tendencia), porque el signo cambia de un tramo a otro. (2) ¿Dato o señal? El tamaño del movimiento de 24 h (sin dirección) se queda como
+variable candidata del cerebro. (3) ¿Poco en euros? No aplica. (4) ¿Cambia con el tiempo? Se ha visto en un solo mes: era ruido.
