@@ -1682,7 +1682,7 @@
    "idea": "Microtransacciones: tras una pérdida grande, esperar a que el precio vuelva al de entrada (hasta 7 días) con un stop de catástrofe lejano, en vez del stop al −10 %. Propuesta del usuario (26-12).",
    "estado": "probando",
    "regla": "Fijada el 26-12 antes de mirar datos (se prueban juntas mm-esperar-empate y mm-cortar-pronto). A0 = v13 en el simulador, agosto-septiembre (hist3), solo cambia la salida: H1, H2 (máximo 1 h o 2 h: cortar antes), H8, H24 (máximo 8 h o 24 h: esperar a recuperar; stop al 10 % sin cambios), K20 y K40 (a los 60 s dentro, si se va perdiendo ≥ 20 o 40 pb sobre el medio, cierre a mercado). La mejor por $ en agosto-septiembre (y mejor que A0 en los dos meses) se prueba una sola vez en octubre-noviembre con los 5 criterios de §103.",
-   "resultado": "Medida rápida (26-12, research/mm_stops_recuperan.py, 61 sucesos de OKX con pérdida > 4 %): con el stop real la media fue −8,5 %; esperando a empatar o salir a los 7 días, −4,8 %. 41 de 61 vuelven al precio de entrada en 7 días. Pero por el camino la peor caída llega a −107 % (cortos en JELLYJELLY) y −88 % (O): sin stop de catástrofe ni tamaño pequeño, liquidación. Velas de 1 h: no se sabe el orden exacto. Falta probarlo en el simulador con segundos, con el capital bloqueado contado y un stop de catástrofe fijado antes.",
+   "resultado": "Medida rápida (26-12, research/mm_stops_recuperan.py, 61 sucesos de OKX con pérdida > 4 %): con el stop real la media fue −8,5 %; esperando a empatar o salir a los 7 días, −4,8 %. 41 de 61 vuelven al precio de entrada en 7 días. Pero por el camino la peor caída llega a −107 % (cortos en JELLYJELLY) y −88 % (O): sin stop de catástrofe ni tamaño pequeño, liquidación. Velas de 1 h: no se sabe el orden exacto. Falta probarlo en el simulador con segundos, con el capital bloqueado contado y un stop de catástrofe fijado antes. §115 (26-12): en el simulador, máximo de 24 h en vez de 4 h: +5,27 $ frente a −5,06 $ (mejor en los dos meses; septiembre −1,65 $). Pendiente la prueba única en octubre-noviembre.",
    "familia": "microtransacciones",
    "donde": "docs/cerebro.md",
    "origen": "usuario (26-12)"
@@ -1713,9 +1713,9 @@
    "id": "mm-cortar-pronto",
    "fecha": "2026-12-26",
    "idea": "Microtransacciones: cerrar ya si el markout a 30-60 s es malo, en vez de esperar al empate o al stop (hipótesis 9 de la auditoría).",
-   "estado": "probando",
+   "estado": "probada",
    "regla": "Fijada el 26-12 antes de mirar datos (se prueban juntas mm-esperar-empate y mm-cortar-pronto). A0 = v13 en el simulador, agosto-septiembre (hist3), solo cambia la salida: H1, H2 (máximo 1 h o 2 h: cortar antes), H8, H24 (máximo 8 h o 24 h: esperar a recuperar; stop al 10 % sin cambios), K20 y K40 (a los 60 s dentro, si se va perdiendo ≥ 20 o 40 pb sobre el medio, cierre a mercado). La mejor por $ en agosto-septiembre (y mejor que A0 en los dos meses) se prueba una sola vez en octubre-noviembre con los 5 criterios de §103.",
-   "resultado": "",
+   "resultado": "§115 (26-12): no pasa. Cortar antes es peor en todo: máximo de 1-2 h −7,6/−7,0 $, corte a 60 s con −20/−40 pb −12,8/−7,8 $, frente a −5,06 $ de A0.",
    "familia": "microtransacciones",
    "donde": "docs/cerebro.md",
    "origen": "auditoría de las microtransacciones (research/mm_auditoria/INFORME.md)"

@@ -2909,3 +2909,34 @@ fase se comen el beneficio de cientos de operaciones buenas.
 
 **Cuatro preguntas:** (1) ¿otra estrategia? Ninguna nueva. (2) ¿Dato o señal? Dato: el coste de comisiones es unos 5 $ al mes con
 100 $. (3) ¿Poco en euros? Sí. (4) Si algún día el volumen da acceso a comisión 0, la v13 pasaría a rondar el empate, no a ganar.
+
+## 115. Esperar o cortar: el tiempo máximo dentro de la v13 (26-12-2026) — `research/mm_dinamica/fase_b.py` (`MM_MAX_HOLD`, `MM_CUT`)
+
+Regla fijada antes (`mm-esperar-empate` y `mm-cortar-pronto`, commit 4137b6a). A0 = v13 en el simulador, agosto-septiembre
+(hist3), 4 fases, $ por fase; solo cambia la salida.
+
+| Salida | $ total | agosto | septiembre | golpes (ago · sep) | t por días |
+|---|---|---|---|---|---|
+| **H24: máximo 24 h** (esperar) | **+5,27** | +6,92 | −1,65 | 2,8 · 4,0 | +0,43 |
+| H8: máximo 8 h | −4,98 | +6,63 | −11,61 | 3,2 · 9,0 | −0,40 |
+| A0: máximo 4 h (la v13) | −5,06 | +3,13 | −8,20 | 4,8 · 11,0 | −0,44 |
+| H2: máximo 2 h | −6,98 | +0,81 | −7,78 | 6,8 · 13,5 | −0,60 |
+| H1: máximo 1 h | −7,60 | +5,08 | −12,68 | 7,8 · 19,2 | −0,69 |
+| K40: corte a 60 s si pierde ≥ 40 pb | −7,78 | +7,26 | −15,05 | 3,8 · 10,5 | −0,93 |
+| K20: corte a 60 s si pierde ≥ 20 pb | −12,78 | +0,75 | −13,53 | 2,5 · 7,2 | −1,81 |
+
+Desglose por fase: en A0 los cierres por tiempo son 21,8 (−26,25 $) y los stops 2,8 (−11,56 $). En H24 los cierres por tiempo
+bajan a 1,8 (−4,20 $); los stops suben a 5,0 (−22,12 $). En K20, los 151,5 cortes suman −29,74 $: cortar pronto convierte en
+pérdida muchas operaciones que se habrían recuperado.
+
+**Veredicto:** H24 es la mejor y mejora a A0 en los dos meses (+3,8 $ en agosto y +6,6 $ en septiembre), pero no cumple los
+criterios de §103: septiembre sigue en negativo y la t está lejos de 2,6. Por la regla, H24 se prueba una sola vez en
+octubre-noviembre cuando estén los datos.
+
+**Lo que dice:** la idea del usuario de **esperar a que se recupere** va en la buena dirección: cortar antes (H1, H2, K20, K40) es
+peor en todo, y esperar más reduce los golpes. El precio de esperar son stops más grandes (el 10 % se alcanza más veces). La
+pieza que queda es esa: qué hacer con las pocas que no vuelven.
+
+**Cuatro preguntas:** (1) ¿otra estrategia? Ninguna nueva. (2) ¿Dato o señal? Señal en la misma dirección que la medida rápida de
+los stops reales (§109 bis: 41 de 61 vuelven en 7 días). (3) ¿Poco en euros? Unos +5 $ por fase en dos meses con 100 $. (4)
+Probar fuera de muestra (octubre-noviembre) y, si aguanta, una versión nueva en papel con máximo de 24 h.
