@@ -53,6 +53,23 @@ def _clean(x):
 
 def build_state(ledger: Ledger, market: MarketState, recorder: MarketRecorder | None, strategies: dict,
                 feed_mode: str, started_ts: float, extra: dict | None = None) -> dict:
+    """El panel de una vez (resúmenes, cierre). El bucle usa build_state_iter, que suelta el bucle entre estrategias."""
+    return run_steps(build_state_iter(ledger, market, recorder, strategies, feed_mode, started_ts, extra))
+
+
+def run_steps(gen):
+    """Recorre un generador de pasos y devuelve su resultado (el valor de su return)."""
+    try:
+        while True:
+            next(gen)
+    except StopIteration as e:
+        return e.value
+
+
+def build_state_iter(ledger: Ledger, market: MarketState, recorder: MarketRecorder | None, strategies: dict,
+                     feed_mode: str, started_ts: float, extra: dict | None = None):
+    """26-12-2026: el panel por pasos (un `yield` tras cada estrategia y tras limpiar cada una). Montarlo de una vez
+    tardaba 0,56 s de media y hasta 2,4 s en el VPS sin soltar el bucle (kv loop.panel): eran los atascos."""
     now = time.time()
     out: dict = {
         "version": __version__,
@@ -159,6 +176,7 @@ def build_state(ledger: Ledger, market: MarketState, recorder: MarketRecorder | 
                 c.setdefault("fmt", "num")  # recuentos, no porcentajes
         out["strategies"][name] = block
         PHASE_TIMES[name] = PHASE_TIMES.get(name, 0.0) + time.perf_counter() - t_strat
+        yield
     # Reglas que comparan dos estrategias (p. ej. la rejilla frente a la liquidez)
     # en el mismo periodo: la otra se mide desde que arrancó esta
     for name, block in out["strategies"].items():
@@ -174,10 +192,16 @@ def build_state(ledger: Ledger, market: MarketState, recorder: MarketRecorder | 
             other_ret = other["equity"] / base[0][1] - 1
             c["value"] = block["return"] - other_ret
             c["ok"] = c["value"] > 0
+    cleaned = {}
+    for name, block in out["strategies"].items():  # la limpieza también por partes: era 0,07 s de una vez
+        t0 = time.perf_counter()
+        cleaned[name] = _clean(block)
+        PHASE_TIMES["_clean"] = PHASE_TIMES.get("_clean", 0.0) + time.perf_counter() - t0
+        yield
     t0 = time.perf_counter()
-    out = _clean(out)
+    res = {k: (cleaned if k == "strategies" else _clean(v)) for k, v in out.items()}
     PHASE_TIMES["_clean"] = PHASE_TIMES.get("_clean", 0.0) + time.perf_counter() - t0
-    return out
+    return res
 
 
 def acc_created(ledger: Ledger, strategy: str) -> float:

@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .config import Settings
-from .dashboard import build_state, write_state
+from .dashboard import build_state_iter, run_steps, write_state
 from .feed import WS_EEA_URL, run_rest, run_ws
 from .ledger import Ledger
 from .market import MarketState
@@ -22,7 +22,7 @@ from .okx import OkxError, OkxRest
 from .recorder import MarketRecorder
 from .summary import build_summary, next_run
 from .audit import summary_lines as audit_lines
-from .lab_view import EVERY as LAB_EVERY, build as lab_build
+from .lab_view import EVERY as LAB_EVERY, build_iter as lab_build_iter
 from .brain.shadow import Shadow, summary_line as shadow_line
 from .events import HL_MAKER, HL_TAKER
 from . import hyperliquid as hl, korea, upbit_watch, venues
@@ -769,6 +769,10 @@ class App:
                 log.warning("precios de tendencia: %s", e)
 
     def _state(self) -> dict:
+        return run_steps(self._state_iter())
+
+    def _state_iter(self):
+        """El panel por pasos (26-12-2026): el bucle del panel suelta el bucle entre paso y paso."""
         now = time.time()
         extra: dict = {"hyperliquid": None, "news": None}
         if self.hl_radar is not None or self.hl_coins:
@@ -787,7 +791,8 @@ class App:
         if now - getattr(self, "_lab_ts", 0) > LAB_EVERY or getattr(self, "_lab", None) is None:
             try:
                 t0 = time.perf_counter()
-                self._lab = lab_build(self.s.data_dir, now, self.s.timezone, self.brain, names=list(self.strategies))
+                self._lab = yield from lab_build_iter(self.s.data_dir, now, self.s.timezone, self.brain,
+                                                      names=list(self.strategies))
                 from .dashboard import PHASE_TIMES
                 PHASE_TIMES["_lab_build"] = PHASE_TIMES.get("_lab_build", 0.0) + time.perf_counter() - t0
             except Exception:  # noqa: BLE001
@@ -798,8 +803,8 @@ class App:
         extra["director"] = self.director_view
         extra["execution"] = self.executor.summary()
         extra["execution_okx"] = self.executor_okx.summary()
-        return build_state(self.ledger, self.market, self.recorder, self.strategies, self.s.feed_mode, self.started,
-                           extra=extra)
+        return (yield from build_state_iter(self.ledger, self.market, self.recorder, self.strategies, self.s.feed_mode,
+                                            self.started, extra=extra))
 
     async def hl_loop(self) -> None:
         """Hyperliquid en vivo: mejor compra/venta y operaciones de la lista corta (EDGE_HL_LIVE)."""
@@ -896,7 +901,19 @@ class App:
         while True:
             try:
                 t = time.perf_counter()
-                state = self._state()
+                gen = self._state_iter()
+                while True:  # por pasos: entre paso y paso pasan los precios y las órdenes
+                    t1 = time.perf_counter()
+                    try:
+                        next(gen)
+                    except StopIteration as e:
+                        state = e.value
+                        break
+                    v = times.setdefault("estado (paso más largo)", [0, 0.0, 0.0])
+                    v[0] += 1
+                    v[1] += time.perf_counter() - t1
+                    v[2] = max(v[2], time.perf_counter() - t1)
+                    await asyncio.sleep(0)
                 t = lap("estado", t)
                 await asyncio.sleep(0)  # dejar pasar a los demás entre fase y fase: el panel entero de una vez paraba el bucle
                 t = time.perf_counter()

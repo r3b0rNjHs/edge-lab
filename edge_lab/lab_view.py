@@ -184,6 +184,16 @@ def compare_lines(data_dir: Path, now: float) -> list[str] | None:
 
 
 def build(data_dir: Path, now: float, tz: str = "Atlantic/Canary", engine=None, names=()) -> dict:
+    gen = build_iter(data_dir, now, tz, engine, names)
+    try:
+        while True:
+            next(gen)
+    except StopIteration as e:
+        return e.value
+
+
+def build_iter(data_dir: Path, now: float, tz: str = "Atlantic/Canary", engine=None, names=()):
+    """Por partes (un `yield` tras cada una), para que el bucle respire entre ellas (26-12-2026)."""
     out: dict = {"ts": now, "investigator": {"schedule": "cada día a las 05:43 y a las 17:43 UTC (la de la mañana, después de la auditoría de las "
                                                           "04:20)", "repo": "https://github.com/r3b0rNjHs/edge-lab/pulls"}}
     parts = {"calendar": lambda: calendar(now, tz), "registry": registry, "ideas": ideas, "stale": lambda: stale(now, tz),
@@ -196,6 +206,7 @@ def build(data_dir: Path, now: float, tz: str = "Atlantic/Canary", engine=None, 
         except Exception:  # noqa: BLE001 — una pieza rota no deja al panel sin las demás
             log.exception("panel: no se pudo preparar %s", k)
             out[k] = None
+        yield
     if out.get("calendar"):
         out["reviews"] = reviews_by_strategy(out["calendar"], list(names))
     return out
