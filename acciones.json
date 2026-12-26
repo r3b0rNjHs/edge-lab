@@ -1132,6 +1132,20 @@
       "accion": "apuntar",
       "objetivo": "laboratorio",
       "motivo": "Lectura de atascos del 26-12 a las 06:08 UTC (sigue a a126), la primera tras el reinicio de las 23:15 del 25-12: 812 atascos y 549 s parados en 6,9 h, unos 80 s por hora. Baja casi a la mitad frente a los 155 de a126, pero sigue por encima del límite de 60; el peor, de 2,3 s. Culpables: dashboard._clean (282 veces, 169 s), ledger.equity_series desde compare._start (57, 85 s), app.dashboard_loop (110, 63 s), ledger.kv_set desde director.decide (53, 30 s) y portfolio.daily_values (36, 21 s). El recolector de memoria ya no da atascos de más de 0,5 s. Lo siguiente por peso: dashboard._clean y ledger.equity_series. No consta que causaran la pérdida de INIT."
+    },
+    {
+      "id": "a132",
+      "ts": "2026-12-26T12:03:33Z",
+      "accion": "apuntar",
+      "objetivo": "suceso_s014",
+      "motivo": "Revisión del 17-02 de s014: dar el resultado con y sin INIT. INIT cerró el 26-12 a +80,9 % (unos 8 $ si iba con 10 $; la cuenta gana 8,24 $): sin ella, s014 está casi a cero. Comprobado en OKX: el precio subió un 31 % y el resto es funding cobrado (tasas que suman un 43 % en 72 h). s014 volvió a comprar INIT a las 11:01, con Upbit «en vigilancia» y Bithumb con «precaución»: contar aparte las compras con esas etiquetas. Es una sola moneda, no una prueba."
+    },
+    {
+      "id": "a133",
+      "ts": "2026-12-26T12:03:33Z",
+      "accion": "apuntar",
+      "objetivo": "laboratorio",
+      "motivo": "Lectura de atascos del 26-12 a las 12:02 UTC (sigue a a131), tras el reinicio de las 10:03: 198 atascos y 136 s parados en 2 h, unos 68 s por hora. Baja frente a los 80 de a131, pero sigue algo por encima del límite de 60; el peor, de 2,4 s. Culpables: dashboard._clean (58 veces, 34 s), ledger.equity_series desde compare._start (16, 24 s), app.dashboard_loop (23, 13 s) y ledger.kv_set desde director.decide (14, 8 s). No consta que afectaran a WLFI, que cerró por plazo."
     }
   ]
 }
