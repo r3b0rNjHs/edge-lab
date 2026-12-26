@@ -48,35 +48,38 @@ def closes(folder: Path, inst: str):
     return cache[k]
 
 
-rows = []
-if __name__ != "__main__":
-    sys.argv = sys.argv[:1] + [None]  # al importarlo, no hace nada
-for arg in sys.argv[1:-1]:
-    tramo, pkl, folder = arg.split(":")
-    folder = Path(folder)
-    name, out, _, _ = pickle.load(open(pkl, "rb"))
-    nph = len(out)
-    for ph, trips in out.items():
-        for t in trips:
-            ts, ret, inst, usd, hold, side = t[0], t[1], t[4], t[5], t[6], t[8]
-            sg = 1.0 if side in ("long", 1, "buy") else -1.0
-            c = closes(folder, inst)
-            r = dict(tramo=tramo, nph=nph, ts=ts, inst=inst, ret=ret, usd=usd, hold=hold, sg=sg, golpe=ret < -0.02)
-            if c is not None:
-                m0, a = c
-                i = int(ts // 60) - m0 - 1  # última vela cerrada
-                if 0 <= i < len(a):
-                    px = a[i, 2]
-                    for k, w in W.items():
-                        r["sret_" + k] = sg * (px / a[i - w, 2] - 1) if i - w >= 0 else np.nan
-                    if i - 1440 >= 0:
-                        hi, lo = np.nanmax(a[i - 1440:i + 1, 0]), np.nanmin(a[i - 1440:i + 1, 1])
-                        pos = (px - lo) / (hi - lo) if hi > lo else 0.5
-                        r["ext24"] = pos if sg < 0 else 1 - pos
-                        r["ext24"] = 1 - r["ext24"]  # 0 = extremo malo
-                    for d in (1, 3, 7):
-                        j = i + d * 1440
-                        r[f"after_{d}d"] = sg * (a[j, 2] / px - 1) if j < len(a) else np.nan
-            rows.append(r)
-pickle.dump(rows, open(sys.argv[-1], "wb"))
-print(len(rows), "operaciones")
+def main():
+    rows = []
+    for arg in sys.argv[1:-1]:
+        tramo, pkl, folder = arg.split(":")
+        folder = Path(folder)
+        name, out, _, _ = pickle.load(open(pkl, "rb"))
+        nph = len(out)
+        for ph, trips in out.items():
+            for t in trips:
+                ts, ret, inst, usd, hold, side = t[0], t[1], t[4], t[5], t[6], t[8]
+                sg = 1.0 if side in ("long", 1, "buy") else -1.0
+                c = closes(folder, inst)
+                r = dict(tramo=tramo, nph=nph, ts=ts, inst=inst, ret=ret, usd=usd, hold=hold, sg=sg, golpe=ret < -0.02)
+                if c is not None:
+                    m0, a = c
+                    i = int(ts // 60) - m0 - 1  # última vela cerrada
+                    if 0 <= i < len(a):
+                        px = a[i, 2]
+                        for k, w in W.items():
+                            r["sret_" + k] = sg * (px / a[i - w, 2] - 1) if i - w >= 0 else np.nan
+                        if i - 1440 >= 0:
+                            hi, lo = np.nanmax(a[i - 1440:i + 1, 0]), np.nanmin(a[i - 1440:i + 1, 1])
+                            pos = (px - lo) / (hi - lo) if hi > lo else 0.5
+                            r["ext24"] = pos if sg < 0 else 1 - pos
+                            r["ext24"] = 1 - r["ext24"]  # 0 = extremo malo
+                        for d in (1, 3, 7):
+                            j = i + d * 1440
+                            r[f"after_{d}d"] = sg * (a[j, 2] / px - 1) if j < len(a) else np.nan
+                rows.append(r)
+    pickle.dump(rows, open(sys.argv[-1], "wb"))
+    print(len(rows), "operaciones")
+
+
+if __name__ == "__main__":
+    main()
