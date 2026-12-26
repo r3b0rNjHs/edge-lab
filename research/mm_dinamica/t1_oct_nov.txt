@@ -1,0 +1,2 @@
+S20                          $  +28.05 · mes1   198 ops +0.115%  +3.45$ golpes  1.8 · mes2   492 ops +0.153% +24.61$ golpes  1.8 · peligro  0.0 · t +1.36
+T1_q20                       $  +27.30 · mes1   198 ops +0.115%  +3.43$ golpes  1.8 · mes2   488 ops +0.152% +23.87$ golpes  1.8 · peligro  0.0 · t +1.32

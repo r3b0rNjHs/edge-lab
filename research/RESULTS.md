@@ -3273,3 +3273,23 @@ taker, alrededor de 0,2 % por operación. La ventaja de dirección que hay es de
 **Cuatro preguntas:** (1) ¿Otra estrategia? Sí, solo como freno o tamaño en las micro (ya probado como freno en §112, sin éxito) o en
 un exchange con comisión 0 para quien toma. (2) ¿Dato o señal? Señal real de volatilidad (AUC 0,80) que no se monetiza tomando.
 (3) ¿Poco en euros? Pérdida de verdad. (4) ¿Cambia con el tiempo? Con comisiones taker mucho más bajas; no se espera.
+
+## 130. Tamaño según la probabilidad de vuelta, sobre la v14 (26-12-2026) — variante T1 de `research/mm_dinamica/fase_b.py`
+
+Idea `mm-tamano-vuelta` (regla fijada antes de simular, commit f6b8844): en vez de cortar las caídas que no suelen volver (§123, que
+empeoraba), **entrar con media posición** cuando el modelo de vuelta de §123 da una probabilidad baja en el lado más débil.
+
+| | septiembre (elección del umbral) | octubre | noviembre | total oct-nov |
+|---|---|---|---|---|
+| S20 (= v14) | +10,77 $ | +3,45 $ | +24,61 $ | +28,05 $ |
+| T1 q10 / q20 / q30 | +10,65 / **+11,64** / +11,24 $ | | | |
+| T1 q20 (prueba única) | | +3,43 $ | +23,87 $ | **+27,30 $** |
+
+**No pasa:** en octubre y noviembre queda por debajo de S20 en los dos meses (criterio 1). La mejora de septiembre (+0,87 $) era ruido
+de la elección. Con esta, son cuatro las maneras de usar la probabilidad de vuelta que no mejoran la v14 (§123 corte, §124 comprar
+caídas, §125 B4, y ahora tamaño).
+
+**Revelación:** la probabilidad de vuelta, a nivel de moneda y hora, es real (AUC 0,64) pero **ya está dentro** de lo que hace la v14
+al aguantar hasta 24 h: lo que el modelo sabe (que una caída suele volver) es justo lo que la espera ya aprovecha, y los casos en que
+no vuelve son pocos y no se reconocen antes. La siguiente palanca no es «cuándo salir» sino **dónde y cuánto cotizar** (5 niveles del
+libro, mediados de enero) y **qué monedas** (la lista corta de 6-8 que sostiene casi todo el resultado).
