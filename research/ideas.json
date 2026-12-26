@@ -1760,8 +1760,8 @@
    "donde": "docs/microtransacciones_vision.md",
    "origen": "§112 (fase B de mm-salida-dinamica) y propuesta del usuario de salida dinámica",
    "idea": "Detector de deriva lenta en contra: estando dentro, ¿se puede prever que la posición acabará por tiempo con más de un −2 %? Si se ve, salir antes (pérdida pequeña) en vez de esperar a las 4 h.",
-   "estado": "pendiente",
-   "regla": "Por fijar antes de simular (26-12).",
+   "estado": "probando",
+   "regla": "Fijada el 26-12 antes de mirar datos. FASE C-A: mismas muestras y variables que la fase A de mm-salida-dinamica (hist3, entrenamiento agosto, validación septiembre). Etiqueta por lado: deriva = el medio a 3.600 s se ha movido ≥ 1,5 % en contra del lado. Sigue solo si en septiembre AUC ≥ 0,60 Y, en los momentos con deriva en un solo lado, el modelo da más riesgo al lado correcto en ≥ 55 % (la deriva tiene que ser direccional; si no, no sirve para salir de una posición concreta). FASE C-B (simulador, A0 como referencia, K = 2): C1 = A0 + cerrar a mercado si se lleva ≥ 600 s dentro, se va perdiendo y la p de deriva de su lado ≥ u (u entre q90, q95 y q98 de la p en los momentos candidatos, elegido con septiembre); C2 = C1 + máximo de 8 h en vez de 4 h si la p de deriva de su lado < q50. Prueba única en octubre-noviembre (modelo reentrenado con agosto-septiembre, mismos umbrales) con los 5 criterios de §103.",
    "resultado": ""
   }
  ]
