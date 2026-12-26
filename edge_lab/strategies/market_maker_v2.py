@@ -26,7 +26,7 @@ from __future__ import annotations
 import logging
 import math
 import time
-from dataclasses import dataclass
+from dataclasses import replace, dataclass
 from typing import Callable
 
 from ..ledger import Ledger
@@ -60,6 +60,7 @@ class MMv2Config:
     stop_on_mid: bool = False  # el stop mira el precio medio en vez del precio al que se cerraría (v5)
     partial_fills: bool = True  # una operación del mercado solo nos ejecuta lo que mide (16-12-2026)
     size_by_active: bool = False  # todo el capital repartido entre las monedas activas, con lo ganado (v10)
+    lot_cap_frac: float = 0.0  # > 0: tope del lote por moneda = esa fracción de la base (v15: 1/3, idea mm-tope-tamano)
     # freno de volatilidad (v12, RESULTS §55): no abre si en los últimos vol_brake_secs alguna vela de 1 min de OKX
     # tuvo un rango (máximo/mínimo − 1) ≥ vol_brake_range. 0 = sin freno
     vol_brake_range: float = 0.0
@@ -285,7 +286,10 @@ class MarketMakerV2:
             base = max(self.account.equity(prices), 0.0) * self.cfg.lot_fraction
         active = set(self.scanner.selected) | set(self.account.positions) | {inst}
         used = sum(abs(q) * prices.get(i, 0.0) for i, q in self.account.positions.items() if i != inst)
-        return max(0.0, min(base / max(len(active), 1), base - used))
+        lot = max(0.0, min(base / max(len(active), 1), base - used))
+        if self.cfg.lot_cap_frac > 0:  # v15: nunca más de 1/3 en una moneda aunque el escáner elija solo una
+            lot = min(lot, base * self.cfg.lot_cap_frac)
+        return lot
 
     def capital_use(self, now: float) -> dict | None:
         """Qué parte del capital estuvo de verdad operando (media en el tiempo) y la rentabilidad sobre esa parte."""
@@ -850,6 +854,22 @@ class MarketMakerV14(MarketMakerV13):
     DEFAULT_CFG = MMv2Config(stop_bp=2000.0, max_hold_secs=24 * 3600.0, breakeven_after_secs=1800.0,
                              size_by_active=True, vol_widen_k=2.0, vol_secs=60)
 
+
+
+class MarketMakerV15(MarketMakerV14):
+    """Microtransacciones v15 (26-12-2026, idea mm-tope-tamano): la v14 con un tope de 1/3 del capital por moneda.
+
+    RESULTS §133-§134: en la v13 real los golpes son las posiciones más grandes (73 $ de mediana frente a 19 $): cuando el
+    escáner elige una sola moneda, el reparto «por monedas activas» mete casi todo el capital en ella. Con el simulador y
+    los tres tramos (agosto-diciembre), el tope de 1/3 da t por días 2,06 (v14: 1,92), mejor peor día y menor caída
+    máxima en los tres (diciembre −7,51 $ frente a −11,39 $), a cambio de ganar menos (+29,46 $ frente a +47,94 $). La
+    preferencia del usuario es la fiabilidad. Todo lo demás igual que la v14, que no se toca.
+    """
+
+    name = "market_maker_v15"
+    TITLE = "🔁 Microtransacciones v15"
+    SUBTITLE = "La v14 con un tope de 1/3 del capital por moneda (un golpe no se lleva la cuenta)"
+    DEFAULT_CFG = replace(MarketMakerV14.DEFAULT_CFG, lot_cap_frac=1 / 3)
 
 V13_HL_CFG = MMv2Config(stop_bp=1000.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, size_by_active=True,
                         vol_widen_k=2.0, vol_secs=60, min_volume_usd=1e6)

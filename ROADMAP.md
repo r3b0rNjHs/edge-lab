@@ -30,6 +30,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 23-01-2027 | 🔁 Microtransacciones v13 en Hyperliquid (30 días; misma regla que la v13, mm-v13-papel, y mm-hyperliquid) | `python -m edge_lab analizar market_maker_v13_hl · y comparar con la v13 · con funding: python research/mm_hl_funding.py COPIA.sqlite` |
 | 23-01-2027 | 🌙 Hora mágica (40 días) | `python -m edge_lab analizar night_hour` |
 | 26-01-2027 | 🔁 Microtransacciones v14: la v13 aguantando hasta 24 h con stop al 20 % (30 días; regla fijada el 26-12 en ideas.json, mm-v14-papel) | `python -m edge_lab analizar market_maker_v14 · y comparar con la v13` |
+| 27-01-2027 | 🔁 Microtransacciones v15 y v16: la v14 con tope de 1/3 por moneda; la v16, además, aparcando el golpe hasta 7 días (30 días; reglas fijadas el 26-12 en ideas.json, mm-v15-papel y mm-v16-papel) | `python -m edge_lab analizar market_maker_v15 / market_maker_v16 · y comparar con la v14 (t por días, caída máxima, capital)` |
 | 12-02-2027 | ⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días) | `python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid` |
 | 15-02-2027 | ⏱️ Latencia de los avisos de Upbit: ¿≥ 30 avisos medidos? ¿Mediana ≤ 60 s y 70 % ≤ 90 s con < 5 % de 429? (regla upbit-avisos-segundos) | kv upbit.latency · edge_lab.upbit_watch.stats |
 | 17-02-2027 | 🔥 Funding extremo (~100 sucesos; regla de RESULTS §32 sin tocar) | `python -m edge_lab analizar funding_extreme` |
@@ -84,9 +85,9 @@ deriva nocturna y hora mágica, §96).
 
 ### 1. Ahora (no espera datos)
 
-- **v16 en papel = v15 + aparcar el golpe (7 días, stop del 40 %; `mm-aparcar`, §135): decide el usuario.** La primera variante que gana en
+- **v16 en papel = v15 + aparcar el golpe (7 días, stop del 40 %; `mm-aparcar`, §135): en marcha desde el despliegue.** La primera variante que gana en
   los tres tramos (t 3,95; caída máxima −2,54 $). Prueba de verdad con el historial del 26-12 al 25-01 (~27-01, Claude).
-- **v15 en papel = v14 con tope de 1/3 del capital por moneda (`mm-tope-tamano`, §134): decide el usuario.** Más fiable que la v14 en los
+- **v15 en papel = v14 con tope de 1/3 del capital por moneda (`mm-tope-tamano`, §134): en marcha desde el despliegue.** Más fiable que la v14 en los
   tres tramos (t 2,06 frente a 1,92; caída máxima de diciembre −7,5 $ frente a −11,4 $) a cambio de ganar menos. Claude la prepara si dice que sí.
 - ~~**Atascos del bucle**~~ **resueltos (26-12, 20:30 UTC, lectura de 1 h tras el despliegue de 373b774):** 11 s por hora después del
   arranque (límite 60) y el peor de 1,3 s (límite 2). Antes: ~160 s/h (24-12), ~71 (26-12 mañana), ~47 (26-12 tarde). Lo que quedaba: montar
