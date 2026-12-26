@@ -2938,5 +2938,5 @@ peor en todo, y esperar más reduce los golpes. El precio de esperar son stops m
 pieza que queda es esa: qué hacer con las pocas que no vuelven.
 
 **Cuatro preguntas:** (1) ¿otra estrategia? Ninguna nueva. (2) ¿Dato o señal? Señal en la misma dirección que la medida rápida de
-los stops reales (§109 bis: 41 de 61 vuelven en 7 días). (3) ¿Poco en euros? Unos +5 $ por fase en dos meses con 100 $. (4)
+los stops reales (`research/mm_stops_recuperan.py`, 26-12: 41 de 61 vuelven en 7 días). (3) ¿Poco en euros? Unos +5 $ por fase en dos meses con 100 $. (4)
 Probar fuera de muestra (octubre-noviembre) y, si aguanta, una versión nueva en papel con máximo de 24 h.
