@@ -1793,9 +1793,9 @@
    "donde": "docs/microtransacciones_vision.md",
    "origen": "usuario (26-12): la v14 volvió a valores fijos",
    "idea": "Salida dinámica encima de la v14: cuando una operación va perdiendo (por ejemplo −3 % o más tras 1 h), decidir con el estado de esa moneda (su rebote propio, nerviosismo, libro, flujo, termómetro) si aguantar hasta 24 h o cortar ya. Así 24 h y 20 % dejan de ser fijos.",
-   "estado": "probando",
+   "estado": "probada",
    "regla": "Fijada el 26-12 antes de mirar datos. FASE D-A: sucesos = momentos (rejilla de 20 s, las 419 monedas de hist3) en que el medio está ≥ 3 % por debajo de su máximo de las 2 h anteriores (lado compra; espejo para venta: ≥ 3 % por encima del mínimo), como mucho uno por moneda y lado cada 10 min. Etiqueta: «vuelve» = en las 24 h siguientes el medio sube un 3 % desde ahí antes de bajar un 17 % (espejo para venta). Variables: las de §111 a seis escalas, el carácter de la moneda (su tasa de rebote con olvido) y el termómetro. Entrenar con agosto, medir con septiembre. Sigue a la fase D-B solo si AUC ≥ 0,60 y en el 20 % con menos probabilidad de volver la tasa de vuelta es ≥ 15 puntos menor que la media. FASE D-B (simulador, S20 = v14 como referencia): D1 = S20 + cerrar a mercado si se va perdiendo ≥ 3 % y la probabilidad de volver < u (u = cuantil 10, 20 o 30 de septiembre, elegido con septiembre); prueba única en octubre-noviembre contra S20 con los 5 criterios de §103.",
-   "resultado": ""
+   "resultado": "§122-123 (26-12): D-A pasa (AUC 0,644; el peor 20 % vuelve el 49,7 % frente al 66 %). D-B no pasa: cortar a −3 % las de poca vuelta empeora a S20 en septiembre (+7,89/+8,79/−2,78 $ frente a +10,77 $). La mitad de las cortadas habrían vuelto."
   },
   {
    "id": "mm-libro5-segundos",
@@ -1806,6 +1806,28 @@
    "idea": "Con el libro de 5 niveles de la grabadora propia (desde el 25-12): ¿cuánto acierta la dirección a 10-60 s, y sirve para quitar la orden del lado amenazado en los primeros segundos (llenados tóxicos) en la v14?",
    "estado": "pendiente",
    "regla": "Por fijar cuando haya ≥ 3 semanas grabadas (mediados de enero).",
+   "resultado": ""
+  },
+  {
+   "id": "reversion-caidas-vuelta",
+   "fecha": "2026-12-26",
+   "familia": "reversion",
+   "donde": "research/mm_dinamica/fase_d.py",
+   "origen": "§123 (cuatro preguntas)",
+   "idea": "Comprar caídas ≥ 3 % frente al máximo de 2 h solo en monedas/momentos con alta probabilidad de volver (modelo de §123), salida +3 % o 24 h. Estrategia de reversión distinta de las micro.",
+   "estado": "pendiente",
+   "regla": "Por fijar antes de simular.",
+   "resultado": ""
+  },
+  {
+   "id": "mm-tamano-vuelta",
+   "fecha": "2026-12-26",
+   "familia": "microtransacciones",
+   "donde": "research/mm_dinamica/fase_d.py",
+   "origen": "§123 (cuatro preguntas)",
+   "idea": "En la v14, tamaño según la probabilidad de volver de la moneda (§123): menos capital donde vuelve poco, en vez de cortar.",
+   "estado": "pendiente",
+   "regla": "Por fijar antes de simular.",
    "resultado": ""
   }
  ]

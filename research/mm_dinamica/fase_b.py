@@ -144,6 +144,15 @@ def make_sim_class(mr):
                     if s * (mid / inv["entry_px"] - 1) <= -cut[1] / 1e4:
                         self._taker_close(inst, d.bid[i], d.ask[i], now, "corte")
                         return
+            if self.variant == "D1":  # mm-v14-dinamica: perdiendo ≥ 3 % y poca probabilidad de volver → cortar
+                inv = self.inv[inst]
+                mid = (d.bid[i] + d.ask[i]) / 2
+                sg = 1 if self.pos[inst] > 0 else -1
+                if sg * (mid / inv["entry_px"] - 1) <= -0.03:
+                    p = self._p(inst, i, "buy" if sg > 0 else "sell")
+                    if p == p and p < self.u1:
+                        self._taker_close(inst, d.bid[i], d.ask[i], now, "no-vuelve")
+                        return
             if self.variant in ("B3", "B4"):
                 side = "buy" if self.pos[inst] > 0 else "sell"
                 p = self._p(inst, i, side)

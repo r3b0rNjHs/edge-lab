@@ -3066,3 +3066,39 @@ septiembre para medir). Para cada horizonte, entre los momentos en que el medio 
 tóxicos), no para cuándo salir. (2) ¿Dato o señal? Señal de libro, de segundos. (3) ¿Poco en euros? Con comisión maker y el libro en
 5 niveles puede valer algo; hay que medirlo. (4) Repetir con el libro de 5 niveles de la grabadora (desde el 25-12) en cuanto haya
 unas semanas: `mm-libro5-segundos`.
+
+## 123. Salida dinámica encima de la v14: ¿se ve qué caídas vuelven? (26-12-2026) — `research/mm_dinamica/fase_d.py`
+
+Idea `mm-v14-dinamica` (regla fijada antes de mirar, commit 525b07c). Pregunta: cuando una operación va perdiendo, ¿se puede saber
+con el estado de esa moneda si va a volver, para cortar solo las que no vuelven?
+
+**Fase D-A (pasa).** 267.256 caídas de ≥ 3 % frente al máximo de 2 h (o subidas, en el lado corto), 255 monedas, agosto-septiembre.
+«Vuelve» = recupera un 3 % antes de irse otro 17 % en 24 h.
+- Vuelven el **66 %** (las dos direcciones igual). Confirma §115-§116: esperar suele salir bien.
+- Modelo entrenado en agosto, medido en septiembre: **AUC 0,644**. En el 20 % con menos probabilidad, vuelven el **49,7 %**
+  (16,5 puntos menos que la media). Pasa los dos umbrales (0,60 y 15 puntos).
+- Lo que más pesa: el **rango de las últimas 24 h** (31 %) y el **carácter de la moneda** (sus golpes recientes, 12 %; su rebote,
+  5 %). El termómetro del mercado, 11 %. La idea del usuario de que cada moneda tiene su forma de comportarse sí aporta aquí.
+
+**Fase D-B (no pasa).** D1 = S20 (v14) + cortar a mercado si se pierde ≥ 3 % y la probabilidad de volver está por debajo del cuantil
+u. Simulador en septiembre (mes de elegir u):
+
+| Variante | total | mes 1 | mes 2 | t |
+|---|---|---|---|---|
+| S20 (= v14) | **+10,77 $** | +4,60 $ | +6,17 $ | 2,27 |
+| D1, u = q10 | +7,89 $ | +4,59 $ | +3,30 $ | 1,43 |
+| D1, u = q20 | +8,79 $ | +4,59 $ | +4,20 $ | 1,78 |
+| D1, u = q30 | −2,78 $ | −3,29 $ | +0,51 $ | −0,37 |
+
+Ninguna mejora a S20, así que por la regla no se prueba en octubre-noviembre.
+
+**Por qué (revelación):** acertar «cuáles vuelven» no basta. Incluso en el peor 20 % vuelven la mitad, y cortar a −3 % convierte
+cada una de esas en una pérdida segura, más la comisión taker. Para que cortar compense, la probabilidad de volver tendría que estar
+muy por debajo del 50 %, y el modelo no llega ahí. El 20 % de stop casi nunca salta (§116), así que no hay mucha pérdida grande que
+evitar: la pérdida de S20 ya es pequeña.
+
+**Cuatro preguntas:** (1) ¿Otra estrategia? Sí: la probabilidad de volver puede servir **para entrar** (comprar caídas de monedas que
+suelen volver, que es una estrategia de reversión distinta) o para **el tamaño** (menos capital en monedas con poca vuelta).
+(2) ¿Dato o señal? El rango de 24 h y el carácter de la moneda son señal real (AUC 0,64 fuera de muestra). (3) ¿Poco en euros? La
+diferencia es de 2-3 $ al mes. (4) ¿Cambia con el tiempo? Repetir cuando la v14 tenga operaciones reales (26-01) y con el libro de
+5 niveles. Ideas nuevas: `reversion-caidas-vuelta` y `mm-tamano-vuelta`.
