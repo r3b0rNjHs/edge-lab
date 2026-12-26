@@ -84,9 +84,10 @@ deriva nocturna y hora mágica, §96).
 
 ### 1. Ahora (no espera datos)
 
-- **Atascos del bucle (Claude, 26-12 20:33 UTC con la lectura).** Panel por pasos desplegado el 26-12 ~19:00 (medición: montar el
-  panel bloqueaba 0,56 s de media y hasta 2,4 s). Objetivo: < 60 s por hora tras el arranque y ninguno > 2 s. Si no basta, sacar el
-  panel a otro proceso. (Recoge a106, a108, a109, a113, a121, a126, a131, a133 y a139.)
+- ~~**Atascos del bucle**~~ **resueltos (26-12, 20:30 UTC, lectura de 1 h tras el despliegue de 373b774):** 11 s por hora después del
+  arranque (límite 60) y el peor de 1,3 s (límite 2). Antes: ~160 s/h (24-12), ~71 (26-12 mañana), ~47 (26-12 tarde). Lo que quedaba: montar
+  el panel de una vez (0,56 s de media, hasta 2,4 s), ahora por pasos (el paso más largo, 0,65 s). Queda algo en `compare` (`round_trips` y
+  `equity_series`, ~1 s cada vez): solo si vuelve a subir. (Recoge a106, a108, a109, a113, a121, a126, a131, a133 y a139.)
 - ~~**Variables nuevas en `features.py`**~~ hechas el 26-12 (versión 2 de las fórmulas; las de la 1 no cambian): `vol_300` (σ de 300 s),
   `imb_l5` e `imb_l5_60` (desequilibrio de 5 niveles, de `book5_1s`; vacías sin ese libro) y `bday_month` / `bday_left` (día hábil de
   la bolsa de EE. UU.; festivos de NYSE de 2026 añadidos a `korea.NYSE_CLOSED`). Iguales en vivo y en la grabadora (test). Las pruebas
