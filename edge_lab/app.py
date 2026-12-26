@@ -786,7 +786,10 @@ class App:
                 log.exception("error leyendo noticias")
         if now - getattr(self, "_lab_ts", 0) > LAB_EVERY or getattr(self, "_lab", None) is None:
             try:
+                t0 = time.perf_counter()
                 self._lab = lab_build(self.s.data_dir, now, self.s.timezone, self.brain, names=list(self.strategies))
+                from .dashboard import PHASE_TIMES
+                PHASE_TIMES["_lab_build"] = PHASE_TIMES.get("_lab_build", 0.0) + time.perf_counter() - t0
             except Exception:  # noqa: BLE001
                 log.exception("panel: no se pudo preparar el laboratorio")
                 self._lab = None
@@ -877,24 +880,52 @@ class App:
 
     async def dashboard_loop(self) -> None:
         path = self.s.public_dir / "state.json"
+        # 26-12-2026: cuánto tarda cada fase del panel en el VPS (kv loop.panel): el vigilante de atascos solo ve qué
+        # función corría al pasar el medio segundo, no cuánto pesa cada una.
+        times: dict[str, list[float]] = {}
+        cycles = 0
+
+        def lap(name: str, t0: float) -> float:
+            t1 = time.perf_counter()
+            v = times.setdefault(name, [0, 0.0, 0.0])
+            v[0] += 1
+            v[1] += t1 - t0
+            v[2] = max(v[2], t1 - t0)
+            return t1
+
         while True:
             try:
+                t = time.perf_counter()
                 state = self._state()
+                t = lap("estado", t)
                 await asyncio.sleep(0)  # dejar pasar a los demás entre fase y fase: el panel entero de una vez paraba el bucle
+                t = time.perf_counter()
                 try:
                     self.director_view = self.director.decide(state)
                     state["director"] = self.director_view
                 except Exception:  # noqa: BLE001
                     log.exception("error en el director")
+                t = lap("director", t)
                 await asyncio.sleep(0)
+                t = time.perf_counter()
                 try:
                     from .genome import name_of
                     gs = {name_of(k): v.get("status", "viva") for k, v in self.genome.items()}
                     state["portfolio"] = self.portfolio_view = self.portfolio.step(state, time.time(), gs)
                 except Exception:  # noqa: BLE001
                     log.exception("error en la cartera de ventajas")
+                t = lap("cartera", t)
                 await asyncio.sleep(0)
+                t = time.perf_counter()
                 await asyncio.to_thread(write_state, path, state)  # el volcado a JSON (1,5 MB), fuera del bucle
+                lap("escritura (en hilo)", t)
+                cycles += 1
+                if cycles % 10 == 0:
+                    from .dashboard import PHASE_TIMES
+                    top = sorted(PHASE_TIMES.items(), key=lambda kv: -kv[1])[:12]
+                    self.ledger.kv_set("loop.panel", {"since": self.started, "cycles": cycles, "phases": {
+                        k: {"n": v[0], "mean": round(v[1] / v[0], 3), "max": round(v[2], 3)} for k, v in times.items()},
+                        "por_ciclo": {k: round(v / cycles, 3) for k, v in top}})
             except Exception:  # noqa: BLE001
                 log.exception("error generando el panel")
             await asyncio.sleep(30)  # 26-12: de 15 a 30 s; el panel era la mitad de los atascos del bucle

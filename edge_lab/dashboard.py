@@ -37,6 +37,10 @@ def _downsample(series: list[tuple[float, float]], max_points: int = 400) -> lis
     return [[round(t), round(v, 4)] for t, v in out]
 
 
+# 26-12-2026: segundos acumulados por estrategia (y por _clean) al montar el panel; app.py los guarda en kv loop.panel.
+PHASE_TIMES: dict[str, float] = {}
+
+
 def _clean(x):
     if isinstance(x, float) and (x != x or x in (float("inf"), float("-inf"))):
         return None
@@ -70,6 +74,7 @@ def build_state(ledger: Ledger, market: MarketState, recorder: MarketRecorder | 
     }
     out.update(extra or {})
     for name, strat in strategies.items():
+        t_strat = time.perf_counter()
         acc = strat.account
         prices = strat.prices()
         eq_series = ledger.equity_series(name)
@@ -153,6 +158,7 @@ def build_state(ledger: Ledger, market: MarketState, recorder: MarketRecorder | 
             if "día" in c["label"] or "operaciones" in c["label"]:
                 c.setdefault("fmt", "num")  # recuentos, no porcentajes
         out["strategies"][name] = block
+        PHASE_TIMES[name] = PHASE_TIMES.get(name, 0.0) + time.perf_counter() - t_strat
     # Reglas que comparan dos estrategias (p. ej. la rejilla frente a la liquidez)
     # en el mismo periodo: la otra se mide desde que arrancó esta
     for name, block in out["strategies"].items():
@@ -168,7 +174,10 @@ def build_state(ledger: Ledger, market: MarketState, recorder: MarketRecorder | 
             other_ret = other["equity"] / base[0][1] - 1
             c["value"] = block["return"] - other_ret
             c["ok"] = c["value"] > 0
-    return _clean(out)
+    t0 = time.perf_counter()
+    out = _clean(out)
+    PHASE_TIMES["_clean"] = PHASE_TIMES.get("_clean", 0.0) + time.perf_counter() - t0
+    return out
 
 
 def acc_created(ledger: Ledger, strategy: str) -> float:
