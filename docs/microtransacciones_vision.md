@@ -36,6 +36,24 @@ vigilante) lo lee antes de proponer o probar nada en esa familia.
 6. **«Si la gente gana, sabe algo que aún no usamos».** No es solo velocidad. Lo que suele separar a quien gana: control del riesgo
    (operar pequeño, sobrevivir a las colas), selección (solo las situaciones que entiende) y leer el flujo. Hay que llegar ahí.
 
+## Cinco piezas más (propuestas por Claude, aprobadas por el usuario el 26-12)
+
+1. **Termómetro del mercado.** Además de cada moneda, se mira el conjunto: si cae BTC o hay golpes en varias monedas a la vez,
+   no entra ninguna. Y no se acumulan operaciones en monedas que se mueven juntas.
+2. **Tamaño según el riesgo.** No solo entrar o no: riesgo bajo, tamaño normal; medio, la mitad; alto, no entrar.
+3. **Memoria que olvida.** Lo reciente de cada moneda pesa más que lo de hace un mes. Una moneda con pocos datos se compara con
+   monedas parecidas hasta conocerla.
+4. **Apuntar lo que no se hizo.** Cada entrada rechazada se sigue en sombra: si casi siempre habría ganado, la puerta es demasiado
+   estricta.
+5. **Freno por moneda cuando el sistema se equivoca con ella.** Si dice «poco riesgo» y pierde una y otra vez, esa moneda se aparta
+   hasta que vuelva a acertar.
+
+## Escalas de tiempo (precisión del usuario, 26-12)
+
+El usuario cree que el nerviosismo de la moneda hay que mirarlo **por segundos**, no por horas. No se sabe: lo de las horas es lo
+único medido hasta ahora (§97). Las pruebas miden **todas las escalas a la vez** (10 s, 60 s, 5 min, 1 h, 4 h, 24 h) y deciden los
+datos. Indicio a favor: en §110, la volatilidad de 5 min redujo los golpes frente a la de 1 min.
+
 ## Lo que dicen los datos (para no engañarnos)
 
 - **El problema está en la entrada y en las colas, no en el lado.** Largos y cortos pierden igual (§109). La pérdida viene de los
@@ -65,7 +83,7 @@ vigilante) lo lee antes de proponer o probar nada en esa familia.
 
 | id | qué |
 |---|---|
-| `mm-salida-dinamica` | La central: decidir **entrar** y **salir** según el estado de la moneda (agrupa las tres siguientes) |
+| `mm-salida-dinamica` (con las cinco piezas y todas las escalas) | La central: decidir **entrar** y **salir** según el estado de la moneda (agrupa las tres siguientes) |
 | `mm-esperar-empate` | Aguantar hasta empatar con stop de catástrofe lejano |
 | `mm-cortar-pronto` | Cerrar ya si los primeros 30-60 s van mal |
 | `mm-moneda-propia` | Cada moneda como única, aprendiendo en vivo cómo rebota |
