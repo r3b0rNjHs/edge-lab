@@ -70,7 +70,7 @@ que lleva y sus cambios.
 
 ## Tareas pendientes (lista única)
 
-- **Funding en el simulador de las micro (26-12, a raíz del vigilante a130):** `mm_replay` no cuenta el funding. Con salidas de 4 h importaba poco, pero S20 (la v14) aguanta hasta 24 h y cruza hasta 3 cobros de funding en OKX: **§116-§121 pueden estar algo inflados o desinflados**. Medir el funding real de las operaciones de más de 4 h de S20 (agosto-noviembre) con el historial de funding de OKX. La v14 en vivo sí lo paga (`FundingSettler`), así que su revisión del 26-01 ya lo incluye. La v13 de Hyperliquid **no** simula funding (limitación conocida); en INIT fue de −0,5 % por hora el 24 y 25-12, así que sus resultados ahí no son fiables: añadir el funding de Hyperliquid a esa versión.
+- ~~Funding en el simulador de S20 (vigilante a130)~~: medido en §126, despreciable (−0,16 $ en dos meses). **Sigue pendiente:** la v13 de Hyperliquid no simula funding en vivo (se cobra cada hora; en INIT −0,5 %/h el 24 y 25-12): añadírselo.
 - **Precio separado entre exchanges (vigilante a130, 26-12):** INIT llegó a valer en Hyperliquid un 14 % menos que en OKX, y en contado iba de 0,17 (KuCoin) a 0,28 (Gate). Idea a medir con regla fijada antes de mirar: no cotizar una moneda cuando su precio se separa más de un X % del de otro exchange grande, contando lo que se habría dejado de ganar (`mm-precio-separado`). Una sola moneda: no es una prueba.
 - **Revisión de s014 del 17-02 (vigilante a132):** dar el resultado con y sin INIT (cerró a +80,9 %, unos 8 $, casi toda la ganancia; un 31 % de precio y el resto funding cobrado) y contar aparte las compras con Upbit «en vigilancia» o Bithumb «precaución».
 - **Atascos (vigilante a133):** recogido en la tarea de atascos del 26-12 (medición `loop.panel`).

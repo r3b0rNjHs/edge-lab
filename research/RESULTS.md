@@ -3214,3 +3214,21 @@ moneda, pero no hacia dónde, y salir por nerviosismo corta tanto las que iban a
 **Queda cerrada la fase B** de `mm-salida-dinamica`. Lo único que mejora a la v13 en los tres tramos de datos es aguantar más (S20,
 la v14 en papel). Las señales de dirección que quedan por probar son de segundos y del libro en 5 niveles (§122,
 `mm-libro5-segundos`, mediados de enero).
+
+## 126. ¿Cambia el funding los resultados de la v14? (26-12-2026) — `research/mm_dinamica/funding_efecto.py`
+
+A raíz del vigilante (a130): el simulador de las microtransacciones no cuenta el funding, y S20 (la v14) aguanta hasta 24 h. Funding
+real de OKX (`research/mm_dinamica/funding_okx.py`, API pública) de las 55 monedas que operan A0 y S20 en octubre-noviembre (54 con
+datos; SOPH sin historial, 5 operaciones por fase). A cada operación se le suma el funding de los cobros que caen dentro.
+
+| Variante | sin funding | con funding | octubre | noviembre | operaciones de más de 4 h |
+|---|---|---|---|---|---|
+| A0 (= v13) | +23,57 $ | +23,47 $ | +5,48 → +5,42 | +18,09 → +18,05 | 15 por fase |
+| S20 (= v14) | +28,05 $ | **+27,89 $** | +3,45 → +3,37 | +24,61 → +24,52 | 12 por fase |
+
+**Resultado: el funding es despreciable** (−0,10 $ y −0,16 $ en dos meses; la peor operación, −0,11 $). La razón: casi todas las
+operaciones de S20 duran minutos, y solo ~12 por fase pasan de 4 h. Las conclusiones de §116-§121 no cambian. La v14 en vivo paga el
+funding real (`FundingSettler`), así que su revisión del 26-01 lo incluye igualmente.
+
+**Queda pendiente:** la v13 de Hyperliquid sí que no simula funding en vivo, y allí se cobra cada hora (en INIT llegó a −0,5 % por
+hora). Hay que añadírselo para que sus resultados sean fiables.

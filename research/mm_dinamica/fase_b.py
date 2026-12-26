@@ -240,7 +240,7 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
                 s.__dict__.pop(k, None)
         del ds
     out = {ph: [(t["entry_ts"], t["net_ret"], t["fees"] / t["notional"], t["how"], t["inst"], t["pnl_usd"],
-                 t["exit_ts"] - t["entry_ts"], t.get("p0", math.nan)) for t in s.res.trips] for ph, s in sims.items()}
+                 t["exit_ts"] - t["entry_ts"], t.get("p0", math.nan), t["side"], t["notional"]) for t in s.res.trips] for ph, s in sims.items()}
     pickle.dump((variant, out, [], {ph: s.res.equity_end for ph, s in sims.items()}), open(out_pkl, "wb"))
 
 
