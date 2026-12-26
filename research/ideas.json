@@ -1741,6 +1741,17 @@
    "familia": "microtransacciones",
    "donde": "docs/cerebro.md",
    "origen": "auditoría de las microtransacciones (research/mm_auditoria/INFORME.md)"
+  },
+  {
+   "id": "mm-salida-dinamica",
+   "fecha": "2026-12-26",
+   "familia": "microtransacciones",
+   "donde": "docs/cerebro.md",
+   "origen": "usuario (26-12)",
+   "idea": "Microtransacciones: la decisión de cerrar, ganando o perdiendo, no sale de valores fijos (objetivo, stop, tiempo) sino del estado de la propia moneda ahora y en los N minutos/horas anteriores. Cada segundo tras entrar se decide seguir o cerrar con: distancia a la entrada, volatilidad reciente de esa moneda, desequilibrio del libro en 5 niveles, flujo de compras y ventas, tendencia de 1-60 min y cómo se ha recuperado esa moneda de caídas parecidas. Agrupa mm-esperar-empate, mm-cortar-pronto y mm-moneda-propia.",
+   "estado": "pendiente",
+   "regla": "Por fijar antes de simular (26-12): entrenar con agosto-septiembre, probar una vez con octubre-noviembre; solo datos anteriores a cada decisión; stop de catástrofe fijo como red; comparar contra la v13 con sus salidas actuales.",
+   "resultado": "Lo probado hasta ahora eran reglas de salida fijas o de una sola variable (todas dan entre −0,06 % y +0,03 % por operación). Una salida que mire el estado de la moneda segundo a segundo no se ha probado nunca."
   }
  ]
 }
