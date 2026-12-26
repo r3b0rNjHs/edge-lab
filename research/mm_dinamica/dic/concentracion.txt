@@ -1,0 +1,12 @@
+== /tmp/claude-0/s/497661298088/scratchpad/din_dic/S20.pkl: 34 monedas · total -5.31 $ · sin la mejor -9.81 · sin las 3 mejores -15.56
+   UP-USDT-SWAP         +4.50 $ ·  128.5 ops/fase · media +0.108 % · espera mediana 13 s · 3 días
+   AXIS-USDT-SWAP       +4.25 $ ·  272.5 ops/fase · media +0.115 % · espera mediana 49 s · 6 días
+   TRUTH-USDT-SWAP      +1.50 $ ·   60.5 ops/fase · media +0.150 % · espera mediana 25 s · 2 días
+   H-USDT-SWAP          +0.77 $ ·   19.0 ops/fase · media +0.219 % · espera mediana 23 s · 1 días
+   CP-USDT-SWAP         +0.51 $ ·   77.2 ops/fase · media -0.026 % · espera mediana 66 s · 5 días
+== /tmp/claude-0/s/497661298088/scratchpad/din_dic/A0.pkl: 34 monedas · total -3.01 $ · sin la mejor -7.29 · sin las 3 mejores -12.16
+   UP-USDT-SWAP         +4.28 $ ·  141.5 ops/fase · media +0.125 % · espera mediana 13 s · 3 días
+   AXIS-USDT-SWAP       +3.37 $ ·  310.5 ops/fase · media +0.085 % · espera mediana 49 s · 6 días
+   TRUTH-USDT-SWAP      +1.50 $ ·   62.0 ops/fase · media +0.068 % · espera mediana 25 s · 2 días
+   CP-USDT-SWAP         +1.33 $ ·   87.0 ops/fase · media +0.038 % · espera mediana 67 s · 5 días
+   H-USDT-SWAP          +0.77 $ ·   19.0 ops/fase · media +0.219 % · espera mediana 23 s · 1 días

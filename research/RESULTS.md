@@ -3365,3 +3365,49 @@ No es una prueba: es una mirada a las operaciones simuladas de S20 (= v14) de §
 familia de sucesos (estrenos de perpetuo, §83). (2) ¿Dato o señal? El tiempo hasta llenarse es una variable que el cerebro no tiene:
 candidata para `features.py`. (3) ¿Poco en euros? Un día así son 20 $ con 100 $: con más capital, el libro de ese día limita.
 (4) ¿Cambia con el tiempo? Depende de que sigan saliendo estrenos con frenesí; contarlos cada mes.
+
+## 132. Tercera prueba de la v14 en el simulador: diciembre (1-25) — `mm-v14-diciembre`, regla fijada antes de bajar los datos (commit 302063e)
+
+**Datos:** historial público de OKX del 1 al 25 de diciembre (velas, operaciones y libro de 7.072 monedas-día), el mismo
+simulador y la misma S20 sin tocar nada. Salidas en `research/mm_dinamica/dic/`.
+
+| variante | $ | t por días | días ganadores | peor día | caída máxima | peor operación | ops (4 fases) |
+|---|---|---|---|---|---|---|---|
+| **S20 (v14)** | **−5,31** | −0,47 | 74 % | −6,18 | −11,39 | −18,17 $ (−21,2 %) | 901 |
+| A0 (v13), para comparar | −3,01 | −0,34 | 70 % | −4,20 | −8,93 | −9,89 $ (−10,3 %) | 1.109 |
+
+**Veredicto: no pasa.** Falla 4 de las 5 condiciones: total < 0, t < 2, sin la mejor moneda −9,81 $, peor operación −21,2 %
+(el límite era −21 %). Solo cumple el número de operaciones (225 por fase).
+
+**Por qué:** las ganadoras pequeñas suman +24,31 $, pero 9 golpes por fase (pérdidas de más del 2 %) se llevan −29,62 $. Los
+peores son NES (5-12, corto, stop al 20 % tras 15 h), RLS (9-12, largo, 24 h y −13,7 %), CYPH y CRML (23 y 24-12, cortos, stop al
+20 %) y DGAI (23-12, largo, −11,2 % a las 24 h). Es lo mismo que veíamos en la v10: subidas bruscas que pillan al corto y caídas
+que pillan al largo. **Aguantar hasta 24 h con el stop al 20 % hace los golpes más grandes cuando la moneda no vuelve.** En
+diciembre la v13 (cierra antes) pierde menos que la v14.
+
+**Las tres pruebas juntas:**
+
+| tramo | S20 (v14) | A0 (v13) |
+|---|---|---|
+| agosto-septiembre | +25,20 $ | negativo |
+| octubre-noviembre | +28,05 $ (70 % de AKE en un día) | +23,57 $ |
+| diciembre 1-25 | **−5,31 $** | −3,01 $ |
+
+La v14 gana en dos de tres tramos, pero lo que gana depende de unos pocos días de frenesí (§131). Cuando no los hay, como en
+diciembre, los golpes se comen el goteo.
+
+**Aviso sobre el simulador (24 y 25-12, los dos días que coinciden con la v13 real en papel):** el simulador da a la v13
+**+3,72 $** y la real hizo **−7,99 $** (66 y 72 operaciones reales frente a 116 y 152 simuladas). Casi todo viene de CRML el 24-12:
+la real tuvo un golpe de −8,32 $ (corto de unos 88 $, −9,4 %) y el simulado, de 8 $ (−0,81 $). Con dos días no se puede saber si
+el simulador es optimista en general, pero **el tamaño de la posición acumulada en el golpe** es donde más se separa.
+
+**Consecuencias:**
+- La v14 sigue en papel hasta el 26-01, como dice su regla (`mm-v14-papel`). Esta prueba no la cambia, pero rebaja lo que se
+  espera de ella. Para el dinero real hará falta que gane en papel **sin** un día de frenesí.
+- La pieza que falta sigue siendo la misma: **evitar los golpes en la entrada**. La puntuación de peligro de la fase A (AUC 0,81)
+  los ve venir, pero como puerta (B1-B4) no mejoró el total. La siguiente idea es medir el simulador contra la v13 real día a día
+  (calibración, `mm-sim-calibrar`) antes de fiarse de más pruebas.
+
+**Cuatro preguntas:** (1) ¿Otra estrategia? Los golpes de los cortos son subidas bruscas: lo mismo que busca la familia de sucesos
+(§83, estrenos). (2) ¿Dato o señal? Falta calibrar el simulador. (3) ¿Poco en euros? No: aquí se pierde. (4) ¿Cambia con el
+tiempo? Sí, mucho: depende de que haya días de frenesí.

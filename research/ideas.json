@@ -1955,9 +1955,20 @@
    "donde": "research/mm_dinamica/fase_b.py (S20, hist5)",
    "origen": "Claude (tras §131, preferencia del usuario por la fiabilidad)",
    "idea": "Tercera prueba fuera de muestra de la v14 (S20) en el simulador: del 1 al 25 de diciembre de 2026, con el historial público de OKX, antes de que la v14 empezara en papel (26-12).",
-   "estado": "probando",
+   "estado": "probada",
    "regla": "Fijada el 26-12 antes de bajar los datos. Misma S20 (MM_MAX_HOLD=86400, MM_STOP_BP=2000, A0 de sim_ampliar, 4 fases), sin tocar nada. Pasa si: (1) total > 0 $, (2) t por días ≥ 2, (3) sin la moneda que más gana sigue > 0 $, (4) peor operación no peor que −21 % y (5) ≥ 150 operaciones por fase. Se dan también días ganadores, peor día y caída máxima (fiabilidad.py) y la concentración (concentracion.py). Si no pasa, la v14 sigue en papel hasta el 26-01 igual (no cambia su regla).",
-   "siguiente": "Por hacer ahora (Claude, 26-12): bajando velas, operaciones y libro de diciembre (hist5).",
+   "resultado": "NO PASA (§132, 26-12): −5,31 $ en el 1-25 de diciembre, t −0,47, 74 % de días ganadores, peor operación −21,2 %. La v13 (A0) pierde menos (−3,01 $). 9 golpes por fase se comen +24,31 $ de ganadoras. La v14 sigue en papel hasta el 26-01 (su regla no cambia)."
+  },
+  {
+   "id": "mm-sim-calibrar",
+   "fecha": "2026-12-26",
+   "familia": "microtransacciones",
+   "donde": "research/mm_dinamica/fase_b.py + lectura.json (operaciones reales de la v13)",
+   "origen": "Claude (§132: el 24-25-12 el simulador da +3,72 $ a la v13 y la real hizo −7,99 $)",
+   "idea": "Medir el simulador contra la v13 real en papel, día a día: número de operaciones, dólares, golpes y tamaño de la posición en cada golpe. Si es optimista, todas las pruebas de microtransacciones lo son también.",
+   "estado": "pendiente",
+   "regla": "Por fijar: con ≥ 10 días que coincidan (bajar el historial de OKX de esos días cuando esté publicado, ~1 día después). Comparar el total y por moneda.",
+   "siguiente": "Esperando datos (Claude, ~06-01): bajar del 24-12 al 05-01 y simular A0 con la misma lista de monedas que tuvo la v13 real.",
    "resultado": ""
   }
  ]

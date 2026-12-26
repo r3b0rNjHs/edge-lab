@@ -56,6 +56,9 @@ datos. Indicio a favor: en §110, la volatilidad de 5 min redujo los golpes fren
 
 ## Lo que dicen los datos (para no engañarnos)
 
+- **Diciembre (§132): la v14 pierde en el simulador (−5,31 $; la v13, −3,01 $).** Sin días de frenesí, los golpes se comen el goteo.
+  Y el simulador puede ser optimista: el 24-25-12 dio +3,72 $ a la v13 y la real hizo −7,99 $ (`mm-sim-calibrar`).
+
 - **La ganancia de la v14 depende de pocos días (§131).** En octubre-noviembre, el 70 % salió de AKE en un solo día de frenesí
   (spread ancho, llenado en 6 s). Las monedas buenas cambian cada mes: no sirve quedarse con las que ganaron; hay que reconocer el
   día en el momento (`mm-dias-frenesi`).

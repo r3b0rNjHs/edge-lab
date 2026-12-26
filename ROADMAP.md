@@ -129,7 +129,9 @@ deriva nocturna y hora mágica, §96).
 - **19-01, v12:** qué monedas y horas tumbaron la v3 y la v10 (detenidas el 23-12; no se reabren a mano), JELLYJELLY (a094) y DGAI (a104).
 - **23-01, v13 y v13 en Hyperliquid:** funding real con `research/mm_hl_funding.py` (decisión del usuario: no se toca la versión), STRN
   frente a la v12 (a138), repetir `research/mm_euforia.py` (§108), `mm-precio-separado` (a130, regla antes de mirar) y el peso de AKE.
-- **26-01, v14:** dar el resultado con y sin la moneda que más gana (§131: en el simulador, AKE fue el 70 % de octubre-noviembre en un
+- **Calibrar el simulador con la v13 real (`mm-sim-calibrar`, §132), ~06-01, Claude:** bajar el historial de OKX del 24-12 al 05-01 y
+  comparar día a día con la v13 en papel. El 24-25-12 el simulador dio +3,72 $ y la real −7,99 $.
+- **26-01, v14** (en el simulador perdió en diciembre, §132: −5,31 $; para el dinero real tiene que ganar en papel sin un día de frenesí): dar el resultado con y sin la moneda que más gana (§131: en el simulador, AKE fue el 70 % de octubre-noviembre en un
   solo día). Solo informa; la regla `mm-v14-papel` no cambia.
 - **17-02, funding extremo y sucesos (s005, s006, s014):** dos cuentas, por operación y por moneda y ráfaga (a077; `analizar` ya da días y
   cadenas); s014 con y sin INIT y las compras con etiquetas de Corea (a132); prima coreana ≥ +15 % al entrar (a118); s005 «sin decidir» si el
