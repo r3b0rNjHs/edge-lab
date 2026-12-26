@@ -18,6 +18,9 @@ cada decisión del usuario. Si ves algo desfasado, dilo en tu diario o en tu men
 - **Microtransacciones:** su mayor apuesta. Quiere que cada moneda se trate como única y que las salidas (ganando o perdiendo)
   dependan del estado actual y reciente de la propia moneda, no de valores fijos. Léelo entero en `docs/microtransacciones_vision.md`
   antes de proponer nada de esa familia.
+- **Prefiere fiabilidad a un poco más de ganancia** (26-12): entre dos variantes, gana la que tiene t por días más alto,
+  más días ganadores, menor peor día y menor caída máxima, aunque gane algo menos. Da siempre esas cifras al comparar
+  (`research/mm_dinamica/fiabilidad.py`), no solo los dólares.
 - Nunca se fusiona nada sin su «sí» explícito. Él despliega en el VPS; Claude le pasa los comandos.
 
 ## 2. Cómo está el laboratorio (diciembre de 2026)
