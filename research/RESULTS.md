@@ -3129,3 +3129,23 @@ microtransacciones: muchas ganancias pequeñas y pocas pérdidas grandes.
 (3) ¿Poco en euros? Es negativo, no poco. (4) ¿Cambia con el tiempo? Con comisión maker en la entrada (orden límite en la caída)
 cambiaría la cuenta en ~0,03 %, que no basta. No se prueba más con estos datos: mirar umbrales más altos ahora sería elegir a la
 vista del resultado.
+
+## 125. Prueba única de B4 en octubre-noviembre (26-12-2026) — `research/mm_dinamica/b4_oct_nov.txt`
+
+La regla de `mm-salida-dinamica` (§112) pedía probar una vez la mejor variante de la fase B, aunque no pasó en septiembre. B4 = puerta
+por peligro (q95), tamaño a la mitad desde q60, salida a mercado con peligro ≥ q98, stop al 30 % y máximo 24 h, más freno por
+moneda. Mismos umbrales que en septiembre (valores absolutos), modelo de peligro reentrenado con agosto y septiembre, 200 monedas.
+
+| Variante | total | octubre | noviembre |
+|---|---|---|---|
+| A0 (= v13) | +23,57 $ | +5,48 $ (222 ops) | +18,09 $ (524 ops) |
+| S20 (= v14) | **+28,05 $** | +3,45 $ (198) | +24,61 $ (492) |
+| B4 | +16,13 $ | +1,02 $ (176) | +15,11 $ (542) |
+
+**No pasa:** B4 queda por debajo de A0 en los dos meses (falla el criterio 1 de §103), como se esperaba. Además, la salida por peligro
+cerró 4 operaciones a mercado y el resultado empeoró. Es la misma revelación de §111-§113: el modelo ve cuánto se va a mover una
+moneda, pero no hacia dónde, y salir por nerviosismo corta tanto las que iban a volver como las que no.
+
+**Queda cerrada la fase B** de `mm-salida-dinamica`. Lo único que mejora a la v13 en los tres tramos de datos es aguantar más (S20,
+la v14 en papel). Las señales de dirección que quedan por probar son de segundos y del libro en 5 niveles (§122,
+`mm-libro5-segundos`, mediados de enero).
