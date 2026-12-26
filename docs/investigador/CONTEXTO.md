@@ -23,7 +23,7 @@ cada decisión del usuario. Si ves algo desfasado, dilo en tu diario o en tu men
 ## 2. Cómo está el laboratorio (diciembre de 2026)
 
 - Un solo proceso asyncio en un VPS compartido con otros servicios del usuario (Hanyo). PM2, SQLite, < 400 MB.
-- Unas 70 estrategias en papel. Familias: microtransacciones (`market_maker_v2`…`v13`, en OKX, X-Perps de OKX Europe,
+- Unas 70 estrategias en papel. Familias: microtransacciones (`market_maker_v2`…`v14`, en OKX, X-Perps de OKX Europe,
   Kraken, contado y Hyperliquid), sucesos (`suceso_s001`… del genoma, `research/genoma.json`), funding extremo, diarias de
   índices y acciones (IBS, VIX, deriva nocturna; Hyperliquid y X-Perps), tendencia, liquidez DeFi y arbitraje.
 - Los **frenos** paran una cuenta que cae un 20 % (o la regla de cada una). Un freno que salta es lo esperado, no un fallo.

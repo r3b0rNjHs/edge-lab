@@ -90,3 +90,8 @@ datos. Indicio a favor: en §110, la volatilidad de 5 min redujo los golpes fren
 | `mm-tick-grande` | Monedas cuyo salto mínimo de precio obliga a un spread ancho |
 | `mm-un-lado-libro` | Cotizar solo del lado que favorece el libro en 5 niveles |
 | `mm-comision-equilibrio` | Con qué comisión pasarían a ganar, y qué volumen pide cada exchange |
+
+## En papel
+
+- **v14 (`market_maker_v14`, 26-12):** la v13 aguantando hasta 24 h con stop de seguridad al 20 %: la idea del usuario de esperar a
+  que se recupere (§115-§121). Revisión el 26-01-2027 con la regla `mm-v14-papel`.

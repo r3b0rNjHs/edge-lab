@@ -815,6 +815,24 @@ class MarketMakerV13(MarketMakerV10):
                              size_by_active=True, vol_widen_k=2.0, vol_secs=60)
 
 
+
+class MarketMakerV14(MarketMakerV13):
+    """Microtransacciones v14 (26-12-2026, idea mm-esperar-empate, propuesta del usuario): la v13 esperando a que se recupere.
+
+    RESULTS §115-§121: casi toda la pérdida de la v13 son unas pocas operaciones que se cierran a las 4 h, o en el stop al
+    10 %, justo antes de volver. Con el simulador, aguantar hasta 24 h con el stop de catástrofe al 20 % (S20): agosto
+    +14,33 $ y septiembre +10,87 $ (v13: +3,13 y −8,20), t 3,06; diciembre con la grabadora −2,07 $ (v13 −10,99); fuera de
+    muestra, octubre +3,45 $ y noviembre +24,61 $ (v13 +5,48 y +18,09), t 5,13. No pasa la regla por un criterio (octubre
+    por debajo de la v13); el usuario decidió probarla en papel. Todo lo demás igual que la v13, que no se toca.
+    """
+
+    name = "market_maker_v14"
+    TITLE = "🔁 Microtransacciones v14"
+    SUBTITLE = "La v13 esperando a que se recupere: hasta 24 h dentro y stop de seguridad al 20 %"
+    DEFAULT_CFG = MMv2Config(stop_bp=2000.0, max_hold_secs=24 * 3600.0, breakeven_after_secs=1800.0,
+                             size_by_active=True, vol_widen_k=2.0, vol_secs=60)
+
+
 V13_HL_CFG = MMv2Config(stop_bp=1000.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, size_by_active=True,
                         vol_widen_k=2.0, vol_secs=60, min_volume_usd=1e6)
 

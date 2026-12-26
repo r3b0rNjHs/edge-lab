@@ -38,6 +38,7 @@ META = {
     "market_maker_v10_kr": ("Kraken: perpetuos (MiFID II)", 100, "Gemelo de la v10 en Kraken (idea mm-v10-kraken)"),
     "market_maker_v12": ("OKX perpetuos", 100, "Experimento (v10 con freno de volatilidad, idea mm-v12-freno)"),
     "market_maker_v13": ("OKX perpetuos", 100, "Experimento (v10 con spread según la volatilidad, idea mm-sim-historia)"),
+    "market_maker_v14": ("OKX perpetuos", 100, "Experimento (la v13 aguantando hasta 24 h con stop al 20 %, idea mm-esperar-empate)"),
     "market_maker_v13_hl": ("Hyperliquid perpetuos", 100, "Experimento (la v13 en Hyperliquid, ideas mm-hyperliquid y mm-v13-papel)"),
     "market_maker_v11": ("OKX perpetuos", 100, "Experimento (v10 con spread ≥ 0,10 %, idea mm-v11-spread-10)"),
     "market_maker_v10_spot": ("OKX Europe: contado (MiCA)", 100, "Gemelo de la v10 en el contado de OKX Europe (idea mm-v10-spot-eea)"),
