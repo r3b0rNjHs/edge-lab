@@ -1786,10 +1786,9 @@
    "donde": "research/mm_dinamica/",
    "origen": "§111 y §113",
    "idea": "El modelo de §111 prevé bien cuánto se va a mover una moneda en los próximos 10 min (AUC 0,80), aunque no hacia dónde. ¿Sirve para una estrategia de volatilidad (por ejemplo, una orquilla de compra y venta lejos solo cuando se prevé mucho movimiento, o evitar entrar cuando se prevé calma)?",
-   "estado": "probando",
+   "estado": "probada",
    "regla": "Fijada el 26-12 antes de mirar. Aviso = la probabilidad de golpe del modelo de §111 (el mayor de los dos lados) ≥ 0,375 (q95 de septiembre) en un punto de 20 s. Tras el aviso, si en los 600 s siguientes el medio se mueve ±0,5 %, se entra a mercado en esa dirección (compra al ask / venta al bid, taker 0,05 %). Salida: objetivo +1,5 % con límite (maker 0,02 %, se llena si el bid lo pasa; en corto el ask), stop −0,75 % o 600 s, a mercado. Una abierta por moneda. Modelo de agosto para septiembre; modelo de agosto-septiembre para octubre-noviembre (mismo umbral). Pasa si: (1) media por operación > 0 con comisiones ×1,5 en septiembre, octubre y noviembre, (2) t por días ≥ 2,6 en octubre-noviembre, (3) ≥ 100 operaciones al mes y (4) sin la moneda que más opera sigue > 0. Nada se elige a la vista: es una sola prueba.",
-   "resultado": "",
-   "siguiente": "Por hacer ahora (Claude, 26-12)."
+   "resultado": "26-12: no pasa. Septiembre: 35.382 operaciones, −0,214 % por operación (×1,5: −0,260 %), t por días −9,53; objetivo 9.754, stop 22.448, tiempo 3.180. Tras el aviso, el primer ±0,5 % tiende a darse la vuelta (como §122). Sigue en volatilidad-contra (vista aquí, se prueba solo con octubre-noviembre)."
   },
   {
    "id": "mm-v14-papel",
@@ -1881,6 +1880,18 @@
    "resultado": "§118: no pasa. 29 meses, 275 depósitos: −1,03 % al mes (t −0,87); +2,78 % hasta 08-2025 y −4,58 % desde 09-2025; caída máxima −52,5 %. El historial no predice nada (correlación de rangos +0,004, t 0,1) y 10 depósitos perdieron más de la mitad en un mes. Cuatro preguntas: (1) ¿otra estrategia? Ir contra ellos no sale de aquí: el alfa es −1,8 % al mes con t −1,5, y ya se probó algo parecido con las cuentas pequeñas (§87). (2) ¿Dato o señal? Sus posiciones son públicas en el momento: sin probar, solo valdría hacia delante. (3) ¿Poco en euros o poco de verdad? Pérdida de verdad. (4) ¿Cambia con el tiempo? Ganaban con BTC subiendo (beta +0,38): en otra subida volverán a parecer buenos.",
    "donde": "research/fondos_hl.py",
    "origen": "investigador"
+  },
+  {
+   "id": "volatilidad-contra",
+   "fecha": "2026-12-26",
+   "familia": "volatilidad",
+   "donde": "research/mm_dinamica/vol_prevista.py",
+   "origen": "Claude (vista en septiembre en volatilidad-prevista)",
+   "idea": "Ir en contra del primer ±0,5 % tras un aviso de movimiento grande del modelo de §111: el precio suele darse la vuelta.",
+   "estado": "probando",
+   "regla": "Fijada el 26-12 tras ver septiembre (por eso septiembre no cuenta). Mismo aviso (p ≥ 0,375, modelo de agosto-septiembre) y mismo disparo (±0,5 % en 600 s), pero entrada a mercado en contra; objetivo +0,75 % con límite (maker), stop −1,5 % o 600 s a mercado. Una abierta por moneda. Prueba única en octubre-noviembre. Pasa si: (1) media por operación > 0 con comisiones ×1,5 en octubre y en noviembre, (2) t por días ≥ 2,6, (3) ≥ 100 operaciones al mes y (4) sin la moneda que más opera sigue > 0.",
+   "siguiente": "Por hacer ahora (Claude, 26-12): prueba única en octubre-noviembre.",
+   "resultado": ""
   }
  ]
 }
