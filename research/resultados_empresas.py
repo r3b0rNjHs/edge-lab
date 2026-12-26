@@ -5,6 +5,8 @@ Ideas resultados-previa, resultados-anuncio y resultados-deriva (reglas fijadas 
 Uso:  python research/resultados_empresas.py bajar <carpeta>     (SEC y Yahoo, ~1 min)
       python research/resultados_empresas.py probar <carpeta> [AAAA-MM-DD: solo anuncios desde esa fecha]
 
+      Con EMPRESAS=nuevas delante, las dos órdenes usan las empresas de Hyperliquid que §106 no miró (§119).
+
 Fechas: formularios 8-K con el punto 2.02 («resultados de operaciones») de la SEC, con su hora de aceptación. Si llega
 antes de las 16:00 de Nueva York, el último cierre previo es el del día anterior; si llega después, el de ese mismo día.
 Precios: cierres diarios de Yahoo sin dividendos (un perpetuo tampoco los cobra). Siempre acción contra SPY, mismo importe.
@@ -21,6 +23,7 @@ conocerla.
 from __future__ import annotations
 
 import json
+import os
 import sys
 import time
 import urllib.request
@@ -56,6 +59,19 @@ CIK = {
 # las de la lista que hoy tienen perpetuo en Hyperliquid (dex xyz, API del 25-12-2026)
 HL = {"NVDA", "GOOGL", "META", "MU", "AAPL", "TSLA", "INTC", "AMZN", "AMD", "MSFT", "ORCL", "AVGO", "WDC", "LLY",
       "NFLX", "QCOM", "IBM", "LRCX", "AMAT", "COST", "EBAY", "GLW", "CVX", "ACN"}
+
+# las otras empresas de EE. UU. con perpetuo en Hyperliquid (dex xyz, API del 26-12-2026), para resultados-empresas-nuevas
+NEW = {
+    "AAOI": 1158114, "APP": 1751008, "BB": 1070235, "BE": 1664703, "BIRD": 1653909, "BMNR": 1829311, "BX": 1393818,
+    "COHR": 820318, "COIN": 1679788, "CRCL": 1876042, "CRWD": 1535527, "CRWV": 1769628, "DELL": 1571996, "DKNG": 1883685,
+    "GEV": 1996810, "GME": 1326380, "HIMS": 1773751, "HOOD": 1783879, "ICE": 1571949, "IREN": 1878848, "LITE": 1633978,
+    "MELI": 1099590, "MRNA": 1682852, "MRVL": 1835632, "MSTR": 1050446, "NET": 1477333, "NOW": 1373715, "PANW": 1327567,
+    "PLTR": 1321655, "RAMP": 733269, "RBLX": 1315098, "RDDT": 1713445, "RIVN": 1874178, "RKLB": 1819994, "SMCI": 1375365,
+    "SNDK": 2023554, "SNOW": 1640147, "STX": 1137789, "TTWO": 946581, "TWST": 1581280, "U": 1810806, "USAR": 1970622,
+    "WULF": 1083301, "ZM": 1585521,
+}
+if os.environ.get("EMPRESAS") == "nuevas":
+    CIK, HL = NEW, set(NEW)
 
 
 def sec(path: str) -> dict:
@@ -166,6 +182,7 @@ def line(name: str, x: pd.DataFrame) -> None:
 def test(folder: Path, since: str = "2004-01-01") -> None:
     df = cases(folder)
     df = df[df.d >= since]
+    split = df[df.idea == "A"].d.median() if CIK is NEW else SPLIT
     print("empresas", df.sym.nunique(), "· de", df.d.min().date(), "a", df.d.max().date())
     b = df[df.idea == "B"]
     print(f"calibración: movimiento medio del día del anuncio {b.r.abs().mean()*100:.2f} %")
@@ -173,8 +190,8 @@ def test(folder: Path, since: str = "2004-01-01") -> None:
         x = df[df.idea == i]
         print("---", i)
         line("todo", x)
-        line("mitad 1 (hasta 2015)", x[x.d < SPLIT])
-        line("mitad 2 (2016-)", x[x.d >= SPLIT])
+        line(f"mitad 1 (< {split.date()})", x[x.d < split])
+        line(f"mitad 2 (>= {split.date()})", x[x.d >= split])
         line("desde 2024", x[x.d >= RECENT])
         line("con perp. en HL, 2016-", x[(x.d >= SPLIT) & x.sym.isin(HL)])
         if i == "C":

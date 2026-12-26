@@ -1649,8 +1649,8 @@
    "familia": "resultados de empresas",
    "idea": "Lo que asoma en §106 (subida previa en las empresas con perpetuo en Hyperliquid y deriva tras reacciones de ≥ 5 %), en empresas que §106 no miró: todas las de EE. UU. con perpetuo en Hyperliquid (dex xyz) y formularios 8-K en la SEC que no están en su lista de 98 (MRVL, PLTR, COIN, HOOD, DELL, CRWD, PANW, NOW, SNOW, MRNA, LITE, RKLB, SMCI, NET, STX, COHR…).",
    "regla": "Fijada el 25-12, después de ver §106 pero sin haber bajado datos de ninguna de estas empresas. Mismas reglas A (previa, 5 sesiones) y C (deriva, ≥ 5 %, 20 sesiones), mismos costes y control. K = 2. Cada una pasa si: ≥ 300 casos; media neta > 0 en las dos mitades (partidas por la mediana de fechas, porque muchas son recientes) a costes ×1 y ×2; t ≥ 2,3 agrupando por semanas; > 0 desde 2024; > 0 sin el 1 % mejor; y mejor que el control con t ≥ 2. Ojo: también son empresas elegidas por su fama de hoy; el control manda.",
-   "estado": "pendiente",
-   "resultado": "",
+   "estado": "descartada",
+   "resultado": "§119: no pasa ninguna de las dos. A (previa): +0,45 % neto (1.606 casos, t 1,24), pero una sola operación (BIRD, abril de 2026, +332 %) lo explica: sin el 1 % mejor queda en −0,11 %. C (deriva): −0,25 % (887 casos, t −0,39); gana hasta 2021 (+0,52 %) y pierde después (−0,80 %), por la cola de los cortos (6 pérdidas de más del 80 %). Cuatro preguntas: (1) ¿otra estrategia? El calendario de resultados sigue sirviendo como filtro de riesgo de las IBS de acciones sueltas (`calendario-resultados`, ROADMAP). (2) ¿Dato o señal? Dato: estas empresas se mueven un 8,2 % el día del anuncio; no dice hacia dónde. (3) ¿Poco en euros o poco de verdad? Poco de verdad: no se distingue de cero. (4) ¿Cambia con el tiempo? Los largos tras una buena reacción (+1,59 % sobre el control, t 1,7) se podrían mirar solo con resultados desde 2027, con regla nueva.",
    "donde": "research/resultados_empresas.py",
    "origen": "§106"
   },
@@ -1774,6 +1774,28 @@
    "estado": "pendiente",
    "regla": "Por fijar.",
    "resultado": ""
+  },
+  {
+   "id": "hlp-deposito",
+   "fecha": "2026-12-26",
+   "familia": "fondos de Hyperliquid",
+   "idea": "Poner el dinero parado en HLP, el fondo comunitario de Hyperliquid que hace de creador de mercado, liquida posiciones y cobra comisiones de la plataforma: ser socio de la casa en vez de competir con ella.",
+   "regla": "Fijada el 26-12-2026 antes de calcular ningún rendimiento (solo había visto que la API da la historia desde 2023 con un punto cada ~12 días y su tipo del momento, 7,8 % anual). Rendimiento por tramo = Δganancia / (saldo inicial + mitad de las entradas netas). Últimos 24 meses. Pasa si: ≥ 6 % anual en cada uno de los dos años (el 4 % de prestar USDC más 2 puntos por el riesgo de plataforma); caída máxima ≤ 5 %; ningún tramo peor que −5 %; t ≥ 2,3 del exceso sobre el 4 %; y sin el 5 % de mejores tramos sigue > 4 % anual. Informativo: correlación con BTC.",
+   "estado": "descartada",
+   "resultado": "§118: no pasa por una sola condición (t 1,65; se pedía 2,3). Últimos 24 meses: +13,5 % anual, caída máxima 0,9 %, pero dos quincenas (10-2025 y 01-2026) son 60 de los 92 M$ ganados; sin ellas, +5,5 % anual y +3,2 % en el último año, menos que el 4 % de Simple Earn en OKX y casi igual que prestar USDC en Hyperliquid (2,9 % hoy). Cuatro preguntas: (1) ¿otra estrategia? Como sitio para el dinero parado, solo si acepta esperar golpes raros; no es un colchón: en los peores días de BTC ganó un 0,06 y un 0,15 %. (2) ¿Dato o señal? Su saldo y sus posiciones son públicos; sin probar. (3) ¿Poco en euros o poco de verdad? En el último año, sin los golpes, poco de verdad. (4) ¿Cambia con el tiempo? Sí: el saldo ha caído de 604 a 139 M$, y con menos dinero a repartir la misma ganancia daría más por euro. Repetir en 06-2027 con la misma regla.",
+   "donde": "research/fondos_hl.py",
+   "origen": "investigador"
+  },
+  {
+   "id": "fondos-hl-seguir",
+   "fecha": "2026-12-26",
+   "familia": "fondos de Hyperliquid",
+   "idea": "Seguir a los que ganan: depositar cada mes en los fondos (vaults) públicos de Hyperliquid con mejor historial. ¿Persiste la habilidad de un operador público?",
+   "regla": "Fijada el 26-12-2026 antes de calcular ningún rendimiento. Universo: todos los fondos normales, también los cerrados (lista pública stats-data, 9.482). Se bajan los que alguna vez ganaron ≥ 10.000 $ (los únicos que podrían cumplir el filtro). Cada día 1, de 07-2024 a 11-2026: elegibles los que HASTA ESE DÍA ganan ≥ 20.000 $, con ≥ 90 días de vida, saldo ≥ 50.000 $ y dato de los últimos 21 días. Se eligen los 10 con mejor media/desviación de los tramos de los 90 días previos (mínimo 4 tramos) y se deposita lo mismo en cada uno, del primer dato posterior al día 1 al primer dato a ≥ 30 días (o el último si el fondo muere). Comisión del gestor: 10 % de lo ganado. Pasa si: media mensual neta > 0,33 % (prestar USDC) en las dos mitades (hasta 08-2025 y desde 09-2025) y en los últimos 12 meses; t ≥ 2,3 del exceso; mejor que la media de todos los elegibles en las dos mitades; caída máxima ≤ 20 %; > 0,33 % sin el 2 % de mejores casos fondo-mes; y alfa frente a BTC > 0 con t ≥ 2. K = 2 con hlp-deposito.",
+   "estado": "descartada",
+   "resultado": "§118: no pasa. 29 meses, 275 depósitos: −1,03 % al mes (t −0,87); +2,78 % hasta 08-2025 y −4,58 % desde 09-2025; caída máxima −52,5 %. El historial no predice nada (correlación de rangos +0,004, t 0,1) y 10 depósitos perdieron más de la mitad en un mes. Cuatro preguntas: (1) ¿otra estrategia? Ir contra ellos no sale de aquí: el alfa es −1,8 % al mes con t −1,5, y ya se probó algo parecido con las cuentas pequeñas (§87). (2) ¿Dato o señal? Sus posiciones son públicas en el momento: sin probar, solo valdría hacia delante. (3) ¿Poco en euros o poco de verdad? Pérdida de verdad. (4) ¿Cambia con el tiempo? Ganaban con BTC subiendo (beta +0,38): en otra subida volverán a parecer buenos.",
+   "donde": "research/fondos_hl.py",
+   "origen": "investigador"
   }
  ]
 }

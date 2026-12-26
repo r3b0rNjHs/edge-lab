@@ -2997,3 +2997,68 @@ hablar de rentabilidad, solo de riesgo. El stop al 20 % sí salta una vez (XDP),
 **Cuatro preguntas:** (1) ¿otra estrategia? La misma salida para las demás versiones de microtransacciones. (2) ¿Dato o señal?
 Va en la misma dirección en agosto, septiembre y diciembre. (3) ¿Poco en euros? Diferencia de +9 $ en 9 días con 100 $. (4) Falta la
 prueba única de octubre-noviembre (hist4).
+
+## 118. Fondos de Hyperliquid: ser socio de la casa o seguir a quien gana (26-12-2026) — `research/fondos_hl.py`
+
+Territorio nuevo. Reglas fijadas antes de calcular ningún rendimiento (`ideas.json`, commit 8c045c8). Un fondo («vault») es una cuenta pública de Hyperliquid
+en la que cualquiera deposita USDC y comparte lo que gana o pierde. La API da la historia de todos, también de los cerrados.
+
+**A. `hlp-deposito`: el fondo de la casa (HLP).** Hace de creador de mercado, se queda con las liquidaciones y cobra parte de las comisiones. No cobra
+comisión y el depósito se bloquea 4 días. Un dato cada 14 días.
+
+| | Anual | t del exceso sobre el 4 % | Peor tramo | Sin el 5 % de mejores tramos | Correlación con BTC |
+|---|---|---|---|---|---|
+| Últimos 24 meses (55 tramos) | **+13,5 %** | **1,65** | −0,91 % | +4,5 % | −0,09 |
+| Primer año (28) | +17,0 % | 1,39 | −0,91 % | +5,9 % | +0,08 |
+| Segundo año (27) | +10,0 % | 0,87 | −0,53 % | +2,0 % | −0,30 |
+
+**NO PASA**, por una sola condición: t 1,65 (se pedía 2,3). Las otras se cumplen (≥ 6 % cada año, caída máxima 0,9 %).
+- **Dos quincenas lo son casi todo:** la del 10-2025 (+8,8 %) y la de finales de 01-2026 (+6,7 %) suman 60 de los 92 M$ ganados en dos años. Sin ellas,
+  +5,5 % anual en total y **+3,2 % en el último año**: menos que el 4 % de Simple Earn en OKX y casi lo mismo que prestar USDC en Hyperliquid (2,9 % hoy).
+- **No es un colchón para los desplomes** (mirado después): en las dos quincenas con los peores días de BTC (−14 %) ganó un 0,06 % y un 0,15 %.
+- El saldo ha bajado de 604 M$ (09-2025) a 139 M$.
+
+**B. `fondos-hl-seguir`: depositar cada mes en los 10 fondos con mejor historial.** De 9.482 fondos (6.472 cerrados), 152 cumplieron el filtro algún mes
+(≥ 20.000 $ ganados, ≥ 90 días, ≥ 50.000 $ de saldo). 29 meses, 275 depósitos, descontando el 10 % que cobra el gestor.
+
+| Media al mes, neta | Los 10 mejores (t del exceso) | Todos los elegibles |
+|---|---|---|
+| Todo (29 meses) | **−1,03 %** (−0,87) | −1,27 % |
+| Hasta 08-2025 (14) | +2,78 % (1,14) | +1,34 % |
+| Desde 09-2025 (15) | **−4,58 %** (−2,67) | −3,70 % |
+| Últimos 12 | −4,96 % (−2,38) | −2,30 % |
+
+**NO PASA** ninguna condición salvo la primera mitad. Caída máxima, −52,5 %; alfa frente a BTC, −1,79 % al mes (t −1,5).
+- **El historial no dice nada del futuro:** ordenar los fondos por lo bien que iban y ver cómo quedan un mes después da una correlación de +0,004 (t 0,1).
+- **La misma cola de siempre:** 10 de los 275 depósitos perdieron más de la mitad en un mes, y uno lo perdió todo. Recortando cada caso a ±50 %, la media sigue en −1,1 %.
+- Los fondos van largos de media (beta con BTC +0,38, t 4,4): lo ganado hasta 08-2025 fue en parte un mercado que subía.
+
+**Comprobación:** con datos inventados, el mismo programa encuentra a los buenos cuando los hay (diferencia +0,95 % al mes, t 4,2) y cuenta como −100 % los que quiebran.
+
+**Límites.** A favor de las ideas: se supone que todos los fondos aceptan depósitos (muchos no) y que se retira sin deslizamiento. En contra: ninguno claro. Hay un
+dato cada 7-14 días, así que no se ven las caídas entre medias, y el rendimiento de un tramo con muchas entradas es aproximado. El riesgo de que falle la
+plataforma no sale en ninguna cifra.
+
+Cuatro preguntas: en `ideas.json`.
+
+## 119. Resultados trimestrales en empresas que §106 no miró (26-12-2026) — `research/resultados_empresas.py` con `EMPRESAS=nuevas`
+
+Regla fijada el 25-12, antes de bajar ningún dato de estas empresas (`resultados-empresas-nuevas`). 43 empresas de EE. UU. con perpetuo en Hyperliquid que
+no estaban en §106; mismas fechas de la SEC, mismos costes (0,30 %) y mismo control. Mitades partidas por la mediana de fechas (28-07-2021).
+
+| Media por operación | Casos | Neto ×1 (t) | 1.ª mitad ×1 / ×2 | 2.ª mitad ×1 / ×2 | Desde 2024 | Sin el 1 % mejor | Sobre control (t) |
+|---|---|---|---|---|---|---|---|
+| **A previa**: largo 5 sesiones antes | 1.606 | +0,45 % (1,24) | +0,23 / −0,07 % | +0,67 / +0,37 % | +1,58 % | −0,11 % | +0,34 % (0,93) |
+| **C deriva**: seguir una reacción ≥ 5 %, 20 sesiones | 887 | −0,25 % (−0,39) | +0,52 / +0,22 % | −0,80 / −1,10 % | −0,03 % | −0,93 % | −0,18 % (−0,28) |
+
+**NO PASA ninguna** (se pedía t ≥ 2,3 y todas las columnas en positivo). Lo que asomaba en §106 no se repite en empresas nuevas.
+
+- **A la decide un solo caso:** BIRD en abril de 2026 subió un 332 % frente a la bolsa en esos cinco días. Las 16 mejores de 1.606 suman más que toda la ganancia.
+- **C pierde por los cortos:** −3,85 % de media (428 casos). Seis de ellos perdieron más de un 80 % (MRNA en julio de 2026, −149 %; GME en 2020, −114 %).
+  La mediana es buena (+0,9 %) y la media no: la misma cola de los cortos en cripto (§83, §100 y §102), ahora en acciones.
+- Los largos tras una buena reacción dan +3,12 % (459 casos, t 3,3), pero sobre el control quedan +1,59 % (t 1,7). Es un trozo visto después: no cuenta.
+
+**Límites.** A favor de las ideas: son empresas elegidas por ser famosas hoy y no se cuenta el funding. En contra: ninguno claro. Los símbolos
+extranjeros (sin 8-K) y las empresas sin cotizar quedan fuera.
+
+Cuatro preguntas: en `ideas.json`. El territorio de los resultados trimestrales queda cerrado como apuesta de dirección.
