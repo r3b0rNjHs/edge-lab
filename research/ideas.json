@@ -1829,6 +1829,17 @@
    "estado": "pendiente",
    "regla": "Por fijar antes de simular.",
    "resultado": ""
+  },
+  {
+   "id": "mm-precio-separado",
+   "fecha": "2026-12-26",
+   "familia": "microtransacciones",
+   "donde": "edge_lab/strategies/market_maker_v2.py",
+   "origen": "vigilante a130 (INIT, 26-12)",
+   "idea": "No cotizar una moneda cuando su precio se separa más de un X % del de otro exchange grande (señal de que no se puede mover entre exchanges o de que algo pasa), contando lo que se habría dejado de ganar.",
+   "estado": "pendiente",
+   "regla": "Por fijar antes de mirar.",
+   "resultado": ""
   }
  ]
 }
