@@ -2861,3 +2861,27 @@ pero se espera que no pase.
 en momentos agitados (sucesos). (2) ¿Dato o señal? Señal de nerviosismo; la v13 ya la usa a su manera. (3) ¿Poco en euros? Es
 poco de verdad para la v13. (4) Lo siguiente: un detector de **deriva lenta** (fase C, `mm-salida-deriva`), que es la salida
 dinámica del usuario dirigida al problema real.
+
+## 113. Detector de deriva lenta, fase C-A: ¿se ve hacia dónde irá la próxima hora? (26-12-2026) — `research/mm_dinamica/fase_c.py`
+
+Regla fijada antes (`mm-salida-deriva`, commit 5e27c5f). Mismas muestras y variables que §111; etiqueta: el medio a 1 h se mueve
+≥ 1,5 % en contra del lado (19,3 % de los casos en septiembre).
+
+| Septiembre (validación) | Valor | Umbral de la regla |
+|---|---|---|
+| AUC | 0,631 | ≥ 0,60 ✔ |
+| AUC sin dirección (solo nerviosismo) | 0,638 | — |
+| Lado correcto cuando la deriva va a un solo lado (29.851 casos) | **52,3 %** | ≥ 55 % ✘ |
+
+**Veredicto: no pasa; la fase C-B (simulador) no se hace.** Como en §111, las variables dicen **cuánto** se va a mover la moneda,
+pero no **hacia dónde**. Para salir antes de una posición que va a derivar en contra hace falta la dirección, y con 30 variables a
+seis escalas (incluido el carácter de cada moneda y el termómetro del mercado) se acierta como a cara o cruz.
+
+**Lo que queda claro tras §111-§113:** las pérdidas de la v13 son 14 cierres por tiempo por fase en contra (§112), y ni la puerta, ni
+el tamaño, ni salir por peligro, ni aguantar 24 h con stop al 30 %, ni prever la deriva lo arreglan con estos datos. Lo que se
+puede medir es el **nerviosismo**, y la v13 ya lo usa al ensanchar el spread.
+
+**Cuatro preguntas:** (1) ¿otra estrategia? Un predictor fiable de «cuánto se moverá» es justo lo que necesita una estrategia de
+volatilidad (vender o comprar movimiento), no una de dirección: queda apuntado. (2) ¿Dato o señal? Puede haber dirección en datos
+que hist3 no tiene: el libro en 5 niveles (se graba en vivo desde el 25-12) y el flujo por tamaño de operación. (3) ¿Poco en
+euros? Sin dirección no hay euros que sacar de la salida. (4) Repetirlo con la grabadora propia (5 niveles) en marzo de 2027.
