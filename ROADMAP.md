@@ -154,8 +154,10 @@ Telegram dice qué PR suyo espera revisión y qué hizo el vigilante. Las revisi
 - **Monedas que estrenan perpetuo (investigador 23-12 tarde, RESULTS §83, `monedas-nuevas-desangre`):** el corto no pasa. Quedan:
   (a) `edad-filtro-cortos` (regla fijada), cuando s010, s011, s012 y s015 sumen ≥ 60 sucesos, a la vez que `posicion-filtro-euforia` (PR 12);
   (b) repetir §83 en 12-2027 con la misma regla (`python research/monedas_nuevas.py bajar` y luego sin `bajar`).
+- **Fondos de Hyperliquid (investigador 26-12, RESULTS §118):** ni seguir a los fondos con mejor historial ni aparcar el dinero en HLP pasan su regla. Queda repetir
+  HLP en 06-2027 con la misma regla (`python research/fondos_hl.py bajar <carpeta>`, ~8 min, y luego `probar <carpeta>`).
 - **Resultados trimestrales (investigador 25-12 tarde, RESULTS §106):** no pasa ni comprar antes, ni aguantar el anuncio, ni seguir la reacción. Quedan:
-  (a) `resultados-empresas-nuevas` (regla fijada), en las empresas de Hyperliquid que no se miraron; (b) `calendario-resultados`: mirar si las IBS de acciones
+  (a) ~~`resultados-empresas-nuevas`, en las empresas de Hyperliquid que no se miraron~~ (26-12, §119: no pasa); (b) `calendario-resultados`: mirar si las IBS de acciones
   sueltas (Intel, por ejemplo) pierden más cuando hay resultados en la ventana, con la regla fijada antes.
 - ~~**Vigilante a120 y a128 (25-12), siguen a a087:** BTW (cuarto stop, −10,1 %, unas 42 h después de acabar su pausa) y HOME (tercero, −10,2 %, unas 20 h
   después) repiten golpe en la v10_xp. Medir si tras dos stops grandes en pocos días conviene dejar la moneda más tiempo o hasta que se calme, contando lo
