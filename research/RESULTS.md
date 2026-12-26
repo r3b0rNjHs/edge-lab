@@ -2824,3 +2824,40 @@ casi no aportan; los 60 s algo. Coincide con §110 (la σ de 300 s redujo los go
 **Cuatro preguntas:** (1) ¿otra estrategia? Un detector de peligro por moneda vale para todas las familias que abren
 posiciones cortas en monedas pequeñas. (2) ¿Dato o señal? Señal de nerviosismo, no de dirección. (3) ¿Poco en euros? Se mide en
 la fase B (simulador, contra A0). (4) ¿Cambia con el tiempo? La prueba final es octubre-noviembre.
+
+## 112. Entrada y salida dinámicas, fase B: el detector de peligro dentro del simulador (26-12-2026) — `research/mm_dinamica/fase_b.py`
+
+Regla fijada antes (`mm-salida-dinamica`). Modelo de la fase A entrenado con agosto; umbrales elegidos con septiembre
+(cuantiles del peligro en los momentos candidatos: q60 = 0,039 · q80 = 0,116 · q90 = 0,230 · q95 = 0,375 · q98 = 0,584).
+Septiembre partido en dos quincenas (1-15 y 16-30), 4 fases de escáner, $ por fase.
+
+| Variante | $ total | 1.ª quincena | 2.ª quincena | golpes (1.ª · 2.ª) | t por días |
+|---|---|---|---|---|---|
+| A0 = v13 | **−8,11** | −4,18 | −3,93 | 4,2 · 6,8 | −1,22 |
+| B1 puerta q95 | −8,80 | −4,63 | −4,18 | 4,2 · 6,8 | −1,34 |
+| B1 puerta q90 | −9,24 | −4,73 | −4,51 | 4,2 · 6,8 | −1,41 |
+| B1 puerta q80 | −10,69 | −5,26 | −5,43 | 4,2 · 7,0 | −1,68 |
+| B2 (q95) + tamaño ½ desde q60 | −9,57 | −5,19 | −4,38 | 4,2 · 6,8 | −1,62 |
+| B2 (q95) + tamaño ½ desde q70 | −10,03 | −5,05 | −4,97 | 4,2 · 6,8 | −1,54 |
+| B3 salida por peligro q98 | −9,16 | −5,79 | −3,38 | 3,8 · 7,5 | −1,46 |
+| B3 salida por peligro q95 | −11,10 | −3,44 | −7,66 | 5,8 · 11,8 | −1,70 |
+| B3 salida por peligro q90 | −12,82 | −4,22 | −8,60 | 4,2 · 10,5 | −2,11 |
+| B4 = B3 q98 + freno por moneda | −7,65 | −6,51 | −1,14 | 3,8 · 7,5 | −1,37 |
+
+**Veredicto: no pasa en la elección de umbrales.** Ninguna variante gana a A0 en las dos quincenas (B4 gana en el total, pero
+pierde más en la 1.ª). Por la regla, la mejor (B4) se probará igualmente una vez con octubre-noviembre cuando estén los datos,
+pero se espera que no pase.
+
+**Por qué (la revelación importante):**
+1. **La v13 no pierde por desplomes rápidos.** El peligro al entrar es el mismo en sus golpes (mediana 0,016) que en el resto
+   (0,018). Ya entra en momentos tranquilos porque ensancha el spread con la volatilidad.
+2. **Los momentos algo peligrosos son los que le dan de comer**: bloquearlos o bajar el tamaño allí resta ganancias.
+3. **Toda la pérdida de A0 en septiembre está en 14 operaciones por fase que cierran por tiempo a las 4 h:** −21,05 $, frente a
+   +17,00 $ de las 502 que cierran con su orden normal (y +0,25 $ las de empate; −4,31 $ los 1,25 stops). De 44 golpes, 39 son
+   por tiempo. **El problema es la deriva lenta en contra durante horas**, no el golpe de minutos.
+4. Alargar a 24 h con stop al 30 % (B3) hace las pérdidas más grandes, no más pequeñas.
+
+**Cuatro preguntas:** (1) ¿otra estrategia? El detector de peligro de 10 min no sirve a la v13, pero puede servir a quien entra
+en momentos agitados (sucesos). (2) ¿Dato o señal? Señal de nerviosismo; la v13 ya la usa a su manera. (3) ¿Poco en euros? Es
+poco de verdad para la v13. (4) Lo siguiente: un detector de **deriva lenta** (fase C, `mm-salida-deriva`), que es la salida
+dinámica del usuario dirigida al problema real.

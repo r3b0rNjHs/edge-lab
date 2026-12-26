@@ -1,0 +1,10 @@
+B4_q98                       $   -7.65 · mes1   127 ops -0.084%  -6.51$ golpes  3.8 · mes2   406 ops +0.015%  -1.14$ golpes  7.5 · peligro 10.8 · t -1.37
+A0                           $   -8.11 · mes1   145 ops -0.064%  -4.18$ golpes  4.2 · mes2   423 ops +0.021%  -3.93$ golpes  6.8 · peligro  0.0 · t -1.22
+B1_q95                       $   -8.80 · mes1   143 ops -0.069%  -4.63$ golpes  4.2 · mes2   422 ops +0.020%  -4.18$ golpes  6.8 · peligro  0.0 · t -1.34
+B3_q98                       $   -9.16 · mes1   142 ops -0.063%  -5.79$ golpes  3.8 · mes2   421 ops +0.009%  -3.38$ golpes  7.5 · peligro 10.8 · t -1.46
+B1_q90                       $   -9.24 · mes1   140 ops -0.074%  -4.73$ golpes  4.2 · mes2   421 ops +0.017%  -4.51$ golpes  6.8 · peligro  0.0 · t -1.41
+B2_q60                       $   -9.57 · mes1   143 ops -0.069%  -5.19$ golpes  4.2 · mes2   427 ops +0.021%  -4.38$ golpes  6.8 · peligro  0.0 · t -1.62
+B2_q70                       $  -10.03 · mes1   143 ops -0.069%  -5.05$ golpes  4.2 · mes2   426 ops +0.020%  -4.97$ golpes  6.8 · peligro  0.0 · t -1.54
+B1_q80                       $  -10.69 · mes1   134 ops -0.093%  -5.26$ golpes  4.2 · mes2   415 ops +0.008%  -5.43$ golpes  7.0 · peligro  0.0 · t -1.68
+B3_q95                       $  -11.10 · mes1   150 ops -0.055%  -3.44$ golpes  5.8 · mes2   398 ops -0.032%  -7.66$ golpes 11.8 · peligro 22.5 · t -1.70
+B3_q90                       $  -12.82 · mes1   158 ops -0.053%  -4.22$ golpes  4.2 · mes2   448 ops -0.041%  -8.60$ golpes 10.5 · peligro 56.2 · t -2.11
