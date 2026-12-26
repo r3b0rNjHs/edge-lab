@@ -3232,3 +3232,17 @@ funding real (`FundingSettler`), así que su revisión del 26-01 lo incluye igua
 
 **Queda pendiente:** la v13 de Hyperliquid sí que no simula funding en vivo, y allí se cobra cada hora (en INIT llegó a −0,5 % por
 hora). Hay que añadírselo para que sus resultados sean fiables.
+
+## 128. Microtransacciones en monedas de tick grande (26-12-2026) — `research/mm_dinamica/tick_grande.py`
+
+Idea `mm-tick-grande` (hipótesis 8 de la auditoría; regla fijada antes de mirar, commit b2f6d32): donde el salto mínimo de precio es
+grande (≥ 10 pb), el spread queda ancho por obligación y quizá compense la selección adversa.
+
+**No se puede probar en OKX: no hay monedas así.** En las operaciones de S20 (= v14), el tick mediano es de 1,1 pb y el máximo de 8,4 pb
+(NES, UP, ARX, SHELL). En todo el historial de perpetuos de OKX de octubre-noviembre, **ninguna** moneda llega a 10 pb. OKX ajusta el
+tick al precio. El grupo de tick grande tiene 0 operaciones, y la regla pedía ≥ 100: no pasa.
+
+**Cuatro preguntas:** (1) ¿Otra estrategia u otro exchange? Sí: en los exchanges de Corea el tick en wones es muy grueso (un won en
+monedas de 100-1.000 ₩ son 10-100 pb), y en el contado de algunos exchanges europeos también. Allí no se puede operar desde aquí, pero
+es donde la idea tendría sentido. (2) ¿Dato o señal? El tick de Corea explica parte de por qué sus precios saltan a escalones.
+(3) ¿Poco en euros? No aplica. (4) ¿Cambia con el tiempo? Si OKX o Hyperliquid cambian su política de ticks. Se queda «probada».
