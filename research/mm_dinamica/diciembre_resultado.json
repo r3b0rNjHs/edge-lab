@@ -1,0 +1,291 @@
+{
+ "A0": {
+  "ops": 467,
+  "usd": -10.99849136852304,
+  "media": 0.00024764219067443144,
+  "por_salida": {
+   "maker": [
+    435,
+    15.29
+   ],
+   "taker-stop": [
+    3,
+    -17.5
+   ],
+   "maker-empate": [
+    23,
+    0.06
+   ],
+   "taker-timeout": [
+    6,
+    -8.85
+   ]
+  },
+  "peores": [
+   [
+    "MRNA-USDT-SWAP",
+    "short",
+    -10.2,
+    "taker-stop",
+    0.0
+   ],
+   [
+    "XDP-USDT-SWAP",
+    "short",
+    -10.1,
+    "taker-stop",
+    1.8
+   ],
+   [
+    "XDP-USDT-SWAP",
+    "short",
+    -10.1,
+    "taker-stop",
+    1.7
+   ],
+   [
+    "CP-USDT-SWAP",
+    "short",
+    -6.8,
+    "taker-timeout",
+    4.0
+   ],
+   [
+    "RESOLV-USDT-SWAP",
+    "long",
+    -5.6,
+    "taker-timeout",
+    4.0
+   ]
+  ],
+  "por_moneda": [
+   [
+    "MRNA-USDT-SWAP",
+    1,
+    -9.34
+   ],
+   [
+    "CP-USDT-SWAP",
+    11,
+    -2.7
+   ],
+   [
+    "XDP-USDT-SWAP",
+    174,
+    -2.43
+   ],
+   [
+    "RESOLV-USDT-SWAP",
+    1,
+    -1.06
+   ],
+   [
+    "HUMA-USDT-SWAP",
+    1,
+    0.0
+   ],
+   [
+    "CBRS-USDT-SWAP",
+    1,
+    0.03
+   ],
+   [
+    "WOO-USDT-SWAP",
+    1,
+    0.03
+   ],
+   [
+    "NOT-USDT-SWAP",
+    1,
+    0.05
+   ],
+   [
+    "ARM-USDT-SWAP",
+    1,
+    0.14
+   ],
+   [
+    "INIT-USDT-SWAP",
+    1,
+    0.14
+   ],
+   [
+    "PROS-USDT-SWAP",
+    2,
+    0.21
+   ],
+   [
+    "BASED-USDT-SWAP",
+    1,
+    0.28
+   ],
+   [
+    "TRUTH-USDT-SWAP",
+    15,
+    0.68
+   ],
+   [
+    "JELLYJELLY-USDT-SWAP",
+    11,
+    0.76
+   ],
+   [
+    "OL-USDT-SWAP",
+    27,
+    0.76
+   ],
+   [
+    "AXIS-USDT-SWAP",
+    218,
+    1.46
+   ]
+  ],
+  "max_dd": 0.16087937539069508,
+  "capital_final": 88.44700418821033
+ },
+ "S20": {
+  "ops": 309,
+  "usd": -2.072308015688755,
+  "media": 0.0004273273581337329,
+  "por_salida": {
+   "maker": [
+    292,
+    9.76
+   ],
+   "maker-empate": [
+    14,
+    0.03
+   ],
+   "taker-timeout": [
+    2,
+    -2.23
+   ],
+   "taker-stop": [
+    1,
+    -9.64
+   ]
+  },
+  "peores": [
+   [
+    "XDP-USDT-SWAP",
+    "short",
+    -20.4,
+    "taker-stop",
+    8.2
+   ],
+   [
+    "AXIS-USDT-SWAP",
+    "long",
+    -9.3,
+    "taker-timeout",
+    24.0
+   ],
+   [
+    "CP-USDT-SWAP",
+    "short",
+    -2.9,
+    "taker-timeout",
+    24.0
+   ],
+   [
+    "AXIS-USDT-SWAP",
+    "long",
+    0.0,
+    "maker-empate",
+    1.0
+   ],
+   [
+    "AXIS-USDT-SWAP",
+    "long",
+    0.0,
+    "maker-empate",
+    4.6
+   ]
+  ],
+  "por_moneda": [
+   [
+    "XDP-USDT-SWAP",
+    64,
+    -7.8
+   ],
+   [
+    "CP-USDT-SWAP",
+    10,
+    -1.21
+   ],
+   [
+    "HUMA-USDT-SWAP",
+    1,
+    0.0
+   ],
+   [
+    "INIT-USDT-SWAP",
+    1,
+    0.0
+   ],
+   [
+    "RESOLV-USDT-SWAP",
+    1,
+    0.0
+   ],
+   [
+    "CBRS-USDT-SWAP",
+    1,
+    0.03
+   ],
+   [
+    "WOO-USDT-SWAP",
+    1,
+    0.04
+   ],
+   [
+    "NOT-USDT-SWAP",
+    1,
+    0.05
+   ],
+   [
+    "MRNA-USDT-SWAP",
+    1,
+    0.1
+   ],
+   [
+    "ARM-USDT-SWAP",
+    1,
+    0.15
+   ],
+   [
+    "PROS-USDT-SWAP",
+    1,
+    0.23
+   ],
+   [
+    "BASED-USDT-SWAP",
+    1,
+    0.28
+   ],
+   [
+    "TRUTH-USDT-SWAP",
+    15,
+    0.68
+   ],
+   [
+    "OL-USDT-SWAP",
+    27,
+    0.73
+   ],
+   [
+    "JELLYJELLY-USDT-SWAP",
+    11,
+    0.78
+   ],
+   [
+    "AXIS-USDT-SWAP",
+    172,
+    3.87
+   ]
+  ],
+  "max_dd": 0.11324789750123143,
+  "capital_final": 97.36695918297856
+ },
+ "pasa": true
+}

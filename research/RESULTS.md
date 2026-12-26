@@ -2973,3 +2973,27 @@ y con la grabadora de diciembre.
 **Cuatro preguntas:** (1) ¿otra estrategia? La misma salida puede probarse en las demás versiones de microtransacciones. (2) ¿Dato o
 señal? Pendiente de la prueba fuera de muestra. (3) ¿Poco en euros? +25 $ en dos meses con 100 $, si aguanta. (4) Comprobar en
 octubre-noviembre (hist4) y en diciembre (grabadora propia, con los desplomes reales).
+
+## 117. S20 con la grabadora de diciembre: la prueba de riesgo (26-12-2026) — `research/mm_dinamica/diciembre.py`
+
+Regla fijada antes (commit bd24169). Grabadora propia del 14 al 22-12 (30 perpetuos de OKX, con los días de los desplomes de
+JELLYJELLY y O), simulador en modo agregado como §97 (volumen mínimo 0, escáner cada segundo), una sola pasada.
+
+| | A0 = v13 | S20 (24 h, stop 20 %) |
+|---|---|---|
+| Operaciones | 467 | 309 |
+| $ | **−10,99** | **−2,07** |
+| Cierres con su orden | 435 · +15,29 $ | 292 · +9,76 $ |
+| Cierres por tiempo | 6 · −8,85 $ | 2 · −2,23 $ |
+| Stops | 3 · −17,50 $ | 1 · −9,64 $ |
+| Peor operación | −10,2 % (MRNA, stop) | −20,4 % (XDP, stop a las 8,2 h) |
+| Caída máxima de la cuenta | 16,1 % | 11,3 % |
+
+**Veredicto: pasa** (S20 pierde menos que A0 y su peor operación no pasa de −21 %). En nueve días de diciembre, que fueron malos
+para las microtransacciones, esperar con el stop al 20 % recorta la pérdida a una quinta parte. No gana: con 9 días no se puede
+hablar de rentabilidad, solo de riesgo. El stop al 20 % sí salta una vez (XDP), así que la cola existe y cuesta lo esperado (unos
+10 $ con el tamaño de la v13).
+
+**Cuatro preguntas:** (1) ¿otra estrategia? La misma salida para las demás versiones de microtransacciones. (2) ¿Dato o señal?
+Va en la misma dirección en agosto, septiembre y diciembre. (3) ¿Poco en euros? Diferencia de +9 $ en 9 días con 100 $. (4) Falta la
+prueba única de octubre-noviembre (hist4).
