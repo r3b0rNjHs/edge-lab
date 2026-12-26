@@ -1649,7 +1649,7 @@
    "familia": "resultados de empresas",
    "idea": "Lo que asoma en §106 (subida previa en las empresas con perpetuo en Hyperliquid y deriva tras reacciones de ≥ 5 %), en empresas que §106 no miró: todas las de EE. UU. con perpetuo en Hyperliquid (dex xyz) y formularios 8-K en la SEC que no están en su lista de 98 (MRVL, PLTR, COIN, HOOD, DELL, CRWD, PANW, NOW, SNOW, MRNA, LITE, RKLB, SMCI, NET, STX, COHR…).",
    "regla": "Fijada el 25-12, después de ver §106 pero sin haber bajado datos de ninguna de estas empresas. Mismas reglas A (previa, 5 sesiones) y C (deriva, ≥ 5 %, 20 sesiones), mismos costes y control. K = 2. Cada una pasa si: ≥ 300 casos; media neta > 0 en las dos mitades (partidas por la mediana de fechas, porque muchas son recientes) a costes ×1 y ×2; t ≥ 2,3 agrupando por semanas; > 0 desde 2024; > 0 sin el 1 % mejor; y mejor que el control con t ≥ 2. Ojo: también son empresas elegidas por su fama de hoy; el control manda.",
-   "estado": "pendiente",
+   "estado": "probando",
    "resultado": "",
    "donde": "research/resultados_empresas.py",
    "origen": "§106"
@@ -1774,6 +1774,28 @@
    "estado": "pendiente",
    "regla": "Por fijar.",
    "resultado": ""
+  },
+  {
+   "id": "hlp-deposito",
+   "fecha": "2026-12-26",
+   "familia": "fondos de Hyperliquid",
+   "idea": "Poner el dinero parado en HLP, el fondo comunitario de Hyperliquid que hace de creador de mercado, liquida posiciones y cobra comisiones de la plataforma: ser socio de la casa en vez de competir con ella.",
+   "regla": "Fijada el 26-12-2026 antes de calcular ningún rendimiento (solo había visto que la API da la historia desde 2023 con un punto cada ~12 días y su tipo del momento, 7,8 % anual). Rendimiento por tramo = Δganancia / (saldo inicial + mitad de las entradas netas). Últimos 24 meses. Pasa si: ≥ 6 % anual en cada uno de los dos años (el 4 % de prestar USDC más 2 puntos por el riesgo de plataforma); caída máxima ≤ 5 %; ningún tramo peor que −5 %; t ≥ 2,3 del exceso sobre el 4 %; y sin el 5 % de mejores tramos sigue > 4 % anual. Informativo: correlación con BTC.",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/fondos_hl.py",
+   "origen": "investigador"
+  },
+  {
+   "id": "fondos-hl-seguir",
+   "fecha": "2026-12-26",
+   "familia": "fondos de Hyperliquid",
+   "idea": "Seguir a los que ganan: depositar cada mes en los fondos (vaults) públicos de Hyperliquid con mejor historial. ¿Persiste la habilidad de un operador público?",
+   "regla": "Fijada el 26-12-2026 antes de calcular ningún rendimiento. Universo: todos los fondos normales, también los cerrados (lista pública stats-data, 9.482). Se bajan los que alguna vez ganaron ≥ 10.000 $ (los únicos que podrían cumplir el filtro). Cada día 1, de 07-2024 a 11-2026: elegibles los que HASTA ESE DÍA ganan ≥ 20.000 $, con ≥ 90 días de vida, saldo ≥ 50.000 $ y dato de los últimos 21 días. Se eligen los 10 con mejor media/desviación de los tramos de los 90 días previos (mínimo 4 tramos) y se deposita lo mismo en cada uno, del primer dato posterior al día 1 al primer dato a ≥ 30 días (o el último si el fondo muere). Comisión del gestor: 10 % de lo ganado. Pasa si: media mensual neta > 0,33 % (prestar USDC) en las dos mitades (hasta 08-2025 y desde 09-2025) y en los últimos 12 meses; t ≥ 2,3 del exceso; mejor que la media de todos los elegibles en las dos mitades; caída máxima ≤ 20 %; > 0,33 % sin el 2 % de mejores casos fondo-mes; y alfa frente a BTC > 0 con t ≥ 2. K = 2 con hlp-deposito.",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/fondos_hl.py",
+   "origen": "investigador"
   }
  ]
 }
