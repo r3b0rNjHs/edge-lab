@@ -133,6 +133,17 @@ def make_sim_class(mr):
             return lot
 
         def _manage(self, inst, d, i, now, orders):
+            cut = getattr(self, "cut", None)  # (segundos, pb): corte temprano si se va perdiendo
+            if cut:
+                inv = self.inv[inst]
+                held = now - inv["entry_ts"]
+                if cut[0] <= held < cut[0] + 1 and not inv.get("cut_checked"):
+                    inv["cut_checked"] = True
+                    mid = (d.bid[i] + d.ask[i]) / 2
+                    s = 1 if self.pos[inst] > 0 else -1
+                    if s * (mid / inv["entry_px"] - 1) <= -cut[1] / 1e4:
+                        self._taker_close(inst, d.bid[i], d.ask[i], now, "corte")
+                        return
             if self.variant in ("B3", "B4"):
                 side = "buy" if self.pos[inst] > 0 else "sell"
                 p = self._p(inst, i, side)
@@ -172,6 +183,8 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
     SimDyn = make_sim_class(mr)
     u1, u2, u3 = float(u1), float(u2), float(u3)
     pol = replace(sa.A0, name=f"{variant}")
+    if os.environ.get("MM_MAX_HOLD"):  # mm-esperar-empate / mm-cortar-pronto: otro máximo de tiempo dentro
+        pol = replace(pol, max_hold_secs=float(os.environ["MM_MAX_HOLD"]))
     if os.environ.get("MM_MAKER_FEE"):  # mm-comision-equilibrio: misma v13 con otra comisión maker
         pol = replace(pol, maker_fee=float(os.environ["MM_MAKER_FEE"]))
     if variant in ("B1", "B2", "B3", "B4"):
@@ -200,6 +213,9 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
             if ph not in sims:
                 s = SimDyn(ds, p, ext=ext, vol_from_ext=True, share=sh)
                 s.variant, s.u1, s.u2, s.u3 = variant, u1, u2, u3
+                if os.environ.get("MM_CUT"):
+                    a, b = os.environ["MM_CUT"].split(",")
+                    s.cut = (float(a), float(b))
                 sims[ph] = s
             else:
                 sims[ph].set_dataset(ds, share=sh)
