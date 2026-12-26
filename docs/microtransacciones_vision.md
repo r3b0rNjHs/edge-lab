@@ -93,5 +93,9 @@ datos. Indicio a favor: en §110, la volatilidad de 5 min redujo los golpes fren
 
 ## En papel
 
+- **Ojo: la v14 usa valores fijos (24 h y 20 %).** No es el destino, es una base mejor. Lo dinámico se probó primero
+  (§111-§113) y empeoró, porque con los datos de agosto a noviembre se ve cuánto se moverá la moneda pero no hacia dónde
+  (52 %). El siguiente paso es la salida dinámica **encima de la v14**: cuando una operación va perdiendo, decidir con el estado
+  de esa moneda si aguantar o cortar (`mm-v14-dinamica`), y repetirlo con el libro de 5 niveles grabado desde el 25-12.
 - **v14 (`market_maker_v14`, 26-12):** la v13 aguantando hasta 24 h con stop de seguridad al 20 %: la idea del usuario de esperar a
   que se recupere (§115-§121). Revisión el 26-01-2027 con la regla `mm-v14-papel`.

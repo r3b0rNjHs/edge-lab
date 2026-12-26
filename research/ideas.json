@@ -1785,6 +1785,17 @@
    "estado": "papel",
    "regla": "Fijada el 26-12 antes de arrancar. Revisión el 26-01-2027 con 30 días en vivo, contra la v13 en los mismos días: la v14 pasa a «aprobada para seguir» si (1) gana más $ que la v13 en las dos quincenas, (2) su media por operación es > 0 con comisiones ×1,5, (3) ninguna operación pasa de −21 % y (4) tiene ≥ 150 operaciones. Si falla, se mira por qué (operaciones abiertas a la vez, capital bloqueado, stops) antes de tocar nada. Dinero real, nunca sin el director.",
    "resultado": "En papel desde el despliegue del 26-12."
+  },
+  {
+   "id": "mm-v14-dinamica",
+   "fecha": "2026-12-26",
+   "familia": "microtransacciones",
+   "donde": "docs/microtransacciones_vision.md",
+   "origen": "usuario (26-12): la v14 volvió a valores fijos",
+   "idea": "Salida dinámica encima de la v14: cuando una operación va perdiendo (por ejemplo −3 % o más tras 1 h), decidir con el estado de esa moneda (su rebote propio, nerviosismo, libro, flujo, termómetro) si aguantar hasta 24 h o cortar ya. Así 24 h y 20 % dejan de ser fijos.",
+   "estado": "pendiente",
+   "regla": "Por fijar antes de simular.",
+   "resultado": ""
   }
  ]
 }
