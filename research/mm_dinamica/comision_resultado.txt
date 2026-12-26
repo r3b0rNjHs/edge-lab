@@ -1,0 +1,4 @@
+fee_-0.00005                 $   +5.44 · mes1   336 ops +0.085%  +7.11$ golpes  4.8 · mes2   574 ops +0.046%  -1.68$ golpes 10.8 · peligro  0.0 · t +0.46
+fee_0                        $   +5.32 · mes1   354 ops +0.082%  +7.65$ golpes  4.5 · mes2   579 ops +0.034%  -2.33$ golpes 11.2 · peligro  0.0 · t +0.43
+fee_0.0001                   $   +0.47 · mes1   348 ops +0.064%  +5.57$ golpes  4.8 · mes2   579 ops +0.020%  -5.10$ golpes 11.0 · peligro  0.0 · t +0.04
+fee_0.0002                   $   -5.06 · mes1   348 ops +0.046%  +3.13$ golpes  4.8 · mes2   567 ops -0.001%  -8.20$ golpes 11.0 · peligro  0.0 · t -0.44

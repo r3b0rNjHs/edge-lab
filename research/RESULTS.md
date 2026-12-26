@@ -2885,3 +2885,27 @@ puede medir es el **nerviosismo**, y la v13 ya lo usa al ensanchar el spread.
 volatilidad (vender o comprar movimiento), no una de dirección: queda apuntado. (2) ¿Dato o señal? Puede haber dirección en datos
 que hist3 no tiene: el libro en 5 niveles (se graba en vivo desde el 25-12) y el flujo por tamaño de operación. (3) ¿Poco en
 euros? Sin dirección no hay euros que sacar de la salida. (4) Repetirlo con la grabadora propia (5 niveles) en marzo de 2027.
+
+## 114. ¿Con qué comisión ganaría la v13? (26-12-2026) — `research/mm_dinamica/fase_b.py` con `MM_MAKER_FEE`
+
+Idea `mm-comision-equilibrio` (medida, sin criterio de aprobado). A0 = v13 en el simulador, agosto y septiembre (hist3), 4 fases,
+$ por fase; solo cambia la comisión maker (la taker sigue en 0,05 %).
+
+| Comisión maker | $ total | agosto | septiembre | t por días |
+|---|---|---|---|---|
+| 0,02 % (la actual de OKX) | −5,06 | +3,13 | −8,20 | −0,44 |
+| 0,01 % | +0,47 | +5,57 | −5,10 | +0,04 |
+| 0 % | +5,32 | +7,65 | −2,33 | +0,43 |
+| −0,005 % (reembolso) | +5,44 | +7,11 | −1,68 | +0,46 |
+
+Desglose con la comisión actual: las 805 operaciones por fase que cierran con su orden suman **+32,27 $**; los 21,8 cierres por
+tiempo, **−26,25 $**, y los 2,8 stops, **−11,56 $**. Con comisión 0 el lado bueno sube a +42,79 $, pero los cierres por tiempo
+y los stops siguen igual (−37,7 $).
+
+**Veredicto:** la comisión **no es la pieza que falta**. Bajarla a cero (o cobrar reembolso) mejora unos 10 $ en dos meses, pero
+septiembre sigue en negativo y la t no se acerca a 2,6. Además, esos niveles de comisión piden volúmenes mensuales muy por
+encima de los que mueve el laboratorio. El problema sigue siendo el mismo de §112: unos pocos cierres por tiempo y stops por
+fase se comen el beneficio de cientos de operaciones buenas.
+
+**Cuatro preguntas:** (1) ¿otra estrategia? Ninguna nueva. (2) ¿Dato o señal? Dato: el coste de comisiones es unos 5 $ al mes con
+100 $. (3) ¿Poco en euros? Sí. (4) Si algún día el volumen da acceso a comisión 0, la v13 pasaría a rondar el empate, no a ganar.

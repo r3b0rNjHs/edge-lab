@@ -172,6 +172,8 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
     SimDyn = make_sim_class(mr)
     u1, u2, u3 = float(u1), float(u2), float(u3)
     pol = replace(sa.A0, name=f"{variant}")
+    if os.environ.get("MM_MAKER_FEE"):  # mm-comision-equilibrio: misma v13 con otra comisión maker
+        pol = replace(pol, maker_fee=float(os.environ["MM_MAKER_FEE"]))
     if variant in ("B1", "B2", "B3", "B4"):
         pol = replace(pol, gate_thr=u1)
     if variant in ("B3", "B4"):

@@ -1735,9 +1735,9 @@
    "id": "mm-comision-equilibrio",
    "fecha": "2026-12-26",
    "idea": "Microtransacciones: con qué comisión maker pasarían a ganar (0,02 %, 0,01 %, 0, reembolso) y qué volumen pide cada exchange para ese nivel.",
-   "estado": "pendiente",
+   "estado": "probada",
    "regla": "Por fijar antes de simular (26-12).",
-   "resultado": "",
+   "resultado": "§114 (26-12): con comisión maker 0 la v13 pasa de −5,06 $ a +5,32 $ en agosto-septiembre (t 0,43); septiembre sigue negativo. La comisión no es la pieza que falta: los cierres por tiempo y los stops (−37,7 $) siguen igual.",
    "familia": "microtransacciones",
    "donde": "docs/cerebro.md",
    "origen": "auditoría de las microtransacciones (research/mm_auditoria/INFORME.md)"
