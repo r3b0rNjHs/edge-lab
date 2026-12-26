@@ -1890,6 +1890,51 @@
    "estado": "probada",
    "regla": "Fijada el 26-12 tras ver septiembre (por eso septiembre no cuenta). Mismo aviso (p ≥ 0,375, modelo de agosto-septiembre) y mismo disparo (±0,5 % en 600 s), pero entrada a mercado en contra; objetivo +0,75 % con límite (maker), stop −1,5 % o 600 s a mercado. Una abierta por moneda. Prueba única en octubre-noviembre. Pasa si: (1) media por operación > 0 con comisiones ×1,5 en octubre y en noviembre, (2) t por días ≥ 2,6, (3) ≥ 100 operaciones al mes y (4) sin la moneda que más opera sigue > 0.",
    "resultado": "§129 (26-12): no pasa. Octubre −0,281 % (32.089 operaciones, t −5,76), noviembre −0,267 % (41.153, t −11,53). Revierte (58 % de objetivos), pero el spread y dos comisiones taker (~0,2 %) se lo comen."
+  },
+  {
+   "id": "reequilibrio-previa",
+   "fecha": "2026-12-26",
+   "familia": "flujos obligados",
+   "idea": "Los fondos de pensiones y mixtos vuelven a su reparto fijo (60/40) a fin de mes: si la bolsa ha ganado a los bonos, venden bolsa. Ir por delante: contra la bolsa si ha ganado, a favor si ha perdido, en las últimas sesiones del mes (Harvey, Mazzoleni y Melone, 2025).",
+   "regla": "Fijada el 26-12-2026 (tarde) antes de bajar datos. Yahoo diario, SPY, QQQ y TLT con dividendos (cierre ajustado), del 08-2002 al 11-2026. Sesión −1 = última del mes, +1 = primera del siguiente. Señal x = rentabilidad de la bolsa menos la de TLT desde el cierre del mes anterior hasta el cierre de la sesión −6 (se conoce un día antes de entrar). Solo meses con |x| ≥ 2 puntos. Operación: entrar al cierre de −5 y salir al cierre de −1, corto si x > 0 y largo si x < 0. Coste 0,15 % ida y vuelta (×2 = 0,30 %). Pasa si, en SPY Y en QQQ: neto > 0 a costes ×1 y ×2 en las dos mitades (08-2002 a 06-2014 y 07-2014 a 11-2026); neto > 0 desde 2020; t ≥ 2,4 en todo a coste ×1 (K = 3 en esta tanda); neto > 0 quitando el 2 % de mejores casos; y mejor que su control en las dos mitades. Control: la misma regla con la misma señal (rentabilidad relativa de las sesiones equivalentes) desplazada 10 sesiones antes, a mitad de mes, donde no hay reequilibrio. ",
+   "estado": "descartada",
+   "origen": "investigador",
+   "resultado": "§127: NO PASA por una sola condición. SPY cumple todo (+0,49 % neto por mes, 207 meses, t 2,95; +0,55 y +0,43 % en las mitades); en QQQ falla la t (+0,36 %, 218 meses, t 1,98). Visto después: toda la ganancia está en COMPRAR cuando la bolsa va perdiendo frente a los bonos (SPY +1,45 %, 73 casos, t 3,9; QQQ +1,23 %, 75 casos, t 3,1); vender cuando va ganando no da nada. Cuatro preguntas: (1) otra estrategia: sí, solo comprar; pasa a reequilibrio-comprar con datos no mirados; (2) señal: x al cierre de la sesión −6 sirve de filtro para las IBS de índices a fin de mes; (3) unas 3 compras al año, unos 4 puntos anuales con 4 sesiones dentro cada vez: complemento, no sueldo; (4) se publicó en 2025 y puede caducar: juzgar aparte lo posterior.",
+   "donde": "RESULTS §127, research/flujos_obligados.py"
+  },
+  {
+   "id": "reequilibrio-vuelta",
+   "fecha": "2026-12-26",
+   "familia": "flujos obligados",
+   "idea": "La otra cara del reequilibrio de fin de mes: pasada la presión de los fondos, ¿el precio vuelve en los primeros días del mes siguiente?",
+   "regla": "Fijada el 26-12-2026 (tarde) antes de bajar datos. Yahoo diario, SPY, QQQ y TLT con dividendos (cierre ajustado), del 08-2002 al 11-2026. Sesión −1 = última del mes, +1 = primera del siguiente. Señal x = rentabilidad de la bolsa menos la de TLT desde el cierre del mes anterior hasta el cierre de la sesión −6 (se conoce un día antes de entrar). Solo meses con |x| ≥ 2 puntos. Operación: entrar al cierre de −1 y salir al cierre de +3, largo si x > 0 y corto si x < 0. Coste 0,15 % ida y vuelta (×2 = 0,30 %). Pasa si, en SPY Y en QQQ: neto > 0 a costes ×1 y ×2 en las dos mitades (08-2002 a 06-2014 y 07-2014 a 11-2026); neto > 0 desde 2020; t ≥ 2,4 en todo a coste ×1 (K = 3 en esta tanda); neto > 0 quitando el 2 % de mejores casos; y mejor que su control en las dos mitades. Control: la misma regla con la misma señal (rentabilidad relativa de las sesiones equivalentes) desplazada 10 sesiones antes, a mitad de mes, donde no hay reequilibrio. ",
+   "estado": "descartada",
+   "origen": "investigador",
+   "resultado": "§127: NO PASA. SPY +0,14 % (207 meses, t 1,03) y QQQ +0,17 % (218, t 0,99); a coste doble falla una mitad en cada uno. Cuatro preguntas: (1) otra estrategia: solo la parte larga gana algo (+0,40 %, t 2,5 y 2,0, visto después), y se parece al primer día hábil del mes (§79); (2) dato: no añade nada a §79; (3) poco de verdad: +0,15 % al mes; (4) desde 2020 va mejor (+0,52 y +0,64 %): mirar otra vez en 12-2027.",
+   "donde": "RESULTS §127, research/flujos_obligados.py"
+  },
+  {
+   "id": "semana-vencimiento",
+   "fecha": "2026-12-26",
+   "familia": "flujos obligados",
+   "idea": "Semana del vencimiento mensual de opciones (tercer viernes): los creadores de mercado deshacen coberturas y la bolsa sube (Stivers y Sun, 2013). ¿Sigue vivo?",
+   "regla": "Fijada el 26-12-2026 (tarde) antes de bajar datos. SPY y QQQ, Yahoo diario con dividendos, del 08-2002 al 11-2026. Largo del último cierre de la semana anterior al último cierre de la semana del tercer viernes. Coste 0,15 % ida y vuelta (×2 = 0,30 %). Pasa si, en SPY Y en QQQ: neto > 0 a costes ×1 y ×2 en las dos mitades (08-2002 a 06-2014 y 07-2014 a 11-2026); neto > 0 desde 2020; t ≥ 2,4 en todo a coste ×1 (K = 3 en esta tanda); neto > 0 quitando el 2 % de mejores casos; y mejor que su control en las dos mitades. Control: la media de las demás semanas.",
+   "estado": "descartada",
+   "origen": "investigador",
+   "resultado": "§127: NO PASA. SPY −0,01 % y QQQ +0,05 % netos por semana (292 semanas); desde 2020 pierde (−0,46 y −0,38 %). Cuatro preguntas: (1) otra estrategia: la semana del vencimiento rinde menos que las demás (bruto +0,02 frente a +0,33 % en SPY desde 07-2014), pero no baja, así que tampoco vale para ponerse corto; (2) dato: como mucho, variable de calendario; (3) es cero, no poco; (4) la ventaja publicada en 2013 ya no está.",
+   "donde": "RESULTS §127, research/flujos_obligados.py"
+  },
+  {
+   "id": "reequilibrio-comprar",
+   "fecha": "2026-12-26",
+   "familia": "flujos obligados",
+   "idea": "Comprar bolsa en las últimas sesiones del mes solo cuando ha ido peor que los bonos: los fondos de reparto fijo tienen que comprar. Visto en §127 después del resultado: necesita datos no mirados.",
+   "regla": "Fijada el 26-12-2026 (tarde) sin bajar los datos de la prueba. Datos no mirados: ^GSPC y ^NDX diarios de 06-1986 a 07-2002 con VUSTX (fondo de bonos largos, con dividendos) en lugar de TLT; si VUSTX no tiene dato diario desde 1986, desde su primer dato. Misma señal y sesiones que reequilibrio-previa (research/flujos_obligados.py): x hasta el cierre de −6, solo x ≤ −2 puntos, largo del cierre de −5 al de −1. Coste 0,15 % (×2 = 0,30 %). Una sola hipótesis (K = 1). Pasa si, en los dos índices: neto > 0 a costes ×1 y ×2 en las dos mitades del periodo; neto > 0 sin el 5 % de mejores casos; mejor en todo el periodo que la media de los controles adelantados de 5 a 15 sesiones; y en ^GSPC t ≥ 1,7. Con menos de 30 casos es solo un indicio. Si pasa, versión nueva en papel sobre xyz:SP500 de Hyperliquid (hace falta código: PR). Si no pasa, descartada.",
+   "estado": "pendiente",
+   "origen": "investigador",
+   "resultado": "Sin probar. Origen: diagnóstico de §127 (2002-2026), que no cuenta como prueba.",
+   "donde": "RESULTS §127, research/flujos_obligados.py",
+   "siguiente": "Por hacer (investigador, próxima tanda): la prueba con los datos de 1986-2002, aún sin mirar."
   }
  ]
 }
