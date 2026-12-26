@@ -39,3 +39,15 @@ def test_weekend_tokens_from_friday_close(tmp_path):
     line = K.weekend_lines(led, sat + 60)[0]
     assert "QQQ +3.0%" in line and "SOXL +3.0%" in line
     assert K.weekend_lines(led, tue) == []
+
+
+def test_weekend_close_holidays():
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    from edge_lab import korea as K
+    ny = ZoneInfo("America/New_York")
+    sat = datetime(2026, 12, 26, 12, 0, tzinfo=ny).timestamp()  # viernes 25-12 sin bolsa: vale el jueves a las 13:00
+    assert K.weekend_close(sat) == datetime(2026, 12, 24, 13, 0, tzinfo=ny).timestamp()
+    tue = datetime(2027, 1, 19, 9, 0, tzinfo=ny).timestamp()  # lunes 18-01 festivo: sigue cerrado el martes antes de abrir
+    assert K.weekend_close(tue) == datetime(2027, 1, 15, 16, 0, tzinfo=ny).timestamp()

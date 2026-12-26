@@ -120,15 +120,32 @@ WEEKEND_KEY = "tokens.weekend"
 NY = ZoneInfo("America/New_York")
 
 
+# Bolsa de Nueva York: días cerrados y cierres a las 13:00 (calendario publicado de NYSE). 26-12-2026: el viernes de
+# Navidad la referencia salía de la vela de un día sin bolsa; ahora es el último cierre de verdad (jueves 24, 13:00).
+NYSE_CLOSED = {"2026-11-26", "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31",
+               "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24"}
+NYSE_EARLY = {"2026-11-27": 13, "2026-12-24": 13, "2027-11-26": 13}
+
+
+def _last_session_close(fri: datetime) -> datetime:
+    d = fri
+    while d.weekday() >= 5 or d.strftime("%Y-%m-%d") in NYSE_CLOSED:
+        d -= timedelta(days=1)
+    return d.replace(hour=NYSE_EARLY.get(d.strftime("%Y-%m-%d"), 16), minute=0, second=0, microsecond=0)
+
+
 def weekend_close(now: float) -> float | None:
-    """Hora del último cierre del viernes (16:00 NY) si la bolsa está cerrada por el fin de semana; si no, None."""
+    """Con la bolsa cerrada por el fin de semana (viernes 16:00 NY → lunes 9:30, o martes si el lunes es festivo), la hora
+    del último cierre de verdad (el viernes, o el día antes si el viernes no hubo bolsa); si no, None."""
     t = datetime.fromtimestamp(now, NY)
     days = (t.weekday() - 4) % 7  # días desde el viernes
     fri = (t - timedelta(days=days)).replace(hour=16, minute=0, second=0, microsecond=0)
     if fri > t:
         fri -= timedelta(days=7)
     reopen = (fri + timedelta(days=3)).replace(hour=9, minute=30)
-    return fri.timestamp() if fri <= t < reopen else None
+    while reopen.strftime("%Y-%m-%d") in NYSE_CLOSED:
+        reopen += timedelta(days=1)
+    return _last_session_close(fri).timestamp() if fri <= t < reopen else None
 
 
 async def refresh_weekend(http, ledger, now: float) -> dict | None:

@@ -138,6 +138,15 @@ class Ledger:
         with self.conn:
             self.conn.execute("INSERT OR REPLACE INTO kv VALUES (?,?)", (key, json.dumps(value)))
 
+    def kv_set_if_changed(self, key: str, value) -> None:
+        """26-12-2026: el director escribía lo mismo cada 15 s y cada escritura en el VPS tardaba ~0,6 s (atascos del
+        bucle). Compara con lo que hay guardado y solo escribe si cambia."""
+        text = json.dumps(value)
+        r = self.conn.execute("SELECT value FROM kv WHERE key=?", (key,)).fetchone()
+        if r is None or r[0] != text:
+            with self.conn:
+                self.conn.execute("INSERT OR REPLACE INTO kv VALUES (?,?)", (key, text))
+
     # --- consultas para el panel --------------------------------------------
     def equity_series(self, strategy: str, since: float = 0.0) -> list[tuple[float, float]]:
         """Curva de capital. 23-12-2026: el panel la pedía entera para ~60 estrategias cada 15 s (atascos del bucle);
@@ -156,6 +165,12 @@ class Ledger:
             c[1].append(r["equity"])
         k = bisect.bisect_left(c[0], since) if since > 0 else 0
         return list(zip(c[0][k:], c[1][k:]))
+
+    def equity_first_ts(self, strategy: str) -> float | None:
+        """Primera hora de la curva de capital, sin copiar la curva entera (compare._start la copiaba para leer un dato)."""
+        self.equity_series(strategy, since=float("inf"))
+        c = self.__dict__.get("_eq_cache", {}).get(strategy)
+        return c[0][0] if c and c[0] else None
 
     def forget_equity(self, strategy: str) -> None:
         self.__dict__.get("_eq_cache", {}).pop(strategy, None)

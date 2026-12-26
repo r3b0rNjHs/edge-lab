@@ -195,8 +195,8 @@ class Director:
         for msg in changes:
             self.ledger.event("info", "director", msg, now)
             self.notify(f"🧭 Director: {msg}")
-        self.ledger.kv_set("director.status", {r["name"]: r["status"] for r in rows})
-        self.ledger.kv_set("director.ever_approved", ever)
+        self.ledger.kv_set_if_changed("director.status", {r["name"]: r["status"] for r in rows})
+        self.ledger.kv_set_if_changed("director.ever_approved", ever)
         invested = sum(alloc.values())
         return {"capital": self.capital, "invested": round(invested, 2), "cash": round(self.capital - invested, 2),
                 "rows": rows, "ts": now,

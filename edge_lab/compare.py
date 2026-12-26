@@ -33,8 +33,7 @@ def _trips(ledger: Ledger, name: str) -> list[dict]:
 
 
 def _start(ledger: Ledger, name: str) -> float | None:
-    s = ledger.equity_series(name)
-    return s[0][0] if s else None
+    return ledger.equity_first_ts(name)
 
 
 def window(ledger: Ledger, names: list[str], end: float) -> tuple[float, float] | None:

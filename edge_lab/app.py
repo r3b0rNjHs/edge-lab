@@ -897,7 +897,7 @@ class App:
                 await asyncio.to_thread(write_state, path, state)  # el volcado a JSON (1,5 MB), fuera del bucle
             except Exception:  # noqa: BLE001
                 log.exception("error generando el panel")
-            await asyncio.sleep(15)
+            await asyncio.sleep(30)  # 26-12: de 15 a 30 s; el panel era la mitad de los atascos del bucle
 
     async def summary_loop(self) -> None:
         """Resumen diario por Telegram (y el semanal, el día elegido), a la hora local configurada."""
