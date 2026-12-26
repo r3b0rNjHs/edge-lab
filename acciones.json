@@ -1205,6 +1205,51 @@
       "moneda": "HOME-USD_UM_XPERP-310808",
       "horas": 24,
       "motivo": "HOME está subiendo ahora mismo (cerca de un +3 % en unos 10 minutos y un +9 % desde el mínimo de las 14:55 UTC) y el stop de un corto se ejecutó a -8,1 %, cuando los aciertos suelen dejar entre un +0,1 y un +0,2 %. Es el cuarto golpe así en HOME en cinco días (22, 23, 25 y 26-12), unas 6 h después de acabar la pausa anterior (a127), y es la moneda en la que más pierde esta variante en 7 días (-8,96 € en 269 operaciones): 24 h sin abrir en ella. Solo en esta, la única que la ha operado en 24 h."
+    },
+    {
+      "id": "a141",
+      "ts": "2026-12-26T23:06:37Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v10_xp",
+      "moneda": "BTW-USD_UM_XPERP-311024",
+      "horas": 24,
+      "motivo": "BTW se está desplomando ahora mismo (de 0,757 a un mínimo de 0,628, un -17 %, en unos dos minutos) y el stop de una compra de la v10_xp se ejecutó a -10,5 %, cuando los aciertos suelen dejar un +0,1 %: 24 h sin abrir en ella. Es la única que la ha operado en 24 h, en 7 días ya resta 4,66 € en 566 operaciones, y la cuenta está a medio punto de su freno."
+    },
+    {
+      "id": "a142",
+      "ts": "2026-12-26T23:06:37Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v4",
+      "moneda": "BTW-USDT-SWAP",
+      "horas": 24,
+      "motivo": "BTW se está desplomando ahora mismo (de 0,757 a un mínimo de 0,628, un -17 %, en unos dos minutos) y el stop de una compra de la v10_xp se ejecutó a -10,5 %, cuando los aciertos suelen dejar un +0,1 %: 24 h sin abrir en ella. Esta no la ha operado en 24 h; se pausa por la excepción de desplome en curso."
+    },
+    {
+      "id": "a143",
+      "ts": "2026-12-26T23:06:37Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v12",
+      "moneda": "BTW-USDT-SWAP",
+      "horas": 24,
+      "motivo": "BTW se está desplomando ahora mismo (de 0,757 a un mínimo de 0,628, un -17 %, en unos dos minutos) y el stop de una compra de la v10_xp se ejecutó a -10,5 %, cuando los aciertos suelen dejar un +0,1 %: 24 h sin abrir en ella. Esta no la ha operado en 24 h; se pausa por la excepción de desplome en curso."
+    },
+    {
+      "id": "a144",
+      "ts": "2026-12-26T23:06:37Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v13",
+      "moneda": "BTW-USDT-SWAP",
+      "horas": 24,
+      "motivo": "BTW se está desplomando ahora mismo (de 0,757 a un mínimo de 0,628, un -17 %, en unos dos minutos) y el stop de una compra de la v10_xp se ejecutó a -10,5 %, cuando los aciertos suelen dejar un +0,1 %: 24 h sin abrir en ella. Esta no la ha operado en 24 h; se pausa por la excepción de desplome en curso."
+    },
+    {
+      "id": "a145",
+      "ts": "2026-12-26T23:06:37Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v14",
+      "moneda": "BTW-USDT-SWAP",
+      "horas": 24,
+      "motivo": "BTW se está desplomando ahora mismo (de 0,757 a un mínimo de 0,628, un -17 %, en unos dos minutos) y el stop de una compra de la v10_xp se ejecutó a -10,5 %, cuando los aciertos suelen dejar un +0,1 %: 24 h sin abrir en ella. Esta no la ha operado en 24 h; se pausa por la excepción de desplome en curso."
     }
   ]
 }
