@@ -2791,3 +2791,36 @@ Cuatro preguntas: en `ideas.json`. Abre `resultados-empresas-nuevas` (regla fija
 **Revelación:** medir la volatilidad en una ventana más larga (300 s en vez de 60 s) ayuda más que ensanchar con más fuerza. D3 y D4 duplican la media por operación de agosto y reducen los golpes, de 1,4 a 0,8-1,0 %. Esto apunta a que el peligro llega con la agitación de varios minutos, no con la del último minuto. Es la misma pista que el «golpe precedido de nervios» de §104.
 
 **Cuatro preguntas:** (1) ¿Otra estrategia? La σ de 300 s puede servir de variable de entrada para el cerebro (features.py) y como freno de la v13. (2) ¿Dato o señal? Sí: es una medida de riesgo por moneda. (3) Con 305 operaciones por fase, todavía es poco de verdad. (4) ¿Cambia con el tiempo? Repetirlo con octubre y noviembre cuando estén bajados (pendiente en el ROADMAP), y con la v13 en vivo en la revisión del 23-01.
+
+## 111. Entrada y salida dinámicas, fase A: ¿se ve venir el desplome? (26-12-2026) — `research/mm_dinamica/fase_a.py`
+
+Regla fijada antes (`mm-salida-dinamica`, commit 4ecad41). Muestras cada 20 s de las monedas candidatas (spread interior
+≥ 12 pb y volumen de 24 h ≥ 5 M$), 419 monedas de OKX, entrenamiento con agosto y validación con septiembre. Golpe: en los
+600 s siguientes el bid cae ≥ 2 % (compra) o el ask sube ≥ 2 % (venta). Hay **8.462 golpes para aprender** (frente a los 63 de
+§104), porque se cuentan todos los momentos y no solo las entradas.
+
+| Septiembre (validación) | Valor |
+|---|---|
+| Filas · golpes | 155.000 · 12.117 (7,8 %) |
+| AUC | **0,807** (umbral de la regla: 0,65) |
+| Golpes en el 10 % de más riesgo | 31,3 % (**4,0 veces** la media; umbral: 3) |
+| AUC sin el carácter de la moneda | 0,809 |
+| AUC sin el termómetro (m_big) | 0,807 |
+| AUC solo con nerviosismo, sin dirección | **0,804** |
+| Lado correcto cuando el golpe es de un solo lado (10.937 casos) | **52,2 %** |
+
+Importancia por escala: **300 s el 42 %**, 60 s el 12 %, 1 h el 10 %, 24 h el 5 %, 4 h el 5 % y **10 s el 3 %**. La variable
+principal es la σ de 300 s (34 %).
+
+**Veredicto: la fase A pasa, con una advertencia.** El modelo ve **cuándo** una moneda está peligrosa, pero **no hacia dónde** va
+el golpe: lo mismo acierta sin la dirección, y elige el lado bueno como una moneda al aire. Sirve para la puerta de entrada
+(«ahora esta moneda no se toca», o con menos tamaño) y para la salida (salir si el peligro sube estando dentro). No sirve para
+cotizar de un solo lado: **`mm-un-lado-libro` queda muy debilitada** (con el mejor nivel del libro; el de 5 niveles no está en hist3).
+El carácter de la moneda y el termómetro no añaden nada sobre las variables de la propia moneda en estas pruebas.
+
+**Escalas (pregunta del usuario):** lo que más avisa son los **minutos (5 min)**, no las horas ni los segundos sueltos. Los 10 s
+casi no aportan; los 60 s algo. Coincide con §110 (la σ de 300 s redujo los golpes).
+
+**Cuatro preguntas:** (1) ¿otra estrategia? Un detector de peligro por moneda vale para todas las familias que abren
+posiciones cortas en monedas pequeñas. (2) ¿Dato o señal? Señal de nerviosismo, no de dirección. (3) ¿Poco en euros? Se mide en
+la fase B (simulador, contra A0). (4) ¿Cambia con el tiempo? La prueba final es octubre-noviembre.

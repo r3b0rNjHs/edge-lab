@@ -277,12 +277,12 @@ def table(out: Path):
     T0 = int(th["T0"])
     cols = {k: [] for k in DIRECTIONAL + SYMMETRIC + MARKET + ["ch_golpe", "ch_rebote", "hour", "side", "y", "t",
                                                                 "coin", "f300"]}
-    names = []
+    names = {}
     for ci, f in enumerate(sorted((out / "coins").glob("*.npz"))):
         z = np.load(f)
         if len(z["t"]) == 0:
             continue
-        names.append(f.stem)
+        names[ci] = f.stem
         idx = z["t"] - T0
         for side, sg in ((1, 1.0), (-1, -1.0)):
             for k in DIRECTIONAL:
