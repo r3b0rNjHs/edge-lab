@@ -84,6 +84,8 @@ deriva nocturna y hora mágica, §96).
 
 ### 1. Ahora (no espera datos)
 
+- **v15 en papel = v14 con tope de 1/3 del capital por moneda (`mm-tope-tamano`, §134): decide el usuario.** Más fiable que la v14 en los
+  tres tramos (t 2,06 frente a 1,92; caída máxima de diciembre −7,5 $ frente a −11,4 $) a cambio de ganar menos. Claude la prepara si dice que sí.
 - ~~**Atascos del bucle**~~ **resueltos (26-12, 20:30 UTC, lectura de 1 h tras el despliegue de 373b774):** 11 s por hora después del
   arranque (límite 60) y el peor de 1,3 s (límite 2). Antes: ~160 s/h (24-12), ~71 (26-12 mañana), ~47 (26-12 tarde). Lo que quedaba: montar
   el panel de una vez (0,56 s de media, hasta 2,4 s), ahora por pasos (el paso más largo, 0,65 s). Queda algo en `compare` (`round_trips` y

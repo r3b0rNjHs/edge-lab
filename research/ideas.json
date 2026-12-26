@@ -1991,8 +1991,8 @@
    "idea": "Tope de tamaño por moneda: cuando el escáner elige pocas monedas, la v13/v14 mete casi todo el capital en una sola (hasta 90 $ con 100 $), y ahí es donde llegan los golpes. Con un tope de 1/3 (30 $), un golpe del 20 % cuesta como mucho 6 $. Más fiabilidad a cambio de menos ganancia en los días de frenesí.",
    "estado": "probando",
    "regla": "Fijada el 26-12 antes de simular. Variante S20 + MM_SIZING=cap en los tres tramos (agosto-septiembre, octubre-noviembre, diciembre 1-25). Pasa si (1) la t por días de los tres tramos juntos es mayor que la de S20, (2) el peor día y la caída máxima son mejores (menos negativos) que los de S20 en los tres tramos y (3) gana dinero en al menos 2 de los 3 tramos. El total puede ser menor (preferencia del usuario por la fiabilidad). Si pasa: versión nueva en papel (decide el usuario).",
-   "siguiente": "Por hacer ahora (Claude, 26-12): simular los tres tramos.",
-   "resultado": ""
+   "siguiente": "Esperando al usuario: decidir si sale la v15 en papel (v14 con tope de 1/3 por moneda).",
+   "resultado": "PASA (§134, 26-12): con los tres tramos juntos, t por días 2,06 (S20: 1,92); peor día y caída máxima mejores en los tres tramos (diciembre −7,51 frente a −11,39); gana en 2 de 3; total +29,46 $ frente a +47,94 $."
   },
   {
    "id": "mm-spread-estable",

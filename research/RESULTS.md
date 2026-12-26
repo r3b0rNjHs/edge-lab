@@ -3453,3 +3453,38 @@ pierden igual (> +10 %: 1,5 % de golpes; < −10 %: 1,6 %).
 **Cuatro preguntas** (sobre `mm-no-perseguir`): (1) ¿Otra estrategia? No: ni para las microtransacciones ni al revés (seguir la
 tendencia), porque el signo cambia de un tramo a otro. (2) ¿Dato o señal? El tamaño del movimiento de 24 h (sin dirección) se queda como
 variable candidata del cerebro. (3) ¿Poco en euros? No aplica. (4) ¿Cambia con el tiempo? Se ha visto en un solo mes: era ruido.
+
+## 134. Tope de tamaño por moneda (`mm-tope-tamano`) y stops por moneda (26-12-2026) — `fase_b.py` (MM_SIZING=cap), `research/mm_golpes/camino.py`
+
+### Tope de tamaño: PASA (regla fijada antes de simular, commit 0f70dbc)
+
+La v14 (S20) reparte el capital entre las monedas activas: si el escáner elige solo una, mete casi todo en ella (hasta 90 $ con
+100 $). En la v13 real, los golpes son justo esas posiciones (§133). Variante CAP: lo mismo, pero con un tope de 1/3 del capital
+por moneda (`sizing="cap"` del simulador). Los tres tramos, 4 fases, $ por fase (`research/mm_golpes/salidas/tope_tamano.txt`):
+
+| variante | $ | t por días | días ganadores | peor día | caída máxima | por tramo |
+|---|---|---|---|---|---|---|
+| S20 (v14) | +47,94 | +1,92 | 89 % | −6,18 | −11,85 | +25,20 · +28,05 · −5,31 |
+| **CAP** | +29,46 | **+2,06** | 88 % | **−4,54** | **−7,57** | +15,09 · +17,52 · −3,15 |
+
+Por tramo, el peor día y la caída máxima de CAP frente a S20: agosto-septiembre −1,02 frente a −2,49 (los dos); octubre-noviembre
+−2,68 frente a −4,61 (los dos); diciembre −4,54 frente a −6,18, y −7,51 frente a −11,39.
+
+**Criterios:** (1) t de los tres juntos 2,06 > 1,92 ✔; (2) peor día y caída máxima mejores en los tres tramos ✔; (3) gana en 2 de 3 ✔.
+**Pasa.** Gana un 39 % menos (los días de frenesí también tienen tope), pero es más fiable: es la preferencia del usuario. Propuesta:
+**v15 = v14 con tope de 1/3 por moneda**, en papel (decide el usuario).
+
+### Stops por moneda: no sirven (exploración sin volver a simular, `camino.py`)
+
+Con el camino del precio minuto a minuto (velas de 1 min) de cada operación de S20, se prueba qué habría pasado con un stop más
+cercano. Puede ser fijo, o depender de la propia moneda: k × su rango de 24 h, k × su rango de 4 h o k × su desviación de 1 min,
+entre el 3 y el 20 %. **Todos empeoran a S20 en los tres tramos.** Por ejemplo, con el stop fijo al 10 %: −1,99 / +23,70 / −9,85 $, frente a
++19,86 / +27,91 / −5,31 $. Muchas operaciones que caen se recuperan; cortarlas antes convierte en pérdida lo que habría acabado bien.
+Es lo mismo que en §115, pero ahora también para un stop que cambia con cada moneda.
+
+**Los golpes, si se espera más:** de los 16 golpes de una fase (las tres juntas), esperando 7 días, 9 de 12 vuelven al precio de entrada,
+con un final medio cercano a 0, pero por el camino llegan hasta −40 %. De ahí `mm-aparcar` (7 días, stop del 40 % y tope de 1/3), en marcha.
+
+**Cuatro preguntas** (sobre los stops por moneda): (1) ¿Otra estrategia? Para las que buscan movimientos grandes, un stop por
+volatilidad sí puede servir. (2) ¿Dato o señal? La recuperación de los golpes en 7 días es una señal: se mide con `mm-aparcar`. (3) ¿Poco
+en euros? Empeora en todo. (4) ¿Cambia con el tiempo? Se repite en los tres tramos.
