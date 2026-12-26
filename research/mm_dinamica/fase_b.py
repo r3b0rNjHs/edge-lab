@@ -201,6 +201,8 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
         pol = replace(pol, max_hold_secs=float(os.environ["MM_MAX_HOLD"]))
     if os.environ.get("MM_STOP_BP"):
         pol = replace(pol, stop_bp=float(os.environ["MM_STOP_BP"]))
+    if os.environ.get("MM_SIZING"):  # mm-tope-tamano: "cap" = como la v10 pero con tope de 1/3 del capital por moneda
+        pol = replace(pol, sizing=os.environ["MM_SIZING"])
     if os.environ.get("MM_MAKER_FEE"):  # mm-comision-equilibrio: misma v13 con otra comisión maker
         pol = replace(pol, maker_fee=float(os.environ["MM_MAKER_FEE"]))
     if variant in ("B1", "B2", "B3", "B4"):

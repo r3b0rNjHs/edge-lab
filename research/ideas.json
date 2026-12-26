@@ -1982,6 +1982,18 @@
    "regla": "Fijada el 26-12 con diciembre como exploración, ANTES de mirar agosto-septiembre y octubre-noviembre (S20 con lado, en marcha). Filtro: se quitan las entradas con lado × rendimiento de 24 h (velas de 1 min cerradas antes) > +10 %. Paso 1 (aproximado, quitando operaciones de S20): pasa si en LOS DOS tramos (agosto-septiembre y octubre-noviembre) (a) las operaciones quitadas suman < 0 $ y (b) su tasa de golpes es ≥ 2 veces la del resto. Paso 2, si pasa: variante NP en el simulador (la puerta de verdad) en los tres tramos; pasa si mejora a S20 en los tres y la t por días de los tres juntos ≥ 2. Si pasa, versión nueva en papel (decide el usuario).",
    "siguiente": "Por hacer ahora (Claude, 26-12): esperar a S20 con lado de agosto-septiembre y octubre-noviembre y aplicar el paso 1.",
    "resultado": ""
+  },
+  {
+   "id": "mm-tope-tamano",
+   "fecha": "2026-12-26",
+   "familia": "microtransacciones",
+   "donde": "research/mm_dinamica/fase_b.py (MM_SIZING=cap)",
+   "origen": "Claude (calibración: en la v13 real los golpes son las posiciones más grandes, 73 $ de mediana frente a 19 $)",
+   "idea": "Tope de tamaño por moneda: cuando el escáner elige pocas monedas, la v13/v14 mete casi todo el capital en una sola (hasta 90 $ con 100 $), y ahí es donde llegan los golpes. Con un tope de 1/3 (30 $), un golpe del 20 % cuesta como mucho 6 $. Más fiabilidad a cambio de menos ganancia en los días de frenesí.",
+   "estado": "probando",
+   "regla": "Fijada el 26-12 antes de simular. Variante S20 + MM_SIZING=cap en los tres tramos (agosto-septiembre, octubre-noviembre, diciembre 1-25). Pasa si (1) la t por días de los tres tramos juntos es mayor que la de S20, (2) el peor día y la caída máxima son mejores (menos negativos) que los de S20 en los tres tramos y (3) gana dinero en al menos 2 de los 3 tramos. El total puede ser menor (preferencia del usuario por la fiabilidad). Si pasa: versión nueva en papel (decide el usuario).",
+   "siguiente": "Por hacer ahora (Claude, 26-12): simular los tres tramos.",
+   "resultado": ""
   }
  ]
 }
