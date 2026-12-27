@@ -323,3 +323,14 @@ def test_scanner_candidates_are_near_misses_by_spread(tmp_path):
     assert all(sp[i] >= 6 for i in scanner.candidates)
     assert scanner.candidates == sorted(scanner.candidates, key=lambda i: -sp[i])
     assert "C0" not in scanner.candidates and "C13" not in scanner.candidates
+
+
+def test_v15_caps_the_lot_at_a_third_even_with_one_coin(tmp_path):
+    from edge_lab.strategies.market_maker_v2 import MarketMakerV14, MarketMakerV15
+    ledger, market, scanner, _ = setup(tmp_path)
+    v14 = MarketMakerV14(ledger, market, scanner, 100.0, FEE_M, FEE_T)
+    v15 = MarketMakerV15(ledger, market, scanner, 100.0, FEE_M, FEE_T)
+    assert v14._lot_usd(X) == pytest.approx(90.0)  # una sola moneda: la v14 mete casi todo
+    assert v15._lot_usd(X) == pytest.approx(30.0)  # la v15, como mucho 1/3 de 0,9 × 100
+    scanner.selected = [X, "B-USDT-SWAP", "C-USDT-SWAP", "D-USDT-SWAP"]
+    assert v15._lot_usd(X) == pytest.approx(22.5)  # con cuatro, el reparto ya queda por debajo del tope

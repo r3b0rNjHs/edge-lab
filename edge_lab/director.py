@@ -39,6 +39,8 @@ META = {
     "market_maker_v12": ("OKX perpetuos", 100, "Experimento (v10 con freno de volatilidad, idea mm-v12-freno)"),
     "market_maker_v13": ("OKX perpetuos", 100, "Experimento (v10 con spread según la volatilidad, idea mm-sim-historia)"),
     "market_maker_v14": ("OKX perpetuos", 100, "Experimento (la v13 aguantando hasta 24 h con stop al 20 %, idea mm-esperar-empate)"),
+    "market_maker_v15": ("OKX perpetuos", 100, "Experimento (la v14 con tope de 1/3 del capital por moneda, idea mm-tope-tamano)"),
+    "market_maker_v16": ("OKX perpetuos", 100, "Experimento (la v15 aparcando el golpe hasta 7 días con stop al 40 %, idea mm-aparcar)"),
     "market_maker_v13_hl": ("Hyperliquid perpetuos", 100, "Experimento (la v13 en Hyperliquid, ideas mm-hyperliquid y mm-v13-papel)"),
     "market_maker_v11": ("OKX perpetuos", 100, "Experimento (v10 con spread ≥ 0,10 %, idea mm-v11-spread-10)"),
     "market_maker_v10_spot": ("OKX Europe: contado (MiCA)", 100, "Gemelo de la v10 en el contado de OKX Europe (idea mm-v10-spot-eea)"),

@@ -50,6 +50,9 @@ REVIEWS: list[tuple[date, str, str]] = [
     (date(2027, 1, 23), "🌙 Hora mágica (40 días)", "python -m edge_lab analizar night_hour"),
     (date(2027, 1, 26), "🔁 Microtransacciones v14: la v13 aguantando hasta 24 h con stop al 20 % (30 días; regla fijada el "
      "26-12 en ideas.json, mm-v14-papel)", "python -m edge_lab analizar market_maker_v14 · y comparar con la v13"),
+    (date(2027, 1, 27), "🔁 Microtransacciones v15 y v16: la v14 con tope de 1/3 por moneda; la v16, además, aparcando el golpe hasta 7 días "
+     "(30 días; reglas fijadas el 26-12 en ideas.json, mm-v15-papel y mm-v16-papel)",
+     "python -m edge_lab analizar market_maker_v15 / market_maker_v16 · y comparar con la v14 (t por días, caída máxima, capital)"),
     (date(2027, 2, 12), "⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días)",
      "python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid"),
     (date(2027, 2, 15), "⏱️ Latencia de los avisos de Upbit: ¿≥ 30 avisos medidos? ¿Mediana ≤ 60 s y 70 % ≤ 90 s con "
