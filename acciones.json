@@ -1257,6 +1257,76 @@
       "accion": "apuntar",
       "objetivo": "market_maker_v10_xp",
       "motivo": "La v10_xp se detuvo por su freno del 20 % el 27-12 a las 03:34 UTC, a los 8 días de empezar: no llegará a los 30 días de su revisión del 17-01. Hacer dos cosas: (1) adelantar esa revisión y poner al día la idea mm-v10-xperps, el ROADMAP y reviews.py, contando cuánto de lo perdido viene de los golpes en HOME y BTW; (2) la tarea del módulo de órdenes reales en OKX Europe esperaba los días de medida de la v10_xp, y era la única microtransacción en papel en las X-Perps: decidir con el usuario si otra versión (por ejemplo la v13, si pasa su examen del 23-01) toma el relevo allí. No proponer reanudarla: el freno hizo lo que debía."
+    },
+    {
+      "id": "a147",
+      "ts": "2026-12-27T13:43:06Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v13_hl",
+      "moneda": "HL:INIT",
+      "horas": 24,
+      "motivo": "INIT se está desplomando ahora mismo en Hyperliquid y en OKX (de 0,233 a un mínimo de 0,183, un -21 %, en unos 20 minutos en Hyperliquid) y el stop de una compra de la v13 de Hyperliquid se ejecutó a -10,4 %; además Upbit la tiene «en vigilancia» y Bithumb con «precaución»: 24 h sin abrir en ella. En 7 días ya le resta 9,52 € en 35 operaciones, más que toda la pérdida de la cuenta."
+    },
+    {
+      "id": "a148",
+      "ts": "2026-12-27T13:43:06Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v4",
+      "moneda": "INIT-USDT-SWAP",
+      "horas": 24,
+      "motivo": "INIT se está desplomando ahora mismo en Hyperliquid y en OKX (de 0,233 a un mínimo de 0,183, un -21 %, en unos 20 minutos en Hyperliquid) y el stop de una compra de la v13 de Hyperliquid se ejecutó a -10,4 %; además Upbit la tiene «en vigilancia» y Bithumb con «precaución»: 24 h sin abrir en ella. Esta no consta que la haya operado en 24 h; se pausa por la excepción de desplome en curso."
+    },
+    {
+      "id": "a149",
+      "ts": "2026-12-27T13:43:06Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v12",
+      "moneda": "INIT-USDT-SWAP",
+      "horas": 24,
+      "motivo": "INIT se está desplomando ahora mismo en Hyperliquid y en OKX (de 0,233 a un mínimo de 0,183, un -21 %, en unos 20 minutos en Hyperliquid) y el stop de una compra de la v13 de Hyperliquid se ejecutó a -10,4 %; además Upbit la tiene «en vigilancia» y Bithumb con «precaución»: 24 h sin abrir en ella. Esta no consta que la haya operado en 24 h; se pausa por la excepción de desplome en curso."
+    },
+    {
+      "id": "a150",
+      "ts": "2026-12-27T13:43:06Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v13",
+      "moneda": "INIT-USDT-SWAP",
+      "horas": 24,
+      "motivo": "INIT se está desplomando ahora mismo en Hyperliquid y en OKX (de 0,233 a un mínimo de 0,183, un -21 %, en unos 20 minutos en Hyperliquid) y el stop de una compra de la v13 de Hyperliquid se ejecutó a -10,4 %; además Upbit la tiene «en vigilancia» y Bithumb con «precaución»: 24 h sin abrir en ella. Esta no consta que la haya operado en 24 h; se pausa por la excepción de desplome en curso."
+    },
+    {
+      "id": "a151",
+      "ts": "2026-12-27T13:43:06Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v14",
+      "moneda": "INIT-USDT-SWAP",
+      "horas": 24,
+      "motivo": "INIT se está desplomando ahora mismo en Hyperliquid y en OKX (de 0,233 a un mínimo de 0,183, un -21 %, en unos 20 minutos en Hyperliquid) y el stop de una compra de la v13 de Hyperliquid se ejecutó a -10,4 %; además Upbit la tiene «en vigilancia» y Bithumb con «precaución»: 24 h sin abrir en ella. Esta no consta que la haya operado en 24 h; se pausa por la excepción de desplome en curso."
+    },
+    {
+      "id": "a152",
+      "ts": "2026-12-27T13:43:06Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v15",
+      "moneda": "INIT-USDT-SWAP",
+      "horas": 24,
+      "motivo": "INIT se está desplomando ahora mismo en Hyperliquid y en OKX (de 0,233 a un mínimo de 0,183, un -21 %, en unos 20 minutos en Hyperliquid) y el stop de una compra de la v13 de Hyperliquid se ejecutó a -10,4 %; además Upbit la tiene «en vigilancia» y Bithumb con «precaución»: 24 h sin abrir en ella. Esta no consta que la haya operado en 24 h; se pausa por la excepción de desplome en curso."
+    },
+    {
+      "id": "a153",
+      "ts": "2026-12-27T13:43:06Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v16",
+      "moneda": "INIT-USDT-SWAP",
+      "horas": 24,
+      "motivo": "INIT se está desplomando ahora mismo en Hyperliquid y en OKX (de 0,233 a un mínimo de 0,183, un -21 %, en unos 20 minutos en Hyperliquid) y el stop de una compra de la v13 de Hyperliquid se ejecutó a -10,4 %; además Upbit la tiene «en vigilancia» y Bithumb con «precaución»: 24 h sin abrir en ella. Esta no consta que la haya operado en 24 h; se pausa por la excepción de desplome en curso."
+    },
+    {
+      "id": "a154",
+      "ts": "2026-12-27T13:43:06Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v13_hl",
+      "motivo": "INIT, medida de Corea del 13-14/01 (sigue a a085, a117 y a130): otro stop en la v13 de Hyperliquid, -10,4 % el 27-12 a las 13:42 UTC, con las mismas etiquetas. INIT le resta 9,52 € y la cuenta pierde 6,10 $: sin ella iría en positivo. Nuevo: tras cerrar a las 13:34 volvió a comprar con la moneda ya cayendo un 11 % en 12 minutos. Medir si el freno de la v12 (3 % en 30 min) lo habría evitado y qué se dejaría de ganar. Es una sola moneda, no una prueba."
     }
   ]
 }
