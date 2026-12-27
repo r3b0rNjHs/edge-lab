@@ -1930,11 +1930,11 @@
    "familia": "flujos obligados",
    "idea": "Comprar bolsa en las últimas sesiones del mes solo cuando ha ido peor que los bonos: los fondos de reparto fijo tienen que comprar. Visto en §127 después del resultado: necesita datos no mirados.",
    "regla": "Fijada el 26-12-2026 (tarde) sin bajar los datos de la prueba. Datos no mirados: ^GSPC y ^NDX diarios de 06-1986 a 07-2002 con VUSTX (fondo de bonos largos, con dividendos) en lugar de TLT; si VUSTX no tiene dato diario desde 1986, desde su primer dato. Misma señal y sesiones que reequilibrio-previa (research/flujos_obligados.py): x hasta el cierre de −6, solo x ≤ −2 puntos, largo del cierre de −5 al de −1. Coste 0,15 % (×2 = 0,30 %). Una sola hipótesis (K = 1). Pasa si, en los dos índices: neto > 0 a costes ×1 y ×2 en las dos mitades del periodo; neto > 0 sin el 5 % de mejores casos; mejor en todo el periodo que la media de los controles adelantados de 5 a 15 sesiones; y en ^GSPC t ≥ 1,7. Con menos de 30 casos es solo un indicio. Si pasa, versión nueva en papel sobre xyz:SP500 de Hyperliquid (hace falta código: PR). Si no pasa, descartada.",
-   "estado": "pendiente",
+   "estado": "probando",
    "origen": "investigador",
    "resultado": "Sin probar. Origen: diagnóstico de §127 (2002-2026), que no cuenta como prueba.",
    "donde": "RESULTS §127, research/flujos_obligados.py",
-   "siguiente": "Por hacer (investigador, próxima tanda): la prueba con los datos de 1986-2002, aún sin mirar."
+   "siguiente": "Por hacer en esta tanda (27-12, mañana): research/reequilibrio_comprar.py; las dos mitades se parten el 01-07-1994."
   },
   {
    "id": "mm-dias-frenesi",
@@ -2052,6 +2052,30 @@
    "regla": "Fijada el 27-12 (01:40 UTC) con los episodios hechos y ANTES de mirar sus resultados (research/mm_golpes/episodios.py: 1,27 M episodios, entradas hipotéticas cada 60 min en monedas ≥ 5 M$, decisión al perder 3, 6 y 10 %). Modelo: LightGBM de regresión sobre y = aguantar − salir ya (%), con las 12 variables del script, 300 árboles, 31 hojas, aprendizaje 0,05, mínimo 200 por hoja (sin ajustar). Entrena con las entradas del 01-08 al 31-10. Decisión: salir si la y prevista < 0 (sin ajustar el umbral). PRUEBA ÚNICA con las entradas del 01-11 al 19-12. Paso 1 (episodios): la ganancia por episodio de seguir al modelo frente a aguantar siempre (v16) es > 0 con t ≥ 2 agrupando por día de decisión, y > 0 en noviembre y en diciembre por separado. Paso 2, si pasa: dentro del simulador, v16 + salida del modelo en noviembre-diciembre frente a la v16; pasa si el capital final es mejor en los dos meses y la caída máxima no es peor. Si pasa, se propone al usuario la v17 en papel.",
    "siguiente": "Esperando datos (Claude, ~febrero): reintentar con las posiciones aparcadas reales de la v16 (≥ 100) y las variables de la grabadora (libro de 5 niveles, flujo, liquidaciones, funding).",
    "resultado": "Paso 1 NO PASA (§136, 27-12): con solo las velas, el modelo sale donde aguantar habría sido mejor (−0,188 % por episodio frente a aguantar siempre, t −1,10). En general, aguantar o salir da casi lo mismo (±0,5 %), así que la ventaja de la v16 no viene de una ley general."
+  },
+  {
+   "id": "etf-apalancados-cierre",
+   "fecha": "2026-12-27",
+   "familia": "flujos obligados",
+   "idea": "Compradores obligados cada día y no una vez al mes: un ETF apalancado ×2 tiene que comprar antes del cierre si su acción sube y vender si baja, y tanto más cuanto más se mueve. ¿Sigue el precio la dirección del día en la última media hora?",
+   "regla": "Fijada el 27-12-2026 (mañana) antes de bajar datos. Acciones con ETF apalancados propios y fecha desde la que cuentan (unos meses después de salir su ETF grande): TSLA 2023-01, NVDA y COIN 2023-07, AMD 2024-07, MSTR, PLTR y SMCI 2025-01. Hasta el 24-12-2026. Coste 0,15 % ida y vuelta (×2 = 0,30 %). Varias acciones el mismo día cuentan como un solo caso (media del día). K = 2 en esta idea y su gemela. Velas de 1 h de Yahoo (unos 730 días). Señal: rentabilidad del cierre anterior a las 15:30 de Nueva York, con |r| ≥ 5 %. Operación: a favor de r, de las 15:30 al cierre. Solo sesiones con vela de las 15:30. Pasa si: neto > 0 a costes ×1 y ×2 en las dos mitades (partidas por la fecha mediana de los días); t ≥ 2,2 por días; neto > 0 sin el 2 % mejor; ≥ 100 días; y mejor en bruto que su control en las dos mitades. Control: lo mismo una hora antes (señal hasta las 14:30, operación de 14:30 a 15:30). Si pasa, versión nueva en papel sobre xyz: de Hyperliquid.",
+   "estado": "probando",
+   "origen": "investigador",
+   "resultado": null,
+   "donde": "research/etf_apalancados.py",
+   "siguiente": "Por hacer en esta tanda (27-12, mañana)."
+  },
+  {
+   "id": "etf-apalancados-noche",
+   "fecha": "2026-12-27",
+   "familia": "flujos obligados",
+   "idea": "La otra cara: pasada la compra o venta obligada de los ETF apalancados al cierre, ¿se deshace el empujón antes de la apertura siguiente? Hyperliquid cotiza de noche, así que se podría operar.",
+   "regla": "Fijada el 27-12-2026 (mañana) antes de bajar datos. Acciones con ETF apalancados propios y fecha desde la que cuentan (unos meses después de salir su ETF grande): TSLA 2023-01, NVDA y COIN 2023-07, AMD 2024-07, MSTR, PLTR y SMCI 2025-01. Hasta el 24-12-2026. Coste 0,15 % ida y vuelta (×2 = 0,30 %). Varias acciones el mismo día cuentan como un solo caso (media del día). K = 2 en esta idea y su gemela. Velas diarias de Yahoo. Señal: rentabilidad de cierre a cierre del día, |r| ≥ 5 %. Operación: contra r, del cierre a la apertura siguiente. Pasa si: neto > 0 a costes ×1 y ×2 en las dos mitades (partidas por la fecha mediana de los días); t ≥ 2,2 por días; neto > 0 sin el 2 % mejor; ≥ 100 días; y mejor en bruto que su control en todo el periodo. Control: la misma operación en las mismas acciones antes de su fecha (desde 2015 o desde que cotizan), cuando no había ETF apalancados propios grandes. Si pasa, versión nueva en papel sobre xyz: de Hyperliquid.",
+   "estado": "probando",
+   "origen": "investigador",
+   "resultado": null,
+   "donde": "research/etf_apalancados.py",
+   "siguiente": "Por hacer en esta tanda (27-12, mañana)."
   }
  ]
 }
