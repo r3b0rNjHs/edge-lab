@@ -2142,6 +2142,42 @@
    "estado": "probada",
    "idea": "Repetir la v16 (y la v14 de referencia) con 0,3 s de latencia: las órdenes nuevas tardan 0,3 s en valer y las que se retiran o se mueven siguen vivas 0,3 s más.",
    "regla": "Fijada el 27-12 antes de simular. Variante v16 (MM_MAX_HOLD=604800, MM_STOP_BP=4000, MM_SIZING=cap) con MM_LATENCY=0.3, en los tres tramos, media de las 4 fases. La v16 SIGUE EN PIE si el capital final es > 0 en los tres tramos y la t por días de los tres juntos es ≥ 2. Si no, se avisa al usuario de que la ventaja depende de cancelar al instante. Informativo: la misma con 1,0 s."
+  },
+  {
+   "familia": "microtransacciones",
+   "donde": "OKX perpetuos (señal: Binance)",
+   "fecha": "2026-12-27",
+   "resultado": null,
+   "estado": "probando",
+   "id": "mm-solo-binance",
+   "origen": "Usuario, 27-12 («¿por qué no operamos en monedas que también tiene Binance?») y §143 (en oct-dic esas monedas tienen la mitad de golpes; en ago-sep al revés)",
+   "idea": "La v16 (con 0,3 s de latencia) solo en monedas que tienen perpetuo en Binance.",
+   "regla": "Fijada el 27-12 antes de ver junio-julio. Bóveda: del 10-06 al 31-07 (nunca mirado). Se compara la v16 (MM_LATENCY=0.3) en todas las monedas frente a la misma solo con las operaciones en monedas con perpetuo de Binance en ese día (archivos aggTrades de data.binance.vision). Pasa si la parte de Binance tiene menos golpes por operación, un neto medio mayor y un peor día no peor (en $ por operación). Si pasa: versión nueva con el escáner limitado a monedas de Binance.",
+   "siguiente": "Claude: cuando termine la descarga de junio-julio."
+  },
+  {
+   "familia": "microtransacciones",
+   "donde": "OKX perpetuos (señal: Binance)",
+   "fecha": "2026-12-27",
+   "resultado": null,
+   "estado": "probando",
+   "id": "mm-ms-adelanto",
+   "origen": "Usuario, 27-12 («si hace falta, milisegundos») y §143 (por segundo no se ve)",
+   "idea": "Medir en milisegundos si Binance se mueve antes que OKX justo antes de que nos llenen, con las operaciones de los dos con marca de milisegundo.",
+   "regla": "Fijada el 27-12. Para cada entrada simulada de la v14 (modo tick: la hora de la entrada es la de la operación de OKX que nos llena, en ms) en monedas con Binance: mov = cambio del último precio de Binance en los 500 ms anteriores menos el de OKX en los mismos 500 ms, con el signo de nuestro lado (positivo = en contra). Agosto-septiembre: exploración. Octubre-noviembre y diciembre, cada uno: pasa si las entradas con mov ≥ 5 pb (≥ 30) tienen un neto medio menor que el resto y más golpes. Si pasa: puerta en milisegundos (grabar Binance en el VPS en tiempo real).",
+   "siguiente": "Claude, 27-12: bajar las operaciones de Binance con ms y medir."
+  },
+  {
+   "familia": "microtransacciones",
+   "donde": "OKX perpetuos (señal: Binance)",
+   "fecha": "2026-12-27",
+   "resultado": null,
+   "estado": "probando",
+   "id": "mm-gap-tamano",
+   "origen": "§143 (27-12): las entradas con Binance ya en contra (gap ≥ 10 pb en 10 s) no tuvieron ningún golpe en los tres tramos y ganaron más",
+   "idea": "Usar el resultado al revés: más tamaño (el doble) cuando el gap de 10 s es ≥ 10 pb.",
+   "regla": "Fijada el 27-12, después de verlo en los tres tramos (por eso solo cuenta la bóveda). Junio-julio (10-06 a 31-07), operaciones de la v16 con 0,3 s: pasa si las entradas con gap ≥ 10 pb son ≥ 30, tienen 0 o 1 golpes y un neto medio mayor que el resto. Si pasa: se prueba en el simulador con lote doble en esas entradas.",
+   "siguiente": "Claude: cuando termine la descarga de junio-julio."
   }
  ]
 }
