@@ -36,6 +36,13 @@ vigilante) lo lee antes de proponer o probar nada en esa familia.
 6. **«Si la gente gana, sabe algo que aún no usamos».** No es solo velocidad. Lo que suele separar a quien gana: control del riesgo
    (operar pequeño, sobrevivir a las colas), selección (solo las situaciones que entiende) y leer el flujo. Hay que llegar ahí.
 
+## Barreras fijas y decisiones dinámicas (usuario, 27-12)
+
+El usuario insiste en que la solución definitiva es dinámica y la decide el cerebro, que es quien operará con dinero real. Lo
+fijo (tope de 1/3 por moneda y stop de catástrofe del 40 % de la v16) es solo el cinturón de seguridad, para que un error del
+cerebro no hunda la cuenta. Dentro de esas barreras, el cerebro decide con el estado de cada moneda: primero si una posición en
+pérdida va a volver (`mm-cerebro-aparcado`); después, el tamaño y la entrada.
+
 ## Cinco piezas más (propuestas por Claude, aprobadas por el usuario el 26-12)
 
 1. **Termómetro del mercado.** Además de cada moneda, se mira el conjunto: si cae BTC o hay golpes en varias monedas a la vez,

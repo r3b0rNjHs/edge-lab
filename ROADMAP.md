@@ -85,6 +85,9 @@ deriva nocturna y hora mágica, §96).
 
 ### 1. Ahora (no espera datos)
 
+- **El cerebro decide la salida de las posiciones aparcadas (`mm-cerebro-aparcado`, petición del usuario 27-12), Claude, empieza ya:** dentro de las
+  barreras fijas de la v16, decidir con el estado de cada moneda si una posición en pérdida va a volver o no. Episodios con las velas de ~550
+  monedas (agosto-diciembre); entrenar con agosto-octubre y probar una vez con noviembre-diciembre frente a la v16.
 - **v16 en papel = v15 + aparcar el golpe (7 días, stop del 40 %; `mm-aparcar`, §135): en marcha desde el despliegue (sí del usuario, 27-12).** La primera variante que gana en
   los tres tramos (t 3,95; caída máxima −2,54 $). Prueba de verdad con el historial del 26-12 al 25-01 (~27-01, Claude).
 - **v15 en papel = v14 con tope de 1/3 del capital por moneda (`mm-tope-tamano`, §134): en marcha desde el despliegue (sí del usuario, 27-12).** Más fiable que la v14 en los
