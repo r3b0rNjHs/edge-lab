@@ -189,6 +189,48 @@ def make_sim_class(mr):
     return SimDyn
 
 
+BREAK_LO, BREAK_HI = 0.5, 2.0  # salto de precio que no puede ser mercado: cambio de contrato (MUU, 15-07-2026: de ~760 a ~28)
+
+
+def contract_breaks(ds, last_mid: dict) -> dict:
+    """Cambios de contrato (27-12): {inst: (k, precio bueno anterior)}; k = −1 si el salto es entre el día anterior y este,
+    k ≥ 0 si es dentro del día (desde k se borra el libro y las operaciones de ese día). Actualiza last_mid con el último precio."""
+    out = {}
+    for inst, d in ds.insts.items():
+        with np.errstate(all="ignore"):
+            mid = (d.bid + d.ask) / 2
+        v = np.flatnonzero((d.bid > 0) & (d.ask > 0) & np.isfinite(mid))
+        if not len(v):
+            continue
+        prev = last_mid.get(inst)
+        last_mid[inst] = float(mid[v[-1]])
+        if prev and not (BREAK_LO <= mid[v[0]] / prev <= BREAK_HI):
+            out[inst] = (-1, prev)
+            continue
+        r = mid[v[1:]] / mid[v[:-1]]
+        j = np.flatnonzero((r < BREAK_LO) | (r > BREAK_HI))
+        if len(j):
+            k = int(v[j[0] + 1])
+            out[inst] = (k, float(mid[v[j[0]]]))
+            d.bid[k:] = np.nan
+            d.ask[k:] = np.nan
+            if getattr(d, "tidx", None) is not None:
+                d.tidx[k:] = d.tidx[k]
+    return out
+
+
+def scan_breaks(data, d0, d1, specs_path, ct_path):
+    """python fase_b.py breaks <datos> d0 d1 <specs> <ct>: lista los cambios de contrato de un tramo."""
+    import mm_replay as mr
+    import sim_ampliar as sa
+    specs, ctd, last, day = mr.load_specs(Path(specs_path)), json.load(open(ct_path)), {}, date.fromisoformat(d0)
+    while day <= date.fromisoformat(d1):
+        ds, _ = sa.load_day(Path(data), day, specs, ctd)
+        for inst, (k, px) in contract_breaks(ds, last).items():
+            print(day, inst, "entre días" if k < 0 else f"a las {k // 3600:02d}:{k % 3600 // 60:02d}", f"precio bueno {px:.6g}")
+        day += timedelta(days=1)
+
+
 def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2, u3, out_pkl):
     import os
     os.environ["MM_D0"], os.environ["MM_D1"], os.environ["MM_M2"] = d0, d1, str(m2)
@@ -225,10 +267,17 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
     scores = Path(scores)
     cache = {}
     sims = {}
+    last_mid = {}  # cambios de contrato
     day = date.fromisoformat(d0)
     end = date.fromisoformat(d1)
     while day <= end:
         ds, _ = sa.load_day(Path(data), day, specs, ctd)
+        breaks = contract_breaks(ds, last_mid)
+        for inst, (k, px) in breaks.items():
+            if k < 0:  # el salto es entre días: se cierra al último precio bueno, antes de empezar el día
+                for s_ in sims.values():
+                    if s_.pos.get(inst):
+                        s_._taker_close(inst, px, px, ds.t0, "cambio-contrato")
         gates = {}
         for inst in ds.insts:
             g = day_arrays(scores, inst, ds.t0, cache)
@@ -269,6 +318,9 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
                 sims[ph].set_dataset(ds, share=sh)
             sims[ph].gate = gates
             sims[ph].run()
+            for inst, (k, px) in breaks.items():
+                if k >= 0 and sims[ph].pos.get(inst):
+                    sims[ph]._taker_close(inst, px, px, ds.t0 + k, "cambio-contrato")
         print(f"{variant} {day} operaciones {[len(s.res.trips) for s in sims.values()]}", file=sys.stderr, flush=True)
         day += timedelta(days=1)
         for s in sims.values():
@@ -314,6 +366,10 @@ if __name__ == "__main__":
         score(*sys.argv[2:10])
     elif cmd == "sim":
         sim(*sys.argv[2:15])
+    elif cmd == "breaks":
+        import os
+        os.environ["MM_D0"], os.environ["MM_D1"] = sys.argv[3], sys.argv[4]
+        scan_breaks(*sys.argv[2:7])
     elif cmd == "summary":
         r = summary(sys.argv[3:], sys.argv[2])
         for k, v in sorted(r.items(), key=lambda x: -x[1]["usd"]):
