@@ -12,7 +12,6 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 
 | Fecha | Qué | Cómo |
 |---|---|---|
-| 28-12-2026 | 🇪🇺 ¿Microtransacciones en las X-Perps de OKX Europe (vía regulada)? Spreads de una semana (regla fijada el 18-12 en ideas.json, mm-xperps: ≥ 3 monedas con spread ≥ 12 pb en ≥ 30 % de las fotos) | `python research/xperp_spreads.py` |
 | 02-01-2027 | 🟡 ¿Sigue llegando Binance tras su cierre en España (31-12)? Avisos de altas y archivos públicos desde el VPS (palanca 1, 21-12) | `pm2 logs edge-lab (buscar «binance») · python research/externos.py` |
 | 06-01-2027 | 🧠 Cerebro con la grabadora ampliada (~20 días): la prueba que cuenta de la fase 2 con libro | `python research/recorder_coverage.py · python research/brain_build.py grabadora · python research/brain_train.py --fuente grabadora · python research/mm_entry_book.py` |
 | 13-01-2027 | 🔁 Microtransacciones v2 (30 días) | `python -m edge_lab analizar market_maker_v2` |
@@ -85,6 +84,9 @@ deriva nocturna y hora mágica, §96).
 
 ### 1. Ahora (no espera datos)
 
+- **Desplegar el cambio de la grabadora (usuario, con el próximo despliegue):** graba el perpetuo global de las X-Perps de la v10_xp
+  (`mm-precio-separado`, §142). Las X-Perps pasaron su revisión del 28-12 (10 monedas), pero la v10_xp pierde: la clave parece ser no
+  entrar cuando la X-Perp está muy separada del global. Prueba el 17-01 (Claude).
 - **El cerebro decide la salida de las posiciones aparcadas (`mm-cerebro-aparcado`, petición del usuario 27-12):** con solo las velas no
   pasa (§136). Se reintenta con las posiciones aparcadas reales de la v16 y la grabadora cuando haya ≥ 100 (~febrero, Claude). Aviso de §136:
   en general aguantar ≈ salir, así que la v16 hay que juzgarla por su papel (27-01).

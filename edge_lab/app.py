@@ -619,7 +619,10 @@ class App:
             near[inst] = now
         for inst in [i for i, t in near.items() if now - t > 3600]:
             del near[inst]
-        return set(seen) | set(near)
+        # mm-precio-separado (27-12): de cada X-Perp de la v10_xp, también el perpetuo global de la misma moneda, para comparar
+        # cada segundo el precio de OKX Europe con el global
+        xp = {i.split("-")[0] + "-USDT-SWAP" for i in self.mm10xp.wanted() if "_XPERP" in i}
+        return set(seen) | set(near) | xp
 
     async def brake_bars(self) -> None:
         """Velas de 1 min de OKX para el freno de volatilidad de la v12 (las monedas que podría abrir)."""

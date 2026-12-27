@@ -3684,3 +3684,28 @@ Solo comprueba que la puerta funciona (los tres tramos ya se habían mirado; la 
 La puerta cumple lo que prometía (opera una décima parte y en agosto-noviembre no tiene días perdedores), pero **en diciembre pierde igual que
 la v14** y su tasa de golpes no baja (1,4 % de las operaciones frente al 1,0 %). Es decir, esquivar los spreads que cambian no esquiva los
 golpes de diciembre. La v16 es mejor en todo. La prueba de enero sigue fijada tal cual; no se prepara una versión en papel con esta puerta.
+
+## 142. X-Perps de OKX Europe: revisión de los spreads (`mm-xperps`, regla del 18-12) y precio separado del global (27-12-2026)
+
+**Revisión fijada** (`research/xperp_spreads.py`, 9 días completos, 18 a 26-12; salida en `research/salidas_xperps_2026-12-27.txt`):
+**PASA.** Sirven 10 monedas (≥ 0,5 M$/día y spread ≥ 12 pb en ≥ 30 % de las fotos): BTW, HOME, ONDO, WLD, PIEVERSE, FET, VVV, O, ADA y ARB. El
+spread de la X-Perp es de 1,5 a 28 veces el del perpetuo global de la misma moneda.
+
+**Pero la versión en papel ya existe (v10_xp) y pierde:** −20 % en 8 días, sobre todo por HOME y BTW (investigador, 27-12). Un spread
+ancho no basta: en una X-Perp el precio «de verdad» lo pone el perpetuo global, que se mueve antes.
+
+**Exploración (75 operaciones de la v10_xp del 24 al 26-12 con el precio global grabado en el mismo segundo; mirado antes de fijar la regla):**
+
+| precio de entrada frente al global | operaciones | golpes | neto medio | el global en 60 s |
+|---|---|---|---|---|
+| más de 20 pb en contra | 8 | 12 % | −0,26 % | +73,6 pb a favor |
+| 0-20 pb en contra | 28 | 0 % | +0,05 % | +14,6 pb |
+| 0-20 pb a favor | 33 | 0 % | +0,12 % | +10,7 pb |
+| más de 20 pb a favor | 6 | 17 % | −1,70 % | −22,3 pb en contra |
+
+Las entradas «gangas» (más de 20 pb mejor que el global) son las peores: si la X-Perp está muy por debajo del global, es que el global se va.
+Son pocas, porque la grabadora solo tenía el global de 2 a 3 monedas por día. **Cambio en la grabadora (hoy, falta desplegar):** graba cada
+segundo el perpetuo global de todas las X-Perps que mira la v10_xp. Regla de `mm-precio-separado` fijada en `ideas.json`.
+
+**Cuatro preguntas (no se descarta nada):** las X-Perps sirven como gemelo regulado si el día de mañana hace falta (riesgo regulatorio,
+ROADMAP); y su separación del global es un dato que puede servir de aviso también para los perpetuos globales.

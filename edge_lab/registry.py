@@ -119,6 +119,7 @@ DATA: list[tuple[str, str]] = [
     ("2026-12-23 14:00", "atascos del bucle asyncio (kv loop.blocks: cuántos > 0,5 s, cuánto duran y qué función del laboratorio los provoca); empieza al desplegar"),
     ("2026-12-23 20:00", "ratio de cuentas largas/cortas de OKX (rubik) por moneda, leído solo cuando una variante con el filtro «minoristas» va a entrar (§94); empieza al desplegar"),
     ("2026-12-26 00:00", "grabadora: libro en 5 niveles de las monedas del escáner de OKX y X-Perps (tabla book5_1s: suma de tamaños de los 5 primeros niveles de cada lado, cada segundo; canal books5) para el desequilibrio en 5 niveles, la única señal del filtro de golpes (§104); empieza al desplegar"),
+    ("2026-12-27 14:00", "grabadora: el perpetuo global (USDT-SWAP) de cada X-Perp que mira la v10_xp, cada segundo en bbo_1s, para comparar el precio de OKX Europe con el global (mm-precio-separado, §142); empieza al desplegar"),
 ]
 
 

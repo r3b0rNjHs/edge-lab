@@ -720,11 +720,10 @@
    "familia": "microtransacciones",
    "idea": "Palanca 1e (docs/palancas.md): microtransacciones por la vía regulada desde España, las X-Perps de OKX Europe (MiFID II). La API pública da 274 X-Perps, incluidas monedas pequeñas. Comisión estándar de X-Perps: 0,02 % maker y 0,05 % taker (web de OKX Europe), así que el spread mínimo sigue en 12 pb (3× las dos de maker). Foto del 18-12: 8 con ≥ 12 pb y ≥ 0,5 M$/día (NOT, WLD, CAP, TRUMP, ADA, PIEVERSE, ZK, FET). Medir antes de construir.",
    "regla": "Medidor en el VPS (tabla xperp_spread de la grabadora): cada 10 min, mejor compra y venta de las 274 X-Perps y del perpetuo global USDT-SWAP de la misma moneda. Revisión el 28-12-2026 con research/xperp_spreads.py sobre los días completos (≥ 5). Una X-Perp «sirve» si tiene ≥ 0,5 M$/día de media y spread ≥ 12 pb en ≥ 30 % de las fotos. Se construye una versión de microtransacciones en papel sobre X-Perps solo si sirven ≥ 3 monedas. Si no, descartada y se apunta en el MAPA. El cociente con el spread del perpetuo global es informativo. Fijada antes de tener datos.",
-   "estado": "probando",
-   "resultado": "Medidor de spreads de las X-Perps en marcha desde el 18-12 (tabla xperp_spread). Revisión el 28-12 con la regla fijada.",
+   "estado": "probada",
+   "resultado": "PASA la regla de spreads (§142, 27-12): sirven 10 monedas en 9 días. La versión en papel ya existe (v10_xp, revisión del 17-01) y pierde −20 % en 8 días: el spread ancho no basta porque el global se mueve antes. Sigue en mm-precio-separado.",
    "donde": null,
-   "origen": "palanca 1e (18-12)",
-   "siguiente": "Medidor en marcha; revisión de los spreads de las X-Perps el 28-12-2026."
+   "origen": "palanca 1e (18-12)"
   },
   {
    "id": "ibs-xperps",
@@ -1854,9 +1853,9 @@
    "origen": "vigilante a130 (INIT, 26-12)",
    "idea": "No cotizar una moneda cuando su precio se separa más de un X % del de otro exchange grande (señal de que no se puede mover entre exchanges o de que algo pasa), contando lo que se habría dejado de ganar.",
    "estado": "pendiente",
-   "regla": "Por fijar antes de mirar.",
+   "regla": "Fijada el 27-12 (después de mirar 75 operaciones de la v10_xp, §142; solo cuenta la prueba nueva). Con las operaciones de la v10_xp desde el despliegue del cambio de la grabadora hasta el 17-01 y el precio global del mismo segundo: «separada» = el precio de entrada está más de 20 pb mejor que el global (compramos > 20 pb por debajo o vendemos > 20 pb por encima). Pasa si hay ≥ 30 operaciones separadas, su neto medio es < 0 y el de las demás es > 0, y quitar las separadas mejora el resultado total. Si pasa: versión nueva de las X-Perps con esa puerta (y se prueba la misma puerta frente a Binance en los perpetuos globales).",
    "resultado": "",
-   "siguiente": "Esperando datos: hace falta el precio de otro exchange grande a la vez (la grabadora lo tiene desde el 14-12); probar en la revisión de la v13 (23-01)."
+   "siguiente": "Esperando datos (Claude, revisión de la v10_xp el 17-01): necesita el despliegue del cambio de la grabadora (27-12)."
   },
   {
    "id": "hlp-deposito",
