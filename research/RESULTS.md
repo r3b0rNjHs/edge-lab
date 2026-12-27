@@ -3858,3 +3858,49 @@ ganan poco por operación: doblarlas apenas mueve el total.
 
 Otros usos que quedan abiertos (regla del usuario: no dar nada por descartado): el gap como aviso para *no cerrar* con pérdida una
 posición que Binance ya está devolviendo, y volver a mirarlo con la grabadora Binance-OKX en vivo (ac6316b), con el precio real en ms.
+
+## 149. Todos los desplomes del mercado, no solo los nuestros (`mm-desplomes-mercado`, regla fijada en f082197; 27-12-2026) — PASA el aviso; en la v16, la puerta empata
+
+**Por qué:** en 24.613 operaciones simuladas solo hay 113 golpes (~4 por fase y tramo): con eso no se aprende nada. En el historial de OKX
+descargado (libro por segundo y operaciones de unas 250 monedas al día, 199 días) hay **miles** de desplomes: 1.300-2.500 episodios por tramo.
+Script: `research/mm_golpes/desplomes.py`.
+
+**Aviso (la regla fijada).** Desplome = el precio baja ≥ 5 % en los 60 s siguientes (subida, aparte). Modelo entrenado con ago-sep + oct-nov
+y probado en diciembre y junio-julio. «A tiempo» = cuando avisa, el precio aún no ha caído más del 1 % desde su máximo de 60 s. Marcando
+el 0,5 % de los segundos con más nota:
+
+| | dic: a tiempo · precisión | jun-jul: a tiempo · precisión |
+|---|---|---|
+| Caídas, modelo 1 | 59,3 % · 124 × la base | 60,5 % · 134 × |
+| Caídas, modelo 2 (+ mercado entero, ventanas de 15 min y 1 h, libro que se vacía, operaciones grandes) | **62,9 %** · 127 × | **64,8 %** · 139 × |
+| Subidas, modelo 1 | 55,2 % · 128 × | 58,9 % · 125 × |
+| Subidas, modelo 2 | 53,9 % · 130 × | 59,3 % · 129 × |
+
+**PASA** (≥ 30 % y ≥ 10 × en los dos tramos). Lo que más pesa es la volatilidad de la propia moneda (60 s, 5 min, 15 min); el mercado
+entero y BTC apenas añaden. Marcando el 2 % de los segundos avisa a tiempo en el 80-86 %. **Límite:** la precisión es de ~1 % (de cada
+100 avisos, uno es un desplome de verdad). Un fallo encontrado por el camino: con peso 300 en los negativos LightGBM salía casi plano (AUC
+0,64 en el propio entreno, precisión *peor* que el azar); se entrena sin pesos y los pesos solo sirven para medir.
+
+**En la v16 (con 0,3 s de espera).** Cada tramo se puntúa con un modelo que no lo ha visto (ago-sep con el de oct-nov, oct-nov con el
+de ago-sep, dic y jun-jul con el de los dos):
+
+| | t días | días + | peor día | caída | capital final ago-sep · oct-nov · dic · jun-jul | suma |
+|---|---|---|---|---|---|---|
+| v16 | +3,36 | 95 % | −2,59 | −5,12 | +17,33 · +21,12 · +0,04 · −5,92 | +32,57 |
+| **puerta** (no cotizar el lado en peligro) | **+3,75** | 95 % | −2,58 | **−4,87** | +15,95 · +16,32 · −0,72 · −5,80 | +25,74 |
+| salir en cada aviso | −0,35 | 56 % | −2,47 | −14,16 | −7,37 · +4,41 · −9,32 · +5,07 | −7,22 |
+| salir solo con aviso fuerte (3 × el umbral) | +0,59 | 67 % | −4,42 | −13,96 | −5,55 · +10,08 · −3,71 · +10,87 | +11,70 |
+
+- **Salir al avisar pierde:** con un acierto de cada 100, se paga la salida (comisión y spread) 99 veces para nada; las salidas fuertes
+  salen de media a −2,4 %, cuando la caída ya ha empezado. Funciona como un seguro: gana en junio-julio (los golpes de LAB y RE: +16,8 $),
+  pero cuesta en los tramos tranquilos.
+- **La puerta es un empate a favor de la fiabilidad:** la t sube de 3,36 a 3,75 y la caída baja un poco, pero gana 6,8 $ menos en total.
+  Casi no cambia los golpes porque **nuestros golpes llegan horas después de entrar**, no en el minuto de la entrada (mediana de 24 h
+  hasta el cierre del golpe).
+- **El techo está en los datos:** del 35-40 % de desplomes sin aviso, el precio estaba tranquilo justo antes (noticias, listados,
+  liquidaciones en cadena). Lo que podría avisar de esos son datos que no tenemos en el historial: liquidaciones, los 5 niveles del libro
+  y Binance en vivo. La grabadora los está recogiendo desde el 14-12 (y Binance-OKX desde el despliegue de hoy).
+
+**Lecturas con la lista «Antes de contar un resultado»:** gana el aviso; empata la puerta (fiabilidad por dinero); pierden las salidas.
+Escéptico: «avisa en momentos agitados, no de desplomes»; la respuesta es la precisión de 125-140 veces el azar, pero sí es verdad que
+para salir hace falta mucha más precisión.

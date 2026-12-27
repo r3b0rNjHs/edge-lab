@@ -206,5 +206,147 @@ if __name__ == "__main__":
         build(*sys.argv[2:])
     elif sys.argv[1] == "train":
         train(*sys.argv[2:])
-    else:
+    elif sys.argv[1] == "eval":
         evaluate(*sys.argv[2:])
+
+
+# ---- versión 2 (27-12, petición del usuario: «no nos conformemos con el 55-60 %») ------------------------------------------------
+# Añade el mercado entero (cuántas monedas caen o suben a la vez, BTC), ventanas largas, el libro que se vacía y operaciones grandes.
+FEATS2 = FEATS + ["r900", "r3600", "vol900", "vol3600", "volratio", "spread_rel", "bsz10", "asz10", "bsz60", "asz60", "bigtrade",
+                  "mkt_r60", "mkt_down", "mkt_up", "btc_r10", "btc_r60"]
+
+
+def _market_pass(paths):
+    """Por segundo del día: mediana de r60 entre monedas, fracción cayendo/subiendo > 2 % en 60 s, y r10/r60 de BTC."""
+    N = 86400
+    rs, n_ok = [], np.zeros(N)
+    down, up = np.zeros(N), np.zeros(N)
+    btc = None
+    for p in paths:
+        try:
+            z = np.load(p)
+            bid, ask = z["bid"].astype(np.float64), z["ask"].astype(np.float64)
+        except Exception:  # noqa: BLE001
+            continue
+        if len(bid) != N:
+            continue
+        ok = (bid > 0) & (ask > 0)
+        if ok.mean() < 0.5:
+            continue
+        mid = np.where(ok, (bid + ask) / 2, np.nan)
+        idx = np.where(ok, np.arange(N), 0)
+        np.maximum.accumulate(idx, out=idx)
+        mid = mid[idx]
+        if not np.isfinite(mid[0]):
+            continue
+        rr = mid[1:] / mid[:-1]
+        if (rr < 0.5).any() or (rr > 2).any():
+            continue
+        r60 = np.full(N, np.nan)
+        r60[60:] = (np.log(mid[60:]) - np.log(mid[:-60])) * 1e4
+        rs.append(r60.astype(np.float32))
+        v = np.isfinite(r60)
+        n_ok += v
+        down += v & (r60 < -200)
+        up += v & (r60 > 200)
+        if Path(p).stem == "BTC-USDT-SWAP":
+            btc = mid
+    mk = {}
+    mk["mkt_r60"] = np.nanmedian(np.stack(rs), 0) if rs else np.full(N, np.nan)
+    mk["mkt_down"] = down / np.maximum(n_ok, 1)
+    mk["mkt_up"] = up / np.maximum(n_ok, 1)
+    for w in (10, 60):
+        a = np.full(N, np.nan)
+        if btc is not None:
+            a[w:] = (np.log(btc[w:]) - np.log(btc[:-w])) * 1e4
+        mk[f"btc_r{w}"] = a
+    return mk
+
+
+def features_full2(path, mk, labels=False):
+    r = features_full(path, labels=True)
+    if r is None:
+        return None
+    t0, n, M, y_down, y_up = r
+    z = np.load(path)
+    bid, ask = z["bid"][:n].astype(np.float64), z["ask"][:n].astype(np.float64)
+    ok = (bid > 0) & (ask > 0)
+    idx = np.where(ok, np.arange(n), 0)
+    np.maximum.accumulate(idx, out=idx)
+    mid = np.where(ok, (bid + ask) / 2, np.nan)[idx]
+    lm = np.log(mid)
+    bsz, asz = np.log1p(z["bsz"][:n][idx].astype(np.float64)), np.log1p(z["asz"][:n][idx].astype(np.float64))
+    r1s = np.concatenate([[0.0], np.diff(lm)])
+    E = {}
+    for w in (900, 3600):
+        a = np.full(n, np.nan)
+        a[w:] = (lm[w:] - lm[:-w]) * 1e4
+        E[f"r{w}"] = a
+        E[f"vol{w}"] = np.sqrt(np.maximum(_roll_sum(r1s ** 2, w) / w, 0)) * 1e4
+    E["volratio"] = M[:, FEATS.index("vol60")] / np.maximum(E["vol3600"], 1e-6)
+    sp = M[:, FEATS.index("spread")].astype(np.float64)
+    sp_mean = _roll_sum(np.nan_to_num(sp, nan=0.0), 3600) / 3600
+    E["spread_rel"] = sp / np.maximum(sp_mean, 1e-6)
+    for w in (10, 60):
+        for nm, x in (("bsz", bsz), ("asz", asz)):
+            a = np.full(n, np.nan)
+            a[w:] = x[w:] - x[:-w]
+            E[f"{nm}{w}"] = a
+    tt, tp, ts = z["tt"], z["tp"], z["tsz"].astype(np.float64)
+    if len(tt) and tt.max() > 1e11:
+        tt = tt / 1000.0
+    sec = np.floor(tt).astype(np.int64) - t0
+    m = (sec >= 0) & (sec < n)
+    usd = tp[m] * ts[m]
+    mx = np.zeros(n)
+    np.maximum.at(mx, sec[m], usd)
+    mx10 = maximum_filter1d(mx, 10, origin=4)
+    avg = _roll_sum(np.bincount(sec[m], weights=usd, minlength=n)[:n], 3600) / np.maximum(
+        _roll_sum(np.bincount(sec[m], minlength=n)[:n].astype(np.float64), 3600), 1)
+    E["bigtrade"] = mx10 / np.maximum(avg, 1e-9)
+    off = (t0 % 86400)
+    for k in ("mkt_r60", "mkt_down", "mkt_up", "btc_r10", "btc_r60"):
+        a = np.full(n, np.nan)
+        src = mk[k][off:off + n]
+        a[:len(src)] = src
+        E[k] = a
+    M2 = np.concatenate([M, np.stack([E[k] for k in FEATS2[len(FEATS):]], 1).astype(np.float32)], 1)
+    return (t0, n, M2, y_down, y_up) if labels else (t0, n, M2)
+
+
+def one_day2(day_dir):
+    paths = sorted(str(p) for p in Path(day_dir).glob("*.npz"))
+    mk = _market_pass(paths)
+    out = []
+    for p in paths:
+        r = features_full2(p, mk, labels=True)
+        if r is None:
+            continue
+        t0, n, F, y_down, y_up = r
+        valid = np.zeros(n, bool)
+        valid[HIST:n - H] = True
+        pos = valid & (y_down | y_up)
+        neg = valid & ~pos & (np.arange(n) % NEG_EVERY == 0)
+        sel = np.flatnonzero(pos | neg)
+        if len(sel):
+            out.append((F[sel], y_down[sel], y_up[sel], np.where(pos[sel], 1.0, float(NEG_EVERY)).astype(np.float32),
+                        (t0 + sel).astype(np.int64), Path(p).stem))
+    return out
+
+
+def build2(data, out, procs=3):
+    days = sorted(str(p) for p in Path(data).iterdir() if p.is_dir())
+    Xs, yd, yu, ws, ts, coins = [], [], [], [], [], []
+    with ProcessPoolExecutor(int(procs)) as ex:
+        for k, res in enumerate(ex.map(one_day2, days)):
+            for X, a, b, w, t, c in res:
+                Xs.append(X); yd.append(a); yu.append(b); ws.append(w); ts.append(t); coins += [c] * len(t)
+            print(f"{k + 1}/{len(days)}", file=sys.stderr, flush=True)
+    names = np.array(sorted(set(coins)))
+    np.savez_compressed(out, X=np.concatenate(Xs), y_down=np.concatenate(yd), y_up=np.concatenate(yu), w=np.concatenate(ws),
+                        t=np.concatenate(ts), coin=np.searchsorted(names, np.array(coins)).astype(np.int32), names=names,
+                        feats=np.array(FEATS2))
+
+
+if __name__ == "__main__" and sys.argv[1] == "build2":
+    build2(*sys.argv[2:])

@@ -2194,13 +2194,13 @@
   {
    "id": "mm-desplomes-mercado",
    "fecha": "2026-12-27",
-   "estado": "probando",
+   "estado": "probada",
    "familia": "microtransacciones",
    "donde": "OKX perpetuos (+ Binance como señal)",
    "origen": "Conversación del 27-12: en 24.613 operaciones simuladas solo hay 113 golpes (~4 por fase y tramo); cualquier filtro se ajusta a un puñado de casos y cambia de un tramo a otro. En el desplome de LAB del 13-07 Binance y OKX caen a la vez (adelanto < 1 s).",
    "idea": "Dejar de buscar avisos solo en nuestros golpes y estudiar TODOS los desplomes del mercado: cada caída rápida (p. ej. −5 % en 1 min) de cualquier moneda de OKX en los cinco tramos descargados (jun-dic), con lo que pasaba antes en milisegundos (Binance, libro, flujo, liquidaciones). Miles de casos en vez de 113.",
    "regla": "Fijada el 27-12 a las 21:30, antes de calcular nada. Datos: libro por segundo y operaciones de OKX de todas las monedas descargadas (ago-sep, oct-nov, dic 1-25, jun-jul). Desplome en el segundo t: el precio medio baja ≥ 5 % en los 60 s siguientes (y subida ≥ 5 % para el lado corto, aparte). Variables en t, solo del pasado: cambios de 1/5/10/30/60/300 s, caída desde el máximo de 60 s, spread, desequilibrio del libro, flujo de compras-ventas y número de operaciones de 10 y 60 s frente a su media de 1 h, volatilidad de 60 y 300 s, hora. Muestra: todos los segundos positivos y uno de cada 300 negativos (con su peso). Modelo LightGBM entrenado con ago-sep + oct-nov; prueba en dic y en jun-jul por separado. Episodio = racha de segundos positivos (separados ≥ 30 min); aviso útil = un segundo marcado del episodio en el que el precio todavía no ha caído más del 1 % desde el máximo de 60 s. PASA si en los dos tramos de prueba, marcando el 0,5 % de segundos con más nota: (1) avisa a tiempo en ≥ 30 % de los episodios y (2) la precisión es ≥ 10 veces la tasa base. Si pasa: simular la v16 dejando de cotizar y saliendo cuando avisa.",
-   "resultado": null,
+   "resultado": "§149: PASA el aviso (dic y jun-jul: a tiempo en el 63-65 % de las caídas y 54-59 % de las subidas marcando el 0,5 % de los segundos; precisión ~130 × el azar, ~1 %). En la v16: la puerta (no cotizar el lado en peligro) sube la t de 3,36 a 3,75 pero gana 6,8 $ menos (empate a favor de la fiabilidad → candidata a papel); salir al avisar pierde (demasiadas falsas alarmas).",
    "siguiente": "Proponer la regla al usuario y construir la tabla de desplomes."
   },
   {
@@ -2214,6 +2214,30 @@
    "regla": "Fijada el 27-12. A los 30 días desde el despliegue, comparada con la v16 en los mismos días: la v17 sigue si su capital final no es peor que el de la v16 en más de 1 $ y el peor día no es peor en más de 0,5 $; si además gana más con t por días ≥ la de la v16, se propone en lugar de la v16. Se mira también cuántos segundos dobló (contador gap_doubled_secs): si casi nunca dobla, es la v16 y se dice así.",
    "resultado": null,
    "siguiente": "Revisión el 28-01 (Claude)."
+  },
+  {
+   "id": "mm-v18-puerta-desplomes",
+   "fecha": "2026-12-27",
+   "estado": "pendiente",
+   "familia": "microtransacciones",
+   "donde": "OKX perpetuos",
+   "origen": "§149: la puerta de desplomes empata con la v16 a favor de la fiabilidad (t 3,75 frente a 3,36; −6,8 $ en cuatro tramos). Los empates van a papel (usuario, 27-12).",
+   "idea": "v18 = v16 que no cotiza el lado en peligro cuando el modelo de desplomes avisa (0,5 % de los segundos). Necesita las variables de desplomes.py en vivo (en brain/features.py, el único sitio de variables) y el modelo entrenado con los cinco tramos.",
+   "regla": "Por fijar al llevarlo a papel: 30 días frente a la v16 en los mismos días; sigue si la t por días no es menor y el capital no es peor en más de 2 $.",
+   "resultado": null,
+   "siguiente": "Pasar las variables a brain/features.py, entrenar con los cinco tramos y montar la v18 (Claude); que el usuario dé el sí."
+  },
+  {
+   "id": "mm-desplomes-datos-nuevos",
+   "fecha": "2026-12-27",
+   "estado": "pendiente",
+   "familia": "microtransacciones",
+   "donde": "OKX perpetuos + Binance",
+   "origen": "§149: el 35-40 % de los desplomes no tiene aviso en el historial (precio tranquilo justo antes).",
+   "idea": "Volver a entrenar el aviso con los datos que solo tiene la grabadora: liquidaciones, 5 niveles del libro y Binance en vivo (leadlag). Objetivo: subir la precisión lo bastante como para que salir al avisar compense.",
+   "regla": "Por fijar cuando haya ≥ 30 días de grabadora con todo (hacia finales de enero).",
+   "resultado": null,
+   "siguiente": "Finales de enero (Claude)."
   }
  ]
 }

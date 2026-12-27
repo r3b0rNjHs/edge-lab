@@ -195,10 +195,13 @@ deriva nocturna y hora mágica, §96).
 
 - ~~mm-gap-lote-doble~~ (§148, no pasa: la t baja). Queda abierto: el gap como aviso para no cerrar con pérdida, y mirarlo con la grabadora Binance-OKX en vivo.
 
-- **mm-desplomes-mercado (Claude, propuesta del 27-12):** estudiar todos los desplomes rápidos del mercado (miles), no solo nuestros 113 golpes, para buscar avisos en milisegundos con una muestra que sirva.
+- ~~mm-desplomes-mercado~~ (§149: el aviso pasa; la puerta empata a favor de la fiabilidad).
 
 - **Herramientas de fuera (Claude, de `docs/mejoras_2026-12.md`):** comparar nuestro simulador `mm_replay` con hftbacktest en un mismo día (cola y latencia); mirar NautilusTrader como motor común simulación-vivo; Tardis.dev (de pago) solo si hace falta libro de Binance antiguo.
 - **Volver a mirar los empates con el papel (Claude):** a partir de ahora los empates van a papel (decisión del usuario, 27-12). Primera: v17 (revisión 28-01).
+
+- **v18 = v16 + puerta de desplomes (Claude, luego el sí del usuario):** pasar las variables de `research/mm_golpes/desplomes.py` a `brain/features.py`, entrenar con los cinco tramos y montarla en papel (empate a favor de la fiabilidad, §149).
+- **Aviso de desplomes con los datos nuevos (Claude, finales de enero):** liquidaciones, 5 niveles y Binance en vivo de la grabadora, para subir la precisión hasta que salir al avisar compense (§149).
 
 ## En marcha en el laboratorio (papel, 100 $ ficticios cada una)
 
