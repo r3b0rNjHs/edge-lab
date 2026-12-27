@@ -2091,12 +2091,11 @@
    "familia": "microtransacciones",
    "donde": "OKX perpetuos",
    "origen": "Claude, 27-12 (§139: en días sueltos manda el tamaño con que pilla el golpe)",
-   "estado": "probando",
+   "estado": "descartada",
    "idea": "Con la v16 (aparcar 7 días, stop del 40 %), bajar el tope del lote por moneda de 1/3 a 1/6 de la base: el golpe pilla con menos dinero.",
    "regla": "Fijada el 27-12 antes de simular. v16 con tope 1/6 frente a la v16 (1/3) en los tres tramos (agosto-septiembre, octubre-noviembre, diciembre 1-25), media de las 4 fases. Pasa si en los tres tramos el peor día y la caída máxima no son peores y la t por días no es menor; y el capital final total no baja de la mitad del de la v16. Si pasa, se propone una v17 en papel.",
-   "siguiente": "Claude, 27-12: simular.",
    "fecha": "2026-12-27",
-   "resultado": null
+   "resultado": "No pasa (§140, 27-12): con tope 1/6 gana un 40 % menos y el peor día empeora en diciembre y en agosto-septiembre (t 1,74 frente a 2,52 en diciembre). Más monedas a la vez = más golpes. Cuatro preguntas: (1) ¿otra estrategia? no; (2) ¿dato o señal? no aplica; (3) ¿poco en euros? gana menos; (4) ¿cambia con el tiempo? solo mejora octubre-noviembre."
   }
  ]
 }

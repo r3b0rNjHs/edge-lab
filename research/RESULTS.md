@@ -3656,3 +3656,16 @@ tamaño (v15) y aparcar (v16) son el camino: quitan importancia a esa lotería. 
 los 10 reinicios de la real; se vigila con más días.
 
 Para comparar con el papel hay que mirar semanas y todas las fases, nunca un día suelto.
+
+## 140. Tope de tamaño más pequeño en la v16 (`mm-tope-fino`, regla fijada en 4add67c; 27-12-2026) — NO PASA
+
+La v16 con el tope de cada moneda en 1/6 del capital, en vez de 1/3 (media de las 4 fases):
+
+| tramo | v16 (1/3): t · peor día · caída · capital final | 1/6: t · peor día · caída · capital final |
+|---|---|---|
+| agosto-septiembre | 4,32 · −0,21 · −0,21 · +18,26 | 4,06 · −0,39 · −0,39 · +11,15 |
+| octubre-noviembre | 1,76 · −2,52 · −2,52 · +17,70 | 1,87 · −1,50 · −1,50 · +10,92 |
+| diciembre 1-25 | 2,52 · −2,54 · −2,54 · +4,25 | 1,74 · −2,91 · −2,91 · +1,69 |
+
+Gana un 40 % menos y **no es más fiable**: en diciembre y en agosto-septiembre el peor día empeora. Con lotes más pequeños se reparte el dinero
+entre más monedas a la vez, así que entran más golpes, aunque cada uno pese menos. El 1/3 de la v15 y la v16 se queda como está.
