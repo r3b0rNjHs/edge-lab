@@ -1,0 +1,30 @@
+== sep: 1231 entradas con Binance (1964 sin datos)
+   W=500 ms: marcadas  224 · neto +0.101 % · golpes 0.4 % | resto   962 · neto +0.070 % · golpes 0.6 % | |mov| ≥ 5 pb: 23.9 %
+        mov -1000000000..-5   :    60 · neto -0.673 % · golpes 6.7 %
+        mov    -5..-1   :    33 · neto +0.144 % · golpes 0.0 %
+        mov    -1..1    :   780 · neto +0.119 % · golpes 0.3 %
+        mov     1..5    :    89 · neto +0.115 % · golpes 0.0 %
+        mov     5..15   :   125 · neto +0.129 % · golpes 0.0 %
+        mov    15..1000000000:    99 · neto +0.066 % · golpes 1.0 %
+   W=200 ms: marcadas  211 · neto +0.097 % · golpes 0.5 % | resto   975 · neto +0.071 % · golpes 0.6 % | |mov| ≥ 5 pb: 20.8 %
+   W=1000 ms: marcadas  267 · neto +0.110 % · golpes 0.4 % | resto   919 · neto +0.066 % · golpes 0.7 % | |mov| ≥ 5 pb: 27.7 %
+== on: 1607 entradas con Binance (1152 sin datos)
+   W=500 ms: marcadas  318 · neto +0.227 % · golpes 0.0 % | resto  1256 · neto +0.176 % · golpes 0.5 % | |mov| ≥ 5 pb: 27.8 %
+        mov -1000000000..-5   :   119 · neto +0.302 % · golpes 0.0 %
+        mov    -5..-1   :   108 · neto +0.269 % · golpes 0.0 %
+        mov    -1..1    :   917 · neto +0.140 % · golpes 0.7 %
+        mov     1..5    :   112 · neto +0.248 % · golpes 0.0 %
+        mov     5..15   :   194 · neto +0.220 % · golpes 0.0 %
+        mov    15..1000000000:   124 · neto +0.237 % · golpes 0.0 %
+   W=200 ms: marcadas  211 · neto +0.190 % · golpes 0.0 % | resto  1363 · neto +0.186 % · golpes 0.4 % | |mov| ≥ 5 pb: 17.0 %
+   W=1000 ms: marcadas  375 · neto +0.223 % · golpes 0.0 % | resto  1199 · neto +0.175 % · golpes 0.5 % | |mov| ≥ 5 pb: 35.9 %
+== dic: 1110 entradas con Binance (2493 sin datos)
+   W=500 ms: marcadas  223 · neto -0.211 % · golpes 1.8 % | resto   880 · neto +0.102 % · golpes 0.2 % | |mov| ≥ 5 pb: 25.4 %
+        mov -1000000000..-5   :    57 · neto +0.194 % · golpes 0.0 %
+        mov    -5..-1   :    50 · neto +0.150 % · golpes 0.0 %
+        mov    -1..1    :   715 · neto +0.087 % · golpes 0.3 %
+        mov     1..5    :    58 · neto +0.147 % · golpes 0.0 %
+        mov     5..15   :   151 · neto -0.265 % · golpes 2.0 %
+        mov    15..1000000000:    72 · neto -0.100 % · golpes 1.4 %
+   W=200 ms: marcadas  182 · neto -0.290 % · golpes 2.2 % | resto   921 · neto +0.103 % · golpes 0.2 % | |mov| ≥ 5 pb: 19.2 %
+   W=1000 ms: marcadas  276 · neto -0.137 % · golpes 1.4 % | resto   821 · neto +0.096 % · golpes 0.2 % | |mov| ≥ 5 pb: 31.6 %

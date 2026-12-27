@@ -2159,13 +2159,13 @@
    "familia": "microtransacciones",
    "donde": "OKX perpetuos (señal: Binance)",
    "fecha": "2026-12-27",
-   "resultado": null,
+   "resultado": "§145 (27-12): en diciembre pasa con claridad (marcadas −0,211 % y 1,8 % de golpes frente a +0,102 % y 0,2 %); en octubre-noviembre no (marcadas +0,227 %, 0 golpes). No pasa todavía (la regla pedía los dos).",
    "estado": "probando",
    "id": "mm-ms-adelanto",
    "origen": "Usuario, 27-12 («si hace falta, milisegundos») y §143 (por segundo no se ve)",
    "idea": "Medir en milisegundos si Binance se mueve antes que OKX justo antes de que nos llenen, con las operaciones de los dos con marca de milisegundo.",
    "regla": "Fijada el 27-12. Para cada entrada simulada de la v14 (modo tick: la hora de la entrada es la de la operación de OKX que nos llena, en ms) en monedas con Binance: mov = cambio del último precio de Binance en los 500 ms anteriores menos el de OKX en los mismos 500 ms, con el signo de nuestro lado (positivo = en contra). Agosto-septiembre: exploración. Octubre-noviembre y diciembre, cada uno: pasa si las entradas con mov ≥ 5 pb (≥ 30) tienen un neto medio menor que el resto y más golpes. Si pasa: puerta en milisegundos (grabar Binance en el VPS en tiempo real).",
-   "siguiente": "Claude, 27-12: bajar las operaciones de Binance con ms y medir."
+   "siguiente": "Claude: desempate con la misma regla en junio-julio (bóveda) cuando acabe la descarga; y preparar la grabación de Binance en ms en el VPS."
   },
   {
    "familia": "microtransacciones",

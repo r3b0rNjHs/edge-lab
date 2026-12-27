@@ -3763,3 +3763,27 @@ A partir de ahora las comparaciones de las micro se hacen con `MM_LATENCY=0.3`.
 0,29-0,33 s con una conexión nueva cada vez (incluye el saludo cifrado y viajar hasta el motor de OKX, que está en Asia). Con la conexión
 abierta todo el rato, como haría el dinero real por WebSocket, una orden o una cancelación tardaría del orden de 0,1-0,15 s. **0,3 s es una
 cifra prudente y 1 s es el peor caso**: la v16 con 0,3 s es la referencia buena.
+
+## 145. Binance en milisegundos (`mm-ms-adelanto`, regla fijada en 6d0b1f3; 27-12-2026) — pasa en diciembre, no en octubre-noviembre
+
+Petición del usuario («si hace falta, milisegundos»; «no me des un no por respuesta»). Operaciones de OKX (historial, en ms) y de Binance
+(aggTrades, en ms). Para cada entrada de la v14 simulada: `mov` = lo que Binance se ha ido en contra de nuestro lado en los 500 ms anteriores
+a que nos llenen, menos lo que se ha movido OKX (`research/mm_binance/ms_adelanto.py`, salida en `salidas/ms_adelanto.txt`).
+
+| tramo | marcadas (mov ≥ 5 pb): ops · neto medio · golpes | resto: ops · neto medio · golpes |
+|---|---|---|
+| agosto-septiembre (exploración) | 224 · +0,101 % · 0,4 % | 962 · +0,070 % · 0,6 % |
+| octubre-noviembre | 318 · +0,227 % · 0 % | 1.256 · +0,176 % · 0,5 % |
+| **diciembre** | **223 · −0,211 % · 1,8 %** | **880 · +0,102 % · 0,2 %** |
+
+**En diciembre aparece el mecanismo del estudio:** cuando Binance se ha movido en contra en el último medio segundo y OKX todavía no, la
+entrada pierde de media (−0,21 %) y tiene 9 veces más golpes. Pasa igual con 200 ms y con 1 s. **En octubre-noviembre no:** allí esas entradas
+salen bien. La regla pedía los dos meses, así que **no pasa todavía**, pero es la primera señal que separa los golpes de diciembre, el mes
+en que pierden todas las versiones salvo la v16.
+
+**Qué se saca y qué se hace (sin descartar):**
+1. **Desempate con la bóveda:** la misma regla, tal cual, en junio-julio (cuando acabe la descarga, con las operaciones de Binance de
+   esas monedas). Si pasa allí, son 2 de 3 meses y se construye la puerta.
+2. **Grabar Binance en tiempo real en el VPS** (operaciones en ms de las monedas del escáner que tiene Binance), para poder usar la puerta
+   en vivo y medirla en papel. Es barato y sirve pase lo que pase.
+3. Una cuarta parte de las entradas tienen |mov| ≥ 5 pb: no es un caso raro, es algo de todos los días.
