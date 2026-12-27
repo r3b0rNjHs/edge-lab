@@ -3625,3 +3625,34 @@ alcanzables. En contra: el coste supuesto quizá es alto para Hyperliquid (foto 
 de casi 0 a 20 M$ al día). No se cuenta el funding.
 
 **Siguiente:** `etf-apalancados-solitaria`, con regla fijada, en 16 acciones no miradas y con el spread medido con la bolsa abierta. Cuatro preguntas: en `ideas.json`.
+
+## 139. Calibración, segunda parte: corrijo §137 (27-12-2026)
+
+Con la copia de la grabadora del 24 al 26-12 (subida por el usuario), §137 tenía dos errores:
+
+1. **Comparé ventanas distintas.** La v13 real empezó el 24-12 a las 11:35 UTC (despliegue) y el simulador, a las 00:00. Una parte de las
+   operaciones «de más» del simulador eran de antes de que existiera la real.
+2. **El libro del historial no es más ancho en esos días.** Segundo a segundo, en CRML, UP, DGAI, CYPH, GALA y CORE, el historial y la
+   grabadora coinciden casi del todo (CRML 24-12: la regla se cumple 19.795 s en el historial y 19.711 s en vivo; UP 25-12: 7.489 frente a
+   7.456). Lo de XDP (22-12) fue un caso suelto.
+
+**En la misma ventana** (24-12 11:35 a 25-12 ~16:00):
+
+| | operaciones | $ | golpes (< −2 %) | peor operación |
+|---|---|---|---|---|
+| v13 real (papel) | 138 | −7,99 | 3 | −8,32 |
+| simulador, fase 0 | 219 | +7,57 | 4 | −1,48 |
+| simulador, fase 15 | 219 | +6,30 | 5 | −1,25 |
+| simulador, fase 30 | 212 | +4,22 | 5 | −1,91 |
+| simulador, fase 45 | 250 | −2,14 | 5 | −9,44 |
+
+(la «fase» es el segundo del minuto en que pasa el escáner).
+
+**Qué significa, en llano:** los golpes llegan en el simulador igual que en la real, y en las mismas monedas. Lo que cambia es **el tamaño
+con el que te pilla cada golpe**, y eso depende de detalles mínimos (en qué segundo pasa el escáner, cuánto se llenó la orden). La real cogió
+el golpe de CRML con una orden de 88 $; tres fases del simulador lo cogieron con 3 a 8 $; la fase 45 lo cogió con más de 90 $ y acaba
+parecida a la real. **El simulador no está sesgado hacia ganar: en dos días manda la suerte de un solo golpe.** Eso confirma por qué el tope de
+tamaño (v15) y aparcar (v16) son el camino: quitan importancia a esa lotería. Queda 1,6 veces más operaciones en el simulador, en parte por
+los 10 reinicios de la real; se vigila con más días.
+
+Para comparar con el papel hay que mirar semanas y todas las fases, nunca un día suelto.
