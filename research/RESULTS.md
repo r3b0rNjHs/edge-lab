@@ -3530,3 +3530,35 @@ diciembre pierde (−3,72 $): no es la solución de los golpes (su prueba de ver
 **Sensibilidad (diciembre, el tramo difícil; solo informa):** el resultado no depende de un ajuste exacto. Con el capital final:
 7 días y stop del 40 % +4,25 $ · 3 días +1,11 $ (t 1,77) · 14 días +4,25 $ (igual que 7: ninguna operación pasó de 7 días) · stop del 30 %
 +4,71 $ (t 1,63; la peor operación, −30,8 %). En todos los casos gana; S20 pierde −6,55 $. Con la comisión maker del 0,03 % (×1,5): +2,19 $ (t 2,20).
+
+## 136. El cerebro decide si una posición aparcada va a volver (`mm-cerebro-aparcado`, petición del usuario; 27-12-2026)
+
+Regla fijada antes de mirar los episodios (commit 31bc0d0). Con las velas de 1 min de todas las monedas (≥ 5 M$ de volumen de 24 h)
+se fabrican posiciones hipotéticas: un largo y un corto cada 60 min. Cuando pierden un 3, un 6 o un 10 %, se pregunta si es mejor
+aguantar con las reglas de la v16 (hasta 7 días, stop del 40 %; si toca el precio de entrada, sale a 0) o salir ya. Salen 1,27 M de
+episodios (`research/mm_golpes/episodios.py`). Un LightGBM con 12 variables del estado de la moneda (rendimientos de 5 min a 24 h, rango,
+posición en el rango, volumen, hora, lado) se entrena con las entradas del 01-08 al 31-10 y se prueba una vez con las del 01-11 al 19-12
+(`cerebro_aparcado.py`, salida en `research/mm_golpes/salidas/cerebro_aparcado.txt`).
+
+**Paso 1: NO PASA.** Siguiendo al modelo (sale en el 43 % de los episodios), cada episodio pierde −0,188 % frente a aguantar siempre (t por días
+−1,10): −0,092 % en noviembre y −0,310 % en diciembre. Además, el modelo se equivoca al revés: las posiciones de las que sale habrían ido
+mejor aguantando (al 6 %, +0,58 % de media) que las que aguanta (−0,05 %). Con solo las velas, el cerebro no distingue qué caídas vuelven.
+
+**Lo que dice sobre aparcar (importante para la v16):** en estos episodios generales, aguantar o salir da casi lo mismo:
+
+| entradas | al perder 3 % | 6 % | 10 % | vuelven (al 6 %) | stop del 40 % (al 6 %) |
+|---|---|---|---|---|---|
+| agosto-septiembre | −0,45 % | −0,45 % | −0,47 % | 58 % | 5,9 % |
+| octubre-noviembre | +0,10 % | +0,52 % | +1,11 % (t 2,63) | 61 % | 2,7 % |
+| diciembre | +0,20 % (t 2,77) | +0,43 % (t 2,98) | +0,46 % (t 2,44) | 62 % | 4,4 % |
+
+(aguantar − salir, por episodio). **No hay una ley general de que «las caídas vuelven»:** la mayoría vuelve, pero las que no vuelven pierden
+mucho, y lo uno compensa lo otro. La ventaja de la v16 en el simulador (§135) tiene que venir de algo propio de nuestras operaciones (el
+objetivo de salida está por encima de la entrada, y entramos en monedas con spread ancho), o de la suerte de pocos golpes. **El papel de la
+v16 lo dirá; no conviene contar con ella antes del 27-01.** Lo bueno: en octubre-diciembre, aguantar sí sale algo mejor, de forma repetida.
+
+**Cuatro preguntas:** (1) ¿Otra estrategia? Comprar tras una caída del 10 % y esperar a que vuelva NO es una estrategia: en general da
+lo mismo que salir. (2) ¿Dato o señal? Las velas no bastan. El cerebro necesita lo que solo tiene la grabadora (libro de 5 niveles, flujo,
+liquidaciones, funding) y nuestras propias operaciones: se reintenta con las posiciones aparcadas reales de la v16 y el libro grabado,
+cuando haya ≥ 100 (`mm-cerebro-aparcado`, ~febrero). (3) ¿Poco en euros? No aplica. (4) ¿Cambia con el tiempo? Agosto-septiembre va al
+revés que octubre-diciembre: depende del mercado.

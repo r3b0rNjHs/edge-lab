@@ -1,0 +1,8 @@
+entrenamiento 826934 · prueba 440929 · y media (aguantar − salir) entrenamiento +0.04 % · prueba +0.22 %
+prueba: sale en 43.3 % de los episodios · ganancia media por episodio -0.188 % · t por días -1.10 (55 días)
+  2026-11: 246048 episodios · ganancia media -0.092 %
+  2026-12: 194881 episodios · ganancia media -0.310 %
+  nivel 3%: sale 50.0 % · ganancia -0.070 % · y media de las que sale +0.14 % · de las que aguanta -0.01 %
+  nivel 6%: sale 40.9 % · ganancia -0.237 % · y media de las que sale +0.58 % · de las que aguanta -0.05 %
+  nivel 10%: sale 35.0 % · ganancia -0.323 % · y media de las que sale +0.92 % · de las que aguanta +0.26 %
+  importancia: lv24 15%, hour 15%, r5 11%, rng24 10%, r1440 10%, vratio 10%

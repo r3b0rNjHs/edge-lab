@@ -63,6 +63,9 @@ datos. Indicio a favor: en §110, la volatilidad de 5 min redujo los golpes fren
 
 ## Lo que dicen los datos (para no engañarnos)
 
+- **Aguantar no es magia (§136).** Con 1,27 M de caídas de todas las monedas, aguantar o salir da casi lo mismo. Y el cerebro, con solo
+  las velas, no sabe cuáles vuelven. Hacen falta los datos de la grabadora y nuestras propias posiciones.
+
 - **Paciencia con tope (§133-§135).** Cortar antes empeora siempre, también con un stop distinto para cada moneda. Los golpes suelen deshacerse
   en unos días: aguantar hasta 7 días (stop del 40 %) con un tope de 1/3 del capital por moneda gana en los tres tramos, diciembre incluido.
   Lo que sí ayuda es limitar el tamaño, no adivinar la entrada.
