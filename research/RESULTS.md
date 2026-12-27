@@ -3758,3 +3758,8 @@ Lo que más pesa en diciembre son las posiciones aparcadas que siguen abiertas a
 **Qué significa:** la v16 no depende de cancelar al instante, que era el miedo. Con dinero real hará falta una latencia baja (VPS cerca
 del exchange; medir el ping a OKX) y los meses malos quedarán en tablas, no en ganancia. La cifra realista es la de 0,3 s, no la de 0.
 A partir de ahora las comparaciones de las micro se hacen con `MM_LATENCY=0.3`.
+
+**Latencia real medida desde el VPS (27-12, usuario):** conexión 7 ms (el servidor de entrada de OKX está cerca), respuesta completa
+0,29-0,33 s con una conexión nueva cada vez (incluye el saludo cifrado y viajar hasta el motor de OKX, que está en Asia). Con la conexión
+abierta todo el rato, como haría el dinero real por WebSocket, una orden o una cancelación tardaría del orden de 0,1-0,15 s. **0,3 s es una
+cifra prudente y 1 s es el peor caso**: la v16 con 0,3 s es la referencia buena.
