@@ -2096,6 +2096,18 @@
    "regla": "Fijada el 27-12 antes de simular. v16 con tope 1/6 frente a la v16 (1/3) en los tres tramos (agosto-septiembre, octubre-noviembre, diciembre 1-25), media de las 4 fases. Pasa si en los tres tramos el peor día y la caída máxima no son peores y la t por días no es menor; y el capital final total no baja de la mitad del de la v16. Si pasa, se propone una v17 en papel.",
    "fecha": "2026-12-27",
    "resultado": "No pasa (§140, 27-12): con tope 1/6 gana un 40 % menos y el peor día empeora en diciembre y en agosto-septiembre (t 1,74 frente a 2,52 en diciembre). Más monedas a la vez = más golpes. Cuatro preguntas: (1) ¿otra estrategia? no; (2) ¿dato o señal? no aplica; (3) ¿poco en euros? gana menos; (4) ¿cambia con el tiempo? solo mejora octubre-noviembre."
+  },
+  {
+   "id": "mm-liq-previa",
+   "familia": "microtransacciones",
+   "donde": "OKX perpetuos",
+   "fecha": "2026-12-27",
+   "resultado": null,
+   "origen": "Claude, 27-12 (exploración con las liquidaciones de la grabadora, 14-26 dic; mirado antes de fijar la regla)",
+   "estado": "pendiente",
+   "idea": "No abrir en una moneda si en los 5 minutos anteriores ha habido una liquidación forzada del mismo lado en que entraríamos (liquidan largos y nosotros compraríamos, o al revés). Es una señal de segundos-minutos, como pidió el usuario, y solo existe en la grabadora.",
+   "regla": "Fijada el 27-12. En la exploración (v13 simulada, 14-25 dic, 2.366 operaciones): 74 operaciones con liquidación del mismo lado en 5 min, 6,8 % de golpes (< −2 %) frente al 2,1 % sin ella. Es poco (5 golpes) y se miró antes de fijar la regla, así que solo cuenta la prueba nueva: simulador v13 (A0) del 26-12 al 25-01, con las liquidaciones de la grabadora. Pasa si los golpes con liquidación previa del mismo lado son ≥ 2 veces más que sin ella con ≥ 8 golpes en el grupo con liquidación, y si quitar esas entradas mejora el capital final en las 4 fases. Si pasa: puerta en la v15/v16 (versión nueva).",
+   "siguiente": "Esperando datos (Claude, ~27-01): historial de OKX y grabadora del 26-12 al 25-01."
   }
  ]
 }

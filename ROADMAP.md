@@ -116,6 +116,8 @@ deriva nocturna y hora mágica, §96).
 
 ### 2. Esperando datos (sin fecha fija)
 
+- **`mm-liq-previa` (Claude, ~27-01):** no entrar si acaban de liquidar a otros del mismo lado (5 min). Pista en la exploración (6,8 % de
+  golpes frente al 2,1 %, pero con solo 5 golpes); regla fijada; prueba con el 26-12 al 25-01.
 - **`edad-filtro-cortos` y `posicion-filtro-euforia` (§83, §87, §94):** cuando s010, s011, s012 y s015 sumen ≥ 60 sucesos; comparar s016 con
   s012 y s017 con s015. A la vez, `corea-control-subida` (§85): s010-s012 frente a monedas que subieron lo mismo sin Corea (≥ 30 sucesos).
 - **s007 y s008 (altas de Binance y Upbit en el contado de OKX Europe, §50):** con ≥ 40 sucesos, por las reglas del torneo, frente a
