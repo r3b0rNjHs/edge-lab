@@ -72,6 +72,10 @@ En este orden:
 6 bis. `docs/palancas.md`: las decisiones de base (exchanges, comisiones, datos, instrumentos, dinero parado).
 7. Lo que haga falta de: `python -m edge_lab report`, `analizar <estrategia>`, `comparar`, `cerebro sombra`.
 
+8. **Revisar los veredictos nuevos** de RESULTS desde tu última tanda (los escribe también Claude en la sesión con el usuario) con la
+   lista «Antes de contar un resultado» de `CLAUDE.md`. Si alguno no se sostiene (un empate tratado como derrota, una comparación de
+   cosas distintas, pocos casos), apúntalo en tu diario y en el PR con la sección y por qué. Eres el segundo par de ojos.
+
 ## 3. Elegir (1 a 3 ideas, nunca más)
 
 El objetivo es **encontrar la táctica ganadora**, no pulir las que hay. Las estrategias actuales son una fuente de

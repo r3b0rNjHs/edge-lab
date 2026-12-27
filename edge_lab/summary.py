@@ -29,6 +29,7 @@ LABELS = {
     "market_maker_v14": "🔁 Microtransacciones v14",
     "market_maker_v15": "🔁 Microtransacciones v15",
     "market_maker_v16": "🔁 Microtransacciones v16",
+    "market_maker_v17": "🔁 Microtransacciones v17",
     "market_maker_v13_hl": "🔁 Microtransacciones v13 en Hyperliquid",
     "market_maker_v10_kr": "🔁 Microtransacciones v10 en Kraken",
     "market_maker_v10_spot": "🔁 Microtransacciones v10 en contado (OKX Europe)",

@@ -2202,6 +2202,18 @@
    "regla": "Por fijar antes de mirar: definición del desplome, ventanas y qué cuenta como aviso útil (p. ej. que avise con la antelación suficiente para salir con 0,3 s de espera).",
    "resultado": null,
    "siguiente": "Proponer la regla al usuario y construir la tabla de desplomes."
+  },
+  {
+   "id": "mm-v17-papel",
+   "fecha": "2026-12-27",
+   "estado": "papel",
+   "familia": "microtransacciones",
+   "donde": "OKX perpetuos (señal: Binance)",
+   "origen": "§148: el doble lote por gap empata con la v16 en el simulador; el usuario pide llevar los empates a papel (27-12).",
+   "idea": "v17 = v16 con lote doble en el lado con gap de Binance a 10 s ≥ 10 pb (precio de Binance de la grabadora leadlag).",
+   "regla": "Fijada el 27-12. A los 30 días desde el despliegue, comparada con la v16 en los mismos días: la v17 sigue si su capital final no es peor que el de la v16 en más de 1 $ y el peor día no es peor en más de 0,5 $; si además gana más con t por días ≥ la de la v16, se propone en lugar de la v16. Se mira también cuántos segundos dobló (contador gap_doubled_secs): si casi nunca dobla, es la v16 y se dice así.",
+   "resultado": null,
+   "siguiente": "Revisión el 28-01 (Claude)."
   }
  ]
 }

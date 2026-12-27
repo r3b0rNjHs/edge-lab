@@ -57,6 +57,20 @@ un mercado, una moneda, un producto, una idea), responder por escrito, donde se 
 4. **¿Cambia con el tiempo?** ¿Con más volumen, otro nivel de comisiones, una licencia nueva u otra fecha?
 Lo que salga de esas respuestas se apunta en la lista única del ROADMAP aunque no se haga ya.
 
+## Antes de contar un resultado (petición del usuario, 27-12-2026)
+
+El usuario tuvo que avisar dos veces de conclusiones que no se sostenían: un descarte por una t que bajaba de 3,36 a 3,24 (ruido) y un
+«con 10 segundos sale mejor que con milisegundos» (eran dos preguntas distintas). Antes de escribir un veredicto (en RESULTS, en
+ideas.json o al usuario), contestar por escrito:
+1. **¿Gana, empata o pierde?** Además de «pasa / no pasa». Si la diferencia es menor que lo que varía entre fases o tramos, es un
+   **empate**. Los empates van a papel (decisión del usuario, 27-12): cuesta poco y da datos reales.
+2. **¿Tiene sentido común?** Si la conclusión choca con algo evidente (más información sale peor, pagar más sale mejor), sospechar
+   primero de la prueba: ¿se comparan cosas iguales?, ¿la misma pregunta?, ¿los mismos días?, ¿un fallo de datos (cambio de contrato,
+   precio roto)?
+3. **¿Cuántos casos?** Si descansa en menos de ~30 sucesos (p. ej. los golpes), decirlo: con eso no se distingue nada del azar.
+4. **¿Qué diría un escéptico?** Una frase. Si no hay respuesta, el veredicto se rebaja.
+5. **¿Qué haría falta para que funcionara?** Nada se da por descartado sin apuntar la salida (las cuatro preguntas de arriba).
+
 ## Proponer, no esperar
 
 El objetivo es la rentabilidad y la autonomía: proponer las mejoras sin esperar a que el usuario las pida. Antes de

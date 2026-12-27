@@ -887,6 +887,58 @@ class MarketMakerV16(MarketMakerV15):
     SUBTITLE = "La v15 aparcando el golpe: hasta 7 días dentro, stop de seguridad al 40 % y tope de 1/3 por moneda"
     DEFAULT_CFG = replace(MarketMakerV15.DEFAULT_CFG, stop_bp=4000.0, max_hold_secs=7 * 86400.0)
 
+class MarketMakerV17(MarketMakerV16):
+    """La v16 con lote doble cuando Binance ya se ha ido en contra (idea mm-gap-lote-doble, RESULTS §147-§148).
+
+    gap de una compra = −(cambio del precio de Binance − cambio del medio de OKX) de hace 11 s a hace 1 s, en pb (para una venta, el
+    signo contrario), como `research/mm_binance/adelanta.py`. Si es ≥ GAP_BP, esa orden lleva el doble de lote. En el simulador quedó en
+    empate con la v16 (capital final +32,0 $ frente a +32,6 $ en cuatro tramos; las entradas con gap no tuvieron ningún golpe): va a papel
+    por decisión del usuario (27-12, «los empates a papel»). El precio de Binance llega de la grabadora Binance-OKX (`leadlag.py`).
+    """
+
+    name = "market_maker_v17"
+    TITLE = "🔁 Microtransacciones v17"
+    SUBTITLE = "La v16 con lote doble cuando Binance ya se ha movido ≥ 0,10 % en contra en los últimos 10 s"
+    GAP_BP, GAP_SECS, BN_MAX_AGE = 10.0, 10, 60.0
+
+    def __init__(self, *a, bn_source=None, **kw):
+        super().__init__(*a, **kw)
+        self.bn_source = bn_source  # función moneda → (compra, venta, hora de Binance en ms) o None
+        self.hist: dict[str, list[tuple[int, float, float]]] = {}  # inst → [(segundo, medio de Binance, medio de OKX)]
+
+    def _note(self, inst: str, okx_mid: float, now: float) -> None:
+        b = self.bn_source(inst.split("-")[0]) if self.bn_source else None
+        if not b or b[0] <= 0 or b[1] <= 0 or (b[2] and now - b[2] / 1000 > self.BN_MAX_AGE):
+            return
+        sec, xs = int(now), self.hist.setdefault(inst, [])
+        if xs and xs[-1][0] == sec:
+            xs[-1] = (sec, (b[0] + b[1]) / 2, okx_mid)
+        else:
+            xs.append((sec, (b[0] + b[1]) / 2, okx_mid))
+        while xs and xs[0][0] < sec - self.GAP_SECS - 5:
+            xs.pop(0)
+
+    def gap_bp(self, inst: str, now: float) -> float | None:
+        """Gap para una compra (positivo = Binance ha bajado más que OKX). None si faltan precios de hace 1 y 11 s."""
+        xs = {s: (b, o) for s, b, o in self.hist.get(inst, [])}
+        sec = int(now)
+        a, z = xs.get(sec - 1 - self.GAP_SECS), xs.get(sec - 1)
+        if not a or not z:
+            return None
+        return -(math.log(z[0] / a[0]) - math.log(z[1] / a[1])) * 1e4
+
+    def _quote_flat(self, inst: str, q, orders: dict, now: float) -> None:
+        self._note(inst, q.mid, now)
+        super()._quote_flat(inst, q, orders, now)
+        g = self.gap_bp(inst, now) if orders else None
+        if g is None:
+            return
+        for side, o in orders.items():
+            if (g if side == "buy" else -g) >= self.GAP_BP:
+                o.qty *= 2
+                self._count("gap_doubled_secs")
+
+
 V13_HL_CFG = MMv2Config(stop_bp=1000.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, size_by_active=True,
                         vol_widen_k=2.0, vol_secs=60, min_volume_usd=1e6)
 
