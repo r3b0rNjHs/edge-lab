@@ -1930,11 +1930,10 @@
    "familia": "flujos obligados",
    "idea": "Comprar bolsa en las últimas sesiones del mes solo cuando ha ido peor que los bonos: los fondos de reparto fijo tienen que comprar. Visto en §127 después del resultado: necesita datos no mirados.",
    "regla": "Fijada el 26-12-2026 (tarde) sin bajar los datos de la prueba. Datos no mirados: ^GSPC y ^NDX diarios de 06-1986 a 07-2002 con VUSTX (fondo de bonos largos, con dividendos) en lugar de TLT; si VUSTX no tiene dato diario desde 1986, desde su primer dato. Misma señal y sesiones que reequilibrio-previa (research/flujos_obligados.py): x hasta el cierre de −6, solo x ≤ −2 puntos, largo del cierre de −5 al de −1. Coste 0,15 % (×2 = 0,30 %). Una sola hipótesis (K = 1). Pasa si, en los dos índices: neto > 0 a costes ×1 y ×2 en las dos mitades del periodo; neto > 0 sin el 5 % de mejores casos; mejor en todo el periodo que la media de los controles adelantados de 5 a 15 sesiones; y en ^GSPC t ≥ 1,7. Con menos de 30 casos es solo un indicio. Si pasa, versión nueva en papel sobre xyz:SP500 de Hyperliquid (hace falta código: PR). Si no pasa, descartada.",
-   "estado": "pendiente",
+   "estado": "descartada",
    "origen": "investigador",
-   "resultado": "Sin probar. Origen: diagnóstico de §127 (2002-2026), que no cuenta como prueba.",
-   "donde": "RESULTS §127, research/flujos_obligados.py",
-   "siguiente": "Por hacer (investigador, próxima tanda): la prueba con los datos de 1986-2002, aún sin mirar."
+   "resultado": "§138: NO PASA. 1986-2002: S&P 500 +0,50 % neto (46 meses, t 1,05; +0,73 y +0,30 % por mitades), pero sin el 5 % mejor queda −0,01 %; Nasdaq 100 +0,15 % (58, t 0,24) y pierde en la segunda mitad (−0,59 %). Va mejor que sus controles, pero octubre de 1987 y julio de 2002 lo explican. Cuatro preguntas: (1) otra estrategia: no como entrada propia; queda como dato para no cerrar antes una IBS de índices a fin de mes; (2) señal: x sirve de aviso informativo; (3) poco de verdad: unas tres compras al año y una t que no aguanta fuera de muestra; (4) cambia con el tiempo: los fondos de reparto fijo pesan más hoy que en 1990, así que §127 podría ser cierto solo en lo moderno; únicamente lo diría la prueba hacia delante, a tres casos por año.",
+   "donde": "RESULTS §138, research/reequilibrio_comprar.py"
   },
   {
    "id": "mm-dias-frenesi",
@@ -2052,6 +2051,40 @@
    "regla": "Fijada el 27-12 (01:40 UTC) con los episodios hechos y ANTES de mirar sus resultados (research/mm_golpes/episodios.py: 1,27 M episodios, entradas hipotéticas cada 60 min en monedas ≥ 5 M$, decisión al perder 3, 6 y 10 %). Modelo: LightGBM de regresión sobre y = aguantar − salir ya (%), con las 12 variables del script, 300 árboles, 31 hojas, aprendizaje 0,05, mínimo 200 por hoja (sin ajustar). Entrena con las entradas del 01-08 al 31-10. Decisión: salir si la y prevista < 0 (sin ajustar el umbral). PRUEBA ÚNICA con las entradas del 01-11 al 19-12. Paso 1 (episodios): la ganancia por episodio de seguir al modelo frente a aguantar siempre (v16) es > 0 con t ≥ 2 agrupando por día de decisión, y > 0 en noviembre y en diciembre por separado. Paso 2, si pasa: dentro del simulador, v16 + salida del modelo en noviembre-diciembre frente a la v16; pasa si el capital final es mejor en los dos meses y la caída máxima no es peor. Si pasa, se propone al usuario la v17 en papel.",
    "siguiente": "Esperando datos (Claude, ~febrero): reintentar con las posiciones aparcadas reales de la v16 (≥ 100) y las variables de la grabadora (libro de 5 niveles, flujo, liquidaciones, funding).",
    "resultado": "Paso 1 NO PASA (§136, 27-12): con solo las velas, el modelo sale donde aguantar habría sido mejor (−0,188 % por episodio frente a aguantar siempre, t −1,10). En general, aguantar o salir da casi lo mismo (±0,5 %), así que la ventaja de la v16 no viene de una ley general."
+  },
+  {
+   "id": "etf-apalancados-cierre",
+   "fecha": "2026-12-27",
+   "familia": "flujos obligados",
+   "idea": "Compradores obligados cada día y no una vez al mes: un ETF apalancado ×2 tiene que comprar antes del cierre si su acción sube y vender si baja, y tanto más cuanto más se mueve. ¿Sigue el precio la dirección del día en la última media hora?",
+   "regla": "Fijada el 27-12-2026 (mañana) antes de bajar datos. Acciones con ETF apalancados propios y fecha desde la que cuentan (unos meses después de salir su ETF grande): TSLA 2023-01, NVDA y COIN 2023-07, AMD 2024-07, MSTR, PLTR y SMCI 2025-01. Hasta el 24-12-2026. Coste 0,15 % ida y vuelta (×2 = 0,30 %). Varias acciones el mismo día cuentan como un solo caso (media del día). K = 2 en esta idea y su gemela. Velas de 1 h de Yahoo (unos 730 días). Señal: rentabilidad del cierre anterior a las 15:30 de Nueva York, con |r| ≥ 5 %. Operación: a favor de r, de las 15:30 al cierre. Solo sesiones con vela de las 15:30. Pasa si: neto > 0 a costes ×1 y ×2 en las dos mitades (partidas por la fecha mediana de los días); t ≥ 2,2 por días; neto > 0 sin el 2 % mejor; ≥ 100 días; y mejor en bruto que su control en las dos mitades. Control: lo mismo una hora antes (señal hasta las 14:30, operación de 14:30 a 15:30). Si pasa, versión nueva en papel sobre xyz: de Hyperliquid.",
+   "estado": "descartada",
+   "origen": "investigador",
+   "resultado": "§138: NO PASA. 784 casos en 409 días (02-2024 a 12-2026): +0,130 % en bruto por día (t 3,1; control +0,029 %), −0,020 % neto (t −0,5); mitades +0,036 y −0,076 %. Cuatro preguntas: (1) otra estrategia: la última media hora es buen momento para ejecutar a favor del movimiento, no una entrada propia; (2) señal: visto después, el efecto está en los días en que se mueve una sola de las siete (+0,215 % bruto, 212 días, t 3,3) y no cuando se mueven varias (+0,039 %, t 0,7): pasa a etf-apalancados-solitaria; (3) poco en porcentaje: 0,13 % bruto, y el coste decide; (4) cambia: baja cada año (0,19, 0,16 y 0,07 %) y los costes de Hyperliquid pueden ser menores que el 0,15 % supuesto.",
+   "donde": "RESULTS §138, research/etf_apalancados.py"
+  },
+  {
+   "id": "etf-apalancados-noche",
+   "fecha": "2026-12-27",
+   "familia": "flujos obligados",
+   "idea": "La otra cara: pasada la compra o venta obligada de los ETF apalancados al cierre, ¿se deshace el empujón antes de la apertura siguiente? Hyperliquid cotiza de noche, así que se podría operar.",
+   "regla": "Fijada el 27-12-2026 (mañana) antes de bajar datos. Acciones con ETF apalancados propios y fecha desde la que cuentan (unos meses después de salir su ETF grande): TSLA 2023-01, NVDA y COIN 2023-07, AMD 2024-07, MSTR, PLTR y SMCI 2025-01. Hasta el 24-12-2026. Coste 0,15 % ida y vuelta (×2 = 0,30 %). Varias acciones el mismo día cuentan como un solo caso (media del día). K = 2 en esta idea y su gemela. Velas diarias de Yahoo. Señal: rentabilidad de cierre a cierre del día, |r| ≥ 5 %. Operación: contra r, del cierre a la apertura siguiente. Pasa si: neto > 0 a costes ×1 y ×2 en las dos mitades (partidas por la fecha mediana de los días); t ≥ 2,2 por días; neto > 0 sin el 2 % mejor; ≥ 100 días; y mejor en bruto que su control en todo el periodo. Control: la misma operación en las mismas acciones antes de su fecha (desde 2015 o desde que cotizan), cuando no había ETF apalancados propios grandes. Si pasa, versión nueva en papel sobre xyz: de Hyperliquid.",
+   "estado": "descartada",
+   "origen": "investigador",
+   "resultado": "§138: NO PASA. 883 casos en 477 días (2023-2026): +0,086 % en bruto (t 0,7), −0,064 % neto; mitades −0,289 y +0,161 %. Control (las mismas acciones antes de sus ETF, 1.078 días): −0,282 % (t −2,9), es decir, antes el movimiento seguía por la noche y ahora no (diferencia +0,368 %, t 2,4). Cuatro preguntas: (1) otra estrategia: seguir el movimiento por la noche tampoco vale ya; (2) dato: aviso de que las series de estas acciones anteriores a 2023 no representan lo de hoy; (3) poco de verdad: no se distingue de cero; (4) cambia: la segunda mitad es positiva; repetir con la misma regla en 12-2027.",
+   "donde": "RESULTS §138, research/etf_apalancados.py"
+  },
+  {
+   "id": "etf-apalancados-solitaria",
+   "fecha": "2026-12-27",
+   "familia": "flujos obligados",
+   "idea": "La compra obligada de los ETF apalancados al cierre, solo los días en que se mueve una acción sola y no todo su grupo. Visto en §138 después del resultado: necesita acciones no miradas.",
+   "regla": "Fijada el 27-12-2026 (mañana) sin bajar los datos de la prueba. Dieciséis acciones no miradas en §138: AVGO, MU, INTC, HOOD, BABA, META, AMZN, GOOGL, AAPL, MSFT, NFLX, ORCL, CRCL, HIMS, IONQ y RKLB. Velas de 1 h de Yahoo (unos 730 días), hasta el día de la prueba. Misma señal y operación que etf-apalancados-cierre (|r| ≥ 5 % del cierre anterior a las 15:30; a favor, de 15:30 al cierre), solo los días en que exactamente una de las dieciséis cumple |r| ≥ 5 %. Coste 0,08 % ida y vuelta (×2 = 0,16 %), siempre que antes se compruebe con la bolsa abierta que el spread mediano en xyz: de Hyperliquid más dos comisiones de taker no lo supera; si lo supera, se usa el medido. K = 1. Pasa si: neto > 0 a costes ×1 y ×2 en las dos mitades (partidas por la fecha mediana de los días); neto > 0 en los últimos 12 meses a coste ×1; t ≥ 2; neto > 0 sin el 2 % mejor; ≥ 100 días; y mejor en bruto que una hora antes en las dos mitades. Si no pasa, descartada.",
+   "estado": "pendiente",
+   "origen": "investigador",
+   "resultado": "Sin probar. Origen: diagnóstico de §138, que no cuenta como prueba.",
+   "donde": "RESULTS §138, research/etf_apalancados.py",
+   "siguiente": "Por hacer (investigador): medir el spread de xyz: con la bolsa abierta (tanda de la tarde del lunes 28-12) y después la prueba única."
   }
  ]
 }
