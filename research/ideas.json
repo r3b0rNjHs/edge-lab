@@ -2001,8 +2001,8 @@
    "idea": "Cotizar una moneda solo si su spread interior ya llevaba ancho (≥ 12 pb) al menos el 80 % de la hora anterior: es un spread estructural (pocos creadores de mercado), no uno que se abre por una noticia o por alguien que sabe más. Exploración (26-12): con ≥ 95 %, 0 golpes en los tres tramos simulados (~300 operaciones por fase; +4,5, +23,6 y +2,5 $); en las operaciones reales en papel, el grupo 80-95 % es el ÚNICO que gana (150 operaciones, 0 golpes, +0,096 % de media), y todo lo demás pierde.",
    "estado": "probando",
    "regla": "Fijada el 26-12. Los tres tramos y el papel ya se han mirado: la simulación en ellos solo comprueba que la puerta funciona (no es prueba). Variantes SE (S20 + MM_SPREAD_ESTABLE=0.8,3600) y SE+cap (además MM_SIZING=cap). PRUEBA DE VERDAD, sin tocar nada: historial de OKX del 26-12-2026 al 25-01-2027 (bajarlo ~27-01). Pasa si (1) gana dinero, (2) t por días ≥ 2 y (3) golpes (< −2 %) por operación < la mitad que S20 en el mismo mes. Mientras tanto, si la simulación de los tres tramos sale bien, se propone al usuario una versión nueva en papel (v15) con la misma puerta, que da la segunda prueba en vivo.",
-   "siguiente": "Por hacer ahora (Claude, 26-12): simular SE y SE+cap en los tres tramos; después, preparar la v15 si sale bien.",
-   "resultado": ""
+   "siguiente": "Esperando datos (Claude, ~27-01): la prueba de verdad fijada, con el historial del 26-12 al 25-01.",
+   "resultado": "Control de los tres tramos (§141, 27-12): opera ~10 veces menos y sin días perdedores en agosto-noviembre, pero en diciembre pierde como la v14 (−6,89 $; con tope −3,72 $) y no baja la tasa de golpes. La v16 es mejor en los tres tramos. No se prepara versión en papel."
   },
   {
    "id": "mm-aparcar",

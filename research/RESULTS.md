@@ -3669,3 +3669,18 @@ La v16 con el tope de cada moneda en 1/6 del capital, en vez de 1/3 (media de la
 
 Gana un 40 % menos y **no es más fiable**: en diciembre y en agosto-septiembre el peor día empeora. Con lotes más pequeños se reparte el dinero
 entre más monedas a la vez, así que entran más golpes, aunque cada uno pese menos. El 1/3 de la v15 y la v16 se queda como está.
+
+## 141. Spread estable en los tres tramos (`mm-spread-estable`, control del mecanismo; 27-12-2026)
+
+Solo comprueba que la puerta funciona (los tres tramos ya se habían mirado; la prueba de verdad es enero). Capital final, media de las 4 fases:
+
+| | agosto-septiembre | octubre-noviembre | diciembre 1-25 | operaciones por fase y mes |
+|---|---|---|---|---|
+| S20 (v14) | +25,20 | +28,05 | −6,55 | ~400 |
+| SE (spread estable) | +2,41 | +10,61 | −6,89 | ~35 |
+| SE + tope | +1,70 | +5,69 | −3,72 | ~35 |
+| **v16 (aparcar)** | **+18,26** | **+17,70** | **+4,25** | ~400 |
+
+La puerta cumple lo que prometía (opera una décima parte y en agosto-noviembre no tiene días perdedores), pero **en diciembre pierde igual que
+la v14** y su tasa de golpes no baja (1,4 % de las operaciones frente al 1,0 %). Es decir, esquivar los spreads que cambian no esquiva los
+golpes de diciembre. La v16 es mejor en todo. La prueba de enero sigue fijada tal cual; no se prepara una versión en papel con esta puerta.
