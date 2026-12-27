@@ -3588,3 +3588,40 @@ absolutas no. La prueba que manda es el papel.
 **Siguiente:** (a) con más días de grabadora (la copia de seguridad llega al 22-12), repetir la comparación con la v13 y la v14; (b) apuntar
 en vivo los segundos «elegida», «frenada» y «cotizando» de cada moneda (ya existen como contadores) por día, para compararlos con el
 simulador día a día.
+
+## 138. Compradores obligados, segunda parte: fin de mes en 1986-2002 y ETF apalancados al cierre (27-12-2026) — `research/reequilibrio_comprar.py`, `research/etf_apalancados.py`
+
+Reglas fijadas antes de bajar datos (`ideas.json`; la de fin de mes, el 26-12; las de los ETF, commit c26e68c). Coste 0,15 % ida y vuelta.
+
+**1. `reequilibrio-comprar`: lo visto en §127, con datos no mirados.** Comprar en las últimas cuatro sesiones del mes si la bolsa va ≥ 2 puntos por
+detrás de los bonos (VUSTX en lugar de TLT). Junio de 1986 a julio de 2002.
+
+| | n | Neto | t | 1986-06/1994 | 07/1994-2002 | Sin el 5 % mejor | Bruto frente a control | Falla |
+|---|---|---|---|---|---|---|---|---|
+| S&P 500 | 46 | +0,50 % | 1,05 | +0,73 % | +0,30 % | −0,01 % | +0,65 / −0,04 % | t ≥ 1,7, sin 5 % |
+| Nasdaq 100 | 58 | +0,15 % | 0,24 | +0,89 % | −0,59 % | −0,50 % | +0,30 / −0,04 % | mitades, sin 5 % |
+
+**No pasa.** El signo es el esperado, pero lo explican pocos meses: octubre de 1987 (+10,4 y +16,7 %) y julio de 2002 (+8,5 y +7,4 %).
+
+**2. ETF apalancados de una acción.** Un ETF ×2 tiene que comprar antes del cierre si su acción sube y vender si baja. Siete acciones (TSLA, NVDA,
+COIN, AMD, MSTR, PLTR, SMCI), cada una desde que su ETF es grande, en días de |movimiento| ≥ 5 %. Varias el mismo día cuentan como un solo caso.
+
+| | Casos / días | Bruto (t) | Neto (t) | Mitades, neto | Control, bruto |
+|---|---|---|---|---|---|
+| `etf-apalancados-cierre`: a favor, 15:30 → cierre | 784 / 409 | **+0,130 % (3,1)** | −0,020 % (−0,5) | +0,036 / −0,076 % | +0,029 % (una hora antes) |
+| `etf-apalancados-noche`: en contra, cierre → apertura | 883 / 477 | +0,086 % (0,7) | −0,064 % (−0,5) | −0,289 / +0,161 % | −0,282 % (antes de los ETF) |
+
+**No pasa ninguna.** En el cierre hay un empujón, pero no paga el coste supuesto.
+
+**Visto después del resultado (no cuenta como prueba):**
+- El empujón del cierre está en los días en que se mueve una sola de las siete: +0,215 % en bruto (212 días, t 3,3). Con varias a la vez, +0,039 % (197, t 0,7).
+- Baja cada año: +0,19 % en 2024, +0,16 % en 2025 y +0,07 % en 2026. Contando cada caso por igual, sin agrupar por día, es solo +0,049 %.
+- Frente a su control, la diferencia del cierre es +0,101 % (t 1,4): no se distingue bien de seguir el movimiento a otra hora.
+- Antes de los ETF, un día de ≥ 5 % seguía por la noche en la misma dirección (0,28 %, t 2,9, 1.078 días). Desde entonces, no (diferencia 0,37 %, t 2,4).
+  Puede ser por los ETF o por la época: esta prueba no lo separa.
+
+**Límites.** A favor: las siete acciones se eligieron hoy, sabiendo cuáles acabaron teniendo ETF grandes; el precio de las 15:30 y el de apertura se suponen
+alcanzables. En contra: el coste supuesto quizá es alto para Hyperliquid (foto de un domingo: spread de 0,3 a 1,5 pb, salvo SMCI con 33 pb; volumen
+de casi 0 a 20 M$ al día). No se cuenta el funding.
+
+**Siguiente:** `etf-apalancados-solitaria`, con regla fijada, en 16 acciones no miradas y con el spread medido con la bolsa abierta. Cuatro preguntas: en `ideas.json`.

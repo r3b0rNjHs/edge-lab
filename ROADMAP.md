@@ -103,7 +103,13 @@ deriva nocturna y hora mágica, §96).
 - ~~**Escáner grabado cada minuto (§98)**~~ hecho el 26-12: tabla `scanner_1m (ts, inst, bid, ask, vol_usd, inner_bp, selected)` en la
   grabadora, con cada perpetuo de spread interior ≥ 6 pb en cada pasada del escáner principal; la fase (segundo del minuto) queda en `ts`.
   Desplegado el 26-12 a las 19:29 UTC.
-- **`reequilibrio-comprar` (investigador, próxima tanda, §127):** prueba única con 1986-2002 (regla fijada). Si pasa, papel en `xyz:SP500`.
+- ~~**`reequilibrio-comprar` (investigador, §127)**~~ hecha el 27-12 (§138): no pasa en 1986-2002; lo explican pocos meses.
+- **`etf-apalancados-solitaria` (investigador, §138, 27-12):** el lunes 28-12 por la tarde, medir el spread de las acciones de `xyz:` con la bolsa
+  abierta; después, prueba única en 16 acciones no miradas (regla fijada).
+- **La v10 en OKX Europe se paró por su freno el 27-12 a las 03:34 UTC, a los 8 días (vigilante a146).** No llega a los 30 días que pide su regla.
+  De lo perdido (−20,1 % en 1.834 operaciones), unas tres cuartas partes son HOME (−9,0 $) y BTW (−6,2 $). **Decide el usuario:** (1) si se adelanta y se
+  cierra la revisión del 17-01 (calendario, `reviews.py` e idea `mm-v10-xperps`); (2) si otra versión toma el relevo en las X-Perps, porque era la
+  única que medía allí. Recomendación: cerrarla y esperar al examen de la v13 (23-01) antes de elegir relevo. No se reanuda.
 - **`calendario-resultados` (investigador, §106):** ¿pierden más las IBS de acciones sueltas (Intel) con resultados en la ventana? Regla antes.
 - **Reiniciar el servidor una vez (usuario, sin prisa):** corre el núcleo 6.8.0-134 y está instalado el 6.8.0-155. Nunca entre las 20:45 y
   las 23:10 UTC.
@@ -150,7 +156,7 @@ deriva nocturna y hora mágica, §96).
 - **Derivas nocturnas (10-03):** mirar aparte las noches de cambio de mes (§79, §91).
 - **06-2027:** repetir HLP (§118, `research/fondos_hl.py`).
 - **12-2027, repetir con la misma regla:** `reequilibrio-vuelta` (§127), interés abierto (§100), `cola-a-favor` (§105), monedas nuevas (§83),
-  posición de minoristas B (§87), cestas (§102), BtcTurk (§76) y `tendencia-en-calma` (§52).
+  posición de minoristas B (§87), cestas (§102), BtcTurk (§76), `tendencia-en-calma` (§52) y `etf-apalancados-noche` (§138).
 
 ### 4. Reglas de riesgo para el dinero real (deciden cuando toque)
 
