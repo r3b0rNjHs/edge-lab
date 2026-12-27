@@ -11,6 +11,8 @@ Solo graba, no opera. Desde el contenedor de Claude no se llega a Binance: esto 
 - Binance: `bookTicker` de los perpetuos (fstream). OKX: `bbo-tbt` de los perpetuos (mejor compra y venta, al momento).
 - Cada 250 ms se escribe una fila por moneda si cambió algo en alguno de los dos lados: hora local (ms), moneda, compra y
   venta de Binance con su hora de bolsa, compra y venta de OKX con su hora de bolsa.
+- **Monedas de las micro (27-12, §145):** además de las fijas, cada 30 min se añaden las que mira el escáner de las micro y que
+  tienen perpetuo en Binance (hasta MAX_DYN). Si la lista cambia, se reconectan los dos WebSocket.
 - Un archivo por día, data/leadlag/AAAA-MM-DD.csv.gz (unos 10 MB/día). Se borran los de más de 45 días. No va a la copia.
 """
 
@@ -35,6 +37,7 @@ OKX_WS = "wss://ws.okx.com:8443/ws/v5/public"
 REF = ("BTC", "ETH", "SOL")
 SKIP, TAKE = 20, 15
 STEP, KEEP_DAYS = 0.25, 45
+REFRESH, MAX_DYN = 1800, 45
 STATUS_KEY = "leadlag.status"
 HEADER = "t_ms,coin,bn_bid,bn_ask,bn_ms,ok_bid,ok_ask,ok_ms\n"
 
@@ -74,9 +77,13 @@ def pick(bn_tickers: list[dict], okx_tickers: list[dict]) -> dict[str, dict[str,
 
 
 class LeadLagRecorder:
-    def __init__(self, data_dir: Path, ledger=None, http: httpx.AsyncClient | None = None):
+    def __init__(self, data_dir: Path, ledger=None, http: httpx.AsyncClient | None = None, extra=None):
         self.dir = Path(data_dir) / "leadlag"
         self.ledger, self.http = ledger, http
+        self.extra = extra  # función → instrumentos de OKX (p. ej. las monedas del escáner de las micro)
+        self.fixed: dict[str, dict[str, str]] = {}
+        self.bn_syms: dict[str, str] = {}  # moneda → símbolo del perpetuo USDT de Binance
+        self.gen = 0  # sube cuando cambia la lista: los WebSocket se reconectan
         self.coins: dict[str, dict[str, str]] = {}
         self.bn: dict[str, tuple[float, float, int]] = {}
         self.ok: dict[str, tuple[float, float, int]] = {}
@@ -86,16 +93,35 @@ class LeadLagRecorder:
 
     async def load_coins(self) -> None:
         f = self.dir / "coins.json"
-        if f.exists():
-            self.coins = json.loads(f.read_text())
-            return
         h = self.http or httpx.AsyncClient()
         bn = (await h.get(BN_REST, timeout=30)).json()
-        okx = (await h.get(OKX_REST, params={"instType": "SWAP"}, timeout=30)).json()["data"]
-        self.coins = pick(bn, okx)
-        self.dir.mkdir(parents=True, exist_ok=True)
-        f.write_text(json.dumps(self.coins, indent=1))
+        for x in bn:
+            s = x.get("symbol", "")
+            if s.endswith("USDT"):
+                self.bn_syms.setdefault(base_of(s), s)
+        if f.exists():
+            self.fixed = json.loads(f.read_text())
+        else:
+            okx = (await h.get(OKX_REST, params={"instType": "SWAP"}, timeout=30)).json()["data"]
+            self.fixed = pick(bn, okx)
+            self.dir.mkdir(parents=True, exist_ok=True)
+            f.write_text(json.dumps(self.fixed, indent=1))
+        self.refresh()
         log.info("grabadora Binance-OKX: %d monedas (%s)", len(self.coins), ", ".join(self.coins))
+
+    def refresh(self) -> bool:
+        """Fijas + las de `extra` que tiene Binance. Devuelve True si la lista ha cambiado."""
+        coins = dict(self.fixed)
+        dyn = sorted(i for i in (self.extra() if self.extra else ()) if i.endswith("-USDT-SWAP"))
+        for inst in dyn:
+            c = inst.split("-")[0]
+            if c in self.bn_syms and c not in coins and len(coins) < len(self.fixed) + MAX_DYN:
+                coins[c] = {"bn": self.bn_syms[c], "okx": inst}
+        if set(coins) == set(self.coins):
+            return False
+        self.coins = coins
+        self.gen += 1
+        return True
 
     # --- mensajes -------------------------------------------------------------------------------------------------
     def on_bn(self, msg: dict, by_sym: dict[str, str]) -> None:
@@ -140,11 +166,18 @@ class LeadLagRecorder:
 
     async def writer(self) -> None:
         buf: list[str] = []
-        last_flush = time.time()
+        last_flush = last_refresh = time.time()
         while True:
             await asyncio.sleep(STEP)
             now = time.time()
             buf += self.snapshot(int(now * 1000))
+            if now - last_refresh >= REFRESH:
+                last_refresh = now
+                try:
+                    if self.refresh():
+                        log.info("grabadora Binance-OKX: ahora %d monedas", len(self.coins))
+                except Exception:  # noqa: BLE001 — la lista vieja sigue valiendo
+                    log.exception("grabadora Binance-OKX: fallo al renovar las monedas")
             if now - last_flush >= 60 and buf:
                 f = self.path_for(now)
                 new = not f.exists()
@@ -163,15 +196,20 @@ class LeadLagRecorder:
     async def run_bn(self) -> None:
         import websockets
 
-        by_sym = {v["bn"]: c for c, v in self.coins.items()}
-        url = BN_WS + "/".join(f"{s.lower()}@bookTicker" for s in by_sym)
         backoff = 1.0
         while True:
+            g = self.gen
+            by_sym = {v["bn"]: c for c, v in self.coins.items()}
+            url = BN_WS + "/".join(f"{s.lower()}@bookTicker" for s in by_sym)
             try:
                 async with websockets.connect(url, ping_interval=20, open_timeout=20, close_timeout=2) as ws:
                     log.info("grabadora: WebSocket Binance conectado (%d monedas)", len(by_sym))
                     backoff = 1.0
-                    async for raw in ws:
+                    while self.gen == g:
+                        try:
+                            raw = await asyncio.wait_for(ws.recv(), timeout=5)
+                        except asyncio.TimeoutError:
+                            continue
                         self.on_bn(json.loads(raw), by_sym)
             except asyncio.CancelledError:
                 raise
@@ -183,16 +221,17 @@ class LeadLagRecorder:
     async def run_ok(self) -> None:
         import websockets
 
-        by_inst = {v["okx"]: c for c, v in self.coins.items()}
-        sub = {"op": "subscribe", "args": [{"channel": "bbo-tbt", "instId": i} for i in by_inst]}
         backoff = 1.0
         while True:
+            g = self.gen
+            by_inst = {v["okx"]: c for c, v in self.coins.items()}
+            sub = {"op": "subscribe", "args": [{"channel": "bbo-tbt", "instId": i} for i in by_inst]}
             try:
                 async with websockets.connect(OKX_WS, ping_interval=None, open_timeout=20, close_timeout=2) as ws:
                     await ws.send(json.dumps(sub))
                     log.info("grabadora: WebSocket OKX conectado (%d monedas)", len(by_inst))
                     backoff = 1.0
-                    while True:
+                    while self.gen == g:
                         try:
                             raw = await asyncio.wait_for(ws.recv(), timeout=20)
                         except asyncio.TimeoutError:

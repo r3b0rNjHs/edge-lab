@@ -94,6 +94,10 @@ class App:
             f"BITVAVO:{p}" for p in settings.arb_pairs if p.endswith("-EUR"))
         self.hl_coins = settings.hl_live
         external += tuple(hl.PREFIX + c for c in self.hl_coins)
+        from .leadlag import LeadLagRecorder
+
+        # Binance frente a OKX al cuarto de segundo: fijas + monedas de las micro que tiene Binance (§145)
+        self.leadlag = LeadLagRecorder(settings.data_dir, self.ledger, None, extra=self.dynamic_instruments)
         self.recorder = MarketRecorder(
             self.market, settings.data_dir / "market", settings.live_instruments + external, settings.retention_days,
             extra=self.dynamic_instruments,
@@ -112,6 +116,7 @@ class App:
         from .portfolio import PaperPortfolio
         self.portfolio = PaperPortfolio(self.ledger, notify=self.notifier)
         self.http = httpx.AsyncClient(timeout=20)
+        self.leadlag.http = self.http
         self.news = NewsRecorder(settings.data_dir / "news.sqlite") if settings.news_enabled else None
         self.funding_insts = tuple(dict.fromkeys(FUNDING_INSTS + tuple(
             i for i in settings.live_instruments if i.endswith("-SWAP"))))  # el contado no tiene funding
@@ -1070,7 +1075,7 @@ class App:
             for c in (self.loopwatch.run, self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
                       self.breakout_loop, self.contract_values_loop, self.scanner_loop, self.xp_scanner_loop, self.xp_feed_loop, self.kr_scanner_loop, self.kr_feed_loop, self.hl_mm_scanner_loop, self.hl_mm_feed_loop, self.overnight_loop, self.funding_extreme_loop, self.listing_binance_loop, self.token_unlocks_loop, self.events_loop, self.pool_loop,
                       self.venues_loop, self.hl_loop, self.hl_radar_loop, self.xperp_loop, self.korea_loop, self.upbit_watch_loop, self.news_loop, self.ibs_hl.run, self.ibs_hl_ewy.run, self.ibs_hl_intc.run, self.ibs_hl_smh.run, self.ibs_hl_soxl.run, self.ibs_xp_qqq.run, self.ibs_xp_soxl.run, self.vix_xp_soxl.run, self.ibs_hl_baba.run, self.vix_hl_soxl.run, self.vix_hl_lite.run, self.rev_hl_tsla.run, *(s.run for s in self.ibs_kr), self.executor.run, self.executor_okx.run,
-                      self.dashboard_loop, self.genome_loop, self.watcher_loop, self.maintenance_loop, self.summary_loop, self.notifier.run)
+                      self.leadlag.run, self.dashboard_loop, self.genome_loop, self.watcher_loop, self.maintenance_loop, self.summary_loop, self.notifier.run)
         ]
         stop = asyncio.Event()
         loop = asyncio.get_running_loop()

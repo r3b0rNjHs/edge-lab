@@ -37,3 +37,12 @@ def test_messages_snapshot_and_file(tmp_path):
     old.write_bytes(b"")
     r.prune(10 * 86400 * 365 * 30)
     assert not old.exists()
+
+
+def test_refresh_adds_micro_coins_on_binance(tmp_path):
+    r = L.LeadLagRecorder(tmp_path, extra=lambda: {"CRML-USDT-SWAP", "OKXONLY-USDT-SWAP", "BTC-USDT-SWAP", "X-USDT"})
+    r.fixed = {"BTC": {"bn": "BTCUSDT", "okx": "BTC-USDT-SWAP"}}
+    r.bn_syms = {"BTC": "BTCUSDT", "CRML": "CRMLUSDT"}
+    assert r.refresh() and r.gen == 1
+    assert r.coins == {"BTC": {"bn": "BTCUSDT", "okx": "BTC-USDT-SWAP"}, "CRML": {"bn": "CRMLUSDT", "okx": "CRML-USDT-SWAP"}}
+    assert not r.refresh() and r.gen == 1  # sin cambios, no reconecta
