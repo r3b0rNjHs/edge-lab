@@ -2131,6 +2131,18 @@
    "idea": "Antes de abrir, mirar si el precio de Binance ya se ha movido en contra en los últimos 10 s y el de OKX todavía no. Si es así, no abrir: nos llenarían a un precio viejo.",
    "regla": "Fijada el 27-12 antes de bajar un solo dato de Binance. Operaciones de la v14 simulada (S20, con lado) en los tres tramos. Para cada entrada: gap = (cambio del último precio de Binance en los 10 s anteriores − cambio del precio medio de OKX en los mismos 10 s), en pb y con el signo de nuestro lado (positivo = Binance se ha ido en contra). «Marcada» = gap ≥ 10 pb. Agosto-septiembre sirve para explorar (se mira y se cuenta, sin decidir). La prueba es octubre-noviembre y diciembre, cada uno por separado: PASA si hay ≥ 30 marcadas en cada uno, su neto medio es < 0 y menor que el de las no marcadas, y quitar las marcadas mejora el resultado total. Si pasa: puerta en una versión nueva (v17) y grabar Binance en vivo. Límites: precio de Binance por operaciones (no hay mejor precio histórico desde 2024); monedas sin perpetuo en Binance quedan fuera.",
    "siguiente": "Sin fecha (Claude): solo se repite si se graba Binance y OKX en milisegundos en el VPS; antes va la latencia en el simulador."
+  },
+  {
+   "id": "mm-latencia",
+   "familia": "microtransacciones",
+   "donde": "simulador",
+   "fecha": "2026-12-27",
+   "resultado": null,
+   "origen": "Claude, 27-12 (docs/mejoras_2026-12.md, punto 2; hftbacktest modela la latencia y nosotros no)",
+   "estado": "probando",
+   "idea": "Repetir la v16 (y la v14 de referencia) con 0,3 s de latencia: las órdenes nuevas tardan 0,3 s en valer y las que se retiran o se mueven siguen vivas 0,3 s más.",
+   "regla": "Fijada el 27-12 antes de simular. Variante v16 (MM_MAX_HOLD=604800, MM_STOP_BP=4000, MM_SIZING=cap) con MM_LATENCY=0.3, en los tres tramos, media de las 4 fases. La v16 SIGUE EN PIE si el capital final es > 0 en los tres tramos y la t por días de los tres juntos es ≥ 2. Si no, se avisa al usuario de que la ventaja depende de cancelar al instante. Informativo: la misma con 1,0 s.",
+   "siguiente": "Claude, 27-12: simular."
   }
  ]
 }

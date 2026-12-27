@@ -203,6 +203,8 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
         pol = replace(pol, stop_bp=float(os.environ["MM_STOP_BP"]))
     if os.environ.get("MM_SIZING"):  # mm-tope-tamano: "cap" = como la v10 pero con tope de 1/3 del capital por moneda
         pol = replace(pol, sizing=os.environ["MM_SIZING"])
+    if os.environ.get("MM_LATENCY"):  # mejoras §2: latencia en segundos
+        pol = replace(pol, latency=float(os.environ["MM_LATENCY"]))
     if os.environ.get("MM_CAP_FRAC"):  # mm-tope-fino
         pol = replace(pol, cap_frac=float(os.environ["MM_CAP_FRAC"]))
     if os.environ.get("MM_MAKER_FEE"):  # mm-comision-equilibrio: misma v13 con otra comisión maker
@@ -276,6 +278,8 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
         del ds
     out = {ph: [(t["entry_ts"], t["net_ret"], t["fees"] / t["notional"], t["how"], t["inst"], t["pnl_usd"],
                  t["exit_ts"] - t["entry_ts"], t.get("p0", math.nan), t["side"], t["notional"]) for t in s.res.trips] for ph, s in sims.items()}
+    if pol.latency > 0:
+        print("llenados con la orden vieja (latencia):", {ph: getattr(s.res, "ghost_fills", 0) for ph, s in sims.items()}, file=sys.stderr)
     quoted = {ph: dict(s.res.quoted_secs) for ph, s in sims.items()}  # mm-sim-calibrar: segundos cotizados por moneda
     pickle.dump((variant, out, quoted, {ph: s.res.equity_end for ph, s in sims.items()}), open(out_pkl, "wb"))
 

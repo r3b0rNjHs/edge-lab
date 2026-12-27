@@ -102,6 +102,7 @@ class Policy:
     max_quote_age: float = 5.0
     # datos
     fill_mode: str = "tick"  # "tick" | "agg" | "agg_pes"
+    latency: float = 0.0  # s (solo fill_mode "tick"): una orden nueva vale desde now+latency y la que se retira o se mueve sigue viva hasta now+latency (mejoras §2, 27-12)
     agg_lag: int = 0  # con trades_1s: 0 = operaciones del mismo segundo de la foto (como graba la grabadora)
 
 
@@ -294,6 +295,7 @@ class Sim:
         self.pos: dict[str, float] = {}  # signo = lado, en monedas
         self.inv: dict[str, dict] = {}
         self.orders: dict[str, dict[str, Order]] = {i: {} for i in ds.insts}
+        self._prev: dict[str, dict] = {}  # latencia: órdenes de antes de la decisión de este segundo
         self.cooldown: dict[str, float] = {}
         self.selected: list[str] = []
         self.realized = 0.0
@@ -413,12 +415,14 @@ class Sim:
                     if not self.pos.get(inst):
                         orders.clear()
                     continue
+                if self.p.latency > 0:
+                    self._prev[inst] = {sd: (o, replace(o)) for sd, o in orders.items()}
                 if self.pos.get(inst, 0.0) == 0:
                     self._quote_flat(inst, d, li, now, orders)
                 else:
                     self._manage(inst, d, li, now, orders)
             for inst in active:
-                if self.orders[inst]:
+                if self.orders[inst] or self._prev.get(inst):
                     d = ds.insts[inst]
                     li = i - d.off
                     if 0 <= li < d.L:
@@ -543,7 +547,7 @@ class Sim:
                 o.qty = lot
             else:
                 q = 0.0 if k > 0 else (sz if k == 0 else math.inf)
-                orders[side] = Order(side, px, lot, now, queue=q)
+                orders[side] = Order(side, px, lot, now + p.latency, queue=q)
 
     def _manage(self, inst: str, d: InstData, i: int, now: float, orders: dict) -> None:
         p = self.p
@@ -578,7 +582,7 @@ class Sim:
             px = round(px / d.tick) * d.tick
         o = orders.get(side)
         if o is None or abs(o.px - px) > 1e-12:
-            orders[side] = Order(side, px, abs(pos), now)
+            orders[side] = Order(side, px, abs(pos), now + self.p.latency)
         orders[side].qty = abs(pos)
 
     # --- llenados -------------------------------------------------------------------------------------------------
@@ -586,6 +590,8 @@ class Sim:
         mode = self.p.fill_mode
         if mode == "tick":
             a, b = d.tidx[i], d.tidx[i + 1]
+            if self.p.latency > 0:
+                a = self._ghost_fills(inst, d, a, b, self.ds.t0 + d.off + i + TICK_OFFSET + self.p.latency)
             for j in range(a, b):
                 if not self.orders[inst]:
                     return
@@ -595,6 +601,29 @@ class Sim:
         if j >= d.L or d.n[j] <= 0:
             return
         self._on_agg(inst, d, i, j)
+
+    def _ghost_fills(self, inst: str, d: InstData, a: int, b: int, until: float) -> int:
+        """Latencia: hasta `until`, las órdenes que se acaban de retirar o mover siguen en el libro (su retirada no ha llegado) y las
+        nuevas todavía no. Si alguna vieja se llena, este segundo no quedan más órdenes (la siguiente decisión ya ve la posición)."""
+        prev = self._prev.pop(inst, {})
+        cur = self.orders[inst]
+        ghosts = {sd: cp for sd, (orig, cp) in prev.items() if cur.get(sd) is not orig}
+        if not ghosts:
+            return a
+        pos0 = self.pos.get(inst, 0.0)
+        live = {sd: o for sd, o in cur.items() if sd not in ghosts}
+        self.orders[inst] = {**live, **ghosts}
+        j = a
+        while j < b and d.tt[j] < until:
+            if self.orders[inst]:
+                self._on_trade(inst, d, d.tt[j], d.tp[j], float(d.tsz[j]), "buy" if d.tbuy[j] else "sell")
+            j += 1
+        if self.pos.get(inst, 0.0) != pos0:
+            self.res.ghost_fills = getattr(self.res, "ghost_fills", 0) + 1
+            self.orders[inst] = {}
+        else:
+            self.orders[inst] = cur
+        return j
 
     def _on_trade(self, inst: str, d: InstData, ts: float, px: float, sz: float, side_t: str) -> None:
         orders = self.orders[inst]
