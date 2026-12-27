@@ -2125,12 +2125,12 @@
    "familia": "microtransacciones",
    "donde": "OKX perpetuos (señal: Binance)",
    "fecha": "2026-12-27",
-   "resultado": null,
+   "resultado": "No pasa (§143, 27-12): las entradas con Binance ya en contra (gap ≥ 10 pb en 10 s) salen MEJOR (+0,23 % y +0,17 % frente a +0,18 % y +0,02 %, sin golpes). Los golpes están donde Binance y OKX se mueven igual. Más de la mitad de las operaciones son en monedas sin perpetuo en Binance. El adelanto de Binance es de milisegundos y con datos por segundo no se ve.",
    "origen": "Claude, 27-12 (docs/mejoras_2026-12.md, punto 1: según «The Market Maker's Dilemma», las órdenes maker solo ganan con una señal externa)",
-   "estado": "probando",
+   "estado": "probada",
    "idea": "Antes de abrir, mirar si el precio de Binance ya se ha movido en contra en los últimos 10 s y el de OKX todavía no. Si es así, no abrir: nos llenarían a un precio viejo.",
    "regla": "Fijada el 27-12 antes de bajar un solo dato de Binance. Operaciones de la v14 simulada (S20, con lado) en los tres tramos. Para cada entrada: gap = (cambio del último precio de Binance en los 10 s anteriores − cambio del precio medio de OKX en los mismos 10 s), en pb y con el signo de nuestro lado (positivo = Binance se ha ido en contra). «Marcada» = gap ≥ 10 pb. Agosto-septiembre sirve para explorar (se mira y se cuenta, sin decidir). La prueba es octubre-noviembre y diciembre, cada uno por separado: PASA si hay ≥ 30 marcadas en cada uno, su neto medio es < 0 y menor que el de las no marcadas, y quitar las marcadas mejora el resultado total. Si pasa: puerta en una versión nueva (v17) y grabar Binance en vivo. Límites: precio de Binance por operaciones (no hay mejor precio histórico desde 2024); monedas sin perpetuo en Binance quedan fuera.",
-   "siguiente": "Claude, 27-12: bajar aggTrades de Binance de las monedas y días de las operaciones y medir."
+   "siguiente": "Sin fecha (Claude): solo se repite si se graba Binance y OKX en milisegundos en el VPS; antes va la latencia en el simulador."
   }
  ]
 }

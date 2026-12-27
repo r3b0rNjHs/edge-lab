@@ -3709,3 +3709,32 @@ segundo el perpetuo global de todas las X-Perps que mira la v10_xp. Regla de `mm
 
 **Cuatro preguntas (no se descarta nada):** las X-Perps sirven como gemelo regulado si el día de mañana hace falta (riesgo regulatorio,
 ROADMAP); y su separación del global es un dato que puede servir de aviso también para los perpetuos globales.
+
+## 143. ¿Se había ido ya Binance cuando nos llenaron en OKX? (`mm-binance-adelanta`, regla fijada en a82c44b; 27-12-2026) — NO PASA
+
+Operaciones de la v14 simulada (S20, con lado) y operaciones públicas de los perpetuos de Binance (data.binance.vision, por segundo).
+`gap` = lo que Binance se ha movido en contra de nuestro lado de t−11 a t−1, menos lo que se ha movido OKX (`research/mm_binance/adelanta.py`,
+salida en `salidas/adelanta.txt`). «Marcada» = gap ≥ 10 pb.
+
+| tramo | operaciones con Binance | marcadas: ops · neto medio · golpes | no marcadas: ops · neto medio · golpes |
+|---|---|---|---|
+| agosto-septiembre (exploración) | 1.196 | 106 · +0,203 % · 0 % | 1.090 · +0,064 % · 0,6 % |
+| octubre-noviembre | 1.585 | 227 · +0,229 % · 0 % | 1.358 · +0,177 % · 0,4 % |
+| diciembre | 1.100 | 124 · +0,170 % · 0 % | 976 · +0,021 % · 0,6 % |
+
+**Sale al revés de lo esperado:** cuando Binance ya se había ido en contra, la operación sale *mejor*. Los golpes están donde Binance y OKX se
+movían igual (gap cercano a 0): son movimientos de toda la moneda, no cotizaciones viejas.
+
+**Dos cosas importantes que deja:**
+1. **Más de la mitad de nuestras operaciones son en monedas que no tienen perpetuo en Binance** (diciembre: 622 de 900 por fase). Ahí no
+   puede haber señal de Binance. Y en esas monedas no se ve un patrón estable: en agosto-septiembre ganan más que las de Binance y en
+   octubre-diciembre, menos.
+2. **El segundo es demasiado lento para ver el adelanto.** El estudio de Binance habla de adelantos de milisegundos. Con precios por segundo
+   (los únicos que tenemos en el simulador, el papel y la grabadora), lo que vemos es otra cosa. Para medirlo de verdad haría falta grabar
+   Binance y OKX en milisegundos en el VPS. **Y eso enlaza con la latencia (punto 2 de las mejoras):** si la pérdida está en los milisegundos,
+   el simulador por segundo no la ve, y el dinero real sí. Es más urgente meter latencia en el simulador que grabar Binance por segundo.
+
+**Cuatro preguntas:** (1) ¿Otra estrategia? Que la operación salga mejor cuando Binance se ha ido es una pista de que OKX **vuelve** hacia
+el precio de antes, no hacia Binance; no se convierte en regla porque se vio mirando. (2) ¿Dato o señal? Binance sigue siendo útil, pero en
+milisegundos y solo para las monedas que tiene. (3) ¿Poco en euros? No aplica. (4) ¿Cambia con el tiempo? Con grabación en milisegundos en
+el VPS se podría repetir: queda apuntado.

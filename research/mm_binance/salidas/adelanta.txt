@@ -1,0 +1,30 @@
+== sep: 1196 operaciones con Binance (1999 sin datos) · marcadas (gap ≥ 10 pb) 106
+   marcadas    :   106 ops · neto medio +0.203 % · golpes (< −2 %) 0.0 % · $ +1.39
+   no marcadas :  1090 ops · neto medio +0.064 % · golpes (< −2 %) 0.6 % · $ +5.45
+   total +6.84 $ · sin las marcadas +5.45 $
+     gap -1000000000..-10   :    76 ops · neto -0.097 % · golpes 2.6 %
+     gap    -10..-3    :   193 ops · neto -0.074 % · golpes 1.6 %
+     gap     -3..3     :   584 ops · neto +0.102 % · golpes 0.3 %
+     gap      3..10    :   237 ops · neto +0.133 % · golpes 0.0 %
+     gap     10..25    :    94 ops · neto +0.173 % · golpes 0.0 %
+     gap     25..1000000000:    12 ops · neto +0.444 % · golpes 0.0 %
+== on: 1585 operaciones con Binance (1174 sin datos) · marcadas (gap ≥ 10 pb) 227
+   marcadas    :   227 ops · neto medio +0.229 % · golpes (< −2 %) 0.0 % · $ +4.98
+   no marcadas :  1358 ops · neto medio +0.177 % · golpes (< −2 %) 0.4 % · $ +18.85
+   total +23.84 $ · sin las marcadas +18.85 $
+     gap -1000000000..-10   :   219 ops · neto +0.255 % · golpes 0.0 %
+     gap    -10..-3    :   297 ops · neto +0.208 % · golpes 0.0 %
+     gap     -3..3     :   508 ops · neto +0.102 % · golpes 1.0 %
+     gap      3..10    :   334 ops · neto +0.213 % · golpes 0.3 %
+     gap     10..25    :   204 ops · neto +0.219 % · golpes 0.0 %
+     gap     25..1000000000:    23 ops · neto +0.315 % · golpes 0.0 %
+== dic: 1100 operaciones con Binance (2503 sin datos) · marcadas (gap ≥ 10 pb) 124
+   marcadas    :   124 ops · neto medio +0.170 % · golpes (< −2 %) 0.0 % · $ +1.06
+   no marcadas :   976 ops · neto medio +0.021 % · golpes (< −2 %) 0.6 % · $ -2.40
+   total -1.35 $ · sin las marcadas -2.40 $
+     gap -1000000000..-10   :   103 ops · neto +0.174 % · golpes 0.0 %
+     gap    -10..-3    :   198 ops · neto +0.149 % · golpes 0.0 %
+     gap     -3..3     :   405 ops · neto -0.067 % · golpes 1.0 %
+     gap      3..10    :   270 ops · neto +0.000 % · golpes 0.7 %
+     gap     10..25    :   110 ops · neto +0.165 % · golpes 0.0 %
+     gap     25..1000000000:    14 ops · neto +0.206 % · golpes 0.0 %

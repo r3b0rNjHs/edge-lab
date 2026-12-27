@@ -146,6 +146,12 @@ juntas forman el cortacircuitos de la literatura.
 **El hallazgo de esta segunda parte:** con las operaciones públicas de Binance se puede probar la idea más importante de todo el
 documento (Binance va por delante) **con agosto-diciembre**, hoy mismo, en lugar de esperar a que la grabadora junte semanas.
 
+## Lo que salió al probar (27-12)
+
+- **Punto 1, con el historial de Binance (§143): no pasa.** Con precios por segundo, cuando Binance ya se ha ido en contra la operación sale
+  mejor, no peor. Más de la mitad de nuestras operaciones son en monedas que Binance no tiene. El adelanto del estudio es de milisegundos.
+  Consecuencia: **la latencia (punto 2) pasa a ser lo primero**, y grabar Binance solo tiene sentido en milisegundos.
+
 ## Orden recomendado
 
 1. **Probar ya con el historial de Binance (operaciones públicas) si su precio va por delante del de OKX en nuestros golpes** (punto 7). En paralelo, grabar Binance en vivo (punto 1) para tener también su mejor precio.
