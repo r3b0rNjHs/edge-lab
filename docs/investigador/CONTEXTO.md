@@ -21,6 +21,11 @@ cada decisión del usuario. Si ves algo desfasado, dilo en tu diario o en tu men
 - **Prefiere fiabilidad a un poco más de ganancia** (26-12): entre dos variantes, gana la que tiene t por días más alto,
   más días ganadores, menor peor día y menor caída máxima, aunque gane algo menos. Da siempre esas cifras al comparar
   (`research/mm_dinamica/fiabilidad.py`), no solo los dólares.
+- **Los empates van a papel** (27-12): si una variante ni gana ni pierde de forma clara frente a la que ya está, se lleva a papel
+  como versión nueva en vez de descartarla (primera: v17). Y antes de cualquier veredicto, la lista «Antes de contar un resultado»
+  de CLAUDE.md: el usuario no quiere tener que avisar él de que una conclusión no tiene sentido.
+- **No acepta un «no» sin alternativas** (27-12): «hasta que no gastemos todas las balas, sigue». Cada fracaso se apunta con la
+  salida que queda abierta.
 - Nunca se fusiona nada sin su «sí» explícito. Él despliega en el VPS; Claude le pasa los comandos.
 
 ## 2. Cómo está el laboratorio (diciembre de 2026)

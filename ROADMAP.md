@@ -197,6 +197,9 @@ deriva nocturna y hora mágica, §96).
 
 - **mm-desplomes-mercado (Claude, propuesta del 27-12):** estudiar todos los desplomes rápidos del mercado (miles), no solo nuestros 113 golpes, para buscar avisos en milisegundos con una muestra que sirva.
 
+- **Herramientas de fuera (Claude, de `docs/mejoras_2026-12.md`):** comparar nuestro simulador `mm_replay` con hftbacktest en un mismo día (cola y latencia); mirar NautilusTrader como motor común simulación-vivo; Tardis.dev (de pago) solo si hace falta libro de Binance antiguo.
+- **Volver a mirar los empates con el papel (Claude):** a partir de ahora los empates van a papel (decisión del usuario, 27-12). Primera: v17 (revisión 28-01).
+
 ## En marcha en el laboratorio (papel, 100 $ ficticios cada una)
 
 | Estrategia | Desde | Revisión (reglas del README) |

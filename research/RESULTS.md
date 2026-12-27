@@ -3854,5 +3854,7 @@ cuenta aproximada de §147 (+8,7 $) era demasiado optimista: con el lote doble c
 entradas dobles caen en días malos de diciembre. Las entradas con gap siguen sin golpes, pero son pocas (unas 40 por fase y tramo) y
 ganan poco por operación: doblarlas apenas mueve el total.
 
+**Revisado el mismo día con el usuario: es un EMPATE, no una derrota** (la t de 3,36 a 3,24 es ruido; el capital final, +32,0 frente a +32,6 \$). Los empates van a papel: **v17** (`market_maker_v17`, regla mm-v17-papel, revisión 28-01).
+
 Otros usos que quedan abiertos (regla del usuario: no dar nada por descartado): el gap como aviso para *no cerrar* con pérdida una
 posición que Binance ya está devolviendo, y volver a mirarlo con la grabadora Binance-OKX en vivo (ac6316b), con el precio real en ms.
