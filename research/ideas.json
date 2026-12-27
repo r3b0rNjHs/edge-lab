@@ -2119,6 +2119,18 @@
    "idea": "Prueba limpia de la v14, la v15 y la v16 en un tramo que nadie ha mirado: del 10-06 al 31-07-2026.",
    "regla": "Fijada el 27-12 antes de bajar los datos. Simulador sin tocar (fase_b, las mismas variantes: A0, S20 = v14, CAP = v15, AP = v16), media de las 4 fases, capital final. La v16 PASA si (1) el capital final es > 0, (2) la t por días es ≥ 2 y (3) el peor día y la caída máxima no son peores que los de la v14. Si no pasa, la v16 sigue en papel pero se avisa al usuario de que la ventaja del simulador no se repite fuera de los tramos mirados. Límite: el universo de monedas es el de agosto-diciembre (faltan las retiradas antes de agosto).",
    "siguiente": "Claude, 27-12: bajar velas y libro de 10-06 a 31-07 y simular."
+  },
+  {
+   "id": "mm-binance-adelanta",
+   "familia": "microtransacciones",
+   "donde": "OKX perpetuos (señal: Binance)",
+   "fecha": "2026-12-27",
+   "resultado": null,
+   "origen": "Claude, 27-12 (docs/mejoras_2026-12.md, punto 1: según «The Market Maker's Dilemma», las órdenes maker solo ganan con una señal externa)",
+   "estado": "probando",
+   "idea": "Antes de abrir, mirar si el precio de Binance ya se ha movido en contra en los últimos 10 s y el de OKX todavía no. Si es así, no abrir: nos llenarían a un precio viejo.",
+   "regla": "Fijada el 27-12 antes de bajar un solo dato de Binance. Operaciones de la v14 simulada (S20, con lado) en los tres tramos. Para cada entrada: gap = (cambio del último precio de Binance en los 10 s anteriores − cambio del precio medio de OKX en los mismos 10 s), en pb y con el signo de nuestro lado (positivo = Binance se ha ido en contra). «Marcada» = gap ≥ 10 pb. Agosto-septiembre sirve para explorar (se mira y se cuenta, sin decidir). La prueba es octubre-noviembre y diciembre, cada uno por separado: PASA si hay ≥ 30 marcadas en cada uno, su neto medio es < 0 y menor que el de las no marcadas, y quitar las marcadas mejora el resultado total. Si pasa: puerta en una versión nueva (v17) y grabar Binance en vivo. Límites: precio de Binance por operaciones (no hay mejor precio histórico desde 2024); monedas sin perpetuo en Binance quedan fuera.",
+   "siguiente": "Claude, 27-12: bajar aggTrades de Binance de las monedas y días de las operaciones y medir."
   }
  ]
 }
