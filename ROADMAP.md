@@ -84,6 +84,11 @@ deriva nocturna y hora mágica, §96).
 
 ### 1. Ahora (no espera datos)
 
+- **Mejoras de la investigación del 27-12 (`docs/mejoras_2026-12.md`, petición del usuario), por orden:** (1) grabar cada segundo el precio de
+  Binance de las monedas del escáner: según la literatura, las micro solo ganan con una señal externa (Claude lo prepara, el usuario despliega);
+  (2) latencia en el simulador y repetir la v16 con ella (Claude); (3) pruebas por familia y Sharpe deflactado en el auditor, y una «bóveda»
+  de datos que se usa una sola vez (Claude); (4) un verificador fijo que intente romper cada resultado (Claude); (5) `mm-vpin`, cortacircuitos
+  por flujo tóxico, con datos de Binance (Claude); (6) decisiones del usuario: servidor barato de investigación y despliegue automático.
 - **Desplegar el cambio de la grabadora (usuario, con el próximo despliegue):** graba el perpetuo global de las X-Perps de la v10_xp
   (`mm-precio-separado`, §142). Las X-Perps pasaron su revisión del 28-12 (10 monedas), pero la v10_xp pierde: la clave parece ser no
   entrar cuando la X-Perp está muy separada del global. Prueba el 17-01 (Claude).
