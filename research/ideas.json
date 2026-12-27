@@ -2178,6 +2178,28 @@
    "idea": "Usar el resultado al revés: más tamaño (el doble) cuando el gap de 10 s es ≥ 10 pb.",
    "regla": "Fijada el 27-12, después de verlo en los tres tramos (por eso solo cuenta la bóveda). Junio-julio (10-06 a 31-07), operaciones de la v16 con 0,3 s: pasa si las entradas con gap ≥ 10 pb son ≥ 30, tienen 0 o 1 golpes y un neto medio mayor que el resto. Si pasa: se prueba en el simulador con lote doble en esas entradas.",
    "siguiente": "Claude: cuando termine la descarga de junio-julio."
+  },
+  {
+   "id": "retirada-contado-corto",
+   "fecha": "2026-12-27",
+   "familia": "sucesos",
+   "idea": "Binance retira una moneda de su contado: quien la tiene allí está obligado a venderla o a sacarla antes de una fecha conocida. ¿Sigue cayendo después de la primera hora? Corto de 72 h.",
+   "regla": "Avisos de Binance con su hora exacta (lista pública de anuncios, sección Delisting) y precios del perpetuo de BYBIT (todas las operaciones, archivo público): en Binance, tras el aviso de retirada del perpetuo, solo se puede reducir posición, así que no vale como sitio donde entrar. Entrada: primera operación desde 60 min después del aviso. Cubierto con BTC del mismo importe. Costes 26 pb en total (×2: 52). Funding real del perpetuo de Binance como sustituto del de Bybit (bloqueado), mientras exista. Fechas = avisos: las monedas de un mismo aviso cuentan como un solo caso para la t. Suceso: «Binance Will Delist X, Y, Z on fecha» desde 2022-01. Corto 72 h. Pasa si: ≥ 30 avisos con precio; media por aviso > 0 a costes ×1 y ×2 en las dos mitades (por fecha); t por avisos ≥ 2; mediana por moneda > 0; > 0 sin el 5 % de monedas mejores; y mejor que el control: las mismas monedas, en horas a más de 14 días del aviso, tras una caída parecida (de una hora antes del aviso a la entrada, ± 25 % de su tamaño; velas de 1 h de Binance). 24 h, solo informativo.",
+   "estado": "probando",
+   "origen": "investigador",
+   "donde": "research/retiradas_binance.py",
+   "siguiente": "Por hacer en esta tanda (27-12, tarde)."
+  },
+  {
+   "id": "retirada-perpetuo-cierre",
+   "fecha": "2026-12-27",
+   "familia": "sucesos",
+   "idea": "Binance retira un perpetuo: todos los que tienen posición, largos y cortos, están obligados a cerrarla antes de una hora conocida, y nadie nuevo puede entrar. ¿Se mueve el precio en los otros exchanges entre el aviso y el cierre?",
+   "regla": "Avisos de Binance con su hora exacta (lista pública de anuncios, sección Delisting) y precios del perpetuo de BYBIT (todas las operaciones, archivo público): en Binance, tras el aviso de retirada del perpetuo, solo se puede reducir posición, así que no vale como sitio donde entrar. Entrada: primera operación desde 60 min después del aviso. Cubierto con BTC del mismo importe. Costes 26 pb en total (×2: 52). Funding real del perpetuo de Binance como sustituto del de Bybit (bloqueado), mientras exista. Fechas = avisos: las monedas de un mismo aviso cuentan como un solo caso para la t. Suceso: avisos «Binance Futures … Delist …» de perpetuos USDT, con la hora de liquidación del texto; fuera las monedas con aviso de retirada del contado a ± 30 días (ya cuentan en retirada-contado-corto) y los avisos con menos de 12 h de margen. De los 60 min tras el aviso a la hora de liquidación. El lado (largo o corto) se elige con la primera mitad de los avisos y se prueba sin tocar en la segunda. Pasa si en la segunda: ≥ 30 monedas, media por aviso > 0 a costes ×1 y ×2, t por avisos ≥ 2 y mediana > 0. Con menos casos, solo indicio.",
+   "estado": "probando",
+   "origen": "investigador",
+   "donde": "research/retiradas_binance.py",
+   "siguiente": "Por hacer en esta tanda (27-12, tarde)."
   }
  ]
 }
