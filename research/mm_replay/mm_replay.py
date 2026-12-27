@@ -92,6 +92,7 @@ class Policy:
     # tamaño
     sizing: str = "active"  # "active" (v10) · "fixed" (v4: capital·0,9/3) · "usd" (fixed_usd) · "cap" (v10 con tope 1/3)
     fixed_usd: float = 30.0
+    gap_double_bp: float = 0.0  # mm-gap-lote-doble (27-12): lote ×2 en el lado con gap de Binance a 10 s ≥ esto (0 = no); necesita sim.bn
     cap_frac: float = 1 / 3  # con sizing "cap": tope del lote como fracción de la base (mm-tope-fino, 27-12)
     lot_fraction: float = 0.9
     partial_fills: bool = True
@@ -537,17 +538,39 @@ class Sim:
             k = max(k, int(round(p.offset_spread_frac * (ask - bid) / tick)))
         if k > 1:  # nunca cruzar el medio: la compra queda por debajo de la venta
             k = max(1, min(k, int((round((ask - bid) / tick) - 1) // 2)))
+        gap = self._bn_gap(inst, d, i) if p.gap_double_bp > 0 else None
         for side, px, best, sz in (("buy", bid + k * tick, bid, d.bsz[i]), ("sell", ask - k * tick, ask, d.asz[i])):
             if side not in sides:
                 orders.pop(side, None)
                 continue
+            q_lot = lot
+            if gap is not None and (gap if side == "buy" else -gap) >= p.gap_double_bp:
+                q_lot = 2 * lot
+                self.res.gap_doubled = getattr(self.res, "gap_doubled", 0) + 1
             o = orders.get(side)
             keep = o is not None and (abs(o.px - px) < 1e-12 or abs(o.px - best) < 1e-12)
             if keep:
-                o.qty = lot
+                o.qty = q_lot
             else:
                 q = 0.0 if k > 0 else (sz if k == 0 else math.inf)
-                orders[side] = Order(side, px, lot, now + p.latency, queue=q)
+                orders[side] = Order(side, px, q_lot, now + p.latency, queue=q)
+
+    def _bn_gap(self, inst: str, d: InstData, i: int):
+        """Gap para una compra: −(cambio de Binance − cambio del medio de OKX) de i−11 a i−1, en pb (como research/mm_binance/adelanta.py).
+        Positivo = Binance ya ha bajado más que OKX. Para una venta, el signo contrario. None si falta algún precio."""
+        bn = getattr(self, "bn", None)
+        b = bn.get(inst) if bn else None
+        if b is None or i < 11:
+            return None
+        g = i + d.off  # bn va por segundo del día; i es el índice propio de la moneda
+        if g - 11 < 0 or g - 1 >= len(b):
+            return None
+        b1, b0 = b[g - 1], b[g - 11]
+        m = self._mid[inst]
+        o1, o0 = m[i - 1], m[i - 11]
+        if not (b1 > 0 and b0 > 0 and o1 > 0 and o0 > 0):
+            return None
+        return -(math.log(b1 / b0) - math.log(o1 / o0)) * 1e4
 
     def _manage(self, inst: str, d: InstData, i: int, now: float, orders: dict) -> None:
         p = self.p

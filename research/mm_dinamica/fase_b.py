@@ -211,11 +211,32 @@ def contract_breaks(ds, last_mid: dict) -> dict:
         j = np.flatnonzero((r < BREAK_LO) | (r > BREAK_HI))
         if len(j):
             k = int(v[j[0] + 1])
-            out[inst] = (k, float(mid[v[j[0]]]))
+            out[inst] = (k + getattr(d, "off", 0), float(mid[v[j[0]]]))  # k en segundos del día; se borra desde el índice propio
+            k = int(v[j[0] + 1])
             d.bid[k:] = np.nan
             d.ask[k:] = np.nan
             if getattr(d, "tidx", None) is not None:
                 d.tidx[k:] = d.tidx[k]
+    return out
+
+
+def load_bn_day(bn_dir, ds, day):
+    """{inst: último precio de Binance en cada segundo del día (nan si no hay en los 60 s anteriores)}."""
+    out = {}
+    for inst in ds.insts:
+        f = Path(bn_dir) / f"{inst.replace('-USDT-SWAP', 'USDT')}-{day.isoformat()}.npz"
+        if not f.exists():
+            continue
+        z = np.load(f)
+        sec, px = z["sec"].astype(np.int64) - int(ds.t0), z["px"].astype(np.float64)
+        ok = (sec >= 0) & (sec < ds.T)
+        if not ok.any():
+            continue
+        idx = np.arange(ds.T)
+        j = np.searchsorted(sec[ok], idx, side="right") - 1
+        a = np.where(j >= 0, px[ok][np.maximum(j, 0)], np.nan)
+        a[(j < 0) | (idx - sec[ok][np.maximum(j, 0)] > 60)] = np.nan
+        out[inst] = a
     return out
 
 
@@ -247,6 +268,9 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
         pol = replace(pol, sizing=os.environ["MM_SIZING"])
     if os.environ.get("MM_LATENCY"):  # mejoras §2: latencia en segundos
         pol = replace(pol, latency=float(os.environ["MM_LATENCY"]))
+    bn_dir = os.environ.get("MM_BN_SEC")  # mm-gap-lote-doble: carpeta con el último precio de Binance por segundo
+    if os.environ.get("MM_GAP_DOUBLE"):
+        pol = replace(pol, gap_double_bp=float(os.environ["MM_GAP_DOUBLE"]))
     if os.environ.get("MM_CAP_FRAC"):  # mm-tope-fino
         pol = replace(pol, cap_frac=float(os.environ["MM_CAP_FRAC"]))
     if os.environ.get("MM_MAKER_FEE"):  # mm-comision-equilibrio: misma v13 con otra comisión maker
@@ -273,6 +297,7 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
     while day <= end:
         ds, _ = sa.load_day(Path(data), day, specs, ctd)
         breaks = contract_breaks(ds, last_mid)
+        bn_day = load_bn_day(bn_dir, ds, day) if bn_dir else None
         for inst, (k, px) in breaks.items():
             if k < 0:  # el salto es entre días: se cierra al último precio bueno, antes de empezar el día
                 for s_ in sims.values():
@@ -317,6 +342,7 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
             else:
                 sims[ph].set_dataset(ds, share=sh)
             sims[ph].gate = gates
+            sims[ph].bn = bn_day
             sims[ph].run()
             for inst, (k, px) in breaks.items():
                 if k >= 0 and sims[ph].pos.get(inst):
