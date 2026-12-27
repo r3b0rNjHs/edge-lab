@@ -91,7 +91,7 @@ deriva nocturna y hora mágica, §96).
 - **v16 en papel = v15 + aparcar el golpe (7 días, stop del 40 %; `mm-aparcar`, §135): en marcha desde el despliegue (sí del usuario, 27-12).** La primera variante que gana en
   los tres tramos (t 3,95; caída máxima −2,54 $). Prueba de verdad con el historial del 26-12 al 25-01 (~27-01, Claude).
 - **v15 en papel = v14 con tope de 1/3 del capital por moneda (`mm-tope-tamano`, §134): en marcha desde el despliegue (sí del usuario, 27-12).** Más fiable que la v14 en los
-  tres tramos (t 2,06 frente a 1,92; caída máxima de diciembre −7,5 $ frente a −11,4 $) a cambio de ganar menos. Claude la prepara si dice que sí.
+  tres tramos (t 2,06 frente a 1,92; caída máxima de diciembre −7,5 $ frente a −11,4 $) a cambio de ganar menos.
 - ~~**Atascos del bucle**~~ **resueltos (26-12, 20:30 UTC, lectura de 1 h tras el despliegue de 373b774):** 11 s por hora después del
   arranque (límite 60) y el peor de 1,3 s (límite 2). Antes: ~160 s/h (24-12), ~71 (26-12 mañana), ~47 (26-12 tarde). Lo que quedaba: montar
   el panel de una vez (0,56 s de media, hasta 2,4 s), ahora por pasos (el paso más largo, 0,65 s). Queda algo en `compare` (`round_trips` y
