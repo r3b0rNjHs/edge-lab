@@ -2190,6 +2190,18 @@
    "familia": "microtransacciones",
    "donde": "OKX perpetuos (señal: Binance)",
    "origen": "§147 (27-12): mm-gap-tamano pasó en la bóveda; 628 entradas marcadas y ningún golpe en cuatro tramos"
+  },
+  {
+   "id": "mm-desplomes-mercado",
+   "fecha": "2026-12-27",
+   "estado": "pendiente",
+   "familia": "microtransacciones",
+   "donde": "OKX perpetuos (+ Binance como señal)",
+   "origen": "Conversación del 27-12: en 24.613 operaciones simuladas solo hay 113 golpes (~4 por fase y tramo); cualquier filtro se ajusta a un puñado de casos y cambia de un tramo a otro. En el desplome de LAB del 13-07 Binance y OKX caen a la vez (adelanto < 1 s).",
+   "idea": "Dejar de buscar avisos solo en nuestros golpes y estudiar TODOS los desplomes del mercado: cada caída rápida (p. ej. −5 % en 1 min) de cualquier moneda de OKX en los cinco tramos descargados (jun-dic), con lo que pasaba antes en milisegundos (Binance, libro, flujo, liquidaciones). Miles de casos en vez de 113.",
+   "regla": "Por fijar antes de mirar: definición del desplome, ventanas y qué cuenta como aviso útil (p. ej. que avise con la antelación suficiente para salir con 0,3 s de espera).",
+   "resultado": null,
+   "siguiente": "Proponer la regla al usuario y construir la tabla de desplomes."
   }
  ]
 }

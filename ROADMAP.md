@@ -194,6 +194,8 @@ deriva nocturna y hora mágica, §96).
 
 - ~~mm-gap-lote-doble~~ (§148, no pasa: la t baja). Queda abierto: el gap como aviso para no cerrar con pérdida, y mirarlo con la grabadora Binance-OKX en vivo.
 
+- **mm-desplomes-mercado (Claude, propuesta del 27-12):** estudiar todos los desplomes rápidos del mercado (miles), no solo nuestros 113 golpes, para buscar avisos en milisegundos con una muestra que sirva.
+
 ## En marcha en el laboratorio (papel, 100 $ ficticios cada una)
 
 | Estrategia | Desde | Revisión (reglas del README) |
