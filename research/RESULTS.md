@@ -3562,3 +3562,29 @@ lo mismo que salir. (2) ¿Dato o señal? Las velas no bastan. El cerebro necesit
 liquidaciones, funding) y nuestras propias operaciones: se reintenta con las posiciones aparcadas reales de la v16 y el libro grabado,
 cuando haya ≥ 100 (`mm-cerebro-aparcado`, ~febrero). (3) ¿Poco en euros? No aplica. (4) ¿Cambia con el tiempo? Agosto-septiembre va al
 revés que octubre-diciembre: depende del mercado.
+
+## 137. Calibrar el simulador con el papel (`mm-sim-calibrar`, primera parte; 27-12-2026) — `research/mm_dinamica/calibrar.py`
+
+**1. La v13 real frente al simulador (A0), 24-26 de diciembre** (historial de OKX del 26-12 ya publicado):
+
+| día | real: ops · $ · golpes | simulador: ops · $ · golpes | la moneda que más se separa |
+|---|---|---|---|
+| 24-12 | 66 · −7,47 · 2 | 116 · +0,32 · 1,8 | CRML (+7,68 $ en el simulador) |
+| 25-12 | 72 · −0,52 · 1 | 152 · +3,40 · 3,5 | UP (+5,80 $) |
+| 26-12 | 0 | ~2 | (día tranquilo: casi nada cumple la regla) |
+
+**2. El simulador cotiza unas 3 veces más tiempo.** Segundos con órdenes puestas (24-12 a 26-12): simulador ~4.000 (CRML 2.600, UP 1.100,
+DGAI 300); v13 real 1.344 (CRML 1.093, UP 205, DGAI 0). La real pasa 8.472 s elegida pero frenada por «spread-vol» (spread < 12 pb + 2σ).
+
+**3. Una causa medida: el libro del historial se ve más ancho que el de la grabadora en vivo.** Mismo día (22-12) y mismas monedas,
+segundo a segundo. En XDP, la más operada: spread ≥ 12 pb el 40,1 % del tiempo en el historial frente al 32,8 % en vivo; la regla de la v13 se
+cumple el 18,9 % frente al 14,9 %; y la σ de 1 s sale más alta en el historial (2,02 frente a 1,61 pb). En el resto de monedas, igual de
+pequeña o nula. Esto explica una parte (~1,3 veces), no las 3 veces. El resto debe estar en el escáner (cada cuánto elige y con qué datos).
+
+**Qué significa:** el simulador es optimista en cuánto opera. Si las operaciones de más son las peores, también lo es en el resultado. Todas
+las comparaciones entre variantes (v14, v15, v16) usan el mismo simulador, así que el orden entre ellas puede valer aunque las cifras
+absolutas no. La prueba que manda es el papel.
+
+**Siguiente:** (a) con más días de grabadora (la copia de seguridad llega al 22-12), repetir la comparación con la v13 y la v14; (b) apuntar
+en vivo los segundos «elegida», «frenada» y «cotizando» de cada moneda (ya existen como contadores) por día, para compararlos con el
+simulador día a día.

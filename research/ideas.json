@@ -1966,10 +1966,10 @@
    "donde": "research/mm_dinamica/fase_b.py + lectura.json (operaciones reales de la v13)",
    "origen": "Claude (§132: el 24-25-12 el simulador da +3,72 $ a la v13 y la real hizo −7,99 $)",
    "idea": "Medir el simulador contra la v13 real en papel, día a día: número de operaciones, dólares, golpes y tamaño de la posición en cada golpe. Si es optimista, todas las pruebas de microtransacciones lo son también.",
-   "estado": "pendiente",
+   "estado": "probando",
    "regla": "Por fijar: con ≥ 10 días que coincidan (bajar el historial de OKX de esos días cuando esté publicado, ~1 día después). Comparar el total y por moneda.",
-   "siguiente": "Esperando datos (Claude, ~06-01): bajar del 24-12 al 05-01 y simular A0 con la misma lista de monedas que tuvo la v13 real.",
-   "resultado": ""
+   "siguiente": "Esperando datos (Claude, ~06-01): más días de grabadora en la copia de seguridad (pedir al usuario el comando de copia si no llega) y contadores por día de la v13-v16.",
+   "resultado": "Primera parte (§137, 27-12): el simulador cotiza ~3 veces más tiempo que la v13 real (24-26-12) y gana donde la real pierde (+3,72 $ frente a −7,99 $). Una causa medida: el libro del historial se ve más ancho que el de la grabadora (XDP: spread ≥ 12 pb el 40 % frente al 33 %). Explica ~1,3 veces, no 3."
   },
   {
    "id": "mm-no-perseguir",
