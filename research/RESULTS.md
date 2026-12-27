@@ -3529,4 +3529,4 @@ diciembre pierde (−3,72 $): no es la solución de los golpes (su prueba de ver
 
 **Sensibilidad (diciembre, el tramo difícil; solo informa):** el resultado no depende de un ajuste exacto. Con el capital final:
 7 días y stop del 40 % +4,25 $ · 3 días +1,11 $ (t 1,77) · 14 días +4,25 $ (igual que 7: ninguna operación pasó de 7 días) · stop del 30 %
-+4,71 $ (t 1,63; la peor operación, −30,8 %). En todos los casos gana; S20 pierde −6,55 $. (Con la comisión maker del 0,03 %: en marcha.)
++4,71 $ (t 1,63; la peor operación, −30,8 %). En todos los casos gana; S20 pierde −6,55 $. Con la comisión maker del 0,03 % (×1,5): +2,19 $ (t 2,20).
