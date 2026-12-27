@@ -132,9 +132,23 @@ juntas forman el cortacircuitos de la literatura.
   no en más variantes del mismo motor.
 - La **bóveda** (punto 3) es la que nos dirá con honestidad si algo merece dinero real.
 
+## 7. Herramientas y repositorios útiles (investigación del 27-12, segunda parte)
+
+| herramienta | qué es | para qué nos sirve | veredicto |
+|---|---|---|---|
+| **Archivos públicos de Binance** (data.binance.vision) | operaciones de los perpetuos de Binance con marca de milisegundos (`aggTrades`), gratis, día a día. Comprobado hoy desde aquí: hay de CRML en diciembre y de BTC desde hace años. El `bookTicker` (mejor precio) dejó de publicarse en 2024 | **probar YA, con historia, si Binance va por delante de OKX**, sin esperar semanas de grabadora: para cada golpe de agosto a diciembre, mirar si el precio de Binance se movió antes. Cubre el punto 1 y quita la espera | **usar ya** |
+| **hftbacktest** (Python/Rust, libre) | simulador de market making tick a tick con cola, latencia de aviso y de orden, y libro L2 | (a) comparar nuestro `mm_replay` en unos días concretos, como segunda opinión; (b) copiar su modelo de latencia en el nuestro | **leer y copiar la idea**; mudarse entero sería mucho trabajo |
+| **NautilusTrader** (Rust con Python, LGPL) | motor de trading profesional: el mismo código para simulación y vivo, latencia y modelos de ejecución configurables, muchos exchanges | sería el «laboratorio de mayores» si un día pasamos a dinero real en serio | **no ahora**: cambia mucho entre versiones y obligaría a rehacer todo |
+| **purgedcv** (Python, MIT, alfa) y **ml4t-diagnostic** | Sharpe deflactado, Sharpe probabilístico, PBO con CSCV, validación cruzada con purga | punto 3: el auditor calcula el Sharpe deflactado con el número de pruebas de cada familia | **usar** (o copiar las fórmulas, que son cortas, y comprobarlas con el artículo) |
+| **Tardis.dev** | historial tick a tick de pago (libro completo, operaciones, liquidaciones, funding) de OKX y Binance, con varios años | libro de Binance y de OKX antes de junio de 2026; el primer día de cada mes es gratis | **solo si hiciera falta**: cuesta de 350 a 6.000 $ al mes; la muestra gratis sirve para validar |
+| **Hummingbot** (Avellaneda-Stoikov) | bot libre de market making con el modelo clásico (el spread y la inclinación de las órdenes dependen del inventario y de la volatilidad) | idea concreta: inclinar las órdenes según el inventario en vez de un objetivo fijo; es la salida dinámica de la visión de las micro | **idea para probar** (`mm-avellaneda`); no publica resultados, así que no se copia a ciegas |
+
+**El hallazgo de esta segunda parte:** con las operaciones públicas de Binance se puede probar la idea más importante de todo el
+documento (Binance va por delante) **con agosto-diciembre**, hoy mismo, en lugar de esperar a que la grabadora junte semanas.
+
 ## Orden recomendado
 
-1. Grabar Binance (punto 1). Es lo que más tarda, porque necesita semanas de datos, así que conviene empezar ya.
+1. **Probar ya con el historial de Binance (operaciones públicas) si su precio va por delante del de OKX en nuestros golpes** (punto 7). En paralelo, grabar Binance en vivo (punto 1) para tener también su mejor precio.
 2. Latencia en el simulador (punto 2), y repetir la v16 con ella.
 3. Pruebas por familia y Sharpe deflactado en el auditor (punto 3).
 4. Un verificador fijo que intente romper los resultados (punto 4.1).
@@ -153,5 +167,8 @@ juntas forman el cortacircuitos de la literatura.
 - Agentes de investigación cuantitativa: https://arxiv.org/html/2608.28632v1 (AutoScientist-Quant), https://arxiv.org/pdf/2607.08332 (X-Alpha),
   https://arxiv.org/pdf/2610.15488 (AlphaPilot), https://arxiv.org/pdf/2608.31041 (revisión), https://arxiv.org/pdf/2610.30113 (Quant-Arena)
 - Agentes que buscan una simulación bonita: https://freecodecamp.org/news/build-a-multi-agent-trading-research-system-with-langchain-deep-agents-handbook
+- Archivos públicos de Binance: https://github.com/binance/binance-public-data/ · NautilusTrader: https://pypi.org/project/nautilus_trader/
+- purgedcv: https://github.com/eslazarev/purged-cross-validation · ml4t-diagnostic: https://pypi.org/project/ml4t-diagnostic/0.1.0a9/
+- Tardis.dev: https://tardis.dev/okx · Hummingbot (Avellaneda-Stoikov): https://hummingbot.org/strategies/avellaneda-market-making/
 - Rendimiento de la base en 2026: https://www.cobo.com/agentic-wallet/news/crypto-basis-returns-fall-below-treasuries-as-arbitrage-capital-eyes-u-s
 - Arbitraje de funding con poco capital: https://www.panaprium.com/blogs/i/delta-neutral-basis-trade-retail
