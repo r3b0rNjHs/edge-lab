@@ -87,8 +87,13 @@ def brain_versions(mem: Path, now: float) -> dict | None:
         return None
     c = sqlite3.connect(f"file:{mem}?mode=ro", uri=True, timeout=10)
     try:
-        return {str(v): n for v, n in c.execute("select fver, count(*) from opportunities where ts >= ? group by fver",
-                                                 (now - 6 * 3600,))}
+        out = {str(v): n for v, n in c.execute("select fver, count(*) from opportunities where ts >= ? group by fver",
+                                                (now - 6 * 3600,))}
+        last = c.execute("select max(ts), count(*) from opportunities").fetchone()
+        out["ultima"], out["total"] = last[0], last[1]
+        out["por_origen_24h"] = dict(c.execute("select src, count(*) from opportunities where ts >= ? group by src",
+                                               (now - 86400,)).fetchall())
+        return out
     except sqlite3.Error:
         return None
     finally:
