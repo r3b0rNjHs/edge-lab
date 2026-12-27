@@ -192,7 +192,7 @@ deriva nocturna y hora mágica, §96).
 - Grabadora en la copia: a mano cuando haga falta para el simulador (no se automatiza: ~2 GB al mes).
 - Más monedas a la vez en las micro (hoy máximo 3; poco efecto esperado).
 
-- **mm-gap-lote-doble (Claude):** simular el doble lote en las entradas con gap de Binance ≥ 10 pb (regla fijada el 27-12, §147). Si pasa: v17.
+- ~~mm-gap-lote-doble~~ (§148, no pasa: la t baja). Queda abierto: el gap como aviso para no cerrar con pérdida, y mirarlo con la grabadora Binance-OKX en vivo.
 
 ## En marcha en el laboratorio (papel, 100 $ ficticios cada una)
 

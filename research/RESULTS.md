@@ -3837,3 +3837,22 @@ tramos (cuenta aproximada: falta la simulación de verdad, que es el siguiente p
 en vivo: la grabadora Binance-OKX (ac6316b) ya lo trae al bot.
 
 Scripts: `research/mm_dinamica/fase_b.py` (`breaks`), `research/mm_binance/adelanta.py`, `research/mm_binance/ms_adelanto.py`.
+
+## 148. Doble lote cuando Binance ya se ha ido en contra (mm-gap-lote-doble) — NO PASA (27-12-2026)
+
+Regla fijada en c1864e7. Simulador `fase_b` con el último precio de Binance por segundo (`MM_BN_SEC`) y lote ×2 en el lado con gap
+a 10 s ≥ 10 pb (`MM_GAP_DOUBLE=10`), la v16 con 0,3 s, en los cuatro tramos. La base se ha vuelto a simular con el arreglo de los
+cambios de contrato (casi igual que antes: suma de capital final +32,57 $ frente a +32,74 $).
+
+| | t días | días + | peor día | caída | capital final ago-sep · oct-nov · dic · jun-jul | suma |
+|---|---|---|---|---|---|---|
+| v16 con 0,3 s | +3,36 | 95 % | −2,59 | −5,12 | +17,33 · +21,12 · +0,04 · −5,92 | +32,57 |
+| ídem con doble lote por gap | +3,24 | 95 % | −2,59 | −5,12 | +17,60 · +22,67 · −2,77 · −5,49 | +32,02 |
+
+El capital final sube en tres de los cuatro tramos y el peor día no cambia, pero **la t baja** y diciembre empeora 2,8 $: no pasa. La
+cuenta aproximada de §147 (+8,7 $) era demasiado optimista: con el lote doble cambia el reparto del capital entre monedas y algunas
+entradas dobles caen en días malos de diciembre. Las entradas con gap siguen sin golpes, pero son pocas (unas 40 por fase y tramo) y
+ganan poco por operación: doblarlas apenas mueve el total.
+
+Otros usos que quedan abiertos (regla del usuario: no dar nada por descartado): el gap como aviso para *no cerrar* con pérdida una
+posición que Binance ya está devolviendo, y volver a mirarlo con la grabadora Binance-OKX en vivo (ac6316b), con el precio real en ms.

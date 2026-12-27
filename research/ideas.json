@@ -2182,10 +2182,10 @@
   {
    "id": "mm-gap-lote-doble",
    "fecha": "2026-12-27",
-   "estado": "pendiente",
+   "estado": "probada",
    "idea": "Doble lote en las entradas de las micro con gap de Binance a 10 s ≥ 10 pb (mm-gap-tamano pasó en la bóveda).",
    "regla": "Fijada el 27-12. Simulador fase_b con el precio de Binance por segundo: la v16 con 0,3 s frente a la misma con lote doble cuando el gap ≥ 10 pb al poner la orden. Pasa si en los cuatro tramos (ago-sep, oct-nov, dic, jun-jul) la t por días sube, el peor día no empeora más de 0,5 $ y el capital final sube en al menos tres de los cuatro.",
-   "resultado": null,
+   "resultado": "§148: NO PASA. Capital final +0,27 · +1,55 · −2,81 · +0,43 $ frente a la base (sube en 3 de 4), peor día igual, pero la t baja de 3,36 a 3,24. Doblar unas 40 entradas por tramo apenas mueve el total.",
    "siguiente": "Añadir a fase_b la lectura del precio de Binance por segundo (scratchpad/bn/sec) y el tamaño doble.",
    "familia": "microtransacciones",
    "donde": "OKX perpetuos (señal: Binance)",
