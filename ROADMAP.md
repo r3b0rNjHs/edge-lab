@@ -85,7 +85,8 @@ deriva nocturna y hora mágica, §96).
 ### 1. Ahora (no espera datos)
 
 - **Mejoras de la investigación del 27-12 (`docs/mejoras_2026-12.md`, petición del usuario), por orden:** (0) ~~probar con el historial de Binance si va por delante~~ hecho, no pasa (§143): con datos por segundo no se
-  ve, y más de la mitad de las operaciones son en monedas sin Binance; **por eso la latencia (2) pasa a ser lo primero**; (1) grabar cada segundo el precio de
+  ve, y más de la mitad de las operaciones son en monedas sin Binance; (2) ~~latencia en el simulador~~ hecho (§144): la v16 aguanta 0,3 s (t 3,50), pero diciembre queda casi a cero; desde ahora
+  todo se compara con 0,3 s; falta medir el ping real del VPS a OKX (usuario, un comando); (1) grabar cada segundo el precio de
   Binance de las monedas del escáner: según la literatura, las micro solo ganan con una señal externa (Claude lo prepara, el usuario despliega);
   (2) latencia en el simulador y repetir la v16 con ella (Claude); (3) pruebas por familia y Sharpe deflactado en el auditor, y una «bóveda»
   de datos que se usa una sola vez (Claude); (4) un verificador fijo que intente romper cada resultado (Claude); (5) `mm-vpin`, cortacircuitos

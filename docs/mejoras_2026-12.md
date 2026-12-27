@@ -152,6 +152,9 @@ documento (Binance va por delante) **con agosto-diciembre**, hoy mismo, en lugar
   mejor, no peor. Más de la mitad de nuestras operaciones son en monedas que Binance no tiene. El adelanto del estudio es de milisegundos.
   Consecuencia: **la latencia (punto 2) pasa a ser lo primero**, y grabar Binance solo tiene sentido en milisegundos.
 
+- **Punto 2, latencia (§144): la v16 sigue en pie** con 0,3 s (t 3,50; capital final +17,33, +21,27 y +0,07 $). Diciembre queda casi a
+  cero; con 1 s, −3,15 $. Desde ahora las micro se comparan con 0,3 s.
+
 ## Orden recomendado
 
 1. **Probar ya con el historial de Binance (operaciones públicas) si su precio va por delante del de OKX en nuestros golpes** (punto 7). En paralelo, grabar Binance en vivo (punto 1) para tener también su mejor precio.

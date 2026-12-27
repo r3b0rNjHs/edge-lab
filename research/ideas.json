@@ -2137,12 +2137,11 @@
    "familia": "microtransacciones",
    "donde": "simulador",
    "fecha": "2026-12-27",
-   "resultado": null,
+   "resultado": "Sigue en pie (§144, 27-12): con 0,3 s, t 3,50 y capital final +17,33 · +21,27 · +0,07 $ (sin latencia +18,26 · +17,70 · +4,25). Diciembre queda casi a cero; con 1 s, −3,15 $. Desde ahora las micro se comparan con MM_LATENCY=0.3.",
    "origen": "Claude, 27-12 (docs/mejoras_2026-12.md, punto 2; hftbacktest modela la latencia y nosotros no)",
-   "estado": "probando",
+   "estado": "probada",
    "idea": "Repetir la v16 (y la v14 de referencia) con 0,3 s de latencia: las órdenes nuevas tardan 0,3 s en valer y las que se retiran o se mueven siguen vivas 0,3 s más.",
-   "regla": "Fijada el 27-12 antes de simular. Variante v16 (MM_MAX_HOLD=604800, MM_STOP_BP=4000, MM_SIZING=cap) con MM_LATENCY=0.3, en los tres tramos, media de las 4 fases. La v16 SIGUE EN PIE si el capital final es > 0 en los tres tramos y la t por días de los tres juntos es ≥ 2. Si no, se avisa al usuario de que la ventaja depende de cancelar al instante. Informativo: la misma con 1,0 s.",
-   "siguiente": "Claude, 27-12: simular."
+   "regla": "Fijada el 27-12 antes de simular. Variante v16 (MM_MAX_HOLD=604800, MM_STOP_BP=4000, MM_SIZING=cap) con MM_LATENCY=0.3, en los tres tramos, media de las 4 fases. La v16 SIGUE EN PIE si el capital final es > 0 en los tres tramos y la t por días de los tres juntos es ≥ 2. Si no, se avisa al usuario de que la ventaja depende de cancelar al instante. Informativo: la misma con 1,0 s."
   }
  ]
 }

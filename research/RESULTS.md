@@ -3738,3 +3738,23 @@ movían igual (gap cercano a 0): son movimientos de toda la moneda, no cotizacio
 el precio de antes, no hacia Binance; no se convierte en regla porque se vio mirando. (2) ¿Dato o señal? Binance sigue siendo útil, pero en
 milisegundos y solo para las monedas que tiene. (3) ¿Poco en euros? No aplica. (4) ¿Cambia con el tiempo? Con grabación en milisegundos en
 el VPS se podría repetir: queda apuntado.
+
+## 144. La v16 con latencia (`mm-latencia`, regla fijada en dea9858; 27-12-2026) — SIGUE EN PIE
+
+Simulador con latencia (`MM_LATENCY`, modo «tick»): una orden nueva vale a partir de *ahora + latencia*, y la que se retira o se mueve
+sigue en el libro hasta *ahora + latencia*. Si en ese rato la llenan, no quedan más órdenes ese segundo. Es lo que pasa con dinero real
+mientras la cancelación viaja al exchange. Media de las 4 fases:
+
+| v16 | $ (cerradas) | t por días | peor día | caída | capital final: ago-sep · oct-nov · dic | llenados con la orden vieja (por fase y tramo) |
+|---|---|---|---|---|---|---|
+| sin latencia | +49,23 | 3,95 | −2,54 | −2,54 | +18,26 · +17,70 · +4,25 | — |
+| **0,3 s** | +49,83 | **3,50** | −2,56 | −2,56 | **+17,33 · +21,27 · +0,07** | 25-52 |
+| 1,0 s (informativo) | +42,36 | 3,58 | −2,89 | −2,89 | +15,80 · +18,06 · −3,15 | — |
+
+**Pasa la regla:** con 0,3 s, el capital final es > 0 en los tres tramos y la t es ≥ 2. Las órdenes viejas se llenan pocas veces (una de
+cada 30 operaciones, más o menos), y no destrozan el resultado. **Pero diciembre queda casi a cero** (+0,07 $), y con 1 s pasa a −3,15 $.
+Lo que más pesa en diciembre son las posiciones aparcadas que siguen abiertas al acabar el mes.
+
+**Qué significa:** la v16 no depende de cancelar al instante, que era el miedo. Con dinero real hará falta una latencia baja (VPS cerca
+del exchange; medir el ping a OKX) y los meses malos quedarán en tablas, no en ganancia. La cifra realista es la de 0,3 s, no la de 0.
+A partir de ahora las comparaciones de las micro se hacen con `MM_LATENCY=0.3`.
