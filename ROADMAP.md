@@ -85,7 +85,7 @@ deriva nocturna y hora mágica, §96).
 ### 1. Ahora (no espera datos)
 
 - **Binance en milisegundos (`mm-ms-adelanto`, §145):** en diciembre separa los golpes (−0,21 % y 9 veces más golpes cuando Binance se ha
-  ido en contra en el último medio segundo); en octubre-noviembre no. Desempate con junio-julio (Claude, hoy). Grabadora Binance-OKX al cuarto de segundo conectada
+  ido en contra en el último medio segundo); en octubre-noviembre no. Desempate con junio-julio hecho (§147): no pasa. Grabadora Binance-OKX al cuarto de segundo conectada
   (`leadlag.py`, monedas fijas + las de las micro que tiene Binance): **falta desplegar (usuario)**; sus archivos no van a la copia, así
   que en unos días habrá que subirlos como los de la grabadora.
 - **Mejoras de la investigación del 27-12 (`docs/mejoras_2026-12.md`, petición del usuario), por orden:** (0) ~~probar con el historial de Binance si va por delante~~ hecho, no pasa (§143): con datos por segundo no se
@@ -191,6 +191,8 @@ deriva nocturna y hora mágica, §96).
 - LP con `feeGrowthInside` en una versión nueva, solo si se crean LP de rango estrecho (§89).
 - Grabadora en la copia: a mano cuando haga falta para el simulador (no se automatiza: ~2 GB al mes).
 - Más monedas a la vez en las micro (hoy máximo 3; poco efecto esperado).
+
+- **mm-gap-lote-doble (Claude):** simular el doble lote en las entradas con gap de Binance ≥ 10 pb (regla fijada el 27-12, §147). Si pasa: v17.
 
 ## En marcha en el laboratorio (papel, 100 $ ficticios cada una)
 

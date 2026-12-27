@@ -3787,3 +3787,53 @@ en que pierden todas las versiones salvo la v16.
 2. **Grabar Binance en tiempo real en el VPS** (operaciones en ms de las monedas del escáner que tiene Binance), para poder usar la puerta
    en vivo y medirla en papel. Es barato y sirve pase lo que pase.
 3. Una cuarta parte de las entradas tienen |mov| ≥ 5 pb: no es un caso raro, es algo de todos los días.
+
+## 147. La bóveda de junio-julio (10-06 a 31-07): la v16 no pasa; el gap de Binance sí (27-12-2026)
+
+Reglas fijadas antes de bajar los datos (b63e238 y 6d0b1f3). Simulador `fase_b`, media de las 4 fases. **Fallo del simulador encontrado
+aquí y arreglado (a59c0bf):** cuando OKX cambia el contrato de una moneda (MUU el 15-07: de ~760 a ~28 en un segundo), el simulador lo
+tomaba por un desplome y cerraba con pérdidas del −95 %. Ahora cierra al último precio bueno. Se ha buscado en los cinco tramos:
+junio-julio ANTHROPIC, OPENAI, KORU y MUU; ago-sep XIAOMI, ICX y KIOXIA; oct-nov SNDK y AT; dic SNXX. Solo afectaba a la v16 de
+junio-julio (MUU, −9,72 $); los resultados de los otros tramos no cambian.
+
+**mm-junio-julio, junio-julio solo:**
+
+| Variante | $ cerrado | t días | días + | peor día | caída | capital final |
+|---|---|---|---|---|---|---|
+| v13 (A0) | +13,51 | +0,70 | 74 % | −2,46 | −8,41 | **+13,43** |
+| v14 (S20) | −18,21 | −1,50 | 81 % | −8,23 | −20,69 | −20,00 |
+| v15 (CAP) | −6,34 | −1,14 | 79 % | −4,64 | −7,88 | −8,13 |
+| v16 (AP) | −6,22 | −0,86 | 86 % | −6,66 | −9,34 | −13,12 |
+| v16 con 0,3 s | +0,14 | +0,04 | 85 % | −2,59 | −5,12 | −5,92 |
+
+**La v16 NO PASA** (capital final < 0 y t < 2). Los golpes de junio-julio: LAB el 13-07 (−11 % en dos minutos) y RE el 18-06; aguantar
+más con un stop del 20-40 % los convierte en pérdidas del 20-40 %, mientras que la v13 cierra antes y luego vuelve a comprar barato (LAB
+le da +16,65 $). Al final la v16 tiene además posiciones abiertas en pérdida (por eso el capital final es peor que lo cerrado).
+
+**Los cuatro tramos juntos** (ago-sep, oct-nov, dic 1-25, jun-jul):
+
+| Variante | t días | días + | peor día | caída | capital final por tramo | suma |
+|---|---|---|---|---|---|---|
+| v13 | +0,85 | 77 % | −4,67 | −12,08 | −8,11 · +23,57 · −3,01 · +13,43 | +25,88 |
+| v14 | +1,06 | 87 % | −8,23 | −20,69 | +25,20 · +28,05 · −6,55 · −20,00 | +26,70 |
+| v15 | +1,50 | 86 % | −4,64 | −7,98 | +15,09 · +17,52 · −4,38 · −8,13 | +20,10 |
+| v16 con 0,3 s | **+3,37** | **95 %** | **−2,59** | **−5,12** | +17,33 · +21,27 · +0,07 · −5,92 | **+32,74** |
+
+Sumando todo, la v16 sigue siendo la más fiable, pero la ventaja que se veía en los tres tramos mirados **no se repite** en el que no se
+había mirado: es la misma historia de siempre (cada tramo tiene sus golpes y no sabemos cuáles vendrán).
+
+**mm-solo-binance — NO PASA.** v16 con 0,3 s en junio-julio: monedas con Binance, 501 operaciones por fase, neto +0,082 %, golpes
+0,55 %, peor día −0,0052 $ por operación; sin Binance, 214 operaciones, +0,097 %, 0,47 %, −0,0035 $. Las monedas de Binance no son
+mejores (LAB y RE están en Binance).
+
+**mm-ms-adelanto (desempate) — NO PASA.** Entradas de la v14 en junio-julio, ventana de 500 ms: marcadas (mov ≥ 5 pb) 339, neto +0,133 %,
+golpes 0,9 %; resto 1452, +0,014 %, 1,0 %. Las marcadas salen *mejor*, como en oct-nov; solo diciembre iba en contra. En dos de tres
+tramos va al revés de la regla.
+
+**mm-gap-tamano — PASA.** v16 con 0,3 s, junio-julio: entradas con gap de 10 s ≥ 10 pb: 171 (≥ 30), **0 golpes**, neto +0,176 % frente a
++0,071 % del resto. Junto con los tres tramos anteriores: 628 entradas marcadas, **ningún golpe en ninguno de los cuatro tramos**, neto de
++0,17 % a +0,23 %. Las marcadas ganan +1,39 · +4,98 · +1,06 · +1,23 $; el doble de lote en ellas sumaría unos +8,7 $ en los cuatro
+tramos (cuenta aproximada: falta la simulación de verdad, que es el siguiente paso, `mm-gap-lote-doble`). Necesita el precio de Binance
+en vivo: la grabadora Binance-OKX (ac6316b) ya lo trae al bot.
+
+Scripts: `research/mm_dinamica/fase_b.py` (`breaks`), `research/mm_binance/adelanta.py`, `research/mm_binance/ms_adelanto.py`.
