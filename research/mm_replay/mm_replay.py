@@ -92,6 +92,7 @@ class Policy:
     # tamaño
     sizing: str = "active"  # "active" (v10) · "fixed" (v4: capital·0,9/3) · "usd" (fixed_usd) · "cap" (v10 con tope 1/3)
     fixed_usd: float = 30.0
+    cap_frac: float = 1 / 3  # con sizing "cap": tope del lote como fracción de la base (mm-tope-fino, 27-12)
     lot_fraction: float = 0.9
     partial_fills: bool = True
     # comisiones y cuenta (config.py: EDGE_PERP_MAKER_FEE 0,0002 · EDGE_PERP_TAKER_FEE 0,0005; capital 100)
@@ -361,7 +362,7 @@ class Sim:
         used = sum(abs(q) * self.mid_now.get(i, 0.0) for i, q in self.pos.items() if i != inst)
         lot = max(0.0, min(base / max(len(active), 1), base - used))
         if p.sizing == "cap":
-            lot = min(lot, base / 3)
+            lot = min(lot, base * p.cap_frac)
         return lot
 
     # --- bucle ----------------------------------------------------------------------------------------------------
