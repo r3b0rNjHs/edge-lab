@@ -158,7 +158,7 @@ def make_sim_class(mr):
                     if p == p and p < self.u1:
                         self._taker_close(inst, d.bid[i], d.ask[i], now, "no-vuelve")
                         return
-            if self.variant in ("B3", "B4"):
+            if self.variant in ("B3", "B4", "X1"):
                 side = "buy" if self.pos[inst] > 0 else "sell"
                 p = self._p(inst, i, side)
                 if p == p and p >= self.u3:
@@ -220,6 +220,37 @@ def contract_breaks(ds, last_mid: dict) -> dict:
     return out
 
 
+def load_despl(prefix, coins_json):
+    """mm-desplomes-mercado: modelos de desplome (abajo/arriba), sus umbrales y, si se da, qué monedas puntuar cada día."""
+    import lightgbm as lgb
+    th = json.load(open(f"{prefix}_thr.json"))
+    coins = json.load(open(coins_json)) if coins_json else None
+    return {"down": lgb.Booster(model_file=f"{prefix}_down.txt"), "up": lgb.Booster(model_file=f"{prefix}_up.txt"), "th": th, "coins": coins}
+
+
+def despl_gates(despl, data, ds, day):
+    """{inst: (peligro de compra, peligro de venta)} con el índice propio de cada moneda; 1,0 = el umbral del 0,5 % de los segundos."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "mm_golpes"))
+    import desplomes as D
+    want = despl["coins"].get(day.isoformat()) if despl["coins"] is not None else None
+    out = {}
+    for inst, d in ds.insts.items():
+        if want is not None and inst not in want:
+            continue
+        r = D.features_full(str(data / day.isoformat() / f"{inst}.npz"))
+        if r is None:
+            continue
+        _, n, M = r
+        pd_ = (despl["down"].predict(M) / despl["th"]["down"]).astype(np.float32)
+        pu_ = (despl["up"].predict(M) / despl["th"]["up"]).astype(np.float32)
+        o, L = getattr(d, "off", 0), len(d.bid)
+        a, b = np.full(L, np.nan, np.float32), np.full(L, np.nan, np.float32)
+        k = max(0, min(L, n - o))
+        a[:k], b[:k] = pd_[o:o + k], pu_[o:o + k]
+        out[inst] = (a, b)
+    return out
+
+
 def load_bn_day(bn_dir, ds, day):
     """{inst: último precio de Binance en cada segundo del día (nan si no hay en los 60 s anteriores)}."""
     out = {}
@@ -275,8 +306,9 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
         pol = replace(pol, cap_frac=float(os.environ["MM_CAP_FRAC"]))
     if os.environ.get("MM_MAKER_FEE"):  # mm-comision-equilibrio: misma v13 con otra comisión maker
         pol = replace(pol, maker_fee=float(os.environ["MM_MAKER_FEE"]))
-    if variant in ("B1", "B2", "B3", "B4"):
+    if variant in ("B1", "B2", "B3", "B4", "X1"):
         pol = replace(pol, gate_thr=u1)
+    despl = load_despl(os.environ["MM_DESPL"], os.environ.get("MM_DESPL_COINS")) if os.environ.get("MM_DESPL") else None
     se = os.environ.get("MM_SPREAD_ESTABLE")  # mm-spread-estable: "frac,segundos" (p. ej. 0.8,3600)
     if se:
         se_frac, se_w = float(se.split(",")[0]), int(se.split(",")[1])
@@ -304,10 +336,13 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
                     if s_.pos.get(inst):
                         s_._taker_close(inst, px, px, ds.t0, "cambio-contrato")
         gates = {}
-        for inst in ds.insts:
+        for inst, d_ in ds.insts.items():
             g = day_arrays(scores, inst, ds.t0, cache)
-            if g is not None:
-                gates[inst] = g
+            if g is not None:  # day_arrays va por segundo del día; el simulador mira con el índice propio de la moneda (desde d.off)
+                o_, L_ = getattr(d_, "off", 0), len(d_.bid)
+                gates[inst] = (g[0][o_:o_ + L_], g[1][o_:o_ + L_])
+        if despl is not None:
+            gates.update(despl_gates(despl, Path(data), ds, day))
         if se:
             new_tail = {}
             for inst, d in ds.insts.items():
