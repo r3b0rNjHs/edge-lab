@@ -2108,6 +2108,18 @@
    "idea": "No abrir en una moneda si en los 5 minutos anteriores ha habido una liquidación forzada del mismo lado en que entraríamos (liquidan largos y nosotros compraríamos, o al revés). Es una señal de segundos-minutos, como pidió el usuario, y solo existe en la grabadora.",
    "regla": "Fijada el 27-12. En la exploración (v13 simulada, 14-25 dic, 2.366 operaciones): 74 operaciones con liquidación del mismo lado en 5 min, 6,8 % de golpes (< −2 %) frente al 2,1 % sin ella. Es poco (5 golpes) y se miró antes de fijar la regla, así que solo cuenta la prueba nueva: simulador v13 (A0) del 26-12 al 25-01, con las liquidaciones de la grabadora. Pasa si los golpes con liquidación previa del mismo lado son ≥ 2 veces más que sin ella con ≥ 8 golpes en el grupo con liquidación, y si quitar esas entradas mejora el capital final en las 4 fases. Si pasa: puerta en la v15/v16 (versión nueva).",
    "siguiente": "Esperando datos (Claude, ~27-01): historial de OKX y grabadora del 26-12 al 25-01."
+  },
+  {
+   "id": "mm-junio-julio",
+   "familia": "microtransacciones",
+   "donde": "OKX perpetuos",
+   "fecha": "2026-12-27",
+   "resultado": null,
+   "origen": "Claude, 27-12 (el historial del libro de OKX empieza el 10-06-2026 y junio-julio no se había usado nunca)",
+   "estado": "probando",
+   "idea": "Prueba limpia de la v14, la v15 y la v16 en un tramo que nadie ha mirado: del 10-06 al 31-07-2026.",
+   "regla": "Fijada el 27-12 antes de bajar los datos. Simulador sin tocar (fase_b, las mismas variantes: A0, S20 = v14, CAP = v15, AP = v16), media de las 4 fases, capital final. La v16 PASA si (1) el capital final es > 0, (2) la t por días es ≥ 2 y (3) el peor día y la caída máxima no son peores que los de la v14. Si no pasa, la v16 sigue en papel pero se avisa al usuario de que la ventaja del simulador no se repite fuera de los tramos mirados. Límite: el universo de monedas es el de agosto-diciembre (faltan las retiradas antes de agosto).",
+   "siguiente": "Claude, 27-12: bajar velas y libro de 10-06 a 31-07 y simular."
   }
  ]
 }
