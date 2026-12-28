@@ -2432,10 +2432,22 @@
    "origen": "Claude, 28-12-2026: de mm-rebote-direccion (§158), cuya regla medía si se toca el precio de antes y no cuánto se gana.",
    "idea": "La misma muestra de sacudones (±5 % en 60 s, cuatro tramos, decisión a los 300 s): ¿se puede prever lo que gana quien aguanta 72 h (r72, en el sentido de la vuelta)? Modelo y reglas de la literatura (solo la moneda, poco volumen, sin rebote, acción o cripto).",
    "regla": "Fijada el 28-12 antes de mirar: LightGBM de regresión sobre r72 (recortado a ±30 %), entrenado con 3 tramos y probado en el cuarto. PASA si en los 4 tramos de prueba el 20 % con más nota gana más en r72 que el 20 % con menos (y también en r24), y la diferencia juntando los 4 tramos tiene t ≥ 3. Las reglas sencillas solo se miran (media de r72 por tramo); una regla sencilla cuenta si da el mismo signo en los 4 tramos y su media juntando todo tiene t ≥ 3.",
+   "estado": "probada",
+   "resultado": "28-12 (RESULTS §158): PASA. El 20 % con más nota gana más que el 20 % con menos en r24 y r72 en los cuatro tramos. Lo que más pesa es el sentido: tras una BAJADA, quien aguanta comprado pierde −5,2 % de media en 72 h (t −6,3, los 4 tramos; más que la deriva normal de esas monedas en los 4); tras una SUBIDA, quien aguanta en corto gana +4,5 % (t +4,6). Dentro de cada sentido el modelo también ordena (7 de 8 casos). Las reglas de la literatura (solo la moneda, poco volumen) no salen.",
+   "donde": "research/mm_golpes/rebote.py (gain)",
+   "siguiente": "Sigue en mm-cortar-largos-sacudon (simulador con la v16)."
+  },
+  {
+   "id": "mm-cortar-largos-sacudon",
+   "fecha": "2026-12-28",
+   "familia": "microtransacciones",
+   "origen": "Claude, 28-12-2026, de mm-rebote-ganancia (§158): tras una bajada brusca el precio sigue cayendo de media; tras una subida brusca, se desinfla.",
+   "idea": "La v16 cerrando lo comprado tras una bajada brusca: si estamos comprados y el precio medio cae ≥ 5 % desde el máximo de los 60 s anteriores, se cierra a mercado 300 s después. Los cortos tras una subida se aguantan como en la v16.",
+   "regla": "Fijada el 28-12 antes de simular: una sola variante (5 %, 60 s, 300 s, solo largos). Simulador fijo (fase_b, A0 con MM_LATENCY=0.3 MM_MAX_HOLD=604800 MM_STOP_BP=4000 MM_SIZING=cap) más MM_SHOCK_CUT_LONG=1, en los cuatro tramos contra la misma v16. Juez: research/verificar.py. GANA → v23 en papel; EMPATA → v23 en papel; PIERDE → se apunta con las cuatro preguntas.",
    "estado": "probando",
    "resultado": "",
-   "donde": "research/mm_golpes/rebote.py (gain)",
-   "siguiente": "Por hacer (Claude, 28-12)."
+   "donde": "research/mm_replay/mm_replay.py (shock_cut_long) · research/mm_dinamica/fase_b.py (MM_SHOCK_CUT_LONG)",
+   "siguiente": "Por hacer (Claude, 28-12): simular los cuatro tramos y pasar el verificador."
   }
  ]
 }

@@ -4246,3 +4246,105 @@ A papel: no por sí solo (empate en contra de la fiabilidad); decirlo al usuario
 3. **¿Poco de verdad?** Con 100 $ la diferencia es de céntimos por día; lo que importa es que no mejora la fiabilidad.
 4. **¿Cambia con el tiempo?** Con un tramo de enero y la grabadora en vivo (libro de 5 niveles), repetir con una variante que pare solo
    el **lado** de las aparcadas (no abrir más cortos si hay cortos aparcados).
+
+
+## 158. ¿Hacia dónde va el precio tras un sacudón? (mm-rebote-direccion y mm-rebote-ganancia, 28-12-2026, petición del usuario)
+
+**Por qué:** la v16 pierde cuando lo aparcado no vuelve (§156), y hasta ahora la dirección se acertaba el 52 %. Tres investigaciones en
+internet (`docs/direccion_aparcadas.md`) coinciden en que no todos los sacudones son iguales. En vez de nuestros pocos golpes, se usan
+todos los sacudones del mercado: el precio medio se mueve ≥ 5 % en 60 s (`research/mm_golpes/rebote.py`). Son 4.607 episodios con 72 h
+de datos limpios detrás: jun-jul 1.099, ago-sep 1.449, oct-nov 1.208 y dic 851. Se decide 5 minutos después, con lo que se sabe en ese
+momento. Cada tramo se prueba con un modelo entrenado en los otros tres.
+
+**A. ¿Vuelve al precio de antes en 72 h? (mm-rebote-direccion)** La regla fijada dice PASA, pero **no se sostiene**:
+```
+episodios por tramo: {'jj': (1099, '85% vuelven'), 'sep': (1449, '76% vuelven'), 'on': (1208, '79% vuelven'), 'dic': (851, '80% vuelven')}
+  precio al azar con la misma volatilidad: AUC 0.685
+  r1h: media hacia la vuelta, 20 % más alto +0.84 % · 20 % más bajo +0.17 % · todos +0.33 % (mediana +0.46 %)
+  r24: media hacia la vuelta, 20 % más alto +5.56 % · 20 % más bajo -1.03 % · todos +0.57 % (mediana +0.00 %)
+  r72: media hacia la vuelta, 20 % más alto +9.75 % · 20 % más bajo -2.46 % · todos +0.54 % (mediana -0.37 %)
+prueba jj: AUC 0.743 · vuelven: 20 % más alto 98%, 20 % más bajo 68% (diferencia +30 puntos) · pasa · lo que más pesa: rebound, size, vol24h, trend24h, trend6h, mkt5
+  precio al azar con la misma volatilidad: AUC 0.800
+  r1h: media hacia la vuelta, 20 % más alto +0.64 % · 20 % más bajo -0.69 % · todos +0.19 % (mediana +0.19 %)
+  r24: media hacia la vuelta, 20 % más alto -0.82 % · 20 % más bajo +0.23 % · todos -0.16 % (mediana -0.57 %)
+  r72: media hacia la vuelta, 20 % más alto -2.78 % · 20 % más bajo -4.10 % · todos -1.70 % (mediana +0.01 %)
+prueba sep: AUC 0.796 · vuelven: 20 % más alto 96%, 20 % más bajo 43% (diferencia +53 puntos) · pasa · lo que más pesa: rebound, size, surge, vol24h, vol1h, trend24h
+  precio al azar con la misma volatilidad: AUC 0.749
+  r1h: media hacia la vuelta, 20 % más alto +0.37 % · 20 % más bajo +0.01 % · todos +0.13 % (mediana +0.15 %)
+  r24: media hacia la vuelta, 20 % más alto -4.31 % · 20 % más bajo +0.16 % · todos -0.82 % (mediana -0.45 %)
+  r72: media hacia la vuelta, 20 % más alto -3.28 % · 20 % más bajo +0.57 % · todos -0.82 % (mediana -1.10 %)
+prueba on: AUC 0.778 · vuelven: 20 % más alto 98%, 20 % más bajo 52% (diferencia +46 puntos) · pasa · lo que más pesa: rebound, size, vol24h, spread_x, mkt24, trend24h
+  precio al azar con la misma volatilidad: AUC 0.720
+  r1h: media hacia la vuelta, 20 % más alto +2.51 % · 20 % más bajo -1.99 % · todos +0.18 % (mediana -0.15 %)
+  r24: media hacia la vuelta, 20 % más alto +4.38 % · 20 % más bajo -2.40 % · todos +0.35 % (mediana +0.50 %)
+  r72: media hacia la vuelta, 20 % más alto +4.54 % · 20 % más bajo -3.27 % · todos +0.19 % (mediana +0.62 %)
+prueba dic: AUC 0.722 · vuelven: 20 % más alto 96%, 20 % más bajo 60% (diferencia +36 puntos) · pasa · lo que más pesa: rebound, size, vol24h, mkt24, trend24h, trend6h
+VEREDICTO: PASA
+
+Reglas sencillas (tasa de vuelta en 72 h por tramo, entre paréntesis cuántos):
+```
+Un precio que se moviera al azar con la misma volatilidad da casi el mismo AUC: el modelo aprendió sobre todo que lo que ya está cerca
+de su precio de antes lo toca más. Y lo que gana quien aguanta no se ordena igual en los cuatro tramos. La regla estaba mal elegida:
+medía «toca el precio», no «cuánto se gana». En general, el 80 % de los sacudones vuelve en 72 h, pero eso no dice nada de si compensa
+aguantar.
+
+**B. ¿Cuánto gana quien aguanta 72 h? (mm-rebote-ganancia, regla nueva fijada antes de mirar)** — **PASA**:
+```
+prueba jj: r24: 20 % más alto +9.66 % · 20 % más bajo -7.99 % · r72: 20 % más alto +17.17 % · 20 % más bajo -17.63 % · bien · lo que más pesa: dir, vol24h, trend24h, liq, mkt24
+prueba sep: r24: 20 % más alto +3.31 % · 20 % más bajo -3.73 % · r72: 20 % más alto +6.03 % · 20 % más bajo -9.45 % · bien · lo que más pesa: dir, vol24h, mkt24, top5, liq
+prueba on: r24: 20 % más alto +4.89 % · 20 % más bajo -2.13 % · r72: 20 % más alto +8.69 % · 20 % más bajo -8.17 % · bien · lo que más pesa: dir, vol24h, liq, mkt24, top5
+prueba dic: r24: 20 % más alto +3.14 % · 20 % más bajo -2.17 % · r72: 20 % más alto +4.53 % · 20 % más bajo -7.12 % · bien · lo que más pesa: dir, vol24h, mkt24, trend24h, liq
+VEREDICTO: PASA
+
+Reglas sencillas: lo que gana quien aguanta 72 h (media por tramo; cuenta si el signo es el mismo en los 4 y t ≥ 3 con todo junto):
+  todos: jj +0.5 % · sep -1.7 % · on -0.8 % · dic +0.2 % · todo junto -0.59 % (t -0.9, 4607)
+  bajadas: jj -8.8 % · sep -3.2 % · on -4.8 % · dic -4.3 % · todo junto -5.19 % (t -6.3, 2417)  ← cuenta
+  subidas: jj +11.2 % · sep +0.1 % · on +3.3 % · dic +5.1 % · todo junto +4.50 % (t +4.6, 2190)  ← cuenta
+  acciones: jj -1.2 % · sep +0.4 % · on +0.5 % · dic -3.1 % · todo junto -0.19 % (t -0.2, 232)
+  cripto: jj +0.6 % · sep -1.8 % · on -0.9 % · dic +0.3 % · todo junto -0.61 % (t -0.9, 4375)
+  todo el mercado a la vez (mkt5 ≥ 0,5 %): jj +6.5 % · sep +0.8 % · on +2.5 % · dic +6.0 % · todo junto +3.34 % (t +2.4, 315)
+  solo la moneda (|mkt5| < 0,2 %): jj +0.3 % · sep -1.9 % · on -2.0 % · dic -0.2 % · todo junto -1.06 % (t -1.4, 3624)
+  ya rebotó ≥ 50 %: jj +2.0 % · sep -0.1 % · on -2.1 % · dic +2.8 % · todo junto +0.35 % (t +0.3, 1534)
+  no rebotó (< 10 %): jj +1.6 % · sep -2.2 % · on -3.6 % · dic -2.9 % · todo junto -1.91 % (t -1.0, 640)
+  volumen ≥ 20 × lo normal: jj +0.7 % · sep -0.5 % · on -2.9 % · dic +0.3 % · todo junto -0.87 % (t -1.0, 1589)
+  volumen < 3 × lo normal: jj -1.3 % · sep +6.2 % · on +5.9 % · dic -0.0 % · todo junto +2.55 % (t +1.2, 680)
+  moneda de poco volumen (liq < mediana): jj +0.4 % · sep -2.7 % · on -1.1 % · dic +0.4 % · todo junto -1.07 % (t -1.0, 2299)
+  moneda de mucho volumen (liq ≥ mediana): jj +0.8 % · sep -0.7 % · on -0.4 % · dic -0.1 % · todo junto -0.08 % (t -0.1, 2299)
+  solo la moneda y poco volumen: jj +0.3 % · sep -3.6 % · on -3.1 % · dic +0.1 % · todo junto -2.08 % (t -1.6, 1700)
+  ya venía en ese sentido 24 h (≥ 10 %): jj -4.9 % · sep -6.5 % · on +3.4 % · dic +6.0 % · todo junto -1.15 % (t -0.8, 1168)
+  venía al revés 24 h (≥ 10 %): jj +4.9 % · sep +0.7 % · on +0.2 % · dic -5.4 % · todo junto +0.50 % (t +0.4, 1465)
+  sacudón grande (≥ 15 %): jj +3.7 % · sep +2.5 % · on +1.0 % · dic +3.2 % · todo junto +2.52 % (t +1.4, 460)
+  otro sacudón en 24 h (prev24 ≥ 1): jj +0.6 % · sep -1.7 % · on -0.2 % · dic -1.3 % · todo junto -0.68 % (t -0.8, 3242)
+  muchas monedas a la vez (crowd ≥ 5): jj +22.2 % · sep -0.1 % · on -1.3 % · dic +1.9 % · todo junto +0.48 % (t +0.8, 478)
+```
+r24 y r72 = cambio del precio desde la decisión, en el sentido de la vuelta (> 0 = gana quien aguanta la posición que pilló el sacudón).
+
+**Comprobación de sentido común: ¿es solo que estas monedas bajan siempre?** No. Deriva normal de 72 h de las mismas monedas en un
+momento cualquiera (el precio a las 12:00 frente al de tres días después): jun-jul −0,73 %, ago-sep +2,01 %, oct-nov −2,60 %, dic −0,80 %.
+Tras una bajada el precio cae más que eso en los cuatro tramos (−8,8 / −3,2 / −4,8 / −4,3 %: de −2,2 a −8,1 puntos de más). Tras una
+subida, se desinfla más que eso en los cuatro (de −0,7 a −10,5 puntos; en oct-nov, poco).
+
+**¿Aporta el modelo algo dentro de cada sentido?** Sí, en 7 de 8 casos (r72, modelo entrenado solo con ese sentido):
+```
+bajadas (aparcado comprado)
+  jj: 20 % más alto -7.3 % (mediana -7.8) · 20 % más bajo -22.2 % (mediana -24.8) · todos -8.8 % · peor 20 % en el más alto -26.5 %
+  sep: 20 % más alto +1.3 % (mediana +0.5) · 20 % más bajo -12.1 % (mediana -19.0) · todos -3.2 % · peor 20 % en el más alto -12.0 %
+  on: 20 % más alto -2.1 % (mediana -5.2) · 20 % más bajo -15.7 % (mediana -20.4) · todos -4.8 % · peor 20 % en el más alto -19.9 %
+  dic: 20 % más alto -2.6 % (mediana -2.4) · 20 % más bajo -4.4 % (mediana -8.7) · todos -4.3 % · peor 20 % en el más alto -23.2 %
+subidas (aparcado en corto)
+  jj: 20 % más alto +23.1 % (mediana +24.3) · 20 % más bajo +3.9 % (mediana +7.7) · todos +11.2 % · peor 20 % en el más alto -0.3 %
+  sep: 20 % más alto +10.3 % (mediana +18.6) · 20 % más bajo -11.0 % (mediana -0.2) · todos +0.1 % · peor 20 % en el más alto -1.2 %
+  on: 20 % más alto +11.5 % (mediana +14.9) · 20 % más bajo -4.9 % (mediana +2.9) · todos +3.3 % · peor 20 % en el más alto -8.9 %
+  dic: 20 % más alto +5.9 % (mediana +9.4) · 20 % más bajo +6.9 % (mediana +4.6) · todos +5.1 % · peor 20 % en el más alto -27.2 %
+```
+
+**Antes de contar el resultado:**
+1. **¿Gana, empata o pierde?** Gana la regla nueva, en los cuatro tramos. La parte A no cuenta (fallo de la regla, no del mercado).
+2. **¿Sentido común?** Sí, y coincide con la literatura: las subidas bruscas de monedas pequeñas se desinflan (pump), y las bajadas
+   bruscas siguen (Springer 2024: el salto sigue el mismo día; Lee y Wang 2024). Lo que no sale es la regla «solo la moneda y poco
+   volumen revierte» (Bianchi 2022), medida a 1 día en carteras: con estos sacudones de 60 s da lo contrario o nada.
+3. **¿Cuántos casos?** Miles (2.417 bajadas y 2.190 subidas). Pero las medias las mueven las colas (las peores bajadas, −20 a −25 %).
+4. **Escéptico:** «son sacudones del mercado, no nuestras posiciones: nuestro golpe medio llega horas después de entrar, no en 60 s».
+   Es la duda principal. Se responde simulando la regla en la v16 (mm-cortar-largos-sacudon).
+5. **¿Qué haría falta?** Ver si en la v16 cerrar los largos tras una bajada brusca mejora el resultado y la fiabilidad con el verificador.
+   Si pasa, usar el modelo (no solo el sentido) para decidir qué largos cerrar y qué cortos aguantar.

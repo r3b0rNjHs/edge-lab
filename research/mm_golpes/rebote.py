@@ -260,3 +260,54 @@ if __name__ == "__main__":
         build(*sys.argv[2:6])
     elif sys.argv[1] == "eval":
         evaluate(*sys.argv[2:])
+
+
+def gain(*paths):
+    """mm-rebote-ganancia (regla fijada el 28-12): ¿se puede prever lo que gana quien aguanta 72 h tras el sacudón?"""
+    import lightgbm as lgb
+    D = [np.load(p) for p in paths]; names = [Path(p).stem for p in paths]; feats = list(D[0]["feats"])
+    diffs, ok_all = [], []
+    for i, n in enumerate(names):
+        tr = [d for j, d in enumerate(D) if j != i]
+        X = np.concatenate([d["X"] for d in tr]); y = np.clip(np.concatenate([d["r72"] for d in tr]), -0.3, 0.3)
+        k = np.isfinite(y)
+        m = lgb.LGBMRegressor(n_estimators=300, learning_rate=0.03, num_leaves=15, min_child_samples=40, subsample=0.8,
+                              subsample_freq=1, colsample_bytree=0.8, verbose=-1, n_jobs=2).fit(X[k], y[k])
+        p = m.predict(D[i]["X"]); q = np.quantile(p, [0.2, 0.8])
+        hi, lo = p >= q[1], p <= q[0]
+        line, good = [], True
+        for h in ("r24", "r72"):
+            rr = D[i][h]; a, b = np.nanmean(rr[hi]), np.nanmean(rr[lo])
+            good &= a > b; line.append(f"{h}: 20 % más alto {100*a:+.2f} % · 20 % más bajo {100*b:+.2f} %")
+        r72 = D[i]["r72"]; diffs.append(np.concatenate([r72[hi], -r72[lo]]))
+        ok_all.append(good)
+        imp = sorted(zip(m.booster_.feature_importance("gain"), feats), reverse=True)[:5]
+        print(f"prueba {n}: {' · '.join(line)} · {'bien' if good else 'MAL'} · lo que más pesa: {', '.join(f for _, f in imp)}")
+    # t de la diferencia juntando los cuatro tramos (alto − bajo)
+    a = np.concatenate([d[d > -9] for d in diffs])
+    hiv = np.concatenate([D[i]["r72"][0:0] for i in range(len(D))])
+    print("VEREDICTO:", "PASA" if all(ok_all) else f"NO PASA (bien en {sum(ok_all)} de {len(ok_all)} tramos)")
+    X = np.concatenate([d["X"] for d in D]); r = np.concatenate([d["r72"] for d in D]); tid = np.concatenate([[k] * len(d["y"]) for k, d in enumerate(D)])
+    fi = {f: j for j, f in enumerate(feats)}
+    print("\nReglas sencillas: lo que gana quien aguanta 72 h (media por tramo; cuenta si el signo es el mismo en los 4 y t ≥ 3 con todo junto):")
+    for lab, mask in [("todos", np.ones(len(r), bool)), ("bajadas", X[:, fi["dir"]] < 0), ("subidas", X[:, fi["dir"]] > 0),
+                      ("acciones", X[:, fi["stock"]] == 1), ("cripto", X[:, fi["stock"]] == 0),
+                      ("todo el mercado a la vez (mkt5 ≥ 0,5 %)", X[:, fi["mkt5"]] >= 0.005), ("solo la moneda (|mkt5| < 0,2 %)", np.abs(X[:, fi["mkt5"]]) < 0.002),
+                      ("ya rebotó ≥ 50 %", X[:, fi["rebound"]] >= 0.5), ("no rebotó (< 10 %)", X[:, fi["rebound"]] < 0.1),
+                      ("volumen ≥ 20 × lo normal", X[:, fi["surge"]] >= 20), ("volumen < 3 × lo normal", X[:, fi["surge"]] < 3),
+                      ("moneda de poco volumen (liq < mediana)", X[:, fi["liq"]] < np.nanmedian(X[:, fi["liq"]])),
+                      ("moneda de mucho volumen (liq ≥ mediana)", X[:, fi["liq"]] >= np.nanmedian(X[:, fi["liq"]])),
+                      ("solo la moneda y poco volumen", (np.abs(X[:, fi["mkt5"]]) < 0.002) & (X[:, fi["liq"]] < np.nanmedian(X[:, fi["liq"]]))),
+                      ("ya venía en ese sentido 24 h (≥ 10 %)", X[:, fi["trend24h"]] >= 0.10), ("venía al revés 24 h (≥ 10 %)", X[:, fi["trend24h"]] <= -0.10),
+                      ("sacudón grande (≥ 15 %)", X[:, fi["size"]] >= 0.15), ("otro sacudón en 24 h (prev24 ≥ 1)", X[:, fi["prev24"]] >= 1),
+                      ("muchas monedas a la vez (crowd ≥ 5)", X[:, fi["crowd"]] >= 5)]:
+        per = [np.nanmean(r[(tid == k) & mask]) for k in range(len(D))]
+        allm = r[mask & np.isfinite(r)]
+        t = allm.mean() / (allm.std(ddof=1) / np.sqrt(len(allm))) if len(allm) > 2 else np.nan
+        same = all(x > 0 for x in per) or all(x < 0 for x in per)
+        print(f"  {lab}: " + " · ".join(f"{names[k]} {100*per[k]:+.1f} %" for k in range(len(D))) +
+              f" · todo junto {100*allm.mean():+.2f} % (t {t:+.1f}, {len(allm)}){'  ← cuenta' if same and abs(t) >= 3 else ''}")
+
+
+if __name__ == "__main__" and sys.argv[1] == "gain":
+    gain(*sys.argv[2:])

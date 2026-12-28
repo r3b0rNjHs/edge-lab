@@ -46,6 +46,7 @@ class Policy:
     name: str = "v10"
     # escáner (SpreadScanner)
     min_inner_bp: float = 12.0
+    shock_cut_long: bool = False  # mm-cortar-largos-sacudon: comprado y el precio cae ≥ 5 % en 60 s → cerrar a los 300 s
     max_parked: int = 0  # mm-tope-aparcado: > 0 = no abrir nada nuevo con ≥ max_parked posiciones a ≥ parked_bp en contra
     parked_bp: float = 200.0
     max_inner_bp: float = 1e9  # NUEVO: no cotiza si el spread interior es mayor (libros rotos)
@@ -608,6 +609,15 @@ class Sim:
             lo_px, hi_px = bid, ask
         adverse = (lo_px < inv["entry_px"] * (1 - p.stop_bp / 1e4) if pos > 0
                    else hi_px > inv["entry_px"] * (1 + p.stop_bp / 1e4))
+        if p.shock_cut_long and pos > 0:
+            if "shock_t" not in inv:
+                lo = max(0, i - 60)
+                mx = np.nanmax((d.bid[lo:i + 1] + d.ask[lo:i + 1]) / 2)
+                if mx > 0 and (bid + ask) / 2 / mx - 1 <= -0.05:
+                    inv["shock_t"] = now
+            elif now >= inv["shock_t"] + 300:
+                self._taker_close(inst, bid, ask, now, "sacudon")
+                return
         if held > p.max_hold_secs or adverse or self.halted:
             self._taker_close(inst, bid, ask, now, "stop" if adverse else ("halt" if self.halted else "timeout"))
             return
