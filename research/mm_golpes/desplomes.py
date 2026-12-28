@@ -17,9 +17,11 @@ from pathlib import Path
 import numpy as np
 from scipy.ndimage import maximum_filter1d, minimum_filter1d
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from edge_lab.brain.features import CRASH_FEATS, crash_features  # noqa: E402
+
 H, MOVE, NEG_EVERY, HIST = 60, 0.05, 300, 300
-FEATS = ["r1", "r5", "r10", "r30", "r60", "r300", "dd60", "du60", "spread", "imb", "flow10", "flow60", "cnt10", "cnt60",
-         "vol60", "vol300", "hour"]
+FEATS = list(CRASH_FEATS)
 
 
 def _roll_sum(x, w):
@@ -94,28 +96,7 @@ def features_full(path: str, labels: bool = False):
     flow = np.bincount(sec[m], weights=usd * sgn, minlength=n)[:n]
     vol_usd = np.bincount(sec[m], weights=usd, minlength=n)[:n]
     cnt = np.bincount(sec[m], minlength=n)[:n].astype(np.float64)
-    vol_h = _roll_sum(vol_usd, 3600) / 3600
-    cnt_h = _roll_sum(cnt, 3600) / 3600
-    vol_h = np.where(np.isfinite(vol_h), vol_h, np.cumsum(vol_usd) / (np.arange(n) + 1))
-    cnt_h = np.where(np.isfinite(cnt_h), cnt_h, np.cumsum(cnt) / (np.arange(n) + 1))
-    r1s = np.concatenate([[0.0], np.diff(lm)])
-    F = {}
-    for w in (1, 5, 10, 30, 60, 300):
-        a = np.full(n, np.nan)
-        a[w:] = (lm[w:] - lm[:-w]) * 1e4
-        F[f"r{w}"] = a
-    F["dd60"] = (mid / _past_max(mid, H) - 1) * 1e4
-    F["du60"] = (mid / _past_min(mid, H) - 1) * 1e4
-    F["spread"] = np.where(ok[idx], (ask[idx] - bid[idx]) / mid * 1e4, np.nan)
-    F["imb"] = bsz / np.maximum(bsz + asz, 1e-12)
-    F["flow10"] = _roll_sum(flow, 10) / np.maximum(vol_h * 10, 1e-9)
-    F["flow60"] = _roll_sum(flow, 60) / np.maximum(vol_h * 60, 1e-9)
-    F["cnt10"] = _roll_sum(cnt, 10) / np.maximum(cnt_h * 10, 1e-9)
-    F["cnt60"] = _roll_sum(cnt, 60) / np.maximum(cnt_h * 60, 1e-9)
-    F["vol60"] = np.sqrt(np.maximum(_roll_sum(r1s ** 2, 60) / 60, 0)) * 1e4
-    F["vol300"] = np.sqrt(np.maximum(_roll_sum(r1s ** 2, 300) / 300, 0)) * 1e4
-    F["hour"] = ((t0 + np.arange(n)) % 86400) / 3600.0
-    M = np.stack([F[k] for k in FEATS], 1).astype(np.float32)
+    M = crash_features(mid, bid[idx], ask[idx], ok[idx], bsz, asz, flow, vol_usd, cnt, t0)  # edge_lab/brain/features.py
     return (t0, n, M, y_down, y_up) if labels else (t0, n, M)
 
 

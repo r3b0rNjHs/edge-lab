@@ -40,6 +40,7 @@ META = {
     "market_maker_v13": ("OKX perpetuos", 100, "Experimento (v10 con spread según la volatilidad, idea mm-sim-historia)"),
     "market_maker_v14": ("OKX perpetuos", 100, "Experimento (la v13 aguantando hasta 24 h con stop al 20 %, idea mm-esperar-empate)"),
     "market_maker_v15": ("OKX perpetuos", 100, "Experimento (la v14 con tope de 1/3 del capital por moneda, idea mm-tope-tamano)"),
+    "market_maker_v18": ("OKX perpetuos", 100, "Experimento (la v16 con la puerta de desplomes: no entra si el modelo ve venir un desplome en el próximo minuto; idea mm-v18-puerta-desplomes, empate a favor de la fiabilidad en el simulador)"),
     "market_maker_v17": ("OKX perpetuos", 100, "Experimento (la v16 con lote doble cuando Binance ya se ha ido en contra, idea mm-gap-lote-doble; empate en el simulador, a papel por decisión del usuario)"),
     "market_maker_v16": ("OKX perpetuos", 100, "Experimento (la v15 aparcando el golpe hasta 7 días con stop al 40 %, idea mm-aparcar)"),
     "market_maker_v13_hl": ("Hyperliquid perpetuos", 100, "Experimento (la v13 en Hyperliquid, ideas mm-hyperliquid y mm-v13-papel)"),

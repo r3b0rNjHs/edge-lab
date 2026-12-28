@@ -322,3 +322,56 @@ def snapshot(t1: int, inst: str, side: int, bars: Bars, btc: Bars | None, micro:
     f.update(context_features(t1, coin_of(inst), side, inst, ctx))
     f = signed(f, side)
     return derive(f, spread or np.nan)
+
+
+# ---- Desplomes (mm-desplomes-mercado, RESULTS §149; 28-12-2026) ------------------------------------------------------------------
+# Las MISMAS variables para el historial (research/mm_golpes/desplomes.py) y para el bot en vivo (la v18). Un valor por segundo, solo
+# con segundos anteriores o iguales a cada t. Entradas ya rellenadas hacia delante (el segundo sin dato repite el último).
+CRASH_FEATS = ("r1", "r5", "r10", "r30", "r60", "r300", "dd60", "du60", "spread", "imb", "flow10", "flow60", "cnt10", "cnt60",
+               "vol60", "vol300", "hour")
+CRASH_HIST = 300  # segundos de historia mínimos para que las variables valgan
+
+
+def _csum_roll(x: np.ndarray, w: int) -> np.ndarray:
+    c = np.concatenate([[0.0], np.cumsum(x)])
+    out = np.full(len(x), np.nan)
+    if len(x) >= w:
+        out[w - 1:] = c[w:] - c[:-w]
+    return out
+
+
+def _past_ext(x: np.ndarray, w: int, fn) -> np.ndarray:
+    """Máximo o mínimo de [t−w+1, t]; los primeros w−1 segundos con lo que haya."""
+    from numpy.lib.stride_tricks import sliding_window_view
+    pad = np.concatenate([np.full(w - 1, x[0]), x])
+    return fn(sliding_window_view(pad, w), axis=1)
+
+
+def crash_features(mid, bid, ask, ok, bsz, asz, flow, vol_usd, cnt, t0: int) -> np.ndarray:
+    """Matriz (n, len(CRASH_FEATS)) en float32. mid/bid/ask/bsz/asz rellenados hacia delante; ok = había libro de verdad en ese
+    segundo; flow/vol_usd/cnt = flujo firmado en $, volumen en $ y número de operaciones de cada segundo."""
+    n = len(mid)
+    lm = np.log(mid)
+    vol_h = _csum_roll(vol_usd, 3600) / 3600
+    cnt_h = _csum_roll(cnt, 3600) / 3600
+    vol_h = np.where(np.isfinite(vol_h), vol_h, np.cumsum(vol_usd) / (np.arange(n) + 1))
+    cnt_h = np.where(np.isfinite(cnt_h), cnt_h, np.cumsum(cnt) / (np.arange(n) + 1))
+    r1s = np.concatenate([[0.0], np.diff(lm)])
+    F = {}
+    for w in (1, 5, 10, 30, 60, 300):
+        a = np.full(n, np.nan)
+        if n > w:
+            a[w:] = (lm[w:] - lm[:-w]) * 1e4
+        F[f"r{w}"] = a
+    F["dd60"] = (mid / _past_ext(mid, 60, np.max) - 1) * 1e4
+    F["du60"] = (mid / _past_ext(mid, 60, np.min) - 1) * 1e4
+    F["spread"] = np.where(ok, (ask - bid) / mid * 1e4, np.nan)
+    F["imb"] = bsz / np.maximum(bsz + asz, 1e-12)
+    F["flow10"] = _csum_roll(flow, 10) / np.maximum(vol_h * 10, 1e-9)
+    F["flow60"] = _csum_roll(flow, 60) / np.maximum(vol_h * 60, 1e-9)
+    F["cnt10"] = _csum_roll(cnt, 10) / np.maximum(cnt_h * 10, 1e-9)
+    F["cnt60"] = _csum_roll(cnt, 60) / np.maximum(cnt_h * 60, 1e-9)
+    F["vol60"] = np.sqrt(np.maximum(_csum_roll(r1s ** 2, 60) / 60, 0)) * 1e4
+    F["vol300"] = np.sqrt(np.maximum(_csum_roll(r1s ** 2, 300) / 300, 0)) * 1e4
+    F["hour"] = ((t0 + np.arange(n)) % 86400) / 3600.0
+    return np.stack([F[k] for k in CRASH_FEATS], 1).astype(np.float32)

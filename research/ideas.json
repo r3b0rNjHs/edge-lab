@@ -2218,14 +2218,14 @@
   {
    "id": "mm-v18-puerta-desplomes",
    "fecha": "2026-12-27",
-   "estado": "pendiente",
+   "estado": "papel",
    "familia": "microtransacciones",
    "donde": "OKX perpetuos",
    "origen": "§149: la puerta de desplomes empata con la v16 a favor de la fiabilidad (t 3,75 frente a 3,36; −6,8 $ en cuatro tramos). Los empates van a papel (usuario, 27-12).",
    "idea": "v18 = v16 que no cotiza el lado en peligro cuando el modelo de desplomes avisa (0,5 % de los segundos). Necesita las variables de desplomes.py en vivo (en brain/features.py, el único sitio de variables) y el modelo entrenado con los cinco tramos.",
-   "regla": "Por fijar al llevarlo a papel: 30 días frente a la v16 en los mismos días; sigue si la t por días no es menor y el capital no es peor en más de 2 $.",
+   "regla": "Fijada el 28-12. A los 30 días desde el despliegue, frente a la v16 en los mismos días: sigue si la t por días no es menor que la de la v16 y el capital final no es peor en más de 2 $; si además la caída máxima es menor, se propone en lugar de la v16. Se mira también cuántos segundos bloqueó (crash_block_secs) y si algún golpe de la v16 coincidió con un bloqueo.",
    "resultado": null,
-   "siguiente": "Pasar las variables a brain/features.py, entrenar con los cinco tramos y montar la v18 (Claude); que el usuario dé el sí."
+   "siguiente": "Revisión el 28-01 (Claude)."
   },
   {
    "id": "mm-desplomes-datos-nuevos",

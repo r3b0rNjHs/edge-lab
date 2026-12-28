@@ -44,3 +44,25 @@ def test_v17_doubles_lot_when_binance_already_moved_against():
     g = m.gap_bp(inst, 111.2)
     assert abs(g - 30.05) < 0.1
     assert m.gap_bp(inst, 115) is None  # faltan los precios de hace 1 y 11 s
+
+
+def test_v18_blocks_side_when_crash_model_warns():
+    from edge_lab.strategies.market_maker_v2 import MarketMakerV16, MarketMakerV18
+    from edge_lab import compare, director, registry, summary
+    assert issubclass(MarketMakerV18, MarketMakerV16) and MarketMakerV18.DEFAULT_CFG == MarketMakerV16.DEFAULT_CFG
+    assert "market_maker_v18" in compare.VERSIONS and "market_maker_v18" in director.META and "market_maker_v18" in summary.LABELS
+    assert any("market_maker_v18" in v for v in vars(registry).values() if isinstance(v, dict))
+    assert (MarketMakerV18.MODEL_DIR / "desplome_down.txt").exists() and (MarketMakerV18.MODEL_DIR / "desplome_thr.json").exists()
+
+
+def test_crash_features_shape_and_past_only():
+    import numpy as np
+    from edge_lab.brain.features import CRASH_FEATS, crash_features
+    n = 600
+    mid = 100 * np.exp(np.cumsum(np.random.default_rng(0).normal(0, 1e-4, n)))
+    z = np.zeros(n)
+    M = crash_features(mid, mid - 0.01, mid + 0.01, np.ones(n, bool), z + 5, z + 5, z, z + 1, z + 1, 0)
+    assert M.shape == (n, len(CRASH_FEATS))
+    mid2 = mid.copy(); mid2[400:] *= 0.9  # cambiar el futuro no cambia el pasado
+    M2 = crash_features(mid2, mid2 - 0.01, mid2 + 0.01, np.ones(n, bool), z + 5, z + 5, z, z + 1, z + 1, 0)
+    assert np.allclose(M[:400], M2[:400], equal_nan=True)

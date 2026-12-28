@@ -23,12 +23,17 @@ Cambios de la v2 (fijados antes de probarla):
 
 from __future__ import annotations
 
+import json
 import logging
 import math
 import time
 from dataclasses import replace, dataclass
+from pathlib import Path
 from typing import Callable
 
+import numpy as np
+
+from ..brain.features import CRASH_HIST, crash_features
 from ..ledger import Ledger
 from ..market import MarketState, Trade
 from ..metrics import trade_stats
@@ -937,6 +942,122 @@ class MarketMakerV17(MarketMakerV16):
             if (g if side == "buy" else -g) >= self.GAP_BP:
                 o.qty *= 2
                 self._count("gap_doubled_secs")
+
+
+class MarketMakerV18(MarketMakerV16):
+    """La v16 con la puerta de desplomes (idea mm-v18-puerta-desplomes, RESULTS §149).
+
+    Cada segundo calcula, para las monedas que cotiza, las variables de desplome de `brain/features.py` (las mismas del historial)
+    con su última hora de libro y operaciones, y pregunta a dos modelos (caída y subida ≥ 5 % en el próximo minuto, entrenados con
+    los cinco tramos del historial). Si el de caída pasa de su umbral (el que marca el 0,5 % de los segundos) no pone la compra; si
+    pasa el de subida, no pone la venta. No sale de las posiciones: salir al avisar perdía (§149). Con menos de 5 min de datos de una
+    moneda, o sin LightGBM, cotiza como la v16 (contador `crash_no_model` o `crash_warmup_secs`).
+    En el simulador: t por días 3,75 frente a 3,36 de la v16, caída −4,87 frente a −5,12, 6,8 $ menos en cuatro tramos (empate a favor
+    de la fiabilidad; a papel por decisión del usuario, «los empates a papel»).
+    """
+
+    name = "market_maker_v18"
+    TITLE = "🔁 Microtransacciones v18"
+    SUBTITLE = "La v16 que no entra en una moneda cuando el modelo ve venir un desplome en el próximo minuto"
+    BUF = 3600
+    MODEL_DIR = Path(__file__).resolve().parents[1] / "brain" / "models"
+
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        self.cbuf: dict[str, dict] = {}  # inst → {"sec0", listas por segundo}
+        self.ctr: dict[str, dict[int, list]] = {}  # inst → segundo → [flujo $, volumen $, operaciones]
+        self.danger: dict[str, tuple[int, float, float]] = {}  # inst → (segundo, caída/umbral, subida/umbral)
+        self._models = None
+
+    def _load_models(self):
+        if self._models is None:
+            try:
+                import lightgbm as lgb
+                th = json.loads((self.MODEL_DIR / "desplome_thr.json").read_text())
+                self._models = (lgb.Booster(model_file=str(self.MODEL_DIR / "desplome_down.txt")),
+                                lgb.Booster(model_file=str(self.MODEL_DIR / "desplome_up.txt")), th)
+            except Exception as e:  # noqa: BLE001
+                log.warning("v18: sin modelo de desplomes (%s); cotiza como la v16", e)
+                self._models = False
+        return self._models
+
+    def on_trade(self, t: Trade) -> None:
+        super().on_trade(t)
+        b = self.cbuf.get(t.inst)
+        if b is None:
+            return
+        sec = int(t.ts)
+        d = self.ctr.setdefault(t.inst, {})
+        x = d.setdefault(sec, [0.0, 0.0, 0])
+        usd = t.px * t.sz  # las variables usan cocientes (flujo / volumen medio): el tamaño del contrato se anula
+        x[0] += usd if t.side == "buy" else -usd
+        x[1] += usd
+        x[2] += 1
+
+    def note_mid(self, inst: str, mid: float, now: float) -> None:
+        super().note_mid(inst, mid, now)
+        q = self.state.quote(inst, max_age=self.cfg.max_quote_age, now=now)
+        if q is None or q.bid <= 0 or q.ask <= q.bid:
+            return
+        sec = int(now)
+        b = self.cbuf.setdefault(inst, {"sec": [], "bid": [], "ask": [], "bsz": [], "asz": []})
+        if b["sec"] and b["sec"][-1] == sec:
+            for k, v in (("bid", q.bid), ("ask", q.ask), ("bsz", q.bid_sz), ("asz", q.ask_sz)):
+                b[k][-1] = v
+        else:
+            b["sec"].append(sec)
+            for k, v in (("bid", q.bid), ("ask", q.ask), ("bsz", q.bid_sz), ("asz", q.ask_sz)):
+                b[k].append(v)
+        while b["sec"] and b["sec"][0] < sec - self.BUF:
+            for k in b:
+                b[k].pop(0)
+        d = self.ctr.get(inst)
+        if d:
+            for s_ in [s_ for s_ in d if s_ < sec - self.BUF]:
+                del d[s_]
+
+    def crash_danger(self, inst: str, now: float) -> tuple[float, float] | None:
+        """(caída/umbral, subida/umbral) del último segundo; None sin modelo o sin 5 min de datos."""
+        sec = int(now)
+        c = self.danger.get(inst)
+        if c and c[0] == sec:
+            return c[1], c[2]
+        m = self._load_models()
+        b = self.cbuf.get(inst)
+        if not m:
+            self._count("crash_no_model")
+            return None
+        if not b or len(b["sec"]) < 2 or sec - b["sec"][0] < CRASH_HIST:
+            self._count("crash_warmup_secs")
+            return None
+        s0 = b["sec"][0]
+        n = sec - s0 + 1
+        idx = np.clip(np.searchsorted(np.array(b["sec"]), np.arange(s0, sec + 1), side="right") - 1, 0, None)
+        ok = np.isin(np.arange(s0, sec + 1), b["sec"])
+        bid, ask = np.array(b["bid"])[idx], np.array(b["ask"])[idx]
+        bsz, asz = np.array(b["bsz"])[idx], np.array(b["asz"])[idx]
+        mid = (bid + ask) / 2
+        flow, vol, cnt = np.zeros(n), np.zeros(n), np.zeros(n)
+        for s_, (f, v, k) in (self.ctr.get(inst) or {}).items():
+            if s0 <= s_ <= sec:
+                flow[s_ - s0], vol[s_ - s0], cnt[s_ - s0] = f, v, k
+        X = crash_features(mid, bid, ask, ok, bsz, asz, flow, vol, cnt, s0)[-1:]
+        down, up, th = m
+        r = (float(down.predict(X)[0]) / th["down"], float(up.predict(X)[0]) / th["up"])
+        self.danger[inst] = (sec, *r)
+        return r
+
+    def _quote_flat(self, inst: str, q, orders: dict, now: float) -> None:
+        super()._quote_flat(inst, q, orders, now)
+        if not orders:
+            return
+        d = self.crash_danger(inst, now)
+        if d is None:
+            return
+        for side, v in (("buy", d[0]), ("sell", d[1])):
+            if v >= 1.0 and side in orders:
+                orders.pop(side)
+                self._count(f"crash_block_secs.{side}")
 
 
 V13_HL_CFG = MMv2Config(stop_bp=1000.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, size_by_active=True,
