@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import pickle
 import sys
 from dataclasses import replace
@@ -251,6 +252,80 @@ def despl_gates(despl, data, ds, day):
     return out
 
 
+VPIN_N = 50
+
+
+def vpin_series(path, n_sec, bucket_usd):
+    """(vpin, signo) por segundo del archivo con paquetes de `bucket_usd`; en el segundo i solo cuentan los paquetes cerrados antes
+    de i. signo = +1 si en esos paquetes ganan las compras, −1 si las ventas. También devuelve el volumen ($) del día."""
+    z = np.load(path)
+    tt, tp, ts, tb = z["tt"], z["tp"], z["tsz"].astype(np.float64), z["tbuy"]
+    if len(tt) and tt.max() > 1e11:
+        tt = tt / 1000.0
+    t0 = int(z["t0"])
+    usd = tp * ts
+    vol = float(usd.sum())
+    v = np.full(n_sec, np.nan, np.float32)
+    sg = np.zeros(n_sec, np.float32)
+    if bucket_usd is None or bucket_usd <= 0 or len(tt) == 0:
+        return v, sg, vol
+    signed = np.where(tb, usd, -usd)
+    cv = np.cumsum(usd)
+    b = (cv // bucket_usd).astype(np.int64)  # paquete de cada operación (la que cruza el borde se queda en el suyo: aproximación)
+    nb = int(b[-1]) + 1
+    imb = np.bincount(b, weights=signed, minlength=nb)
+    end_t = np.full(nb, np.inf)
+    last = np.r_[np.nonzero(np.diff(b))[0], len(b) - 1]
+    end_t[b[last]] = tt[last]
+    done = np.arange(nb) < b[-1]  # el último paquete está a medias
+    end_t = np.minimum.accumulate(end_t[::-1])[::-1]  # paquetes saltados por una operación grande: se cierran con la siguiente
+    imb, end_t = imb[done], end_t[done]
+    if len(imb) < VPIN_N:
+        return v, sg, vol
+    ci = np.r_[0.0, np.cumsum(np.abs(imb))]
+    cs = np.r_[0.0, np.cumsum(imb)]
+    k = np.arange(VPIN_N, len(imb) + 1)
+    vp = (ci[k] - ci[k - VPIN_N]) / (VPIN_N * bucket_usd)
+    sgn = np.sign(cs[k] - cs[k - VPIN_N])
+    sec_ready = np.floor(end_t[k - 1]).astype(np.int64) - t0 + 1  # se conoce desde el segundo siguiente al cierre del paquete
+    for j, (s_, a_, g_) in enumerate(zip(sec_ready, vp, sgn)):
+        if 0 <= s_ < n_sec:
+            v[s_], sg[s_] = a_, g_
+    idx = np.where(np.isfinite(v), np.arange(n_sec), 0)
+    np.maximum.accumulate(idx, out=idx)
+    v, sg = v[idx], sg[idx]
+    return v, sg, vol
+
+
+def vpin_gates(state, data, ds, day):
+    """mm-vpin: {inst: (peligro de compra, peligro de venta)}; ≥ 1 bloquea. `state[inst]` = (paquete, umbral) del día anterior."""
+    out, new = {}, {}
+    for inst, d in ds.insts.items():
+        f = data / day.isoformat() / f"{inst}.npz"
+        if not f.exists():
+            continue
+        z = np.load(f)
+        n = int(z["keep"]) if int(z["keep"]) > 0 else len(z["bid"])
+        prev = state.get(inst)
+        v, sg, vol = vpin_series(f, n, prev[0] if prev else None)
+        if prev and prev[1] > 0:
+            r = v / prev[1]
+            a = np.where(sg < 0, r, 0.0).astype(np.float32)  # ganan las ventas: peligro para la compra
+            b = np.where(sg > 0, r, 0.0).astype(np.float32)
+            o, L = getattr(d, "off", 0), len(d.bid)
+            A, B = np.full(L, np.nan, np.float32), np.full(L, np.nan, np.float32)
+            k = max(0, min(L, n - o))
+            A[:k], B[:k] = a[o:o + k], b[o:o + k]
+            out[inst] = (A, B)
+        bucket = vol / float(os.environ.get("MM_VPIN_DIV", VPIN_N))  # mm-vpin: 50 (regla) o 1000 (variante rápida, añadida antes de simular)
+        v2, _, _ = vpin_series(f, n, bucket) if bucket > 0 else (np.array([]), None, None)
+        fin = v2[np.isfinite(v2)] if len(v2) else v2
+        new[inst] = (bucket, float(np.percentile(fin, 95)) if len(fin) >= 100 else 0.0)
+    state.clear()
+    state.update(new)
+    return out
+
+
 def load_bn_day(bn_dir, ds, day):
     """{inst: último precio de Binance en cada segundo del día (nan si no hay en los 60 s anteriores)}."""
     out = {}
@@ -309,6 +384,7 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
     if variant in ("B1", "B2", "B3", "B4", "X1"):
         pol = replace(pol, gate_thr=u1)
     despl = load_despl(os.environ["MM_DESPL"], os.environ.get("MM_DESPL_COINS")) if os.environ.get("MM_DESPL") else None
+    vpin_state = {} if os.environ.get("MM_VPIN") else None
     se = os.environ.get("MM_SPREAD_ESTABLE")  # mm-spread-estable: "frac,segundos" (p. ej. 0.8,3600)
     if se:
         se_frac, se_w = float(se.split(",")[0]), int(se.split(",")[1])
@@ -343,6 +419,8 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
                 gates[inst] = (g[0][o_:o_ + L_], g[1][o_:o_ + L_])
         if despl is not None:
             gates.update(despl_gates(despl, Path(data), ds, day))
+        if vpin_state is not None:
+            gates.update(vpin_gates(vpin_state, Path(data), ds, day))
         if se:
             new_tail = {}
             for inst, d in ds.insts.items():
