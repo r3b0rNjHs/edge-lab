@@ -4160,3 +4160,44 @@ A papel: sí (los empates van a papel, decisión del usuario, 27-12).
 
 **Decisión:** a papel como **v22** (los empates van a papel, decisión del usuario del 27-12; así lo fijaba la regla). Revisión el 28-01-2027
 frente a la v16 (t por días, caída, capital). Tiene su propio escáner de 10 pb, que sigue al principal sin llamar más a OKX.
+
+## 156. ¿Por qué la v16 pierde en junio-julio? (28-12-2026, a petición del usuario)
+
+**Lo que se sabía (§147):** la v16 (con 0,3 s) acaba junio-julio en −5,92 $ de capital final, y ninguna puerta lo arregla (puerta
+de desplomes −5,80 $, umbral 2 −5,50 $, puerta + VPIN −6,38 $). Aquí se desmonta la simulación, con el simulador apuntando ahora qué
+posiciones siguen abiertas al cortar el tramo (`fase_b.py`, línea «abiertas al final»).
+
+**1. Casi toda la pérdida de junio-julio está en lo que queda abierto al cortar.** Lo cerrado suma +0,14 $ (media de las 4 fases);
+lo abierto el 31-07, −6,1 $, igual en las cuatro fases. Mismo patrón en diciembre (cerrado +9,55 $, abierto al final −8 a −12 $);
+en ago-sep y oct-nov pesa poco (−0,3 y −1,4 $):
+
+| tramo | cerrado | abierto al cortar | capital final |
+|---|---|---|---|
+| ago-sep | +17,60 | −0,27 | +17,33 |
+| oct-nov | +22,50 | −1,38 | +21,12 |
+| dic | +9,55 | −9,52 | +0,04 |
+| jun-jul | +0,14 | −6,07 | −5,92 |
+
+**2. No es un artefacto del corte: las aparcadas no se recuperan después.**
+- Junio-julio: lo abierto es **una sola posición, LITE en corto** (Lumentum, acción como perpetuo), abierta el 29-07 a 585 en mitad de
+  una caída del −12 % en el día, justo antes de un rebote: 715 el 30-07, 707 el 31-07 y **849 el 04-08** (+45 %). Pasado el corte, el
+  stop de catástrofe del 40 % habría saltado: unos −13 $, no −6. El corte **disimula** la pérdida.
+- Diciembre: seis aparcadas a la vez (CYPH en corto −4,3 a −5,5 $; UP, GALA, DGAI, XDP y CRML). Con las velas públicas de OKX del
+  26 y 27-12, solo XDP vuelve al precio de entrada; las demás siguen en contra (−8,9 a −11,8 $ al final del 27-12).
+
+**3. Lo cerrado de junio-julio:** 3,8 golpes por fase (en los otros tramos, 0,2-1,0): RE en corto el 18-06 (−42 % en 20 min, solo en
+la fase 0, −13 $), LAB en largo el 13-07 (−17 a −40 %, las cuatro fases), WDC en largo (7 días y cierre por tiempo a −12 %, tres
+fases), OFC y TRUTH. Lo que ganan las maker (+14,1 $) se lo comen los stops (−9,3 $) y los cierres por tiempo (−4,1 $).
+
+**4. ¿Acciones frente a cripto?** No: por categoría de OKX (instCategory 1 = cripto, 3 = acciones), los golpes de la cripto pesan
+tanto o más (jun-jul: cripto 2,0 golpes por fase y −9,9 $; acciones 1,8 y −4,2 $; dic: todos en cripto). Descartado como explicación.
+
+**Lectura (con «Antes de contar un resultado»):**
+1. ¿Qué es? Un tramo con más sucesos (casi 4 golpes por fase frente a ≤ 1) y aparcadas que siguen yendo en contra. La v16 no tiene un
+   fallo propio de junio-julio: tiene el riesgo de siempre (aparcar = cargar con pérdidas sin cerrar), que este tramo saca a la luz.
+2. ¿Sentido común? Sí: aparcar gana cuando el precio vuelve (41 de 61 en §mm-esperar-empate) y pierde cuando no; las puertas no lo
+   evitan porque los golpes llegan horas después de entrar (§149), y saber hacia dónde va el precio sigue sin poder hacerse (52 %).
+3. ¿Cuántos casos? Pocos: una decena de golpes y siete aparcadas en total. Orientativo.
+4. Escéptico: «el capital final de un tramo corto depende de lo que pille el corte». Cierto en parte, pero lo que pilla no se recupera.
+5. ¿Qué haría falta? Limitar cuánto se aparca **a la vez** en toda la cuenta (el tope de 1/3 es por moneda): idea `mm-tope-aparcado`
+   (§157). Y medir siempre el capital final junto a lo cerrado: el verificador ya lo hace.
