@@ -965,6 +965,16 @@ function shadowBlock(kind, e) {
     ${weeks ? "<h5>Por semana</h5>" + table(["semana", "oport.#", "grandes#", "entra#", "v4 sola#", "con cerebro#"], weeks) : ""}</div>`;
 }
 
+/* Inventario del cerebro (edge_lab/brain/inventory.py): estado, desde cuándo y cuándo se revisa cada pieza */
+function invTable(inv) {
+  if (!inv || !inv.length) return "";
+  const tag = { "en uso": "ev", "a la sombra": "", "grabando": "", "archivado": "bad" };
+  const rows = inv.map(p => `<tr><td><b>${esc(p.pieza)}</b></td><td><span class="tag ${tag[p.estado] || ""}">${esc(p.estado)}</span></td>
+    <td class="mono">${dayFmt(p.desde)}</td><td class="mono ${isNum(p.dias) && p.dias < 0 ? "down" : ""}">${p.revision ? dayFmt(p.revision) + " · " + whenTxt(p.dias) : "—"}</td>
+    <td class="wrap">${esc(p.que)}<div class="faint mono" style="font-size:11px;margin-top:3px">${esc(p.donde)}</div></td></tr>`).join("");
+  return `<div class="panel"><div class="sub">«en uso» = decide algo (en papel); «a la sombra» = opina sin decidir; «grabando» = junta datos. Una pieza sustituida se archiva igual que una estrategia.</div>
+    ${table(["pieza", "estado", "desde", "revisión", "qué hace"], rows)}</div>`;
+}
 function viewCerebro(st) {
   const B = LAB(st).brain || {}, mem = B.memory || [], models = B.models || [], sh = B.shadow || {}, live = B.live_24h || {};
   const tot = src => (mem.find(r => r.src === src) || {});
@@ -987,6 +997,7 @@ function viewCerebro(st) {
       <div class="tile"><div class="k">${icon("hard-drive")}Memoria</div><div class="v">${nf(mem.reduce((a, r) => a + r.n, 0), 0)}</div><div class="d">oportunidades · ${nf(mem.reduce((a, r) => a + (r.big || 0), 0), 0)} pérdidas grandes</div></div>
       <div class="tile"><div class="k">${icon("lightbulb")}Modelos</div><div class="v">${models.length}</div><div class="d">${models.filter(m => m.valid).length} válidos · a la sombra: ${esc((B.shadow_models || []).join(", ") || "—")}</div></div>
       <div class="tile"><div class="k">${icon("calendar-days")}Revisión de la sombra</div><div class="v word">14/01/2027</div><div class="d">≥ 4 semanas; evita ≥ 50 % de las grandes y quita ≤ 40 % de las ganadoras</div></div></div>
+    <h3 class="sec">Piezas del cerebro</h3>${invTable(B.inventory)}
     <h3 class="sec">A la sombra</h3>
     ${shadow ? `<div class="grid2">${shadow}</div>` : `<div class="panel"><p class="note" style="margin:0">Todavía no hay oportunidades valoradas con resultado. Aparecerán cuando el escáner elija monedas y pase la etiqueta nocturna (04:20).</p></div>`}
     <h3 class="sec">Memoria y modelos</h3>

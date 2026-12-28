@@ -173,3 +173,17 @@ def test_idea_groups_for_the_web():
     # su revisión ya pasó: vuelve a «por hacer»
     assert idea_group({"estado": "probando", "siguiente": "Medidor en marcha; revisión el 06-01-2027."}, date(2027, 1, 10)) == \
         ("por hacer", "2027-01-06")
+
+
+def test_brain_inventory_dates_are_in_the_calendar():
+    """Cada pieza del cerebro con revisión tiene esa fecha en el calendario (el calendario y el inventario coinciden)."""
+    from datetime import date
+
+    from edge_lab import reviews
+    from edge_lab.brain.inventory import PIECES, rows
+    cal = {r[0].isoformat() for r in reviews.REVIEWS}
+    for p in PIECES:
+        assert p["estado"] in ("en uso", "a la sombra", "grabando", "archivado")
+        if p["revision"]:
+            assert p["revision"] in cal, p["pieza"]
+    assert rows(date(2027, 1, 7))[0]["dias"] == 21

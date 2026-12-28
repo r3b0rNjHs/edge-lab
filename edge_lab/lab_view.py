@@ -151,7 +151,10 @@ def brain(data_dir: Path, engine=None) -> dict:
     from .brain.memory import Memory
     from .brain.shadow import evaluate, kinds
 
-    out: dict = {"live": engine.summary()["counts"] if engine else None, "models": [], "memory": [], "shadow": {}}
+    from .brain.inventory import rows as inventory
+
+    out: dict = {"live": engine.summary()["counts"] if engine else None, "models": [], "memory": [], "shadow": {},
+                 "inventory": inventory(datetime.now(timezone.utc).date())}
     if engine is not None:
         out["shadow_models"] = engine.summary().get("shadow_models", [])
     for f in sorted((data_dir / "brain" / "models").glob("*_*.json")):
