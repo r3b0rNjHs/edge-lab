@@ -159,7 +159,7 @@ documento (Binance va por delante) **con agosto-diciembre**, hoy mismo, en lugar
 
 1. **Probar ya con el historial de Binance (operaciones públicas) si su precio va por delante del de OKX en nuestros golpes** (punto 7). En paralelo, grabar Binance en vivo (punto 1) para tener también su mejor precio.
 2. Latencia en el simulador (punto 2), y repetir la v16 con ella.
-3. Pruebas por familia y Sharpe deflactado en el auditor (punto 3).
+3. ~~Pruebas por familia y Sharpe deflactado en el auditor (punto 3).~~ Hecho el 28-12: `edge_lab/multitest.py`.
 4. Un verificador fijo que intente romper los resultados (punto 4.1).
 5. VPIN (punto 5), cuando haya datos de Binance.
 6. Decisiones del usuario: servidor de investigación (4.2) y despliegue automático (4.3).

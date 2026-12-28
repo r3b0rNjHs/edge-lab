@@ -94,8 +94,9 @@ deriva nocturna y hora mágica, §96).
   ve, y más de la mitad de las operaciones son en monedas sin Binance; (2) ~~latencia en el simulador~~ hecho (§144): la v16 aguanta 0,3 s (t 3,50), pero diciembre queda casi a cero; desde ahora
   todo se compara con 0,3 s; medido el 27-12 desde el VPS: 0,3 s con conexión nueva, ~0,1-0,15 s estimado con la conexión abierta, así que 0,3 s es prudente; (1) grabar cada segundo el precio de
   Binance de las monedas del escáner: según la literatura, las micro solo ganan con una señal externa (Claude lo prepara, el usuario despliega);
-  (2) latencia en el simulador y repetir la v16 con ella (Claude); (3) pruebas por familia y Sharpe deflactado en el auditor, y una «bóveda»
-  de datos que se usa una sola vez (Claude); (4) un verificador fijo que intente romper cada resultado (Claude); (5) `mm-vpin`, cortacircuitos
+  (2) latencia en el simulador y repetir la v16 con ella (Claude); (3) ~~pruebas por familia y Sharpe deflactado en el auditor~~ (hecho el 28-12, `edge_lab/multitest.py`: el auditor
+  lo enseña con ≥ 14 días; despliegue con lo siguiente) y una «bóveda» de datos que se usa una sola vez (jun-jul ya usada para la v16, §147);
+  falta proponer al usuario si las reglas de dinero real deben exigir también el deflactado (no se cambian sin él) (Claude); (4) un verificador fijo que intente romper cada resultado (Claude); (5) `mm-vpin`, cortacircuitos
   por flujo tóxico, con datos de Binance (Claude); (5b) `mm-avellaneda`: inclinar las órdenes según el inventario, la salida
   dinámica clásica (Claude); (6) decisiones del usuario: servidor barato de investigación y despliegue automático.
 - **Desplegar el cambio de la grabadora (usuario, con el próximo despliegue):** graba el perpetuo global de las X-Perps de la v10_xp

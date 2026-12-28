@@ -286,6 +286,7 @@ def run(data_dir: Path, now: float, labels: dict | None = None) -> dict:
                 findings.append(_f("salud", "media", s, f"{lab(s)}: no apunta su capital desde hace "
                                                         f"{(now - ts) / 3600:.0f} h", None))
     findings += silent_checks(c, data_dir, tables, lab)
+    findings += multiple_testing(c, now, tables, lab)
     c.close()
 
     # cerebro
@@ -315,7 +316,7 @@ def run(data_dir: Path, now: float, labels: dict | None = None) -> dict:
 
     order = {"alta": 0, "media": 1, "baja": 2}
     kinds = {"salud": 0, "desfase": 0.5, "patrón común": 1, "selección adversa": 2, "pérdida grande": 3, "punto débil": 4,
-             "cambio": 5, "punto fuerte": 6, "cerebro": 7}
+             "cambio": 5, "punto fuerte": 6, "pruebas múltiples": 6.5, "cerebro": 7}
     findings.sort(key=lambda f: (order[f["importance"]], kinds.get(f["kind"], 9)))
     return {"date": _day(now), "ts": now, "findings": findings, "tables": tables}
 
@@ -350,6 +351,36 @@ def silent_checks(c, data_dir: Path, tables: dict, lab) -> list[dict]:
         for s in halted:
             if s not in prev:
                 out.append(_f("salud", "media", s, f"{lab(s)}: parada por su freno desde la auditoría anterior", None))
+    return out
+
+
+MT_MIN_DAYS, MT_T, MT_OK = 14, 2.0, 0.95
+
+
+def multiple_testing(c, now: float, tables: dict, lab) -> list[dict]:
+    """Sharpe deflactado de cada estrategia viva con ≥ 14 días (edge_lab/multitest.py). Señala las que parecen buenas (t ≥ 2) y dice
+    si aguantan la corrección por todo lo que se ha probado en su familia."""
+    from .multitest import daily_returns, deflated_sharpe, family_of, trials
+
+    live = [r[0] for r in c.execute("SELECT strategy FROM equity GROUP BY strategy HAVING MAX(ts) >= ?", (now - 30 * DAY,))]
+    n_by_fam = trials(live)
+    out, tab = [], {}
+    for s in sorted(live):
+        fam = family_of(s)
+        res = deflated_sharpe(daily_returns(c, s), max(n_by_fam.get(fam, n_by_fam[None]), 1))
+        if res is None or res["days"] < MT_MIN_DAYS:
+            continue
+        res["family"] = fam
+        tab[s] = res
+        if res["t"] < MT_T:
+            continue
+        ok = res["dsr"] >= MT_OK
+        out.append(_f("pruebas múltiples", "baja" if ok else "media", s,
+                      f"{lab(s)}: t {res['t']:.1f} en {res['days']} días. Contando las {res['n_trials']} pruebas de su familia "
+                      f"({fam or 'todas'}), la probabilidad de que no sea suerte es del {res['dsr']:.0%} (sin contarlas, "
+                      f"{res['psr']:.0%}): " + ("aguanta la corrección." if ok else "todavía puede ser suerte."),
+                      res["days"], "evidencia" if ok else "indicio"))
+    tables["multitest"] = tab
     return out
 
 
