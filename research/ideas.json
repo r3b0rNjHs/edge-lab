@@ -2249,7 +2249,19 @@
    "idea": "VPIN como cortacircuitos: no poner la orden del lado contra el que va el flujo cuando el flujo de la moneda es tóxico (muy cargado hacia un lado en paquetes de igual volumen)",
    "regla": "Fijada el 28-12 antes de simular. VPIN por moneda con las operaciones de OKX: paquetes de volumen = volumen ($) del día anterior de esa moneda / 50; VPIN = media de |compras − ventas| / tamaño del paquete en los 50 últimos paquetes cerrados (solo pasado). Umbral = percentil 95 del VPIN de esa moneda el día anterior (cada moneda el suyo; el primer día de cada moneda no hay puerta). Con VPIN ≥ umbral, si en esos 50 paquetes ganan las ventas no se pone la compra, y si ganan las compras no se pone la venta. No sale de posiciones. Sobre la v16 con 0,3 s en los cuatro tramos (ago-sep, oct-nov, dic 1-25, jun-jul). Veredicto con research/verificar.py frente a la v16: GANA o EMPATA no en contra de la fiabilidad → a papel; si no, se apunta con las cuatro preguntas. Añadido el 28-12 antes de simular, tras ver solo la distribución del VPIN (no resultados): con 50 paquetes al día y ventana de 50 paquetes el VPIN abarca un día entero y es casi constante (ADA, 1-12: mediana = p95 = 0,296), así que se prueba también una variante rápida con paquetes de 1/1000 del volumen del día anterior (ventana ≈ 70 min). Las dos con el mismo criterio; si solo pasa una, se cuenta que se probaron dos.",
    "resultado": "§150 (28-12): la variante de la regla (50 paquetes al día) no tiene efecto (cambian 15 operaciones). La rápida (1000 paquetes al día) EMPATA: +6,12 $ en cuatro tramos y t por días 3,36 → 3,55, pero toda la ventaja es un golpe esquivado (CP, 3-12); sin él pierde un poco en tres tramos. Se probaron dos variantes.",
-   "siguiente": "Propuesta al usuario (28-12): llevar la rápida a papel como v19 (empate), y probar la rápida junto a la puerta de desplomes."
+   "siguiente": "Variante rápida en papel como v19 (sí del usuario, 28-12); revisión el 28-01."
+  },
+  {
+   "id": "mm-v19-papel",
+   "fecha": "2026-12-28",
+   "estado": "papel",
+   "familia": "microtransacciones",
+   "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV19)",
+   "origen": "usuario (los empates a papel)",
+   "idea": "La v16 con el VPIN rápido de §150, en papel",
+   "regla": "Fijada el 28-12. A los 30 días desde el despliegue, frente a la v16 en los mismos días: sigue si la t por días no es menor y el capital final no es peor en más de 2 $; se mira cuántos golpes de la v16 coinciden con un bloqueo (vpin_block_secs). Si la diferencia la explica un solo golpe, se dice.",
+   "resultado": null,
+   "siguiente": "Revisión el 28-01 (Claude)."
   }
  ]
 }

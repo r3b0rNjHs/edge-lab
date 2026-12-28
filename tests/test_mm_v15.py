@@ -66,3 +66,28 @@ def test_crash_features_shape_and_past_only():
     mid2 = mid.copy(); mid2[400:] *= 0.9  # cambiar el futuro no cambia el pasado
     M2 = crash_features(mid2, mid2 - 0.01, mid2 + 0.01, np.ones(n, bool), z + 5, z + 5, z, z + 1, z + 1, 0)
     assert np.allclose(M[:400], M2[:400], equal_nan=True)
+
+
+def test_v19_vpin_blocks_against_flow():
+    import tempfile
+    from pathlib import Path
+    from edge_lab import compare, director, summary
+    from edge_lab.ledger import Ledger
+    from edge_lab.market import MarketState, Trade
+    from edge_lab.strategies.market_maker_v2 import MarketMakerV19, SpreadScanner
+    assert "market_maker_v19" in compare.VERSIONS and "market_maker_v19" in director.META and "market_maker_v19" in summary.LABELS
+    d = Path(tempfile.mkdtemp())
+    L = Ledger(d / "l.sqlite")
+    sc = SpreadScanner(L)
+    sc.last_tickers = [{"inst": "AAA-USDT-SWAP", "vol_usd": 1_000_000.0}]
+    m = MarketMakerV19(L, MarketState(), sc, 100.0, 0.0002, 0.0005)
+    m.READY = 10
+    t = 1_790_000_000
+    for k in range(4000):  # flujo equilibrado: VPIN bajo
+        m.on_trade(Trade("AAA-USDT-SWAP", 1.0, 500.0, "buy" if k % 2 else "sell", t + k * 5))
+    assert m.vpin_danger("AAA-USDT-SWAP") is not None
+    assert max(m.vpin_danger("AAA-USDT-SWAP")) < 1
+    for k in range(400):  # de golpe, todo ventas: peligro para la compra
+        m.on_trade(Trade("AAA-USDT-SWAP", 1.0, 500.0, "sell", t + 20000 + k))
+    buy, sell = m.vpin_danger("AAA-USDT-SWAP")
+    assert buy >= 1 and sell == 0

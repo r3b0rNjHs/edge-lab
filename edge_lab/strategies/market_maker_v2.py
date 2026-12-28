@@ -1060,6 +1060,107 @@ class MarketMakerV18(MarketMakerV16):
                 self._count(f"crash_block_secs.{side}")
 
 
+class MarketMakerV19(MarketMakerV16):
+    """La v16 con el VPIN rápido como cortacircuitos (idea mm-vpin, RESULTS §150; empate, a papel por decisión del usuario, 28-12).
+
+    Por moneda: las operaciones de OKX se juntan en paquetes de igual volumen (volumen de 24 h del escáner / 1000, unos 70 min por
+    50 paquetes). VPIN = media de |compras − ventas| / paquete en los 50 últimos paquetes cerrados. Umbral = percentil 95 del VPIN de
+    esa moneda en sus últimas ~24 h (histograma con olvido, muestreado cada 10 s). Con VPIN ≥ umbral, si ganan las ventas no pone la
+    compra; si ganan las compras, no pone la venta. No sale de posiciones. Hasta juntar 12 h de muestras de una moneda cotiza como la
+    v16 (en el simulador el umbral salía del día anterior). El estado se guarda cada minuto, así que un despliegue no lo borra.
+    """
+
+    name = "market_maker_v19"
+    TITLE = "🔁 Microtransacciones v19"
+    SUBTITLE = "La v16 que no se pone delante cuando el flujo de una moneda va todo hacia un lado (VPIN)"
+    DIV, WIN, BINS, SAMPLE, READY = 1000, 50, 100, 10, 4320
+    DECAY = math.exp(-10 / 86400)  # una muestra cada 10 s: el histograma recuerda ~1 día
+
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        self.vp: dict = self.ledger.kv_get(f"{self.name}.vpin", {}) or {}
+        self._vol: dict[str, float] = {}
+        self._tick_ref = None
+
+    def _vol24(self, inst: str) -> float:
+        t = self.scanner.last_tickers
+        if t is not self._tick_ref:
+            self._vol = {x["inst"]: float(x.get("vol_usd") or 0.0) for x in t}
+            self._tick_ref = t
+        return self._vol.get(inst, 0.0)
+
+    def on_trade(self, t: Trade) -> None:
+        super().on_trade(t)
+        if ":" in t.inst or not t.inst.endswith("-SWAP"):
+            return
+        vol = self._vol24(t.inst)
+        if vol <= 0:
+            return
+        st = self.vp.setdefault(t.inst, {"cur": 0.0, "imb": 0.0, "done": [], "bucket": vol / self.DIV, "hist": [0.0] * self.BINS,
+                                          "n": 0, "last": 0})
+        usd = t.px * t.sz * self._spec(t.inst).get("ct", 1.0)
+        sgn = 1.0 if t.side == "buy" else -1.0
+        while usd > 0:
+            room = st["bucket"] - st["cur"]
+            take = min(usd, room)
+            st["cur"] += take
+            st["imb"] += sgn * take
+            usd -= take
+            if st["cur"] >= st["bucket"] * (1 - 1e-9):
+                st["done"] = (st["done"] + [st["imb"]])[-self.WIN:]
+                st["cur"], st["imb"] = 0.0, 0.0
+                st["bucket"] = vol / self.DIV  # el siguiente paquete con el volumen de 24 h de ahora
+        sec = int(t.ts)
+        if sec - st["last"] >= self.SAMPLE and len(st["done"]) == self.WIN:
+            st["last"] = sec
+            v = self._vpin(st)[0]
+            h = st["hist"]
+            for k in range(self.BINS):
+                h[k] *= self.DECAY
+            h[min(self.BINS - 1, int(v * self.BINS))] += 1.0
+            st["n"] += 1
+
+    def _vpin(self, st) -> tuple[float, float]:
+        d = st["done"]
+        return sum(abs(x) for x in d) / (self.WIN * st["bucket"]), math.copysign(1.0, sum(d)) if sum(d) else 0.0
+
+    def vpin_danger(self, inst: str) -> tuple[float, float] | None:
+        """(peligro de compra, peligro de venta) = VPIN / umbral del lado afectado; None sin datos suficientes."""
+        st = self.vp.get(inst)
+        if not st or len(st["done"]) < self.WIN or st["n"] < self.READY:
+            self._count("vpin_warmup_secs")
+            return None
+        h = st["hist"]
+        tot, acc, thr = sum(h), 0.0, 1.0
+        for k, c in enumerate(h):
+            acc += c
+            if acc >= 0.95 * tot:
+                thr = (k + 1) / self.BINS
+                break
+        v, sg = self._vpin(st)
+        r = v / thr if thr > 0 else 0.0
+        return (r if sg < 0 else 0.0, r if sg > 0 else 0.0)
+
+    def _quote_flat(self, inst: str, q, orders: dict, now: float) -> None:
+        super()._quote_flat(inst, q, orders, now)
+        if not orders:
+            return
+        d = self.vpin_danger(inst)
+        if d is None:
+            return
+        for side, v in (("buy", d[0]), ("sell", d[1])):
+            if v >= 1.0 and side in orders:
+                orders.pop(side)
+                self._count(f"vpin_block_secs.{side}")
+
+    def _save(self) -> None:
+        super()._save()
+        now = time.time()
+        if now - getattr(self, "_vp_saved", 0.0) >= 60:  # ~100 KB: como mucho una vez por minuto (atascos del bucle, 25-12)
+            self._vp_saved = now
+            self.ledger.kv_set(f"{self.name}.vpin", self.vp)
+
+
 V13_HL_CFG = MMv2Config(stop_bp=1000.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, size_by_active=True,
                         vol_widen_k=2.0, vol_secs=60, min_volume_usd=1e6)
 
