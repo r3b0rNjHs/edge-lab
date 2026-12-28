@@ -2238,6 +2238,18 @@
    "regla": "Por fijar cuando haya ≥ 30 días de grabadora con todo (hacia finales de enero).",
    "resultado": null,
    "siguiente": "Finales de enero (Claude)."
+  },
+  {
+   "id": "mm-vpin",
+   "fecha": "2026-12-28",
+   "estado": "probando",
+   "familia": "microtransacciones",
+   "donde": "research/mm_dinamica/fase_b.py (MM_VPIN)",
+   "origen": "conversación (docs/mejoras_2026-12.md §5, Easley-López de Prado-O'Hara)",
+   "idea": "VPIN como cortacircuitos: no poner la orden del lado contra el que va el flujo cuando el flujo de la moneda es tóxico (muy cargado hacia un lado en paquetes de igual volumen)",
+   "regla": "Fijada el 28-12 antes de simular. VPIN por moneda con las operaciones de OKX: paquetes de volumen = volumen ($) del día anterior de esa moneda / 50; VPIN = media de |compras − ventas| / tamaño del paquete en los 50 últimos paquetes cerrados (solo pasado). Umbral = percentil 95 del VPIN de esa moneda el día anterior (cada moneda el suyo; el primer día de cada moneda no hay puerta). Con VPIN ≥ umbral, si en esos 50 paquetes ganan las ventas no se pone la compra, y si ganan las compras no se pone la venta. No sale de posiciones. Sobre la v16 con 0,3 s en los cuatro tramos (ago-sep, oct-nov, dic 1-25, jun-jul). Veredicto con research/verificar.py frente a la v16: GANA o EMPATA no en contra de la fiabilidad → a papel; si no, se apunta con las cuatro preguntas.",
+   "resultado": null,
+   "siguiente": "Simular en los cuatro tramos (Claude, 28-12)."
   }
  ]
 }
