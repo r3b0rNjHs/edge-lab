@@ -4117,8 +4117,8 @@ una ventaja de +0,5 % necesita unas 1.000 semanas o más para llegar a t 2,25.
 umbral perdía en todos los tramos (tabla A0-A4). ¿Cambia cuando los golpes se aparcan (v16)? Salió de las cuatro preguntas al archivar la
 v11 (decisión del usuario, 28-12). Regla fijada antes de simular en ideas.json.
 
-**Prueba.** Simulador fijo (, A0 con MM_LATENCY=0.3 MM_MAX_HOLD=604800 MM_STOP_BP=4000 MM_SIZING=cap) con
-, en los tramos sep (01-08 a 30-09), on (01-10 a 30-11) y dic (01 a 25-12), contra la misma v16 (din_lat2).
+**Prueba.** Simulador fijo (`fase_b.py sim`, A0 con MM_LATENCY=0.3 MM_MAX_HOLD=604800 MM_STOP_BP=4000 MM_SIZING=cap) con
+`MM_MIN_INNER_BP=10`, en los tramos sep (01-08 a 30-09), on (01-10 a 30-11) y dic (01 a 25-12), contra la misma v16 (din_lat2).
 
 | tramo | v16 (12 pb) | v16 con 10 pb | t por días |
 |---|---|---|---|
@@ -4126,9 +4126,28 @@ v11 (decisión del usuario, 28-12). Regla fijada antes de simular en ideas.json.
 | on | +22,50 $ · 748 oper. · 1,0 golpes | +29,41 $ · 1.284 oper. · 3,0 golpes | 1,73 → 2,37 |
 | dic | +9,55 $ · 783 oper. · 1,0 golpes | +9,29 $ · 1.029 oper. · 3,0 golpes | 2,38 → 2,18 |
 
-Verificador ():
+(La tabla es el resumen del simulador con lo que queda abierto valorado al final; el verificador cuenta por tramo solo lo cerrado y por eso
+da otras cifras: en diciembre, −5,05 $ para la variante.)
 
+Verificador (`research/verificar.py`):
 
+```
+Verificador: VARIANTE frente a BASE
+1. Capital final: diferencia total +7.23 $; la variante gana en 2 de 3 tramos, y en 9 de 12 fases
+  tramo 1: BASE +17.33 · VARIANTE +23.06 · diferencia +5.72 (fases: +3.0 +3.6 +9.0 +7.3)
+  tramo 2: BASE +21.12 · VARIANTE +27.67 · diferencia +6.55 (fases: +14.9 +2.1 +4.4 +4.7)
+  tramo 3: BASE +0.04 · VARIANTE -5.01 · diferencia -5.05 (fases: -15.6 -7.9 +6.5 -3.2)
+2. Ruido: la diferencia cambia de un tramo a otro ±6.47 $; t de la diferencia por tramos +0.64 (con 3 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (UP-USDT-SWAP, +2.45 $): queda +10.45 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-12-03, +2.32 $): queda +10.58 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 2387 solo en BASE (4 con pérdida) y 5576 solo en VARIANTE (20 con pérdida)
+6. Por días: t 3.49 → 4.45 · peor día -2.56 → -2.90 · caída -2.56 → -2.90
+7. Diferencia día a día: 147 días, t +2.26 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA
+Escéptico: la diferencia viene de 24 operaciones con pérdida (los golpes): muy pocas para fiarse; la diferencia no se repite con claridad (t por tramos +0.64, día a día +2.26).
+A papel: sí (los empates van a papel, decisión del usuario, 27-12).
+```
 
 **Antes de contar el resultado:**
 1. **¿Gana, empata o pierde?** Empata: gana en 2 de 3 tramos y en 9 de 12 fases (+7,23 $ en total), pero la diferencia cambia ±6,47 $
