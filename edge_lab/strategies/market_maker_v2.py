@@ -1267,6 +1267,22 @@ class MarketMakerV13HL(MarketMakerV13):
     DEFAULT_CFG = V13_HL_CFG
 
 
+class MarketMakerV16HL(MarketMakerV16):
+    """La v16 en papel en Hyperliquid (28-12-2026, idea mm-v16-hl; decisión del usuario el 28-12).
+
+    Propuesta del investigador: en OKX la v14-v21 operan poco (una o dos monedas cumplen la regla), mientras que la v13 de
+    Hyperliquid hizo 87 operaciones del 26 al 28-12. Misma regla que la v16 (aparcar el golpe hasta 7 días, stop al 40 %,
+    tope de 1/3 por moneda) sobre la configuración y el escáner de la v13 de Hyperliquid. Como en la v13 de Hyperliquid:
+    sin funding simulado (con hasta 7 días dentro puede pesar más: medir con `research/mm_hl_funding.py`) y sin reconciliar
+    el hueco tras un reinicio.
+    """
+
+    name = "market_maker_v16_hl"
+    TITLE = "🔁 Microtransacciones v16 en Hyperliquid"
+    SUBTITLE = "La v16 en los perpetuos de cripto de Hyperliquid: aparcar el golpe hasta 7 días, stop al 40 %, tope 1/3"
+    DEFAULT_CFG = replace(V13_HL_CFG, stop_bp=4000.0, max_hold_secs=7 * 86400.0, lot_cap_frac=1 / 3)
+
+
 SPOT_CFG = XPERP_CFG
 SPOT_QUOTES = ("USDT", "USDC")
 

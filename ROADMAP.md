@@ -32,6 +32,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 27-01-2027 | 🔁 Microtransacciones v15 y v16: la v14 con tope de 1/3 por moneda; la v16, además, aparcando el golpe hasta 7 días (30 días; reglas fijadas el 26-12 en ideas.json, mm-v15-papel y mm-v16-papel) | `python -m edge_lab analizar market_maker_v15 / market_maker_v16 · y comparar con la v14 (t por días, caída máxima, capital)` |
 | 28-01-2027 | 🔁 Microtransacciones v17: la v16 con lote doble cuando Binance ya se ha ido en contra (30 días desde el despliegue; regla mm-v17-papel) | `python -m edge_lab analizar market_maker_v17 · y comparar con la v16 en los mismos días (t por días, capital, contador gap_doubled_secs)` |
 | 28-01-2027 | 🔁 Microtransacciones v20 y v21: las dos puertas juntas y la puerta más exigente (30 días desde el despliegue; reglas mm-puerta-y-vpin y mm-puerta-umbral-2) | `python -m edge_lab analizar market_maker_v20 · market_maker_v21 · y comparar con la v16 y la v18 en los mismos días (t por días, caída, capital)` |
+| 28-01-2027 | 🔁 Microtransacciones v16 en Hyperliquid (30 días desde el despliegue; regla mm-v16-hl) | `python -m edge_lab analizar market_maker_v16_hl` · comparar con la v13 de Hyperliquid en los mismos días · con funding: `python research/mm_hl_funding.py COPIA.sqlite` |
 | 28-01-2027 | 🔁 Microtransacciones v19: la v16 con el VPIN rápido (30 días desde el despliegue; regla mm-v19-papel) | `python -m edge_lab analizar market_maker_v19 · y comparar con la v16 en los mismos días (t por días, caída, capital, contadores vpin_block_secs)` |
 | 28-01-2027 | 🔁 Microtransacciones v18: la v16 con la puerta de desplomes (30 días desde el despliegue; regla mm-v18-puerta-desplomes) | `python -m edge_lab analizar market_maker_v18 · y comparar con la v16 en los mismos días (t por días, caída, capital, contadores crash_block_secs)` |
 | 12-02-2027 | ⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días) | `python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid` |
@@ -136,8 +137,8 @@ deriva nocturna y hora mágica, §96).
 - **Reiniciar el servidor una vez (usuario, sin prisa):** corre el núcleo 6.8.0-134 y está instalado el 6.8.0-155. Nunca entre las 20:45 y
   las 23:10 UTC.
 
-- **`mm-v16-hl` (investigador, 28-12): decide el usuario.** De la v14 a la v19 no han hecho ninguna operación en OKX desde que salieron, y la v13
-  ninguna desde el 25-12 a las 15:44 UTC; en Hyperliquid la v13 hizo 87 desde el 26-12. Una v16 en Hyperliquid daría datos antes. Primero, la memoria.
+- **`mm-v16-hl` (investigador, 28-12): sí del usuario (28-12), montada como `market_maker_v16_hl`; falta desplegar (usuario).** Revisión
+  el 28-01 frente a la v13 de Hyperliquid, con el funding medido aparte (con 7 días dentro puede pesar).
 - **¿Llegarán con datos las v14-v21 a sus revisiones del 26 al 28-01? (investigador, 28-12):** contar sus operaciones el 07-01; si siguen casi a cero,
   proponer al usuario mover las fechas antes de mirar resultados.
 

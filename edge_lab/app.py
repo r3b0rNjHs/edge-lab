@@ -34,7 +34,7 @@ from .strategies.grid import GridStrategy
 from .chain import ChainError, UniV3PoolReader
 from .strategies.liquidity import VARIANTS, LiquidityStrategy
 from .strategies.market_maker import MarketMakerStrategy
-from .strategies.market_maker_v2 import KrakenScanner, LowSpreadScanner, MarketMakerV10Kraken, MarketMakerV10Spot, MarketMakerV10XPerp, HLScanner, MarketMakerV11, MarketMakerV12, MarketMakerV13, MarketMakerV14, MarketMakerV15, MarketMakerV16, MarketMakerV17, MarketMakerV18, MarketMakerV19, MarketMakerV20, MarketMakerV21, MarketMakerV13HL, SpotScanner, XPerpScanner, MarketMakerV2, MarketMakerV3, MarketMakerV4, MarketMakerV5, MarketMakerV6, MarketMakerV7, MarketMakerV8, MarketMakerV9, MarketMakerV10, SpreadScanner
+from .strategies.market_maker_v2 import KrakenScanner, LowSpreadScanner, MarketMakerV10Kraken, MarketMakerV10Spot, MarketMakerV10XPerp, HLScanner, MarketMakerV11, MarketMakerV12, MarketMakerV13, MarketMakerV14, MarketMakerV15, MarketMakerV16, MarketMakerV17, MarketMakerV18, MarketMakerV19, MarketMakerV20, MarketMakerV21, MarketMakerV13HL, MarketMakerV16HL, MarketMakerV16HL, SpotScanner, XPerpScanner, MarketMakerV2, MarketMakerV3, MarketMakerV4, MarketMakerV5, MarketMakerV6, MarketMakerV7, MarketMakerV8, MarketMakerV9, MarketMakerV10, SpreadScanner
 from .strategies.mm_adaptive import MarketMakerAdaptive
 from .strategies.overnight import OvernightStrategy
 from .strategies.rsi2 import Rsi2Strategy
@@ -202,6 +202,8 @@ class App:
         self.hl_mm_scanner = HLScanner(self.ledger)
         self.mm13hl = MarketMakerV13HL(self.ledger, self.hl_mm_market, self.hl_mm_scanner, settings.paper_capital,
                                        HL_MAKER, HL_TAKER, notify=self.notifier)
+        self.mm16hl = MarketMakerV16HL(self.ledger, self.hl_mm_market, self.hl_mm_scanner, settings.paper_capital,
+                                       HL_MAKER, HL_TAKER, notify=self.notifier)
         self.spot_scanner = SpotScanner(self.ledger)
         self.mm10spot = MarketMakerV10Spot(self.ledger, self.xp_market, self.spot_scanner, settings.paper_capital,
                                            settings.spot_eea_maker_fee, settings.spot_eea_taker_fee,
@@ -284,7 +286,7 @@ class App:
             settings.paper_capital, notify=self.notifier,
         )
         self.strategies = {"night_hour": self.night, "trend": self.trend, "breakout": self.breakout,
-                           "market_maker": self.mm, "market_maker_v2": self.mm2, "market_maker_v3": self.mm3, "market_maker_v4": self.mm4, "market_maker_v5": self.mm5, "market_maker_v6": self.mm6, "market_maker_v7": self.mm7, "market_maker_v8": self.mm8, "market_maker_v9": self.mm9, "market_maker_v10": self.mm10, "market_maker_v10_xp": self.mm10xp, "market_maker_v11": self.mm11, "market_maker_v12": self.mm12, "market_maker_v13": self.mm13, "market_maker_v14": self.mm14, "market_maker_v15": self.mm15, "market_maker_v16": self.mm16, "market_maker_v17": self.mm17, "market_maker_v18": self.mm18, "market_maker_v19": self.mm19, "market_maker_v20": self.mm20, "market_maker_v21": self.mm21, "market_maker_v13_hl": self.mm13hl, "market_maker_v10_spot": self.mm10spot, "market_maker_v10_kr": self.mm10kr, "market_maker_adapt": self.mma, **{lp.name: lp for lp in self.lps}, "grid": self.grid,
+                           "market_maker": self.mm, "market_maker_v2": self.mm2, "market_maker_v3": self.mm3, "market_maker_v4": self.mm4, "market_maker_v5": self.mm5, "market_maker_v6": self.mm6, "market_maker_v7": self.mm7, "market_maker_v8": self.mm8, "market_maker_v9": self.mm9, "market_maker_v10": self.mm10, "market_maker_v10_xp": self.mm10xp, "market_maker_v11": self.mm11, "market_maker_v12": self.mm12, "market_maker_v13": self.mm13, "market_maker_v14": self.mm14, "market_maker_v15": self.mm15, "market_maker_v16": self.mm16, "market_maker_v17": self.mm17, "market_maker_v18": self.mm18, "market_maker_v19": self.mm19, "market_maker_v20": self.mm20, "market_maker_v21": self.mm21, "market_maker_v13_hl": self.mm13hl, "market_maker_v16_hl": self.mm16hl, "market_maker_v10_spot": self.mm10spot, "market_maker_v10_kr": self.mm10kr, "market_maker_adapt": self.mma, **{lp.name: lp for lp in self.lps}, "grid": self.grid,
                            "arbitrage": self.arb, "overnight": self.overnight,
                            "world_overnight": self.world, "rsi2": self.rsi2,
                            "asia_overnight": self.asia, "ibs": self.ibs, "ibs_hl": self.ibs_hl,
@@ -292,7 +294,7 @@ class App:
                            "ibs_hl_intc": self.ibs_hl_intc, "ibs_hl_smh": self.ibs_hl_smh, "ibs_hl_soxl": self.ibs_hl_soxl, "ibs_xp_qqq": self.ibs_xp_qqq, "ibs_xp_soxl": self.ibs_xp_soxl, "vix_xp_soxl": self.vix_xp_soxl, "ibs_hl_baba": self.ibs_hl_baba, "vix_hl_soxl": self.vix_hl_soxl, "vix_hl_lite": self.vix_hl_lite, "rev_hl_tsla": self.rev_hl_tsla, **{s.NAME: s for s in self.ibs_kr},
                            "funding_extreme": self.fext, "listing_binance": self.listing,
                            "token_unlocks": self.unlocks}
-        self.ticking = [self.night, self.breakout, self.mm, self.mm2, self.mm3, self.mm4, self.mm5, self.mm6, self.mm7, self.mm8, self.mm9, self.mm10, self.mm10xp, self.mm11, self.mm12, self.mm13, self.mm14, self.mm15, self.mm16, self.mm17, self.mm18, self.mm19, self.mm20, self.mm21, self.mm13hl, self.mm10spot, self.mm10kr, self.mma, self.grid, self.arb]
+        self.ticking = [self.night, self.breakout, self.mm, self.mm2, self.mm3, self.mm4, self.mm5, self.mm6, self.mm7, self.mm8, self.mm9, self.mm10, self.mm10xp, self.mm11, self.mm12, self.mm13, self.mm14, self.mm15, self.mm16, self.mm17, self.mm18, self.mm19, self.mm20, self.mm21, self.mm13hl, self.mm16hl, self.mm10spot, self.mm10kr, self.mma, self.grid, self.arb]
         # genoma (docs/autonomia.md §4): variantes en papel que entran solas; el torneo las juzga cada noche
         self.genome: dict = self.ledger.kv_get("genome.variants", {}) or {}
         self.variants: dict = {}
@@ -490,7 +492,7 @@ class App:
 
     async def hl_mm_feed_loop(self) -> None:
         """Mejor precio y operaciones de los perpetuos de Hyperliquid que quiere la v13 de Hyperliquid."""
-        await hl.run_ws_dynamic(self.hl_mm_market, self.mm13hl.wanted)
+        await hl.run_ws_dynamic(self.hl_mm_market, lambda: self.mm13hl.wanted() | self.mm16hl.wanted())
 
     async def hl_mm_scanner_loop(self) -> None:
         """Cada minuto: qué perpetuos de Hyperliquid cumplen la regla (≥ 0,12 % dejando un salto, ≥ 1 M$/día)."""

@@ -2381,13 +2381,13 @@
    "id": "mm-v16-hl",
    "fecha": "2026-12-28",
    "familia": "microtransacciones",
-   "idea": "La v16 en Hyperliquid, gemela de la v13 en Hyperliquid. En OKX, de la v14 a la v19 no han hecho ninguna operación desde que salieron; en Hyperliquid la misma regla de entrada sí opera (87 operaciones de la v13 desde el 26-12).",
-   "regla": "Propuesta, sin construir. Si el usuario la aprueba: 30 días en papel, mismas reglas que mm-v16-papel, comparada con market_maker_v13_hl en los mismos días (t por días, peor día, caída máxima), con y sin INIT, y con funding real (research/mm_hl_funding.py).",
-   "estado": "pendiente",
+   "idea": "La v16 en Hyperliquid, gemela de la v13 en Hyperliquid: en OKX la v14-v21 operan poco (una o dos monedas cumplen la regla), en Hyperliquid la misma regla de entrada opera mucho más (87 operaciones de la v13 del 26 al 28-12). (Corrección de Claude, 28-12: la v14-v21 sí operan en OKX; el investigador miró la copia de las 04:20.)",
+   "regla": "Sí del usuario el 28-12 (montada como market_maker_v16_hl, regla sin cambios desde la propuesta): 30 días en papel, mismas reglas que mm-v16-papel, comparada con market_maker_v13_hl en los mismos días (t por días, peor día, caída máxima), con y sin INIT, y con funding real (research/mm_hl_funding.py).",
+   "estado": "papel",
    "resultado": null,
    "origen": "investigador (28-12)",
    "donde": "edge_lab/strategies/market_maker_v2.py",
-   "siguiente": "Decide el usuario. Antes hay que resolver la memoria (cerca de los 400 MB, ROADMAP)."
+   "siguiente": "Revisión el 28-01-2027 (Claude), 30 días desde el despliegue."
   }
  ]
 }
