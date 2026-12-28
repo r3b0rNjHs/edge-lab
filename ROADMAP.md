@@ -231,7 +231,10 @@ deriva nocturna y hora mágica, §96).
   PM2 otra vez), y el recorte de la v18 para monedas que dejan de cotizarse. Tras el arreglo (12:33) crece igual al principio (225 → 269 MB en 28 min, antes 272 → 313):
   no basta, o el crecimiento de la primera hora es normal (búferes de 1 h que se llenan). memwatch apunta ahora cada 15 min el
   desglose de malloc (usada, huecos libres, mmap), los bloques de Python y los hilos, para saber si es fragmentación o memoria viva.
-- **v20 (las dos puertas juntas) y v21 (puerta el doble de exigente), §151, robustas a comisiones ×1,5 (§152): hechas la noche del 28-12, falta desplegar (usuario).**
+  Resultado (13:36-14:06): la memoria usada de malloc quieta (55 → 59 MB) y los huecos libres que guarda sin devolver creciendo
+  (28 → 78 MB): es fragmentación. Arreglo: `malloc_trim` cada 5 min (memwatch.trim; kv `loop.mem` → trim). Los objetos de Python
+  también suben (1,18 → 1,41 M) mientras se llenan los búferes de 1 h: mirar si se aplanan pasada la primera hora.
+- **v20 (las dos puertas juntas) y v21 (puerta el doble de exigente), §151, robustas a comisiones ×1,5 (§152): hechas la noche del 28-12, desplegadas el 28-12 por la mañana.**
   Sus reglas fijadas antes decían «a papel» (v20) y «se propone» (v21): el usuario decide al desplegar.
 - **v19 = v16 + VPIN rápido (§150, sí del usuario 28-12): desplegada (28-12, 02:03 UTC).** Cotiza como la v16 hasta juntar 12 h de
   una moneda; revisión 28-01. Probado con la puerta de desplomes: §151 (v20).
