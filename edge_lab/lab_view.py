@@ -194,6 +194,11 @@ def build(data_dir: Path, now: float, tz: str = "Atlantic/Canary", engine=None, 
         return e.value
 
 
+def archive_load() -> list[dict]:
+    from .archive import load
+    return load()
+
+
 def build_iter(data_dir: Path, now: float, tz: str = "Atlantic/Canary", engine=None, names=()):
     """Por partes (un `yield` tras cada una), para que el bucle respire entre ellas (26-12-2026)."""
     out: dict = {"ts": now, "investigator": {"schedule": "cada día a las 05:43 y a las 17:43 UTC (la de la mañana, después de la auditoría de las "
@@ -201,7 +206,7 @@ def build_iter(data_dir: Path, now: float, tz: str = "Atlantic/Canary", engine=N
     parts = {"calendar": lambda: calendar(now, tz), "registry": registry, "ideas": ideas, "stale": lambda: stale(now, tz),
              "audit": lambda: audit(data_dir), "brain": lambda: brain(data_dir, engine),
              "diaries": diaries, "compare": lambda: compare_lines(data_dir, now),
-             "scoreboard": lambda: scoreboard(data_dir, now), "genome": lambda: genome(data_dir)}
+             "scoreboard": lambda: scoreboard(data_dir, now), "genome": lambda: genome(data_dir), "archive": archive_load}
     for k, fn in parts.items():
         try:
             out[k] = fn()

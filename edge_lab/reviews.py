@@ -19,7 +19,8 @@ REVIEWS: list[tuple[date, str, str]] = [
      "python research/recorder_coverage.py · python research/brain_build.py grabadora · "
      "python research/brain_train.py --fuente grabadora · python research/mm_entry_book.py (la que cuenta)"),
     (date(2027, 1, 13), "🔁 Microtransacciones v2 (30 días)", "python -m edge_lab analizar market_maker_v2"),
-    (date(2027, 1, 14), "🔁 Microtransacciones v3-v10 y adaptativa (expectativa fijada: v4 > v6 > v5; "
+    (date(2027, 1, 14), "🔁 Microtransacciones v2 y v4 frente a las archivadas el 28-12 (v3, v5-v10, adaptativa: su papel sigue "
+     "en el registro y en research/archivo) (expectativa fijada: v4 > v6 > v5; "
      "pares con y sin pausa parecidos; v10 = % por operación de la v4 con 2-3× rentabilidad y caídas; "
      "antes/después de la ejecución parcial) + repetir mm_cooldown.py y mm_trend.py",
      "python -m edge_lab comparar · y analizar market_maker_vN"),
@@ -31,9 +32,8 @@ REVIEWS: list[tuple[date, str, str]] = [
      "research/mm_features.py y research/mm_book.py"),
     (date(2027, 1, 17), "🇪🇺 Microtransacciones v10 en OKX Europe: el gemelo en las X-Perps (30 días; regla fijada el "
      "18-12 en ideas.json, mm-v10-xperps)", "python -m edge_lab analizar market_maker_v10_xp"),
-    (date(2027, 1, 18), "🔁 Microtransacciones v11 (spread ≥ 0,10 %) y gemelo de la v10 en el contado de OKX Europe "
-     "(30 días; reglas fijadas el 18-12 en ideas.json, mm-v11-spread-10 y mm-v10-spot-eea)",
-     "python -m edge_lab analizar market_maker_v11 / market_maker_v10_spot"),
+    (date(2027, 1, 18), "🔁 Gemelo de la v10 en el contado de OKX Europe (30 días; regla fijada el 18-12 en ideas.json, "
+     "mm-v10-spot-eea)", "python -m edge_lab analizar market_maker_v10_spot"),
     (date(2027, 1, 18), "🔁 Microtransacciones v10 en Kraken: el gemelo en sus perpetuos (30 días; regla fijada el 19-12 "
      "en ideas.json, mm-v10-kraken)", "python -m edge_lab analizar market_maker_v10_kr"),
     (date(2027, 1, 19), "🔁 Microtransacciones v12: la v10 con freno de volatilidad (30 días; regla fijada el 20-12 en "

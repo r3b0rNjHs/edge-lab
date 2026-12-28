@@ -5,7 +5,7 @@ import pytest
 
 from edge_lab.ledger import Ledger
 from edge_lab.market import MarketState, Quote, Trade
-from edge_lab.strategies.market_maker_v2 import (LowSpreadScanner, MarketMakerV10Spot, MarketMakerV11, SpotScanner,
+from edge_lab.strategies.market_maker_v2 import (MarketMakerV10Spot, SpotScanner,
                                                  SpreadScanner)
 
 T0 = 1_797_000_000.0
@@ -20,21 +20,6 @@ class FakeRest:
 
     async def swap_tickers(self):
         return self.tickers
-
-
-def test_v11_scanner_accepts_10bp_that_v10_rejects(tmp_path):
-    ledger = Ledger(tmp_path / "l.sqlite")
-    # spread por dentro ≈ 11 pb: no llega a 12 (v10), sí a 10 (v11)
-    tick = 0.01
-    rest = FakeRest([{"inst": "A-USDT-SWAP", "bid": 100.0, "ask": 100.13, "vol_usd": 10e6}],
-                    {"A-USDT-SWAP": {"ct": 1.0, "tick": tick}})
-    main = SpreadScanner(ledger)
-    asyncio.run(main.scan(rest, T0))
-    low = LowSpreadScanner(ledger)
-    assert main.selected == [] and low.follow(main, T0) == ["A-USDT-SWAP"]
-    assert low.KEY != main.KEY and ledger.kv_get(low.KEY)["scans"] == 1
-    mm = MarketMakerV11(ledger, MarketState(), low, 100.0, 0.0002, 0.0005)
-    assert mm.name == "market_maker_v11" and mm.cfg.min_inner_bp == 10.0 and mm.cfg.size_by_active
 
 
 class FakeEea:

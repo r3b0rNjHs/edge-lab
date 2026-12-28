@@ -15,13 +15,13 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 02-01-2027 | 🟡 ¿Sigue llegando Binance tras su cierre en España (31-12)? Avisos de altas y archivos públicos desde el VPS (palanca 1, 21-12) | `pm2 logs edge-lab (buscar «binance») · python research/externos.py` |
 | 06-01-2027 | 🧠 Cerebro con la grabadora ampliada (~20 días): la prueba que cuenta de la fase 2 con libro | `python research/recorder_coverage.py · python research/brain_build.py grabadora · python research/brain_train.py --fuente grabadora · python research/mm_entry_book.py` |
 | 13-01-2027 | 🔁 Microtransacciones v2 (30 días) | `python -m edge_lab analizar market_maker_v2` |
-| 14-01-2027 | 🔁 Microtransacciones v3-v10 y adaptativa (expectativa fijada: v4 > v6 > v5; pares con y sin pausa parecidos; v10 = % por operación de la v4 con 2-3× rentabilidad y caídas; antes/después de la ejecución parcial) + repetir mm_cooldown.py y mm_trend.py | `python -m edge_lab comparar · y analizar market_maker_vN` |
+| 14-01-2027 | 🔁 Microtransacciones v2 y v4 frente a las archivadas el 28-12 (v3, v5-v10, adaptativa; su papel sigue en el registro y en research/archivo) (expectativa fijada: v4 > v6 > v5; pares con y sin pausa parecidos; v10 = % por operación de la v4 con 2-3× rentabilidad y caídas; antes/después de la ejecución parcial) + repetir mm_cooldown.py y mm_trend.py | `python -m edge_lab comparar · y analizar market_maker_vN` |
 | 14-01-2027 | 🧠 Cerebro a la sombra: 4 semanas (regla fijada el 16-12; si no pasa, §7.7: dejar de invertir tiempo en anticipar las pérdidas de microtransacciones) | `python -m edge_lab cerebro sombra` |
 | 15-01-2027 | 💥 Liquidaciones (método fijado en RESULTS) | `python -m edge_lab liquidations` |
 | 15-01-2027 | 📰 Noticias: ¿algún tipo de noticia anticipa el precio? (H1-H4 fijadas) | `python research/news_study.py` |
 | 15-01-2027 | 🧠 Pieza C: ¿hay ~2.000 operaciones para decidir el modelo de entrada? | `research/mm_features.py y research/mm_book.py` |
 | 17-01-2027 | 🇪🇺 Microtransacciones v10 en OKX Europe: el gemelo en las X-Perps (30 días; regla fijada el 18-12 en ideas.json, mm-v10-xperps) | `python -m edge_lab analizar market_maker_v10_xp` |
-| 18-01-2027 | 🔁 Microtransacciones v11 (spread ≥ 0,10 %) y gemelo de la v10 en el contado de OKX Europe (30 días; reglas fijadas el 18-12 en ideas.json, mm-v11-spread-10 y mm-v10-spot-eea) | `python -m edge_lab analizar market_maker_v11 / market_maker_v10_spot` |
+| 18-01-2027 | 🔁 Gemelo de la v10 en el contado de OKX Europe (30 días; regla fijada el 18-12 en ideas.json, mm-v10-spot-eea) | `python -m edge_lab analizar market_maker_v10_spot` |
 | 18-01-2027 | 🔁 Microtransacciones v10 en Kraken: el gemelo en sus perpetuos (30 días; regla fijada el 19-12 en ideas.json, mm-v10-kraken) | `python -m edge_lab analizar market_maker_v10_kr` |
 | 19-01-2027 | 🔁 Microtransacciones v12: la v10 con freno de volatilidad (30 días; regla fijada el 20-12 en ideas.json, mm-v12-freno) | `python -m edge_lab analizar market_maker_v12 · y comparar con la v10` |
 | 22-01-2027 | 🔀 Arbitraje (30 días desde el 2.º reinicio, 23-12, con el control de retraso de los datos) | `python -m edge_lab analizar arbitrage` |
@@ -275,6 +275,18 @@ deriva nocturna y hora mágica, §96).
   - **D Simulaciones en el VPS.** D1 pasar al repositorio los scripts que montan el historial (hoy en el contenedor de Claude);
     D2 trabajos de la cola que descargan y montan junio-diciembre (~30 GB aquí; en el VPS solo lo compacto, borrando los zip);
     D3 las simulaciones de fase_b y el verificador como trabajos de la cola.
+
+- **28-12, archivo de estrategias (A1, hecho; sí del usuario: «empieza el plan entero»):** la v1, v3, v5-v11 y la adaptativa salen del bot.
+  Foto final en `research/archivo/<nombre>.json` (resumen, curva diaria y operaciones) y en la web (Investigación → Archivo). Borrado el
+  código que no heredaba nadie (v1, v3, v5-v9, v11, adaptativa, LowSpreadScanner); la clase de la v10 se queda (base de la v11-v21).
+  La revisión del 14-01 compara la v2 y la v4 con las archivadas (su papel sigue en el registro); la del 18-01 queda solo para el gemelo de contado.
+- **Probar el umbral de 0,10 % de la v11 dentro de la v16-v21** (las que sí aguantan los golpes): de las cuatro preguntas al archivar la v11.
+  Con el simulador: `bash research/mm_dinamica/sim_tramo.sh TRAMO A0 OUT MM_MIN_INNER_BP=10 ...` (si fase_b lo acepta; si no, añadirlo).
+- **28-12, fusión automática del investigador (B2, hecho):** `.github/workflows/investigador-automerge.yml` fusiona solos, con los tests en verde,
+  sus PR que solo tocan sus archivos; el agente del VPS avisa por Telegram si a mediodía la auditoría del día sigue sin revisar.
+- **28-12, simulaciones en el VPS (D, en marcha):** `research/mm_replay/montar.sh` monta un tramo del historial en `~/agente/datos/historia/`
+  (comprobado aquí: el día montado es idéntico al de diciembre) y `research/mm_dinamica/sim_tramo.sh` simula sobre él. En la cola: `montar-dic`.
+  Falta: montar los otros tres tramos (jj, sep, on: ~25 GB) y lanzar las simulaciones desde la cola.
 
 ## En marcha en el laboratorio (papel, 100 $ ficticios cada una)
 

@@ -1,0 +1,193 @@
+{
+ "nombre": "market_maker_adapt",
+ "titulo": "🧠 Microtransacciones adaptativa",
+ "creada": "2026-12-15 17:58",
+ "que_era": "elige versión por moneda y se frena sola (a9feac6)",
+ "archivada": "2026-12-28",
+ "motivo": "Pausada desde el 16-12 (JELLYJELLY) y sin operar desde entonces; 8 operaciones en total, muy pocas para concluir nada.",
+ "resumen": {
+  "capital_inicial": 100.0,
+  "capital_final": 97.11359609356771,
+  "rentabilidad": -0.02886403906432289,
+  "caida_maxima": -0.03060119155220631,
+  "operaciones": 8,
+  "ganadoras": 0.875,
+  "media_por_operacion": -0.0120248190111908,
+  "comisiones": 0.10653573058318884,
+  "primera": "2026-12-16",
+  "ultima": "2026-12-16",
+  "abiertas_al_archivar": {}
+ },
+ "curva_diaria": [
+  [
+   "2026-12-15",
+   100.0
+  ],
+  [
+   "2026-12-16",
+   97.1136
+  ],
+  [
+   "2026-12-17",
+   97.1136
+  ],
+  [
+   "2026-12-18",
+   97.1136
+  ],
+  [
+   "2026-12-19",
+   97.1136
+  ],
+  [
+   "2026-12-20",
+   97.1136
+  ],
+  [
+   "2026-12-21",
+   97.1136
+  ],
+  [
+   "2026-12-22",
+   97.1136
+  ],
+  [
+   "2026-12-23",
+   97.1136
+  ],
+  [
+   "2026-12-24",
+   97.1136
+  ],
+  [
+   "2026-12-25",
+   97.1136
+  ],
+  [
+   "2026-12-26",
+   97.1136
+  ],
+  [
+   "2026-12-27",
+   97.1136
+  ],
+  [
+   "2026-12-28",
+   97.1136
+  ]
+ ],
+ "operaciones": [
+  {
+   "inst": "JELLYJELLY-USDT-SWAP",
+   "day": "2026-12-16",
+   "status": "closed",
+   "entry_ts": 1797383784.455,
+   "exit_ts": 1797383813.252,
+   "entry_px": 0.05632,
+   "exit_px": 0.0564,
+   "qty": 532.2924059616751,
+   "gross_ret": 0.0014204545454545858,
+   "net_ret": 0.0010201704545453967,
+   "fees": 0.012000000000000004,
+   "note": "long maker v4"
+  },
+  {
+   "inst": "JELLYJELLY-USDT-SWAP",
+   "day": "2026-12-16",
+   "status": "closed",
+   "entry_ts": 1797385882.885,
+   "exit_ts": 1797385921.784,
+   "entry_px": 0.05714,
+   "exit_px": 0.05721,
+   "qty": 524.7048535198951,
+   "gross_ret": 0.0012250612530624316,
+   "net_ret": 0.00082481624081193,
+   "fees": 0.012,
+   "note": "long maker v4"
+  },
+  {
+   "inst": "JELLYJELLY-USDT-SWAP",
+   "day": "2026-12-16",
+   "status": "closed",
+   "entry_ts": 1797386109.471,
+   "exit_ts": 1797386457.837,
+   "entry_px": 0.057240000000000006,
+   "exit_px": 0.05731,
+   "qty": 523.7887385421213,
+   "gross_ret": 0.0012229210342415975,
+   "net_ret": 0.0008226764500348301,
+   "fees": 0.012,
+   "note": "long maker v4"
+  },
+  {
+   "inst": "JELLYJELLY-USDT-SWAP",
+   "day": "2026-12-16",
+   "status": "closed",
+   "entry_ts": 1797386801.85,
+   "exit_ts": 1797386808.613,
+   "entry_px": 0.05725,
+   "exit_px": 0.057319999999999996,
+   "qty": 523.6973029588898,
+   "gross_ret": 0.00122270742358066,
+   "net_ret": 0.0008224628820959596,
+   "fees": 0.012000000000000002,
+   "note": "long maker v4"
+  },
+  {
+   "inst": "JELLYJELLY-USDT-SWAP",
+   "day": "2026-12-16",
+   "status": "closed",
+   "entry_ts": 1797389400.353,
+   "exit_ts": 1797389662.547,
+   "entry_px": 0.05756,
+   "exit_px": 0.057629999999999994,
+   "qty": 520.8785484851117,
+   "gross_ret": 0.0012161223071576188,
+   "net_ret": 0.0008158790826962071,
+   "fees": 0.012000000000000002,
+   "note": "long maker v4"
+  },
+  {
+   "inst": "JELLYJELLY-USDT-SWAP",
+   "day": "2026-12-16",
+   "status": "closed",
+   "entry_ts": 1797392593.61,
+   "exit_ts": 1797392636.832,
+   "entry_px": 0.056859999999999994,
+   "exit_px": 0.05679,
+   "qty": 527.9366476022877,
+   "gross_ret": 0.0012310939148785227,
+   "net_ret": 0.0008313401336615139,
+   "fees": 0.012,
+   "note": "short maker v4"
+  },
+  {
+   "inst": "JELLYJELLY-USDT-SWAP",
+   "day": "2026-12-16",
+   "status": "closed",
+   "entry_ts": 1797401323.828,
+   "exit_ts": 1797401412.78,
+   "entry_px": 0.056569999999999995,
+   "exit_px": 0.0565,
+   "qty": 530.6447333510215,
+   "gross_ret": 0.0012374049849742663,
+   "net_ret": 0.0008376524659712512,
+   "fees": 0.012,
+   "note": "short maker v4"
+  },
+  {
+   "inst": "JELLYJELLY-USDT-SWAP",
+   "day": "2026-12-16",
+   "status": "closed",
+   "entry_ts": 1797404054.961,
+   "exit_ts": 1797413201.8145962,
+   "entry_px": 0.054819999999999994,
+   "exit_px": 0.06038,
+   "qty": 547.5951446563842,
+   "gross_ret": -0.10142283838015342,
+   "net_ret": -0.1021735497993435,
+   "fees": 0.022535730583188834,
+   "note": "short taker-stop v4"
+  }
+ ]
+}

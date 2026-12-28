@@ -148,23 +148,6 @@ def test_kill_switch_ignores_missing_prices(tmp_path):
     assert not mm.halted
 
 
-def test_v3_is_separate_account_with_wider_stop():
-    from edge_lab.strategies.market_maker_v2 import MarketMakerV3
-    import tempfile, pathlib
-    from edge_lab.ledger import Ledger
-    from edge_lab.market import MarketState
-
-    led = Ledger(pathlib.Path(tempfile.mkdtemp()) / "l.sqlite")
-    st = MarketState()
-    sc = SpreadScanner(led)
-    v2 = MarketMakerV2(led, st, sc, 100.0, 0.0002, 0.0005)
-    v3 = MarketMakerV3(led, st, sc, 100.0, 0.0002, 0.0005)
-    assert v2.name == "market_maker_v2" and v3.name == "market_maker_v3"
-    assert v3.cfg.stop_bp == 300 and v3.cfg.max_hold_secs == 1800 and v2.cfg.stop_bp == 100
-    assert v3.summary(0)["title"] == "🔁 Microtransacciones v3"
-    assert led.account("market_maker_v3", 100).start_capital == 100
-
-
 def test_v4_no_tight_stop_breakeven_after_30min_and_4h_max(tmp_path):
     from edge_lab.strategies.market_maker_v2 import MarketMakerV4
     ledger, market, scanner, _ = setup(tmp_path)
@@ -207,41 +190,59 @@ def test_v4_closes_at_market_after_4h_and_catastrophe_stop(tmp_path):
     assert ledger.round_trips("market_maker_v4")[0]["note"] == "long taker-stop"
 
 
+# Las clases de la v5 y la v8 se archivaron el 28-12; sus salidas (stop_on_mid, sin pausa) siguen en MMv2Config y se prueban así.
+from edge_lab.strategies.market_maker_v2 import MarketMakerV4, MMv2Config  # noqa: E402
+
+
+class StopOnMid(MarketMakerV4):  # la antigua v5
+    name = "prueba_stop_medio"
+    DEFAULT_CFG = MMv2Config(stop_bp=0.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, stop_on_mid=True)
+
+
+class Stop20(MarketMakerV4):  # la antigua v6
+    name = "prueba_stop_20"
+    DEFAULT_CFG = MMv2Config(stop_bp=20.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0)
+
+
+class StopOnMidNoPause(MarketMakerV4):  # la antigua v8
+    name = "prueba_sin_pausa"
+    DEFAULT_CFG = MMv2Config(stop_bp=0.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, stop_on_mid=True,
+                             cooldown_secs=0.0)
+
+
 def test_v5_closes_at_first_negative_mid_and_v6_at_02pct(tmp_path):
-    from edge_lab.strategies.market_maker_v2 import MarketMakerV5, MarketMakerV6
     ledger, market, scanner, _ = setup(tmp_path)
-    v5 = MarketMakerV5(ledger, market, scanner, 100.0, FEE_M, FEE_T)
-    v6 = MarketMakerV6(ledger, market, scanner, 100.0, FEE_M, FEE_T)
+    v5 = StopOnMid(ledger, market, scanner, 100.0, FEE_M, FEE_T)
+    v6 = Stop20(ledger, market, scanner, 100.0, FEE_M, FEE_T)
     q(market, 100.0, 100.5, T0)
     v5.tick(T0); v6.tick(T0)
     market.on_trade(Trade(X, 100.01, 1.0, "sell", T0 + 1))  # las dos entran largas a 100.01
     # justo después el bid vuelve a 100.0 (< entrada) pero el medio (100.25) está a favor: ninguna cierra
     v5.tick(T0 + 2); v6.tick(T0 + 2)
-    assert not ledger.round_trips("market_maker_v5") and not ledger.round_trips("market_maker_v6")
+    assert not ledger.round_trips("prueba_stop_medio") and not ledger.round_trips("prueba_stop_20")
     # el medio baja de la entrada (99.98 / 100.02 → 100.0): la v5 cierra; la v6 (bid −0,03 %) aguanta
     q(market, 99.98, 100.02, T0 + 30)
     v5.tick(T0 + 30); v6.tick(T0 + 30)
-    assert ledger.round_trips("market_maker_v5")[0]["note"] == "long taker-stop"
-    assert not ledger.round_trips("market_maker_v6")
+    assert ledger.round_trips("prueba_stop_medio")[0]["note"] == "long taker-stop"
+    assert not ledger.round_trips("prueba_stop_20")
     # el bid cae más de un 0,2 %: la v6 cierra
     q(market, 99.7, 99.9, T0 + 60)
     v6.tick(T0 + 60)
-    assert ledger.round_trips("market_maker_v6")[0]["note"] == "long taker-stop"
+    assert ledger.round_trips("prueba_stop_20")[0]["note"] == "long taker-stop"
 
 
 def test_v7_to_v9_have_no_cooldown_after_a_loss(tmp_path):
-    from edge_lab.strategies.market_maker_v2 import MarketMakerV5, MarketMakerV8
     ledger, market, scanner, _ = setup(tmp_path)
-    v5 = MarketMakerV5(ledger, market, scanner, 100.0, FEE_M, FEE_T)
-    v8 = MarketMakerV8(ledger, market, scanner, 100.0, FEE_M, FEE_T)
+    v5 = StopOnMid(ledger, market, scanner, 100.0, FEE_M, FEE_T)
+    v8 = StopOnMidNoPause(ledger, market, scanner, 100.0, FEE_M, FEE_T)
     assert v8.cfg.stop_on_mid and v8.cfg.stop_bp == 0 and v8.cfg.cooldown_secs == 0
     q(market, 100.0, 100.5, T0)
     v5.tick(T0); v8.tick(T0)
     market.on_trade(Trade(X, 100.01, 1.0, "sell", T0 + 1))
     q(market, 99.98, 100.02, T0 + 30)  # medio en contra: las dos cierran con pérdida
     v5.tick(T0 + 30); v8.tick(T0 + 30)
-    assert ledger.round_trips("market_maker_v5")[0]["net_ret"] < 0
-    assert ledger.round_trips("market_maker_v8")[0]["net_ret"] < 0
+    assert ledger.round_trips("prueba_stop_medio")[0]["net_ret"] < 0
+    assert ledger.round_trips("prueba_sin_pausa")[0]["net_ret"] < 0
     q(market, 100.0, 100.5, T0 + 40)
     v5.tick(T0 + 40); v8.tick(T0 + 40)
     assert not v5.orders.get(X)  # v5: 5 min de pausa

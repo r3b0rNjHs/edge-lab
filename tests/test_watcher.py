@@ -81,30 +81,30 @@ def test_app_wakes_ai_with_snapshot_and_runs_mailbox(tmp_path, monkeypatch):
     t = NOW + 120
     acts = {"acciones": [
         {"id": "a001", "ts": iso(t), "accion": "pausar", "objetivo": "market_maker_v4", "motivo": "racha de stops"},
-        {"id": "a002", "ts": iso(t), "accion": "pausar_moneda", "objetivo": "market_maker_v5",
+        {"id": "a002", "ts": iso(t), "accion": "pausar_moneda", "objetivo": "market_maker_v14",
          "moneda": "X-USDT-SWAP", "horas": 6, "motivo": "moneda rota"},
         {"id": "a003", "ts": iso(t), "accion": "borrar_todo", "objetivo": "market_maker_v4", "motivo": "x"},
         {"id": "a004", "ts": iso(t - 7 * 3600), "accion": "avisar", "motivo": "vieja"},
         {"id": "a005", "ts": iso(t), "accion": "pausar", "objetivo": "night_hour", "motivo": "x"},
-        {"id": "a006", "ts": iso(t), "accion": "reanudar", "objetivo": "market_maker_v6", "motivo": "x"},
-        {"id": "a007", "ts": iso(t), "accion": "pausar_moneda", "objetivo": "market_maker_v5",
+        {"id": "a006", "ts": iso(t), "accion": "reanudar", "objetivo": "market_maker_v15", "motivo": "x"},
+        {"id": "a007", "ts": iso(t), "accion": "pausar_moneda", "objetivo": "market_maker_v14",
          "moneda": "X-USDT-SWAP", "horas": 48, "motivo": "demasiado"},
         {"id": "a008", "ts": iso(t), "accion": "avisar", "motivo": "todo en orden"}]}
     out = app.mailbox_step(json.dumps(acts), t)
-    assert app.mm4.paused and app.mm5.cooldown["X-USDT-SWAP"] == t + 6 * 3600
+    assert app.mm4.paused and app.mm14.cooldown["X-USDT-SWAP"] == t + 6 * 3600
     assert sum("rechazada" in m for m in out) == 5 and any("todo en orden" in m for m in out)
     assert app.mailbox_step(json.dumps(acts), t + 60) == []  # cada acción una sola vez
     assert app.ledger.kv_get("market_maker_v4.paused") is True
     # /deshacer y la pausa sobrevive a un reinicio
     assert app.watcher_command("/deshacer a001") and not app.mm4.paused
     app.mailbox_step(json.dumps({"acciones": [{"id": "a009", "ts": iso(t), "accion": "pausar",
-                                               "objetivo": "market_maker_v7", "motivo": "x"}]}), t)
+                                               "objetivo": "market_maker_v12", "motivo": "x"}]}), t)
     app2 = make_app(tmp_path, monkeypatch)
-    assert app2.mm7.paused and not app2.mm4.paused
+    assert app2.mm12.paused and not app2.mm4.paused
     # la pausa por moneda también sobrevive a un reinicio (antes se perdía: v11 en AXIS, 19-12-2026)
-    assert "X-USDT-SWAP" not in app2.mm5.cooldown
+    assert "X-USDT-SWAP" not in app2.mm14.cooldown
     assert W.restore_coin_pauses(app2.strategies, app2.ledger, t + 60) == 1
-    assert app2.mm5.cooldown["X-USDT-SWAP"] == t + 6 * 3600
+    assert app2.mm14.cooldown["X-USDT-SWAP"] == t + 6 * 3600
     assert W.restore_coin_pauses(app2.strategies, app2.ledger, t + 7 * 3600) == 0  # caducada: se olvida
     assert app2.ledger.kv_get(W.COIN_PAUSES) == {}
 

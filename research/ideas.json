@@ -316,7 +316,7 @@
    "idea": "Microtransacciones v2-v10 y adaptativa (escáner de spread, distintas salidas y pausas)",
    "regla": "",
    "estado": "papel",
-   "resultado": "Pendiente de su revisión (python -m edge_lab calendario)",
+   "resultado": "28-12-2026: archivadas la v3, v5-v10 y la adaptativa (todas saltaron su freno del −20 % entre el 14 y el 24-12; la adaptativa se pausó el 16-12 con 8 operaciones). Fotos finales en research/archivo/. La v2 y la v4 siguen; revisión de la comparación el 14-01 (python -m edge_lab comparar: el papel de las archivadas sigue en el registro).",
    "donde": "edge_lab/strategies/market_maker_v2.py · edge_lab/compare.py",
    "origen": "conversación"
   },
@@ -854,8 +854,8 @@
    "idea": "Microtransacciones v11: la v10 con el umbral del escáner bajado de 0,12 % a 0,10 % de spread por dentro. Más ocasiones a cambio de menos margen por operación.",
    "regla": "Igual que la v10 (mismo mercado, OKX global, mismos días, mismo volumen ≥ 5 M$/día, mismas salidas y reparto de capital) salvo min_inner_bp = 10 en vez de 12, en el escáner y al cotizar. Se juzga con las reglas del README de las microtransacciones (≥ 30 días, ≥ 200 operaciones completas, gana tras comisiones). Expectativa fijada antes: más operaciones y más tiempo operando que la v10, menos % medio por operación; pasa a sustituir a la v10 solo si su rentabilidad de cuenta en los mismos días es mayor y su peor caída no es más del doble.",
    "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV11, LowSpreadScanner)",
-   "estado": "papel",
-   "resultado": null
+   "estado": "descartada",
+   "resultado": "28-12-2026: archivada (decisión del usuario, docs/ciclo_de_vida.md). Saltó su freno (−20 %) el 20-12 con 318 operaciones (97 % ganadoras, pero las pocas que perdían lo hacían a lo grande): no cumple «gana tras comisiones». Foto final en research/archivo/market_maker_v11.json. Las cuatro preguntas: (1) ¿otra estrategia? el umbral de 0,10 % vuelve a probarse dentro de la v16-v21, que sí aguantan los golpes (salida dinámica): apuntado en la lista única; (2) ¿dato o señal? sus operaciones quedan en el archivo para el cerebro; (3) ¿poco de verdad? con 0,10 % el margen es 2,5× las comisiones maker, suficiente si los golpes se aparcan; (4) ¿cambia con el tiempo? con comisiones VIP más bajas el umbral bajo gana sentido."
   },
   {
    "id": "mm-v10-spot-eea",

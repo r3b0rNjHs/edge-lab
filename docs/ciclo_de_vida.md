@@ -22,7 +22,7 @@ idea (ideas.json, regla fijada) → en papel (registry + reviews) → revisión 
 
 **Ya hecho (28-12):** mientras no se archivan, las paradas sin nada abierto no se recalculan en el panel ni recorren monedas.
 
-**Propuesta para el usuario (28-12):** archivar ya las paradas por su freno que no tienen revisión pendiente:
+**Hecho el 28-12 (sí del usuario):** archivadas las paradas por su freno sin revisión pendiente. Para archivar otra: `edge_lab.archive.export(copia_del_registro, nombre, motivo)` + `write`, sacarla de app/director/web/reviews y apuntarlo en registry.
 
 | Estrategia | Parada desde | ¿Su código lo usa otra? |
 |---|---|---|
@@ -58,5 +58,6 @@ archiva como una estrategia (sus métricas finales a `research/archivo/`), y su 
 
 - 04:20 UTC: el auditor (reglas fijas) y la detección de desfases.
 - Mañana: el investigador revisa la auditoría entera (`research/auditoria_revisada.json`) y lo desfasado.
-- Problema (28-12): lo que revisa solo se ve en la web cuando se fusiona su PR. Propuesta: fusión automática de sus PR que solo tocan
-  sus archivos, con el CI en verde; y aviso por Telegram si a mediodía la auditoría del día sigue sin revisar.
+- Lo que revisa se ve en la web esa misma mañana: sus PR que solo tocan sus archivos se fusionan solos con los tests en verde
+  (`.github/workflows/investigador-automerge.yml`, hecho el 28-12). Lo demás sigue esperando el sí del usuario.
+- 12:00 UTC: si la auditoría del día sigue sin revisar en main, el agente del VPS avisa por Telegram (`deploy/agente.sh`, `audit_check`).

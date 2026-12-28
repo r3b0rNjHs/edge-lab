@@ -622,23 +622,6 @@ class MarketMakerV2:
         }
 
 
-class MarketMakerV3(MarketMakerV2):
-    """Microtransacciones v3 (15-12-2026): la v2 con stop al 3 % y cierre a mercado a los 30 min.
-
-    Diagnóstico de la v2 (research/mm2_diagnose.py, 336 operaciones, ROADMAP «Revisión estrategia por estrategia»):
-    ni la tendencia previa, ni las rachas, ni exigir más spread, ni objetivos mayores mejoraban; el único cambio que
-    mejoraba en las dos mitades de la muestra era ensanchar el stop y dar más tiempo (3 % / 30 min: −0,121 frente a
-    −0,274 de suma de rentabilidades). Expectativa fijada antes de probarla: perder menos que la v2, no ganar.
-    Corre en paralelo a la v2 (mismo mercado, mismos días) para compararlas; las dos se simulan como si fueran las
-    primeras de la cola, sin competir entre ellas.
-    """
-
-    name = "market_maker_v3"
-    TITLE = "🔁 Microtransacciones v3"
-    SUBTITLE = "La v2 con stop al 3 % y hasta 30 min por operación (lo único que mejoró en su diagnóstico)"
-    DEFAULT_CFG = MMv2Config(stop_bp=300.0, max_hold_secs=1800.0)
-
-
 class MarketMakerV4(MarketMakerV2):
     """Microtransacciones v4 (15-12-2026): sin stop ajustado; a los 30 min el cierre baja al empate; máximo 4 h.
 
@@ -656,69 +639,8 @@ class MarketMakerV4(MarketMakerV2):
     DEFAULT_CFG = MMv2Config(stop_bp=1000.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0)
 
 
-class MarketMakerV5(MarketMakerV4):
-    """Microtransacciones v5 (15-12-2026): la v4 pero cerrando a mercado al primer negativo.
-
-    Idea del usuario: en vez de esperar a ver si una operación en pérdidas se recupera, cerrarla en cuanto quede en
-    negativo. «Negativo» se mide con el precio medio (bid+ask)/2 por debajo de la entrada (largos) o por encima
-    (cortos): medido con el precio de cierre (bid si largos) saltaría en el primer segundo de casi todas, porque al
-    ejecutarse nuestra orden, que iba un tick por delante, el mejor precio vuelve a quedar detrás. Expectativa fijada
-    antes de verla en vivo (sección 4 de mm2_diagnose: stops más ajustados salían peor): perderá más que la v4, porque
-    casi todas las operaciones pasan por negativo y cerrar a mercado cuesta spread + comisión taker. Se lanza para
-    medirlo con operaciones reales. Todo lo demás igual que la v4 (mismos mercados, días y reglas de salida).
-    """
-
-    name = "market_maker_v5"
-    TITLE = "🔁 Microtransacciones v5"
-    SUBTITLE = "La v4 pero cerrando a mercado en cuanto el precio medio queda en contra de la entrada"
-    DEFAULT_CFG = MMv2Config(stop_bp=0.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, stop_on_mid=True)
-
-
-class MarketMakerV6(MarketMakerV4):
-    """Microtransacciones v6 (15-12-2026): la v4 con stop al 0,2 % (punto intermedio entre la v5 y la v4).
-
-    Misma idea del usuario con un margen: cerrar si la pérdida supera el 0,2 %, algo más que el spread típico que se
-    opera (≥ 0,12 %). Expectativa fijada antes: entre la v5 y la v4. Todo lo demás igual que la v4.
-    """
-
-    name = "market_maker_v6"
-    TITLE = "🔁 Microtransacciones v6"
-    SUBTITLE = "La v4 con stop al 0,2 %: corta pronto las pérdidas, con un pequeño margen"
-    DEFAULT_CFG = MMv2Config(stop_bp=20.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0)
-
-
-# --- Sin pausa tras pérdidas (15-12-2026) ----------------------------------------------------------------------------
-# research/mm_cooldown.py (412 entradas, 66 pérdidas): ninguna pausa mejoraba a no hacer pausa en las dos mitades, y
-# la de 5 min era algo peor en las dos (quitaba entradas que ganaban +0,02 % de media). Decisión del usuario: no
-# cambiar las versiones en marcha y probarlo con versiones nuevas, iguales a v4/v5/v6 salvo la pausa (0 s).
-
-class MarketMakerV7(MarketMakerV4):
-    """Microtransacciones v7: la v4 sin pausa tras pérdidas."""
-
-    name = "market_maker_v7"
-    TITLE = "🔁 Microtransacciones v7"
-    SUBTITLE = "La v4 sin pausa de 5 min tras una operación con pérdidas"
-    DEFAULT_CFG = MMv2Config(stop_bp=1000.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, cooldown_secs=0.0)
-
-
-class MarketMakerV8(MarketMakerV4):
-    """Microtransacciones v8: la v5 (cierra al primer negativo) sin pausa tras pérdidas."""
-
-    name = "market_maker_v8"
-    TITLE = "🔁 Microtransacciones v8"
-    SUBTITLE = "La v5 (cierra en cuanto el precio medio va en contra) sin pausa tras pérdidas"
-    DEFAULT_CFG = MMv2Config(stop_bp=0.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, stop_on_mid=True,
-                             cooldown_secs=0.0)
-
-
-class MarketMakerV9(MarketMakerV4):
-    """Microtransacciones v9: la v6 (stop al 0,2 %) sin pausa tras pérdidas."""
-
-    name = "market_maker_v9"
-    TITLE = "🔁 Microtransacciones v9"
-    SUBTITLE = "La v6 (stop al 0,2 %) sin pausa tras pérdidas"
-    DEFAULT_CFG = MMv2Config(stop_bp=20.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, cooldown_secs=0.0)
-
+# v3, v5-v9 y v11 (y la adaptativa, mm_adaptive.py): archivadas el 28-12-2026 (research/archivo/; su código, en el historial
+# de git). La v10 se archivó como estrategia pero su clase sigue: es la base de la v11-v21 y de los gemelos.
 
 class MarketMakerV10(MarketMakerV4):
     """Microtransacciones v10 (16-12-2026): la v4 usando todo el capital.
@@ -781,37 +703,6 @@ class MarketMakerV10XPerp(MarketMakerV10):
     TITLE = "🔁 Microtransacciones v10 en OKX Europe"
     SUBTITLE = "La v10 en las X-Perps de OKX Europe (MiFID II, CNMV 5024): libros reales, 0,02 % maker · 0,05 % taker"
     DEFAULT_CFG = XPERP_CFG
-
-
-V11_CFG = MMv2Config(stop_bp=1000.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, size_by_active=True,
-                     min_inner_bp=10.0)
-
-
-class LowSpreadScanner(SpreadScanner):
-    """La regla del escáner de la v2 con spread ≥ 0,10 % (v11). Reusa los datos del escáner principal de cada minuto."""
-
-    KEY = "market_maker_v11.scanner"
-
-    def __init__(self, ledger: Ledger, cfg: MMv2Config = V11_CFG):
-        super().__init__(ledger, cfg)
-
-    def follow(self, main: SpreadScanner, now: float) -> list[str]:
-        self.specs = main.specs
-        return self.evaluate(main.last_tickers, now)
-
-
-class MarketMakerV11(MarketMakerV10):
-    """Microtransacciones v11 (18-12-2026, idea mm-v11-spread-10): la v10 con spread mínimo 0,10 % en vez de 0,12 %.
-
-    La v10 gana pero solo opera ~8 % del tiempo: casi nunca hay una moneda con spread ≥ 0,12 % y ≥ 5 M$/día. La v11
-    se conforma con 0,10 % (sigue siendo 2,5 veces las comisiones maker de ida y vuelta): más ocasiones, menos
-    margen. Todo lo demás igual que la v10. Pedida por el usuario; la v10 no se toca.
-    """
-
-    name = "market_maker_v11"
-    TITLE = "🔁 Microtransacciones v11"
-    SUBTITLE = "La v10 conformándose con un spread ≥ 0,10 % (en vez de 0,12 %): más ocasiones, menos margen"
-    DEFAULT_CFG = V11_CFG
 
 
 class MarketMakerV12(MarketMakerV10):

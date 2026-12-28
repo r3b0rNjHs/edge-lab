@@ -367,16 +367,8 @@ const META = {
   token_unlocks: { t: "Desbloqueos de tokens", i: "lock", g: "cripto", s: "Corto moneda + largo BTC de 7 días antes de un desbloqueo ≥ 1 % a 2 días después" },
   listing_binance: { t: "Listados de Binance", i: "bell", g: "cripto", s: "Tras un listado en Binance, corto 4 h en OKX (a la sombra: largo y corto a 15 min, 1 h y 4 h)" },
   market_maker_v2: { t: "Microtransacciones v2", i: "repeat", g: "micro" },
-  market_maker_v3: { t: "Microtransacciones v3", i: "repeat", g: "micro" },
   market_maker_v4: { t: "Microtransacciones v4", i: "repeat", g: "micro" },
-  market_maker_v5: { t: "Microtransacciones v5", i: "repeat", g: "micro" },
-  market_maker_v6: { t: "Microtransacciones v6", i: "repeat", g: "micro" },
-  market_maker_v7: { t: "Microtransacciones v7", i: "repeat", g: "micro" },
-  market_maker_v8: { t: "Microtransacciones v8", i: "repeat", g: "micro" },
-  market_maker_v9: { t: "Microtransacciones v9", i: "repeat", g: "micro" },
-  market_maker_v10: { t: "Microtransacciones v10", i: "repeat", g: "micro" },
   market_maker_v10_xp: { t: "Microtransacciones v10 en OKX Europe", i: "repeat", g: "micro" },
-  market_maker_v11: { t: "Microtransacciones v11", i: "repeat", g: "micro" },
   market_maker_v12: { t: "Microtransacciones v12", i: "repeat", g: "micro" },
   market_maker_v13: { t: "Microtransacciones v13", i: "repeat", g: "micro" },
   market_maker_v14: { t: "Microtransacciones v14", i: "repeat", g: "micro" },
@@ -391,8 +383,6 @@ const META = {
   market_maker_v16_hl: { t: "Microtransacciones v16 en Hyperliquid", i: "repeat", g: "micro" },
   market_maker_v10_kr: { t: "Microtransacciones v10 en Kraken", i: "repeat", g: "micro" },
   market_maker_v10_spot: { t: "Microtransacciones v10 en contado (OKX Europe)", i: "repeat", g: "micro" },
-  market_maker_adapt: { t: "Microtransacciones adaptativa", i: "activity", g: "micro" },
-  market_maker:    { t: "Microtransacciones v1", i: "repeat", g: "micro" },
   grid:            { t: "Rejilla", i: "grid-3x3", g: "cripto" },
   arbitrage:       { t: "Arbitraje", i: "arrow-left-right", g: "cripto" },
   lp_wide:         { t: "Liquidez ±20 %", i: "droplets", g: "defi" },
@@ -438,19 +428,6 @@ const byInst = (s, col = "operaciones") => table(["mercado", col + "#", "media n
 
 const PHASE = { entering: "orden de compra puesta", holding: "comprado", exiting: "orden de venta puesta", missed: "sin ejecutar", done: "cerrada" };
 const phase = p => PHASE[p] || p;
-/* Microtransacciones adaptativa: qué decide en cada moneda y por qué */
-function adaptTable(s) {
-  const p = s.params || {}, R = Object.entries(s.adaptive || {});
-  const cell = v => v && v.n ? `<span class="${cls(v.lcb)}">${fmtPct(v.lcb, 3)}</span> <span class="faint">(${v.n})</span>` : `<span class="faint">—</span>`;
-  const rows = R.map(([i, d]) => `<tr><td>${esc(short(i))}</td>
-    <td>${d.paused ? "<span class='warn'>en pausa</span>" : d.choice ? `<b>reglas ${esc(d.choice)}</b>` : "<span class='muted'>no opera</span>"}</td>
-    <td class="n">${cell(d.versions.v2)}</td><td class="n">${cell(d.versions.v3)}</td><td class="n">${cell(d.versions.v4)}</td>
-    <td class="n">${nf((d.brake || {}).long * 100 || 0, 1)} %</td></tr>`).join("");
-  return `<p class="note">En cada moneda elige la versión con mejor <b>cota prudente</b> (la media de sus últimas operaciones menos su
-    incertidumbre, al ${pctInt(p.confidence)} de confianza; las recientes pesan más). Solo opera si es positiva y hay ≥ ${p.min_trades ?? 30}
-    operaciones de esa versión en esa moneda. Se pausa sola si sus pérdidas acumuladas pasan de ${nf(((p.long || [])[1] || 0) * 100, 0)} %.</p>` +
-    (rows ? table(["moneda", "decide", "v2#", "v3#", "v4#", "pérdida acum.#"], rows) : `<p class="note">Aún no ha evaluado ninguna moneda.</p>`);
-}
 /* Qué está haciendo ahora cada estrategia (una línea) */
 function nowLine(k, s) {
   const on = (t, i = "radio") => ({ on: true, txt: t, i });
@@ -533,12 +510,12 @@ const BODY = {
       ${byInst(s)}${criteria(s.criteria)}${trips(s.round_trips)}`;
   },
   market_maker(s) {
-    const t = s.trades || {}, A = s.adaptive ? adaptTable(s) : "";
+    const t = s.trades || {};
     const hours = Object.entries(s.quoted_hours || {}).map(([c, h]) => `${esc(c)} ${h} h`).join(" · ");
     const inv = Object.entries(s.inventory || {}).map(([i, v]) => `<div class="leg"><span>${esc(short(i))}</span>
       <span class="tag">${v.side === "long" ? "comprado" : "vendido"}</span><span>${fmtPx(v.entry_px)}</span></div>`).join("");
     const sc = s.scanner;
-    return `${s.halted ? `<div class="banner bad">${icon("octagon-x")}<span>Detenida por el freno de pérdidas.</span></div>` : ""}${A}
+    return `${s.halted ? `<div class="banner bad">${icon("octagon-x")}<span>Detenida por el freno de pérdidas.</span></div>` : ""}
       <div class="kpis">${tradeKpis(t)}${kpi(fmtPct(s.avg_spread, 3), "spread medio al entrar")}
       ${kpi(fmtPct(s.avg_gross, 3), "ganado de verdad (bruto)", cls(s.avg_gross))}${kpi(pctInt(s.maker_exit_rate), "cierres con orden límite")}${kpi(fmtUsd(s.fees_paid), "comisiones")}</div>
       ${sc ? `<p class="note">Escáner: ${sc.scans} revisiones · con alguna moneda válida el <b>${isNum(sc.share_with_any) ? nf(sc.share_with_any * 100, 1) + " %" : "—"}</b> del tiempo.
@@ -577,7 +554,7 @@ const BODY = {
   },
 };
 BODY.asia_overnight = BODY.world_overnight; BODY.ibs_hl = BODY.ibs; BODY.ibs_hl_ewy = BODY.ibs; BODY.ibs_hl_intc = BODY.ibs; BODY.ibs_hl_smh = BODY.ibs; BODY.ibs_hl_soxl = BODY.ibs; BODY.ibs_xp_qqq = BODY.ibs; BODY.ibs_kr_qqq = BODY.ibs; BODY.ibs_sp_soxl = BODY.ibs; BODY.ibs_kr_ewy = BODY.ibs; BODY.ibs_kr_intc = BODY.ibs; BODY.ibs_kr_soxl = BODY.ibs; BODY.vix_kr_soxl = BODY.ibs; BODY.rev_kr_tsla = BODY.ibs; BODY.ibs_xp_soxl = BODY.ibs; BODY.vix_xp_soxl = BODY.ibs; BODY.ibs_hl_baba = BODY.ibs; BODY.vix_hl_soxl = BODY.ibs; BODY.vix_hl_lite = BODY.ibs; BODY.rev_hl_tsla = BODY.ibs;
-BODY.market_maker_v2 = BODY.market_maker; BODY.market_maker_v3 = BODY.market_maker; BODY.market_maker_v4 = BODY.market_maker; BODY.market_maker_v5 = BODY.market_maker; BODY.market_maker_v6 = BODY.market_maker; BODY.market_maker_v7 = BODY.market_maker; BODY.market_maker_v8 = BODY.market_maker; BODY.market_maker_v9 = BODY.market_maker; BODY.market_maker_v10 = BODY.market_maker; BODY.market_maker_v10_xp = BODY.market_maker; BODY.market_maker_v11 = BODY.market_maker; BODY.market_maker_v12 = BODY.market_maker; BODY.market_maker_v13 = BODY.market_maker; BODY.market_maker_v13_hl = BODY.market_maker; BODY.market_maker_v16_hl = BODY.market_maker; BODY.market_maker_v10_kr = BODY.market_maker; BODY.market_maker_v10_spot = BODY.market_maker; BODY.market_maker_adapt = BODY.market_maker; BODY.lp_wide = BODY.lp; BODY.lp_hedged = BODY.lp;
+BODY.market_maker_v2 = BODY.market_maker; BODY.market_maker_v4 = BODY.market_maker; BODY.market_maker_v10_xp = BODY.market_maker; BODY.market_maker_v12 = BODY.market_maker; BODY.market_maker_v13 = BODY.market_maker; BODY.market_maker_v13_hl = BODY.market_maker; BODY.market_maker_v16_hl = BODY.market_maker; BODY.market_maker_v10_kr = BODY.market_maker; BODY.market_maker_v10_spot = BODY.market_maker; BODY.lp_wide = BODY.lp; BODY.lp_hedged = BODY.lp;
 const body = (k, s) => (BODY[k] || (k.startsWith("lp_") ? BODY.lp : x => criteria(x.criteria)))(s);
 
 /* ---------- gráficos (TradingView Lightweight Charts) ---------- */
@@ -997,7 +974,7 @@ function viewCerebro(st) {
 function viewInvestigacion(st) {
   const L = LAB(st), A = L.audit, cal = L.calendar || [], ideas = L.ideas || [], R = L.registry || {}, inv = L.investigator || {};
   const sub = [["auditoria", "Auditoría", "search"], ["calendario", "Calendario", "calendar-days"], ["ideas", "Ideas", "lightbulb"],
-               ["investigador", "Investigador", "sparkles"], ["marcador", "Marcador", "target"], ["fechas", "Fechas", "history"]];
+               ["investigador", "Investigador", "sparkles"], ["marcador", "Marcador", "target"], ["archivo", "Archivo", "archive"], ["fechas", "Fechas", "history"]];
   const late = cal.filter(r => r.days <= 0).length;
   const chips = sub.map(([k, l, i]) => `<button class="chip" data-inv="${k}" aria-pressed="${ui.inv === k}">${icon(i)}${l}${k === "calendario" && late ? ` <span class="c warn">${late}</span>` : k === "ideas" ? ` <span class="c">${ideas.filter(i => ["probando", "pendiente", "reabierta"].includes(i.estado)).length} abiertas</span>` : ""}</button>`).join("");
   let body = "";
@@ -1041,6 +1018,16 @@ function viewInvestigacion(st) {
         <div class="step"><span class="t">TÚ</span><b>${icon("git-pull-request")}Apruebas o no</b><a href="${esc(inv.repo || "#")}" target="_blank" rel="noopener">Ver propuestas ${icon("external-link")}</a></div></div>
       <h5>Diarios aprobados</h5>${D.length ? D.map(d => `<details><summary class="mono">${dayFmt(d.date.slice(0, 10))} · ${d.date.endsWith("tarde") ? "tarde" : "mañana"}</summary><div class="diary">${esc(d.text)}</div></details>`).join("")
         : "<p class='note'>Ninguno todavía: los diarios llegan aquí cuando apruebas (fusionas) su propuesta. Mientras, están en sus PR.</p>"}</div>`;
+  } else if (ui.inv === "archivo") {
+    const AR = L.archive || [];
+    const rows = AR.map(a => { const r = a.resumen || {};
+      return `<tr><td>${esc(a.titulo)}</td><td class="mono">${dayFmt(String(a.creada || "").slice(0, 10))} → ${r.ultima ? dayFmt(r.ultima) : "—"}</td>
+        <td class="n ${cls(r.rentabilidad)}">${fmtPct(r.rentabilidad, 1)}</td><td class="n down">${fmtPct(r.caida_maxima, 1)}</td>
+        <td class="n">${r.operaciones ?? "—"}</td><td class="n">${pctInt(r.ganadoras)}</td><td class="n ${cls(r.media_por_operacion)}">${fmtPct(r.media_por_operacion, 3)}</td>
+        <td class="wrap">${esc(a.motivo)}</td></tr>`; }).join("");
+    body = `<div class="panel"><h4>${icon("archive")}Estrategias archivadas</h4>
+      <div class="sub">Las que ya tienen decisión final salen del bot y dejan aquí su foto final (research/archivo/, docs/ciclo_de_vida.md): no gastan nada y su papel queda para el cerebro y las comparaciones. El historial completo sigue en el registro.</div>
+      ${AR.length ? table(["estrategia", "operó", "resultado#", "peor caída#", "operaciones#", "ganadoras#", "media/oper.#", "por qué se archivó"], rows) : "<p class='note'>Todavía no hay ninguna archivada.</p>"}</div>`;
   } else if (ui.inv === "marcador") {
     const SB = L.scoreboard, T = SB && SB.totals;
     const part = p => `<span class="mono">${esc(p.part)}: <span class="${cls(p.version)}">${fmtPct(p.version)}</span> / <span class="${cls(p.base)}">${fmtPct(p.base)}</span></span>`;
