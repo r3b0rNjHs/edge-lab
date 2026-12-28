@@ -1,0 +1,74 @@
+name: Fusión automática del investigador
+
+# Decisión del usuario (28-12-2026): los PR del investigador que solo tocan sus archivos se fusionan solos con los tests en verde,
+# para que la auditoría revisada y las ideas se vean en la web por la mañana (antes esperaban a que Claude y el usuario fusionaran).
+# Todo lo demás (código del bot, tests, despliegue, scripts que ya existen) sigue esperando el sí del usuario.
+#
+# Se fusiona solo si TODOS los archivos del PR son:
+#   - research/auditoria_revisada.json, research/ideas.json, research/RESULTS.md, ROADMAP.md, docs/palancas.md, docs/investigador/**
+#   - o archivos NUEVOS dentro de research/ (scripts y datos nuevos: nada los ejecuta solo; un script que ya existe no se toca así)
+# Y nunca research/recolectar.py ni research/externos.py (los ejecuta la copia nocturna en el VPS).
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: automerge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  automerge:
+    if: startsWith(github.event.pull_request.head.ref, 'investigador/') && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ¿Solo archivos del investigador?
+        id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --paginate "repos/${{ github.repository }}/pulls/$PR/files" --jq '.[] | "\(.status) \(.filename)"' > files.txt
+          cat files.txt
+          ok=true
+          while read -r status file; do
+            case "$file" in
+              research/recolectar.py|research/externos.py) ok=false; echo "no: $file (lo ejecuta la copia nocturna)";;
+              research/auditoria_revisada.json|research/ideas.json|research/RESULTS.md|ROADMAP.md|docs/palancas.md|docs/investigador/*) ;;
+              research/*) [ "$status" = "added" ] || { ok=false; echo "no: $file ya existía ($status)"; };;
+              *) ok=false; echo "no: $file";;
+            esac
+          done < files.txt
+          echo "ok=$ok" >> "$GITHUB_OUTPUT"
+      - name: Tests
+        if: steps.files.outputs.ok == 'true'
+        run: |
+          pip install -e ".[dev]"
+          python -m pytest -q
+      - name: Fusionar
+        if: steps.files.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ "$(gh pr view "$PR" --json isDraft --jq .isDraft)" = "true" ]; then gh pr ready "$PR"; fi
+          gh pr merge "$PR" --merge --match-head-commit "${{ github.event.pull_request.head.sha }}" \
+            --subject "Fusión automática del investigador: $(gh pr view "$PR" --json title --jq .title)" \
+            || gh pr comment "$PR" --body "No se pudo fusionar solo (¿conflictos con main?): espera a Claude y al usuario."
+      - name: Avisar si espera al usuario
+        if: steps.files.outputs.ok != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr comment "$PR" --body "Este PR toca archivos fuera de los del investigador: no se fusiona solo, espera el sí del usuario." || true

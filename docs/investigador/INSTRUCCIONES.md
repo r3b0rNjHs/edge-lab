@@ -58,6 +58,13 @@ En este orden:
    final el comando para el usuario y mueve la fecha a mañana diciendo por qué. Al terminar, quítala de `edge_lab/reviews.py`
    y de la tabla del ROADMAP y pon el estado de la idea en `research/ideas.json`, en el mismo commit que el resultado.
    El calendario y las ideas tienen que coincidir siempre con lo real (petición del usuario del 25-12).
+   **Fusión automática (decisión del usuario, 28-12):** un PR tuyo se fusiona solo, con los tests en verde, si TODOS sus archivos son
+   `research/auditoria_revisada.json`, `research/ideas.json`, `research/RESULTS.md`, `ROADMAP.md`, `docs/palancas.md`,
+   `docs/investigador/**` o archivos NUEVOS de `research/` (`.github/workflows/investigador-automerge.yml`). Así lo que revisas
+   se ve en la web esa misma mañana. Por eso: la auditoría revisada, las ideas, los resultados y el diario van en un PR solo con
+   esos archivos; cualquier cambio de `edge_lab/` (también `edge_lab/reviews.py`), `tests/`, `deploy/` o de un script que ya
+   existe va en **otro PR aparte** («para el usuario»), que espera su sí. No mezcles los dos. A mediodía, si la auditoría del día
+   sigue sin revisar en main, el agente del VPS avisa al usuario por Telegram.
 2. **Tus PR abiertos sin fusionar, todos** (no solo el de la mañana): el usuario puede tardar días en revisarlos y `main`
    no los ve. `gh pr list --repo r3b0rNjHs/edge-lab --state open` (o `git ls-remote origin 'refs/heads/investigador/*'`
    y `git fetch` de cada rama), y lee su diario, sus ideas en `research/ideas.json` y sus secciones de `RESULTS.md`. Lo

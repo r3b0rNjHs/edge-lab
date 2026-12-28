@@ -28,7 +28,8 @@ MEM_MAX="${MEM_MAX:-2500M}"
 MAX_JOBS=2
 PY="$APP_DIR/.venv/bin/python"
 export XDG_RUNTIME_DIR="/run/user/$(id -u)"
-mkdir -p "$WORK" "$JOBS"
+export EDGE_DATOS="$WORK/datos" PYTHON="$PY"  # datos que duran entre trabajos (historial) y el python del bot para los .sh
+mkdir -p "$WORK" "$JOBS" "$WORK/datos"
 exec 9>"$WORK/.lock"
 flock -n 9 || exit 0
 [ -e "$HOME/agente.off" ] && { echo '{"estado": "apagado por el usuario (~/agente.off)", "ts": '"$(date +%s)"'}' > "$STATE"; exit 0; }
@@ -145,6 +146,32 @@ print(next(t["orden"] for t in json.load(sys.stdin)["trabajos"] if t["id"]==sys.
   done <<< "$ids"
 }
 
+# ---------------------------------------------------------------- 3) ¿está revisada la auditoría del día?
+# Decisión del usuario (28-12): que nada se quede sin mirar. A partir de las 12:00 UTC, una vez al día: si la auditoría de esta
+# noche tiene hallazgos sin revisar en research/auditoria_revisada.json (main), aviso por Telegram.
+audit_check() {
+  [ "$((10#$(date -u +%H)))" -ge 12 ] || return
+  local today; today="$(date -u +%F)"
+  [ "$(get audit_alert_day)" = "$today" ] && return
+  local msg
+  msg="$(cd "$APP_DIR" && "$PY" - <<'PYEOF'
+import json
+from pathlib import Path
+from edge_lab.lab_view import attach_reviews
+try:
+    a = json.loads(Path("data/audit/latest.json").read_text())
+except (OSError, ValueError):
+    raise SystemExit
+f = a.get("findings", [])
+n = attach_reviews(f, a.get("date"))
+if f and n < len(f):
+    print(f"{len(f) - n} de {len(f)} hallazgos de la auditoría del {a.get('date')} siguen sin revisar")
+PYEOF
+)"
+  put audit_alert_day "$today"
+  [ -n "$msg" ] && avisar "🤖 agente: $msg (el investigador no ha pasado o su PR no se ha fusionado)"
+}
+
 # ---------------------------------------------------------------- estado
 write_state() {
   "$PY" - "$WORK" "$JOBS" "$STATE" <<'EOF'
@@ -167,5 +194,6 @@ EOF
 
 deploy_step
 cola_step
+audit_check
 write_state
 tail -n 2000 "$WORK/agente.log" > "$WORK/agente.log.tmp" 2>/dev/null && mv "$WORK/agente.log.tmp" "$WORK/agente.log"

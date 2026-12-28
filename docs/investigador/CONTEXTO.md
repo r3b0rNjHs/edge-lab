@@ -108,3 +108,5 @@ hallazgos se repiten, así que reutiliza la nota y actualízala.
   Mitad reciente en positivo. Costes reales (13/26 pb en sucesos y comisiones maker y taker reales en microtransacciones).
 - Pocos casos = indicio, nunca evidencia. Si no sabes algo, dilo: «a medir» es mejor que inventar.
 - El usuario quiere **resultados y propuestas concretas**, con lo que tiene que hacer él al final.
+
+- **28-12, decisiones del usuario:** fusión automática de los PR del investigador que solo tocan sus archivos (ver INSTRUCCIONES, paso 1); el agente del VPS despliega solo y corre la cola de investigación (CLAUDE.md, «Agente del VPS»); archivar las estrategias terminadas (`docs/ciclo_de_vida.md`).

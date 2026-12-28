@@ -25,7 +25,10 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
-import orjson
+try:
+    import orjson
+except ImportError:  # el VPS no lo tiene: json da lo mismo, más despacio
+    import json as orjson
 
 TRADES_URL = "https://static.okx.com/cdn/okex/traderecords/trades/daily/{d}/{inst}-trades-{D}.zip"
 L2_URL = "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/{d}/{inst}-L2orderbook-400lv-{D}.tar.gz"
