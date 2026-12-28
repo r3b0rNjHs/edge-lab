@@ -1,1 +1,1 @@
-{"trabajos": []}
+{"trabajos": [{"id": "prueba-1", "orden": "python research/siguiente_seccion.py > {OUT}/siguiente.txt", "horas": 1}]}
