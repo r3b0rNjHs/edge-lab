@@ -2412,6 +2412,18 @@
    "resultado": "28-12: EMPATA en contra de la fiabilidad (RESULTS §157): +0,85 $ en total solo por diciembre (+2,36 $); pierde algo en los otros tres tramos, t por días 3,36 → 3,12, caída −5,12 → −5,55 $. No va a papel. No toca LITE (junio-julio), que es una sola posición.",
    "donde": "research/mm_replay/mm_replay.py (max_parked, parked_bp) · research/mm_dinamica/fase_b.py (MM_MAX_PARKED)",
    "siguiente": "Abierto (cuatro preguntas, §157): como tope de riesgo de la cartera entre estrategias con dinero real; el número de aparcadas a la vez como aviso en el panel; repetir por lado con el tramo de enero."
+  },
+  {
+   "id": "mm-rebote-direccion",
+   "fecha": "2026-12-28",
+   "familia": "microtransacciones",
+   "origen": "Usuario, 28-12-2026: «investiga cómo podríamos llegar a saber hacia dónde puede tender a ir el precio de una posición aparcada… puede ser muy importante». De §156: la v16 pierde cuando lo aparcado no vuelve (LITE, CYPH); hasta ahora la dirección se acertaba el 52 %.",
+   "idea": "Con todos los sacudones del mercado (±5 % en 60 s, miles por tramo) y no solo nuestros golpes: 5 minutos después del sacudón, con lo que se sabe en ese momento (tamaño y velocidad, rebote ya hecho, volatilidad y tendencia previas, volumen, quién empujó: flujo comprador/vendedor, libro, spread, si se movió todo el mercado o solo esa moneda, acción o cripto, hora), ¿se puede prever si el precio volverá al de antes del sacudón en 72 h?",
+   "regla": "Fijada el 28-12 antes de construir los datos. Sacudón = el precio medio cae (o sube) ≥ 5 % desde el máximo (mínimo) de los 60 s anteriores; episodios de la misma moneda separados ≥ 30 min; se decide 300 s después; p0 = el máximo (mínimo) de 60 s antes. Etiqueta: vuelve a p0 en 72 h. Modelo LightGBM entrenado con 3 tramos y probado en el cuarto (los 4 giros). PASA si en los 4 tramos de prueba: AUC ≥ 0,60 y la tasa de vuelta del 20 % con más nota supera a la del 20 % con menos en ≥ 15 puntos. Además se miran, sin decidir nada con ellas, las reglas sencillas de la literatura (todo el mercado frente a solo la moneda, volumen, flujo, acción o cripto). Si pasa, el siguiente paso es simular en la v16 «cortar lo aparcado cuando el modelo dice que no vuelve».",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/mm_golpes/rebote.py",
+   "siguiente": "Por hacer (Claude, 28-12): construir los episodios de los cuatro tramos y evaluar; juntar con lo que traigan las tres investigaciones en internet."
   }
  ]
 }
