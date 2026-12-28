@@ -2297,6 +2297,97 @@
    "idea": "¿Aguantan las puertas (v20, v21) con comisiones un 50 % más caras?",
    "regla": "Fijada el 28-12 antes de simular. v16, v20 (las dos puertas) y v21 (puerta umbral 2) con la comisión maker ×1,5, en los cuatro tramos. Robusta si con ×1,5 el veredicto de research/verificar.py frente a la v16 ×1,5 no empeora respecto al de §151 (empate a favor de la fiabilidad o mejor). Si empeora, se dice al usuario antes de la revisión del 28-01.",
    "resultado": "§152 (28-12): ROBUSTAS. Con la comisión maker ×1,5, v20 y v21 empatan con la v16 ×1,5 a favor de la fiabilidad, el mismo veredicto que en §151 (v20: t 3,02 → 3,62; v21: caída −5,43 → −4,90). La v16 aguanta también: t 3,36 → 3,02."
+  },
+  {
+   "id": "retirada-contado-corto",
+   "fecha": "2026-12-27",
+   "familia": "sucesos",
+   "idea": "Binance retira una moneda de su contado: quien la tiene allí está obligado a venderla o a sacarla antes de una fecha conocida. ¿Sigue cayendo después de la primera hora? Corto de 72 h.",
+   "regla": "Avisos de Binance con su hora exacta (lista pública de anuncios, sección Delisting) y precios del perpetuo de BYBIT (todas las operaciones, archivo público): en Binance, tras el aviso de retirada del perpetuo, solo se puede reducir posición, así que no vale como sitio donde entrar. Entrada: primera operación desde 60 min después del aviso. Cubierto con BTC del mismo importe. Costes 26 pb en total (×2: 52). Funding real del perpetuo de Binance como sustituto del de Bybit (bloqueado), mientras exista. Fechas = avisos: las monedas de un mismo aviso cuentan como un solo caso para la t. Suceso: «Binance Will Delist X, Y, Z on fecha» desde 2022-01. Corto 72 h. Pasa si: ≥ 30 avisos con precio; media por aviso > 0 a costes ×1 y ×2 en las dos mitades (por fecha); t por avisos ≥ 2; mediana por moneda > 0; > 0 sin el 5 % de monedas mejores; y mejor que el control: las mismas monedas, en horas a más de 14 días del aviso, tras una caída parecida (de una hora antes del aviso a la entrada, ± 25 % de su tamaño; velas de 1 h de Binance). 24 h, solo informativo.",
+   "estado": "descartada",
+   "origen": "investigador",
+   "donde": "RESULTS §146, research/retiradas_binance.py",
+   "resultado": "§146: NO PASA. 58 monedas en 25 avisos (2022-2026): −3,42 % neto por aviso (t −0,2), mitades −18,8 y +10,8 %, mediana +10,8 %, peor −364 % (ALPACA). Cuatro preguntas: (1) otra estrategia: a 24 h sale +5,96 % (t 1,75) con las dos mitades en positivo, informativo: pasa a retirada-contado-24h; (2) dato o señal: el historial de avisos de Binance con hora exacta se lee desde el contenedor y sirve para H4 de las noticias (15-01); como filtro de las micro no aporta hoy: en diciembre no operaron ninguna de las 8 monedas afectadas; (3) poco o de verdad: en porcentaje es mucho, pero la pérdida no está acotada; (4) cambia: la segunda mitad es mejor, pero solo 7 de las 58 han estado en Hyperliquid y una en OKX, así que hoy no hay dónde operarlo."
+  },
+  {
+   "id": "retirada-perpetuo-cierre",
+   "fecha": "2026-12-27",
+   "familia": "sucesos",
+   "idea": "Binance retira un perpetuo: todos los que tienen posición, largos y cortos, están obligados a cerrarla antes de una hora conocida, y nadie nuevo puede entrar. ¿Se mueve el precio en los otros exchanges entre el aviso y el cierre?",
+   "regla": "Avisos de Binance con su hora exacta (lista pública de anuncios, sección Delisting) y precios del perpetuo de BYBIT (todas las operaciones, archivo público): en Binance, tras el aviso de retirada del perpetuo, solo se puede reducir posición, así que no vale como sitio donde entrar. Entrada: primera operación desde 60 min después del aviso. Cubierto con BTC del mismo importe. Costes 26 pb en total (×2: 52). Funding real del perpetuo de Binance como sustituto del de Bybit (bloqueado), mientras exista. Fechas = avisos: las monedas de un mismo aviso cuentan como un solo caso para la t. Suceso: avisos «Binance Futures … Delist …» de perpetuos USDT, con la hora de liquidación del texto; fuera las monedas con aviso de retirada del contado a ± 30 días (ya cuentan en retirada-contado-corto) y los avisos con menos de 12 h de margen. De los 60 min tras el aviso a la hora de liquidación. El lado (largo o corto) se elige con la primera mitad de los avisos y se prueba sin tocar en la segunda. Pasa si en la segunda: ≥ 30 monedas, media por aviso > 0 a costes ×1 y ×2, t por avisos ≥ 2 y mediana > 0. Con menos casos, solo indicio.",
+   "estado": "descartada",
+   "origen": "investigador",
+   "donde": "RESULTS §146, research/retiradas_binance.py",
+   "resultado": "§146: NO PASA por casos (26 monedas de las 30 exigidas): indicio. Corto elegido en la 1.ª mitad (+0,27 %, t 0,0); 2.ª mitad +13,65 % neto por aviso (16 avisos, t 2,3), mediana +5,5 %. Contando liquidados los cortos que suben un 90 %, +10,5 % (t 1,6) y casi nada sin el 5 % mejor. Cuatro preguntas: (1) otra estrategia: no se ve; el largo pierde; (2) señal: nadie nuevo puede entrar en Binance tras el aviso, así que el precio puede saltar mucho en los dos sentidos: evitar la moneda; (3) de verdad en porcentaje, pero con LYN aportando +91 % ella sola; (4) cambia: unos 15-20 avisos al año; se puede repetir en 12-2027 con los nuevos. 9 de las 55 han estado en Hyperliquid y 5 están en OKX."
+  },
+  {
+   "id": "retirada-contado-24h",
+   "fecha": "2026-12-27",
+   "familia": "sucesos",
+   "idea": "Corto de 24 h (no 72) una hora después de que Binance anuncie que retira una moneda del contado. Visto en §146 como dato informativo: solo vale con avisos nuevos.",
+   "regla": "Fijada el 27-12-2026 después de verlo, así que solo cuentan los avisos desde el 28-12-2026. Mismo script, costes y control que retirada-contado-corto, con salida a las 24 h y contando como pérdida total todo corto cuyo precio suba un 90 %. Pasa si: ≥ 30 monedas en ≥ 12 avisos, media por aviso > 0 a costes ×1 y ×2, t por avisos ≥ 2, mediana > 0 y mejor que el control. Y solo va a papel si al menos 10 de esas monedas tenían perpetuo en Hyperliquid u OKX Europe el día del aviso.",
+   "estado": "pendiente",
+   "origen": "investigador (§146)",
+   "donde": "research/retiradas_binance.py",
+   "siguiente": "Esperando datos: ≥ 30 monedas con avisos desde el 28-12-2026 (a este ritmo, más de un año); mirar el recuento en 06-2027.",
+   "resultado": null
+  },
+  {
+   "id": "stablecoins-dinero-nuevo",
+   "fecha": "2026-12-28",
+   "familia": "cripto diaria",
+   "idea": "Territorio nuevo: el dinero que entra. Para comprar cripto casi todo el mundo pasa antes por dólares digitales (USDT, USDC). Si esta semana se han creado más de lo normal, ¿sube BTC la semana siguiente?",
+   "regla": "Fijada el 28-12-2026 antes de cruzar la señal con ningún precio. Marco común a las dos ideas (stablecoins-dinero-nuevo y prima-coinbase-btc): decisión semanal, lunes 00:00 UTC, en el perpetuo de BTC de Binance; largo si la señal supera su mediana de las 52 semanas anteriores (sin contar la actual), corto si no. Coste 13 pb por lado sobre lo que cambia de posición (×1 y ×2) y funding real. Mitades por semanas. Pasa si: media semanal neta > 0 en las dos mitades a costes ×1 y ×2, t ≥ 2,25 en todo (son dos pruebas), media > 0 en las últimas 52 semanas, mejor que estar siempre largo (Sharpe) y mejor que el 95 % de 2.000 señales iguales desplazadas en el tiempo (desplazamiento circular). Réplica informativa en ETH y con una semana de retraso extra. Si no pasa pero la media es > 0 en las dos mitades, es un indicio. Señal: cambio en % de USDT + USDC en circulación (DefiLlama, `totalCirculating`) en los últimos 7 días, usando el dato con fecha del domingo o anterior (un día de retraso). Desde 2020.",
+   "estado": "probada",
+   "origen": "investigador",
+   "donde": "research/dinero_nuevo.py",
+   "resultado": "§153 (28-12): NO PASA, indicio. 363 semanas: +0,41 % por semana neto, t 0,98 (hacía falta 2,25). Positivo en las dos mitades (+0,11 y +0,71 %), a costes ×2 y en las últimas 52 semanas (+0,95 %), pero estar siempre largo dio más (+0,61 %) y solo supera al 87 % de las señales desplazadas. Sin las 5 mejores semanas queda en +0,07 %. Cuatro preguntas: (1) otra estrategia: como filtro de la tendencia en papel o de los largos semanales; (2) señal: las dos se leen gratis y a tiempo; (3) en porcentaje no es poco (+0,4 a +0,6 % por semana), pero no se distingue del azar; (4) cambia: se repite solo con semanas nuevas en `dinero-nuevo-dos-puertas`."
+  },
+  {
+   "id": "prima-coinbase-btc",
+   "fecha": "2026-12-28",
+   "familia": "cripto diaria",
+   "idea": "La otra puerta del dinero nuevo: cuando BTC se paga más caro en Coinbase (dólares, EE. UU.) que en Binance, suele leerse como compra de instituciones. ¿Sube BTC la semana siguiente? No es la prima de una moneda suelta (§75), sino la de BTC.",
+   "regla": "Fijada el 28-12-2026 antes de cruzar la señal con ningún precio. Marco común a las dos ideas (stablecoins-dinero-nuevo y prima-coinbase-btc): decisión semanal, lunes 00:00 UTC, en el perpetuo de BTC de Binance; largo si la señal supera su mediana de las 52 semanas anteriores (sin contar la actual), corto si no. Coste 13 pb por lado sobre lo que cambia de posición (×1 y ×2) y funding real. Mitades por semanas. Pasa si: media semanal neta > 0 en las dos mitades a costes ×1 y ×2, t ≥ 2,25 en todo (son dos pruebas), media > 0 en las últimas 52 semanas, mejor que estar siempre largo (Sharpe) y mejor que el 95 % de 2.000 señales iguales desplazadas en el tiempo (desplazamiento circular). Réplica informativa en ETH y con una semana de retraso extra. Si no pasa pero la media es > 0 en las dos mitades, es un indicio. Señal: media de los últimos 7 días de la prima horaria ln(BTC-USD de Coinbase / (BTCUSDT del contado de Binance × USDT-USD de Coinbase)), cierres de vela de 1 h hasta el domingo a las 23:00 UTC. Desde 06-2021 (primer año con USDT-USD en Coinbase).",
+   "estado": "probada",
+   "origen": "investigador",
+   "donde": "research/dinero_nuevo.py",
+   "resultado": "§153 (28-12): NO PASA, indicio. 236 semanas: +0,57 % por semana neto, t 1,28 (hacía falta 2,25). Positivo en las dos mitades (+0,21 y +0,92 %), a costes ×2 y en las últimas 52 semanas (+1,97 %), y mejor que el 97,5 % de las señales desplazadas y que estar siempre largo (+0,34 %). Con una semana de retraso casi desaparece (+0,16 %) y sin las 5 mejores semanas queda en +0,07 %. Cuatro preguntas: (1) otra estrategia: como filtro de la tendencia en papel o de los largos semanales; (2) señal: las dos se leen gratis y a tiempo; (3) en porcentaje no es poco (+0,4 a +0,6 % por semana), pero no se distingue del azar; (4) cambia: se repite solo con semanas nuevas en `dinero-nuevo-dos-puertas`."
+  },
+  {
+   "id": "dinero-nuevo-dos-puertas",
+   "fecha": "2026-12-28",
+   "familia": "cripto diaria",
+   "idea": "Largo en BTC solo las semanas en que las dos señales de dinero nuevo (stablecoins y prima de Coinbase) están altas a la vez, y fuera el resto. Visto en §153 después del resultado: solo vale con semanas nuevas.",
+   "regla": "Fijada el 28-12-2026 después de §153, así que solo cuentan las semanas que empiezan desde el 04-01-2027. Mismas señales, costes y script. Largo si las dos superan su mediana de 52 semanas; fuera si no. Con ≥ 52 semanas y ≥ 15 dentro, pasa a papel si: media neta de las semanas dentro > 0 a costes ×1 y ×2, mayor que la de las semanas fuera, y mejor que el 90 % de las señales desplazadas. Con un año no puede ser evidencia: solo decide si va a papel.",
+   "estado": "pendiente",
+   "resultado": null,
+   "origen": "investigador (§153)",
+   "donde": "research/dinero_nuevo.py",
+   "siguiente": "Esperando datos: 52 semanas desde el 04-01-2027; repetir en enero de 2028."
+  },
+  {
+   "id": "launchpool-bnb",
+   "fecha": "2026-12-28",
+   "familia": "flujos obligados",
+   "idea": "Comprador obligado en una moneda grande: cuando Binance anuncia un Launchpool hay que tener BNB para participar. ¿Sube BNB frente a BTC entre el anuncio y el final?",
+   "regla": "Sin regla y sin mirar precios: antes se contó cuántos sucesos quedan por delante, como pidió la revelación de §146.",
+   "estado": "descartada",
+   "resultado": "No se probó con precios (28-12). En la lista de avisos de Binance solo hay un Launchpool en 2026 (OPN, 02-03) y ninguno después; los demás de 2026 son HODLer Airdrops, con foto retroactiva: cuando se anuncian ya no hace falta comprar BNB. Aunque el pasado saliera bien, no habría qué operar. Cuatro preguntas: (1) otra estrategia: no se ve; (2) señal: no, por falta de sucesos; (3) no medido; (4) cambia: si Binance vuelve a hacer varios Launchpool al mes, se reabre.",
+   "origen": "investigador",
+   "donde": "lista pública de anuncios de Binance (catálogo 48)"
+  },
+  {
+   "id": "mm-v16-hl",
+   "fecha": "2026-12-28",
+   "familia": "microtransacciones",
+   "idea": "La v16 en Hyperliquid, gemela de la v13 en Hyperliquid. En OKX, de la v14 a la v19 no han hecho ninguna operación desde que salieron; en Hyperliquid la misma regla de entrada sí opera (87 operaciones de la v13 desde el 26-12).",
+   "regla": "Propuesta, sin construir. Si el usuario la aprueba: 30 días en papel, mismas reglas que mm-v16-papel, comparada con market_maker_v13_hl en los mismos días (t por días, peor día, caída máxima), con y sin INIT, y con funding real (research/mm_hl_funding.py).",
+   "estado": "pendiente",
+   "resultado": null,
+   "origen": "investigador (28-12)",
+   "donde": "edge_lab/strategies/market_maker_v2.py",
+   "siguiente": "Decide el usuario. Antes hay que resolver la memoria (cerca de los 400 MB, ROADMAP)."
   }
  ]
 }

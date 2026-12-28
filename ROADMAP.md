@@ -130,18 +130,28 @@ deriva nocturna y hora mágica, §96).
   De lo perdido (−20,1 % en 1.834 operaciones), unas tres cuartas partes son HOME (−9,0 $) y BTW (−6,2 $). **Decide el usuario:** (1) si se adelanta y se
   cierra la revisión del 17-01 (calendario, `reviews.py` e idea `mm-v10-xperps`); (2) si otra versión toma el relevo en las X-Perps, porque era la
   única que medía allí. Recomendación: cerrarla y esperar al examen de la v13 (23-01) antes de elegir relevo. No se reanuda.
+- **Hipótesis H4 de las noticias (retirada → cae en 1 h) con el historial de Binance (investigador, §146, 27-12):** para la revisión del 15-01 no hace falta
+  esperar casos de Binance: hay avisos desde 2022 con su hora. Ojo: −9 % de mediana ocurre en el primer minuto, así que cuenta desde cuándo se entra.
 - **`calendario-resultados` (investigador, §106):** ¿pierden más las IBS de acciones sueltas (Intel) con resultados en la ventana? Regla antes.
 - **Reiniciar el servidor una vez (usuario, sin prisa):** corre el núcleo 6.8.0-134 y está instalado el 6.8.0-155. Nunca entre las 20:45 y
   las 23:10 UTC.
 
+- **`mm-v16-hl` (investigador, 28-12): decide el usuario.** De la v14 a la v19 no han hecho ninguna operación en OKX desde que salieron, y la v13
+  ninguna desde el 25-12 a las 15:44 UTC; en Hyperliquid la v13 hizo 87 desde el 26-12. Una v16 en Hyperliquid daría datos antes. Primero, la memoria.
+- **¿Llegarán con datos las v14-v21 a sus revisiones del 26 al 28-01? (investigador, 28-12):** contar sus operaciones el 07-01; si siguen casi a cero,
+  proponer al usuario mover las fechas antes de mirar resultados.
+
 ### 2. Esperando datos (sin fecha fija)
 
+- **`dinero-nuevo-dos-puertas` (investigador, §153, 28-12):** largo en BTC solo con las dos señales altas; semanas desde el 04-01-2027, repetir en 01-2028.
 - **`mm-liq-previa` (Claude, ~27-01):** no entrar si acaban de liquidar a otros del mismo lado (5 min). Pista en la exploración (6,8 % de
   golpes frente al 2,1 %, pero con solo 5 golpes); regla fijada; prueba con el 26-12 al 25-01.
 - **`edad-filtro-cortos` y `posicion-filtro-euforia` (§83, §87, §94):** cuando s010, s011, s012 y s015 sumen ≥ 60 sucesos; comparar s016 con
   s012 y s017 con s015. A la vez, `corea-control-subida` (§85): s010-s012 frente a monedas que subieron lo mismo sin Corea (≥ 30 sucesos).
 - **s007 y s008 (altas de Binance y Upbit en el contado de OKX Europe, §50):** con ≥ 40 sucesos, por las reglas del torneo, frente a
   s001 y s002 en Hyperliquid.
+- **`retirada-contado-24h` (investigador, §146, 27-12):** corto de 24 h tras una retirada del contado de Binance, solo con avisos desde el 28-12-2026
+  (≥ 30 monedas; recuento en 06-2027). Regla fijada.
 - **`venta-forzada-segundo-dia` (§100):** con ≥ 30 sucesos desde el 01-12-2026 (regla fijada).
 - **`prima-corea-corto` (s012) y `prima-coinbase-corto` (s015, s017):** revisión con ≥ 30 sucesos. s015 y s017 abren la misma operación:
   contarla como un solo suceso (auditoría del 25-12).
@@ -162,6 +172,8 @@ deriva nocturna y hora mágica, §96).
 
 - **13-14/01, avisos de Corea y micro v2-v10:** INIT (a085 y a117: stops con Upbit «en vigilancia» y Bithumb «precaución», también en
   Hyperliquid), monedas con varias etiquetas a la vez (a079, HOME), repetir `research/mm_funding.py` (§86) y `research/mm_upbit.py` (§60).
+  INIT otra vez (a154, 27-12: −10,4 % en la v13 de Hyperliquid tras recomprar con la moneda cayendo un 11 % en 12 min): medir si el freno de
+  la v12 (3 % en 30 min) lo habría evitado y cuánto se dejaría de ganar.
 - **19-01, v12:** qué monedas y horas tumbaron la v3 y la v10 (detenidas el 23-12; no se reabren a mano), JELLYJELLY (a094) y DGAI (a104).
 - **23-01, v13 y v13 en Hyperliquid:** funding real con `research/mm_hl_funding.py` (decisión del usuario: no se toca la versión), STRN
   frente a la v12 (a138), repetir `research/mm_euforia.py` (§108), `mm-precio-separado` (a130, regla antes de mirar) y el peso de AKE.

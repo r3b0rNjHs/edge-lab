@@ -3788,6 +3788,37 @@ en que pierden todas las versiones salvo la v16.
    en vivo y medirla en papel. Es barato y sirve pase lo que pase.
 3. Una cuarta parte de las entradas tienen |mov| ≥ 5 pb: no es un caso raro, es algo de todos los días.
 
+## 146. Monedas que Binance retira: vendedores obligados con fecha (27-12-2026, tarde) — `research/retiradas_binance.py`
+
+Reglas fijadas antes de bajar precios (`ideas.json`, commit 03b9d20). Avisos de Binance con su hora (2022-2026) y precio del perpetuo de **Bybit**: tras
+el aviso, el perpetuo de Binance solo deja reducir. Entrada 60 min después, cubierto con BTC, 26 pb en total y el funding de Binance como sustituto del de
+Bybit. Las monedas de un mismo aviso cuentan como un solo caso para la t.
+
+| | Monedas / avisos | Neto por aviso (t) | Mitades | Mediana | Aciertos | Peor | Falla |
+|---|---|---|---|---|---|---|---|
+| `retirada-contado-corto`: corto 72 h | 58 / 25 | −3,42 % (−0,2) | −18,8 / +10,8 % | +10,8 % | 76 % | −364 % | ≥ 30 avisos, mitades, t, sin el 5 % mejor |
+| `retirada-perpetuo-cierre`, 1.ª mitad (elige corto) | 29 / 15 | +0,27 % (0,0) | — | +2,2 % | 62 % | −75 % | — |
+| `retirada-perpetuo-cierre`, 2.ª mitad (la prueba) | 26 / 16 | +13,65 % (2,3) | +10,4 / +16,9 % | +5,5 % | 69 % | −20 % | ≥ 30 monedas |
+
+**No pasa ninguna.** La del contado, por la cola: ALPACA (+377 % en contra), UNFI (+349 %), HFT (+173 %) y VIDT (+122 %) se comen el resto. La del perpetuo
+se queda en indicio por casos (26 de 30), y lo que sigue lo rebaja.
+
+**Informativo (no cuenta como prueba):**
+- **Con un corto real a 1×, la segunda prueba pierde fuerza.** RLS subió un 121 % y PUFFER un 99 % antes de caer: contando esos cortos como liquidados
+  (precio +90 %, se pierde todo) queda +10,5 % (t 1,6), y sin el 5 % mejor, +0,4 %. LYN sola aporta +91 %.
+- **Control** (misma moneda, movimientos parecidos en otras fechas, sin costes): en el perpetuo, −3,8 % de diferencia en la primera mitad (t −0,4) y +9,6 %
+  en la segunda (t 1,8). En el contado, +10,9 % (t 1,9; 42 monedas). La retirada sí parece pesar más que una caída cualquiera, sin llegar a distinguirse bien.
+- **Contado, 24 h en vez de 72:** +5,96 % por aviso (t 1,75), mitades +3,5 y +8,2 %, mediana +6,5 %, peor −43 %. Es el mejor resultado de los mirados, pero
+  no era la regla.
+- **El golpe del contado es de segundos:** de lo que pasa en la primera hora (mediana −13 %), −9 % ya ha ocurrido en el primer minuto y −12 % a los 5.
+
+**Límites.** Solo 58 de 169 monedas retiradas del contado y 55 de 86 perpetuos tenían perpetuo en Bybit. Se supone el último precio de cada segundo, sin
+spread, en monedas moribundas (favorece). A 14 de las 113 les falta el funding y cuentan con cero (favorece al corto: el medio del contado es −2,8 %). El umbral
+de liquidación del 90 % es una suposición.
+
+**Dónde se operaría:** casi en ningún sitio. De las 58 del contado, 7 han estado alguna vez en Hyperliquid y solo una sigue hoy (XMR); en OKX, una. De los 55
+perpetuos, 9 y 5. La lista de OKX es la de hoy: puede haber tenido más en su momento. Cuatro preguntas: en `ideas.json`.
+
 ## 147. La bóveda de junio-julio (10-06 a 31-07): la v16 no pasa; el gap de Binance sí (27-12-2026)
 
 Reglas fijadas antes de bajar los datos (b63e238 y 6d0b1f3). Simulador `fase_b`, media de las 4 fases. **Fallo del simulador encontrado
@@ -4050,3 +4081,31 @@ Verificador frente a la v16 ×1,5. v20: VEREDICTO: EMPATA (a favor de la fiabili
 comisión**. (2) Sentido común: las puertas quitan operaciones y no cambian el precio de cada una, así que la comisión las afecta igual
 que a la v16. (3) Siguen descansando en pocos golpes (15 y 2 operaciones con pérdida distintas). (4) Escéptico: «robusta a la
 comisión no quiere decir que gane más; solo que no es un espejismo de la comisión». (5) Lo que falta, el papel.
+
+## 153. ¿El dinero que entra anticipa a BTC? Stablecoins y prima de Coinbase (28-12-2026) — `research/dinero_nuevo.py`
+
+Reglas fijadas antes de cruzar las señales con precios (commit eaa9fe4). Cada lunes a las 00:00 UTC, largo en el perpetuo de BTC de Binance
+si la señal supera su mediana de las 52 semanas anteriores, corto si no. Coste 13 pb por lado y funding real. Medias por semana:
+
+| | semanas | neta ×1 | t | mitades | neta ×2 | últimas 52 | siempre largo | señales desplazadas que supera |
+|---|---|---|---|---|---|---|---|---|
+| **A. Stablecoins** (USDT + USDC creados en 7 días) | 363 | +0,41 % | 0,98 | +0,11 / +0,71 % | +0,32 % | +0,95 % | +0,61 % | 87 % |
+| **B. Prima de BTC en Coinbase** (media de 7 días) | 236 | +0,57 % | 1,28 | +0,21 / +0,92 % | +0,48 % | +1,97 % | +0,34 % | 97,5 % |
+
+| BTC la semana siguiente (sin costes) | señal alta | señal baja |
+|---|---|---|
+| A | +1,54 % (164) | +0,25 % (199) |
+| B | +1,22 % (109) | −0,18 % (127) |
+
+**NO PASAN** (t ≥ 2,25). Como las dos mitades son positivas, quedan como **indicio**. A tampoco gana a estar siempre largo.
+En ETH, el mismo signo: +0,80 % (t 1,44) y +0,57 % (t 0,98). Con una semana de retraso extra, A aguanta (+0,58 %, t 1,39) y B casi
+desaparece (+0,16 %, t 0,36).
+
+**Antes de contar el resultado.** (1) Ni gana ni pierde: positivo, pero no se distingue del azar. (2) Tiene sentido: más dinero entrando, más
+subida; lo que falla es el lado corto (tras señal baja, BTC no cae en A y apenas en B). (3) Hay cientos de semanas, pero lo explican pocas:
+sin las 5 mejores queda en +0,07 % en las dos (quitar solo las mejores siempre empeora la media). (4) Escéptico: «las stablecoins se crean porque
+BTC ya está subiendo; es la tendencia con otro nombre». No se ha medido. (5) Qué haría falta: años. Con lo que se mueve BTC en una semana,
+una ventaja de +0,5 % necesita unas 1.000 semanas o más para llegar a t 2,25.
+
+**Límites.** DefiLlama puede haber corregido datos antiguos: favorece a A. El funding de diciembre aún no está publicado y cuenta como cero
+(2 semanas). ETH se mueve con BTC: no es una confirmación independiente.
