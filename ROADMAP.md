@@ -255,6 +255,27 @@ deriva nocturna y hora mágica, §96).
   bloque del panel se rehace cada 10 min (dashboard.FROZEN) y su paso del bucle no hace nada. Sin cambio en resultados (no pueden abrir).
   Falta: medir con loop.panel cuánto bajó, y revisar el resto (grabaciones, cerebro) con memwatch.
 
+- **Plan del 28-12 (petición del usuario: ciclo de vida, orden de la web, revisión diaria y simulaciones en el VPS).** Detalle en
+  `docs/ciclo_de_vida.md`. Por partes, cada una con su commit:
+  - **A1 Archivar estrategias terminadas.** Una estrategia con decisión final (descartada tras su revisión, o parada por su freno y sin
+    revisión pendiente) se archiva: su resultado final (resumen, operaciones, curva) va a `research/archivo/<nombre>.json`, sale del bot
+    (no se crea, no recibe datos, no está en el panel activo) y se ve en una pestaña «Archivo» que solo lee ese archivo. El historial de
+    SQLite no se borra. El código solo se borra si ninguna versión posterior hereda de él. Lista propuesta: ver el documento (usuario).
+  - **A2 Ideas.** En la web, tres grupos: «por hacer» (con quién y cuándo), «esperando datos hasta <fecha>» y «cerradas» (plegadas).
+    Una fecha pasada sale en rojo y el auditor la apunta (staleness.py ya lo detecta).
+  - **A3 Cerebro.** Cada modelo y medidor con su fecha de revisión y su estado; los modelos viejos se archivan igual que las estrategias.
+  - **A4 Datos.** Política de cuánto se guarda en el VPS (grabadora, libro de 5 niveles, historial) y qué solo en la copia.
+  - **A5 Código muerto.** Repaso de lo que ya no usa nadie (p. ej. `.github/workflows/deploy.yml`, sustituido por el agente) y fuera.
+  - **B1 Web: la misma ficha para todas las estrategias** (capital, rentabilidad, caída máxima, operaciones, % ganadoras, última
+    operación, estado, fecha de revisión), y el detalle propio de cada una plegado debajo.
+  - **B2 Web: auditoría revisada a primera hora.** Hoy lo revisado por el investigador solo se ve al fusionar su PR (tarde). Propuesta
+    al usuario: que los PR del investigador que solo tocan sus archivos (auditoría revisada, ideas, RESULTS, diario, MAPA, ROADMAP)
+    se fusionen solos con el CI en verde, con una acción de GitHub. Y si a mediodía la auditoría del día sigue sin revisar, aviso por
+    Telegram (agente).
+  - **D Simulaciones en el VPS.** D1 pasar al repositorio los scripts que montan el historial (hoy en el contenedor de Claude);
+    D2 trabajos de la cola que descargan y montan junio-diciembre (~30 GB aquí; en el VPS solo lo compacto, borrando los zip);
+    D3 las simulaciones de fase_b y el verificador como trabajos de la cola.
+
 ## En marcha en el laboratorio (papel, 100 $ ficticios cada una)
 
 | Estrategia | Desde | Revisión (reglas del README) |
