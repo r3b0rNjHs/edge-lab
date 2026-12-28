@@ -419,8 +419,12 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
                 gates[inst] = (g[0][o_:o_ + L_], g[1][o_:o_ + L_])
         if despl is not None:
             gates.update(despl_gates(despl, Path(data), ds, day))
-        if vpin_state is not None:
-            gates.update(vpin_gates(vpin_state, Path(data), ds, day))
+        if vpin_state is not None:  # con la puerta de desplomes a la vez: manda el mayor de los dos peligros
+            for inst, (a_, b_) in vpin_gates(vpin_state, Path(data), ds, day).items():
+                if inst in gates:
+                    gates[inst] = (np.fmax(gates[inst][0], a_), np.fmax(gates[inst][1], b_))
+                else:
+                    gates[inst] = (a_, b_)
         if se:
             new_tail = {}
             for inst, d in ds.insts.items():
