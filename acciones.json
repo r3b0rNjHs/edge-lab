@@ -1327,6 +1327,20 @@
       "accion": "apuntar",
       "objetivo": "market_maker_v13_hl",
       "motivo": "INIT, medida de Corea del 13-14/01 (sigue a a085, a117 y a130): otro stop en la v13 de Hyperliquid, -10,4 % el 27-12 a las 13:42 UTC, con las mismas etiquetas. INIT le resta 9,52 € y la cuenta pierde 6,10 $: sin ella iría en positivo. Nuevo: tras cerrar a las 13:34 volvió a comprar con la moneda ya cayendo un 11 % en 12 minutos. Medir si el freno de la v12 (3 % en 30 min) lo habría evitado y qué se dejaría de ganar. Es una sola moneda, no una prueba."
+    },
+    {
+      "id": "a155",
+      "ts": "2026-12-28T14:37:31Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v4",
+      "motivo": "Medir si las microtransacciones deben evitar los perpetuos de acciones (USAR y similares) en los primeros minutos de la bolsa de EE. UU. Caso: el 28-12 USAR subió de 6,71 a 7,08 y bajó a 6,21 en los 6 minutos desde la apertura (14:30 UTC); la v4 compró a las 14:31 y saltó su stop a las 14:35 (-10,8 %). Regla fijada antes de mirar, contando lo que se dejaría de ganar. Es un solo caso, no una prueba."
+    },
+    {
+      "id": "a156",
+      "ts": "2026-12-28T14:37:31Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v4",
+      "motivo": "El oyente despierta a la IA por porcentaje (BIG_LOSS = -6 %, edge_lab/watcher.py) sin mirar el importe. El 28-12 avisó del -10,8 % de la v4 en USAR, que eran 0,08 $: solo se había llenado 0,1 de USAR (0,70 $). Propuesta: poner el importe en el aviso y no despertar por pérdidas por debajo de un mínimo (por ejemplo, 0,5 % de la cuenta), dejándolas en el registro."
     }
   ]
 }
