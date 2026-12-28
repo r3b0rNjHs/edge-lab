@@ -2290,14 +2290,13 @@
   {
    "id": "mm-puertas-comision",
    "fecha": "2026-12-28",
-   "estado": "probando",
+   "estado": "probada",
    "familia": "microtransacciones",
    "donde": "research/mm_dinamica/fase_b.py (MM_MAKER_FEE)",
    "origen": "conversación (robustez de §151)",
    "idea": "¿Aguantan las puertas (v20, v21) con comisiones un 50 % más caras?",
    "regla": "Fijada el 28-12 antes de simular. v16, v20 (las dos puertas) y v21 (puerta umbral 2) con la comisión maker ×1,5, en los cuatro tramos. Robusta si con ×1,5 el veredicto de research/verificar.py frente a la v16 ×1,5 no empeora respecto al de §151 (empate a favor de la fiabilidad o mejor). Si empeora, se dice al usuario antes de la revisión del 28-01.",
-   "resultado": null,
-   "siguiente": "Simulación de la noche del 28-12 (Claude)."
+   "resultado": "§152 (28-12): ROBUSTAS. Con la comisión maker ×1,5, v20 y v21 empatan con la v16 ×1,5 a favor de la fiabilidad, el mismo veredicto que en §151 (v20: t 3,02 → 3,62; v21: caída −5,43 → −4,90). La v16 aguanta también: t 3,36 → 3,02."
   }
  ]
 }

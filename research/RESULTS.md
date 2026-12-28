@@ -4025,3 +4025,23 @@ Frente a la v16: Capital final: diferencia total -2.68 $; la variante gana en 2 
 
 **Veredicto:** según sus reglas, A va a papel (v20) y B se propone como versión nueva (v21), sin tocar la v18 en marcha. Probadas
 dos variantes esta noche (más las dos de §150).
+
+## 152. ¿Aguantan las puertas con comisiones un 50 % más caras? (mm-puertas-comision, noche del 28-12)
+
+Regla fijada antes de simular (ideas.json). v16, v20 (las dos puertas) y v21 (puerta umbral 2) con la comisión maker ×1,5 (0,03 %),
+en los cuatro tramos.
+
+```
+variante         $ t días  días+ peor día   caída  por tramo
+v16         +49.79  +3.36    95%    -2.59   -5.12  +17.60 · +22.50 · +9.55 · +0.14  · capital final +17.33 · +21.12 · +0.04 · -5.92 (suma +32.57)
+v16x15      +41.81  +3.02    95%    -2.71   -5.43  +14.89 · +20.33 · +7.96 · -1.37  · capital final +14.59 · +18.96 · -1.46 · -7.41 (suma +24.68)
+v20x15      +37.52  +3.62    95%    -2.62   -5.29  +11.91 · +15.68 · +11.64 · -1.71  · capital final +11.60 · +14.37 · +6.23 · -7.74 (suma +24.46)
+v21x15      +39.32  +3.29    95%    -2.71   -4.90  +14.63 · +17.24 · +8.39 · -0.94  · capital final +14.33 · +15.90 · -1.05 · -6.98 (suma +22.20)
+```
+
+Verificador frente a la v16 ×1,5. v20: VEREDICTO: EMPATA (a favor de la fiabilidad) (Por días: t 3.02 → 3.62 · peor día -2.71 → -2.62 · caída -5.43 → -5.29). v21: VEREDICTO: EMPATA (a favor de la fiabilidad) (Por días: t 3.02 → 3.29 · peor día -2.71 → -2.71 · caída -5.43 → -4.90).
+
+**Antes de contar el resultado.** (1) Empatan a favor de la fiabilidad, igual que con la comisión normal (§151): **son robustas a la
+comisión**. (2) Sentido común: las puertas quitan operaciones y no cambian el precio de cada una, así que la comisión las afecta igual
+que a la v16. (3) Siguen descansando en pocos golpes (15 y 2 operaciones con pérdida distintas). (4) Escéptico: «robusta a la
+comisión no quiere decir que gane más; solo que no es un espejismo de la comisión». (5) Lo que falta, el papel.
