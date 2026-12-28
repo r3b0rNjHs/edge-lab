@@ -2408,10 +2408,10 @@
    "origen": "Claude, 28-12-2026, al estudiar por qué la v16 pierde en junio-julio (RESULTS §156): en diciembre llegó a tener 6 posiciones aparcadas a la vez (−8 a −12 $) y en junio-julio LITE siguió en contra después del corte. El tope por moneda (1/3) no limita cuántas se aparcan a la vez.",
    "idea": "Tope de lo aparcado para toda la cuenta: la v16 no abre posiciones nuevas mientras tenga 2 o más posiciones que van un 2 % o más en contra (las que ya tiene se gestionan igual).",
    "regla": "Fijada el 28-12 antes de simular: una sola variante (2 posiciones, 2 %). Simulador fijo (fase_b, A0 con MM_LATENCY=0.3 MM_MAX_HOLD=604800 MM_STOP_BP=4000 MM_SIZING=cap) en los cuatro tramos (jj, sep, on, dic) contra la misma v16. Juez: research/verificar.py. GANA → v23 en papel; EMPATA → v23 en papel (decisión del usuario, 27-12); PIERDE → se apunta con las cuatro preguntas.",
-   "estado": "probando",
-   "resultado": "",
+   "estado": "probada",
+   "resultado": "28-12: EMPATA en contra de la fiabilidad (RESULTS §157): +0,85 $ en total solo por diciembre (+2,36 $); pierde algo en los otros tres tramos, t por días 3,36 → 3,12, caída −5,12 → −5,55 $. No va a papel. No toca LITE (junio-julio), que es una sola posición.",
    "donde": "research/mm_replay/mm_replay.py (max_parked, parked_bp) · research/mm_dinamica/fase_b.py (MM_MAX_PARKED)",
-   "siguiente": "Por hacer (Claude, 28-12): simular los cuatro tramos y pasar el verificador."
+   "siguiente": "Abierto (cuatro preguntas, §157): como tope de riesgo de la cartera entre estrategias con dinero real; el número de aparcadas a la vez como aviso en el panel; repetir por lado con el tramo de enero."
   }
  ]
 }

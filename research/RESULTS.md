@@ -4201,3 +4201,48 @@ tanto o más (jun-jul: cripto 2,0 golpes por fase y −9,9 $; acciones 1,8 y −
 4. Escéptico: «el capital final de un tramo corto depende de lo que pille el corte». Cierto en parte, pero lo que pilla no se recupera.
 5. ¿Qué haría falta? Limitar cuánto se aparca **a la vez** en toda la cuenta (el tope de 1/3 es por moneda): idea `mm-tope-aparcado`
    (§157). Y medir siempre el capital final junto a lo cerrado: el verificador ya lo hace.
+
+
+## 157. Tope de lo aparcado para toda la cuenta (mm-tope-aparcado, 28-12-2026) — empate en contra de la fiabilidad: no va a papel
+
+**Pregunta (de §156):** el tope de 1/3 es por moneda; en diciembre la v16 llegó a tener seis aparcadas a la vez. ¿Ayuda no abrir nada
+nuevo mientras haya **2 o más posiciones a un 2 % o más en contra**? Una sola variante, fijada antes de simular (ideas.json). Simulador
+fijo (`fase_b.py sim`, A0 con MM_LATENCY=0.3 MM_MAX_HOLD=604800 MM_STOP_BP=4000 MM_SIZING=cap) con `MM_MAX_PARKED=2 MM_PARKED_BP=200`,
+en los cuatro tramos (tramo 1 = jun-jul, 2 = ago-sep, 3 = oct-nov, 4 = dic), contra la misma v16.
+
+```
+Verificador: tope frente a v16
+1. Capital final: diferencia total +0.85 $; la variante gana en 1 de 4 tramos, y en 4 de 16 fases
+  tramo 1: v16 -5.92 · tope -6.39 · diferencia -0.47 (fases: +0.1 -1.0 -0.7 -0.3)
+  tramo 2: v16 +17.33 · tope +16.65 · diferencia -0.69 (fases: -2.6 -0.0 +1.0 -1.1)
+  tramo 3: v16 +21.12 · tope +20.76 · diferencia -0.36 (fases: -0.1 -0.9 -0.2 -0.2)
+  tramo 4: v16 +0.04 · tope +2.40 · diferencia +2.36 (fases: -1.6 -2.6 +8.9 +4.7)
+2. Ruido: la diferencia cambia de un tramo a otro ±1.44 $; t de la diferencia por tramos +0.29 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (RLS-USDT-SWAP, +0.62 $): queda -4.81 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-09-22, +0.51 $): queda -4.70 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 561 solo en v16 (2 con pérdida) y 126 solo en tope (1 con pérdida)
+6. Por días: t 3.36 → 3.12 · peor día -2.59 → -2.59 · caída -5.12 → -5.55
+7. Diferencia día a día: 199 días, t -2.47 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA (en contra de la fiabilidad)
+Escéptico: la diferencia viene de 3 operaciones con pérdida (los golpes): muy pocas para fiarse; la diferencia no se repite con claridad (t por tramos +0.29, día a día -2.47).
+A papel: no por sí solo (empate en contra de la fiabilidad); decirlo al usuario con las cifras.
+```
+
+**Antes de contar el resultado:**
+1. **¿Gana, empata o pierde?** Empata, en contra de la fiabilidad: +0,85 $ en total, pero solo por diciembre (+2,36 $); pierde algo en
+   los otros tres, la t por días baja de 3,36 a 3,12 y la caída máxima empeora (−5,12 → −5,55 $).
+2. **¿Sentido común?** Sí: el tope deja de cotizar justo cuando hay varias aparcadas, que es también cuando el mercado está movido y
+   el spread paga más; y no toca la pérdida grande de junio-julio (LITE es **una** posición: el tope empieza en dos).
+3. **¿Cuántos casos?** Cambia 3 operaciones con pérdida: con eso no se distingue nada del azar.
+4. **Escéptico:** «diciembre mejora porque se dejan de abrir CYPH-UP-GALA, que el tope frena por casualidad de orden». Sin réplica.
+5. **¿Qué haría falta?** Ver abajo.
+
+**Cuatro preguntas (no se da por descartada, se apunta la salida):**
+1. **¿Otra estrategia?** Para una cuenta con dinero real y varias estrategias a la vez, un tope de lo aparcado **entre todas** limita
+   la peor caída conjunta: es una regla de riesgo de la cartera, no de una estrategia (apuntado para `edge_lab/portfolio.py`).
+2. **¿Dato o señal?** El número de aparcadas a la vez es un buen termómetro del mercado (diciembre: seis a la vez): se puede enseñar
+   en el panel como aviso.
+3. **¿Poco de verdad?** Con 100 $ la diferencia es de céntimos por día; lo que importa es que no mejora la fiabilidad.
+4. **¿Cambia con el tiempo?** Con un tramo de enero y la grabadora en vivo (libro de 5 niveles), repetir con una variante que pare solo
+   el **lado** de las aparcadas (no abrir más cortos si hay cortos aparcados).
