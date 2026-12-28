@@ -2420,10 +2420,22 @@
    "origen": "Usuario, 28-12-2026: «investiga cómo podríamos llegar a saber hacia dónde puede tender a ir el precio de una posición aparcada… puede ser muy importante». De §156: la v16 pierde cuando lo aparcado no vuelve (LITE, CYPH); hasta ahora la dirección se acertaba el 52 %.",
    "idea": "Con todos los sacudones del mercado (±5 % en 60 s, miles por tramo) y no solo nuestros golpes: 5 minutos después del sacudón, con lo que se sabe en ese momento (tamaño y velocidad, rebote ya hecho, volatilidad y tendencia previas, volumen, quién empujó: flujo comprador/vendedor, libro, spread, si se movió todo el mercado o solo esa moneda, acción o cripto, hora), ¿se puede prever si el precio volverá al de antes del sacudón en 72 h?",
    "regla": "Fijada el 28-12 antes de construir los datos. Sacudón = el precio medio cae (o sube) ≥ 5 % desde el máximo (mínimo) de los 60 s anteriores; episodios de la misma moneda separados ≥ 30 min; se decide 300 s después; p0 = el máximo (mínimo) de 60 s antes. Etiqueta: vuelve a p0 en 72 h. Modelo LightGBM entrenado con 3 tramos y probado en el cuarto (los 4 giros). PASA si en los 4 tramos de prueba: AUC ≥ 0,60 y la tasa de vuelta del 20 % con más nota supera a la del 20 % con menos en ≥ 15 puntos. Además se miran, sin decidir nada con ellas, las reglas sencillas de la literatura (todo el mercado frente a solo la moneda, volumen, flujo, acción o cripto). Si pasa, el siguiente paso es simular en la v16 «cortar lo aparcado cuando el modelo dice que no vuelve».",
+   "estado": "probada",
+   "resultado": "28-12 (RESULTS §158): la regla fijada dice PASA (AUC 0,72-0,80, 30-53 puntos entre el 20 % más alto y el más bajo), pero NO SE SOSTIENE con la comprobación de sentido común: un precio al azar con la misma volatilidad da casi el mismo AUC (0,69-0,80), porque lo que más pesa es lo cerca que ya está de p0. Lo que gana quien aguanta 72 h no se ordena igual en los cuatro tramos (bien en jj y dic, casi igual en sep, al revés en on). La regla medía «toca p0», no «cuánto se gana»: fallo de la regla.",
+   "donde": "research/mm_golpes/rebote.py",
+   "siguiente": "Sigue en mm-rebote-ganancia (la misma muestra, prediciendo lo que se gana en 72 h)."
+  },
+  {
+   "id": "mm-rebote-ganancia",
+   "fecha": "2026-12-28",
+   "familia": "microtransacciones",
+   "origen": "Claude, 28-12-2026: de mm-rebote-direccion (§158), cuya regla medía si se toca el precio de antes y no cuánto se gana.",
+   "idea": "La misma muestra de sacudones (±5 % en 60 s, cuatro tramos, decisión a los 300 s): ¿se puede prever lo que gana quien aguanta 72 h (r72, en el sentido de la vuelta)? Modelo y reglas de la literatura (solo la moneda, poco volumen, sin rebote, acción o cripto).",
+   "regla": "Fijada el 28-12 antes de mirar: LightGBM de regresión sobre r72 (recortado a ±30 %), entrenado con 3 tramos y probado en el cuarto. PASA si en los 4 tramos de prueba el 20 % con más nota gana más en r72 que el 20 % con menos (y también en r24), y la diferencia juntando los 4 tramos tiene t ≥ 3. Las reglas sencillas solo se miran (media de r72 por tramo); una regla sencilla cuenta si da el mismo signo en los 4 tramos y su media juntando todo tiene t ≥ 3.",
    "estado": "probando",
    "resultado": "",
-   "donde": "research/mm_golpes/rebote.py",
-   "siguiente": "Por hacer (Claude, 28-12): construir los episodios de los cuatro tramos y evaluar; juntar con lo que traigan las tres investigaciones en internet."
+   "donde": "research/mm_golpes/rebote.py (gain)",
+   "siguiente": "Por hacer (Claude, 28-12)."
   }
  ]
 }

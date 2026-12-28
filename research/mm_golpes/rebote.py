@@ -142,7 +142,9 @@ def _coin(args):
             bs, as_ = float(bsz[tau]), float(asz[tau])
             book = (bs - as_) / (bs + as_) * (-dirn) if bs + as_ > 0 else np.nan
             liq = float(np.log10(v24)) if v24 > 0 else np.nan
-            eps.append(dict(t1=t1 + t_start, dir=dirn, back=back, size=size, rebound=rebound, vol1h=vol1h, vol24h=vol24h,
+            rv = lambda h: float((mid[tau + h] / mid[tau] - 1) * -dirn)  # > 0 = hacia la vuelta (lo que gana quien aguanta)
+            rw = float(np.log(p0 / mid[tau]) * -dirn / (vol24h * np.sqrt(HORIZON / 60))) if vol24h and vol24h > 0 else np.nan
+            eps.append(dict(t1=t1 + t_start, dir=dirn, back=back, r1h=rv(3600), r24=rv(86400), r72=rv(HORIZON), rw=rw, size=size, rebound=rebound, vol1h=vol1h, vol24h=vol24h,
                             trend6h=tr(6 * 3600), trend24h=tr(86400 - W - 1), surge=surge, flow=fl, flow_post=flp, top5=top5,
                             spread_x=spx, book=book, liq=liq))
     return coin, t_start, m1, s1, eps
@@ -193,9 +195,11 @@ def build(data, specs, out, procs=3):
             tm = np.datetime64(int(e["t1"]), "s")
             hour = (e["t1"] % 86400) // 3600; wday = int((tm.astype("datetime64[D]").astype(int) + 3) % 7)
             f = dict(e, prev24=float(np.searchsorted(ct, e['t1']) - np.searchsorted(ct, e['t1'] - 86400)), stock=float(cat.get(coin) == "3"), hour=hour, wday=wday, mkt5=mkt5, btc5=btc5, mkt24=mkt24, crowd=crowd)
-            rows.append([float(f[k_]) for k_ in FEATS]); ys.append(e["back"]); meta.append((coin, e["t1"]))
+            rows.append([float(f[k_]) for k_ in FEATS]); ys.append(e["back"]); meta.append((coin, e["t1"], e["r1h"], e["r24"], e["r72"], e["rw"]))
     np.savez(out, X=np.array(rows, np.float32), y=np.array(ys, bool), coin=np.array([m[0] for m in meta]),
-             t1=np.array([m[1] for m in meta], np.int64), feats=np.array(FEATS))
+             t1=np.array([m[1] for m in meta], np.int64), feats=np.array(FEATS),
+             r1h=np.array([m[2] for m in meta]), r24=np.array([m[3] for m in meta]), r72=np.array([m[4] for m in meta]),
+             rw=np.array([m[5] for m in meta]))
     print(f"{len(rows)} episodios · vuelven {np.mean(ys):.1%}", file=sys.stderr)
 
 
@@ -219,6 +223,15 @@ def evaluate(*paths):
         ok = auc >= 0.60 and hi - lo >= 0.15
         passes.append(ok)
         imp = sorted(zip(m.booster_.feature_importance("gain"), feats), reverse=True)[:6]
+        if "rw" in D[i].files:  # comprobación de sentido común: ¿más que un precio al azar? ¿predice lo que se gana?
+            from scipy.stats import norm
+            z = D[i]["rw"]; prw = np.where(np.isfinite(z), 2 * norm.sf(np.abs(z)), 0.5)
+            print(f"  precio al azar con la misma volatilidad: AUC {roc_auc_score(yt, prw):.3f}")
+            for h in ("r1h", "r24", "r72"):
+                rr = D[i][h]; ok_ = np.isfinite(rr)
+                a, b = rr[ok_ & (p >= q[1])], rr[ok_ & (p <= q[0])]
+                print(f"  {h}: media hacia la vuelta, 20 % más alto {100*np.mean(a):+.2f} % · 20 % más bajo {100*np.mean(b):+.2f} % · "
+                      f"todos {100*np.nanmean(rr):+.2f} % (mediana {100*np.nanmedian(rr):+.2f} %)")
         print(f"prueba {n}: AUC {auc:.3f} · vuelven: 20 % más alto {hi:.0%}, 20 % más bajo {lo:.0%} (diferencia {100*(hi-lo):+.0f} puntos)"
               f" · {'pasa' if ok else 'no pasa'} · lo que más pesa: {', '.join(f for _, f in imp)}")
     print("VEREDICTO:", "PASA" if all(passes) else f"NO PASA ({sum(passes)} de {len(passes)} tramos)")
