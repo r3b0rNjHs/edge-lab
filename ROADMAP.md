@@ -210,9 +210,10 @@ deriva nocturna y hora mágica, §96).
 
 - **Memoria cerca del límite (28-12, Claude lo vio en la lectura):** tras desplegar la v19, el bot sube de 230 MB a ~333 MB en 2 h y salta
   a 379-380 MB a las 04:20-04:30 (coincide con la copia nocturna: el cerebro etiqueta y el panel relee). El límite de PM2 es 400 MB:
-  si se pasa, reinicia y corta las posiciones abiertas. Ya hecho: los búferes de la v18 ocupan un tercio (8901a94). Falta: (1) medir
-  en el VPS qué ocupa la memoria (Claude prepara una medición como la de los atascos); (2) decisión del usuario: subir el límite a
-  500 MB (el VPS es compartido) o recortar.
+  si se pasa, reinicia y corta las posiciones abiertas. Ya hecho: los búferes de la v18 ocupan un tercio (8901a94). Medido el 28-12 por el usuario: casi todo es memoria propia de Python (Anonymous 183-225 MB), el VPS
+  tiene 7,7 GB con ~5 GB libres, y el bot se reinició 2 veces por el límite antes de las 08:40. Hecho: límite a 600 MB (necesita
+  recargar PM2 una vez) y `edge_lab/memwatch.py`, que cada 30 min apunta qué contenedores crecen (kv `loop.mem`, en la lectura).
+  Falta: con 6-12 h de medidas, encontrar lo que crece y arreglarlo (Claude).
 - **v20 (las dos puertas juntas) y v21 (puerta el doble de exigente), §151, robustas a comisiones ×1,5 (§152): hechas la noche del 28-12, falta desplegar (usuario).**
   Sus reglas fijadas antes decían «a papel» (v20) y «se propone» (v21): el usuario decide al desplegar.
 - **v19 = v16 + VPIN rápido (§150, sí del usuario 28-12): desplegada (28-12, 02:03 UTC).** Cotiza como la v16 hasta juntar 12 h de

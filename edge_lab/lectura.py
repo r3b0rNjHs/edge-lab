@@ -13,7 +13,7 @@ import subprocess
 import time
 from pathlib import Path
 
-KEYS = ("loop.blocks", "loop.panel", "tokens.weekend", "director.status", "leadlag.status")
+KEYS = ("loop.blocks", "loop.panel", "loop.mem", "tokens.weekend", "director.status", "leadlag.status")
 HOURS = 72
 
 
