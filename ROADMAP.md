@@ -134,10 +134,8 @@ deriva nocturna y hora mágica, §96).
 - **Hipótesis H4 de las noticias (retirada → cae en 1 h) con el historial de Binance (investigador, §146, 27-12):** para la revisión del 15-01 no hace falta
   esperar casos de Binance: hay avisos desde 2022 con su hora. Ojo: −9 % de mediana ocurre en el primer minuto, así que cuenta desde cuándo se entra.
 - **`calendario-resultados` (investigador, §106):** ¿pierden más las IBS de acciones sueltas (Intel) con resultados en la ventana? Regla antes.
-- **Reiniciar el servidor una vez (usuario, sin prisa):** corre el núcleo 6.8.0-134 y está instalado el 6.8.0-155. Nunca entre las 20:45 y
-  las 23:10 UTC.
-
-- **`mm-v16-hl` (investigador, 28-12): sí del usuario (28-12), montada como `market_maker_v16_hl`; falta desplegar (usuario).** Revisión
+- ~~Reiniciar el servidor una vez~~ **Hecho el 28-12 a las 14:34 UTC (núcleo 6.8.0-155; PM2 volvió solo).**
+- **`mm-v16-hl` (investigador, 28-12): sí del usuario (28-12), `market_maker_v16_hl` en marcha desde el 28-12 a las 14:35 UTC.** Revisión
   el 28-01 frente a la v13 de Hyperliquid, con el funding medido aparte (con 7 días dentro puede pesar).
 - **¿Llegarán con datos las v14-v21 a sus revisiones del 26 al 28-01? (investigador, 28-12):** contar sus operaciones el 07-01; si siguen casi a cero,
   proponer al usuario mover las fechas antes de mirar resultados.
@@ -241,6 +239,15 @@ deriva nocturna y hora mágica, §96).
   una moneda; revisión 28-01. Probado con la puerta de desplomes: §151 (v20).
 - **v18 = v16 + puerta de desplomes: desplegada (28-12, 00:15 UTC).** Variables en `brain/features.py`, modelo en `edge_lab/brain/models/` (5,6 MB, 24 MB de memoria), revisión 28-01.
 - **Aviso de desplomes con los datos nuevos (Claude, finales de enero):** liquidaciones, 5 niveles y Binance en vivo de la grabadora, para subir la precisión hasta que salir al avisar compense (§149).
+
+- **Agente del VPS: despliegue automático e investigación en el propio VPS (decisión del usuario, 28-12: «del despliegue automático me
+  parece bien», «encontramos alguna solución para el investigador y así seguir usando este vps»).** Un solo proceso pequeño en el VPS,
+  cada 10 min: (1) si main tiene un commit nuevo con el CI en verde y es horario permitido (nunca 20:45-23:10 UTC), despliega; si el bot
+  no arranca bien, vuelve al commit anterior y avisa por Telegram; interruptor del usuario para pararlo. (2) Corre las simulaciones de
+  una cola en el repositorio, con tope de memoria (2-3 GB), prioridad baja y 2 núcleos, y sube los resultados a la copia de seguridad:
+  el bot y los otros servicios del VPS no lo notan. Claude, ya.
+- **Recursos que gastamos sin usar (idea del usuario, 28-12):** medir cuánto CPU y memoria se lleva cada parte (estrategias paradas por
+  su freno que siguen recibiendo datos, búferes de versiones que no los usan, grabaciones duplicadas) y proponer qué apagar. Claude.
 
 ## En marcha en el laboratorio (papel, 100 $ ficticios cada una)
 
