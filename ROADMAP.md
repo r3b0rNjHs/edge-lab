@@ -294,6 +294,10 @@ deriva nocturna y hora mágica, §96).
   importaciones: todos los módulos de `edge_lab/` se usan desde la app. Lo borrado con el archivo (A1) está en el historial de git.
 - **28-12, inventario del cerebro (A3, hecho):** `edge_lab/brain/inventory.py` y en la web (Cerebro → Piezas del cerebro): cada pieza
   con su estado (en uso, a la sombra, grabando, archivado), desde cuándo y su revisión; un test comprueba que cada revisión está en el calendario.
+- **28-12, política de datos (A4, hecho):** la grabadora se copia sola a edge-lab-backup cada día (agente, desde la 01:00 UTC); en el VPS
+  quedan 120 días. El disco libre y lo que ocupa cada cosa salen en `lectura.json → agente.disco_gb`. Ver `docs/ciclo_de_vida.md`, «Datos».
+- **Hacia marzo de 2027: la copia de la grabadora en GitHub pasará de ~5 GB** (~2 GB al mes). Decidir antes: guardar solo los últimos
+  N meses en la copia o mover lo viejo a otro sitio (de A4).
 - **28-12, simulaciones en el VPS (D, en marcha):** `research/mm_replay/montar.sh` monta un tramo del historial en `~/agente/datos/historia/`
   (comprobado aquí: el día montado es idéntico al de diciembre) y `research/mm_dinamica/sim_tramo.sh` simula sobre él. En la cola: `montar-dic`.
   Falta: montar los otros tres tramos (jj, sep, on: ~25 GB) y lanzar las simulaciones desde la cola.

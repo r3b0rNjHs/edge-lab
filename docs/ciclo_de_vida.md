@@ -50,9 +50,18 @@ archiva como una estrategia (sus métricas finales a `research/archivo/`), y su 
 
 ## Datos
 
-- Grabadora (`data/market/AAAA-MM-DD.sqlite`), libro de 5 niveles y grabadora Binance-OKX: en el VPS los últimos N días (a fijar con
-  el disco: 72 GB, 41 % usado el 28-12); el resto solo comprimido en edge-lab-backup.
-- Historial para simular (junio-diciembre): en el VPS solo lo compacto que usa el simulador; los zip descargados se borran al montarlo.
+Política fijada el 28-12 (A4):
+- **Grabadora** (`data/market/AAAA-MM-DD.sqlite`, con el libro de 5 niveles): en el VPS, los últimos 120 días (`EDGE_RETENTION_DAYS`);
+  si quedan menos de 5 GB libres, el bot borra los días más viejos (nunca los últimos 30). **Cada día cerrado se copia solo** a
+  edge-lab-backup (`externos/grabadora/`, xz, ~55-75 MB/día; en trozos de 90 MB si pasa) desde la 01:00 UTC (`deploy/agente.sh`,
+  `grabadora_step`). Antes del 27-12, la copia era a mano (21 a 26-12 copiados).
+- **Grabadora Binance-OKX** (`data/leadlag/`): 45 días en el VPS (`leadlag.KEEP_DAYS`); no se copia (se puede volver a grabar).
+- **Historial para simular** (junio-diciembre): en el VPS, `~/agente/datos/historia/<tramo>/`, solo lo compacto que usa el simulador
+  (~3,5-7,5 GB por tramo); las velas descargadas se borran al terminar de montarlo (`research/mm_replay/montar.sh`). No se copia:
+  se vuelve a montar desde los archivos públicos de OKX.
+- **Vigilancia:** `lectura.json → agente.disco_gb` da el disco libre y lo que ocupa cada cosa.
+- **Riesgo apuntado:** a ~65 MB/día, la copia de la grabadora suma ~2 GB al mes en GitHub; pasados ~5 GB GitHub pide reducir el
+  repositorio. Antes de llegar (hacia marzo), decidir: guardar solo los últimos N meses en la copia, o mover lo viejo a otro sitio.
 
 ## Revisión diaria (que nada se quede sin mirar)
 

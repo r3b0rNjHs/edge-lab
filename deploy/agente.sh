@@ -111,7 +111,7 @@ cola_step() {
     cp "$d/log" "$d/fin" "$BK_DIR/investigacion/$id/" 2>/dev/null
     find "$BK_DIR/investigacion/$id" -type f -size +90M -delete  # GitHub no admite archivos de más de 100 MB
     (cd "$BK_DIR" && git add "investigacion/$id" && git -c user.name="edge-lab VPS" -c user.email="edge-lab@localhost" commit -q -m "investigación: $id" && \
-      for i in 1 2 3; do git push -q origin HEAD:main && break; sleep 20; done) >> "$WORK/agente.log" 2>&1
+      for i in 1 2 3; do git pull -q --rebase origin main; git push -q origin HEAD:main && break; sleep 20; done) >> "$WORK/agente.log" 2>&1
     touch "$d/subido"; log "subido $id"
   done
   # trabajos nuevos
@@ -172,6 +172,37 @@ PYEOF
   [ -n "$msg" ] && avisar "🤖 agente: $msg (el investigador no ha pasado o su PR no se ha fusionado)"
 }
 
+# ---------------------------------------------------------------- 4) copia de la grabadora (política de datos, 28-12)
+# La grabadora (data/market/AAAA-MM-DD.sqlite, ~250-400 MB/día) solo vivía en el VPS: hasta el 28-12 la copia era a mano. Ahora,
+# a partir de la 01:00 UTC, el agente comprime cada día cerrado que falte en edge-lab-backup (externos/grabadora/, xz; en trozos
+# de 90 MB si pasa de eso, porque GitHub no admite archivos de más de 100 MB) y lo sube. Un día por pasada. En el VPS se quedan
+# los últimos EDGE_RETENTION_DAYS (120) y, si falta disco, el bot borra los más viejos (recorder.purge_for_space): ya están copiados.
+grabadora_step() {
+  [ "$((10#$(date -u +%H)))" -ge 1 ] || return
+  local dst="$BK_DIR/externos/grabadora" today f d tmp
+  [ -d "$BK_DIR/.git" ] || return
+  mkdir -p "$dst"
+  today="$(date -u +%F)"
+  for f in $(ls "$APP_DIR/data/market/"20??-??-??.sqlite 2>/dev/null | sort); do
+    d="$(basename "$f" .sqlite)"
+    [ "$d" \< "2026-12-27" ] && continue  # lo anterior ya se copió a mano
+    [ "$d" = "$today" ] && continue
+    ls "$dst/$d.sqlite.xz"* > /dev/null 2>&1 && continue
+    tmp="$WORK/grab_$d.sqlite"
+    "$PY" -c 'import sqlite3,sys; a=sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True); b=sqlite3.connect(sys.argv[2]); a.backup(b); b.close()' "$f" "$tmp" || { rm -f "$tmp"; return; }
+    nice -n 19 xz -T2 -6 -c "$tmp" > "$tmp.xz" && rm -f "$tmp" || { rm -f "$tmp" "$tmp.xz"; return; }
+    if [ "$(stat -c %s "$tmp.xz")" -gt $((90 * 1024 * 1024)) ]; then
+      split -b 90M -d "$tmp.xz" "$dst/$d.sqlite.xz.part"; rm -f "$tmp.xz"
+    else
+      mv "$tmp.xz" "$dst/$d.sqlite.xz"
+    fi
+    (cd "$BK_DIR" && git add externos/grabadora && git -c user.name="edge-lab VPS" -c user.email="edge-lab@localhost" commit -q -m "grabadora: $d" && \
+      for i in 1 2 3; do git pull -q --rebase origin main; git push -q origin HEAD:main && break; sleep 20; done) >> "$WORK/agente.log" 2>&1
+    put grabadora_last "$d"; log "grabadora copiada: $d"
+    return  # un día por pasada
+  done
+}
+
 # ---------------------------------------------------------------- estado
 write_state() {
   "$PY" - "$WORK" "$JOBS" "$STATE" <<'EOF'
@@ -181,7 +212,18 @@ def r(p, d=""):
     try: return open(p).read().strip()
     except OSError: return d
 out = {"ts": int(time.time()), "despliegue": r(f"{work}/deploy_msg"), "ultimo_despliegue": int(r(f"{work}/last_deploy", "0") or 0),
-       "trabajos": {}}
+       "grabadora_copiada_hasta": r(f"{work}/grabadora_last"), "trabajos": {}}
+def du(p):
+    t = 0
+    for root, _, files in os.walk(p):
+        for f in files:
+            try: t += os.path.getsize(os.path.join(root, f))
+            except OSError: pass
+    return round(t / 1e9, 1)
+st = os.statvfs(work)
+home = os.path.dirname(work)
+out["disco_gb"] = {"libre": round(st.f_bavail * st.f_frsize / 1e9, 1), "total": round(st.f_blocks * st.f_frsize / 1e9, 1),
+                   "grabadora": du(f"{home}/edge-lab/data/market"), "historial": du(f"{work}/datos"), "trabajos": du(jobs)}
 for j in sorted(os.listdir(jobs))[-20:]:
     d = f"{jobs}/{j}"
     pid = r(f"{d}/pid"); alive = bool(pid) and os.path.exists(f"/proc/{pid}")
@@ -195,5 +237,6 @@ EOF
 deploy_step
 cola_step
 audit_check
+grabadora_step
 write_state
 tail -n 2000 "$WORK/agente.log" > "$WORK/agente.log.tmp" 2>/dev/null && mv "$WORK/agente.log.tmp" "$WORK/agente.log"
