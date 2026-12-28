@@ -379,6 +379,8 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
         pol = replace(pol, gap_double_bp=float(os.environ["MM_GAP_DOUBLE"]))
     if os.environ.get("MM_CAP_FRAC"):  # mm-tope-fino
         pol = replace(pol, cap_frac=float(os.environ["MM_CAP_FRAC"]))
+    if os.environ.get("MM_MIN_INNER_BP"):  # mm-v16-spread-10: otro spread mínimo (escáner y al cotizar)
+        pol = replace(pol, min_inner_bp=float(os.environ["MM_MIN_INNER_BP"]))
     if os.environ.get("MM_MAKER_FEE"):  # mm-comision-equilibrio: misma v13 con otra comisión maker
         pol = replace(pol, maker_fee=float(os.environ["MM_MAKER_FEE"]))
     if variant in ("B1", "B2", "B3", "B4", "X1"):

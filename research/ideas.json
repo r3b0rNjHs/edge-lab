@@ -2388,6 +2388,18 @@
    "origen": "investigador (28-12)",
    "donde": "edge_lab/strategies/market_maker_v2.py",
    "siguiente": "Revisión el 28-01-2027 (Claude), 30 días desde el despliegue."
+  },
+  {
+   "id": "mm-v16-spread-10",
+   "fecha": "2026-12-28",
+   "familia": "microtransacciones",
+   "origen": "Claude, 28-12-2026: de las cuatro preguntas al archivar la v11 (decisión del usuario). La v11 (spread ≥ 0,10 %) murió por los golpes, igual que la v10; la v16 los aparca. ¿Bajar el umbral vale cuando los golpes ya no se cierran con pérdida?",
+   "idea": "La v16 con el spread mínimo del escáner y al cotizar en 10 pb en vez de 12 (sigue sumando 2σ de la volatilidad de 60 s, como la v13-v16). Más ocasiones a cambio de menos margen.",
+   "regla": "Fijada el 28-12 antes de simular: simulador fijo (fase_b, A0 con MM_LATENCY=0.3 MM_MAX_HOLD=604800 MM_STOP_BP=4000 MM_SIZING=cap) en los tramos sep, on y dic contra la misma v16 (din_lat2). Juez: research/verificar.py. Gana si el verificador dice GANA; empate (EMPATA) va a papel como v22 (decisión del usuario del 27-12); pierde si dice PIERDE. Antecedente: con las reglas de la v13 (sin aparcar) bajar a 8 pb perdía en todos los tramos (RESULTS, tabla A0-A4).",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/mm_dinamica/fase_b.py (MM_MIN_INNER_BP) · research/verificar.py",
+   "siguiente": "Por hacer (Claude, 28-12): simular los tres tramos y pasar el verificador."
   }
  ]
 }
