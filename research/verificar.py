@@ -151,7 +151,9 @@ def main(a: str, b: str) -> None:
     worse_rel = dt < -REL_T and ddd < REL_DD
     same_way = max(wins, len(diffs) - wins) >= len(diffs) - 1
     clear = abs(t_tr) >= 2 or (abs(t_day) >= 3 and same_way and (t_day > 0) == (total > 0))
-    if not clear:
+    if only_a + only_b < MIN_EVENTS and abs(total) < 0.5:
+        verdict = "SIN EFECTO (casi no cambia ninguna operación)"
+    elif not clear:
         verdict = "EMPATA" + (" (a favor de la fiabilidad)" if better_rel else " (en contra de la fiabilidad)" if worse_rel else "")
         skeptic.append(f"la diferencia no se repite con claridad (t por tramos {t_tr:+.2f}, día a día {t_day:+.2f})")
     else:
@@ -161,7 +163,9 @@ def main(a: str, b: str) -> None:
     print(f"Verificador: {nb} frente a {na}\n" + "\n".join(lines))
     print(f"\nVEREDICTO: {verdict}")
     print("Escéptico: " + ("; ".join(skeptic) if skeptic else "ninguna objeción de las pruebas fijas") + ".")
-    if verdict.startswith("EMPATA"):
+    if verdict.startswith("SIN EFECTO"):
+        print("A papel: no (no hace nada distinto: en papel no daría ningún dato).")
+    elif verdict.startswith("EMPATA"):
         print("A papel: sí (los empates van a papel, decisión del usuario, 27-12)." if not worse_rel else
               "A papel: no por sí solo (empate en contra de la fiabilidad); decirlo al usuario con las cifras.")
 

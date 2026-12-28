@@ -3904,3 +3904,64 @@ de ago-sep, dic y jun-jul con el de los dos):
 **Lecturas con la lista «Antes de contar un resultado»:** gana el aviso; empata la puerta (fiabilidad por dinero); pierden las salidas.
 Escéptico: «avisa en momentos agitados, no de desplomes»; la respuesta es la precisión de 125-140 veces el azar, pero sí es verdad que
 para salir hace falta mucha más precisión.
+
+## 150. VPIN como cortacircuitos (mm-vpin, 28-12)
+
+**Pregunta.** ¿Ayuda no poner la orden del lado contra el que va el flujo cuando el flujo de una moneda es tóxico (VPIN alto)?
+Regla fijada antes de simular (ideas.json `mm-vpin`). VPIN con las operaciones de OKX, paquetes de volumen del día anterior de cada
+moneda, ventana de 50 paquetes y umbral en el percentil 95 de esa moneda el día anterior, siempre con datos pasados. Sobre la v16 con
+0,3 s, en los cuatro tramos. Se probaron **dos** variantes: la de la regla (50 paquetes al día) y una rápida (1000 paquetes al día),
+añadida antes de simular tras ver que la primera es casi constante.
+
+**Verificador (research/verificar.py), variante rápida:**
+```
+Verificador: vpin1000 frente a v16
+1. Capital final: diferencia total +6.12 $; la variante gana en 1 de 4 tramos, y en 5 de 16 fases
+  tramo 1: v16 +17.33 · vpin1000 +15.92 · diferencia -1.42 (fases: -2.0 -2.1 +0.1 -1.6)
+  tramo 2: v16 +21.12 · vpin1000 +20.86 · diferencia -0.26 (fases: -0.3 -0.2 -0.1 -0.4)
+  tramo 3: v16 +0.04 · vpin1000 +8.57 · diferencia +8.53 (fases: +9.9 +8.9 +5.9 +9.4)
+  tramo 4: v16 -5.92 · vpin1000 -6.67 · diferencia -0.74 (fases: -0.7 -0.1 -0.7 -1.4)
+2. Ruido: la diferencia cambia de un tramo a otro ±4.69 $; t de la diferencia por tramos +0.65 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (CP-USDT-SWAP, +4.01 $): queda -1.91 $ en operaciones cerradas → CAMBIA DE SIGNO
+4. Sin el día que más aporta (2026-12-03, +3.90 $): queda -1.80 $ en operaciones cerradas → CAMBIA DE SIGNO
+5. Operaciones distintas: 342 solo en v16 (7 con pérdida) y 486 solo en vpin1000 (3 con pérdida)
+6. Por días: t 3.36 → 3.55 · peor día -2.59 → -2.63 · caída -5.12 → -5.41
+7. Diferencia día a día: 199 días, t +0.49 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA
+Escéptico: la diferencia depende de una sola moneda (CP-USDT-SWAP); la diferencia depende de un solo día (2026-12-03); la diferencia viene de 10 operaciones con pérdida (los golpes): muy pocas para fiarse; la diferencia no se repite con claridad (t por tramos +0.65, día a día +0.49).
+A papel: sí (los empates van a papel, decisión del usuario, 27-12).
+```
+
+**Variante de la regla (50 paquetes al día):**
+```
+Verificador: vpin50 frente a v16
+1. Capital final: diferencia total -0.02 $; la variante gana en 0 de 4 tramos, y en 0 de 16 fases
+  tramo 1: v16 +17.33 · vpin50 +17.32 · diferencia -0.02 (fases: -0.0 -0.0 -0.0 -0.0)
+  tramo 2: v16 +21.12 · vpin50 +21.12 · diferencia +0.00 (fases: +0.0 +0.0 +0.0 +0.0)
+  tramo 3: v16 +0.04 · vpin50 +0.04 · diferencia +0.00 (fases: +0.0 +0.0 +0.0 +0.0)
+  tramo 4: v16 -5.92 · vpin50 -5.92 · diferencia +0.00 (fases: +0.0 +0.0 +0.0 +0.0)
+2. Ruido: la diferencia cambia de un tramo a otro ±0.01 $; t de la diferencia por tramos -1.00 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (YB-USDT-SWAP, -0.01 $): queda -0.00 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-08-23, -0.01 $): queda -0.00 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 11 solo en v16 (0 con pérdida) y 4 solo en vpin50 (0 con pérdida)
+6. Por días: t 3.36 → 3.36 · peor día -2.59 → -2.59 · caída -5.12 → -5.12
+7. Diferencia día a día: 199 días, t -1.05 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: SIN EFECTO (casi no cambia ninguna operación)
+Escéptico: solo cambian 15 operaciones: con menos de 30 no se distingue del azar.
+A papel: no (no hace nada distinto: en papel no daría ningún dato).
+```
+
+**Antes de contar el resultado:**
+1. ¿Gana, empata o pierde? La rápida **empata** (+6,12 $, t por días 3,36 → 3,55, caída algo peor). La de la regla **no tiene
+   efecto**: solo cambian 15 operaciones. El verificador la llamaba «empate» y no lo es, así que se le ha añadido el veredicto
+   SIN EFECTO.
+2. ¿Sentido común? Sí. Un VPIN de un día entero no puede avisar de nada a escala de segundos.
+3. ¿Cuántos casos? Toda la ventaja de la rápida es **un golpe esquivado**: el stop de CP del 3-12 (+4,0 $). Sin él, pierde un poco
+   en tres de los cuatro tramos.
+4. Escéptico: «esquivó un golpe por suerte y a cambio deja de ganar un poco cada día».
+5. ¿Qué haría falta? Más golpes con los que medirlo, que dará el papel. Y combinarlo con la puerta de desplomes (v18), que no esquiva
+   ese golpe de CP: pueden ser complementarios.
+
+**Veredicto:** la rápida es un empate y va a papel (como v19) si el usuario lo confirma; la de la regla no tiene efecto. Probadas dos variantes.

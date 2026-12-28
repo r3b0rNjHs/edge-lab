@@ -40,3 +40,9 @@ def test_clear_loss_is_pierde(tmp_path, capsys):
 def test_noise_is_empata(tmp_path, capsys):
     out = _run(tmp_path, capsys, 0.0, False)
     assert "VEREDICTO: EMPATA" in out and "A papel" in out
+
+
+def test_identical_is_sin_efecto(tmp_path, capsys):
+    a = ",".join(_pkl(tmp_path, "a", i, 0.0, i) for i in range(4))
+    V.main("base:" + a, "var:" + a)
+    assert "SIN EFECTO" in capsys.readouterr().out
