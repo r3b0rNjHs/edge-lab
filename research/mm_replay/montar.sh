@@ -18,6 +18,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 NOMBRE="$1"; D0="$2"; D1="$3"
 SPECS="${4:-$HERE/entradas/specs_2026-12-24.json}"; OUT="${5:-}"
 PY="${PYTHON:-python3}"
+"$PY" -c "import numpy, orjson" 2>/dev/null || "$PY" -c "import numpy" || { echo "ERROR: $PY no tiene numpy (usar el python del bot: PYTHON=...)"; exit 1; }
 UNI="${UNIVERSE:-$HERE/entradas/universe.json}"
 DEST="${EDGE_DATOS:-$HOME/agente/datos}/historia/$NOMBRE"
 CAND="$DEST/velas"
@@ -47,6 +48,7 @@ log "velas bajadas: $(ls "$CAND" | wc -l)"
 if [ ! -s "$DEST/jobs.txt" ]; then
   MM_D0="$D0" MM_D1="$D1" "$PY" "$HERE/prep_ampliar.py" "$CAND" "$UNI" "$SPECS" "$DEST" 2>&1 | tee -a "$DEST/montar.log"
 fi
+[ -s "$DEST/jobs.txt" ] || { log "ERROR: la preparación no dejó jobs.txt (¿falta numpy en $PY?): paro aquí"; [ -n "$OUT" ] && cp "$DEST/montar.log" "$OUT/"; exit 1; }
 cp "$SPECS" "$DEST/specs.json"
 # (3) operaciones y libro por moneda-día (lo hecho deja su .npz y no se repite)
 log "moneda-días: $(wc -l < "$DEST/jobs.txt")"
