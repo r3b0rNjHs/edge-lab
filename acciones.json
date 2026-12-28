@@ -1341,6 +1341,13 @@
       "accion": "apuntar",
       "objetivo": "market_maker_v4",
       "motivo": "El oyente despierta a la IA por porcentaje (BIG_LOSS = -6 %, edge_lab/watcher.py) sin mirar el importe. El 28-12 avisó del -10,8 % de la v4 en USAR, que eran 0,08 $: solo se había llenado 0,1 de USAR (0,70 $). Propuesta: poner el importe en el aviso y no despertar por pérdidas por debajo de un mínimo (por ejemplo, 0,5 % de la cuenta), dejándolas en el registro."
+    },
+    {
+      "id": "a157",
+      "ts": "2026-12-28T16:22:08Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v12",
+      "motivo": "Para la revisión de la v12 (19-01), junto a a094 y a104: caso GPRO del 28-12. La v12 abrió un corto y el stop saltó a las 16:20 UTC (-10,1 %, unos 0,27 $ estimados). La moneda subía desde 0,77 (11:45) hasta 0,93. Por los precios, la entrada fue hacia 0,83-0,85, seguramente a las 15:28-15:31, justo al soltarse el freno: el último minuto con rango ≥ 3 % fue el de las 14:58. Comprobar la hora exacta en el registro y medir, con regla fijada antes, si conviene no ponerse en contra de una subida fuerte de varias horas aunque la última media hora sea tranquila, contando lo que se dejaría de ganar (la v4 gana 3,65 € en GPRO en 7 días). Es un solo caso, no una prueba."
     }
   ]
 }
