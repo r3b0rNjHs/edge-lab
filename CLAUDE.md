@@ -34,6 +34,8 @@ textos, logs y documentación en español).
   solo pulir lo que hay: cada fracaso se apunta como revelación y abre una puerta nueva.
 - `docs/mejoras_2026-12.md`: lo que dice la literatura de 2025-2026 sobre cómo mejorar (señal externa de Binance, latencia, pruebas
   múltiples, verificador) y el orden acordado.
+- `docs/direccion_aparcadas.md`: qué dice la investigación sobre hacia dónde va el precio tras un sacudón (vuelve si es solo de la moneda,
+  sin noticia y con poco volumen; sigue si es de todo el mercado o con noticia) y cómo gestionan los profesionales una posición en contra.
 - `docs/palancas.md`: decisiones de base (exchanges, comisiones, datos, instrumentos) y sus propuestas.
 - `docs/autonomia.md`: hacia dónde va todo (torneo, escalera de dinero real, IA por eventos).
   `edge_lab/genome.py` (variantes como datos; la familia «sucesos» usa `edge_lab/events.py`) y `edge_lab/tournament.py` (reglas fijas del torneo), `edge_lab/portfolio.py` (cartera de ventajas en papel), `edge_lab/watcher.py`

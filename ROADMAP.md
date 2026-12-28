@@ -295,6 +295,11 @@ deriva nocturna y hora mágica, §96).
   importaciones: todos los módulos de `edge_lab/` se usan desde la app. Lo borrado con el archivo (A1) está en el historial de git.
 - **28-12, inventario del cerebro (A3, hecho):** `edge_lab/brain/inventory.py` y en la web (Cerebro → Piezas del cerebro): cada pieza
   con su estado (en uso, a la sombra, grabando, archivado), desde cuándo y su revisión; un test comprueba que cada revisión está en el calendario.
+- **Dirección de lo aparcado (28-12, petición del usuario; `docs/direccion_aparcadas.md`):** (1) en marcha `mm-rebote-direccion`;
+  (2) si pasa, simular en la v16 cortar lo aparcado que el modelo dice que no vuelve; (3) OI de Binance cada 5 min
+  (`data.binance.vision`, futures/um/daily/metrics) en los sacudones de monedas que están en los dos; (4) comprobar qué graba ya la
+  grabadora (liquidaciones, OI) y grabar en OKX el OI cada 5 min y la prima; (5) salidas al estilo profesional en el simulador: venta
+  límite que baja hasta el mercado en H horas, salida parcial del 50 %, stop en múltiplos de la volatilidad.
 - **De §156-157 (28-12):** (a) enseñar en el panel cuántas posiciones aparcadas (≥ 2 % en contra) tiene cada microtransacción a la vez,
   como termómetro del mercado; (b) cuando haya dinero real en varias estrategias, un tope de lo aparcado **entre todas** en
   `edge_lab/portfolio.py`; (c) con el tramo de enero, repetir el tope por **lado** (no abrir más cortos con cortos aparcados).
