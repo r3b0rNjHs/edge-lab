@@ -62,6 +62,10 @@ def snapshot(root: Path, db: Path, now: float | None = None) -> dict:
     c.close()
     out["grabadora"] = recorder_counts(db.parent / "market", now)
     out["cerebro"] = brain_versions(db.parent / "brain" / "memory.sqlite", now)
+    try:  # el agente del VPS (deploy/agente.sh): despliegues y cola de investigación
+        out["agente"] = json.loads((db.parent / "agente.json").read_text())
+    except (OSError, ValueError):
+        out["agente"] = None
     return out
 
 

@@ -1,0 +1,171 @@
+#!/usr/bin/env bash
+# Agente del VPS (28-12-2026, decisión del usuario): despliegue automático e investigación en el propio VPS.
+# Lo lanza cron como `deploy` cada 10 min (deploy/setup_agente.sh). Una sola copia a la vez (flock).
+#
+# INTERRUPTOR del usuario: `touch ~/agente.off` lo para todo (despliegue y cola); `rm ~/agente.off` lo vuelve a encender.
+# Solo el despliegue: `touch ~/agente.nodeploy`. Solo la cola: `touch ~/agente.nocola`.
+#
+# 1) Despliegue. Si origin/main trae un commit nuevo:
+#    - si solo cambian archivos que el bot no carga (documentación, research/, tests/), se pone el código al día SIN reiniciar;
+#    - si cambia código del bot, se prueba antes en una copia aparte (los tests); solo si pasan, y en horario permitido
+#      (nunca de 20:45 a 23:10 UTC) y con al menos MIN_GAP desde el último despliegue, se lanza deploy/deploy.sh, que ya vuelve
+#      solo a la versión anterior si la nueva no arranca y avisa por Telegram;
+#    - un commit con «[manual]» en su mensaje no se despliega solo;
+#    - si cambia deploy/ecosystem.config.cjs, avisa: PM2 necesita recargarse a mano.
+# 2) Cola de investigación (rama `cola`, archivo cola.json, la escribe Claude): cada trabajo es una orden de research/ que corre en
+#    una copia de main, con tope de memoria (MEM_MAX), 2 núcleos, prioridad baja y un plazo. Lo que deja en su carpeta de salida se
+#    sube a edge-lab-backup (investigacion/<id>/). El bot y los otros servicios del VPS no lo notan.
+# Estado en data/agente.json (lo enseña lectura.json).
+set -uo pipefail
+APP_DIR="$HOME/edge-lab"
+BK_DIR="$HOME/edge-lab-backup"
+WORK="$HOME/agente"
+CHECK="$WORK/check"      # copia de main para probar antes de desplegar
+JOBS="$WORK/jobs"        # una carpeta por trabajo
+STATE="$APP_DIR/data/agente.json"
+MIN_GAP=$((2 * 3600))    # entre despliegues que reinician el bot (la v19 tarda 12 h en calentar su VPIN)
+MEM_MAX="${MEM_MAX:-2500M}"
+MAX_JOBS=2
+PY="$APP_DIR/.venv/bin/python"
+export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+mkdir -p "$WORK" "$JOBS"
+exec 9>"$WORK/.lock"
+flock -n 9 || exit 0
+[ -e "$HOME/agente.off" ] && { echo '{"estado": "apagado por el usuario (~/agente.off)", "ts": '"$(date +%s)"'}' > "$STATE"; exit 0; }
+
+log() { echo "$(date -u +%FT%TZ) $*" >> "$WORK/agente.log"; }
+avisar() { (cd "$APP_DIR" && "$PY" -m edge_lab avisar "$1" > /dev/null 2>&1) || true; log "aviso: $1"; }
+get() { cat "$WORK/$1" 2>/dev/null || echo "${2:-}"; }
+put() { echo "$2" > "$WORK/$1"; }
+
+# ---------------------------------------------------------------- 1) despliegue
+deploy_step() {
+  [ -e "$HOME/agente.nodeploy" ] && { put deploy_msg "despliegue apagado por el usuario (~/agente.nodeploy)"; return; }
+  cd "$APP_DIR" || return
+  git fetch -q origin main 2>>"$WORK/agente.log" || { put deploy_msg "no se pudo leer main de GitHub"; return; }
+  local head new
+  head="$(git rev-parse HEAD)"; new="$(git rev-parse origin/main)"
+  [ "$head" = "$new" ] && { put deploy_msg "al día ($(git rev-parse --short HEAD))"; return; }
+  git merge-base --is-ancestor "$head" "$new" || { avisar "🤖 agente: main no sigue a la versión en marcha (¿historia reescrita?); no despliego"; put deploy_msg "main reescrita: a mano"; return; }
+  local files code=0
+  files="$(git diff --name-only "$head" "$new")"
+  if echo "$files" | grep -qE '^(edge_lab/|web/|pyproject\.toml|deploy/ecosystem\.config\.cjs|deploy/deploy\.sh)'; then code=1; fi
+  if [ "$code" = 0 ]; then  # nada que el bot cargue: al día sin reiniciar
+    git reset -q --hard "$new" && log "al día sin reiniciar: ${new:0:7}"
+    put deploy_msg "al día sin reiniciar (${new:0:7}: solo documentación o research)"
+    return
+  fi
+  if git log --format=%B "$head..$new" | grep -q '\[manual\]'; then
+    put deploy_msg "hay un commit [manual] sin desplegar (${new:0:7}): lo despliega el usuario"; return
+  fi
+  local hm last now
+  hm=$((10#$(date -u +%H) * 60 + 10#$(date -u +%M)))
+  if [ "$hm" -ge $((20 * 60 + 45)) ] && [ "$hm" -lt $((23 * 60 + 10)) ]; then put deploy_msg "esperando: 20:45-23:10 UTC sin despliegues"; return; fi
+  now=$(date +%s); last=$(get last_deploy 0)
+  if [ $((now - last)) -lt "$MIN_GAP" ]; then put deploy_msg "esperando: menos de 2 h desde el último despliegue"; return; fi
+  [ "$(get failed_sha)" = "$new" ] && { put deploy_msg "${new:0:7} no pasó los tests: esperando un commit nuevo"; return; }
+  # probar antes en una copia aparte: el bot sigue en marcha con su versión mientras tanto
+  if [ ! -d "$CHECK/.git" ]; then git clone -q "$APP_DIR" "$CHECK" || return; fi
+  (cd "$CHECK" && git fetch -q "$APP_DIR" refs/remotes/origin/main && git reset -q --hard FETCH_HEAD) || return
+  [ "$(cd "$CHECK" && git rev-parse HEAD)" = "$new" ] || return
+  if ! (cd "$CHECK" && nice -n 10 "$PY" -m pytest -q -x -p no:cacheprovider > "$WORK/check.log" 2>&1); then
+    put failed_sha "$new"
+    avisar "🤖 agente: ${new:0:7} no pasa los tests en el VPS; no despliego ($(tail -1 "$WORK/check.log" | cut -c1-120))"
+    return
+  fi
+  local eco=0
+  echo "$files" | grep -q '^deploy/ecosystem\.config\.cjs$' && eco=1
+  log "despliego ${head:0:7} → ${new:0:7}"
+  if bash "$APP_DIR/deploy/deploy.sh" >> "$WORK/deploy.log" 2>&1; then
+    put last_deploy "$now"
+    put deploy_msg "desplegado ${new:0:7} a las $(date -u +%H:%M) UTC"
+    avisar "🤖 agente: desplegado $(cd "$APP_DIR" && git log -1 --format='%h %s' | cut -c1-140)"
+    [ "$eco" = 1 ] && avisar "🤖 agente: cambió deploy/ecosystem.config.cjs; PM2 solo lo lee al recargarse (a mano: pm2 delete edge-lab && pm2 start deploy/ecosystem.config.cjs && pm2 save)"
+  else
+    put failed_sha "$new"; put last_deploy "$now"
+    put deploy_msg "el despliegue de ${new:0:7} falló (deploy.sh avisó y volvió atrás)"
+  fi
+}
+
+# ---------------------------------------------------------------- 2) cola de investigación
+# cola.json (rama cola): {"trabajos": [{"id": "x1", "orden": "python research/... {OUT}", "horas": 12}, ...]}
+# La orden corre en $JOBS/<id>/src (copia de main) y escribe en {OUT} = $JOBS/<id>/out. Solo órdenes que empiezan por
+# «python research/» o «bash research/»: nada más.
+cola_step() {
+  [ -e "$HOME/agente.nocola" ] && return
+  cd "$APP_DIR" || return
+  git fetch -q origin cola 2>/dev/null || return
+  local cola
+  cola="$(git show FETCH_HEAD:cola.json 2>/dev/null)" || return
+  local running=0 d
+  for d in "$JOBS"/*/; do [ -e "$d/pid" ] && kill -0 "$(cat "$d/pid")" 2>/dev/null && running=$((running + 1)); done
+  # trabajos que han terminado: subir lo que dejaron
+  for d in "$JOBS"/*/; do
+    [ -e "$d/pid" ] || continue
+    kill -0 "$(cat "$d/pid")" 2>/dev/null && continue
+    [ -e "$d/subido" ] && continue
+    local id; id="$(basename "$d")"
+    mkdir -p "$BK_DIR/investigacion/$id"
+    cp -r "$d/out/." "$BK_DIR/investigacion/$id/" 2>/dev/null
+    cp "$d/log" "$d/fin" "$BK_DIR/investigacion/$id/" 2>/dev/null
+    find "$BK_DIR/investigacion/$id" -type f -size +90M -delete  # GitHub no admite archivos de más de 100 MB
+    (cd "$BK_DIR" && git add "investigacion/$id" && git -c user.name="edge-lab VPS" -c user.email="edge-lab@localhost" commit -q -m "investigación: $id" && \
+      for i in 1 2 3; do git push -q origin HEAD:main && break; sleep 20; done) >> "$WORK/agente.log" 2>&1
+    touch "$d/subido"; log "subido $id"
+  done
+  # trabajos nuevos
+  local ids
+  ids="$(echo "$cola" | "$PY" -c 'import json,sys
+for t in json.load(sys.stdin).get("trabajos", []): print(t["id"], t.get("horas", 12), sep="\t")' 2>/dev/null)" || return
+  while IFS=$'\t' read -r id horas; do
+    [ -n "$id" ] || continue
+    [[ "$id" =~ ^[A-Za-z0-9_-]+$ ]] || continue
+    [ -d "$JOBS/$id" ] && continue
+    [ "$running" -ge "$MAX_JOBS" ] && break
+    local orden
+    orden="$(echo "$cola" | "$PY" -c 'import json,sys
+print(next(t["orden"] for t in json.load(sys.stdin)["trabajos"] if t["id"]==sys.argv[1]))' "$id")"
+    [[ "$orden" =~ ^(python|bash)\ research/ ]] || { log "orden rechazada ($id): $orden"; mkdir -p "$JOBS/$id"; echo "rechazada" > "$JOBS/$id/fin"; continue; }
+    mkdir -p "$JOBS/$id/out"
+    # el código de main más reciente (los scripts de research/ no esperan al despliegue)
+    git clone -q "$APP_DIR" "$JOBS/$id/src" && (cd "$JOBS/$id/src" && git fetch -q "$APP_DIR" refs/remotes/origin/main && git reset -q --hard FETCH_HEAD) || continue
+    orden="${orden//\{OUT\}/$JOBS/$id/out}"
+    orden="${orden/#python /$PY }"  # el python del bot (código propio de research/, no archivos bajados)
+    local lim="systemd-run --user --scope --quiet -p MemoryMax=$MEM_MAX -p MemorySwapMax=0 -p CPUQuota=200%"
+    $lim true 2>/dev/null || lim="prlimit --as=$((4 * 1024 * 1024 * 1024))"  # sin systemd de usuario: tope de memoria virtual
+    (
+      cd "$JOBS/$id/src" || exit 1
+      date -u +%FT%TZ > "$JOBS/$id/inicio"
+      $lim nice -n 19 ionice -c3 timeout "${horas}h" bash -c "$orden" > "$JOBS/$id/log" 2>&1
+      echo "salida $? $(date -u +%FT%TZ)" > "$JOBS/$id/fin"
+    ) < /dev/null 9>&- &  # sin el candado: el agente sigue pasando cada 10 min mientras el trabajo corre
+    echo $! > "$JOBS/$id/pid"
+    running=$((running + 1))
+    log "lanzado $id ($horas h): $orden"
+  done <<< "$ids"
+}
+
+# ---------------------------------------------------------------- estado
+write_state() {
+  "$PY" - "$WORK" "$JOBS" "$STATE" <<'EOF'
+import json, os, sys, time
+work, jobs, state = sys.argv[1:4]
+def r(p, d=""):
+    try: return open(p).read().strip()
+    except OSError: return d
+out = {"ts": int(time.time()), "despliegue": r(f"{work}/deploy_msg"), "ultimo_despliegue": int(r(f"{work}/last_deploy", "0") or 0),
+       "trabajos": {}}
+for j in sorted(os.listdir(jobs))[-20:]:
+    d = f"{jobs}/{j}"
+    pid = r(f"{d}/pid"); alive = bool(pid) and os.path.exists(f"/proc/{pid}")
+    log = r(f"{d}/log").splitlines()
+    out["trabajos"][j] = {"inicio": r(f"{d}/inicio"), "fin": r(f"{d}/fin"), "en_marcha": alive, "subido": os.path.exists(f"{d}/subido"),
+                          "ultimas_lineas": log[-3:]}
+tmp = state + ".tmp"; json.dump(out, open(tmp, "w"), ensure_ascii=False); os.replace(tmp, state)
+EOF
+}
+
+deploy_step
+cola_step
+write_state
+tail -n 2000 "$WORK/agente.log" > "$WORK/agente.log.tmp" 2>/dev/null && mv "$WORK/agente.log.tmp" "$WORK/agente.log"

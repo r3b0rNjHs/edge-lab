@@ -245,7 +245,9 @@ deriva nocturna y hora mágica, §96).
   cada 10 min: (1) si main tiene un commit nuevo con el CI en verde y es horario permitido (nunca 20:45-23:10 UTC), despliega; si el bot
   no arranca bien, vuelve al commit anterior y avisa por Telegram; interruptor del usuario para pararlo. (2) Corre las simulaciones de
   una cola en el repositorio, con tope de memoria (2-3 GB), prioridad baja y 2 núcleos, y sube los resultados a la copia de seguridad:
-  el bot y los otros servicios del VPS no lo notan. Claude, ya.
+  el bot y los otros servicios del VPS no lo notan. **Hecho (28-12): `deploy/agente.sh`, probado en una copia (despliegue, solo
+  documentación sin reiniciar, espera de 2 h, tests rotos, interruptor, trabajo de la cola y subida). Falta: el usuario lo instala una vez
+  con `deploy/setup_agente.sh`;** luego, pasar las simulaciones (y sus datos de historial) a la cola.
 - **Recursos que gastamos sin usar (idea del usuario, 28-12):** medir cuánto CPU y memoria se lleva cada parte (estrategias paradas por
   su freno que siguen recibiendo datos, búferes de versiones que no los usan, grabaciones duplicadas) y proponer qué apagar. Claude.
 

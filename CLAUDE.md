@@ -45,6 +45,19 @@ textos, logs y documentación en español).
   desde cuándo hay cada dato grabado). Apuntar ahí toda estrategia nueva y todo cambio. Las fechas de revisión van en
   `edge_lab/reviews.py` y en la tabla del ROADMAP.
 
+## Agente del VPS (28-12-2026)
+
+`deploy/agente.sh` corre cada 10 min en el VPS (instalado con `deploy/setup_agente.sh`):
+- **Despliega solo** lo que llega a main si toca código del bot (`edge_lab/`, `web/`, `pyproject.toml`, `deploy/deploy.sh`,
+  `deploy/ecosystem.config.cjs`), tras pasar los tests en una copia aparte, fuera de 20:45-23:10 UTC y con 2 h entre despliegues.
+  Lo demás (documentación, research/, tests/) se pone al día sin reiniciar. «[manual]» en el mensaje de un commit lo deja para el usuario.
+  Una dependencia nueva en pyproject.toml hace fallar la prueba previa: avisar al usuario para que despliegue a mano.
+- **Cola de investigación:** rama `cola`, archivo `cola.json` = `{"trabajos": [{"id": "...", "orden": "python research/... {OUT}", "horas": N}]}`.
+  Solo órdenes que empiezan por `python research/` o `bash research/`; corren con el código de main, tope de 2,5 GB, 2 núcleos y
+  prioridad baja, como mucho 2 a la vez. Lo que dejan en `{OUT}` (archivos < 90 MB) se sube a edge-lab-backup, en `investigacion/<id>/`.
+  Un id ya usado no se repite: para relanzar, otro id.
+- Estado en `lectura.json` → `agente`. El usuario lo para con `touch ~/agente.off` (o solo el despliegue: `~/agente.nodeploy`).
+
 ## Antes de descartar algo (regla del usuario, 18-12-2026)
 
 Descartar mirando solo la estrategia de ese momento deja pasar oportunidades. Antes de dar algo por descartado (un exchange,
