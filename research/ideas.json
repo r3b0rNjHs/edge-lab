@@ -2266,26 +2266,26 @@
   {
    "id": "mm-puerta-y-vpin",
    "fecha": "2026-12-28",
-   "estado": "probando",
+   "estado": "papel",
    "familia": "microtransacciones",
    "donde": "research/mm_dinamica/fase_b.py (MM_DESPL + MM_VPIN)",
    "origen": "conversación (§150: la puerta no esquiva el golpe de CP y el VPIN sí)",
    "idea": "Juntar la puerta de desplomes (v18) y el VPIN rápido (v19): no poner un lado si cualquiera de los dos avisa",
    "regla": "Fijada el 28-12 antes de simular. v16 con 0,3 s + puerta de desplomes (los mismos modelos fuera de muestra de §149) + VPIN rápido (§150), en los cuatro tramos. Veredicto con research/verificar.py frente a la v16 y frente a la puerta sola: va a papel si frente a la v16 GANA o EMPATA a favor de la fiabilidad.",
-   "resultado": null,
-   "siguiente": "Simulación de la noche del 28-12 (Claude)."
+   "resultado": "§151 (28-12): EMPATA con la v16 a favor de la fiabilidad: −0,45 $ en cuatro tramos, t por días 3,36 → 4,08 (la más alta vista), caída −5,12 → −4,99; frente a la puerta sola +6,38 $. Descansa en 12 operaciones con pérdida.",
+   "siguiente": "En papel como v20 al desplegar; revisión 28-01."
   },
   {
    "id": "mm-puerta-umbral-2",
    "fecha": "2026-12-28",
-   "estado": "probando",
+   "estado": "papel",
    "familia": "microtransacciones",
    "donde": "research/mm_dinamica/fase_b.py (X1 con u1 = 2)",
    "origen": "conversación (§149: la puerta gana 6,8 $ menos que la v16)",
    "idea": "La puerta de desplomes con el umbral el doble de alto (bloquea menos segundos): ¿se queda la fiabilidad y se recupera el dinero?",
    "regla": "Fijada el 28-12 antes de simular. Como la puerta de §149 pero bloquea con peligro ≥ 2 (en vez de ≥ 1). Cuatro tramos. Veredicto con research/verificar.py frente a la v16 y frente a la puerta de umbral 1. Si mejora a la de umbral 1 sin perder fiabilidad, se propone cambiar la v18 por una v20 (no se toca la v18 en marcha).",
-   "resultado": null,
-   "siguiente": "Simulación de la noche del 28-12 (Claude)."
+   "resultado": "§151 (28-12): GANA a la puerta de umbral 1 en los 4 tramos y las 16 fases (+4,14 $), con la misma fiabilidad (t 3,75 → 3,69, caída −4,87 → −4,66). Frente a la v16 empata a favor de la fiabilidad (−2,68 $, t 3,69).",
+   "siguiente": "En papel como v21 al desplegar; revisión 28-01."
   }
  ]
 }

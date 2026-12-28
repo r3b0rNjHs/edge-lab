@@ -960,6 +960,7 @@ class MarketMakerV18(MarketMakerV16):
     TITLE = "🔁 Microtransacciones v18"
     SUBTITLE = "La v16 que no entra en una moneda cuando el modelo ve venir un desplome en el próximo minuto"
     BUF = 3600
+    GATE = 1.0  # bloquea con peligro ≥ GATE (1 = el umbral que marca el 0,5 % de los segundos)
     MODEL_DIR = Path(__file__).resolve().parents[1] / "brain" / "models"
 
     def __init__(self, *a, **kw):
@@ -969,7 +970,11 @@ class MarketMakerV18(MarketMakerV16):
         self.danger: dict[str, tuple[int, float, float]] = {}  # inst → (segundo, caída/umbral, subida/umbral)
         self._models = None
 
+    _SHARED: dict = {}  # el modelo se carga una vez para todas las versiones con puerta (24 MB)
+
     def _load_models(self):
+        if self._models is None and "m" in MarketMakerV18._SHARED:
+            self._models = MarketMakerV18._SHARED["m"]
         if self._models is None:
             try:
                 import lightgbm as lgb
@@ -979,6 +984,7 @@ class MarketMakerV18(MarketMakerV16):
             except Exception as e:  # noqa: BLE001
                 log.warning("v18: sin modelo de desplomes (%s); cotiza como la v16", e)
                 self._models = False
+            MarketMakerV18._SHARED["m"] = self._models
         return self._models
 
     def on_trade(self, t: Trade) -> None:
@@ -1055,7 +1061,7 @@ class MarketMakerV18(MarketMakerV16):
         if d is None:
             return
         for side, v in (("buy", d[0]), ("sell", d[1])):
-            if v >= 1.0 and side in orders:
+            if v >= self.GATE and side in orders:
                 orders.pop(side)
                 self._count(f"crash_block_secs.{side}")
 
@@ -1159,6 +1165,25 @@ class MarketMakerV19(MarketMakerV16):
         if now - getattr(self, "_vp_saved", 0.0) >= 60:  # ~100 KB: como mucho una vez por minuto (atascos del bucle, 25-12)
             self._vp_saved = now
             self.ledger.kv_set(f"{self.name}.vpin", self.vp)
+
+
+class MarketMakerV20(MarketMakerV18, MarketMakerV19):
+    """Las dos puertas a la vez: la de desplomes (v18) y el VPIN rápido (v19); no pone un lado si cualquiera de las dos avisa.
+    Idea mm-puerta-y-vpin, RESULTS §151: empata con la v16 a favor de la fiabilidad (mismo dinero, t por días 4,08 frente a 3,36)."""
+
+    name = "market_maker_v20"
+    TITLE = "🔁 Microtransacciones v20"
+    SUBTITLE = "La v16 con las dos puertas: desplomes (v18) y flujo de un solo lado (v19)"
+
+
+class MarketMakerV21(MarketMakerV18):
+    """La v18 con la puerta de desplomes el doble de exigente (bloquea con peligro ≥ 2). Idea mm-puerta-umbral-2, RESULTS §151:
+    gana a la de umbral 1 en los cuatro tramos y las 16 fases (+4,14 $) con la misma fiabilidad."""
+
+    name = "market_maker_v21"
+    TITLE = "🔁 Microtransacciones v21"
+    SUBTITLE = "La v18 con la puerta de desplomes más exigente: solo bloquea con el doble de peligro"
+    GATE = 2.0
 
 
 V13_HL_CFG = MMv2Config(stop_bp=1000.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, size_by_active=True,

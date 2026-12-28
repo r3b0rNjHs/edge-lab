@@ -3965,3 +3965,63 @@ A papel: no (no hace nada distinto: en papel no daría ningún dato).
    ese golpe de CP: pueden ser complementarios.
 
 **Veredicto:** la rápida es un empate y va a papel (como v19) si el usuario lo confirma; la de la regla no tiene efecto. Probadas dos variantes.
+
+## 151. Las dos puertas juntas, y la puerta con el umbral el doble (mm-puerta-y-vpin, mm-puerta-umbral-2; noche del 28-12)
+
+Reglas fijadas antes de simular (ideas.json). Sobre la v16 con 0,3 s, en los cuatro tramos, con los mismos modelos de desplomes
+fuera de muestra que §149 (sep con el de oct-nov, oct-nov con el de sep, dic y jun-jul con el de sep+oct-nov).
+
+**A. Puerta de desplomes + VPIN rápido (manda el mayor de los dos peligros), frente a la v16:**
+```
+Verificador: PV frente a v16
+1. Capital final: diferencia total -0.45 $; la variante gana en 1 de 4 tramos, y en 6 de 16 fases
+  tramo 1: v16 +17.33 · PV +14.73 · diferencia -2.60 (fases: -3.6 -4.0 -0.2 -2.5)
+  tramo 2: v16 +21.12 · PV +16.08 · diferencia -5.04 (fases: -5.1 -5.0 -4.9 -5.2)
+  tramo 3: v16 +0.04 · PV +7.68 · diferencia +7.64 (fases: +8.8 +8.2 +4.9 +8.6)
+  tramo 4: v16 -5.92 · PV -6.38 · diferencia -0.45 (fases: -0.9 +0.6 +0.3 -1.8)
+2. Ruido: la diferencia cambia de un tramo a otro ±5.50 $; t de la diferencia por tramos -0.04 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (AKE-USDT-SWAP, -3.90 $): queda -0.70 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-11-05, -3.90 $): queda -0.70 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 616 solo en v16 (9 con pérdida) y 683 solo en PV (3 con pérdida)
+6. Por días: t 3.36 → 4.08 · peor día -2.59 → -2.62 · caída -5.12 → -4.99
+7. Diferencia día a día: 199 días, t -0.79 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA (a favor de la fiabilidad)
+Escéptico: la diferencia viene de 12 operaciones con pérdida (los golpes): muy pocas para fiarse; la diferencia no se repite con claridad (t por tramos -0.04, día a día -0.79).
+A papel: sí (los empates van a papel, decisión del usuario, 27-12).
+```
+Frente a la puerta sola: Capital final: diferencia total +6.38 $; la variante gana en 1 de 4 tramos, y en 6 de 16 fases · Por días: t 3.75 → 4.08 · peor día -2.58 → -2.62 · caída -4.87 → -4.99 · VEREDICTO: EMPATA (a favor de la fiabilidad)
+
+**B. Puerta de desplomes con umbral 2 (bloquea con peligro ≥ 2 en vez de ≥ 1), frente a la puerta de umbral 1:**
+```
+Verificador: U2 frente a puerta
+1. Capital final: diferencia total +4.14 $; la variante gana en 4 de 4 tramos, y en 16 de 16 fases
+  tramo 1: puerta +15.95 · U2 +17.03 · diferencia +1.08 (fases: +1.8 +1.6 +0.0 +0.9)
+  tramo 2: puerta +16.32 · U2 +17.79 · diferencia +1.47 (fases: +1.4 +1.5 +1.4 +1.5)
+  tramo 3: puerta -0.72 · U2 +0.57 · diferencia +1.29 (fases: +1.5 +1.7 +0.6 +1.3)
+  tramo 4: puerta -5.80 · U2 -5.50 · diferencia +0.31 (fases: +0.4 +0.4 +0.3 +0.1)
+2. Ruido: la diferencia cambia de un tramo a otro ±0.51 $; t de la diferencia por tramos +4.05 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (AKE-USDT-SWAP, +1.50 $): queda +2.70 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-11-05, +1.50 $): queda +2.70 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 182 solo en puerta (0 con pérdida) y 284 solo en U2 (0 con pérdida)
+6. Por días: t 3.75 → 3.69 · peor día -2.58 → -2.59 · caída -4.87 → -4.66
+7. Diferencia día a día: 199 días, t +2.23 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: GANA
+Escéptico: ninguna objeción de las pruebas fijas.
+```
+Frente a la v16: Capital final: diferencia total -2.68 $; la variante gana en 2 de 4 tramos, y en 6 de 16 fases · Por días: t 3.36 → 3.69 · peor día -2.59 → -2.59 · caída -5.12 → -4.66 · VEREDICTO: EMPATA (a favor de la fiabilidad)
+
+**Antes de contar el resultado:**
+1. ¿Gana, empata o pierde? A empata con la v16 a favor de la fiabilidad: el mismo dinero (−0,45 $) con la t por días más alta
+   vista (4,08). B gana a la puerta de umbral 1 en los 4 tramos y las 16 fases (+4,14 $) sin perder fiabilidad (t 3,75 → 3,69,
+   dentro de la tolerancia; caída −4,87 → −4,66), y frente a la v16 empata a favor de la fiabilidad.
+2. ¿Sentido común? Sí. B: bloquear menos segundos deja ganar más y la puerta sigue parando lo peor. A: las dos puertas esquivan
+   golpes distintos (CP el 3-12 lo esquiva el VPIN y no la puerta).
+3. ¿Cuántos casos? A descansa en 12 operaciones con pérdida que cambian: pocas. B es más sólida: la mejora es pequeña pero sale
+   en las 16 fases.
+4. Escéptico: «A gana en t porque bloquea mucho y deja menos días con operaciones; el dinero es el mismo».
+5. ¿Qué haría falta? Más golpes reales: el papel.
+
+**Veredicto:** según sus reglas, A va a papel (v20) y B se propone como versión nueva (v21), sin tocar la v18 en marcha. Probadas
+dos variantes esta noche (más las dos de §150).

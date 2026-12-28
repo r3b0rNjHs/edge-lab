@@ -91,3 +91,12 @@ def test_v19_vpin_blocks_against_flow():
         m.on_trade(Trade("AAA-USDT-SWAP", 1.0, 500.0, "sell", t + 20000 + k))
     buy, sell = m.vpin_danger("AAA-USDT-SWAP")
     assert buy >= 1 and sell == 0
+
+
+def test_v20_v21_wiring():
+    from edge_lab import compare, director, summary
+    from edge_lab.strategies.market_maker_v2 import MarketMakerV18, MarketMakerV19, MarketMakerV20, MarketMakerV21
+    assert MarketMakerV21.GATE == 2.0 and MarketMakerV18.GATE == 1.0
+    assert MarketMakerV18 in MarketMakerV20.__mro__ and MarketMakerV19 in MarketMakerV20.__mro__
+    for k in ("market_maker_v20", "market_maker_v21"):
+        assert k in compare.VERSIONS and k in director.META and k in summary.LABELS
