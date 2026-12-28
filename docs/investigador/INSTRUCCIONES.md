@@ -75,6 +75,7 @@ En este orden:
 8. **Revisar los veredictos nuevos** de RESULTS desde tu última tanda (los escribe también Claude en la sesión con el usuario) con la
    lista «Antes de contar un resultado» de `CLAUDE.md`. Si alguno no se sostiene (un empate tratado como derrota, una comparación de
    cosas distintas, pocos casos), apúntalo en tu diario y en el PR con la sección y por qué. Eres el segundo par de ojos.
+   Si tú mismo simulas una variante, pasa `python research/verificar.py BASE:pkls VARIANTE:pkls` y copia su salida en RESULTS.
 
 ## 3. Elegir (1 a 3 ideas, nunca más)
 

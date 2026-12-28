@@ -96,7 +96,8 @@ deriva nocturna y hora mágica, §96).
   Binance de las monedas del escáner: según la literatura, las micro solo ganan con una señal externa (Claude lo prepara, el usuario despliega);
   (2) latencia en el simulador y repetir la v16 con ella (Claude); (3) ~~pruebas por familia y Sharpe deflactado en el auditor~~ (hecho el 28-12, `edge_lab/multitest.py`: el auditor
   lo enseña con ≥ 14 días; despliegue con lo siguiente) y una «bóveda» de datos que se usa una sola vez (jun-jul ya usada para la v16, §147);
-  decisión del usuario (28-12): solo informativo, se mide y se enseña en el panel («¿Ventaja o suerte?», pestaña de auditoría), no se exige para el dinero real; (4) un verificador fijo que intente romper cada resultado (Claude); (5) `mm-vpin`, cortacircuitos
+  decisión del usuario (28-12): solo informativo, se mide y se enseña en el panel («¿Ventaja o suerte?», pestaña de auditoría), no se exige para el dinero real; (4) ~~un verificador fijo que intente romper cada resultado~~ (hecho el 28-12: `research/verificar.py`; con §148 y §149 da los
+  mismos veredictos que razonamos: doble lote y puerta = empate, salir en cada aviso = pierde, salida fuerte = empate en contra de la fiabilidad); (5) `mm-vpin`, cortacircuitos
   por flujo tóxico, con datos de Binance (Claude); (5b) `mm-avellaneda`: inclinar las órdenes según el inventario, la salida
   dinámica clásica (Claude); (6) decisiones del usuario: servidor barato de investigación y despliegue automático.
 - **Desplegar el cambio de la grabadora (usuario, con el próximo despliegue):** graba el perpetuo global de las X-Perps de la v10_xp
@@ -195,7 +196,10 @@ deriva nocturna y hora mágica, §96).
 - Grabadora en la copia: a mano cuando haga falta para el simulador (no se automatiza: ~2 GB al mes).
 - Más monedas a la vez en las micro (hoy máximo 3; poco efecto esperado).
 
-- ~~mm-gap-lote-doble~~ (§148, no pasa: la t baja). Queda abierto: el gap como aviso para no cerrar con pérdida, y mirarlo con la grabadora Binance-OKX en vivo.
+- ~~mm-gap-lote-doble~~ (§148, no pasa: la t baja). El gap como aviso para no cerrar con pérdida (28-12): en los cuatro tramos la v16 cierra con pérdida solo 6 veces; 5 tardaron horas o
+  días (un aviso de 10 s no cambia nada) y 1 fue rápida (RE, −42 % en 18 min, junio). Con 1 caso no se puede probar: se vuelve a mirar con
+  la grabadora Binance-OKX cuando junte golpes rápidos en vivo (revisión de la v17, 28-01). La puerta de desplomes (v18) es la que ataca
+  ese tipo de golpe.
 
 - ~~mm-desplomes-mercado~~ (§149: el aviso pasa; la puerta empata a favor de la fiabilidad).
 

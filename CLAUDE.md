@@ -71,6 +71,11 @@ ideas.json o al usuario), contestar por escrito:
 4. **¿Qué diría un escéptico?** Una frase. Si no hay respuesta, el veredicto se rebaja.
 5. **¿Qué haría falta para que funcionara?** Nada se da por descartado sin apuntar la salida (las cuatro preguntas de arriba).
 
+Con resultados del simulador, pasar antes `python research/verificar.py BASE:pkls VARIANTE:pkls` (verificador fijo, 28-12): siempre las
+mismas pruebas (por tramo, por fase, sin la moneda o el día que más aportan, cuántas operaciones cambian, día a día) y un veredicto
+GANA / EMPATA / PIERDE con las objeciones del escéptico. Copiar su salida en RESULTS. Si mi conclusión y la suya no coinciden, gana la
+suya hasta explicar por qué.
+
 ## Proponer, no esperar
 
 El objetivo es la rentabilidad y la autonomía: proponer las mejoras sin esperar a que el usuario las pida. Antes de
