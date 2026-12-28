@@ -26,6 +26,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+from array import array
 import time
 from dataclasses import replace, dataclass
 from pathlib import Path
@@ -966,7 +967,7 @@ class MarketMakerV18(MarketMakerV16):
     def __init__(self, *a, **kw):
         super().__init__(*a, **kw)
         self.cbuf: dict[str, dict] = {}  # inst → {"sec0", listas por segundo}
-        self.ctr: dict[str, dict[int, list]] = {}  # inst → segundo → [flujo $, volumen $, operaciones]
+        self.ctr: dict[str, dict[str, array]] = {}  # inst → arrays por segundo: sec, flujo $, volumen $, operaciones
         self.danger: dict[str, tuple[int, float, float]] = {}  # inst → (segundo, caída/umbral, subida/umbral)
         self._models = None
 
@@ -993,12 +994,19 @@ class MarketMakerV18(MarketMakerV16):
         if b is None:
             return
         sec = int(t.ts)
-        d = self.ctr.setdefault(t.inst, {})
-        x = d.setdefault(sec, [0.0, 0.0, 0])
+        d = self.ctr.setdefault(t.inst, {"sec": array("q"), "f": array("d"), "v": array("d"), "n": array("d")})
+        j = len(d["sec"]) - 1
+        while j >= 0 and d["sec"][j] > sec:  # operaciones fuera de orden: casi nunca más de un par de segundos
+            j -= 1
+        if j < 0 or d["sec"][j] != sec:
+            j += 1
+            d["sec"].insert(j, sec)
+            for k in ("f", "v", "n"):
+                d[k].insert(j, 0.0)
         usd = t.px * t.sz  # las variables usan cocientes (flujo / volumen medio): el tamaño del contrato se anula
-        x[0] += usd if t.side == "buy" else -usd
-        x[1] += usd
-        x[2] += 1
+        d["f"][j] += usd if t.side == "buy" else -usd
+        d["v"][j] += usd
+        d["n"][j] += 1
 
     def note_mid(self, inst: str, mid: float, now: float) -> None:
         super().note_mid(inst, mid, now)
@@ -1006,7 +1014,8 @@ class MarketMakerV18(MarketMakerV16):
         if q is None or q.bid <= 0 or q.ask <= q.bid:
             return
         sec = int(now)
-        b = self.cbuf.setdefault(inst, {"sec": [], "bid": [], "ask": [], "bsz": [], "asz": []})
+        b = self.cbuf.setdefault(inst, {"sec": array("q"), "bid": array("d"), "ask": array("d"), "bsz": array("d"),
+                                        "asz": array("d")})  # 8 bytes por número en vez de ~32 (memoria, 28-12)
         if b["sec"] and b["sec"][-1] == sec:
             for k, v in (("bid", q.bid), ("ask", q.ask), ("bsz", q.bid_sz), ("asz", q.ask_sz)):
                 b[k][-1] = v
@@ -1014,13 +1023,20 @@ class MarketMakerV18(MarketMakerV16):
             b["sec"].append(sec)
             for k, v in (("bid", q.bid), ("ask", q.ask), ("bsz", q.bid_sz), ("asz", q.ask_sz)):
                 b[k].append(v)
-        while b["sec"] and b["sec"][0] < sec - self.BUF:
+        cut = 0
+        while cut < len(b["sec"]) and b["sec"][cut] < sec - self.BUF:
+            cut += 1
+        if cut:
             for k in b:
-                b[k].pop(0)
+                del b[k][:cut]
         d = self.ctr.get(inst)
         if d:
-            for s_ in [s_ for s_ in d if s_ < sec - self.BUF]:
-                del d[s_]
+            cut = 0
+            while cut < len(d["sec"]) and d["sec"][cut] < sec - self.BUF:
+                cut += 1
+            if cut:
+                for k in d:
+                    del d[k][:cut]
 
     def crash_danger(self, inst: str, now: float) -> tuple[float, float] | None:
         """(caída/umbral, subida/umbral) del último segundo; None sin modelo o sin 5 min de datos."""
@@ -1044,9 +1060,14 @@ class MarketMakerV18(MarketMakerV16):
         bsz, asz = np.array(b["bsz"])[idx], np.array(b["asz"])[idx]
         mid = (bid + ask) / 2
         flow, vol, cnt = np.zeros(n), np.zeros(n), np.zeros(n)
-        for s_, (f, v, k) in (self.ctr.get(inst) or {}).items():
-            if s0 <= s_ <= sec:
-                flow[s_ - s0], vol[s_ - s0], cnt[s_ - s0] = f, v, k
+        c = self.ctr.get(inst)
+        if c and len(c["sec"]):
+            cs = np.frombuffer(c["sec"], dtype=np.int64)
+            m_ = (cs >= s0) & (cs <= sec)
+            ix = cs[m_] - s0
+            flow[ix] = np.frombuffer(c["f"], dtype=np.float64)[m_]
+            vol[ix] = np.frombuffer(c["v"], dtype=np.float64)[m_]
+            cnt[ix] = np.frombuffer(c["n"], dtype=np.float64)[m_]
         X = crash_features(mid, bid, ask, ok, bsz, asz, flow, vol, cnt, s0)[-1:]
         down, up, th = m
         r = (float(down.predict(X)[0]) / th["down"], float(up.predict(X)[0]) / th["up"])
