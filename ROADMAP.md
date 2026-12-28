@@ -287,7 +287,7 @@ deriva nocturna y hora mágica, §96).
   sus PR que solo tocan sus archivos; el agente del VPS avisa por Telegram si a mediodía la auditoría del día sigue sin revisar.
 - **28-12, ficha común (B1, hecho):** todas las tarjetas de estrategias llevan la misma fila de fiabilidad (ganadoras, media por operación,
   % de días en positivo, peor día y t por días), calculada igual para todas a partir de sus operaciones y su curva. Lo de «Detalles» sigue siendo
-  propio de cada estrategia (sus reglas). Pendiente si el usuario lo quiere: ordenar las tarjetas por fiabilidad.
+  propio de cada estrategia (sus reglas). Hecho el 28-12 (lo pidió el usuario): en Estrategias, «Orden: más fiables primero» ordena por la t por días.
 - **28-12, ideas en grupos (A2, hecho):** en la web, «por hacer», «esperando datos» (con la fecha en que se miran, sacada de su siguiente
   paso), «en papel» y «cerradas» (`lab_view.idea_group`). Una espera cuya revisión ya pasó vuelve sola a «por hacer». Para que funcione,
   cada idea abierta tiene que decir en «siguiente» cuándo se mira («~27-01» o «revisión el 27-01-2027») o qué número de casos espera.

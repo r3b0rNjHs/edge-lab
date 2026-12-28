@@ -174,6 +174,7 @@
   .c-nums { display: grid; grid-template-columns: 1.45fr 1fr 1fr .7fr; gap: 8px; margin: 14px 0 4px; align-items: end; }
   .c-nums .eq { font: 600 22px/1.1 var(--mono); letter-spacing: -.8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .c-nums b, .c-nums .delta { display: block; font: 600 14px var(--mono); font-variant-numeric: tabular-nums; }
+  .sortby { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
   .c-rel { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 8px 0 2px; padding-top: 8px; border-top: 1px dashed var(--line); }
   .c-rel b { display: block; font: 600 12.5px var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .c-rel > div { min-width: 0; }
@@ -405,7 +406,7 @@ const pill = st => { const [c, i] = STATUS[st] || ["", "clock"]; return `<span c
 const TABS = [["resumen", "Resumen", "layout-dashboard", "Resumen"], ["estrategias", "Estrategias", "chart-line", "Estrategias"],
               ["cerebro", "Cerebro", "brain", "Cerebro"], ["investigacion", "Investigación", "microscope", "Investigar"],
               ["dinero", "Dinero real", "wallet", "Dinero"], ["sistema", "Sistema", "activity", "Sistema"]];
-const ui = { filter: "todas", logLevel: "todo", inv: "auditoria", ideaState: "por hacer", findImp: "importantes", open: new Set(), ST: null };
+const ui = { filter: "todas", sort: "habitual", logLevel: "todo", inv: "auditoria", ideaState: "por hacer", findImp: "importantes", open: new Set(), ST: null };
 const tab = () => { const h = location.hash.slice(1); return TABS.some(t => t[0] === h) ? h : "resumen"; };
 
 /* ---------- piezas comunes ---------- */
@@ -783,13 +784,20 @@ function viewEstrategias(st, view) {
     <p class="lead">Toca «Detalles» para ver las reglas y las operaciones. En cada gráfico, la línea discontinua marca los 100 $ iniciales: por encima la curva es turquesa y por debajo, naranja.</p>
     <div class="filters" id="filters"></div><div id="extra"></div><div class="cards" id="cards"></div>`;
   view.querySelector("#filters").innerHTML = [["todas", "Todas"], ...Object.entries(GROUPS)].map(([g, l]) =>
-    `<button class="chip" data-filter="${g}" aria-pressed="${ui.filter === g}">${esc(l)} <span class="c">${cnt(g)}</span></button>`).join("");
+    `<button class="chip" data-filter="${g}" aria-pressed="${ui.filter === g}">${esc(l)} <span class="c">${cnt(g)}</span></button>`).join("") +
+    `<span class="sortby">Orden: ${[["habitual", "habitual"], ["fiab", "más fiables primero"]].map(([o, l]) =>
+      `<button class="chip" data-sort="${o}" aria-pressed="${ui.sort === o}" title="${o === "fiab" ? "Por la t por días (la de la fila de fiabilidad): primero las que ganan con más regularidad. Las que tienen menos de 3 días van al final" : "Por familias, como siempre"}">${l}</button>`).join("")}</span>`;
   const cmp = LAB(st).compare, ex = view.querySelector("#extra");
   const extra = ui.filter === "micro" && cmp ? `<details class="panel" style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:600">${icon("arrow-left-right")} Comparador de versiones (expectativas fijadas el 15/16-12)</summary>
     <p class="note">Cada comparación usa solo las horas en que todas sus versiones estaban en marcha, y se repite en las dos mitades. Revisión el 14-01-2027.</p>
     <pre class="out">${esc(cmp.join("\n"))}</pre></details>` : "";
   if (ex._h !== extra) { ex.innerHTML = extra; ex._h = extra; }
-  patchCards(view.querySelector("#cards"), keys.filter(k => ui.filter === "todas" || meta(k, S[k]).group === ui.filter).map(k => ({ k, s: S[k], dir: D[k] })));
+  let shown = keys.filter(k => ui.filter === "todas" || meta(k, S[k]).group === ui.filter);
+  if (ui.sort === "fiab") {  // petición del usuario (28-12): ver arriba las más fiables
+    const t = Object.fromEntries(shown.map(k => [k, relStats(S[k]).t]));
+    shown = shown.slice().sort((a, b) => (isNum(t[b]) ? t[b] : -1e9) - (isNum(t[a]) ? t[a] : -1e9));
+  }
+  patchCards(view.querySelector("#cards"), shown.map(k => ({ k, s: S[k], dir: D[k] })));
 }
 
 /* Cartera de ventajas (edge_lab/portfolio.py): reparto en papel entre lo que gana y no se mueve junto */
@@ -1151,6 +1159,7 @@ function go(k) {
 }
 document.addEventListener("click", e => {
   const f = e.target.closest("[data-filter]"); if (f) { ui.filter = f.dataset.filter; render(); return; }
+  const so = e.target.closest("[data-sort]"); if (so) { ui.sort = so.dataset.sort; render(); return; }
   const l = e.target.closest("[data-level]"); if (l) { ui.logLevel = l.dataset.level; render(); return; }
   const iv = e.target.closest("[data-inv]"); if (iv) { ui.inv = iv.dataset.inv; render(); return; }
   const ig = e.target.closest("[data-inv-go]"); if (ig) { ui.inv = ig.dataset.invGo; }

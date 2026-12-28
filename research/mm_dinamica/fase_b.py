@@ -477,6 +477,10 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
                  t["exit_ts"] - t["entry_ts"], t.get("p0", math.nan), t["side"], t["notional"]) for t in s.res.trips] for ph, s in sims.items()}
     if pol.latency > 0:
         print("llenados con la orden vieja (latencia):", {ph: getattr(s.res, "ghost_fills", 0) for ph, s in sims.items()}, file=sys.stderr)
+    for ph, s in sims.items():  # posiciones que siguen abiertas al cortar el tramo (cuentan en el capital final, no en lo cerrado)
+        ab = {i: (s.inv[i]["side"], round(s.inv[i].get("entry_ts", 0)), s.inv[i]["entry_px"], s.mid_now.get(i), round(q * (s.mid_now.get(i, 0) - s.inv[i]["entry_px"]), 2))
+              for i, q in s.pos.items() if q and i in s.inv}
+        print("abiertas al final", ph, ab, file=sys.stderr)
     quoted = {ph: dict(s.res.quoted_secs) for ph, s in sims.items()}  # mm-sim-calibrar: segundos cotizados por moneda
     pickle.dump((variant, out, quoted, {ph: s.res.equity_end for ph, s in sims.items()}), open(out_pkl, "wb"))
 
