@@ -932,6 +932,15 @@ function cardDates(k) {
     ${ch.length ? `<span title="${esc(ch.map(x => x.ts + ": " + x.what).join("\n"))}">${icon("repeat")}${ch.length} ${ch.length === 1 ? "cambio" : "cambios"}</span>` : ""}</div>`;
 }
 
+// Sharpe deflactado (edge_lab/multitest.py): solo informativo, decisión del usuario (28-12)
+function mtRows(M) {
+  const ks = Object.keys(M || {}).sort((a, b) => M[b].dsr - M[a].dsr);
+  if (!ks.length) return "<p class='note'>Sale cuando una estrategia lleva 14 días en papel.</p>";
+  const rows = ks.slice(0, 12).map(k => { const m = M[k]; return `<tr><td>${esc(meta(k).title)}</td><td class="n">${m.days}</td><td class="n">${nf(m.t, 1)}</td><td class="n">${pctInt(m.psr)}</td><td class="n ${m.dsr >= 0.95 ? "up" : ""}">${pctInt(m.dsr)}</td><td class="n">${m.n_trials}</td></tr>`; }).join("");
+  return `${table(["Estrategia", "Días#", "t#", "Sin corregir#", "Corregido#", "Pruebas#"], rows)}
+    <p class="note">«Corregido» = probabilidad de que lo ganado no sea suerte, contando todo lo probado en su familia (Sharpe deflactado). Desde el 95 % se puede creer. Solo informativo: no cambia las reglas del dinero real.</p>`;
+}
+
 function shadowBlock(kind, e) {
   const maxv = Math.max(0.0001, ...e.calib.map(c => Math.max(c[0], c[1])));
   const bars = e.calib.map((c, i) => `<div class="r"><span class="lab">grupo ${i + 1}</span><div class="pair">
@@ -1000,6 +1009,7 @@ function viewInvestigacion(st) {
       <div class="stack"><div class="panel"><h4>${icon("activity")}Ejecución de microtransacciones (24 h)</h4>
         ${adv ? `<dl class="kv"><dt>Ejecuciones medidas</dt><dd>${adv.n}</dd><dt>Precio 60 s después</dt><dd class="${cls(adv.mean_bp)}">${adv.mean_bp > 0 ? "+" : ""}${nf(adv.mean_bp, 1)} pb</dd>
           <dt>Veces en contra</dt><dd>${pctInt(adv.share_against)}</dd></dl><p class="note">Positivo = a nuestro favor. Si fuera muy negativo, nos estarían ejecutando justo antes de que el precio se gire (selección adversa).</p>` : "<p class='note'>Sin ejecuciones en 24 h.</p>"}</div>
+        <div class="panel"><h4>${icon("target")}¿Ventaja o suerte?</h4>${mtRows(A.multitest)}</div>
         <div class="panel"><h4>${icon("shield-check")}Salud</h4>${h ? `<dl class="kv"><dt>Errores 24 h</dt><dd class="${h.errors_24h ? "down" : ""}">${h.errors_24h}</dd><dt>Reinicios 24 h</dt><dd>${h.restarts_24h}</dd></dl>
           <p class="note">Cada despliegue cuenta como un reinicio.</p>` : "—"}</div></div></div>`
       : `<div class="panel"><p class="note" style="margin:0">Aún no hay auditoría. La primera sale esta noche a las 04:20 (o con <span class="mono">python -m edge_lab auditar</span>).</p></div>`;

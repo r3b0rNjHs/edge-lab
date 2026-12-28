@@ -89,6 +89,8 @@ def audit(data_dir: Path) -> dict | None:
     reviewed = attach_reviews(findings, rep.get("date"))
     return {"date": rep.get("date"), "ts": rep.get("ts"), "findings": findings, "reviewed": reviewed,
             "adverse": t.get("adverse_selection"), "health": t.get("health"),
+            "multitest": {k: {x: v.get(x) for x in ("days", "t", "n_trials", "dsr", "psr", "family")}
+                          for k, v in (t.get("multitest") or {}).items()},
             "strategies": {k: {x: v.get(x) for x in ("n", "mean", "wins", "account", "n_24h", "sum_24h")}
                            for k, v in (t.get("strategies") or {}).items()}}
 
