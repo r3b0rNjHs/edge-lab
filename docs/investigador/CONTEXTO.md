@@ -45,6 +45,9 @@ cada decisión del usuario. Si ves algo desfasado, dilo en tu diario o en tu men
 ## 3. Lo que ya sabemos (no lo vuelvas a descubrir)
 
 **Microtransacciones (la prioridad del usuario).**
+- **Junio-julio explicado (28-12, §156-157):** casi toda la pérdida de la v16 es lo que queda aparcado al cortar (LITE en corto,
+  que sigue subiendo hasta +45 %); en diciembre, seis aparcadas que tampoco se recuperan. Es el riesgo de aparcar, no un fallo del
+  tramo. Un tope de aparcadas para toda la cuenta empata en contra de la fiabilidad (no va a papel).
 - **v22 (28-12, §155):** la v16 con spread ≥ 0,10 % y su propio escáner. EMPATE en el verificador (gana en sep y on, pierde en dic;
   descansa en 24 golpes) → en papel desde el despliegue; revisión el 28-01 frente a la v16.
 - **Lo vigente (28-12):** la v16 (la v13 aguantando hasta 7 días con stop al 40 %, tope de 1/3 por moneda) es la base más fiable
