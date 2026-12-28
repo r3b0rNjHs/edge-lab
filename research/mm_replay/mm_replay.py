@@ -46,6 +46,8 @@ class Policy:
     name: str = "v10"
     # escáner (SpreadScanner)
     min_inner_bp: float = 12.0
+    max_parked: int = 0  # mm-tope-aparcado: > 0 = no abrir nada nuevo con ≥ max_parked posiciones a ≥ parked_bp en contra
+    parked_bp: float = 200.0
     max_inner_bp: float = 1e9  # NUEVO: no cotiza si el spread interior es mayor (libros rotos)
     min_volume_usd: float = 5e6
     max_instruments: int = 3
@@ -344,6 +346,16 @@ class Sim:
                     self._flow[i] = np.where(b + s > 0, (b - s) / (b + s), 0.0)
 
     # --- cuenta ---------------------------------------------------------------------------------------------------
+    def _parked(self) -> int:
+        """Posiciones abiertas que van ≥ parked_bp en contra (mm-tope-aparcado)."""
+        n = 0
+        for inst, q in self.pos.items():
+            inv, m = self.inv.get(inst), self.mid_now.get(inst)
+            if q and inv is not None and m:
+                if (m / inv["entry_px"] - 1) * (1 if q > 0 else -1) * 1e4 <= -self.p.parked_bp:
+                    n += 1
+        return n
+
     def equity(self) -> float:
         u = 0.0
         for inst, q in self.pos.items():
@@ -419,6 +431,9 @@ class Sim:
                 if self.p.latency > 0:
                     self._prev[inst] = {sd: (o, replace(o)) for sd, o in orders.items()}
                 if self.pos.get(inst, 0.0) == 0:
+                    if self.p.max_parked and self._parked() >= self.p.max_parked:
+                        orders.clear()
+                        continue
                     self._quote_flat(inst, d, li, now, orders)
                 else:
                     self._manage(inst, d, li, now, orders)
