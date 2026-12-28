@@ -100,3 +100,22 @@ def test_v20_v21_wiring():
     assert MarketMakerV18 in MarketMakerV20.__mro__ and MarketMakerV19 in MarketMakerV20.__mro__
     for k in ("market_maker_v20", "market_maker_v21"):
         assert k in compare.VERSIONS and k in director.META and k in summary.LABELS
+
+
+def test_v18_trims_trades_without_quotes():
+    import tempfile
+    from pathlib import Path
+    from edge_lab.ledger import Ledger
+    from edge_lab.market import MarketState, Quote, Trade
+    from edge_lab.strategies.market_maker_v2 import MarketMakerV18, SpreadScanner
+    L = Ledger(Path(tempfile.mkdtemp()) / "l.sqlite")
+    st = MarketState()
+    m = MarketMakerV18(L, st, SpreadScanner(L), 100.0, 0.0002, 0.0005)
+    t0 = 1_790_000_000
+    st.on_quote(Quote("X-USDT-SWAP", 0.99, 1.01, 1, 1, t0))
+    m.note_mid("X-USDT-SWAP", 1.0, t0)
+    for k in range(3 * m.BUF):  # ya no se cotiza, pero llegan operaciones
+        m.on_trade(Trade("X-USDT-SWAP", 1.0, 1.0, "buy", t0 + k))
+    assert len(m.ctr["X-USDT-SWAP"]["sec"]) <= m.BUF + 61
+    m.forget_stale(t0 + 3 * m.BUF)
+    assert "X-USDT-SWAP" not in m.cbuf and "X-USDT-SWAP" not in m.ctr

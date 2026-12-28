@@ -1007,6 +1007,12 @@ class MarketMakerV18(MarketMakerV16):
         d["f"][j] += usd if t.side == "buy" else -usd
         d["v"][j] += usd
         d["n"][j] += 1
+        if j == len(d["sec"]) - 1 and d["sec"][0] < sec - self.BUF - 60:  # recorte también sin cotizar la moneda (28-12)
+            cut = 0
+            while cut < len(d["sec"]) and d["sec"][cut] < sec - self.BUF:
+                cut += 1
+            for k in d:
+                del d[k][:cut]
 
     def note_mid(self, inst: str, mid: float, now: float) -> None:
         super().note_mid(inst, mid, now)
@@ -1014,6 +1020,8 @@ class MarketMakerV18(MarketMakerV16):
         if q is None or q.bid <= 0 or q.ask <= q.bid:
             return
         sec = int(now)
+        if sec % 600 == 0:
+            self.forget_stale(now)
         b = self.cbuf.setdefault(inst, {"sec": array("q"), "bid": array("d"), "ask": array("d"), "bsz": array("d"),
                                         "asz": array("d")})  # 8 bytes por número en vez de ~32 (memoria, 28-12)
         if b["sec"] and b["sec"][-1] == sec:
@@ -1037,6 +1045,13 @@ class MarketMakerV18(MarketMakerV16):
             if cut:
                 for k in d:
                     del d[k][:cut]
+
+    def forget_stale(self, now: float) -> None:
+        """Olvida las monedas sin libro desde hace más de BUF (dejaron de cotizarse): su historia ya no sirve."""
+        for inst in [i for i, b in self.cbuf.items() if not b["sec"] or b["sec"][-1] < now - self.BUF]:
+            self.cbuf.pop(inst, None)
+            self.ctr.pop(inst, None)
+            self.danger.pop(inst, None)
 
     def crash_danger(self, inst: str, now: float) -> tuple[float, float] | None:
         """(caída/umbral, subida/umbral) del último segundo; None sin modelo o sin 5 min de datos."""
@@ -1070,7 +1085,8 @@ class MarketMakerV18(MarketMakerV16):
             cnt[ix] = np.frombuffer(c["n"], dtype=np.float64)[m_]
         X = crash_features(mid, bid, ask, ok, bsz, asz, flow, vol, cnt, s0)[-1:]
         down, up, th = m
-        r = (float(down.predict(X)[0]) / th["down"], float(up.predict(X)[0]) / th["up"])
+        # un solo hilo: con una fila no gana nada, y los hilos de OpenMP fragmentan la memoria (28-12, memwatch)
+        r = (float(down.predict(X, num_threads=1)[0]) / th["down"], float(up.predict(X, num_threads=1)[0]) / th["up"])
         self.danger[inst] = (sec, *r)
         return r
 
