@@ -19,7 +19,7 @@ from array import array
 from collections import Counter, deque
 
 KEY = "loop.mem"
-EVERY = 1800
+EVERY = 900
 TYPES_EVERY = 7200
 MIN_LEN = 200
 TOP = 25
@@ -35,6 +35,35 @@ def rss_mb() -> float:
     except OSError:
         pass
     return 0.0
+
+
+class _MallInfo2(__import__("ctypes").Structure):
+    _fields_ = [(n, __import__("ctypes").c_size_t) for n in
+                ("arena", "ordblks", "smblks", "hblks", "hblkhd", "usmblks", "fsmblks", "uordblks", "fordblks", "keepcost")]
+
+
+def alloc() -> dict:
+    """De qué está hecha la memoria (28-12, tras MALLOC_ARENA_MAX=2 seguía creciendo igual):
+    usada = lo que el programa tiene pedido a malloc; libre = huecos que malloc guarda sin devolver (fragmentación);
+    mmap = bloques grandes aparte; py = bloques vivos de Python; hilos = hilos del proceso."""
+    out: dict = {"py_blocks": sys.getallocatedblocks()}
+    try:
+        import ctypes
+        libc = ctypes.CDLL("libc.so.6")
+        libc.mallinfo2.restype = _MallInfo2
+        m = libc.mallinfo2()
+        out.update(used_mb=round(m.uordblks / 2**20, 1), free_mb=round(m.fordblks / 2**20, 1),
+                   mmap_mb=round(m.hblkhd / 2**20, 1), arena_mb=round(m.arena / 2**20, 1))
+    except Exception:  # noqa: BLE001 — sin glibc no hay desglose
+        pass
+    try:
+        with open("/proc/self/status") as f:
+            for line in f:
+                if line.startswith("Threads:"):
+                    out["threads"] = int(line.split()[1])
+    except OSError:
+        pass
+    return out
 
 
 def _attrs(o) -> dict:
@@ -94,7 +123,7 @@ def module_caches() -> dict:
 def snapshot(root, now: float, with_types: bool) -> dict:
     s = sizes(root, extra=module_caches())
     top = dict(sorted(s.items(), key=lambda x: -x[1])[:TOP])
-    snap = {"ts": now, "rss": round(rss_mb(), 1), "sizes": top}
+    snap = {"ts": now, "rss": round(rss_mb(), 1), "alloc": alloc(), "sizes": top}
     if with_types:
         snap["types"] = type_counts()
     return snap
@@ -108,7 +137,9 @@ def merge(prev: dict | None, snap: dict) -> dict:
     if "types" in snap:
         prev.setdefault("types_first", snap["types"])
         prev["types_last"] = snap["types"]
-    prev["series"] = (prev.get("series", []) + [[round(snap["ts"]), snap["rss"]]])[-48:]
+    a = snap.get("alloc", {})
+    point = [round(snap["ts"]), snap["rss"], a.get("used_mb"), a.get("free_mb"), a.get("mmap_mb"), a.get("py_blocks"), a.get("threads")]
+    prev["series"] = (prev.get("series", []) + [point])[-48:]
     grew = {k: v - prev["first"]["sizes"].get(k, 0) for k, v in snap["sizes"].items()}
     prev["grew"] = dict(sorted(((k, d) for k, d in grew.items() if d > 0), key=lambda x: -x[1])[:15])
     return prev
