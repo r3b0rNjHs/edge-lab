@@ -65,10 +65,10 @@ def load(s: str) -> tuple[pd.Series, pd.Series]:
 def pair(e: str, half: dict[str, float]) -> pd.DataFrame:
     u, lev = PAIRS[e]
     (pe, fe), (pu, fu) = load(e), load(u)
-    px = pd.concat({"e": pe, "u": pu}, axis=1).dropna()
+    px = pd.concat({"e": pe, "u": pu}, axis=1, sort=True).dropna()
     net_f = (-fe + lev * fu).dropna()                                     # lo que cobra tener +1 ETF y −lev subyacente, por hora
     d = px[px.index.hour == 16]
-    d = d[(d.index.dayofweek < 5) & ~d.index.strftime("%Y-%m-%d").isin(HOL) & (d.index < END)]
+    d = d[(d.index.day_of_week < 5) & ~d.index.strftime("%Y-%m-%d").isin(HOL) & (d.index < END)]
     ce, cu, rows, pos = FEE + half[e], FEE + half[u], [], (0.0, 0.0)
     for a, b in zip(d.index[:-1], d.index[1:]):
         past = net_f[(net_f.index > a - pd.Timedelta(days=7)) & (net_f.index <= a)]

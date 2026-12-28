@@ -4109,3 +4109,47 @@ una ventaja de +0,5 % necesita unas 1.000 semanas o más para llegar a t 2,25.
 
 **Límites.** DefiLlama puede haber corregido datos antiguos: favorece a A. El funding de diciembre aún no está publicado y cuenta como cero
 (2 semanas). ETH se mueve con BTC: no es una confirmación independiente.
+
+## 154. ETF apalancados, segunda parte: el cierre en acciones nuevas y el funding de sus perpetuos (28-12-2026, tarde) — `research/etf_solitaria.py`, `research/funding_etf_apalancados.py`
+
+Reglas fijadas antes (`ideas.json`; la primera el 27-12, la segunda el 28-12 tras ver una foto del funding de ese momento, sin historial).
+
+**0. Lo que cuesta operar acciones en Hyperliquid, con la bolsa abierta** (`research/hl_acciones_spread.py`, lunes 28-12, 17:47-17:50 UTC, 90 lecturas de
+15 acciones; IONQ no está). Spread mediano 0,87 pb; el mayor, BABA con 3,5. Cruzar 1.000 $ cuesta casi lo mismo que 100 $. Con la comisión (1,8 pb
+ida y vuelta) salen **unos 2,7 pb**, muy por debajo de los 15 supuestos en §138.
+
+**1. `etf-apalancados-solitaria`.** A favor del movimiento de las 15:30 al cierre, solo si se mueve ≥ 5 % exactamente una de 16 acciones no miradas. Coste 0,08 %.
+
+| Días | Bruto (t) | Neto (t) | Mitades, neto | Últimos 12 meses | Una hora antes, bruto |
+|---|---|---|---|---|---|
+| 186 | −0,071 % (−1,0) | −0,151 % (−2,2) | −0,171 / −0,131 % | −0,123 % (42) | +0,170 % (t 2,2) |
+
+**NO PASA**, y con el signo contrario. Lo visto en §138 después del resultado (+0,215 %, t 3,3) no se repite en acciones nuevas.
+
+**2. `funding-etf-apalancados`.** 1 $ en el ETF apalancado y −L $ en su subyacente, rehecho cada cierre; el lado lo da el funding de los 7 días anteriores.
+Por sesión y por 1 $ de ETF:
+
+| Pareja | Sesiones | Precio | Funding | Neto (t) |
+|---|---|---|---|---|
+| SOXL − 3 SMH | 91 | +0,098 % | +0,118 % | +0,206 % (0,9) |
+| SOXS + 3 SMH | 17 | +0,565 % | +0,132 % | +0,691 % (1,3) |
+| KORU − 3 EWY | 92 | −0,463 % | +0,211 % | −0,259 % (−1,4) |
+| MUU − 2 MU | 25 | −0,209 % | +0,020 % | −0,199 % (−1,2) |
+| SNXX − 2 SNDK | 62 | +0,000 % | +0,024 % | +0,006 % (0,1) |
+| **Cartera** | **92** | **−0,071 %** | **+0,103 % (t 3,4)** | **+0,021 % (0,25)** |
+
+Mitades +0,044 / −0,002 %; a costes ×2, +0,010 %. **NO PASA** (mitades, t y sin el 2 % mejor).
+
+**Visto después (no cuenta como prueba):**
+- La foto que dio la idea era una excepción: SOXS a −416 % anual y KORU a −1.773 % en una hora suelta. La media de todo su historial es −4 y −6 %.
+- KORU perdió un 17,2 % el 15-12. No es un dato roto: EWY repartió 16,08 $ por acción (11,5 %). El perpetuo cayó con el dividendo y el funding pagó a los
+  largos un 5,6 %. La víspera ya cotizaba un 5 % por debajo de la acción. Sin esos dos días, la cartera daría +0,061 % (t 0,8): tampoco pasa.
+- La IBS de EWY en papel se salvó ese día por su regla de no operar si el perpetuo se separa más de un 1 % de su referencia.
+
+**Antes de contar el resultado.** (1) La primera pierde; la segunda empata con cero. (2) Tiene sentido: tener un ETF apalancado cuesta (financiación y
+gastos), y buena parte del funding solo paga eso. (3) Casos: 186 días en la primera; 92 sesiones y cinco parejas en la segunda, con dos muy cortas.
+(4) Escéptico: «en la segunda no podías ver una ventaja pequeña aunque existiera». Es verdad: SMH no es el índice de SOXL y deja un ruido del 2 % al día.
+(5) Qué haría falta: una cobertura mejor (`funding-soxl-soxs`).
+
+**Límites.** El spread se midió a mediodía de Nueva York, no al cierre. El precio es el último de la vela de 1 h, no uno comprado de verdad. Se quitaron dos sesiones de
+SNXX por cambios de escala (SNDK el 19-11 y SNXX el 7-12). La cobertura usa 3-4 $ de posición por cada $ de ETF: por $ movido, las cifras son menores.
