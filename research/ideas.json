@@ -2388,6 +2388,30 @@
    "origen": "investigador (28-12)",
    "donde": "edge_lab/strategies/market_maker_v2.py",
    "siguiente": "Revisión el 28-01-2027 (Claude), 30 días desde el despliegue."
+  },
+  {
+   "id": "funding-etf-apalancados",
+   "fecha": "2026-12-28",
+   "familia": "funding",
+   "idea": "Territorio nuevo: los perpetuos de ETF apalancados de Hyperliquid (SOXL, SOXS, KORU, MUU, SNXX) pagan a veces mucho a quien los compra, porque es popular ponerse corto en ellos para cobrar su desgaste. En cripto el funding es un precio justo (§84), pero aquí el precio está atado a un ETF que cotiza fuera: comprar el ETF apalancado y vender L veces su subyacente quita la dirección y deja el funding.",
+   "regla": "Fijada el 28-12-2026 (tarde), tras ver solo una foto del funding de hoy y las fechas de alta; sin mirar ningún historial de precio ni de funding de estos mercados. Cinco parejas en xyz: SOXL con SMH (×3), SOXS con SMH (×−3), KORU con EWY (×3), MUU con MU (×2), SNXX con SNDK (×2). Velas de 1 h y funding horario real de Hyperliquid, desde el alta de cada ETF hasta el 27-12-2026. En cada cierre de la bolsa de Nueva York (vela de las 15:00, sesiones completas) se fija la posición hasta el cierre siguiente: 1 $ en el ETF y −L $ en el subyacente, rehechos cada sesión. Lado: comprar la pareja si en los 7 días naturales anteriores tenerla cobró funding neto (las dos patas), y al revés si lo pagó. Coste por pata: 0,9 pb de comisión más la mitad del spread mediano medido hoy con la bolsa abierta, sobre lo que cambia cada pata; ×2 = el doble. Cartera: media de las parejas disponibles cada sesión (por 1 $ de ETF). K = 1. Pasa si: neto > 0 a ×1 y ×2 en las dos mitades de las sesiones; t ≥ 2 por sesiones; neto > 0 sin el 2 % mejor; ≥ 90 sesiones; ≥ 3 de las 5 parejas con neto > 0; y el funding neto cobrado explica al menos la mitad de la ganancia neta (si no, es desajuste de precios y no la idea). Si un mercado cambia de escala (salto > 60 % en una hora), se quita esa sesión y se dice. Si pasa, con unos cinco meses de datos es como mucho un indicio y va a papel, no a dinero.",
+   "estado": "probando",
+   "origen": "investigador",
+   "resultado": "Sin probar.",
+   "donde": "research/funding_etf_apalancados.py",
+   "siguiente": "Prueba única en esta tanda (28-12, tarde)."
+  },
+  {
+   "id": "funding-acciones-cesta",
+   "fecha": "2026-12-28",
+   "familia": "funding",
+   "idea": "La misma pregunta en acciones normales de Hyperliquid: cada semana, vender las acciones cuyo perpetuo paga más funding y comprar las que menos, en una cesta sin dirección. El precio está atado a la bolsa, así que el funding quizá no sea un precio justo como en cripto (§84).",
+   "regla": "Se fija antes de bajar el historial: universo (acciones xyz: con ≥ 5 M$ al día y ≥ 60 días de historia), quintos por funding de los 7 días anteriores, una semana, neto con funding real y coste medido, ≥ 40 semanas, t ≥ 2 y las dos mitades.",
+   "estado": "pendiente",
+   "origen": "investigador",
+   "resultado": "Sin probar.",
+   "donde": "RESULTS §154",
+   "siguiente": "Por hacer (investigador): bajar el historial de funding en segundo plano (unos 30 min por el límite de la API) y prueba única; antes, detallar la regla."
   }
  ]
 }
