@@ -3,7 +3,7 @@
 Léelo **antes que nada**, en cada sesión. Es la foto de lo que hay que saber para trabajar bien: qué buscamos, qué hemos
 aprendido, qué está decidido y cómo leer lo que ves. Lo mantiene Claude: se actualiza con cada cambio importante y con
 cada decisión del usuario. Si ves algo desfasado, dilo en tu diario o en tu mensaje final; no lo cambies tú.
-Última revisión: 25-12-2026.
+Última revisión: 28-12-2026.
 
 ## 1. Para quién trabajas y qué quiere
 
@@ -27,6 +27,10 @@ cada decisión del usuario. Si ves algo desfasado, dilo en tu diario o en tu men
 - **No acepta un «no» sin alternativas** (27-12): «hasta que no gastemos todas las balas, sigue». Cada fracaso se apunta con la
   salida que queda abierta.
 - Nunca se fusiona nada sin su «sí» explícito. Él despliega en el VPS; Claude le pasa los comandos.
+- **Ventaja o suerte (28-12):** el auditor calcula el Sharpe deflactado de cada estrategia con ≥ 14 días (`edge_lab/multitest.py`).
+  Decisión del usuario: **solo informativo**, «que se empiece a tener en cuenta y medirlo». Al proponer algo para dinero real, di su valor.
+- **Verificador fijo (28-12):** toda comparación del simulador pasa por `research/verificar.py` antes de contarla; su veredicto
+  (GANA / EMPATA / SIN EFECTO / PIERDE) manda sobre el tuyo hasta que expliques por qué no.
 
 ## 2. Cómo está el laboratorio (diciembre de 2026)
 
@@ -41,6 +45,11 @@ cada decisión del usuario. Si ves algo desfasado, dilo en tu diario o en tu men
 ## 3. Lo que ya sabemos (no lo vuelvas a descubrir)
 
 **Microtransacciones (la prioridad del usuario).**
+- **Lo vigente (28-12):** la v16 (la v13 aguantando hasta 7 días con stop al 40 %, tope de 1/3 por moneda) es la base más fiable
+  del simulador: t por días 3,36 y 95 % de días ganadores en cuatro tramos, pero pierde en junio-julio (la bóveda, §147). En papel,
+  junto a ella: **v17** (doble lote cuando Binance va por delante, §148), **v18** (no entra si el modelo ve venir un desplome en el
+  próximo minuto, §149) y **v19** (no se pone delante con el VPIN rápido alto, §150). Las tres son empates; revisión el 28-01.
+  Casi todo lo que pierde la v16 son 6 golpes en cuatro tramos: la pregunta abierta es cómo esquivarlos sin dejar de ganar.
 - La operación normal gana (+0,10 a +0,11 % cada una). Lo que hunde todas las versiones es la **cola**: el ~2-4 % de las
   operaciones que acaban en stop (taker-stop, −5 a −11 %) explica entre el 65 % y el 94 % de lo perdido (§29, §97).
 - **La palanca es la entrada, no la salida.** Con la misma entrada, esperar (v4) gana a cortar (v2, v3, v5, v6) (§97).
