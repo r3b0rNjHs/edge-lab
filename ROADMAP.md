@@ -287,6 +287,9 @@ deriva nocturna y hora mágica, §96).
 - **28-12, ficha común (B1, hecho):** todas las tarjetas de estrategias llevan la misma fila de fiabilidad (ganadoras, media por operación,
   % de días en positivo, peor día y t por días), calculada igual para todas a partir de sus operaciones y su curva. Lo de «Detalles» sigue siendo
   propio de cada estrategia (sus reglas). Pendiente si el usuario lo quiere: ordenar las tarjetas por fiabilidad.
+- **28-12, ideas en grupos (A2, hecho):** en la web, «por hacer», «esperando datos» (con la fecha en que se miran, sacada de su siguiente
+  paso), «en papel» y «cerradas» (`lab_view.idea_group`). Una espera cuya revisión ya pasó vuelve sola a «por hacer». Para que funcione,
+  cada idea abierta tiene que decir en «siguiente» cuándo se mira («~27-01» o «revisión el 27-01-2027») o qué número de casos espera.
 - **28-12, simulaciones en el VPS (D, en marcha):** `research/mm_replay/montar.sh` monta un tramo del historial en `~/agente/datos/historia/`
   (comprobado aquí: el día montado es idéntico al de diciembre) y `research/mm_dinamica/sim_tramo.sh` simula sobre él. En la cola: `montar-dic`.
   Falta: montar los otros tres tramos (jj, sep, on: ~25 GB) y lanzar las simulaciones desde la cola.

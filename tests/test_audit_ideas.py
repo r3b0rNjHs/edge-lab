@@ -154,3 +154,22 @@ def test_audit_silent_failures(tmp_path):
     led.kv_set("market_maker_v11.halted", True)
     texts = [f["text"] for f in run(tmp_path, NOW + 86400)["findings"]]
     assert any("market_maker_v11: parada por su freno" in t for t in texts)
+
+
+def test_idea_groups_for_the_web():
+    """Tres grupos (28-12, docs/ciclo_de_vida.md): por hacer, esperando hasta su fecha y cerradas; en papel aparte."""
+    from datetime import date
+
+    from edge_lab.lab_view import idea_group
+    t = date(2026, 12, 28)
+    assert idea_group({"estado": "descartada"}, t) == ("cerradas", None)
+    assert idea_group({"estado": "papel", "siguiente": "Revisión el 28-01 (Claude)."}, t) == ("en papel", "2027-01-28")
+    assert idea_group({"estado": "pendiente", "siguiente": "Por hacer (investigador): medir el spread"}, t)[0] == "por hacer"
+    assert idea_group({"estado": "pendiente", "siguiente": ""}, t)[0] == "por hacer"
+    # la fecha en que se mira, no la de «desde» ni el final de un tramo de datos
+    g = idea_group({"estado": "probando", "siguiente": "Esperando datos (Claude, ~27-01): historial del 26-12 al 25-01."}, t)
+    assert g == ("esperando", "2027-01-27")
+    assert idea_group({"estado": "pendiente", "siguiente": "Grabando desde el 14-12; revisar con ≥ 30 sucesos"}, t) == ("esperando", None)
+    # su revisión ya pasó: vuelve a «por hacer»
+    assert idea_group({"estado": "probando", "siguiente": "Medidor en marcha; revisión el 06-01-2027."}, date(2027, 1, 10)) == \
+        ("por hacer", "2027-01-06")

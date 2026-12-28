@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 log = logging.getLogger(__name__)
@@ -52,11 +54,61 @@ def registry() -> dict:
             "data": [{"ts": t, "what": w} for t, w in DATA]}
 
 
-def ideas() -> list[dict]:
+_FULL = re.compile(r"(\d{1,2})-(\d{1,2})-(20\d\d)")
+_SHORT = re.compile(r"(?<![\d-])(\d{1,2})-(\d{1,2})(?![\d-])")
+_WAIT = ("esperando", "medidor", "en papel", "revisión", "revision", "finales de", "mediados de", "grabando", "se retoma")
+
+
+def idea_group(i: dict, today: date) -> tuple[str, str | None]:
+    """Grupo de una idea para la web (28-12, docs/ciclo_de_vida.md): «por hacer», «esperando» (con su fecha si la dice
+    su siguiente paso), «en papel» (la juzga la revisión de su estrategia) o «cerradas». Una espera con la fecha ya
+    pasada vuelve a «por hacer»: alguien tiene que mirarla."""
+    estado = i.get("estado", "")
+    if estado in ("probada", "descartada"):
+        return "cerradas", None
+    nxt = str(i.get("siguiente") or "")
+    found: list[tuple[date, bool, bool]] = []  # (fecha, ¿es una revisión?, ¿es la fecha en que se mira? «~27-01», «revisión el …»)
+    for rx, full in ((_FULL, True), (_SHORT, False)):
+        for m in rx.finditer(nxt):
+            before = nxt[max(0, m.start() - 9):m.start()].lower()
+            if "desde" in before:
+                continue  # «desde el 14-12»: es cuándo empezó, no cuándo se mira
+            try:
+                y = int(m[3]) if full else today.year
+                d = date(y, int(m[2]), int(m[1]))
+                if not full and d < today - timedelta(days=60):
+                    d = date(y + 1, int(m[2]), int(m[1]))
+            except ValueError:
+                continue
+            rev = "revisi" in nxt[max(0, m.start() - 40):m.start()].lower()
+            found.append((d, rev, rev or nxt[max(0, m.start() - 1):m.start()] == "~"))
+        if found:
+            break
+    future = [d for d, _, key in found if d >= today and key] or [d for d, _, _ in found if d >= today]
+    late = [d for d, rev, _ in found if d < today and rev]
+    when = min(future) if future else (max(late) if late else None)
+    iso = when.isoformat() if when else None
+    if estado == "papel":
+        return "en papel", iso
+    low = nxt.lower()
+    if not nxt or low.startswith("por hacer"):
+        return "por hacer", iso
+    if when and when < today:  # su revisión ya pasó: hay que mirarla
+        return "por hacer", iso
+    return ("esperando", iso) if any(w in low for w in _WAIT) else ("por hacer", iso)
+
+
+def ideas(today: date | None = None) -> list[dict]:
     from .ideas import load
 
-    return [{k: i.get(k, "") for k in ("id", "fecha", "familia", "idea", "regla", "estado", "resultado", "donde",
-                                        "origen", "siguiente")} for i in load()]
+    today = today or datetime.now(timezone.utc).date()
+    out = []
+    for i in load():
+        row = {k: i.get(k, "") for k in ("id", "fecha", "familia", "idea", "regla", "estado", "resultado", "donde",
+                                          "origen", "siguiente")}
+        row["grupo"], row["espera"] = idea_group(i, today)
+        out.append(row)
+    return out
 
 
 REVIEWS = Path(__file__).resolve().parent.parent / "research" / "auditoria_revisada.json"
