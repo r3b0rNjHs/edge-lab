@@ -3788,6 +3788,37 @@ en que pierden todas las versiones salvo la v16.
    en vivo y medirla en papel. Es barato y sirve pase lo que pase.
 3. Una cuarta parte de las entradas tienen |mov| ≥ 5 pb: no es un caso raro, es algo de todos los días.
 
+## 146. Monedas que Binance retira: vendedores obligados con fecha (27-12-2026, tarde) — `research/retiradas_binance.py`
+
+Reglas fijadas antes de bajar precios (`ideas.json`, commit 03b9d20). Avisos de Binance con su hora (2022-2026) y precio del perpetuo de **Bybit**: tras
+el aviso, el perpetuo de Binance solo deja reducir. Entrada 60 min después, cubierto con BTC, 26 pb en total y el funding de Binance como sustituto del de
+Bybit. Las monedas de un mismo aviso cuentan como un solo caso para la t.
+
+| | Monedas / avisos | Neto por aviso (t) | Mitades | Mediana | Aciertos | Peor | Falla |
+|---|---|---|---|---|---|---|---|
+| `retirada-contado-corto`: corto 72 h | 58 / 25 | −3,42 % (−0,2) | −18,8 / +10,8 % | +10,8 % | 76 % | −364 % | ≥ 30 avisos, mitades, t, sin el 5 % mejor |
+| `retirada-perpetuo-cierre`, 1.ª mitad (elige corto) | 29 / 15 | +0,27 % (0,0) | — | +2,2 % | 62 % | −75 % | — |
+| `retirada-perpetuo-cierre`, 2.ª mitad (la prueba) | 26 / 16 | +13,65 % (2,3) | +10,4 / +16,9 % | +5,5 % | 69 % | −20 % | ≥ 30 monedas |
+
+**No pasa ninguna.** La del contado, por la cola: ALPACA (+377 % en contra), UNFI (+349 %), HFT (+173 %) y VIDT (+122 %) se comen el resto. La del perpetuo
+se queda en indicio por casos (26 de 30), y lo que sigue lo rebaja.
+
+**Informativo (no cuenta como prueba):**
+- **Con un corto real a 1×, la segunda prueba pierde fuerza.** RLS subió un 121 % y PUFFER un 99 % antes de caer: contando esos cortos como liquidados
+  (precio +90 %, se pierde todo) queda +10,5 % (t 1,6), y sin el 5 % mejor, +0,4 %. LYN sola aporta +91 %.
+- **Control** (misma moneda, movimientos parecidos en otras fechas, sin costes): en el perpetuo, −3,8 % de diferencia en la primera mitad (t −0,4) y +9,6 %
+  en la segunda (t 1,8). En el contado, +10,9 % (t 1,9; 42 monedas). La retirada sí parece pesar más que una caída cualquiera, sin llegar a distinguirse bien.
+- **Contado, 24 h en vez de 72:** +5,96 % por aviso (t 1,75), mitades +3,5 y +8,2 %, mediana +6,5 %, peor −43 %. Es el mejor resultado de los mirados, pero
+  no era la regla.
+- **El golpe del contado es de segundos:** de lo que pasa en la primera hora (mediana −13 %), −9 % ya ha ocurrido en el primer minuto y −12 % a los 5.
+
+**Límites.** Solo 58 de 169 monedas retiradas del contado y 55 de 86 perpetuos tenían perpetuo en Bybit. Se supone el último precio de cada segundo, sin
+spread, en monedas moribundas (favorece). A 14 de las 113 les falta el funding y cuentan con cero (favorece al corto: el medio del contado es −2,8 %). El umbral
+de liquidación del 90 % es una suposición.
+
+**Dónde se operaría:** casi en ningún sitio. De las 58 del contado, 7 han estado alguna vez en Hyperliquid y solo una sigue hoy (XMR); en OKX, una. De los 55
+perpetuos, 9 y 5. La lista de OKX es la de hoy: puede haber tenido más en su momento. Cuatro preguntas: en `ideas.json`.
+
 ## 147. La bóveda de junio-julio (10-06 a 31-07): la v16 no pasa; el gap de Binance sí (27-12-2026)
 
 Reglas fijadas antes de bajar los datos (b63e238 y 6d0b1f3). Simulador `fase_b`, media de las 4 fases. **Fallo del simulador encontrado
