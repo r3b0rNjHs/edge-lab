@@ -300,7 +300,8 @@ deriva nocturna y hora mágica, §96).
 - **Hacia marzo de 2027: la copia de la grabadora en GitHub pasará de ~5 GB** (~2 GB al mes). Decidir antes: guardar solo los últimos
   N meses en la copia o mover lo viejo a otro sitio (de A4).
 - **28-12, simulaciones en el VPS (D, en marcha):** `research/mm_replay/montar.sh` monta un tramo del historial en `~/agente/datos/historia/`
-  (comprobado aquí: el día montado es idéntico al de diciembre) y `research/mm_dinamica/sim_tramo.sh` simula sobre él. En la cola: `montar-dic`.
+  (comprobado aquí: el día montado es idéntico al de diciembre) y `research/mm_dinamica/sim_tramo.sh` simula sobre él. En la cola: `montar-dic` falló el 28-12 (arrancó con el agente viejo y el python del sistema, sin numpy; las velas ya están bajadas)
+  → `montar-dic-2`. Faltan unas 150 monedas por día en las velas: son las que no existían en diciembre (404), lo esperado.
   Falta: montar los otros tres tramos (jj, sep, on: ~25 GB) y lanzar las simulaciones desde la cola.
 
 ## En marcha en el laboratorio (papel, 100 $ ficticios cada una)

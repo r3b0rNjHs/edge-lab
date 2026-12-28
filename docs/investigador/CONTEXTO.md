@@ -45,6 +45,8 @@ cada decisión del usuario. Si ves algo desfasado, dilo en tu diario o en tu men
 ## 3. Lo que ya sabemos (no lo vuelvas a descubrir)
 
 **Microtransacciones (la prioridad del usuario).**
+- **v22 (28-12, §155):** la v16 con spread ≥ 0,10 % y su propio escáner. EMPATE en el verificador (gana en sep y on, pierde en dic;
+  descansa en 24 golpes) → en papel desde el despliegue; revisión el 28-01 frente a la v16.
 - **Lo vigente (28-12):** la v16 (la v13 aguantando hasta 7 días con stop al 40 %, tope de 1/3 por moneda) es la base más fiable
   del simulador: t por días 3,36 y 95 % de días ganadores en cuatro tramos, pero pierde en junio-julio (la bóveda, §147). En papel,
   junto a ella: **v17** (doble lote cuando Binance va por delante, §148), **v18** (no entra si el modelo ve venir un desplome en el
