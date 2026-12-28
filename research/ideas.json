@@ -2297,6 +2297,28 @@
    "idea": "¿Aguantan las puertas (v20, v21) con comisiones un 50 % más caras?",
    "regla": "Fijada el 28-12 antes de simular. v16, v20 (las dos puertas) y v21 (puerta umbral 2) con la comisión maker ×1,5, en los cuatro tramos. Robusta si con ×1,5 el veredicto de research/verificar.py frente a la v16 ×1,5 no empeora respecto al de §151 (empate a favor de la fiabilidad o mejor). Si empeora, se dice al usuario antes de la revisión del 28-01.",
    "resultado": "§152 (28-12): ROBUSTAS. Con la comisión maker ×1,5, v20 y v21 empatan con la v16 ×1,5 a favor de la fiabilidad, el mismo veredicto que en §151 (v20: t 3,02 → 3,62; v21: caída −5,43 → −4,90). La v16 aguanta también: t 3,36 → 3,02."
+  },
+  {
+   "id": "stablecoins-dinero-nuevo",
+   "fecha": "2026-12-28",
+   "familia": "cripto diaria",
+   "idea": "Territorio nuevo: el dinero que entra. Para comprar cripto casi todo el mundo pasa antes por dólares digitales (USDT, USDC). Si esta semana se han creado más de lo normal, ¿sube BTC la semana siguiente?",
+   "regla": "Fijada el 28-12-2026 antes de cruzar la señal con ningún precio. Marco común a las dos ideas (stablecoins-dinero-nuevo y prima-coinbase-btc): decisión semanal, lunes 00:00 UTC, en el perpetuo de BTC de Binance; largo si la señal supera su mediana de las 52 semanas anteriores (sin contar la actual), corto si no. Coste 13 pb por lado sobre lo que cambia de posición (×1 y ×2) y funding real. Mitades por semanas. Pasa si: media semanal neta > 0 en las dos mitades a costes ×1 y ×2, t ≥ 2,25 en todo (son dos pruebas), media > 0 en las últimas 52 semanas, mejor que estar siempre largo (Sharpe) y mejor que el 95 % de 2.000 señales iguales desplazadas en el tiempo (desplazamiento circular). Réplica informativa en ETH y con una semana de retraso extra. Si no pasa pero la media es > 0 en las dos mitades, es un indicio. Señal: cambio en % de USDT + USDC en circulación (DefiLlama, `totalCirculating`) en los últimos 7 días, usando el dato con fecha del domingo o anterior (un día de retraso). Desde 2020.",
+   "estado": "probando",
+   "origen": "investigador",
+   "donde": "research/dinero_nuevo.py",
+   "siguiente": "Por hacer en esta tanda."
+  },
+  {
+   "id": "prima-coinbase-btc",
+   "fecha": "2026-12-28",
+   "familia": "cripto diaria",
+   "idea": "La otra puerta del dinero nuevo: cuando BTC se paga más caro en Coinbase (dólares, EE. UU.) que en Binance, suele leerse como compra de instituciones. ¿Sube BTC la semana siguiente? No es la prima de una moneda suelta (§75), sino la de BTC.",
+   "regla": "Fijada el 28-12-2026 antes de cruzar la señal con ningún precio. Marco común a las dos ideas (stablecoins-dinero-nuevo y prima-coinbase-btc): decisión semanal, lunes 00:00 UTC, en el perpetuo de BTC de Binance; largo si la señal supera su mediana de las 52 semanas anteriores (sin contar la actual), corto si no. Coste 13 pb por lado sobre lo que cambia de posición (×1 y ×2) y funding real. Mitades por semanas. Pasa si: media semanal neta > 0 en las dos mitades a costes ×1 y ×2, t ≥ 2,25 en todo (son dos pruebas), media > 0 en las últimas 52 semanas, mejor que estar siempre largo (Sharpe) y mejor que el 95 % de 2.000 señales iguales desplazadas en el tiempo (desplazamiento circular). Réplica informativa en ETH y con una semana de retraso extra. Si no pasa pero la media es > 0 en las dos mitades, es un indicio. Señal: media de los últimos 7 días de la prima horaria ln(BTC-USD de Coinbase / (BTCUSDT del contado de Binance × USDT-USD de Coinbase)), cierres de vela de 1 h hasta el domingo a las 23:00 UTC. Desde 06-2021 (primer año con USDT-USD en Coinbase).",
+   "estado": "probando",
+   "origen": "investigador",
+   "donde": "research/dinero_nuevo.py",
+   "siguiente": "Por hacer en esta tanda."
   }
  ]
 }
