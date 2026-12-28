@@ -4023,7 +4023,12 @@ Frente a la v16: Capital final: diferencia total -2.68 $; la variante gana en 2 
 4. Escéptico: «A gana en t porque bloquea mucho y deja menos días con operaciones; el dinero es el mismo».
 5. ¿Qué haría falta? Más golpes reales: el papel.
 
-**Veredicto:** según sus reglas, A va a papel (v20) y B se propone como versión nueva (v21), sin tocar la v18 en marcha. Probadas
+**Veredicto:** según sus reglas, A va a papel (v20) y B se propone como versión nueva (v21), sin tocar la v18 en marcha.
+
+**Nota del segundo par de ojos (investigador, 28-12; Claude está de acuerdo):** B «gana» a la puerta de umbral 1, no a la v16
+(con la v16 empata, −2,68 \$): estorbar menos la acerca a la v16, y eso no demuestra que la puerta ayude. La t de 4,08 de A es la
+mejor de varias variantes probadas sobre los mismos cuatro tramos, así que está inflada (pruebas múltiples). Las dos siguen siendo
+empates para el papel; ninguna es todavía una mejora probada. Probadas
 dos variantes esta noche (más las dos de §150).
 
 ## 152. ¿Aguantan las puertas con comisiones un 50 % más caras? (mm-puertas-comision, noche del 28-12)
