@@ -284,6 +284,9 @@ deriva nocturna y hora mágica, §96).
   Con el simulador: `bash research/mm_dinamica/sim_tramo.sh TRAMO A0 OUT MM_MIN_INNER_BP=10 ...` (si fase_b lo acepta; si no, añadirlo).
 - **28-12, fusión automática del investigador (B2, hecho):** `.github/workflows/investigador-automerge.yml` fusiona solos, con los tests en verde,
   sus PR que solo tocan sus archivos; el agente del VPS avisa por Telegram si a mediodía la auditoría del día sigue sin revisar.
+- **28-12, ficha común (B1, hecho):** todas las tarjetas de estrategias llevan la misma fila de fiabilidad (ganadoras, media por operación,
+  % de días en positivo, peor día y t por días), calculada igual para todas a partir de sus operaciones y su curva. Lo de «Detalles» sigue siendo
+  propio de cada estrategia (sus reglas). Pendiente si el usuario lo quiere: ordenar las tarjetas por fiabilidad.
 - **28-12, simulaciones en el VPS (D, en marcha):** `research/mm_replay/montar.sh` monta un tramo del historial en `~/agente/datos/historia/`
   (comprobado aquí: el día montado es idéntico al de diciembre) y `research/mm_dinamica/sim_tramo.sh` simula sobre él. En la cola: `montar-dic`.
   Falta: montar los otros tres tramos (jj, sep, on: ~25 GB) y lanzar las simulaciones desde la cola.

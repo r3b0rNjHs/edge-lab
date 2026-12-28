@@ -174,6 +174,9 @@
   .c-nums { display: grid; grid-template-columns: 1.45fr 1fr 1fr .7fr; gap: 8px; margin: 14px 0 4px; align-items: end; }
   .c-nums .eq { font: 600 22px/1.1 var(--mono); letter-spacing: -.8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .c-nums b, .c-nums .delta { display: block; font: 600 14px var(--mono); font-variant-numeric: tabular-nums; }
+  .c-rel { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 8px 0 2px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .c-rel b { display: block; font: 600 12.5px var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c-rel > div { min-width: 0; }
   .lbl { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .c-state { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; font-size: 12.5px; color: var(--muted); }
   .c-state .now { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -623,6 +626,28 @@ function splitLine(s) {
     <span>${icon("radio")}abierto ahora${(s.open_positions || []).length ? " (" + s.open_positions.map(p => short(p.inst)).join(", ") + ")" : ""} <b class="${open ? cls(s.open_pnl) : "muted"}">${open ? sUsd(s.open_pnl) : "nada"}</b></span></div>`;
 }
 /* Microtransacciones: qué parte del capital estuvo operando de media y cuánto rinde esa parte */
+/* Ficha común de fiabilidad (28-12, petición del usuario: «los datos de las estrategias no se ven igual según la estrategia»).
+   La misma línea en todas: de sus operaciones y de su curva de capital por días (último valor de cada día UTC). */
+function relStats(s) {
+  const e = s.equity_series || [], days = new Map();
+  for (const [ts, v] of e) days.set(new Date(ts * 1000).toISOString().slice(0, 10), v);
+  const v = [e.length ? e[0][1] : null, ...days.values()], r = [];
+  for (let i = 1; i < v.length; i++) if (v[i - 1] > 0) r.push(v[i] / v[i - 1] - 1);
+  const n = r.length, mean = n ? r.reduce((a, x) => a + x, 0) / n : null;
+  const sd = n > 1 ? Math.sqrt(r.reduce((a, x) => a + (x - mean) ** 2, 0) / (n - 1)) : null;
+  return { n, t: n >= 3 && sd > 0 ? mean / sd * Math.sqrt(n) : null, up: n ? r.filter(x => x > 0).length / n : null,
+           worst: n ? Math.min(...r) : null };
+}
+function relLine(s) {
+  const t = s.trades || {}, R = relStats(s);
+  if (!t.n && !R.n) return "";
+  const tc = !isNum(R.t) ? "muted" : R.t >= 2 ? "up" : R.t <= -2 ? "down" : "";
+  const c = (v, l, k = "") => `<div><b class="${k}">${v}</b><span class="lbl">${l}</span></div>`;
+  return `<div class="c-rel" title="Igual en todas las estrategias. La t por días mide la fiabilidad: la ganancia media de cada día dividida por lo que varía de un día a otro, por la raíz del número de días. Por encima de 2, cuesta que sea solo suerte; con menos de ~20 días, aún dice poco.">
+    ${c(t.n ? pctInt(t.win_rate) : "—", "ganadoras")}${c(t.n ? fmtPct(t.expectancy, 3) : "—", "media/oper.", cls(t.expectancy))}
+    ${c(pctInt(R.up), `días en + (${R.n})`)}${c(fmtPct(R.worst), "peor día", cls(R.worst))}
+    ${c(isNum(R.t) ? nf(R.t, 1) : "—", "t por días", tc)}</div>`;
+}
 function useLine(s) {
   const u = s.capital_use;
   if (!u || !isNum(u.avg_share) || u.avg_share <= 0) return "";
@@ -644,7 +669,7 @@ function cardHead(k, s, dir) {
       <div><b class="${isNum(s.max_drawdown) && s.max_drawdown < 0 ? "down" : "muted"}">${fmtPct(s.max_drawdown)}</b><span class="lbl">peor caída</span></div>
       <div><b>${opsHtml(s)}</b><span class="lbl">operac. cerradas</span></div>
     </div>
-    ${splitLine(s)}${useLine(s)}<div class="c-state"><span class="now ${n.on ? "on" : ""}">${icon(n.i)}${esc(n.txt)}</span>${rulesDots(s.criteria)}</div>${cardDates(k)}`;
+    ${splitLine(s)}${useLine(s)}${relLine(s)}<div class="c-state"><span class="now ${n.on ? "on" : ""}">${icon(n.i)}${esc(n.txt)}</span>${rulesDots(s.criteria)}</div>${cardDates(k)}`;
 }
 function robNote(k) {
   const r = ui.ROB && ui.ROB.estrategias && ui.ROB.estrategias[k];
