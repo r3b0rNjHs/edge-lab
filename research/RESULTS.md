@@ -4348,3 +4348,44 @@ subidas (aparcado en corto)
    Es la duda principal. Se responde simulando la regla en la v16 (mm-cortar-largos-sacudon).
 5. **¿Qué haría falta?** Ver si en la v16 cerrar los largos tras una bajada brusca mejora el resultado y la fiabilidad con el verificador.
    Si pasa, usar el modelo (no solo el sentido) para decidir qué largos cerrar y qué cortos aguantar.
+
+
+## 159. La v16 cerrando lo comprado tras una bajada brusca (mm-cortar-largos-sacudon, 28-12-2026) — empate en contra de la fiabilidad: es un seguro
+
+Regla fijada antes de simular (de §158): comprado y el precio medio cae ≥ 5 % desde el máximo de 60 s → cierre a mercado a los 300 s;
+los cortos se aguantan como en la v16. Simulador fijo con `MM_SHOCK_CUT_LONG=1`, cuatro tramos (1 = jun-jul, 2 = ago-sep, 3 = oct-nov,
+4 = dic), contra la misma v16.
+
+```
+Verificador: corte frente a v16
+1. Capital final: diferencia total +21.02 $; la variante gana en 2 de 4 tramos, y en 9 de 16 fases
+  tramo 1: v16 -5.92 · corte +15.88 · diferencia +21.80 (fases: +19.1 +21.2 +22.6 +24.3)
+  tramo 2: v16 +17.33 · corte +16.75 · diferencia -0.59 (fases: -0.9 -0.8 +0.0 -0.7)
+  tramo 3: v16 +21.12 · corte +19.99 · diferencia -1.13 (fases: +0.2 -1.6 -1.5 -1.5)
+  tramo 4: v16 +0.04 · corte +0.98 · diferencia +0.94 (fases: +1.0 +0.9 +0.9 +1.0)
+2. Ruido: la diferencia cambia de un tramo a otro ±11.07 $; t de la diferencia por tramos +0.95 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (LAB-USDT-SWAP, +21.65 $): queda -0.82 $ en operaciones cerradas → CAMBIA DE SIGNO
+4. Sin el día que más aporta (2026-07-13, +21.65 $): queda -0.82 $ en operaciones cerradas → CAMBIA DE SIGNO
+5. Operaciones distintas: 11 solo en v16 (10 con pérdida) y 494 solo en corte (21 con pérdida)
+6. Por días: t 3.36 → 2.72 · peor día -2.59 → -2.60 · caída -5.12 → -5.11
+7. Diferencia día a día: 199 días, t +0.96 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA (en contra de la fiabilidad)
+Escéptico: la diferencia depende de una sola moneda (LAB-USDT-SWAP); la diferencia depende de un solo día (2026-07-13); la diferencia no se repite con claridad (t por tramos +0.95, día a día +0.96).
+A papel: no por sí solo (empate en contra de la fiabilidad); decirlo al usuario con las cifras.
+```
+
+**Antes de contar el resultado:**
+1. **¿Gana, empata o pierde?** Empata, en contra de la fiabilidad: +21,02 $ en total, pero +21,80 $ salen de junio-julio, y de ellos
+   +21,65 $ de un solo suceso (LAB el 13-07, que la v16 aguantaba hasta el stop del 40 %). En los otros tramos cuesta −0,6 y −1,1 $
+   (ago-sep y oct-nov) o gana +0,9 $ (dic). La t por días baja de 3,36 a 2,72.
+2. **¿Sentido común?** Sí: es un **seguro**. Paga mucho en la catástrofe (junio-julio pasa de −5,92 $ a +15,88 $: al salir a tiempo
+   la cuenta conserva el capital y sigue operando, 1.122 operaciones maker frente a 678) y cuesta poco el resto del tiempo (cada corte
+   vende con pérdida algo que a veces habría vuelto).
+3. **¿Cuántos casos?** Pocos: 1-2 cortes por fase y tramo. La ganancia descansa en un suceso.
+4. **Escéptico:** «un seguro que solo se ha cobrado una vez en 200 días». Cierto; pero los desplomes como LAB son justo el riesgo que
+   mató a la v10 y a la v11 (−20 %), y §158 dice con miles de casos que tras una bajada brusca el precio sigue cayendo de media.
+5. **¿Qué haría falta?** Abaratar el seguro: cerrar solo los largos que el modelo de §158 ve peor (el 20-40 % con menos nota), y aguantar
+   el resto. Es el siguiente paso (`mm-cortar-largos-modelo`), con una regla fijada antes.
+
+**Decisión:** no va a papel por sí solo (el verificador dice «empate en contra de la fiabilidad»); se le enseñan las cifras al usuario.
