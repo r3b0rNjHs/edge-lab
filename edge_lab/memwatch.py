@@ -145,13 +145,36 @@ def merge(prev: dict | None, snap: dict) -> dict:
     return prev
 
 
+TRIM_EVERY = 300
+
+
+def trim() -> float:
+    """Devuelve al sistema los huecos libres que malloc se guarda (28-12: crecían de 28 a 78 MB en 30 min con la memoria
+    usada quieta en ~59 MB). Devuelve los MB que bajó la memoria del proceso."""
+    try:
+        import ctypes
+        before = rss_mb()
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+        return round(before - rss_mb(), 1)
+    except Exception:  # noqa: BLE001
+        return 0.0
+
+
 class MemWatch:
     def __init__(self, ledger, root):
         self.ledger, self.root = ledger, root
         self.state: dict | None = None  # se empieza de cero en cada arranque: lo que importa es lo que crece desde ahí
         self._types_ts = 0.0
 
+    async def trim_loop(self) -> None:
+        self.trimmed = [0, 0.0]  # veces y MB devueltos
+        while True:
+            await asyncio.sleep(TRIM_EVERY)
+            self.trimmed[0] += 1
+            self.trimmed[1] = round(self.trimmed[1] + trim(), 1)
+
     async def run(self) -> None:
+        asyncio.ensure_future(self.trim_loop())
         await asyncio.sleep(600)  # tras el arranque
         while True:
             now = time.time()
@@ -160,6 +183,7 @@ class MemWatch:
                 if with_types:
                     self._types_ts = now
                 self.state = merge(self.state, snapshot(self.root, now, with_types))
+                self.state["trim"] = list(getattr(self, "trimmed", [0, 0.0]))
                 self.ledger.kv_set(KEY, self.state)
             except Exception:  # noqa: BLE001 — medir nunca debe tumbar el laboratorio
                 pass

@@ -20,3 +20,12 @@ def test_sizes_and_growth():
     st = M.merge(st, {"ts": 2, "rss": 110.0, "sizes": M.sizes(b)})
     assert st["grew"]["app.big"] == 400 and len(st["series"]) == 2
     assert M.rss_mb() > 0
+
+
+def test_trim_returns_memory():
+    from edge_lab.memwatch import rss_mb, trim
+    x = [bytearray(1000) for _ in range(100_000)]
+    del x[:90_000]
+    before = rss_mb()
+    freed = trim()
+    assert freed >= 0 and rss_mb() <= before
