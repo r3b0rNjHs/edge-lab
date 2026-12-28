@@ -134,8 +134,14 @@ deriva nocturna y hora mágica, §96).
 - **Reiniciar el servidor una vez (usuario, sin prisa):** corre el núcleo 6.8.0-134 y está instalado el 6.8.0-155. Nunca entre las 20:45 y
   las 23:10 UTC.
 
+- **`mm-v16-hl` (investigador, 28-12): decide el usuario.** De la v14 a la v19 no han hecho ninguna operación en OKX desde que salieron, y la v13
+  ninguna desde el 25-12 a las 15:44 UTC; en Hyperliquid la v13 hizo 87 desde el 26-12. Una v16 en Hyperliquid daría datos antes. Primero, la memoria.
+- **¿Llegarán con datos las v14-v21 a sus revisiones del 26 al 28-01? (investigador, 28-12):** contar sus operaciones el 07-01; si siguen casi a cero,
+  proponer al usuario mover las fechas antes de mirar resultados.
+
 ### 2. Esperando datos (sin fecha fija)
 
+- **`dinero-nuevo-dos-puertas` (investigador, §153, 28-12):** largo en BTC solo con las dos señales altas; semanas desde el 04-01-2027, repetir en 01-2028.
 - **`mm-liq-previa` (Claude, ~27-01):** no entrar si acaban de liquidar a otros del mismo lado (5 min). Pista en la exploración (6,8 % de
   golpes frente al 2,1 %, pero con solo 5 golpes); regla fijada; prueba con el 26-12 al 25-01.
 - **`edad-filtro-cortos` y `posicion-filtro-euforia` (§83, §87, §94):** cuando s010, s011, s012 y s015 sumen ≥ 60 sucesos; comparar s016 con

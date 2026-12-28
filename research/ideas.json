@@ -2304,10 +2304,10 @@
    "familia": "cripto diaria",
    "idea": "Territorio nuevo: el dinero que entra. Para comprar cripto casi todo el mundo pasa antes por dólares digitales (USDT, USDC). Si esta semana se han creado más de lo normal, ¿sube BTC la semana siguiente?",
    "regla": "Fijada el 28-12-2026 antes de cruzar la señal con ningún precio. Marco común a las dos ideas (stablecoins-dinero-nuevo y prima-coinbase-btc): decisión semanal, lunes 00:00 UTC, en el perpetuo de BTC de Binance; largo si la señal supera su mediana de las 52 semanas anteriores (sin contar la actual), corto si no. Coste 13 pb por lado sobre lo que cambia de posición (×1 y ×2) y funding real. Mitades por semanas. Pasa si: media semanal neta > 0 en las dos mitades a costes ×1 y ×2, t ≥ 2,25 en todo (son dos pruebas), media > 0 en las últimas 52 semanas, mejor que estar siempre largo (Sharpe) y mejor que el 95 % de 2.000 señales iguales desplazadas en el tiempo (desplazamiento circular). Réplica informativa en ETH y con una semana de retraso extra. Si no pasa pero la media es > 0 en las dos mitades, es un indicio. Señal: cambio en % de USDT + USDC en circulación (DefiLlama, `totalCirculating`) en los últimos 7 días, usando el dato con fecha del domingo o anterior (un día de retraso). Desde 2020.",
-   "estado": "probando",
+   "estado": "probada",
    "origen": "investigador",
    "donde": "research/dinero_nuevo.py",
-   "siguiente": "Por hacer en esta tanda."
+   "resultado": "§153 (28-12): NO PASA, indicio. 363 semanas: +0,41 % por semana neto, t 0,98 (hacía falta 2,25). Positivo en las dos mitades (+0,11 y +0,71 %), a costes ×2 y en las últimas 52 semanas (+0,95 %), pero estar siempre largo dio más (+0,61 %) y solo supera al 87 % de las señales desplazadas. Sin las 5 mejores semanas queda en +0,07 %. Cuatro preguntas: (1) otra estrategia: como filtro de la tendencia en papel o de los largos semanales; (2) señal: las dos se leen gratis y a tiempo; (3) en porcentaje no es poco (+0,4 a +0,6 % por semana), pero no se distingue del azar; (4) cambia: se repite solo con semanas nuevas en `dinero-nuevo-dos-puertas`."
   },
   {
    "id": "prima-coinbase-btc",
@@ -2315,10 +2315,45 @@
    "familia": "cripto diaria",
    "idea": "La otra puerta del dinero nuevo: cuando BTC se paga más caro en Coinbase (dólares, EE. UU.) que en Binance, suele leerse como compra de instituciones. ¿Sube BTC la semana siguiente? No es la prima de una moneda suelta (§75), sino la de BTC.",
    "regla": "Fijada el 28-12-2026 antes de cruzar la señal con ningún precio. Marco común a las dos ideas (stablecoins-dinero-nuevo y prima-coinbase-btc): decisión semanal, lunes 00:00 UTC, en el perpetuo de BTC de Binance; largo si la señal supera su mediana de las 52 semanas anteriores (sin contar la actual), corto si no. Coste 13 pb por lado sobre lo que cambia de posición (×1 y ×2) y funding real. Mitades por semanas. Pasa si: media semanal neta > 0 en las dos mitades a costes ×1 y ×2, t ≥ 2,25 en todo (son dos pruebas), media > 0 en las últimas 52 semanas, mejor que estar siempre largo (Sharpe) y mejor que el 95 % de 2.000 señales iguales desplazadas en el tiempo (desplazamiento circular). Réplica informativa en ETH y con una semana de retraso extra. Si no pasa pero la media es > 0 en las dos mitades, es un indicio. Señal: media de los últimos 7 días de la prima horaria ln(BTC-USD de Coinbase / (BTCUSDT del contado de Binance × USDT-USD de Coinbase)), cierres de vela de 1 h hasta el domingo a las 23:00 UTC. Desde 06-2021 (primer año con USDT-USD en Coinbase).",
-   "estado": "probando",
+   "estado": "probada",
    "origen": "investigador",
    "donde": "research/dinero_nuevo.py",
-   "siguiente": "Por hacer en esta tanda."
+   "resultado": "§153 (28-12): NO PASA, indicio. 236 semanas: +0,57 % por semana neto, t 1,28 (hacía falta 2,25). Positivo en las dos mitades (+0,21 y +0,92 %), a costes ×2 y en las últimas 52 semanas (+1,97 %), y mejor que el 97,5 % de las señales desplazadas y que estar siempre largo (+0,34 %). Con una semana de retraso casi desaparece (+0,16 %) y sin las 5 mejores semanas queda en +0,07 %. Cuatro preguntas: (1) otra estrategia: como filtro de la tendencia en papel o de los largos semanales; (2) señal: las dos se leen gratis y a tiempo; (3) en porcentaje no es poco (+0,4 a +0,6 % por semana), pero no se distingue del azar; (4) cambia: se repite solo con semanas nuevas en `dinero-nuevo-dos-puertas`."
+  },
+  {
+   "id": "dinero-nuevo-dos-puertas",
+   "fecha": "2026-12-28",
+   "familia": "cripto diaria",
+   "idea": "Largo en BTC solo las semanas en que las dos señales de dinero nuevo (stablecoins y prima de Coinbase) están altas a la vez, y fuera el resto. Visto en §153 después del resultado: solo vale con semanas nuevas.",
+   "regla": "Fijada el 28-12-2026 después de §153, así que solo cuentan las semanas que empiezan desde el 04-01-2027. Mismas señales, costes y script. Largo si las dos superan su mediana de 52 semanas; fuera si no. Con ≥ 52 semanas y ≥ 15 dentro, pasa a papel si: media neta de las semanas dentro > 0 a costes ×1 y ×2, mayor que la de las semanas fuera, y mejor que el 90 % de las señales desplazadas. Con un año no puede ser evidencia: solo decide si va a papel.",
+   "estado": "pendiente",
+   "resultado": null,
+   "origen": "investigador (§153)",
+   "donde": "research/dinero_nuevo.py",
+   "siguiente": "Esperando datos: 52 semanas desde el 04-01-2027; repetir en enero de 2028."
+  },
+  {
+   "id": "launchpool-bnb",
+   "fecha": "2026-12-28",
+   "familia": "flujos obligados",
+   "idea": "Comprador obligado en una moneda grande: cuando Binance anuncia un Launchpool hay que tener BNB para participar. ¿Sube BNB frente a BTC entre el anuncio y el final?",
+   "regla": "Sin regla y sin mirar precios: antes se contó cuántos sucesos quedan por delante, como pidió la revelación de §146.",
+   "estado": "descartada",
+   "resultado": "No se probó con precios (28-12). En la lista de avisos de Binance solo hay un Launchpool en 2026 (OPN, 02-03) y ninguno después; los demás de 2026 son HODLer Airdrops, con foto retroactiva: cuando se anuncian ya no hace falta comprar BNB. Aunque el pasado saliera bien, no habría qué operar. Cuatro preguntas: (1) otra estrategia: no se ve; (2) señal: no, por falta de sucesos; (3) no medido; (4) cambia: si Binance vuelve a hacer varios Launchpool al mes, se reabre.",
+   "origen": "investigador",
+   "donde": "lista pública de anuncios de Binance (catálogo 48)"
+  },
+  {
+   "id": "mm-v16-hl",
+   "fecha": "2026-12-28",
+   "familia": "microtransacciones",
+   "idea": "La v16 en Hyperliquid, gemela de la v13 en Hyperliquid. En OKX, de la v14 a la v19 no han hecho ninguna operación desde que salieron; en Hyperliquid la misma regla de entrada sí opera (87 operaciones de la v13 desde el 26-12).",
+   "regla": "Propuesta, sin construir. Si el usuario la aprueba: 30 días en papel, mismas reglas que mm-v16-papel, comparada con market_maker_v13_hl en los mismos días (t por días, peor día, caída máxima), con y sin INIT, y con funding real (research/mm_hl_funding.py).",
+   "estado": "pendiente",
+   "resultado": null,
+   "origen": "investigador (28-12)",
+   "donde": "edge_lab/strategies/market_maker_v2.py",
+   "siguiente": "Decide el usuario. Antes hay que resolver la memoria (cerca de los 400 MB, ROADMAP)."
   }
  ]
 }
