@@ -1119,6 +1119,31 @@ class MarketMakerV21(MarketMakerV18):
     GATE = 2.0
 
 
+class LowSpreadScanner(SpreadScanner):
+    """La regla del escáner de la v2 con otro spread mínimo (la v11 lo usó con 10 pb hasta su archivo; la v22 desde el 28-12).
+    Reusa los datos del escáner principal de cada minuto: no hace ninguna llamada más a OKX."""
+
+    KEY = "market_maker_v22.scanner"
+
+    def __init__(self, ledger: Ledger, cfg: MMv2Config = MMv2Config(min_inner_bp=10.0)):
+        super().__init__(ledger, cfg)
+
+    def follow(self, main: SpreadScanner, now: float) -> list[str]:
+        self.specs = main.specs
+        return self.evaluate(main.last_tickers, now)
+
+
+class MarketMakerV22(MarketMakerV16):
+    """La v16 con el spread mínimo en 10 pb en vez de 12 (más 2σ de la volatilidad de 60 s, como la v13-v16), con su propio
+    escáner de 10 pb. Idea mm-v16-spread-10, RESULTS §155: el verificador da EMPATE (gana en 2 de 3 tramos, +7,23 $, pero la
+    diferencia descansa en 24 golpes); los empates van a papel (decisión del usuario, 27-12)."""
+
+    name = "market_maker_v22"
+    TITLE = "🔁 Microtransacciones v22"
+    SUBTITLE = "La v16 conformándose con un spread ≥ 0,10 % (más su volatilidad): más ocasiones, aparcando los golpes"
+    DEFAULT_CFG = replace(MarketMakerV16.DEFAULT_CFG, min_inner_bp=10.0)
+
+
 V13_HL_CFG = MMv2Config(stop_bp=1000.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, size_by_active=True,
                         vol_widen_k=2.0, vol_secs=60, min_volume_usd=1e6)
 

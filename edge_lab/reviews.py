@@ -54,6 +54,8 @@ REVIEWS: list[tuple[date, str, str]] = [
      "regla mm-v17-papel)", "python -m edge_lab analizar market_maker_v17 · y comparar con la v16 en los mismos días (t por días, capital, contador gap_doubled_secs)"),
     (date(2027, 1, 28), "🔁 Microtransacciones v20 y v21: las dos puertas juntas y la puerta más exigente (30 días desde el despliegue; reglas mm-puerta-y-vpin y mm-puerta-umbral-2)",
      "python -m edge_lab analizar market_maker_v20 · market_maker_v21 · y comparar con la v16 y la v18 en los mismos días (t por días, caída, capital)"),
+    (date(2027, 1, 28), "🔁 Microtransacciones v22: la v16 con spread ≥ 0,10 % (30 días desde el despliegue; regla mm-v16-spread-10, empate en el simulador, RESULTS §155)",
+     "python -m edge_lab analizar market_maker_v22 · y comparar con la v16 en los mismos días (t por días, caída, capital)"),
     (date(2027, 1, 28), "🔁 Microtransacciones v16 en Hyperliquid (30 días desde el despliegue; regla mm-v16-hl)",
      "python -m edge_lab analizar market_maker_v16_hl · y comparar con la v13 de Hyperliquid en los mismos días (t por días, caída, capital) · con funding: python research/mm_hl_funding.py COPIA.sqlite"),
     (date(2027, 1, 28), "🔁 Microtransacciones v19: la v16 con el VPIN rápido (30 días desde el despliegue; regla mm-v19-papel)",

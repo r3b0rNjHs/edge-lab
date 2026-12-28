@@ -4109,3 +4109,35 @@ una ventaja de +0,5 % necesita unas 1.000 semanas o más para llegar a t 2,25.
 
 **Límites.** DefiLlama puede haber corregido datos antiguos: favorece a A. El funding de diciembre aún no está publicado y cuenta como cero
 (2 semanas). ETH se mueve con BTC: no es una confirmación independiente.
+
+
+## 155. La v16 con spread ≥ 10 pb (mm-v16-spread-10, 28-12-2026): empate → papel como v22
+
+**Pregunta.** La v11 (la v10 con spread ≥ 0,10 %) murió por los golpes, igual que la v10. Con las reglas de la v13 (sin aparcar), bajar el
+umbral perdía en todos los tramos (tabla A0-A4). ¿Cambia cuando los golpes se aparcan (v16)? Salió de las cuatro preguntas al archivar la
+v11 (decisión del usuario, 28-12). Regla fijada antes de simular en ideas.json.
+
+**Prueba.** Simulador fijo (, A0 con MM_LATENCY=0.3 MM_MAX_HOLD=604800 MM_STOP_BP=4000 MM_SIZING=cap) con
+, en los tramos sep (01-08 a 30-09), on (01-10 a 30-11) y dic (01 a 25-12), contra la misma v16 (din_lat2).
+
+| tramo | v16 (12 pb) | v16 con 10 pb | t por días |
+|---|---|---|---|
+| sep | +17,60 $ · 797 oper. · 0,2 golpes | +23,85 $ · 1.299 oper. · 0,5 golpes | 4,19 → 4,72 |
+| on | +22,50 $ · 748 oper. · 1,0 golpes | +29,41 $ · 1.284 oper. · 3,0 golpes | 1,73 → 2,37 |
+| dic | +9,55 $ · 783 oper. · 1,0 golpes | +9,29 $ · 1.029 oper. · 3,0 golpes | 2,38 → 2,18 |
+
+Verificador ():
+
+
+
+**Antes de contar el resultado:**
+1. **¿Gana, empata o pierde?** Empata: gana en 2 de 3 tramos y en 9 de 12 fases (+7,23 $ en total), pero la diferencia cambia ±6,47 $
+   de un tramo a otro (t por tramos +0,64) y en diciembre pierde.
+2. **¿Sentido común?** Sí: más ocasiones con menos margen; con los golpes aparcados, el margen menor sigue cubriendo las comisiones
+   (10 pb = 2,5 veces las maker de ida y vuelta). Se comparan los mismos días, el mismo simulador y los mismos parámetros salvo el umbral.
+3. **¿Cuántos casos?** Miles de operaciones, pero la diferencia la deciden 24 operaciones con pérdida (20 solo en la variante): pocas.
+4. **Escéptico:** «más operaciones = más golpes; dos tramos buenos y uno malo no distinguen nada del azar». Por eso no es un «gana».
+5. **¿Qué haría falta?** Papel en vivo (v22) junto a la v16, mismas monedas y días; y el tramo de enero cuando haya historial.
+
+**Decisión:** a papel como **v22** (los empates van a papel, decisión del usuario del 27-12; así lo fijaba la regla). Revisión el 28-01-2027
+frente a la v16 (t por días, caída, capital). Tiene su propio escáner de 10 pb, que sigue al principal sin llamar más a OKX.

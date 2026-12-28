@@ -84,3 +84,21 @@ def test_director_has_no_real_module_for_spot():
     from edge_lab.director import real_executor
     assert real_executor("OKX Europe: contado (MiCA)") is None
     assert real_executor("OKX Europe: X-Perps (MiFID II)") == "OKX Europe"
+
+
+def test_v22_scanner_accepts_10bp_that_v16_rejects(tmp_path):
+    """v22 (mm-v16-spread-10): la v16 con su propio escáner de 10 pb, que sigue al principal sin llamar más a OKX."""
+    from edge_lab.strategies.market_maker_v2 import LowSpreadScanner, MarketMakerV16, MarketMakerV22
+    ledger = Ledger(tmp_path / "l.sqlite")
+    rest = FakeRest([{"inst": "A-USDT-SWAP", "bid": 100.0, "ask": 100.13, "vol_usd": 10e6}],
+                    {"A-USDT-SWAP": {"ct": 1.0, "tick": 0.01}})  # ≈ 11 pb por dentro
+    main = SpreadScanner(ledger)
+    asyncio.run(main.scan(rest, T0))
+    low = LowSpreadScanner(ledger)
+    assert main.selected == [] and low.follow(main, T0) == ["A-USDT-SWAP"]
+    assert low.KEY != main.KEY and ledger.kv_get(low.KEY)["scans"] == 1
+    mm = MarketMakerV22(ledger, MarketState(), low, 100.0, 0.0002, 0.0005)
+    base = MarketMakerV16.DEFAULT_CFG
+    assert mm.name == "market_maker_v22" and mm.cfg.min_inner_bp == 10.0
+    assert (mm.cfg.stop_bp, mm.cfg.max_hold_secs, mm.cfg.lot_cap_frac, mm.cfg.vol_widen_k) == \
+        (base.stop_bp, base.max_hold_secs, base.lot_cap_frac, base.vol_widen_k)
