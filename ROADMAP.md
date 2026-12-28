@@ -246,8 +246,8 @@ deriva nocturna y hora mágica, §96).
   no arranca bien, vuelve al commit anterior y avisa por Telegram; interruptor del usuario para pararlo. (2) Corre las simulaciones de
   una cola en el repositorio, con tope de memoria (2-3 GB), prioridad baja y 2 núcleos, y sube los resultados a la copia de seguridad:
   el bot y los otros servicios del VPS no lo notan. **Hecho (28-12): `deploy/agente.sh`, probado en una copia (despliegue, solo
-  documentación sin reiniciar, espera de 2 h, tests rotos, interruptor, trabajo de la cola y subida). Falta: el usuario lo instala una vez
-  con `deploy/setup_agente.sh`;** luego, pasar las simulaciones (y sus datos de historial) a la cola.
+  documentación sin reiniciar, espera de 2 h, tests rotos, interruptor, trabajo de la cola y subida). Instalado por el usuario el 28-12 a las 16:05 UTC
+  (topes de memoria con systemd de usuario: sí).** Falta: comprobar un trabajo real de la cola; luego, pasar las simulaciones (y sus datos de historial) a la cola.
 - **Recursos que gastamos sin usar (idea del usuario, 28-12):** medir cuánto CPU y memoria se lleva cada parte (estrategias paradas por
   su freno que siguen recibiendo datos, búferes de versiones que no los usan, grabaciones duplicadas) y proponer qué apagar. Claude.
 
