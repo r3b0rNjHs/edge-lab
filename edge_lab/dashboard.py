@@ -66,6 +66,16 @@ def run_steps(gen):
         return e.value
 
 
+# Estrategias paradas por su freno y sin nada abierto (28-12, «recursos que gastamos sin usar»): su bloque no cambia, así que se
+# rehace como mucho cada FROZEN_TTL en vez de cada 30 s. Eran 13 de las ~80 y ~0,012 s cada una por ciclo.
+FROZEN: dict[str, tuple[float, dict, dict]] = {}
+FROZEN_TTL = 600.0
+
+
+def _frozen(strat) -> bool:
+    return bool(getattr(strat, "halted", False)) and not strat.account.positions and not any(getattr(strat, "orders", {}).values())
+
+
 def build_state_iter(ledger: Ledger, market: MarketState, recorder: MarketRecorder | None, strategies: dict,
                      feed_mode: str, started_ts: float, extra: dict | None = None):
     """26-12-2026: el panel por pasos (un `yield` tras cada estrategia y tras limpiar cada una). Montarlo de una vez
@@ -90,8 +100,13 @@ def build_state_iter(ledger: Ledger, market: MarketState, recorder: MarketRecord
         "alerts_24h": ledger.alerts_since(now - 86400),
     }
     out.update(extra or {})
+    reused: dict[str, dict] = {}
     for name, strat in strategies.items():
         t_strat = time.perf_counter()
+        hit = FROZEN.get(name)
+        if _frozen(strat) and hit and now - hit[0] < FROZEN_TTL:
+            out["strategies"][name], reused[name] = hit[1], hit[2]
+            continue
         acc = strat.account
         prices = strat.prices()
         eq_series = ledger.equity_series(name)
@@ -195,7 +210,14 @@ def build_state_iter(ledger: Ledger, market: MarketState, recorder: MarketRecord
     cleaned = {}
     for name, block in out["strategies"].items():  # la limpieza también por partes: era 0,07 s de una vez
         t0 = time.perf_counter()
+        if name in reused:
+            cleaned[name] = reused[name]
+            continue
         cleaned[name] = _clean(block)
+        if _frozen(strategies[name]):
+            FROZEN[name] = (now, block, cleaned[name])
+        else:
+            FROZEN.pop(name, None)
         PHASE_TIMES["_clean"] = PHASE_TIMES.get("_clean", 0.0) + time.perf_counter() - t0
         yield
     t0 = time.perf_counter()

@@ -250,6 +250,10 @@ deriva nocturna y hora mágica, §96).
   (topes de memoria con systemd de usuario: sí).** Falta: comprobar un trabajo real de la cola; luego, pasar las simulaciones (y sus datos de historial) a la cola.
 - **Recursos que gastamos sin usar (idea del usuario, 28-12):** medir cuánto CPU y memoria se lleva cada parte (estrategias paradas por
   su freno que siguen recibiendo datos, búferes de versiones que no los usan, grabaciones duplicadas) y proponer qué apagar. Claude.
+  Medido el 28-12 (lectura): 13 micro paradas por su freno desde hace 1,5-14 días (v1-v3, v5-v11, v10_xp, v10_kr, v10_spot) y
+  s005. Cada una costaba ~0,012 s del panel cada 30 s y recorría sus monedas en cada paso del bucle. Hecho (28-12): sin nada abierto, su
+  bloque del panel se rehace cada 10 min (dashboard.FROZEN) y su paso del bucle no hace nada. Sin cambio en resultados (no pueden abrir).
+  Falta: medir con loop.panel cuánto bajó, y revisar el resto (grabaciones, cerebro) con memwatch.
 
 ## En marcha en el laboratorio (papel, 100 $ ficticios cada una)
 

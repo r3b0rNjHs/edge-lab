@@ -351,6 +351,11 @@ class MarketMakerV2:
         self.funding.check(now)
         if not self.halted:
             self._check_kill(now)
+        elif not self.account.positions and not any(self.orders.values()):
+            # parada por su freno y sin nada abierto (28-12): no puede abrir nada, así que no se recorren sus monedas
+            if self._dirty:
+                self._save()
+            return
         for inst in sorted(self.wanted()):
             q = self.state.quote(inst, max_age=self.cfg.max_quote_age, now=now)
             orders = self.orders.setdefault(inst, {})
