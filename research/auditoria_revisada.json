@@ -1,80 +1,455 @@
 {
  "_nota": "Revisiones de la auditoría nocturna. Cada entrada se aplica a los hallazgos de esa fecha de auditoría cuyo texto contiene «contiene» (sin distinguir mayúsculas). estado: arreglado · conocido · sin acción · a medir. Lo lee edge_lab/lab_view.py y lo muestra el panel.",
  "revisiones": [
-  {"auditoria": "2026-12-25", "contiene": "reinicios del laboratorio", "estado": "arreglado", "nota": "Lo hacían las actualizaciones automáticas de Ubuntu cada mañana a las 06:10, que reiniciaban PM2 a través de needrestart. PM2 ya queda fuera (aplicado el 25-12)."},
-  {"auditoria": "2026-12-25", "contiene": "errores en 24 h", "estado": "sin acción", "nota": "Es el aviso del freno de la v10 en Kraken: la cuenta cayó un 20 % y el freno la detuvo, que es para lo que está."},
-  {"auditoria": "2026-12-25", "contiene": "parada por su freno", "estado": "sin acción", "nota": "El freno funcionó. La versión está detenida hasta su revisión."},
-  {"auditoria": "2026-12-25", "contiene": "varias posiciones abiertas en la misma moneda", "estado": "conocido", "nota": "Se abrieron el 22-12, antes del arreglo de una posición por moneda, y cerraron por plazo el 25-12. No es un fallo nuevo."},
-  {"auditoria": "2026-12-25", "contiene": "suceso_s005: pierde", "estado": "conocido", "nota": "s005 está parada por su freno desde el 22-12, así que no abre nada. Sigue en papel hasta su revisión del 17-02 (decisión del usuario)."},
-  {"auditoria": "2026-12-25", "contiene": "taker-stop, con solo", "estado": "conocido", "nota": "Es el problema central de las microtransacciones: el ~3 % de operaciones que acaban en stop se come la ganancia. Medido en §97, §103 y §104; la v13 en papel lo comprueba hacia delante hasta el 23-01."},
-  {"auditoria": "2026-12-25", "contiene": "duración = 30 min-4 h", "estado": "conocido", "nota": "Es el mismo problema visto por la duración: las posiciones largas son las que acaban en stop. La salida no es la palanca (§97); la entrada sí."},
-  {"auditoria": "2026-12-25", "contiene": "CRML-USDT-SWAP", "estado": "conocido", "nota": "Cuatro golpes en 45 min en tres versiones, todos cortos durante una subida. Justo después, CRML dio decenas de operaciones buenas: una pausa habría salido peor (§107)."},
-  {"auditoria": "2026-12-25", "contiene": "XPERP", "estado": "conocido", "nota": "Stops de la v10 en OKX Europe (BTW, HOME, ZIL). Las pausas de 24 h no se quedan cortas en esta versión (§107)."},
-  {"auditoria": "2026-12-25", "contiene": "CYPH-USDT-SWAP", "estado": "conocido", "nota": "Stop de la v4; es el mismo patrón de golpes (§104)."},
-  {"auditoria": "2026-12-25", "contiene": "HL:INIT -", "estado": "a medir", "nota": "Dos stops de la v13 en Hyperliquid con INIT bajo aviso en Corea. Va a la medida de avisos de Corea del 13-01 (vigilante a117)."},
-  {"auditoria": "2026-12-25", "contiene": "moneda = HL:INIT", "estado": "a medir", "nota": "Lo mismo: medida de avisos de Corea del 13-01."},
-  {"auditoria": "2026-12-25", "contiene": "en 🔥 Funding extremo", "estado": "conocido", "nota": "Funding extremo sigue hasta el 17-02 (decisión del usuario); se cuenta por días y por rachas de la misma moneda."},
-  {"auditoria": "2026-12-25", "contiene": "en suceso_s006", "estado": "conocido", "nota": "Cierre por plazo de una de las posiciones dobles del 22-12; revisión de s006 el 17-02."},
-  {"auditoria": "2026-12-25", "contiene": "UP-USDT-SWAP -31", "estado": "conocido", "nota": "Es una sola operación, contada dos veces porque s017 es s015 con filtro. En sus revisiones cuenta como un solo suceso."},
-  {"auditoria": "2026-12-25", "contiene": "pierde en total pero gana con", "estado": "sin acción", "nota": "Grupos pequeños de una moneda o una hora: mirando tantas combinaciones siempre sale alguno bueno por casualidad. No se usa sin una regla fijada antes de mirar."},
-  {"auditoria": "2026-12-25", "contiene": "lo perdido se concentra en", "estado": "sin acción", "nota": "Concentración en una moneda u hora con pocas operaciones: se mira, pero no se cambia nada sin una regla fijada antes."},
-  {"auditoria": "2026-12-25", "contiene": "en los últimos 7 días gana", "estado": "sin acción", "nota": "Pierde menos, pero sigue en negativo."},
-  {"auditoria": "2026-12-25", "contiene": "Cerebro a la sombra", "estado": "conocido", "nota": "Evita la mayoría de las pérdidas grandes, pero se lleva por delante el 68 % de las ganadoras, y la v4 seguiría en negativo. Revisión del cerebro el 06-01."},
-  {"auditoria": "2026-12-26", "contiene": "taker-stop, con solo", "estado": "conocido", "nota": "Es la cola de siempre: el ~3 % de operaciones que acaban en stop se come la ganancia (§97, §103, §104). Desde hoy hay un candidato: esperar hasta 24 h con el stop al 20 % (§116 y §117); le falta la prueba única con octubre y noviembre."},
-  {"auditoria": "2026-12-26", "contiene": "duración = 30 min-4 h, con solo", "estado": "conocido", "nota": "Es el mismo problema visto por la duración. En la v13 simulada, casi toda la pérdida son derivas lentas en contra (§112); esperar más las reduce (§115 y §116)."},
-  {"auditoria": "2026-12-26", "contiene": "BTW-USDT-SWAP -18.73%", "estado": "conocido", "nota": "Una de las posiciones de s006 abiertas el 22-12, que cerró por plazo el 25-12. En la misma tanda, INIT ganó un 70 %. Revisión de s006 el 17-02 (decisión del usuario)."},
-  {"auditoria": "2026-12-26", "contiene": "BTW-USD_UM_XPERP", "estado": "conocido", "nota": "Otro stop de BTW en la v10 de OKX Europe. Ya medido: las pausas de 24 h no se quedan cortas en esta versión (§107)."},
-  {"auditoria": "2026-12-26", "contiene": "EDEN-USDT-SWAP -6.54%", "estado": "conocido", "nota": "Segunda posición de s006 en EDEN, abierta el 22-12 y cerrada por plazo el 25-12. Revisión el 17-02."},
-  {"auditoria": "2026-12-26", "contiene": "HOME-USD_UM_XPERP", "estado": "conocido", "nota": "Tercer stop de HOME en cuatro días en la v10 de OKX Europe. Incluido en la medida de las pausas (§107)."},
-  {"auditoria": "2026-12-26", "contiene": "UP-USDT-SWAP -10.09%", "estado": "conocido", "nota": "Segundo stop de la v13 desde que salió (el otro, CRML el 24-12): es el stop del 10 % durante un desplome. Con pérdidas así cuenta su examen del 23-01."},
-  {"auditoria": "2026-12-26", "contiene": "suceso_s005: pierde", "estado": "conocido", "nota": "s005 está parada por su freno desde el 22-12, así que no abre nada. Sigue en papel hasta su revisión del 17-02 (decisión del usuario)."},
-  {"auditoria": "2026-12-26", "contiene": "v10 en Kraken: lo perdido se concentra", "estado": "conocido", "nota": "Son las posiciones que se cierran al agotar el tiempo máximo: la misma deriva lenta de §112. La versión está parada por su freno; revisión el 18-01."},
-  {"auditoria": "2026-12-26", "contiene": "contado (OKX Europe): lo perdido se concentra", "estado": "conocido", "nota": "Lo mismo en el contado: cierres por tiempo tras una deriva lenta (§112). Parada por su freno; revisión el 18-01."},
-  {"auditoria": "2026-12-26", "contiene": "moneda = HL:INIT", "estado": "a medir", "nota": "Los dos stops de INIT del 24-12, bajo aviso en Corea. Va a la medida de avisos de Corea del 13-01 (vigilante a117)."},
-  {"auditoria": "2026-12-26", "contiene": "v7: lo perdido se concentra", "estado": "sin acción", "nota": "La v7 está parada por su freno desde el 19-12, así que no hay operaciones nuevas. JELLYJELLY fue el desplome de esos días."},
-  {"auditoria": "2026-12-26", "contiene": "Rejilla: en los últimos 7 días", "estado": "sin acción", "nota": "Gana casi lo mismo que antes (12 casos). La Rejilla solo cierra ganando: lo que vale es su cuenta total, en la revisión del 12-02."},
-  {"auditoria": "2026-12-26", "contiene": "contado (OKX Europe): en los últimos 7 días", "estado": "conocido", "nota": "No opera desde el 21-12 porque saltó su freno: los 7 días recogen solo la caída que lo hizo saltar."},
-  {"auditoria": "2026-12-26", "contiene": "v7: en los últimos 7 días", "estado": "conocido", "nota": "No opera desde el 19-12 porque saltó su freno: los 7 días recogen solo la caída que lo hizo saltar."},
-  {"auditoria": "2026-12-26", "contiene": "internacional: en los últimos 7 días", "estado": "sin acción", "nota": "Mejora con 16 casos: es pronto. Revisión el 10-03."},
-  {"auditoria": "2026-12-26", "contiene": "pierde en total pero gana con", "estado": "sin acción", "nota": "Grupos de una moneda, una hora o un lado: mirando tantas combinaciones siempre sale alguno bueno por casualidad. No se usa sin una regla fijada antes de mirar."},
-  {"auditoria": "2026-12-26", "contiene": "Cerebro a la sombra", "estado": "conocido", "nota": "Evita 113 de 162 pérdidas grandes, pero se lleva por delante el 64 % de las ganadoras, y la v4 seguiría en negativo. Revisión del cerebro el 06-01."},
-  {"auditoria": "2026-12-27", "contiene": "errores en 24 h", "estado": "sin acción", "nota": "Es el aviso del freno de la v10 en OKX Europe: la cuenta cayó un 20 % y el freno la paró, que es para lo que está."},
-  {"auditoria": "2026-12-27", "contiene": "taker-stop, con solo", "estado": "conocido", "nota": "Es la cola de siempre: el ~3 % de operaciones que acaban en stop se come la ganancia (§97, §103, §104). Lo comprueban en papel la v14, la v15 y la v16 (§121, §134, §135)."},
-  {"auditoria": "2026-12-27", "contiene": "duración = 30 min-4 h, con solo", "estado": "conocido", "nota": "El mismo problema visto por la duración: casi toda la pérdida son derivas lentas en contra (§112). Es lo que prueban la v14, la v15 y la v16."},
-  {"auditoria": "2026-12-27", "contiene": "BTW-USD_UM_XPERP", "estado": "conocido", "nota": "Stop de una compra de la v10 de OKX Europe durante un desplome del 17 % en dos minutos (vigilante a141). BTW lleva 13 stops en esta versión, que ya está parada por su freno."},
-  {"auditoria": "2026-12-27", "contiene": "HL:INIT -10.15%", "estado": "a medir", "nota": "Tercer stop de INIT en la v13 de Hyperliquid (24, 25 y 26-12); este fue una compra y los dos primeros, cortos. Va a la medida de avisos de Corea del 13-01 (ROADMAP, a085 y a117)."},
-  {"auditoria": "2026-12-27", "contiene": "HOME-USD_UM_XPERP", "estado": "conocido", "nota": "Cuarto golpe de HOME en cinco días en la v10 de OKX Europe (vigilante a140). HOME y BTW explican unas tres cuartas partes de lo que perdió la cuenta."},
-  {"auditoria": "2026-12-27", "contiene": "STRN-USDT-SWAP -10.26%", "estado": "conocido", "nota": "Stop de la v4 en un desplome del 13 % en 15 minutos. Ya está apuntado para comparar la v12 y la v13 (ROADMAP, a138)."},
-  {"auditoria": "2026-12-27", "contiene": "WLFI-USDT-SWAP -7.95%", "estado": "conocido", "nota": "Una de las siete primeras operaciones de s014, cerrada por plazo. En la misma tanda, INIT ganó un 81 %. Revisión el 17-02 (decisión del usuario)."},
-  {"auditoria": "2026-12-27", "contiene": "reinicios del laboratorio", "estado": "conocido", "nota": "Los nueve caen cerca de cambios del código subidos el 26 y el 27-12 (v14, atascos, lectura, v15 y v16): parecen despliegues. No hay ninguno a las 06:10."},
-  {"auditoria": "2026-12-27", "contiene": "suceso_s005: pierde", "estado": "conocido", "nota": "s005 está parada por su freno desde el 22-12, así que no abre nada. Sigue en papel hasta su revisión del 17-02 (decisión del usuario)."},
-  {"auditoria": "2026-12-27", "contiene": "parada por su freno", "estado": "sin acción", "nota": "El freno funcionó el 27-12 a las 03:34 UTC. Las cuentas están en el ROADMAP (a146), con lo que tiene que decidir el usuario."},
-  {"auditoria": "2026-12-27", "contiene": "v10 en Kraken: lo perdido se concentra", "estado": "conocido", "nota": "Son las posiciones que se cierran al agotar el tiempo máximo: la deriva lenta de §112. Parada por su freno; revisión el 18-01."},
-  {"auditoria": "2026-12-27", "contiene": "contado (OKX Europe): lo perdido se concentra", "estado": "conocido", "nota": "Lo mismo en el contado: cierres por tiempo tras una deriva lenta (§112). Parada por su freno; revisión el 18-01."},
-  {"auditoria": "2026-12-27", "contiene": "moneda = HL:INIT (76%", "estado": "a medir", "nota": "Los tres stops de INIT del 24, 25 y 26-12. Va a la medida de avisos de Corea del 13-01 (vigilante a117)."},
-  {"auditoria": "2026-12-27", "contiene": "v7: lo perdido se concentra", "estado": "sin acción", "nota": "La v7 está parada por su freno desde el 19-12, así que no hay operaciones nuevas. JELLYJELLY fue el desplome de esos días."},
-  {"auditoria": "2026-12-27", "contiene": "Rejilla: en los últimos 7 días", "estado": "sin acción", "nota": "Gana casi lo mismo que antes (11 casos). La Rejilla solo cierra ganando: lo que vale es su cuenta total, en la revisión del 12-02."},
-  {"auditoria": "2026-12-27", "contiene": "Hora mágica: en los últimos 7 días", "estado": "sin acción", "nota": "Mejora con 14 casos, pero la cuenta sigue en −0,94 %: es pronto. Revisión el 23-01."},
-  {"auditoria": "2026-12-27", "contiene": "internacional: en los últimos 7 días", "estado": "sin acción", "nota": "Mejora con 16 casos: es pronto. Revisión el 10-03."},
-  {"auditoria": "2026-12-27", "contiene": "pierde en total pero gana con", "estado": "sin acción", "nota": "Grupos de una moneda, una hora o un lado: mirando tantas combinaciones siempre sale alguno bueno por casualidad. No se usa sin una regla fijada antes de mirar."},
-  {"auditoria": "2026-12-27", "contiene": "Cerebro a la sombra", "estado": "conocido", "nota": "Evita 94 de 139 pérdidas grandes, pero se lleva por delante el 63 % de las ganadoras, y la v4 seguiría en negativo. Revisión del cerebro el 06-01."},
-  {"auditoria": "2026-12-28", "contiene": "taker-stop, con solo", "estado": "conocido", "nota": "Es la cola de siempre: el ~3 % de operaciones que acaban en stop se come la ganancia (§97, §103, §104). Lo atacan en papel de la v14 a la v19, pero en OKX todavía no han hecho ninguna operación."},
-  {"auditoria": "2026-12-28", "contiene": "duración = 30 min-4 h, con solo", "estado": "conocido", "nota": "El mismo problema visto por la duración: casi toda la pérdida son derivas lentas en contra (§112). Es lo que prueban de la v14 a la v19."},
-  {"auditoria": "2026-12-28", "contiene": "GALA-USDT-SWAP -11", "estado": "conocido", "nota": "Funding extremo sigue hasta el 17-02 (decisión del usuario); se cuenta por días y por rachas de la misma moneda."},
-  {"auditoria": "2026-12-28", "contiene": "HL:INIT -10.40%", "estado": "a medir", "nota": "Cuarto stop de INIT en la v13 de Hyperliquid (24, 25, 26 y 27-12; vigilante a154). Va a la medida de avisos de Corea del 13-01, con la pregunta de si el freno de la v12 lo habría evitado."},
-  {"auditoria": "2026-12-28", "contiene": "O-USDT-SWAP -15.97%", "estado": "conocido", "nota": "Funding extremo sigue hasta el 17-02 (decisión del usuario). Es la segunda pérdida grande seguida en O (la anterior, −36 % el 24-12): cuenta como una sola racha."},
-  {"auditoria": "2026-12-28", "contiene": "ZIL-USDT-SWAP -18.87%", "estado": "conocido", "nota": "Cierre por plazo de s014 en ZIL. Funding extremo abrió la misma compra casi a la vez, así que las dos pérdidas son un solo suceso. Revisión el 17-02 (decisión del usuario)."},
-  {"auditoria": "2026-12-28", "contiene": "ZIL-USDT-SWAP -18.40%", "estado": "conocido", "nota": "La misma compra de ZIL que s014, abierta un minuto después: es un solo suceso contado dos veces. Revisión el 17-02 (decisión del usuario)."},
-  {"auditoria": "2026-12-28", "contiene": "reinicios del laboratorio", "estado": "conocido", "nota": "Los cuatro arrancan con un commit nuevo cada uno (21:08, 23:38, 00:14 y 02:05 UTC): son despliegues, entre ellos los de la v17, la v18 y la v19."},
-  {"auditoria": "2026-12-28", "contiene": "suceso_s005: pierde", "estado": "conocido", "nota": "s005 está parada por su freno desde el 22-12, así que no abre nada. Sigue en papel hasta su revisión del 17-02 (decisión del usuario)."},
-  {"auditoria": "2026-12-28", "contiene": "v10 en Kraken: lo perdido se concentra", "estado": "conocido", "nota": "Son las posiciones que se cierran al agotar el tiempo máximo: la deriva lenta de §112. Parada por su freno; revisión el 18-01."},
-  {"auditoria": "2026-12-28", "contiene": "contado (OKX Europe): lo perdido se concentra", "estado": "conocido", "nota": "Lo mismo en el contado: cierres por tiempo tras una deriva lenta (§112). Parada por su freno; revisión el 18-01."},
-  {"auditoria": "2026-12-28", "contiene": "moneda = HL:INIT (76%", "estado": "a medir", "nota": "Los cuatro stops de INIT del 24 al 27-12. Va a la medida de avisos de Corea del 13-01 (vigilante a117 y a154)."},
-  {"auditoria": "2026-12-28", "contiene": "v7: lo perdido se concentra", "estado": "sin acción", "nota": "La v7 está parada por su freno desde el 19-12, así que no hay operaciones nuevas. JELLYJELLY fue el desplome de esos días."},
-  {"auditoria": "2026-12-28", "contiene": "suceso_s014: lo perdido se concentra", "estado": "sin acción", "nota": "Son 10 operaciones y una sola (ZIL) es casi todo lo perdido: muy pocos casos. Revisión el 17-02."},
-  {"auditoria": "2026-12-28", "contiene": "Rejilla: en los últimos 7 días", "estado": "sin acción", "nota": "Gana casi lo mismo que antes (11 casos). La Rejilla solo cierra ganando: lo que vale es su cuenta total, en la revisión del 12-02."},
-  {"auditoria": "2026-12-28", "contiene": "Hora mágica: en los últimos 7 días", "estado": "sin acción", "nota": "Mejora con 14 casos, pero la cuenta sigue en −1,26 %: es pronto. Revisión el 23-01."},
-  {"auditoria": "2026-12-28", "contiene": "pierde en total pero gana con", "estado": "sin acción", "nota": "Grupos de una moneda, una hora o un lado: mirando tantas combinaciones siempre sale alguno bueno por casualidad. No se usa sin una regla fijada antes de mirar."},
-  {"auditoria": "2026-12-28", "contiene": "Cerebro a la sombra", "estado": "conocido", "nota": "Evita 91 de 136 pérdidas grandes, pero se lleva por delante el 62 % de las ganadoras, y la v4 seguiría en negativo. Revisión del cerebro el 06-01."}
+  {
+   "auditoria": "2026-12-25",
+   "contiene": "reinicios del laboratorio",
+   "estado": "arreglado",
+   "nota": "Lo hacían las actualizaciones automáticas de Ubuntu cada mañana a las 06:10, que reiniciaban PM2 a través de needrestart. PM2 ya queda fuera (aplicado el 25-12)."
+  },
+  {
+   "auditoria": "2026-12-25",
+   "contiene": "errores en 24 h",
+   "estado": "sin acción",
+   "nota": "Es el aviso del freno de la v10 en Kraken: la cuenta cayó un 20 % y el freno la detuvo, que es para lo que está."
+  },
+  {
+   "auditoria": "2026-12-25",
+   "contiene": "parada por su freno",
+   "estado": "sin acción",
+   "nota": "El freno funcionó. La versión está detenida hasta su revisión."
+  },
+  {
+   "auditoria": "2026-12-25",
+   "contiene": "varias posiciones abiertas en la misma moneda",
+   "estado": "conocido",
+   "nota": "Se abrieron el 22-12, antes del arreglo de una posición por moneda, y cerraron por plazo el 25-12. No es un fallo nuevo."
+  },
+  {
+   "auditoria": "2026-12-25",
+   "contiene": "suceso_s005: pierde",
+   "estado": "conocido",
+   "nota": "s005 está parada por su freno desde el 22-12, así que no abre nada. Sigue en papel hasta su revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-25",
+   "contiene": "taker-stop, con solo",
+   "estado": "conocido",
+   "nota": "Es el problema central de las microtransacciones: el ~3 % de operaciones que acaban en stop se come la ganancia. Medido en §97, §103 y §104; la v13 en papel lo comprueba hacia delante hasta el 23-01."
+  },
+  {
+   "auditoria": "2026-12-25",
+   "contiene": "duración = 30 min-4 h",
+   "estado": "conocido",
+   "nota": "Es el mismo problema visto por la duración: las posiciones largas son las que acaban en stop. La salida no es la palanca (§97); la entrada sí."
+  },
+  {
+   "auditoria": "2026-12-25",
+   "contiene": "CRML-USDT-SWAP",
+   "estado": "conocido",
+   "nota": "Cuatro golpes en 45 min en tres versiones, todos cortos durante una subida. Justo después, CRML dio decenas de operaciones buenas: una pausa habría salido peor (§107)."
+  },
+  {
+   "auditoria": "2026-12-25",
+   "contiene": "XPERP",
+   "estado": "conocido",
+   "nota": "Stops de la v10 en OKX Europe (BTW, HOME, ZIL). Las pausas de 24 h no se quedan cortas en esta versión (§107)."
+  },
+  {
+   "auditoria": "2026-12-25",
+   "contiene": "CYPH-USDT-SWAP",
+   "estado": "conocido",
+   "nota": "Stop de la v4; es el mismo patrón de golpes (§104)."
+  },
+  {
+   "auditoria": "2026-12-25",
+   "contiene": "HL:INIT -",
+   "estado": "a medir",
+   "nota": "Dos stops de la v13 en Hyperliquid con INIT bajo aviso en Corea. Va a la medida de avisos de Corea del 13-01 (vigilante a117)."
+  },
+  {
+   "auditoria": "2026-12-25",
+   "contiene": "moneda = HL:INIT",
+   "estado": "a medir",
+   "nota": "Lo mismo: medida de avisos de Corea del 13-01."
+  },
+  {
+   "auditoria": "2026-12-25",
+   "contiene": "en 🔥 Funding extremo",
+   "estado": "conocido",
+   "nota": "Funding extremo sigue hasta el 17-02 (decisión del usuario); se cuenta por días y por rachas de la misma moneda."
+  },
+  {
+   "auditoria": "2026-12-25",
+   "contiene": "en suceso_s006",
+   "estado": "conocido",
+   "nota": "Cierre por plazo de una de las posiciones dobles del 22-12; revisión de s006 el 17-02."
+  },
+  {
+   "auditoria": "2026-12-25",
+   "contiene": "UP-USDT-SWAP -31",
+   "estado": "conocido",
+   "nota": "Es una sola operación, contada dos veces porque s017 es s015 con filtro. En sus revisiones cuenta como un solo suceso."
+  },
+  {
+   "auditoria": "2026-12-25",
+   "contiene": "pierde en total pero gana con",
+   "estado": "sin acción",
+   "nota": "Grupos pequeños de una moneda o una hora: mirando tantas combinaciones siempre sale alguno bueno por casualidad. No se usa sin una regla fijada antes de mirar."
+  },
+  {
+   "auditoria": "2026-12-25",
+   "contiene": "lo perdido se concentra en",
+   "estado": "sin acción",
+   "nota": "Concentración en una moneda u hora con pocas operaciones: se mira, pero no se cambia nada sin una regla fijada antes."
+  },
+  {
+   "auditoria": "2026-12-25",
+   "contiene": "en los últimos 7 días gana",
+   "estado": "sin acción",
+   "nota": "Pierde menos, pero sigue en negativo."
+  },
+  {
+   "auditoria": "2026-12-25",
+   "contiene": "Cerebro a la sombra",
+   "estado": "conocido",
+   "nota": "Evita la mayoría de las pérdidas grandes, pero se lleva por delante el 68 % de las ganadoras, y la v4 seguiría en negativo. Revisión del cerebro el 06-01."
+  },
+  {
+   "auditoria": "2026-12-26",
+   "contiene": "taker-stop, con solo",
+   "estado": "conocido",
+   "nota": "Es la cola de siempre: el ~3 % de operaciones que acaban en stop se come la ganancia (§97, §103, §104). Desde hoy hay un candidato: esperar hasta 24 h con el stop al 20 % (§116 y §117); le falta la prueba única con octubre y noviembre."
+  },
+  {
+   "auditoria": "2026-12-26",
+   "contiene": "duración = 30 min-4 h, con solo",
+   "estado": "conocido",
+   "nota": "Es el mismo problema visto por la duración. En la v13 simulada, casi toda la pérdida son derivas lentas en contra (§112); esperar más las reduce (§115 y §116)."
+  },
+  {
+   "auditoria": "2026-12-26",
+   "contiene": "BTW-USDT-SWAP -18.73%",
+   "estado": "conocido",
+   "nota": "Una de las posiciones de s006 abiertas el 22-12, que cerró por plazo el 25-12. En la misma tanda, INIT ganó un 70 %. Revisión de s006 el 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-26",
+   "contiene": "BTW-USD_UM_XPERP",
+   "estado": "conocido",
+   "nota": "Otro stop de BTW en la v10 de OKX Europe. Ya medido: las pausas de 24 h no se quedan cortas en esta versión (§107)."
+  },
+  {
+   "auditoria": "2026-12-26",
+   "contiene": "EDEN-USDT-SWAP -6.54%",
+   "estado": "conocido",
+   "nota": "Segunda posición de s006 en EDEN, abierta el 22-12 y cerrada por plazo el 25-12. Revisión el 17-02."
+  },
+  {
+   "auditoria": "2026-12-26",
+   "contiene": "HOME-USD_UM_XPERP",
+   "estado": "conocido",
+   "nota": "Tercer stop de HOME en cuatro días en la v10 de OKX Europe. Incluido en la medida de las pausas (§107)."
+  },
+  {
+   "auditoria": "2026-12-26",
+   "contiene": "UP-USDT-SWAP -10.09%",
+   "estado": "conocido",
+   "nota": "Segundo stop de la v13 desde que salió (el otro, CRML el 24-12): es el stop del 10 % durante un desplome. Con pérdidas así cuenta su examen del 23-01."
+  },
+  {
+   "auditoria": "2026-12-26",
+   "contiene": "suceso_s005: pierde",
+   "estado": "conocido",
+   "nota": "s005 está parada por su freno desde el 22-12, así que no abre nada. Sigue en papel hasta su revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-26",
+   "contiene": "v10 en Kraken: lo perdido se concentra",
+   "estado": "conocido",
+   "nota": "Son las posiciones que se cierran al agotar el tiempo máximo: la misma deriva lenta de §112. La versión está parada por su freno; revisión el 18-01."
+  },
+  {
+   "auditoria": "2026-12-26",
+   "contiene": "contado (OKX Europe): lo perdido se concentra",
+   "estado": "conocido",
+   "nota": "Lo mismo en el contado: cierres por tiempo tras una deriva lenta (§112). Parada por su freno; revisión el 18-01."
+  },
+  {
+   "auditoria": "2026-12-26",
+   "contiene": "moneda = HL:INIT",
+   "estado": "a medir",
+   "nota": "Los dos stops de INIT del 24-12, bajo aviso en Corea. Va a la medida de avisos de Corea del 13-01 (vigilante a117)."
+  },
+  {
+   "auditoria": "2026-12-26",
+   "contiene": "v7: lo perdido se concentra",
+   "estado": "sin acción",
+   "nota": "La v7 está parada por su freno desde el 19-12, así que no hay operaciones nuevas. JELLYJELLY fue el desplome de esos días."
+  },
+  {
+   "auditoria": "2026-12-26",
+   "contiene": "Rejilla: en los últimos 7 días",
+   "estado": "sin acción",
+   "nota": "Gana casi lo mismo que antes (12 casos). La Rejilla solo cierra ganando: lo que vale es su cuenta total, en la revisión del 12-02."
+  },
+  {
+   "auditoria": "2026-12-26",
+   "contiene": "contado (OKX Europe): en los últimos 7 días",
+   "estado": "conocido",
+   "nota": "No opera desde el 21-12 porque saltó su freno: los 7 días recogen solo la caída que lo hizo saltar."
+  },
+  {
+   "auditoria": "2026-12-26",
+   "contiene": "v7: en los últimos 7 días",
+   "estado": "conocido",
+   "nota": "No opera desde el 19-12 porque saltó su freno: los 7 días recogen solo la caída que lo hizo saltar."
+  },
+  {
+   "auditoria": "2026-12-26",
+   "contiene": "internacional: en los últimos 7 días",
+   "estado": "sin acción",
+   "nota": "Mejora con 16 casos: es pronto. Revisión el 10-03."
+  },
+  {
+   "auditoria": "2026-12-26",
+   "contiene": "pierde en total pero gana con",
+   "estado": "sin acción",
+   "nota": "Grupos de una moneda, una hora o un lado: mirando tantas combinaciones siempre sale alguno bueno por casualidad. No se usa sin una regla fijada antes de mirar."
+  },
+  {
+   "auditoria": "2026-12-26",
+   "contiene": "Cerebro a la sombra",
+   "estado": "conocido",
+   "nota": "Evita 113 de 162 pérdidas grandes, pero se lleva por delante el 64 % de las ganadoras, y la v4 seguiría en negativo. Revisión del cerebro el 06-01."
+  },
+  {
+   "auditoria": "2026-12-27",
+   "contiene": "errores en 24 h",
+   "estado": "sin acción",
+   "nota": "Es el aviso del freno de la v10 en OKX Europe: la cuenta cayó un 20 % y el freno la paró, que es para lo que está."
+  },
+  {
+   "auditoria": "2026-12-27",
+   "contiene": "taker-stop, con solo",
+   "estado": "conocido",
+   "nota": "Es la cola de siempre: el ~3 % de operaciones que acaban en stop se come la ganancia (§97, §103, §104). Lo comprueban en papel la v14, la v15 y la v16 (§121, §134, §135)."
+  },
+  {
+   "auditoria": "2026-12-27",
+   "contiene": "duración = 30 min-4 h, con solo",
+   "estado": "conocido",
+   "nota": "El mismo problema visto por la duración: casi toda la pérdida son derivas lentas en contra (§112). Es lo que prueban la v14, la v15 y la v16."
+  },
+  {
+   "auditoria": "2026-12-27",
+   "contiene": "BTW-USD_UM_XPERP",
+   "estado": "conocido",
+   "nota": "Stop de una compra de la v10 de OKX Europe durante un desplome del 17 % en dos minutos (vigilante a141). BTW lleva 13 stops en esta versión, que ya está parada por su freno."
+  },
+  {
+   "auditoria": "2026-12-27",
+   "contiene": "HL:INIT -10.15%",
+   "estado": "a medir",
+   "nota": "Tercer stop de INIT en la v13 de Hyperliquid (24, 25 y 26-12); este fue una compra y los dos primeros, cortos. Va a la medida de avisos de Corea del 13-01 (ROADMAP, a085 y a117)."
+  },
+  {
+   "auditoria": "2026-12-27",
+   "contiene": "HOME-USD_UM_XPERP",
+   "estado": "conocido",
+   "nota": "Cuarto golpe de HOME en cinco días en la v10 de OKX Europe (vigilante a140). HOME y BTW explican unas tres cuartas partes de lo que perdió la cuenta."
+  },
+  {
+   "auditoria": "2026-12-27",
+   "contiene": "STRN-USDT-SWAP -10.26%",
+   "estado": "conocido",
+   "nota": "Stop de la v4 en un desplome del 13 % en 15 minutos. Ya está apuntado para comparar la v12 y la v13 (ROADMAP, a138)."
+  },
+  {
+   "auditoria": "2026-12-27",
+   "contiene": "WLFI-USDT-SWAP -7.95%",
+   "estado": "conocido",
+   "nota": "Una de las siete primeras operaciones de s014, cerrada por plazo. En la misma tanda, INIT ganó un 81 %. Revisión el 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-27",
+   "contiene": "reinicios del laboratorio",
+   "estado": "conocido",
+   "nota": "Los nueve caen cerca de cambios del código subidos el 26 y el 27-12 (v14, atascos, lectura, v15 y v16): parecen despliegues. No hay ninguno a las 06:10."
+  },
+  {
+   "auditoria": "2026-12-27",
+   "contiene": "suceso_s005: pierde",
+   "estado": "conocido",
+   "nota": "s005 está parada por su freno desde el 22-12, así que no abre nada. Sigue en papel hasta su revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-27",
+   "contiene": "parada por su freno",
+   "estado": "sin acción",
+   "nota": "El freno funcionó el 27-12 a las 03:34 UTC. Las cuentas están en el ROADMAP (a146), con lo que tiene que decidir el usuario."
+  },
+  {
+   "auditoria": "2026-12-27",
+   "contiene": "v10 en Kraken: lo perdido se concentra",
+   "estado": "conocido",
+   "nota": "Son las posiciones que se cierran al agotar el tiempo máximo: la deriva lenta de §112. Parada por su freno; revisión el 18-01."
+  },
+  {
+   "auditoria": "2026-12-27",
+   "contiene": "contado (OKX Europe): lo perdido se concentra",
+   "estado": "conocido",
+   "nota": "Lo mismo en el contado: cierres por tiempo tras una deriva lenta (§112). Parada por su freno; revisión el 18-01."
+  },
+  {
+   "auditoria": "2026-12-27",
+   "contiene": "moneda = HL:INIT (76%",
+   "estado": "a medir",
+   "nota": "Los tres stops de INIT del 24, 25 y 26-12. Va a la medida de avisos de Corea del 13-01 (vigilante a117)."
+  },
+  {
+   "auditoria": "2026-12-27",
+   "contiene": "v7: lo perdido se concentra",
+   "estado": "sin acción",
+   "nota": "La v7 está parada por su freno desde el 19-12, así que no hay operaciones nuevas. JELLYJELLY fue el desplome de esos días."
+  },
+  {
+   "auditoria": "2026-12-27",
+   "contiene": "Rejilla: en los últimos 7 días",
+   "estado": "sin acción",
+   "nota": "Gana casi lo mismo que antes (11 casos). La Rejilla solo cierra ganando: lo que vale es su cuenta total, en la revisión del 12-02."
+  },
+  {
+   "auditoria": "2026-12-27",
+   "contiene": "Hora mágica: en los últimos 7 días",
+   "estado": "sin acción",
+   "nota": "Mejora con 14 casos, pero la cuenta sigue en −0,94 %: es pronto. Revisión el 23-01."
+  },
+  {
+   "auditoria": "2026-12-27",
+   "contiene": "internacional: en los últimos 7 días",
+   "estado": "sin acción",
+   "nota": "Mejora con 16 casos: es pronto. Revisión el 10-03."
+  },
+  {
+   "auditoria": "2026-12-27",
+   "contiene": "pierde en total pero gana con",
+   "estado": "sin acción",
+   "nota": "Grupos de una moneda, una hora o un lado: mirando tantas combinaciones siempre sale alguno bueno por casualidad. No se usa sin una regla fijada antes de mirar."
+  },
+  {
+   "auditoria": "2026-12-27",
+   "contiene": "Cerebro a la sombra",
+   "estado": "conocido",
+   "nota": "Evita 94 de 139 pérdidas grandes, pero se lleva por delante el 63 % de las ganadoras, y la v4 seguiría en negativo. Revisión del cerebro el 06-01."
+  },
+  {
+   "auditoria": "2026-12-28",
+   "contiene": "taker-stop, con solo",
+   "estado": "conocido",
+   "nota": "Es la cola de siempre: el ~3 % de operaciones que acaban en stop se come la ganancia (§97, §103, §104). Lo atacan en papel de la v14 a la v21, que ya operan en OKX (20 operaciones cerradas cada una hasta el 28-12 a las 08:09; comprobado por Claude, la copia de las 04:20 aún no las tenía)."
+  },
+  {
+   "auditoria": "2026-12-28",
+   "contiene": "duración = 30 min-4 h, con solo",
+   "estado": "conocido",
+   "nota": "El mismo problema visto por la duración: casi toda la pérdida son derivas lentas en contra (§112). Es lo que prueban de la v14 a la v19."
+  },
+  {
+   "auditoria": "2026-12-28",
+   "contiene": "GALA-USDT-SWAP -11",
+   "estado": "conocido",
+   "nota": "Funding extremo sigue hasta el 17-02 (decisión del usuario); se cuenta por días y por rachas de la misma moneda."
+  },
+  {
+   "auditoria": "2026-12-28",
+   "contiene": "HL:INIT -10.40%",
+   "estado": "a medir",
+   "nota": "Cuarto stop de INIT en la v13 de Hyperliquid (24, 25, 26 y 27-12; vigilante a154). Va a la medida de avisos de Corea del 13-01, con la pregunta de si el freno de la v12 lo habría evitado."
+  },
+  {
+   "auditoria": "2026-12-28",
+   "contiene": "O-USDT-SWAP -15.97%",
+   "estado": "conocido",
+   "nota": "Funding extremo sigue hasta el 17-02 (decisión del usuario). Es la segunda pérdida grande seguida en O (la anterior, −36 % el 24-12): cuenta como una sola racha."
+  },
+  {
+   "auditoria": "2026-12-28",
+   "contiene": "ZIL-USDT-SWAP -18.87%",
+   "estado": "conocido",
+   "nota": "Cierre por plazo de s014 en ZIL. Funding extremo abrió la misma compra casi a la vez, así que las dos pérdidas son un solo suceso. Revisión el 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-28",
+   "contiene": "ZIL-USDT-SWAP -18.40%",
+   "estado": "conocido",
+   "nota": "La misma compra de ZIL que s014, abierta un minuto después: es un solo suceso contado dos veces. Revisión el 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-28",
+   "contiene": "reinicios del laboratorio",
+   "estado": "conocido",
+   "nota": "Los cuatro arrancan con un commit nuevo cada uno (21:08, 23:38, 00:14 y 02:05 UTC): son despliegues, entre ellos los de la v17, la v18 y la v19."
+  },
+  {
+   "auditoria": "2026-12-28",
+   "contiene": "suceso_s005: pierde",
+   "estado": "conocido",
+   "nota": "s005 está parada por su freno desde el 22-12, así que no abre nada. Sigue en papel hasta su revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-28",
+   "contiene": "v10 en Kraken: lo perdido se concentra",
+   "estado": "conocido",
+   "nota": "Son las posiciones que se cierran al agotar el tiempo máximo: la deriva lenta de §112. Parada por su freno; revisión el 18-01."
+  },
+  {
+   "auditoria": "2026-12-28",
+   "contiene": "contado (OKX Europe): lo perdido se concentra",
+   "estado": "conocido",
+   "nota": "Lo mismo en el contado: cierres por tiempo tras una deriva lenta (§112). Parada por su freno; revisión el 18-01."
+  },
+  {
+   "auditoria": "2026-12-28",
+   "contiene": "moneda = HL:INIT (76%",
+   "estado": "a medir",
+   "nota": "Los cuatro stops de INIT del 24 al 27-12. Va a la medida de avisos de Corea del 13-01 (vigilante a117 y a154)."
+  },
+  {
+   "auditoria": "2026-12-28",
+   "contiene": "v7: lo perdido se concentra",
+   "estado": "sin acción",
+   "nota": "La v7 está parada por su freno desde el 19-12, así que no hay operaciones nuevas. JELLYJELLY fue el desplome de esos días."
+  },
+  {
+   "auditoria": "2026-12-28",
+   "contiene": "suceso_s014: lo perdido se concentra",
+   "estado": "sin acción",
+   "nota": "Son 10 operaciones y una sola (ZIL) es casi todo lo perdido: muy pocos casos. Revisión el 17-02."
+  },
+  {
+   "auditoria": "2026-12-28",
+   "contiene": "Rejilla: en los últimos 7 días",
+   "estado": "sin acción",
+   "nota": "Gana casi lo mismo que antes (11 casos). La Rejilla solo cierra ganando: lo que vale es su cuenta total, en la revisión del 12-02."
+  },
+  {
+   "auditoria": "2026-12-28",
+   "contiene": "Hora mágica: en los últimos 7 días",
+   "estado": "sin acción",
+   "nota": "Mejora con 14 casos, pero la cuenta sigue en −1,26 %: es pronto. Revisión el 23-01."
+  },
+  {
+   "auditoria": "2026-12-28",
+   "contiene": "pierde en total pero gana con",
+   "estado": "sin acción",
+   "nota": "Grupos de una moneda, una hora o un lado: mirando tantas combinaciones siempre sale alguno bueno por casualidad. No se usa sin una regla fijada antes de mirar."
+  },
+  {
+   "auditoria": "2026-12-28",
+   "contiene": "Cerebro a la sombra",
+   "estado": "conocido",
+   "nota": "Evita 91 de 136 pérdidas grandes, pero se lleva por delante el 62 % de las ganadoras, y la v4 seguiría en negativo. Revisión del cerebro el 06-01."
+  }
  ]
 }
