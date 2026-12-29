@@ -4540,3 +4540,61 @@ A papel: sí (los empates van a papel, decisión del usuario, 27-12).
 
 **Decisión:** el verificador dice EMPATA y los empates van a papel, pero ganan menos que la v16 y bajan la fiabilidad por días; se le
 pregunta al usuario antes de ponerlas (L2 sería la elegida por la regla: mejor t).
+
+
+## 163. La puerta de la v21 con el spread de 10 pb de la v22 (mm-v21-v22-juntas, 29-12-2026) — empata, con el doble de caída
+
+Regla fijada antes: simulador como la v21 de §151 (X1, puerta con umbral 2) más `MM_MIN_INNER_BP=10`, cuatro tramos, contra la v21
+y contra la v16.
+
+Frente a la v21:
+```
+Verificador: v24 frente a v21
+1. Capital final: diferencia total +1.41 $; la variante gana en 2 de 4 tramos, y en 10 de 16 fases
+  tramo 1: v21 -5.50 · v24 -10.74 · diferencia -5.24 (fases: +2.1 -6.2 -10.7 -6.1)
+  tramo 2: v21 +17.03 · v24 +22.77 · diferencia +5.74 (fases: +3.1 +3.7 +9.1 +7.0)
+  tramo 3: v21 +17.79 · v24 +24.15 · diferencia +6.37 (fases: +14.3 +1.3 +6.3 +3.6)
+  tramo 4: v21 +0.57 · v24 -4.89 · diferencia -5.45 (fases: -16.1 -7.1 +5.4 -4.1)
+2. Ruido: la diferencia cambia de un tramo a otro ±6.59 $; t de la diferencia por tramos +0.11 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (BREV-USDT-SWAP, +2.33 $): queda +2.62 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-12-03, +2.32 $): queda +2.63 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 3176 solo en v21 (15 con pérdida) y 6836 solo en v24 (45 con pérdida)
+6. Por días: t 3.69 → 3.73 · peor día -2.59 → -5.01 · caída -4.66 → -10.07
+7. Diferencia día a día: 199 días, t +0.53 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA
+Escéptico: la diferencia no se repite con claridad (t por tramos +0.11, día a día +0.53).
+A papel: sí (los empates van a papel, decisión del usuario, 27-12).
+```
+Frente a la v16:
+```
+Verificador: v24 frente a v16
+1. Capital final: diferencia total -1.27 $; la variante gana en 2 de 4 tramos, y en 9 de 16 fases
+  tramo 1: v16 -5.92 · v24 -10.74 · diferencia -4.82 (fases: +2.1 -5.3 -9.6 -6.5)
+  tramo 2: v16 +17.33 · v24 +22.77 · diferencia +5.44 (fases: +2.9 +3.2 +8.7 +7.0)
+  tramo 3: v16 +21.12 · v24 +24.15 · diferencia +3.04 (fases: +11.0 -2.1 +3.0 +0.3)
+  tramo 4: v16 +0.04 · v24 -4.89 · diferencia -4.93 (fases: -15.6 -6.3 +5.8 -3.5)
+2. Ruido: la diferencia cambia de un tramo a otro ±5.35 $; t de la diferencia por tramos -0.12 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (UB-USDT-SWAP, -4.89 $): queda +7.14 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-06-16, -5.01 $): queda +7.26 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 3199 solo en v16 (17 con pérdida) y 6873 solo en v24 (45 con pérdida)
+6. Por días: t 3.36 → 3.73 · peor día -2.59 → -5.01 · caída -5.12 → -10.07
+7. Diferencia día a día: 199 días, t +0.23 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA
+Escéptico: la diferencia no se repite con claridad (t por tramos -0.12, día a día +0.23).
+A papel: sí (los empates van a papel, decisión del usuario, 27-12).
+```
+
+**Antes de contar el resultado:**
+1. **¿Gana, empata o pierde?** Empata con las dos (±1,4 $ en total), pero **la caída máxima se duplica** (−4,66/−5,12 → −10,07 $) y el
+   peor día pasa de −2,59 a −5,01 $. La t por días sube un poco (3,69 → 3,73).
+2. **¿Sentido común?** Sí: con 10 pb entra el doble de veces (6.800 operaciones más) y la puerta no compensa los golpes de más:
+   junio-julio y diciembre salen peor; ago-sep y oct-nov, mejor.
+3. **¿Cuántos casos?** Muchas operaciones, pero la diferencia la marcan ~45 golpes.
+4. **Escéptico:** «mismo dinero con el doble de susto». Sí.
+5. **¿Qué haría falta?** Que la puerta fuera más exigente con 10 pb, o sumar el seguro de la v23 (los golpes de jun-jul y dic son
+   caídas bruscas). No se prueba hoy para no multiplicar variantes.
+
+**Decisión:** el verificador dice EMPATA, pero la fiabilidad (caída y peor día) empeora claramente, y el usuario prefiere la fiabilidad.
+La v22 sola ya está en papel. **Propuesta: no ponerla en papel**; se le pregunta al usuario.
