@@ -450,6 +450,150 @@
    "contiene": "Cerebro a la sombra",
    "estado": "conocido",
    "nota": "Evita 91 de 136 pérdidas grandes, pero se lleva por delante el 62 % de las ganadoras, y la v4 seguiría en negativo. Revisión del cerebro el 06-01."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "taker-stop, con solo",
+   "estado": "conocido",
+   "nota": "Es la cola de siempre: el ~3 % de operaciones que acaban en stop se come la ganancia (§97, §103, §104). Lo atacan en papel de la v14 a la v23, que ya operan."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "AT-USDT-SWAP -6.39%",
+   "estado": "conocido",
+   "nota": "Cierre por plazo de una compra de s006 tras un funding muy negativo. Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "BTW-USDT-SWAP -34.24%",
+   "estado": "conocido",
+   "nota": "Segunda compra seguida de s006 en BTW con pérdida (la anterior, −18,7 % del 22 al 25-12): cuenta como una sola racha. Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "GPRO-USDT-SWAP",
+   "estado": "conocido",
+   "nota": "Tres cortos en GPRO durante una subida de 0,77 a 0,97 (vigilante a157). Los −10,64 % de la v12 y la v4 son la misma operación. Ya está apuntado para la revisión de la v12 (19-01)."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "HL:CASHCAT -6.93%",
+   "estado": "conocido",
+   "nota": "Compra de la v13 de Hyperliquid cerrada por tiempo a las 4 h: la deriva lenta de §112. Es lo que ataca la v16, que aguanta hasta 7 días."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "HL:INIT -10.18%",
+   "estado": "a medir",
+   "nota": "Otro stop de INIT en la v13 de Hyperliquid: −8,62 $, casi toda la pérdida de la cuenta. Va a la medida de avisos de Corea del 13-01 (vigilante a154 y a159)."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "HL:INIT -10.29%",
+   "estado": "a medir",
+   "nota": "Volvió a comprar INIT una hora después del stop anterior y saltó otro (−1,22 $). El vigilante la pausó 24 h (a158). Va a la medida de avisos de Corea del 13-01 (a159)."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "MOVE-USDT-SWAP -7.30%",
+   "estado": "conocido",
+   "nota": "Cierre por plazo de una compra de s006 tras un funding muy negativo. Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "O-USDT-SWAP -17.86%",
+   "estado": "conocido",
+   "nota": "Tercera pérdida grande en O entre s006 y funding extremo en una semana: cuenta como una racha. Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "USAR-USDT-SWAP -10.85%",
+   "estado": "conocido",
+   "nota": "Stop de la v4 a los cinco minutos de abrir la bolsa de EE. UU.; eran 0,08 $. Apuntado como a155 y a156 en la lista única."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "WET-USDT-SWAP -8.95%",
+   "estado": "conocido",
+   "nota": "Cierre por plazo de una compra de s006 tras un funding muy negativo. Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "reinicios del laboratorio",
+   "estado": "conocido",
+   "nota": "El 28-12 fue un día de muchos cambios: despliegues a mano por la mañana, varios cortes por el límite de memoria (subido a 600 MB) y el agente nuevo, que despliega como mucho cada 2 h. No he emparejado los 17 uno a uno."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "suceso_s005: pierde",
+   "estado": "conocido",
+   "nota": "s005 está parada por su freno desde el 22-12, así que no abre nada. Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "v10: lo perdido se concentra",
+   "estado": "conocido",
+   "nota": "Las derivas lentas de §112. La v10 está parada y archivada desde el 28-12."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "v10 en Kraken: lo perdido se concentra",
+   "estado": "conocido",
+   "nota": "Son las posiciones que se cierran al agotar el tiempo máximo: la deriva lenta de §112. Parada por su freno; revisión el 18-01."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "contado (OKX Europe): lo perdido se concentra",
+   "estado": "conocido",
+   "nota": "Lo mismo en el contado: cierres por tiempo tras una deriva lenta (§112). Parada por su freno; revisión el 18-01."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "v12: lo perdido se concentra",
+   "estado": "conocido",
+   "nota": "Las mismas derivas lentas de §112 (27 casos). Revisión de la v12 el 19-01."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "v13: lo perdido se concentra",
+   "estado": "sin acción",
+   "nota": "Casi todo es CRML en los primeros días. Un grupo de una sola moneda no dice nada sin una regla fijada antes. Revisión el 23-01."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "v7: lo perdido se concentra",
+   "estado": "sin acción",
+   "nota": "La v7 está parada desde el 19-12 y archivada desde el 28-12. JELLYJELLY fue el desplome de esos días."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "suceso_s014: lo perdido se concentra",
+   "estado": "sin acción",
+   "nota": "Son 10 operaciones y una sola (ZIL) es casi todo lo perdido: muy pocos casos. Revisión el 17-02."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "Rejilla: en los últimos 7 días",
+   "estado": "sin acción",
+   "nota": "Gana casi lo mismo que antes (11 casos). La Rejilla solo cierra ganando: lo que vale es su cuenta total, en la revisión del 12-02."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "Hora mágica: en los últimos 7 días",
+   "estado": "sin acción",
+   "nota": "Mejora con 14 casos, pero la cuenta sigue en −1,11 %: es pronto. Revisión el 23-01."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "pierde en total pero gana con",
+   "estado": "sin acción",
+   "nota": "Grupos de una moneda, una hora o un lado: mirando tantas combinaciones siempre sale alguno bueno por casualidad. No se usa sin una regla fijada antes de mirar."
+  },
+  {
+   "auditoria": "2026-12-29",
+   "contiene": "Cerebro a la sombra",
+   "estado": "conocido",
+   "nota": "Evita 94 de 146 pérdidas grandes, pero se lleva por delante el 64 % de las ganadoras, y la v4 seguiría en negativo. Revisión del cerebro el 06-01."
   }
  ]
 }
