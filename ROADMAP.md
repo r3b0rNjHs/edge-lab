@@ -103,6 +103,11 @@ deriva nocturna y hora mágica, §96).
   (comprobado aquí: el día montado es idéntico al de diciembre) y `research/mm_dinamica/sim_tramo.sh` simula sobre él. En la cola: `montar-dic` falló el 28-12 (arrancó con el agente viejo y el python del sistema, sin numpy; las velas ya están bajadas)
   → `montar-dic-2`. Faltan unas 150 monedas por día en las velas: son las que no existían en diciembre (404), lo esperado.
   Falta: montar los otros tres tramos (jj, sep, on: ~25 GB) y lanzar las simulaciones desde la cola.
+  *29-12:* por qué tarda tanto: el libro de 400 niveles de diciembre son **253 GB de descarga** (36,6 MB por moneda-día, 7.072
+  moneda-días) que se descomprimen y se reducen a 3,5 GB, con 2 núcleos y prioridad baja. A las 13:20 iba por ~90 % (4,0 GB de 4,0 que
+  ocupa al final aquí): unas 19 h en total. Los otros tres tramos tienen el doble de días cada uno: ~1,5-2 días por tramo. Hecho:
+  `montar.sh` apunta su avance cada 10 min (los siguientes montajes) y `research/mm_dinamica/comparar.sh` compara una variante con la
+  v16 en los tramos que haya montados y pasa el verificador, como un solo trabajo de la cola (Claude).
 - **Binance en milisegundos (`mm-ms-adelanto`, §145):** en diciembre separa los golpes (−0,21 % y 9 veces más golpes cuando Binance se ha
   ido en contra en el último medio segundo); en octubre-noviembre no. Desempate con junio-julio hecho (§147): no pasa. Grabadora Binance-OKX al cuarto de segundo conectada
   (`leadlag.py`, monedas fijas + las de las micro que tiene Binance): **falta desplegar (usuario)**; sus archivos no van a la copia, así

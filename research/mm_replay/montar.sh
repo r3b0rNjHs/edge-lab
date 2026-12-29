@@ -53,7 +53,10 @@ cp "$SPECS" "$DEST/specs.json"
 # (3) operaciones y libro por moneda-día (lo hecho deja su .npz y no se repite)
 log "moneda-días: $(wc -l < "$DEST/jobs.txt")"
 export PY HERE
+( while sleep 600; do log "avance: $(find "$DEST/data" -name '*.npz' | wc -l) de $(wc -l < "$DEST/jobs.txt") moneda-días · $(du -sh "$DEST/data" | cut -f1)"; done ) &
+AVANCE=$!
 xargs -P 3 -n 3 sh -c '[ -s "$DEST/data/$1/$0.npz" ] && exit 0; "$PY" "$HERE/hist_day.py" "$DEST/data" "$DEST/tmp" "$0" "$1" "$2" 8 >> "$DEST/log.jsonl" 2>> "$DEST/err.log"' < "$DEST/jobs.txt"
+kill "$AVANCE" 2>/dev/null || true
 # (4) limpieza
 hechos=$(find "$DEST/data" -name '*.npz' | wc -l)
 log "hechos: $hechos de $(wc -l < "$DEST/jobs.txt") · $(du -sh "$DEST/data" | cut -f1)"
