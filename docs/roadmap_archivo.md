@@ -282,3 +282,122 @@ Binance, Bybit, MEXC, OKX e Hyperliquid. Kraken sí ofrece perpetuos regulados (
 - Palanca 2 revisada el 20-12 (tarde): sin cambios; los mercados `xyz:` de Hyperliquid siguen en modo crecimiento (≈ 0,009 %).
   Siguen sin revisar desde el 17-12 las palancas 3 y 6.
 
+## Limpieza del 29-12-2026
+
+Entradas hechas, ya en papel o sustituidas (texto completo tal como estaba):
+
+- ~~**Atascos del bucle**~~ **resueltos (26-12, 20:30 UTC, lectura de 1 h tras el despliegue de 373b774):** 11 s por hora después del
+  arranque (límite 60) y el peor de 1,3 s (límite 2). Antes: ~160 s/h (24-12), ~71 (26-12 mañana), ~47 (26-12 tarde). Lo que quedaba: montar
+  el panel de una vez (0,56 s de media, hasta 2,4 s), ahora por pasos (el paso más largo, 0,65 s). Queda algo en `compare` (`round_trips` y
+  `equity_series`, ~1 s cada vez): solo si vuelve a subir. (Recoge a106, a108, a109, a113, a121, a126, a131, a133 y a139.)
+- ~~**Variables nuevas en `features.py`**~~ hechas el 26-12 (versión 2 de las fórmulas; las de la 1 no cambian): `vol_300` (σ de 300 s),
+  `imb_l5` e `imb_l5_60` (desequilibrio de 5 niveles, de `book5_1s`; vacías sin ese libro) y `bday_month` / `bday_left` (día hábil de
+  la bolsa de EE. UU.; festivos de NYSE de 2026 añadidos a `korea.NYSE_CLOSED`). Iguales en vivo y en la grabadora (test). Las pruebas
+  fijadas antes (cerebro 06-01, sombra 14-01) van sin ellas: `brain_train.py` solo las usa con `--v2`. Desplegado el 26-12 a las 19:29 UTC.
+- ~~**Escáner grabado cada minuto (§98)**~~ hecho el 26-12: tabla `scanner_1m (ts, inst, bid, ask, vol_usd, inner_bp, selected)` en la
+  grabadora, con cada perpetuo de spread interior ≥ 6 pb en cada pasada del escáner principal; la fase (segundo del minuto) queda en `ts`.
+  Desplegado el 26-12 a las 19:29 UTC.
+- ~~**`reequilibrio-comprar` (investigador, §127)**~~ hecha el 27-12 (§138): no pasa en 1986-2002; lo explican pocos meses.
+- ~~**`etf-apalancados-solitaria` (investigador, §138, 27-12)**~~ hecha el 28-12 (§154): spread medido (unos 2,7 pb con comisión) y no pasa, con el signo contrario.
+- ~~Reiniciar el servidor una vez~~ **Hecho el 28-12 a las 14:34 UTC (núcleo 6.8.0-155; PM2 volvió solo).**
+- ~~mm-gap-lote-doble~~ (§148, no pasa: la t baja). El gap como aviso para no cerrar con pérdida (28-12): en los cuatro tramos la v16 cierra con pérdida solo 6 veces; 5 tardaron horas o
+  días (un aviso de 10 s no cambia nada) y 1 fue rápida (RE, −42 % en 18 min, junio). Con 1 caso no se puede probar: se vuelve a mirar con
+  la grabadora Binance-OKX cuando junte golpes rápidos en vivo (revisión de la v17, 28-01). La puerta de desplomes (v18) es la que ataca
+  ese tipo de golpe.
+- ~~mm-desplomes-mercado~~ (§149: el aviso pasa; la puerta empata a favor de la fiabilidad).
+- ~~Número de aparcadas en el panel (§157)~~ hecho el 29-12: cada tarjeta de micro enseña «aparcadas N (peor x %)» y la pestaña Microtransacciones, el total. Lo primero que enseña: 12 aparcadas en 11 estrategias, en solo 3 monedas (AXIS, BANANA, INIT), porque todas usan el mismo escáner. **Corrección del usuario (29-12):** un tope entre estrategias no tiene sentido (las versiones son experimentos en papel y cada una puede operar distinto en la misma moneda); lo que hay que mejorar es **el escáner**: hoy elige las 3 de más volumen entre las que tienen spread ≥ 12 pb. Ver `mm-escaner-mejor` (Claude).
+- **Mejoras de la investigación del 27-12 (`docs/mejoras_2026-12.md`, petición del usuario), por orden:** (0) ~~probar con el historial de Binance si va por delante~~ hecho, no pasa (§143): con datos por segundo no se
+  ve, y más de la mitad de las operaciones son en monedas sin Binance; (2) ~~latencia en el simulador~~ hecho (§144): la v16 aguanta 0,3 s (t 3,50), pero diciembre queda casi a cero; desde ahora
+  todo se compara con 0,3 s; medido el 27-12 desde el VPS: 0,3 s con conexión nueva, ~0,1-0,15 s estimado con la conexión abierta, así que 0,3 s es prudente; (1) grabar cada segundo el precio de
+  Binance de las monedas del escáner: según la literatura, las micro solo ganan con una señal externa (Claude lo prepara, el usuario despliega);
+  (2) latencia en el simulador y repetir la v16 con ella (Claude); (3) ~~pruebas por familia y Sharpe deflactado en el auditor~~ (hecho el 28-12, `edge_lab/multitest.py`: el auditor
+  lo enseña con ≥ 14 días; despliegue con lo siguiente) y una «bóveda» de datos que se usa una sola vez (jun-jul ya usada para la v16, §147);
+  decisión del usuario (28-12): solo informativo, se mide y se enseña en el panel («¿Ventaja o suerte?», pestaña de auditoría), no se exige para el dinero real; (4) ~~un verificador fijo que intente romper cada resultado~~ (hecho el 28-12: `research/verificar.py`; con §148 y §149 da los
+  mismos veredictos que razonamos: doble lote y puerta = empate, salir en cada aviso = pierde, salida fuerte = empate en contra de la fiabilidad); (5) `mm-vpin`, cortacircuitos
+  por flujo tóxico, con datos de Binance (Claude); (5b) `mm-avellaneda`: inclinar las órdenes según el inventario, la salida
+  dinámica clásica (Claude); (6) decisiones del usuario: servidor barato de investigación y despliegue automático.
+- **v16 en papel = v15 + aparcar el golpe (7 días, stop del 40 %; `mm-aparcar`, §135): en marcha desde el despliegue (sí del usuario, 27-12).** La primera variante que gana en
+  los tres tramos (t 3,95; caída máxima −2,54 $). Prueba de verdad con el historial del 26-12 al 25-01 (~27-01, Claude).
+- **v15 en papel = v14 con tope de 1/3 del capital por moneda (`mm-tope-tamano`, §134): en marcha desde el despliegue (sí del usuario, 27-12).** Más fiable que la v14 en los
+  tres tramos (t 2,06 frente a 1,92; caída máxima de diciembre −7,5 $ frente a −11,4 $) a cambio de ganar menos.
+- **`mm-v16-hl` (investigador, 28-12): sí del usuario (28-12), `market_maker_v16_hl` en marcha desde el 28-12 a las 14:35 UTC.** Revisión
+  el 28-01 frente a la v13 de Hyperliquid, con el funding medido aparte (con 7 días dentro puede pesar).
+- **`seguro-caida-general` (investigador, §165, 29-12; Claude):** antes del 29-01, mirar si el historial de OKX tiene octubre de 2025 y simular ahí la v16 y la v23 el día del
+  desplome general (10-10-2025). Si la v23 vende en el suelo, probar que el seguro no salte cuando caen ≥ 5 monedas a la vez. Regla fijada.
+- Más monedas a la vez en las micro (hoy máximo 3; poco efecto esperado).
+- **Volver a mirar los empates con el papel (Claude):** a partir de ahora los empates van a papel (decisión del usuario, 27-12). Primera: v17 (revisión 28-01).
+- **Memoria cerca del límite (28-12, Claude lo vio en la lectura):** tras desplegar la v19, el bot sube de 230 MB a ~333 MB en 2 h y salta
+  a 379-380 MB a las 04:20-04:30 (coincide con la copia nocturna: el cerebro etiqueta y el panel relee). El límite de PM2 es 400 MB:
+  si se pasa, reinicia y corta las posiciones abiertas. Ya hecho: los búferes de la v18 ocupan un tercio (8901a94). Medido el 28-12 por el usuario: casi todo es memoria propia de Python (Anonymous 183-225 MB), el VPS
+  tiene 7,7 GB con ~5 GB libres, y el bot se reinició 2 veces por el límite antes de las 08:40. Hecho: límite a 600 MB (necesita
+  recargar PM2 una vez) y `edge_lab/memwatch.py`, que cada 30 min apunta qué contenedores crecen (kv `loop.mem`, en la lectura).
+  Medidas del 28-12 (09:11-11:41): 272 → 385 MB sin más objetos de Python (unas 33.000 listas siempre): no es un objeto que crezca. Probado
+  aquí: ni la predicción de LightGBM ni el camino entero de la v20 pierden memoria. Sospecha: fragmentación de malloc con varios hilos
+  (OpenMP de LightGBM, el volcado del panel en otro hilo). Arreglos (28-12): LightGBM con un hilo, MALLOC_ARENA_MAX=2 en PM2 (recargar
+  PM2 otra vez), y el recorte de la v18 para monedas que dejan de cotizarse. Tras el arreglo (12:33) crece igual al principio (225 → 269 MB en 28 min, antes 272 → 313):
+  no basta, o el crecimiento de la primera hora es normal (búferes de 1 h que se llenan). memwatch apunta ahora cada 15 min el
+  desglose de malloc (usada, huecos libres, mmap), los bloques de Python y los hilos, para saber si es fragmentación o memoria viva.
+  Resultado (13:36-14:06): la memoria usada de malloc quieta (55 → 59 MB) y los huecos libres que guarda sin devolver creciendo
+  (28 → 78 MB): es fragmentación. Arreglo: `malloc_trim` cada 5 min (memwatch.trim; kv `loop.mem` → trim). Los objetos de Python
+  también suben (1,18 → 1,41 M) mientras se llenan los búferes de 1 h: mirar si se aplanan pasada la primera hora.
+- **v20 (las dos puertas juntas) y v21 (puerta el doble de exigente), §151, robustas a comisiones ×1,5 (§152): hechas la noche del 28-12, desplegadas el 28-12 por la mañana.**
+  Sus reglas fijadas antes decían «a papel» (v20) y «se propone» (v21): el usuario decide al desplegar.
+- **v19 = v16 + VPIN rápido (§150, sí del usuario 28-12): desplegada (28-12, 02:03 UTC).** Cotiza como la v16 hasta juntar 12 h de
+  una moneda; revisión 28-01. Probado con la puerta de desplomes: §151 (v20).
+- **v18 = v16 + puerta de desplomes: desplegada (28-12, 00:15 UTC).** Variables en `brain/features.py`, modelo en `edge_lab/brain/models/` (5,6 MB, 24 MB de memoria), revisión 28-01.
+- **Agente del VPS: despliegue automático e investigación en el propio VPS (decisión del usuario, 28-12: «del despliegue automático me
+  parece bien», «encontramos alguna solución para el investigador y así seguir usando este vps»).** Un solo proceso pequeño en el VPS,
+  cada 10 min: (1) si main tiene un commit nuevo con el CI en verde y es horario permitido (nunca 20:45-23:10 UTC), despliega; si el bot
+  no arranca bien, vuelve al commit anterior y avisa por Telegram; interruptor del usuario para pararlo. (2) Corre las simulaciones de
+  una cola en el repositorio, con tope de memoria (2-3 GB), prioridad baja y 2 núcleos, y sube los resultados a la copia de seguridad:
+  el bot y los otros servicios del VPS no lo notan. **Hecho (28-12): `deploy/agente.sh`, probado en una copia (despliegue, solo
+  documentación sin reiniciar, espera de 2 h, tests rotos, interruptor, trabajo de la cola y subida). Instalado por el usuario el 28-12 a las 16:05 UTC
+  (topes de memoria con systemd de usuario: sí).** Falta: comprobar un trabajo real de la cola; luego, pasar las simulaciones (y sus datos de historial) a la cola.
+- **Plan del 28-12 (petición del usuario: ciclo de vida, orden de la web, revisión diaria y simulaciones en el VPS).** Detalle en
+  `docs/ciclo_de_vida.md`. Por partes, cada una con su commit:
+  - **A1 Archivar estrategias terminadas.** Una estrategia con decisión final (descartada tras su revisión, o parada por su freno y sin
+    revisión pendiente) se archiva: su resultado final (resumen, operaciones, curva) va a `research/archivo/<nombre>.json`, sale del bot
+    (no se crea, no recibe datos, no está en el panel activo) y se ve en una pestaña «Archivo» que solo lee ese archivo. El historial de
+    SQLite no se borra. El código solo se borra si ninguna versión posterior hereda de él. Lista propuesta: ver el documento (usuario).
+  - **A2 Ideas.** En la web, tres grupos: «por hacer» (con quién y cuándo), «esperando datos hasta <fecha>» y «cerradas» (plegadas).
+    Una fecha pasada sale en rojo y el auditor la apunta (staleness.py ya lo detecta).
+  - **A3 Cerebro.** Cada modelo y medidor con su fecha de revisión y su estado; los modelos viejos se archivan igual que las estrategias.
+  - **A4 Datos.** Política de cuánto se guarda en el VPS (grabadora, libro de 5 niveles, historial) y qué solo en la copia.
+  - **A5 Código muerto.** Repaso de lo que ya no usa nadie (p. ej. `.github/workflows/deploy.yml`, sustituido por el agente) y fuera.
+  - **B1 Web: la misma ficha para todas las estrategias** (capital, rentabilidad, caída máxima, operaciones, % ganadoras, última
+    operación, estado, fecha de revisión), y el detalle propio de cada una plegado debajo.
+  - **B2 Web: auditoría revisada a primera hora.** Hoy lo revisado por el investigador solo se ve al fusionar su PR (tarde). Propuesta
+    al usuario: que los PR del investigador que solo tocan sus archivos (auditoría revisada, ideas, RESULTS, diario, MAPA, ROADMAP)
+    se fusionen solos con el CI en verde, con una acción de GitHub. Y si a mediodía la auditoría del día sigue sin revisar, aviso por
+    Telegram (agente).
+  - **D Simulaciones en el VPS.** D1 pasar al repositorio los scripts que montan el historial (hoy en el contenedor de Claude);
+    D2 trabajos de la cola que descargan y montan junio-diciembre (~30 GB aquí; en el VPS solo lo compacto, borrando los zip);
+    D3 las simulaciones de fase_b y el verificador como trabajos de la cola.
+- **28-12, archivo de estrategias (A1, hecho; sí del usuario: «empieza el plan entero»):** la v1, v3, v5-v11 y la adaptativa salen del bot.
+  Foto final en `research/archivo/<nombre>.json` (resumen, curva diaria y operaciones) y en la web (Investigación → Archivo). Borrado el
+  código que no heredaba nadie (v1, v3, v5-v9, v11, adaptativa, LowSpreadScanner); la clase de la v10 se queda (base de la v11-v21).
+  La revisión del 14-01 compara la v2 y la v4 con las archivadas (su papel sigue en el registro); la del 18-01 queda solo para el gemelo de contado.
+- **Probar el umbral de 0,10 % de la v11 dentro de la v16-v21** (las que sí aguantan los golpes): de las cuatro preguntas al archivar la v11.
+  Con el simulador: `bash research/mm_dinamica/sim_tramo.sh TRAMO A0 OUT MM_MIN_INNER_BP=10 ...` (si fase_b lo acepta; si no, añadirlo).
+- **28-12, fusión automática del investigador (B2, hecho):** `.github/workflows/investigador-automerge.yml` fusiona solos, con los tests en verde,
+  sus PR que solo tocan sus archivos; el agente del VPS avisa por Telegram si a mediodía la auditoría del día sigue sin revisar.
+- **28-12, ficha común (B1, hecho):** todas las tarjetas de estrategias llevan la misma fila de fiabilidad (ganadoras, media por operación,
+  % de días en positivo, peor día y t por días), calculada igual para todas a partir de sus operaciones y su curva. Lo de «Detalles» sigue siendo
+  propio de cada estrategia (sus reglas). Hecho el 28-12 (lo pidió el usuario): en Estrategias, «Orden: más fiables primero» ordena por la t por días.
+- **28-12, ideas en grupos (A2, hecho):** en la web, «por hacer», «esperando datos» (con la fecha en que se miran, sacada de su siguiente
+  paso), «en papel» y «cerradas» (`lab_view.idea_group`). Una espera cuya revisión ya pasó vuelve sola a «por hacer». Para que funcione,
+  cada idea abierta tiene que decir en «siguiente» cuándo se mira («~27-01» o «revisión el 27-01-2027») o qué número de casos espera.
+- **28-12, código muerto (A5, hecho):** fuera `.github/workflows/deploy.yml` (desactivado; lo sustituye el agente del VPS). Repaso por
+  importaciones: todos los módulos de `edge_lab/` se usan desde la app. Lo borrado con el archivo (A1) está en el historial de git.
+- **28-12, inventario del cerebro (A3, hecho):** `edge_lab/brain/inventory.py` y en la web (Cerebro → Piezas del cerebro): cada pieza
+  con su estado (en uso, a la sombra, grabando, archivado), desde cuándo y su revisión; un test comprueba que cada revisión está en el calendario.
+- **Dirección de lo aparcado (28-12, petición del usuario; `docs/direccion_aparcadas.md`):** (1) en marcha `mm-rebote-direccion`;
+  (2) si pasa, simular en la v16 cortar lo aparcado que el modelo dice que no vuelve; (3) OI de Binance cada 5 min
+  (`data.binance.vision`, futures/um/daily/metrics) en los sacudones de monedas que están en los dos; (4) comprobar qué graba ya la
+  grabadora (liquidaciones, OI) y grabar en OKX el OI cada 5 min y la prima; (5) salidas al estilo profesional en el simulador: venta
+  límite que baja hasta el mercado en H horas, salida parcial del 50 %, stop en múltiplos de la volatilidad.
+- **De §156-157 (28-12):** (a) enseñar en el panel cuántas posiciones aparcadas (≥ 2 % en contra) tiene cada microtransacción a la vez,
+  como termómetro del mercado; (b) cuando haya dinero real en varias estrategias, un tope de lo aparcado **entre todas** en
+  `edge_lab/portfolio.py`; (c) con el tramo de enero, repetir el tope por **lado** (no abrir más cortos con cortos aparcados).
+- **28-12, política de datos (A4, hecho):** la grabadora se copia sola a edge-lab-backup cada día (agente, desde la 01:00 UTC); en el VPS
+  quedan 120 días. El disco libre y lo que ocupa cada cosa salen en `lectura.json → agente.disco_gb`. Ver `docs/ciclo_de_vida.md`, «Datos».

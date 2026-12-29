@@ -90,69 +90,53 @@ aquí queda solo lo abierto.
 **Despliegues:** agrupados (cada uno reinicia el laboratorio) y nunca entre las 20:45 y las 23:10 UTC (cierre de EE. UU., IBS,
 deriva nocturna y hora mágica, §96).
 
-### 1. Ahora (no espera datos)
+*Limpieza del 29-12-2026 (petición del usuario: «ordénamela»):* las 82 entradas, una por una. Lo hecho o ya en papel pasó a
+[`docs/roadmap_archivo.md`](docs/roadmap_archivo.md) (texto completo, apartado del 29-12). Lo que queda, por grupos y en orden.
 
-- **Binance en milisegundos (`mm-ms-adelanto`, §145):** en diciembre separa los golpes (−0,21 % y 9 veces más golpes cuando Binance se ha
-  ido en contra en el último medio segundo); en octubre-noviembre no. Desempate con junio-julio hecho (§147): no pasa. Grabadora Binance-OKX al cuarto de segundo conectada
-  (`leadlag.py`, monedas fijas + las de las micro que tiene Binance): **falta desplegar (usuario)**; sus archivos no van a la copia, así
-  que en unos días habrá que subirlos como los de la grabadora.
-- **Mejoras de la investigación del 27-12 (`docs/mejoras_2026-12.md`, petición del usuario), por orden:** (0) ~~probar con el historial de Binance si va por delante~~ hecho, no pasa (§143): con datos por segundo no se
-  ve, y más de la mitad de las operaciones son en monedas sin Binance; (2) ~~latencia en el simulador~~ hecho (§144): la v16 aguanta 0,3 s (t 3,50), pero diciembre queda casi a cero; desde ahora
-  todo se compara con 0,3 s; medido el 27-12 desde el VPS: 0,3 s con conexión nueva, ~0,1-0,15 s estimado con la conexión abierta, así que 0,3 s es prudente; (1) grabar cada segundo el precio de
-  Binance de las monedas del escáner: según la literatura, las micro solo ganan con una señal externa (Claude lo prepara, el usuario despliega);
-  (2) latencia en el simulador y repetir la v16 con ella (Claude); (3) ~~pruebas por familia y Sharpe deflactado en el auditor~~ (hecho el 28-12, `edge_lab/multitest.py`: el auditor
-  lo enseña con ≥ 14 días; despliegue con lo siguiente) y una «bóveda» de datos que se usa una sola vez (jun-jul ya usada para la v16, §147);
-  decisión del usuario (28-12): solo informativo, se mide y se enseña en el panel («¿Ventaja o suerte?», pestaña de auditoría), no se exige para el dinero real; (4) ~~un verificador fijo que intente romper cada resultado~~ (hecho el 28-12: `research/verificar.py`; con §148 y §149 da los
-  mismos veredictos que razonamos: doble lote y puerta = empate, salir en cada aviso = pierde, salida fuerte = empate en contra de la fiabilidad); (5) `mm-vpin`, cortacircuitos
-  por flujo tóxico, con datos de Binance (Claude); (5b) `mm-avellaneda`: inclinar las órdenes según el inventario, la salida
-  dinámica clásica (Claude); (6) decisiones del usuario: servidor barato de investigación y despliegue automático.
-- **Desplegar el cambio de la grabadora (usuario, con el próximo despliegue):** graba el perpetuo global de las X-Perps de la v10_xp
-  (`mm-precio-separado`, §142). Las X-Perps pasaron su revisión del 28-12 (10 monedas), pero la v10_xp pierde: la clave parece ser no
-  entrar cuando la X-Perp está muy separada del global. Prueba el 17-01 (Claude).
-- **El cerebro decide la salida de las posiciones aparcadas (`mm-cerebro-aparcado`, petición del usuario 27-12):** con solo las velas no
-  pasa (§136). Se reintenta con las posiciones aparcadas reales de la v16 y la grabadora cuando haya ≥ 100 (~febrero, Claude). Aviso de §136:
-  en general aguantar ≈ salir, así que la v16 hay que juzgarla por su papel (27-01).
-- **v16 en papel = v15 + aparcar el golpe (7 días, stop del 40 %; `mm-aparcar`, §135): en marcha desde el despliegue (sí del usuario, 27-12).** La primera variante que gana en
-  los tres tramos (t 3,95; caída máxima −2,54 $). Prueba de verdad con el historial del 26-12 al 25-01 (~27-01, Claude).
-- **v15 en papel = v14 con tope de 1/3 del capital por moneda (`mm-tope-tamano`, §134): en marcha desde el despliegue (sí del usuario, 27-12).** Más fiable que la v14 en los
-  tres tramos (t 2,06 frente a 1,92; caída máxima de diciembre −7,5 $ frente a −11,4 $) a cambio de ganar menos.
-- ~~**Atascos del bucle**~~ **resueltos (26-12, 20:30 UTC, lectura de 1 h tras el despliegue de 373b774):** 11 s por hora después del
-  arranque (límite 60) y el peor de 1,3 s (límite 2). Antes: ~160 s/h (24-12), ~71 (26-12 mañana), ~47 (26-12 tarde). Lo que quedaba: montar
-  el panel de una vez (0,56 s de media, hasta 2,4 s), ahora por pasos (el paso más largo, 0,65 s). Queda algo en `compare` (`round_trips` y
-  `equity_series`, ~1 s cada vez): solo si vuelve a subir. (Recoge a106, a108, a109, a113, a121, a126, a131, a133 y a139.)
-- ~~**Variables nuevas en `features.py`**~~ hechas el 26-12 (versión 2 de las fórmulas; las de la 1 no cambian): `vol_300` (σ de 300 s),
-  `imb_l5` e `imb_l5_60` (desequilibrio de 5 niveles, de `book5_1s`; vacías sin ese libro) y `bday_month` / `bday_left` (día hábil de
-  la bolsa de EE. UU.; festivos de NYSE de 2026 añadidos a `korea.NYSE_CLOSED`). Iguales en vivo y en la grabadora (test). Las pruebas
-  fijadas antes (cerebro 06-01, sombra 14-01) van sin ellas: `brain_train.py` solo las usa con `--v2`. Desplegado el 26-12 a las 19:29 UTC.
-- ~~**Escáner grabado cada minuto (§98)**~~ hecho el 26-12: tabla `scanner_1m (ts, inst, bid, ask, vol_usd, inner_bp, selected)` en la
-  grabadora, con cada perpetuo de spread interior ≥ 6 pb en cada pasada del escáner principal; la fase (segundo del minuto) queda en `ts`.
-  Desplegado el 26-12 a las 19:29 UTC.
-- ~~**`reequilibrio-comprar` (investigador, §127)**~~ hecha el 27-12 (§138): no pasa en 1986-2002; lo explican pocos meses.
-- ~~**`etf-apalancados-solitaria` (investigador, §138, 27-12)**~~ hecha el 28-12 (§154): spread medido (unos 2,7 pb con comisión) y no pasa, con el signo contrario.
-- **`funding-acciones-cesta` (investigador, §154, 28-12):** cesta semanal de acciones de Hyperliquid según su funding. Bajar el historial (~30 min) y prueba única.
-- **`dividendo-perpetuo` (investigador, §154, 28-12):** contar los dividendos ≥ 1 % de las acciones de `xyz:` en 2026; con < 15 queda solo como regla de riesgo.
-- **Microtransacciones y apertura de EE. UU. (vigilante a155, 28-12):** medir si conviene evitar los perpetuos de acciones (USAR y similares) en los primeros
-  minutos tras las 14:30 UTC, contando lo que se dejaría de ganar. Regla antes de mirar; es un solo caso (−10,8 % en la v4).
-- **El aviso de pérdida grande, con su importe (vigilante a156, 28-12):** el oyente despierta a la IA por porcentaje (−6 %) aunque sean 0,08 $. Propuesta: enseñar el
-  importe y no despertar por menos de un mínimo (p. ej. 0,5 % de la cuenta); dejarlo en el registro. Cambio en `edge_lab/watcher.py` (Claude).
+### 0. Decide el usuario
+
 - **La v10 en OKX Europe se paró por su freno el 27-12 a las 03:34 UTC, a los 8 días (vigilante a146).** No llega a los 30 días que pide su regla.
   De lo perdido (−20,1 % en 1.834 operaciones), unas tres cuartas partes son HOME (−9,0 $) y BTW (−6,2 $). **Decide el usuario:** (1) si se adelanta y se
   cierra la revisión del 17-01 (calendario, `reviews.py` e idea `mm-v10-xperps`); (2) si otra versión toma el relevo en las X-Perps, porque era la
   única que medía allí. Recomendación: cerrarla y esperar al examen de la v13 (23-01) antes de elegir relevo. No se reanuda.
-- **Hipótesis H4 de las noticias (retirada → cae en 1 h) con el historial de Binance (investigador, §146, 27-12):** para la revisión del 15-01 no hace falta
-  esperar casos de Binance: hay avisos desde 2022 con su hora. Ojo: −9 % de mediana ocurre en el primer minuto, así que cuenta desde cuándo se entra.
-- **`calendario-resultados` (investigador, §106):** ¿pierden más las IBS de acciones sueltas (Intel) con resultados en la ventana? Regla antes.
-- ~~Reiniciar el servidor una vez~~ **Hecho el 28-12 a las 14:34 UTC (núcleo 6.8.0-155; PM2 volvió solo).**
-- **`mm-v16-hl` (investigador, 28-12): sí del usuario (28-12), `market_maker_v16_hl` en marcha desde el 28-12 a las 14:35 UTC.** Revisión
-  el 28-01 frente a la v13 de Hyperliquid, con el funding medido aparte (con 7 días dentro puede pesar).
-- **`seguro-caida-general` (investigador, §165, 29-12; Claude):** antes del 29-01, mirar si el historial de OKX tiene octubre de 2025 y simular ahí la v16 y la v23 el día del
-  desplome general (10-10-2025). Si la v23 vende en el suelo, probar que el seguro no salte cuando caen ≥ 5 monedas a la vez. Regla fijada.
-- **Las v14-v21 dependen hoy de una sola moneda (investigador, 29-12):** casi todas sus operaciones son AXIS en 24 horas (146 de 150 en la v16), y la v15, la v16, la v17 y la v19 han hecho las mismas.
-  En las revisiones del 26 al 28-01, contar días y monedas distintas, no operaciones, y dar cada resultado con y sin AXIS. Es otro día de frenesí para `mm-dias-frenesi`.
+- **Hacia marzo de 2027: la copia de la grabadora en GitHub pasará de ~5 GB** (~2 GB al mes). Decidir antes: guardar solo los últimos
+  N meses en la copia o mover lo viejo a otro sitio (de A4).
+
+### 1. Ahora, Claude (por este orden)
+
 - **Que el auditor cuente también las pérdidas abiertas (investigador, 29-12; Claude):** la v16 de Hyperliquid sale con el 100 % de aciertos, pero arrastra una compra de INIT con −17,5 %
   (−5,43 $ de unos 100). Desde que las versiones aparcan, la tabla «Ganadoras» engaña. Cambio en `edge_lab/audit.py`.
-- **¿Llegarán con datos las v14-v21 a sus revisiones del 26 al 28-01? (investigador, 28-12):** (corregido el 28-12: sí operan, 20 cerradas cada una) contar sus operaciones el 07-01; si son pocas,
-  proponer al usuario mover las fechas antes de mirar resultados.
+- **El aviso de pérdida grande, con su importe (vigilante a156, 28-12):** el oyente despierta a la IA por porcentaje (−6 %) aunque sean 0,08 $. Propuesta: enseñar el
+  importe y no despertar por menos de un mínimo (p. ej. 0,5 % de la cuenta); dejarlo en el registro. Cambio en `edge_lab/watcher.py` (Claude).
+- **28-12, simulaciones en el VPS (D, en marcha):** `research/mm_replay/montar.sh` monta un tramo del historial en `~/agente/datos/historia/`
+  (comprobado aquí: el día montado es idéntico al de diciembre) y `research/mm_dinamica/sim_tramo.sh` simula sobre él. En la cola: `montar-dic` falló el 28-12 (arrancó con el agente viejo y el python del sistema, sin numpy; las velas ya están bajadas)
+  → `montar-dic-2`. Faltan unas 150 monedas por día en las velas: son las que no existían en diciembre (404), lo esperado.
+  Falta: montar los otros tres tramos (jj, sep, on: ~25 GB) y lanzar las simulaciones desde la cola.
+- **Binance en milisegundos (`mm-ms-adelanto`, §145):** en diciembre separa los golpes (−0,21 % y 9 veces más golpes cuando Binance se ha
+  ido en contra en el último medio segundo); en octubre-noviembre no. Desempate con junio-julio hecho (§147): no pasa. Grabadora Binance-OKX al cuarto de segundo conectada
+  (`leadlag.py`, monedas fijas + las de las micro que tiene Binance): **falta desplegar (usuario)**; sus archivos no van a la copia, así
+  que en unos días habrá que subirlos como los de la grabadora.
+  *29-12:* la grabadora Binance-OKX ya está desplegada (27-12) y graba. Falta solo subir sus archivos a la copia, como los de la grabadora (Claude).
+- **Recursos que gastamos sin usar (idea del usuario, 28-12):** medir cuánto CPU y memoria se lleva cada parte (estrategias paradas por
+  su freno que siguen recibiendo datos, búferes de versiones que no los usan, grabaciones duplicadas) y proponer qué apagar. Claude.
+  Medido el 28-12 (lectura): 13 micro paradas por su freno desde hace 1,5-14 días (v1-v3, v5-v11, v10_xp, v10_kr, v10_spot) y
+  s005. Cada una costaba ~0,012 s del panel cada 30 s y recorría sus monedas en cada paso del bucle. Hecho (28-12): sin nada abierto, su
+  bloque del panel se rehace cada 10 min (dashboard.FROZEN) y su paso del bucle no hace nada. Sin cambio en resultados (no pueden abrir).
+  Falta: medir con loop.panel cuánto bajó, y revisar el resto (grabaciones, cerebro) con memwatch.
+  *29-12:* lo que queda es medir con `loop.panel` cuánto bajó (Claude).
+- **Hipótesis H4 de las noticias (retirada → cae en 1 h) con el historial de Binance (investigador, §146, 27-12):** para la revisión del 15-01 no hace falta
+  esperar casos de Binance: hay avisos desde 2022 con su hora. Ojo: −9 % de mediana ocurre en el primer minuto, así que cuenta desde cuándo se entra.
+- **Microtransacciones y apertura de EE. UU. (vigilante a155, 28-12):** medir si conviene evitar los perpetuos de acciones (USAR y similares) en los primeros
+  minutos tras las 14:30 UTC, contando lo que se dejaría de ganar. Regla antes de mirar; es un solo caso (−10,8 % en la v4).
+- **`mm-avellaneda` (Claude, de `docs/mejoras_2026-12.md` punto 5b, apuntada en ideas.json el 29-12):** inclinar las órdenes según el inventario
+  (la salida dinámica clásica de los creadores de mercado). Fijar la regla antes de simular sobre la v16.
+- **Herramientas de fuera (Claude, de `docs/mejoras_2026-12.md`):** comparar nuestro simulador `mm_replay` con hftbacktest en un mismo día (cola y latencia); mirar NautilusTrader como motor común simulación-vivo; Tardis.dev (de pago) solo si hace falta libro de Binance antiguo.
+
+### 1b. Ahora, el investigador
+
+- **`funding-acciones-cesta` (investigador, §154, 28-12):** cesta semanal de acciones de Hyperliquid según su funding. Bajar el historial (~30 min) y prueba única.
+- **`dividendo-perpetuo` (investigador, §154, 28-12):** contar los dividendos ≥ 1 % de las acciones de `xyz:` en 2026; con < 15 queda solo como regla de riesgo.
+- **`calendario-resultados` (investigador, §106):** ¿pierden más las IBS de acciones sueltas (Intel) con resultados en la ventana? Regla antes.
 
 ### 2. Esperando datos (sin fecha fija)
 
@@ -174,43 +158,59 @@ deriva nocturna y hora mágica, §96).
   con agosto-noviembre y probar con diciembre-enero. Y el «tiempo hasta llenarse» como variable del cerebro.
 - **Libro de 5 niveles (`mm-libro5-segundos`, §122):** mediados de enero, con ≥ 3 semanas de grabadora: dirección a 10-60 s y si quitar la
   orden del lado amenazado mejora la v14. Y el filtro de golpes con el libro (§104), cuando haya cientos de golpes (~03-2027).
-- **Módulo de órdenes reales de microtransacciones en OKX Europe:** cuando una versión de micro pase su revisión y la v10_xp lleve días
-  midiendo qué órdenes se ejecutan de verdad.
 - **Kraken:** si el gemelo da buenos números (revisión 18-01), abrir cuenta sin ingresar para ver si activa derivados en España.
 - **Horas de datos de EE. UU. (§65):** cuando haya meses de operaciones, ¿pierden más las micro esas horas?
 - **Volatilidad como filtro (20-12, del descarte del régimen):** tendencia solo en calma, sucesos de caída solo en nervioso; con los meses de 2027.
 - **Avisos de Upbit como filtro de riesgo de las micro (§53b, §60):** revisar en 2027 (Upbit avisa mucho más desde 2025); incluye no abrir largos de sucesos con etiqueta de riesgo de Upbit o Bithumb.
 - **Upbit 429:** si tras noches tranquilas siguen los 429 del lector de sucesos, leer altas y etiquetas desde la API oficial (21-12).
+- **El cerebro decide la salida de las posiciones aparcadas (`mm-cerebro-aparcado`, petición del usuario 27-12):** con solo las velas no
+  pasa (§136). Se reintenta con las posiciones aparcadas reales de la v16 y la grabadora cuando haya ≥ 100 (~febrero, Claude). Aviso de §136:
+  en general aguantar ≈ salir, así que la v16 hay que juzgarla por su papel (27-01).
+- **Aviso de desplomes con los datos nuevos (Claude, finales de enero):** liquidaciones, 5 niveles y Binance en vivo de la grabadora, para subir la precisión hasta que salir al avisar compense (§149).
+- Comprobar con el tramo de enero la hipótesis de §161 (bajada brusca con el OI de Binance subiendo ≥ 2 % → sigue cayendo en 72 h); regla ya fijada en mm-oi-sacudon. El OI de OKX ya se graba cada 5 min (tabla oi_5m de la grabadora, desde el despliegue del 29-12); falta el de Binance en vivo (`leadlag.py`) si hiciera falta (Claude, 29-12).
+- Con el tramo de enero: seguro de la v23 al 7 % frente al 5 % (regla fijada en §164; si el 7 % no pierde, se cambia la v23) (Claude, 29-12).
+- **Tope de aparcadas por lado (de §156-157, punto c):** con el tramo de enero, repetir el tope por lado (no abrir más cortos con cortos
+  aparcados). El tope entre estrategias (punto b) no se hace: corrección del usuario del 29-12 (son experimentos en papel).
 
-### 3. Notas para las revisiones con fecha (se miran en esa revisión)
+### 3. Notas para las revisiones con fecha (por fecha; se miran en esa revisión)
 
+- **Calibrar el simulador con la v13 real (`mm-sim-calibrar`, §132), ~06-01, Claude:** bajar el historial de OKX del 24-12 al 05-01 y
+  comparar día a día con la v13 en papel. El 24-25-12 el simulador dio +3,72 $ y la real −7,99 $.
+- **¿Llegarán con datos las v14-v21 a sus revisiones del 26 al 28-01? (investigador, 28-12):** (corregido el 28-12: sí operan, 20 cerradas cada una) contar sus operaciones el 07-01; si son pocas,
+  proponer al usuario mover las fechas antes de mirar resultados.
+- **13-01 y 23-01, INIT en Hyperliquid (vigilante a159, 29-12):** quinto y sexto stop de la v13 de Hyperliquid (28-12 a las 23:02 y 29-12 a la 01:40 UTC). Por las velas, el freno de la v12 no
+  habría evitado el último: comprobarlo con el registro. Medir, con regla antes, si compensa no operar monedas «en vigilancia» en Upbit. La v16 de Hyperliquid no es un contraejemplo: gana 3,35 $ cerrados en INIT y pierde 5,43 $ abiertos.
 - **13-14/01, avisos de Corea y micro v2-v10:** INIT (a085 y a117: stops con Upbit «en vigilancia» y Bithumb «precaución», también en
   Hyperliquid), monedas con varias etiquetas a la vez (a079, HOME), repetir `research/mm_funding.py` (§86) y `research/mm_upbit.py` (§60).
   INIT otra vez (a154, 27-12: −10,4 % en la v13 de Hyperliquid tras recomprar con la moneda cayendo un 11 % en 12 min): medir si el freno de
   la v12 (3 % en 30 min) lo habría evitado y cuánto se dejaría de ganar.
+- **Desplegar el cambio de la grabadora (usuario, con el próximo despliegue):** graba el perpetuo global de las X-Perps de la v10_xp
+  (`mm-precio-separado`, §142). Las X-Perps pasaron su revisión del 28-12 (10 monedas), pero la v10_xp pierde: la clave parece ser no
+  entrar cuando la X-Perp está muy separada del global. Prueba el 17-01 (Claude). *29-12:* ya desplegado y grabando; queda solo la prueba.
 - **19-01, v12:** qué monedas y horas tumbaron la v3 y la v10 (detenidas el 23-12; no se reabren a mano), JELLYJELLY (a094), DGAI (a104) y GPRO (a157, 28-12: corto
   contra una subida de varias horas, abierto quizá justo al soltarse el freno; stop de −10,1 %, unos 0,27 $. Comprobar la hora y medir, con regla antes, si conviene evitarlo).
-- **13-01 y 23-01, INIT en Hyperliquid (vigilante a159, 29-12):** quinto y sexto stop de la v13 de Hyperliquid (28-12 a las 23:02 y 29-12 a la 01:40 UTC). Por las velas, el freno de la v12 no
-  habría evitado el último: comprobarlo con el registro. Medir, con regla antes, si compensa no operar monedas «en vigilancia» en Upbit. La v16 de Hyperliquid no es un contraejemplo: gana 3,35 $ cerrados en INIT y pierde 5,43 $ abiertos.
 - **23-01, v13 y v13 en Hyperliquid:** funding real con `research/mm_hl_funding.py` (decisión del usuario: no se toca la versión), STRN
   frente a la v12 (a138), repetir `research/mm_euforia.py` (§108), `mm-precio-separado` (a130, regla antes de mirar) y el peso de AKE.
-- **Calibrar el simulador con la v13 real (`mm-sim-calibrar`, §132), ~06-01, Claude:** bajar el historial de OKX del 24-12 al 05-01 y
-  comparar día a día con la v13 en papel. El 24-25-12 el simulador dio +3,72 $ y la real −7,99 $.
 - **26-01, v14** (en el simulador perdió en diciembre, §132: −5,31 $; para el dinero real tiene que ganar en papel sin un día de frenesí): dar el resultado con y sin la moneda que más gana (§131: en el simulador, AKE fue el 70 % de octubre-noviembre en un
   solo día). Solo informa; la regla `mm-v14-papel` no cambia.
+- **Las v14-v21 dependen hoy de una sola moneda (investigador, 29-12):** casi todas sus operaciones son AXIS en 24 horas (146 de 150 en la v16), y la v15, la v16, la v17 y la v19 han hecho las mismas.
+  En las revisiones del 26 al 28-01, contar días y monedas distintas, no operaciones, y dar cada resultado con y sin AXIS. Es otro día de frenesí para `mm-dias-frenesi`.
+- **`seguro-caida-general` (§167; decisión del usuario 29-12: la v23 se queda igual):** volver a mirarlo con más días de caída general (BTC −1 % en 5 min). En la revisión de la v23 (29-01-2027) contar cuántos hay desde el 01-12-2026; con ≥ 10, repetir §167 con la misma regla (`research/mm_golpes/seguro_general.py`) (Claude).
 - **17-02, funding extremo y sucesos (s005, s006, s014):** dos cuentas, por operación y por moneda y ráfaga (a077; `analizar` ya da días y
   cadenas); s014 con y sin INIT y las compras con etiquetas de Corea (a132); prima coreana ≥ +15 % al entrar (a118); s005 «sin decidir» si el
   control no llega a 40 (a088); recalcular con tamaño = min(1, 4 % / volatilidad de 30 días) como regla de riesgo (§72).
-- **15-03, Corea:** repetir §64 con las altas grabadas hacia delante (≥ 30 casos); si el vigilante ve «EUFORIA COREANA» en una moneda de las
-  micro, repetir `mm-filtro-corea` (§74).
 - **01-03, ronda 6:** TTWO, NOW y el escáner de Hyperliquid (`ibs-more-hl`).
 - **Derivas nocturnas (10-03):** mirar aparte las noches de cambio de mes (§79, §91).
+- **15-03, Corea:** repetir §64 con las altas grabadas hacia delante (≥ 30 casos); si el vigilante ve «EUFORIA COREANA» en una moneda de las
+  micro, repetir `mm-filtro-corea` (§74).
 - **06-2027:** repetir HLP (§118, `research/fondos_hl.py`).
 - **12-2027, repetir con la misma regla:** `reequilibrio-vuelta` (§127), interés abierto (§100), `cola-a-favor` (§105), monedas nuevas (§83),
   posición de minoristas B (§87), cestas (§102), BtcTurk (§76), `tendencia-en-calma` (§52) y `etf-apalancados-noche` (§138).
 
 ### 4. Reglas de riesgo para el dinero real (deciden cuando toque)
 
+- **Módulo de órdenes reales de microtransacciones en OKX Europe:** cuando una versión de micro pase su revisión y la v10_xp lleve días
+  midiendo qué órdenes se ejecutan de verdad.
 - Tope de 30 $ por moneda con 100 € (§66). Ningún corto sin stop puede perder más del 10 % de la cuenta si la moneda se multiplica por 8 en una
   semana: ≤ 1,4 % de la cuenta por corto o margen aislado (`riesgo-corto-x8`, §102). En sucesos con colas grandes, tamaño = min(1, 4 % /
   volatilidad diaria de 30 días) (§72). Stop del 30 % en el funding extremo (§57). Claves sin permiso de retiro.
@@ -225,117 +225,6 @@ deriva nocturna y hora mágica, §96).
 - Informe fiscal cuando haya dinero real.
 - LP con `feeGrowthInside` en una versión nueva, solo si se crean LP de rango estrecho (§89).
 - Grabadora en la copia: a mano cuando haga falta para el simulador (no se automatiza: ~2 GB al mes).
-- Más monedas a la vez en las micro (hoy máximo 3; poco efecto esperado).
-
-- ~~mm-gap-lote-doble~~ (§148, no pasa: la t baja). El gap como aviso para no cerrar con pérdida (28-12): en los cuatro tramos la v16 cierra con pérdida solo 6 veces; 5 tardaron horas o
-  días (un aviso de 10 s no cambia nada) y 1 fue rápida (RE, −42 % en 18 min, junio). Con 1 caso no se puede probar: se vuelve a mirar con
-  la grabadora Binance-OKX cuando junte golpes rápidos en vivo (revisión de la v17, 28-01). La puerta de desplomes (v18) es la que ataca
-  ese tipo de golpe.
-
-- ~~mm-desplomes-mercado~~ (§149: el aviso pasa; la puerta empata a favor de la fiabilidad).
-
-- **Herramientas de fuera (Claude, de `docs/mejoras_2026-12.md`):** comparar nuestro simulador `mm_replay` con hftbacktest en un mismo día (cola y latencia); mirar NautilusTrader como motor común simulación-vivo; Tardis.dev (de pago) solo si hace falta libro de Binance antiguo.
-- **Volver a mirar los empates con el papel (Claude):** a partir de ahora los empates van a papel (decisión del usuario, 27-12). Primera: v17 (revisión 28-01).
-
-- **Memoria cerca del límite (28-12, Claude lo vio en la lectura):** tras desplegar la v19, el bot sube de 230 MB a ~333 MB en 2 h y salta
-  a 379-380 MB a las 04:20-04:30 (coincide con la copia nocturna: el cerebro etiqueta y el panel relee). El límite de PM2 es 400 MB:
-  si se pasa, reinicia y corta las posiciones abiertas. Ya hecho: los búferes de la v18 ocupan un tercio (8901a94). Medido el 28-12 por el usuario: casi todo es memoria propia de Python (Anonymous 183-225 MB), el VPS
-  tiene 7,7 GB con ~5 GB libres, y el bot se reinició 2 veces por el límite antes de las 08:40. Hecho: límite a 600 MB (necesita
-  recargar PM2 una vez) y `edge_lab/memwatch.py`, que cada 30 min apunta qué contenedores crecen (kv `loop.mem`, en la lectura).
-  Medidas del 28-12 (09:11-11:41): 272 → 385 MB sin más objetos de Python (unas 33.000 listas siempre): no es un objeto que crezca. Probado
-  aquí: ni la predicción de LightGBM ni el camino entero de la v20 pierden memoria. Sospecha: fragmentación de malloc con varios hilos
-  (OpenMP de LightGBM, el volcado del panel en otro hilo). Arreglos (28-12): LightGBM con un hilo, MALLOC_ARENA_MAX=2 en PM2 (recargar
-  PM2 otra vez), y el recorte de la v18 para monedas que dejan de cotizarse. Tras el arreglo (12:33) crece igual al principio (225 → 269 MB en 28 min, antes 272 → 313):
-  no basta, o el crecimiento de la primera hora es normal (búferes de 1 h que se llenan). memwatch apunta ahora cada 15 min el
-  desglose de malloc (usada, huecos libres, mmap), los bloques de Python y los hilos, para saber si es fragmentación o memoria viva.
-  Resultado (13:36-14:06): la memoria usada de malloc quieta (55 → 59 MB) y los huecos libres que guarda sin devolver creciendo
-  (28 → 78 MB): es fragmentación. Arreglo: `malloc_trim` cada 5 min (memwatch.trim; kv `loop.mem` → trim). Los objetos de Python
-  también suben (1,18 → 1,41 M) mientras se llenan los búferes de 1 h: mirar si se aplanan pasada la primera hora.
-- **v20 (las dos puertas juntas) y v21 (puerta el doble de exigente), §151, robustas a comisiones ×1,5 (§152): hechas la noche del 28-12, desplegadas el 28-12 por la mañana.**
-  Sus reglas fijadas antes decían «a papel» (v20) y «se propone» (v21): el usuario decide al desplegar.
-- **v19 = v16 + VPIN rápido (§150, sí del usuario 28-12): desplegada (28-12, 02:03 UTC).** Cotiza como la v16 hasta juntar 12 h de
-  una moneda; revisión 28-01. Probado con la puerta de desplomes: §151 (v20).
-- **v18 = v16 + puerta de desplomes: desplegada (28-12, 00:15 UTC).** Variables en `brain/features.py`, modelo en `edge_lab/brain/models/` (5,6 MB, 24 MB de memoria), revisión 28-01.
-- **Aviso de desplomes con los datos nuevos (Claude, finales de enero):** liquidaciones, 5 niveles y Binance en vivo de la grabadora, para subir la precisión hasta que salir al avisar compense (§149).
-
-- **Agente del VPS: despliegue automático e investigación en el propio VPS (decisión del usuario, 28-12: «del despliegue automático me
-  parece bien», «encontramos alguna solución para el investigador y así seguir usando este vps»).** Un solo proceso pequeño en el VPS,
-  cada 10 min: (1) si main tiene un commit nuevo con el CI en verde y es horario permitido (nunca 20:45-23:10 UTC), despliega; si el bot
-  no arranca bien, vuelve al commit anterior y avisa por Telegram; interruptor del usuario para pararlo. (2) Corre las simulaciones de
-  una cola en el repositorio, con tope de memoria (2-3 GB), prioridad baja y 2 núcleos, y sube los resultados a la copia de seguridad:
-  el bot y los otros servicios del VPS no lo notan. **Hecho (28-12): `deploy/agente.sh`, probado en una copia (despliegue, solo
-  documentación sin reiniciar, espera de 2 h, tests rotos, interruptor, trabajo de la cola y subida). Instalado por el usuario el 28-12 a las 16:05 UTC
-  (topes de memoria con systemd de usuario: sí).** Falta: comprobar un trabajo real de la cola; luego, pasar las simulaciones (y sus datos de historial) a la cola.
-- **Recursos que gastamos sin usar (idea del usuario, 28-12):** medir cuánto CPU y memoria se lleva cada parte (estrategias paradas por
-  su freno que siguen recibiendo datos, búferes de versiones que no los usan, grabaciones duplicadas) y proponer qué apagar. Claude.
-  Medido el 28-12 (lectura): 13 micro paradas por su freno desde hace 1,5-14 días (v1-v3, v5-v11, v10_xp, v10_kr, v10_spot) y
-  s005. Cada una costaba ~0,012 s del panel cada 30 s y recorría sus monedas en cada paso del bucle. Hecho (28-12): sin nada abierto, su
-  bloque del panel se rehace cada 10 min (dashboard.FROZEN) y su paso del bucle no hace nada. Sin cambio en resultados (no pueden abrir).
-  Falta: medir con loop.panel cuánto bajó, y revisar el resto (grabaciones, cerebro) con memwatch.
-
-- **Plan del 28-12 (petición del usuario: ciclo de vida, orden de la web, revisión diaria y simulaciones en el VPS).** Detalle en
-  `docs/ciclo_de_vida.md`. Por partes, cada una con su commit:
-  - **A1 Archivar estrategias terminadas.** Una estrategia con decisión final (descartada tras su revisión, o parada por su freno y sin
-    revisión pendiente) se archiva: su resultado final (resumen, operaciones, curva) va a `research/archivo/<nombre>.json`, sale del bot
-    (no se crea, no recibe datos, no está en el panel activo) y se ve en una pestaña «Archivo» que solo lee ese archivo. El historial de
-    SQLite no se borra. El código solo se borra si ninguna versión posterior hereda de él. Lista propuesta: ver el documento (usuario).
-  - **A2 Ideas.** En la web, tres grupos: «por hacer» (con quién y cuándo), «esperando datos hasta <fecha>» y «cerradas» (plegadas).
-    Una fecha pasada sale en rojo y el auditor la apunta (staleness.py ya lo detecta).
-  - **A3 Cerebro.** Cada modelo y medidor con su fecha de revisión y su estado; los modelos viejos se archivan igual que las estrategias.
-  - **A4 Datos.** Política de cuánto se guarda en el VPS (grabadora, libro de 5 niveles, historial) y qué solo en la copia.
-  - **A5 Código muerto.** Repaso de lo que ya no usa nadie (p. ej. `.github/workflows/deploy.yml`, sustituido por el agente) y fuera.
-  - **B1 Web: la misma ficha para todas las estrategias** (capital, rentabilidad, caída máxima, operaciones, % ganadoras, última
-    operación, estado, fecha de revisión), y el detalle propio de cada una plegado debajo.
-  - **B2 Web: auditoría revisada a primera hora.** Hoy lo revisado por el investigador solo se ve al fusionar su PR (tarde). Propuesta
-    al usuario: que los PR del investigador que solo tocan sus archivos (auditoría revisada, ideas, RESULTS, diario, MAPA, ROADMAP)
-    se fusionen solos con el CI en verde, con una acción de GitHub. Y si a mediodía la auditoría del día sigue sin revisar, aviso por
-    Telegram (agente).
-  - **D Simulaciones en el VPS.** D1 pasar al repositorio los scripts que montan el historial (hoy en el contenedor de Claude);
-    D2 trabajos de la cola que descargan y montan junio-diciembre (~30 GB aquí; en el VPS solo lo compacto, borrando los zip);
-    D3 las simulaciones de fase_b y el verificador como trabajos de la cola.
-
-- **28-12, archivo de estrategias (A1, hecho; sí del usuario: «empieza el plan entero»):** la v1, v3, v5-v11 y la adaptativa salen del bot.
-  Foto final en `research/archivo/<nombre>.json` (resumen, curva diaria y operaciones) y en la web (Investigación → Archivo). Borrado el
-  código que no heredaba nadie (v1, v3, v5-v9, v11, adaptativa, LowSpreadScanner); la clase de la v10 se queda (base de la v11-v21).
-  La revisión del 14-01 compara la v2 y la v4 con las archivadas (su papel sigue en el registro); la del 18-01 queda solo para el gemelo de contado.
-- **Probar el umbral de 0,10 % de la v11 dentro de la v16-v21** (las que sí aguantan los golpes): de las cuatro preguntas al archivar la v11.
-  Con el simulador: `bash research/mm_dinamica/sim_tramo.sh TRAMO A0 OUT MM_MIN_INNER_BP=10 ...` (si fase_b lo acepta; si no, añadirlo).
-- **28-12, fusión automática del investigador (B2, hecho):** `.github/workflows/investigador-automerge.yml` fusiona solos, con los tests en verde,
-  sus PR que solo tocan sus archivos; el agente del VPS avisa por Telegram si a mediodía la auditoría del día sigue sin revisar.
-- **28-12, ficha común (B1, hecho):** todas las tarjetas de estrategias llevan la misma fila de fiabilidad (ganadoras, media por operación,
-  % de días en positivo, peor día y t por días), calculada igual para todas a partir de sus operaciones y su curva. Lo de «Detalles» sigue siendo
-  propio de cada estrategia (sus reglas). Hecho el 28-12 (lo pidió el usuario): en Estrategias, «Orden: más fiables primero» ordena por la t por días.
-- **28-12, ideas en grupos (A2, hecho):** en la web, «por hacer», «esperando datos» (con la fecha en que se miran, sacada de su siguiente
-  paso), «en papel» y «cerradas» (`lab_view.idea_group`). Una espera cuya revisión ya pasó vuelve sola a «por hacer». Para que funcione,
-  cada idea abierta tiene que decir en «siguiente» cuándo se mira («~27-01» o «revisión el 27-01-2027») o qué número de casos espera.
-- **28-12, código muerto (A5, hecho):** fuera `.github/workflows/deploy.yml` (desactivado; lo sustituye el agente del VPS). Repaso por
-  importaciones: todos los módulos de `edge_lab/` se usan desde la app. Lo borrado con el archivo (A1) está en el historial de git.
-- **28-12, inventario del cerebro (A3, hecho):** `edge_lab/brain/inventory.py` y en la web (Cerebro → Piezas del cerebro): cada pieza
-  con su estado (en uso, a la sombra, grabando, archivado), desde cuándo y su revisión; un test comprueba que cada revisión está en el calendario.
-- **Dirección de lo aparcado (28-12, petición del usuario; `docs/direccion_aparcadas.md`):** (1) en marcha `mm-rebote-direccion`;
-  (2) si pasa, simular en la v16 cortar lo aparcado que el modelo dice que no vuelve; (3) OI de Binance cada 5 min
-  (`data.binance.vision`, futures/um/daily/metrics) en los sacudones de monedas que están en los dos; (4) comprobar qué graba ya la
-  grabadora (liquidaciones, OI) y grabar en OKX el OI cada 5 min y la prima; (5) salidas al estilo profesional en el simulador: venta
-  límite que baja hasta el mercado en H horas, salida parcial del 50 %, stop en múltiplos de la volatilidad.
-- **De §156-157 (28-12):** (a) enseñar en el panel cuántas posiciones aparcadas (≥ 2 % en contra) tiene cada microtransacción a la vez,
-  como termómetro del mercado; (b) cuando haya dinero real en varias estrategias, un tope de lo aparcado **entre todas** en
-  `edge_lab/portfolio.py`; (c) con el tramo de enero, repetir el tope por **lado** (no abrir más cortos con cortos aparcados).
-- **28-12, política de datos (A4, hecho):** la grabadora se copia sola a edge-lab-backup cada día (agente, desde la 01:00 UTC); en el VPS
-  quedan 120 días. El disco libre y lo que ocupa cada cosa salen en `lectura.json → agente.disco_gb`. Ver `docs/ciclo_de_vida.md`, «Datos».
-- **Hacia marzo de 2027: la copia de la grabadora en GitHub pasará de ~5 GB** (~2 GB al mes). Decidir antes: guardar solo los últimos
-  N meses en la copia o mover lo viejo a otro sitio (de A4).
-- **28-12, simulaciones en el VPS (D, en marcha):** `research/mm_replay/montar.sh` monta un tramo del historial en `~/agente/datos/historia/`
-  (comprobado aquí: el día montado es idéntico al de diciembre) y `research/mm_dinamica/sim_tramo.sh` simula sobre él. En la cola: `montar-dic` falló el 28-12 (arrancó con el agente viejo y el python del sistema, sin numpy; las velas ya están bajadas)
-  → `montar-dic-2`. Faltan unas 150 monedas por día en las velas: son las que no existían en diciembre (404), lo esperado.
-  Falta: montar los otros tres tramos (jj, sep, on: ~25 GB) y lanzar las simulaciones desde la cola.
-
-- Comprobar con el tramo de enero la hipótesis de §161 (bajada brusca con el OI de Binance subiendo ≥ 2 % → sigue cayendo en 72 h); regla ya fijada en mm-oi-sacudon. El OI de OKX ya se graba cada 5 min (tabla oi_5m de la grabadora, desde el despliegue del 29-12); falta el de Binance en vivo (`leadlag.py`) si hiciera falta (Claude, 29-12).
-
-- Con el tramo de enero: seguro de la v23 al 7 % frente al 5 % (regla fijada en §164; si el 7 % no pierde, se cambia la v23) (Claude, 29-12).
-
-- **`seguro-caida-general` (§167; decisión del usuario 29-12: la v23 se queda igual):** volver a mirarlo con más días de caída general (BTC −1 % en 5 min). En la revisión de la v23 (29-01-2027) contar cuántos hay desde el 01-12-2026; con ≥ 10, repetir §167 con la misma regla (`research/mm_golpes/seguro_general.py`) (Claude).
-
-- ~~Número de aparcadas en el panel (§157)~~ hecho el 29-12: cada tarjeta de micro enseña «aparcadas N (peor x %)» y la pestaña Microtransacciones, el total. Lo primero que enseña: 12 aparcadas en 11 estrategias, en solo 3 monedas (AXIS, BANANA, INIT), porque todas usan el mismo escáner. **Corrección del usuario (29-12):** un tope entre estrategias no tiene sentido (las versiones son experimentos en papel y cada una puede operar distinto en la misma moneda); lo que hay que mejorar es **el escáner**: hoy elige las 3 de más volumen entre las que tienen spread ≥ 12 pb. Ver `mm-escaner-mejor` (Claude).
 
 ## En marcha en el laboratorio (papel, 100 $ ficticios cada una)
 

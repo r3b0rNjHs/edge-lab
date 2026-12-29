@@ -2611,6 +2611,18 @@
    "resultado": "29-12 (RESULTS §169): F1 empata (−0,84 $, depende de una moneda y un día). F2 empata a favor de la fiabilidad: +3,26 $, 11 de 16 fases, t por días 3,36 → 3,58, caída −5,12 → −2,75 $ (diciembre −1,78 $). En papel como market_maker_v24 desde el 29-12.",
    "siguiente": "Revisión el 29-01-2027 (Claude): comparar la v24 con la v16 y la v22 en los mismos días.",
    "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV24, CoinScanner) · research/mm_replay/mm_replay.py (coin_bp)"
+  },
+  {
+   "id": "mm-avellaneda",
+   "fecha": "2026-12-29",
+   "familia": "microtransacciones",
+   "origen": "docs/mejoras_2026-12.md, punto 5b (27-12); se había quedado sin apuntar aquí (limpieza de la lista del 29-12).",
+   "idea": "Inclinar las órdenes según el inventario (Avellaneda-Stoikov): con una posición abierta, acercar la orden que la cierra y alejar la que la agranda, en vez de un objetivo fijo.",
+   "regla": "Sin fijar: fijarla antes de simular sobre la v16 (fase_b A0, latencia 0,3 s) con los cuatro tramos y research/verificar.py.",
+   "estado": "pendiente",
+   "resultado": "",
+   "donde": "research/mm_replay/mm_replay.py, por hacer",
+   "siguiente": "Por hacer (Claude): fijar la regla."
   }
  ]
 }
