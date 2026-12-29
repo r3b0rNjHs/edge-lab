@@ -1285,6 +1285,22 @@ class MarketMakerV16HL(MarketMakerV16):
     DEFAULT_CFG = replace(V13_HL_CFG, stop_bp=4000.0, max_hold_secs=7 * 86400.0, lot_cap_frac=1 / 3)
 
 
+class MarketMakerV16XPerp(MarketMakerV16):
+    """La v16 en papel en las X-Perps de OKX Europe (29-12-2026, idea mm-v16-xperps; decisión del usuario el 29-12).
+
+    Desde España la vía regulada para operar perpetuos es OKX Europe (MiFID II, CNMV 5024), con sus X-Perps. La v10_xp
+    perdió −20 % en 8 días, pero era la v10. Misma regla que la v16, sin tocar nada; cambia dónde: libros y operaciones de
+    las X-Perps (WebSocket de eea.okx.com), el escáner de X-Perps (volumen ≥ 0,5 M$/día, como tenía la v10_xp: con los
+    5 M$ de OKX global casi ninguna X-Perp cumpliría) y las comisiones de X-Perps (0,02 % maker, 0,05 % taker). Sin funding
+    simulado (cada 8 h en las X-Perps), como la v16 en OKX.
+    """
+
+    name = "market_maker_v16_xp"
+    TITLE = "🔁 Microtransacciones v16 en OKX Europe"
+    SUBTITLE = "La v16 en las X-Perps de OKX Europe (MiFID II, CNMV 5024): aparcar el golpe hasta 7 días, stop al 40 %, tope 1/3"
+    DEFAULT_CFG = replace(MarketMakerV16.DEFAULT_CFG, min_volume_usd=XPERP_CFG.min_volume_usd)
+
+
 SPOT_CFG = XPERP_CFG
 SPOT_QUOTES = ("USDT", "USDC")
 

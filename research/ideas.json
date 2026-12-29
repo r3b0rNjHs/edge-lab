@@ -2716,6 +2716,18 @@
    "resultado": "",
    "donde": "research/mm_dinamica/fase_b.py",
    "siguiente": "Simulando (Claude, 29-12)."
+  },
+  {
+   "id": "mm-v16-xperps",
+   "fecha": "2026-12-29",
+   "familia": "microtransacciones",
+   "idea": "La v16 en papel en las X-Perps de OKX Europe, la vía regulada desde España (MiFID II, CNMV 5024). La v10_xp perdió −20 % en 8 días, pero era la v10: hay que saber si la v16 aguanta en ese libro antes de pensar en dinero real.",
+   "regla": "Sí del usuario el 29-12. Fijada antes de ver nada: 30 días en papel (market_maker_v16_xp), misma regla que la v16 sin tocar; escáner de X-Perps (≥ 0,5 M$/día) y comisiones 0,02/0,05 %. Se compara con la v16 de OKX en los mismos días: t por días, % de días ganadores, peor día, caída máxima, capital final y operaciones por día. Sirve como vía para el dinero real si el capital final es > 0 y la t por días ≥ 2; si gana menos que la v16 pero cumple eso, también vale (es la única vía regulada). Con < 30 operaciones no se concluye nada: se alarga.",
+   "estado": "papel",
+   "resultado": null,
+   "origen": "usuario (29-12)",
+   "donde": "edge_lab/strategies/market_maker_v2.py",
+   "siguiente": "Revisión el 30-01-2027 (Claude), 30 días desde el despliegue."
   }
  ]
 }

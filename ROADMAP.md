@@ -37,6 +37,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 28-01-2027 | 🔁 Microtransacciones v18: la v16 con la puerta de desplomes (30 días desde el despliegue; regla mm-v18-puerta-desplomes) | `python -m edge_lab analizar market_maker_v18 · y comparar con la v16 en los mismos días (t por días, caída, capital, contadores crash_block_secs)` |
 | 29-01-2027 | 🔁 Microtransacciones v23: la v16 con seguro contra desplomes (30 días desde el despliegue; regla mm-cortar-largos-sacudon, empate en el simulador, RESULTS §159-§160) | `python -m edge_lab analizar market_maker_v23` · comparar con la v16 y contar cuántas veces saltó el seguro y los días de caída general (§167) |
 | 29-01-2027 | 🔁 Microtransacciones v24: la v16 con umbral de spread por moneda (30 días desde el despliegue; regla mm-escaner-por-moneda, empate a favor de la fiabilidad, RESULTS §169) | `python -m edge_lab analizar market_maker_v24` · comparar con la v16 en los mismos días |
+| 30-01-2027 | 🔁 Microtransacciones v16 en OKX Europe (30 días desde el despliegue; regla mm-v16-xperps) | `python -m edge_lab analizar market_maker_v16_xp` · comparar con la v16 de OKX en los mismos días · diferencia de precio con el perpetuo global (mm-precio-separado) |
 | 12-02-2027 | ⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días) | `python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid` |
 | 15-02-2027 | ⏱️ Latencia de los avisos de Upbit: ¿≥ 30 avisos medidos? ¿Mediana ≤ 60 s y 70 % ≤ 90 s con < 5 % de 429? (regla upbit-avisos-segundos) | kv upbit.latency · edge_lab.upbit_watch.stats |
 | 17-02-2027 | 🔥 Funding extremo (~100 sucesos; regla de RESULTS §32 sin tocar) | `python -m edge_lab analizar funding_extreme` |
@@ -195,7 +196,7 @@ deriva nocturna y hora mágica, §96).
 ### 4. Reglas de riesgo para el dinero real (deciden cuando toque)
 
 - **Frenos iguales en papel y en real (pregunta del usuario, 29-12):** el módulo real tiene frenos que el papel no tiene (pérdida diaria máxima del 5 %, tope por orden, precio a menos del 1 % del índice). **Decidido por el usuario (29-12): el módulo real se ajusta al papel, no al revés.** Frenos, tamaños y escalera del real se revisan para que hagan exactamente lo que hace la estrategia ganadora en papel; si algún freno del real se quiere conservar (parada de emergencia), se mide antes en papel.
-- **v16 gemela en X-Perps en papel, pronto (29-12):** desde España la vía regulada es OKX Europe (X-Perps); la v10_xp perdió −20 % en 8 días, pero era la v10. Hace falta saber cuanto antes si la v16 aguanta en ese libro. Propuesta pendiente del sí del usuario.
+- **v16 gemela en X-Perps en papel, pronto (29-12):** desde España la vía regulada es OKX Europe (X-Perps); la v10_xp perdió −20 % en 8 días, pero era la v10. Hace falta saber cuanto antes si la v16 aguanta en ese libro. **Sí del usuario (29-12): montada como market_maker_v16_xp**, revisión el 30-01.
 - **Módulo de órdenes reales de microtransacciones en OKX Europe:** cuando una versión de micro pase su revisión y la v10_xp lleve días
   midiendo qué órdenes se ejecutan de verdad.
 - Tope de 30 $ por moneda con 100 € (§66). Ningún corto sin stop puede perder más del 10 % de la cuenta si la moneda se multiplica por 8 en una

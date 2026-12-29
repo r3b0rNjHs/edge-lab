@@ -16,7 +16,7 @@ from pathlib import Path
 from .ledger import Ledger
 
 VERSIONS = ["market_maker_v2", "market_maker_v3", "market_maker_v4", "market_maker_v5", "market_maker_v6",
-            "market_maker_v7", "market_maker_v8", "market_maker_v9", "market_maker_v10", "market_maker_v11", "market_maker_v12", "market_maker_v13", "market_maker_v14", "market_maker_v15", "market_maker_v16", "market_maker_v17", "market_maker_v18", "market_maker_v19", "market_maker_v20", "market_maker_v21", "market_maker_v22", "market_maker_v23", "market_maker_v24", "market_maker_v13_hl", "market_maker_v16_hl", "market_maker_v10_spot", "market_maker_v10_kr", "market_maker_adapt"]
+            "market_maker_v7", "market_maker_v8", "market_maker_v9", "market_maker_v10", "market_maker_v11", "market_maker_v12", "market_maker_v13", "market_maker_v14", "market_maker_v15", "market_maker_v16", "market_maker_v17", "market_maker_v18", "market_maker_v19", "market_maker_v20", "market_maker_v21", "market_maker_v22", "market_maker_v23", "market_maker_v24", "market_maker_v13_hl", "market_maker_v16_xp", "market_maker_v16_hl", "market_maker_v10_spot", "market_maker_v10_kr", "market_maker_adapt"]
 SHORT = {v: v.replace("market_maker_", "") for v in VERSIONS}
 # despliegue de la ejecución parcial (commit e6e8a20 del 16-12; el usuario desplegó poco después)
 PARTIAL_CUTOFF = datetime(2026, 12, 16, 13, 0, tzinfo=timezone.utc).timestamp()

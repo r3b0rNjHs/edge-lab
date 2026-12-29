@@ -124,3 +124,4 @@ hallazgos se repiten, así que reutiliza la nota y actualízala.
 - **29-12, auditoría:** «Ganadoras» solo cuenta lo cerrado. La columna nueva «Abierto ahora» dice cuántas posiciones siguen abiertas y cuánto van, y el hallazgo «pérdida abierta» salta con ≤ −2 % de la cuenta (alta en micro; media en sucesos y funding, que aguantan días por diseño). Probado con la copia del 29-12: v16 de Hyperliquid −5,46 $ en INIT (−17,6 %), funding_extreme −6,69 $, s014 −5,52 $, s006 −2,40 $.
 
 - **29-12, decisión del usuario:** el módulo de dinero real se ajustará al papel (frenos, tamaños, escalera), nunca el papel al real. Opera el mismo bot y el mismo código que en papel.
+- **29-12:** la v16 en las X-Perps de OKX Europe en papel (market_maker_v16_xp, idea mm-v16-xperps), por decisión del usuario: es la única vía regulada desde España.

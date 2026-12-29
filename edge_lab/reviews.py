@@ -64,6 +64,8 @@ REVIEWS: list[tuple[date, str, str]] = [
      "python -m edge_lab analizar market_maker_v23 · comparar con la v16 en los mismos días y contar cuántas veces saltó el seguro (counters seguro.saltos, taker.sacudon) y si las monedas volvieron; contar los días de caída general (BTC −1 % en 5 min) desde el 01-12 y, con ≥ 10, repetir §167 (seguro-caida-general)"),
     (date(2027, 1, 29), "🔁 Microtransacciones v24: la v16 con umbral de spread por moneda (30 días desde el despliegue; regla mm-escaner-por-moneda, empate a favor de la fiabilidad en el simulador, RESULTS §169)",
      "python -m edge_lab analizar market_maker_v24 · comparar con la v16 en los mismos días (t por días, caída, capital) y contar cuántas monedas llegaron a 10 pb (kv market_maker_v24.hist)"),
+    (date(2027, 1, 30), "🔁 Microtransacciones v16 en OKX Europe (30 días desde el despliegue; regla mm-v16-xperps)",
+     "python -m edge_lab analizar market_maker_v16_xp · y comparar con la v16 de OKX en los mismos días (t por días, peor día, caída, capital, operaciones por día) · diferencia de precio con el perpetuo global (mm-precio-separado)"),
     (date(2027, 2, 12), "⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días)",
      "python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid"),
     (date(2027, 2, 15), "⏱️ Latencia de los avisos de Upbit: ¿≥ 30 avisos medidos? ¿Mediana ≤ 60 s y 70 % ≤ 90 s con "
