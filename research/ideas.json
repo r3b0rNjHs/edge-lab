@@ -2735,11 +2735,11 @@
    "familia": "microtransacciones",
    "idea": "Petición del usuario: ¿qué pasaría si la v16 usara todo el capital por moneda (sin el tope de 1/3) y con apalancamiento 2× o 3×, con y sin tope?",
    "regla": "Fijada antes de simular. Informativo (decide el usuario): simulador fijo de la v16 (A0, latencia 0,3 s), cuatro tramos. T1 = tope 1 (todo el capital); P2/P3 = tope 1/3 con 2×/3×; T2/T3 = tope 1 con 2×/3×. Apalancamiento = lote sobre capital × L, margen aislado: el cierre forzoso hace de stop a 1/L − 1 % (2×: 49 %, después del stop del 40 %; 3×: 32 %). Freno de la cuenta al −20 % como en vivo. Se mira en % de la cuenta: capital final, t por días, % de días ganadores, peor día, caída máxima, y verificador frente a la v16. Pasa a papel solo si el usuario lo decide y si no empeora la fiabilidad (t por días y caída) frente a la v16.",
-   "estado": "probando",
-   "resultado": null,
+   "estado": "probada",
+   "resultado": "29-12 (RESULTS §176): NO PASA. Las cinco empatan en dinero (+4,89 a +23,05 $ en cuatro tramos) y empeoran la fiabilidad: t por días 3,36 → 1,92-2,64, peor día −2,59 → −7,3/−20,6, caída −5,12 → −17,8/−35,8. Con 2× los meses buenos ganan ~50 % más pero el malo pierde el triple: las ganancias no escalan con el tamaño (órdenes que se llenan con el flujo que hay) y los golpes sí. Incluso todo el capital sin apalancar (T1) es peor: el tope de 1/3 es lo que la hace fiable.",
    "origen": "usuario (29-12)",
    "donde": "research/mm_dinamica/fase_b.py (MM_LEVERAGE, MM_CAP_FRAC)",
-   "siguiente": "Simulaciones en marcha (29-12)."
+   "siguiente": "Repetir si el capital en uso de la v16 sube de ~50 % (más monedas a la vez o más volumen en X-Perps)."
   }
  ]
 }

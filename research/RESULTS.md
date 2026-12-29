@@ -5232,3 +5232,128 @@ VEREDICTO: EMPATA (en contra de la fiabilidad)
 Escéptico: la diferencia no se repite con claridad (t por tramos +1.42, día a día +1.33).
 A papel: no por sí solo (empate en contra de la fiabilidad); decirlo al usuario con las cifras.
 ```
+
+## 176. La v16 con todo el capital y con apalancamiento (`mm-apalancamiento`, petición del usuario; 29-12-2026) — no pasa: las ganancias suben poco y las pérdidas se multiplican
+
+**Pregunta del usuario.** ¿Qué pasaría si la v16 usara todo el capital por moneda (sin el tope de 1/3) y con apalancamiento 2× o 3×?
+Simulador fijo (A0, `MM_LATENCY=0.3`, aparcar 7 días, stop 40 %), cuatro tramos. Apalancamiento = lote sobre capital × L, margen aislado:
+el cierre forzoso hace de stop a 1/L − 1 % (2×: 49 %, después del stop; 3×: 32 %). Freno de la cuenta al −20 %. Capital 100 $: los $ son %.
+
+| | tope por moneda | apal. | $ total frente a la v16 | jun-jul · ago-sep · oct-nov · dic | t por días | peor día | caída máxima |
+|---|---|---|---|---|---|---|---|
+| **v16** | 1/3 | 1× | — | −5,92 · +17,33 · +21,12 · +0,04 | **3,36** | **−2,59** | **−5,12** |
+| T1 | todo | 1× | +4,89 | −21,04 · +27,55 · +28,53 · +2,42 | 2,36 | −7,34 | −21,32 |
+| P2 | 1/3 | 2× | +7,89 | −18,09 · +25,55 · +33,58 · −0,58 | 2,64 | −8,22 | −17,75 |
+| P3 | 1/3 | 3× | +16,64 | −19,63 · +29,55 · +42,03 · −2,73 | 2,57 | −7,61 | −20,22 |
+| T2 | todo | 2× | +12,17 | −34,05 · +34,09 · +43,74 · +0,96 | 1,92 | −16,87 | −35,75 |
+| T3 | todo | 3× | +23,05 | −29,85 · +34,96 · +50,86 · −0,36 | 2,11 | −20,63 | −32,93 |
+
+El verificador da las cinco como EMPATA (en contra de la fiabilidad).
+
+**Lo importante: no es simétrico.** Con 2× la ganancia de los meses buenos sube solo un ~50 % (ago-sep +17 → +26; oct-nov +21 → +34),
+pero la pérdida del mes malo se triplica (jun-jul −6 → −18) y la caída máxima pasa de −5 a −18 %. Las ganancias vienen de muchas
+órdenes pequeñas que solo se llenan con lo que pasa por ese precio: una orden el doble de grande no se llena el doble. Las pérdidas vienen
+de pocas posiciones aparcadas que van enteras en contra: esas sí crecen con el tamaño. Por eso T1 (todo el capital, sin apalancar) ya es
+peor que la v16: el tope de 1/3 es lo que la hace fiable.
+
+**Las cinco preguntas:**
+1. **¿Gana, empata o pierde?** Empatan en dinero (+5 a +23 $ en 7 meses, sin repetirse en todos los tramos) y pierden claramente en
+   fiabilidad: t por días de 3,36 a 1,9-2,6, peor día de −2,6 a −7/−21 %, caída de −5 a −18/−36 %.
+2. **¿Sentido común?** Sí: más tamaño no puede crear más oportunidades (la v16 usa el 6,7 % del capital de media en papel); solo agranda
+   las que hay, y lo que más agranda son los golpes.
+3. **¿Cuántos casos?** Lo que separa a todas de la v16 son unos pocos golpes (jun-jul, sobre todo LAB el 13-07, y AKE): pocos sucesos,
+   pero van en la misma dirección en las cinco variantes, y la mecánica (pérdidas que escalan, ganancias que no) es estructural.
+4. **Escéptico:** «Con 3× ganas 23 $ más en 7 meses a cambio de poder perder un tercio de la cuenta en un mes. Es la v14 otra vez».
+5. **¿Qué haría falta?** Que las ganancias escalaran con el tamaño: más monedas que cumplan la regla a la vez (mejorar el escáner) o
+   más flujo por moneda (más volumen en las X-Perps con el tiempo). Mientras el capital en uso esté lejos del 100 %, apalancar no tiene
+   sentido. Se repite si el capital en uso sube de ~50 % (apuntado en el ROADMAP, «algún día»).
+
+**Veredicto: no pasa.** La v16 se queda con su tope de 1/3 y 1×. Verificador (resumen de cada variante frente a la v16):
+
+```
+Verificador: T1 frente a v16
+1. Capital final: diferencia total +4.89 $; la variante gana en 3 de 4 tramos, y en 12 de 16 fases
+  tramo 1: v16 -5.92 · T1 -21.04 · diferencia -15.12 (fases: -29.1 -8.4 -13.4 -9.6)
+  tramo 2: v16 +17.33 · T1 +27.55 · diferencia +10.21 (fases: +8.1 +12.2 +12.3 +8.1)
+  tramo 3: v16 +21.12 · T1 +28.53 · diferencia +7.41 (fases: +3.1 +12.9 +6.5 +7.2)
+  tramo 4: v16 +0.04 · T1 +2.42 · diferencia +2.38 (fases: +3.2 +2.8 +2.8 +0.7)
+2. Ruido: la diferencia cambia de un tramo a otro ±11.36 $; t de la diferencia por tramos +0.22 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (AKE-USDT-SWAP, +6.06 $): queda +1.54 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-11-05, +6.06 $): queda +1.54 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 148 solo en v16 (1 con pérdida) y 137 solo en T1 (0 con pérdida)
+6. Por días: t 3.36 → 2.36 · peor día -2.59 → -7.34 · caída -5.12 → -21.32
+7. Diferencia día a día: 199 días, t +0.65 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA (en contra de la fiabilidad)
+Escéptico: la diferencia viene de 1 operaciones con pérdida (los golpes): muy pocas para fiarse; la diferencia no se repite con claridad (t por tramos +0.22, día a día +0.65).
+A papel: no por sí solo (empate en contra de la fiabilidad); decirlo al usuario con las cifras.
+
+Verificador: P2 frente a v16
+1. Capital final: diferencia total +7.89 $; la variante gana en 2 de 4 tramos, y en 10 de 16 fases
+  tramo 1: v16 -5.92 · P2 -18.09 · diferencia -12.17 (fases: -18.5 -9.8 -10.4 -9.9)
+  tramo 2: v16 +17.33 · P2 +25.55 · diferencia +8.21 (fases: +9.2 +9.6 +5.3 +8.8)
+  tramo 3: v16 +21.12 · P2 +33.58 · diferencia +12.46 (fases: +10.2 +12.3 +10.2 +17.2)
+  tramo 4: v16 +0.04 · P2 -0.58 · diferencia -0.62 (fases: +2.4 +0.8 -5.1 -0.6)
+2. Ruido: la diferencia cambia de un tramo a otro ±10.89 $; t de la diferencia por tramos +0.36 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (AKE-USDT-SWAP, +7.40 $): queda +8.91 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-11-05, +7.40 $): queda +8.91 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 137 solo en v16 (1 con pérdida) y 115 solo en P2 (1 con pérdida)
+6. Por días: t 3.36 → 2.64 · peor día -2.59 → -8.22 · caída -5.12 → -17.75
+7. Diferencia día a día: 199 días, t +1.31 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA (en contra de la fiabilidad)
+Escéptico: la diferencia viene de 2 operaciones con pérdida (los golpes): muy pocas para fiarse; la diferencia no se repite con claridad (t por tramos +0.36, día a día +1.31).
+A papel: no por sí solo (empate en contra de la fiabilidad); decirlo al usuario con las cifras.
+
+Verificador: T2 frente a v16
+1. Capital final: diferencia total +12.17 $; la variante gana en 3 de 4 tramos, y en 10 de 16 fases
+  tramo 1: v16 -5.92 · T2 -34.05 · diferencia -28.13 (fases: -66.2 -20.3 -7.8 -18.2)
+  tramo 2: v16 +17.33 · T2 +34.09 · diferencia +16.76 (fases: +15.7 +18.2 +18.7 +14.4)
+  tramo 3: v16 +21.12 · T2 +43.74 · diferencia +22.62 (fases: +18.3 +29.6 +19.2 +23.4)
+  tramo 4: v16 +0.04 · T2 +0.96 · diferencia +0.92 (fases: +6.1 +2.3 -2.3 -2.4)
+2. Ruido: la diferencia cambia de un tramo a otro ±22.71 $; t de la diferencia por tramos +0.27 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (AKE-USDT-SWAP, +16.55 $): queda +7.72 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-11-05, +16.55 $): queda +7.72 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 254 solo en v16 (0 con pérdida) y 263 solo en T2 (1 con pérdida)
+6. Por días: t 3.36 → 1.92 · peor día -2.59 → -16.87 · caída -5.12 → -35.75
+7. Diferencia día a día: 199 días, t +0.92 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA (en contra de la fiabilidad)
+Escéptico: la diferencia viene de 1 operaciones con pérdida (los golpes): muy pocas para fiarse; la diferencia no se repite con claridad (t por tramos +0.27, día a día +0.92).
+A papel: no por sí solo (empate en contra de la fiabilidad); decirlo al usuario con las cifras.
+
+Verificador: P3 frente a v16
+1. Capital final: diferencia total +16.64 $; la variante gana en 2 de 4 tramos, y en 9 de 16 fases
+  tramo 1: v16 -5.92 · P3 -19.63 · diferencia -13.71 (fases: -25.9 -11.3 -7.0 -10.6)
+  tramo 2: v16 +17.33 · P3 +29.55 · diferencia +12.21 (fases: +14.2 +14.6 +6.5 +13.4)
+  tramo 3: v16 +21.12 · P3 +42.03 · diferencia +20.91 (fases: +18.4 +21.2 +17.9 +26.1)
+  tramo 4: v16 +0.04 · P3 -2.73 · diferencia -2.77 (fases: +6.0 -0.4 -7.1 -9.5)
+2. Ruido: la diferencia cambia de un tramo a otro ±15.41 $; t de la diferencia por tramos +0.54 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (AKE-USDT-SWAP, +14.90 $): queda +19.19 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-11-05, +14.90 $): queda +19.19 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 205 solo en v16 (4 con pérdida) y 147 solo en P3 (4 con pérdida)
+6. Por días: t 3.36 → 2.57 · peor día -2.59 → -7.61 · caída -5.12 → -20.22
+7. Diferencia día a día: 199 días, t +1.79 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA (en contra de la fiabilidad)
+Escéptico: la diferencia viene de 8 operaciones con pérdida (los golpes): muy pocas para fiarse; la diferencia no se repite con claridad (t por tramos +0.54, día a día +1.79).
+A papel: no por sí solo (empate en contra de la fiabilidad); decirlo al usuario con las cifras.
+
+Verificador: T3 frente a v16
+1. Capital final: diferencia total +23.05 $; la variante gana en 2 de 4 tramos, y en 11 de 16 fases
+  tramo 1: v16 -5.92 · T3 -29.85 · diferencia -23.92 (fases: -78.3 -11.5 +2.3 -8.2)
+  tramo 2: v16 +17.33 · T3 +34.96 · diferencia +17.63 (fases: +18.5 +21.9 +13.2 +16.8)
+  tramo 3: v16 +21.12 · T3 +50.86 · diferencia +29.75 (fases: +22.9 +40.7 +25.7 +29.7)
+  tramo 4: v16 +0.04 · T3 -0.36 · diferencia -0.40 (fases: +9.7 +0.8 -4.6 -7.5)
+2. Ruido: la diferencia cambia de un tramo a otro ±23.35 $; t de la diferencia por tramos +0.49 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (AKE-USDT-SWAP, +20.88 $): queda +20.61 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-11-05, +20.88 $): queda +20.61 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 272 solo en v16 (3 con pérdida) y 294 solo en T3 (4 con pérdida)
+6. Por días: t 3.36 → 2.11 · peor día -2.59 → -20.63 · caída -5.12 → -32.93
+7. Diferencia día a día: 199 días, t +1.35 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA (en contra de la fiabilidad)
+Escéptico: la diferencia viene de 7 operaciones con pérdida (los golpes): muy pocas para fiarse; la diferencia no se repite con claridad (t por tramos +0.49, día a día +1.35).
+A papel: no por sí solo (empate en contra de la fiabilidad); decirlo al usuario con las cifras.
+
+```
