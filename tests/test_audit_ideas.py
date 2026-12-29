@@ -208,3 +208,15 @@ def test_audit_counts_open_losses(tmp_path):
     assert len(f) == 1 and f[0]["importance"] == "alta" and "HL:INIT" in f[0]["text"]
     md = to_markdown(rep)
     assert "Abierto ahora" in md and "1 · -5.50 $" in md
+
+
+def test_compare_lines_cached(tmp_path, monkeypatch):
+    """29-12: el comparador se rehace como mucho cada 10 min (era lo que más atascaba el bucle)."""
+    from edge_lab import compare, lab_view
+    calls = []
+    monkeypatch.setattr(compare, "report", lambda db, now, cut: calls.append(now) or [f"r{now}"])
+    Ledger(tmp_path / "ledger.sqlite")
+    lab_view._COMPARE.clear()
+    assert lab_view.compare_lines(tmp_path, NOW) == [f"r{NOW}"]
+    assert lab_view.compare_lines(tmp_path, NOW + 30) == [f"r{NOW}"] and len(calls) == 1
+    assert lab_view.compare_lines(tmp_path, NOW + 601) == [f"r{NOW + 601}"] and len(calls) == 2

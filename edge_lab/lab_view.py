@@ -233,11 +233,20 @@ def genome(data_dir: Path) -> dict:
             "max_alive": MAX_ALIVE, "max_new_per_day": MAX_NEW_PER_DAY, "rule": MIN_RULE()}
 
 
+COMPARE_TTL = 600.0  # 29-12: el comparador lee curvas y operaciones enteras (lo que más atascaba el bucle); cada 10 min basta
+_COMPARE: dict = {}
+
+
 def compare_lines(data_dir: Path, now: float) -> list[str] | None:
     from .compare import PARTIAL_CUTOFF, report
 
+    hit = _COMPARE.get(str(data_dir))
+    if hit and 0 <= now - hit[0] < COMPARE_TTL:
+        return hit[1]
     db = data_dir / "ledger.sqlite"
-    return report(db, now, PARTIAL_CUTOFF) if db.exists() else None
+    out = report(db, now, PARTIAL_CUTOFF) if db.exists() else None
+    _COMPARE[str(data_dir)] = (now, out)
+    return out
 
 
 def build(data_dir: Path, now: float, tz: str = "Atlantic/Canary", engine=None, names=()) -> dict:

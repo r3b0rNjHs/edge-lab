@@ -113,9 +113,6 @@ deriva nocturna y hora mágica, §96).
   (`leadlag.py`, monedas fijas + las de las micro que tiene Binance): **falta desplegar (usuario)**; sus archivos no van a la copia, así
   que en unos días habrá que subirlos como los de la grabadora.
   *29-12:* la grabadora Binance-OKX ya está desplegada (27-12) y graba. ~~Falta solo subir sus archivos a la copia~~ hecho el 29-12: `deploy/agente.sh` (paso leadlag_step) copia cada día cerrado a edge-lab-backup, `externos/leadlag/`, desde la 01:00 UTC. (Cambio solo del agente: no reinicia el bot.)
-- **El comparador de versiones atasca el bucle (de la medición del 29-12, Claude):** tras archivar y congelar, lo que más para el bucle es
-  `compare.account` y `compare._trips` (leen la curva y las operaciones enteras: 3 atascos y ~3 s cada uno en 38 min). Guardar su resultado
-  y rehacerlo cada 10 min, como las estrategias congeladas.
 - **Hipótesis H4 de las noticias (retirada → cae en 1 h) con el historial de Binance (investigador, §146, 27-12):** para la revisión del 15-01 no hace falta
   esperar casos de Binance: hay avisos desde 2022 con su hora. Ojo: −9 % de mediana ocurre en el primer minuto, así que cuenta desde cuándo se entra.
 - **Microtransacciones y apertura de EE. UU. (vigilante a155, 28-12):** medir si conviene evitar los perpetuos de acciones (USAR y similares) en los primeros

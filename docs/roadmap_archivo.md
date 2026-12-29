@@ -428,3 +428,9 @@ Cerrado el 29-12 (Claude) con la medición de `loop.panel` y `loop.blocks` (38 m
   bloque del panel se rehace cada 10 min (dashboard.FROZEN) y su paso del bucle no hace nada. Sin cambio en resultados (no pueden abrir).
   Falta: medir con loop.panel cuánto bajó, y revisar el resto (grabaciones, cerebro) con memwatch.
   *29-12:* lo que queda es medir con `loop.panel` cuánto bajó (Claude).
+
+Hecho el 29-12 (Claude): `lab_view.compare_lines` guarda su resultado 10 min (COMPARE_TTL).
+
+- **El comparador de versiones atasca el bucle (de la medición del 29-12, Claude):** tras archivar y congelar, lo que más para el bucle es
+  `compare.account` y `compare._trips` (leen la curva y las operaciones enteras: 3 atascos y ~3 s cada uno en 38 min). Guardar su resultado
+  y rehacerlo cada 10 min, como las estrategias congeladas.
