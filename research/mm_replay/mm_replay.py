@@ -50,6 +50,8 @@ class Policy:
     decay_end: float = 0.0
     decay_bp: float = 0.0
     shock_cut_file: str = ""  # mm-cortar-largos-modelo: JSON con los sacudones que el modelo cerraría (los demás se aguantan)
+    shock_pct: float = 0.05  # sensibilidad del seguro (29-12): caída desde el máximo de 60 s
+    shock_wait: float = 300.0
     shock_cut_long: bool = False  # mm-cortar-largos-sacudon: comprado y el precio cae ≥ 5 % en 60 s → cerrar a los 300 s
     max_parked: int = 0  # mm-tope-aparcado: > 0 = no abrir nada nuevo con ≥ max_parked posiciones a ≥ parked_bp en contra
     parked_bp: float = 200.0
@@ -628,10 +630,10 @@ class Sim:
             if "shock_t" not in inv:
                 lo = max(0, i - 60)
                 mx = np.nanmax((d.bid[lo:i + 1] + d.ask[lo:i + 1]) / 2)
-                if mx > 0 and (bid + ask) / 2 / mx - 1 <= -0.05:
+                if mx > 0 and (bid + ask) / 2 / mx - 1 <= -p.shock_pct:
                     inv["shock_t"] = now
                     inv["shock_keep"] = self._shock_keep(inst, now)
-            elif not inv.get("shock_keep") and now >= inv["shock_t"] + 300:
+            elif not inv.get("shock_keep") and now >= inv["shock_t"] + p.shock_wait:
                 self._taker_close(inst, bid, ask, now, "sacudon")
                 return
         if held > p.max_hold_secs or adverse or self.halted:

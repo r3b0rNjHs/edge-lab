@@ -384,6 +384,7 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
         pol = replace(pol, decay_start=a, decay_end=b, decay_bp=c)
     if os.environ.get("MM_SHOCK_CUT_LONG"):  # mm-cortar-largos-sacudon
         pol = replace(pol, shock_cut_long=True, shock_cut_file=os.environ.get("MM_SHOCK_CUT_FILE", ""))
+        pol = replace(pol, shock_pct=float(os.environ.get("MM_SHOCK_PCT", 0.05)), shock_wait=float(os.environ.get("MM_SHOCK_WAIT", 300)))
     if os.environ.get("MM_MAX_PARKED"):  # mm-tope-aparcado
         pol = replace(pol, max_parked=int(os.environ["MM_MAX_PARKED"]), parked_bp=float(os.environ.get("MM_PARKED_BP", "200")))
     if os.environ.get("MM_MIN_INNER_BP"):  # mm-v16-spread-10: otro spread mínimo (escáner y al cotizar)

@@ -2447,7 +2447,7 @@
    "estado": "papel",
    "resultado": "28-12 (RESULTS §159): EMPATA en contra de la fiabilidad. +21,02 $ en total, casi todo de LAB el 13-07 (junio-julio pasa de −5,92 $ a +15,88 $); cuesta −0,6 y −1,1 $ en ago-sep y oct-nov; t por días 3,36 → 2,72. Es un seguro: paga mucho en la catástrofe y cuesta poco el resto del tiempo.",
    "donde": "research/mm_replay/mm_replay.py (shock_cut_long) · research/mm_dinamica/fase_b.py (MM_SHOCK_CUT_LONG)",
-   "siguiente": "En papel como v23 desde el despliegue (decisión del usuario, 29-12). Revisión el 29-01-2027."
+   "siguiente": "En papel como v23 desde el despliegue (decisión del usuario, 29-12). Revisión el 29-01-2027. Sensibilidad (29-12, para saber si el resultado depende de los números exactos, NO para elegirlos: la v23 ya está en papel con 5 %/300 s): 4 % y 7 % con 300 s; 5 % con 60 s y 900 s."
   },
   {
    "id": "mm-cortar-largos-modelo",
