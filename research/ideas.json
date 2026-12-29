@@ -2513,12 +2513,12 @@
    "fecha": "2026-12-28",
    "familia": "funding",
    "idea": "La misma pregunta en acciones normales de Hyperliquid: cada semana, vender las acciones cuyo perpetuo paga más funding y comprar las que menos, en una cesta sin dirección. El precio está atado a la bolsa, así que el funding quizá no sea un precio justo como en cripto (§84).",
-   "regla": "Se fija antes de bajar el historial: universo (acciones xyz: con ≥ 5 M$ al día y ≥ 60 días de historia), quintos por funding de los 7 días anteriores, una semana, neto con funding real y coste medido, ≥ 40 semanas, t ≥ 2 y las dos mitades.",
-   "estado": "pendiente",
+   "regla": "Se fija antes de bajar el historial: universo (acciones xyz: con ≥ 5 M$ al día y ≥ 60 días de historia), quintos por funding de los 7 días anteriores, una semana, neto con funding real y coste medido, ≥ 40 semanas, t ≥ 2 y las dos mitades. DETALLE fijado el 29-12-2026 (tarde), tras contar semanas y acciones (solo volumen y fechas: 43 semanas, 10-35 acciones) y haber visto la foto del funding de una hora de hoy; sin mirar ningún historial de precio ni de funding. Universo: lista cerrada de empresas en el script (fuera ETF, índices, materias primas, divisas y empresas antes de salir a bolsa; incluye las asiáticas), con ≥ 60 velas diarias y ≥ 5 M$ de media al día en los 30 días anteriores; ≥ 10 acciones. Cada lunes al cierre de la vela diaria (martes 00:00 UTC) hasta el lunes siguiente, 1 $ comprado en el quinto (mínimo 2) con menor funding de los 7 días anteriores y 1 $ vendido en el quinto con mayor, a partes iguales; precio del perpetuo y funding real por hora. Coste por lado: comisión de taker de cada mercado (0,9 pb en modo crecimiento, 9 pb el resto) más la mitad del spread medido hoy con la bolsa abierta, sobre lo que cambia. Fuera la acción-semana con un salto de más del 40 % en un día (cambio de escala), y se dice cuál. Pasa si: ≥ 40 semanas; neto > 0 en las dos mitades a ×1 y ×2; t ≥ 2; > 0 sin el 2 % de semanas mejor; y > 0 en las dos mitades después de quitar la parte del mercado (beta con la media del universo). K = 1. Con diez meses de datos es como mucho un indicio: si pasa, a papel.",
+   "estado": "probando",
    "origen": "investigador",
    "resultado": "Sin probar.",
-   "donde": "RESULTS §154",
-   "siguiente": "Por hacer (investigador): bajar el historial de funding en segundo plano (unos 30 min por el límite de la API) y prueba única; antes, detallar la regla."
+   "donde": "research/funding_acciones_cesta.py",
+   "siguiente": "Por hacer en esta tanda (29-12, tarde)."
   },
   {
    "id": "funding-soxl-soxs",
