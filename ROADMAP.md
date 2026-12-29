@@ -112,7 +112,6 @@ deriva nocturna y hora mágica, §96).
 ### 1b. Ahora, el investigador
 
 - **`funding-acciones-cesta` (investigador, §154, 28-12):** cesta semanal de acciones de Hyperliquid según su funding. Bajar el historial (~30 min) y prueba única.
-- **`dividendo-perpetuo` (investigador, §154, 28-12):** contar los dividendos ≥ 1 % de las acciones de `xyz:` en 2026; con < 15 queda solo como regla de riesgo.
 - **`calendario-resultados` (investigador, §106):** ¿pierden más las IBS de acciones sueltas (Intel) con resultados en la ventana? Regla antes.
 
 ### 2. Esperando datos (sin fecha fija)
@@ -155,6 +154,9 @@ deriva nocturna y hora mágica, §96).
   comparar día a día con la v13 en papel. El 24-25-12 el simulador dio +3,72 $ y la real −7,99 $.
 - **¿Llegarán con datos las v14-v21 a sus revisiones del 26 al 28-01? (investigador, 28-12):** (corregido el 28-12: sí operan, 20 cerradas cada una) contar sus operaciones el 07-01; si son pocas,
   proponer al usuario mover las fechas antes de mirar resultados.
+- **23-01, v13 y v16 en Hyperliquid, negociación repartida (vigilante a160 y a161, 29-12):** BANANA (stop de −7,6 % en un corto, unos 3 €) tenía 1,1 M$ en 24 h, pero 0,7 M$ de un solo salto, y
+  34 de los 60 minutos anteriores sin ninguna operación; el freno de la v12 no lo habría evitado. Medir, con la regla fijada antes de mirar, si el escáner debe exigir un mínimo de minutos con
+  operaciones o de volumen sin contar la mejor hora, sumando lo que se dejaría de ganar. Es un solo caso (investigador o Claude).
 - **13-01 y 23-01, INIT en Hyperliquid (vigilante a159, 29-12):** quinto y sexto stop de la v13 de Hyperliquid (28-12 a las 23:02 y 29-12 a la 01:40 UTC). Por las velas, el freno de la v12 no
   habría evitado el último: comprobarlo con el registro. Medir, con regla antes, si compensa no operar monedas «en vigilancia» en Upbit. La v16 de Hyperliquid no es un contraejemplo: gana 3,35 $ cerrados en INIT y pierde 5,43 $ abiertos.
 - **13-14/01, avisos de Corea y micro v2-v10:** INIT (a085 y a117: stops con Upbit «en vigilancia» y Bithumb «precaución», también en
@@ -183,7 +185,7 @@ deriva nocturna y hora mágica, §96).
 - **15-03, Corea:** repetir §64 con las altas grabadas hacia delante (≥ 30 casos); si el vigilante ve «EUFORIA COREANA» en una moneda de las
   micro, repetir `mm-filtro-corea` (§74).
 - **06-2027:** repetir HLP (§118, `research/fondos_hl.py`).
-- **12-2027, repetir con la misma regla:** `reequilibrio-vuelta` (§127), interés abierto (§100), `cola-a-favor` (§105), monedas nuevas (§83),
+- **12-2027, repetir con la misma regla:** `noche-persistente-volatiles` (§174), `reequilibrio-vuelta` (§127), interés abierto (§100), `cola-a-favor` (§105), monedas nuevas (§83),
   posición de minoristas B (§87), cestas (§102), BtcTurk (§76), `tendencia-en-calma` (§52) y `etf-apalancados-noche` (§138).
 
 ### 4. Reglas de riesgo para el dinero real (deciden cuando toque)
@@ -194,6 +196,8 @@ deriva nocturna y hora mágica, §96).
   semana: ≤ 1,4 % de la cuenta por corto o margen aislado (`riesgo-corto-x8`, §102). En sucesos con colas grandes, tamaño = min(1, 4 % /
   volatilidad diaria de 30 días) (§72). Stop del 30 % en el funding extremo (§57). Claves sin permiso de retiro.
 - El saldo parado en USDC (Simple Earn ~4 %) solo con capital de miles y fuera de MiCA asumido (palanca 5).
+- **Dividendos en los perpetuos de acciones y ETF (`dividendo-perpetuo`, §173):** el perpetuo cae lo que vale el dividendo. Antes de aguantar una noche en `xyz:`, mirar si al día siguiente hay
+  dividendo ≥ 1 % (en 2026: EWY 11,5 %, EWT 9,2 %, MUU 3,7 %, EWZ 3,2 %, COST 2,7 %, SKHX 1,9 %, SMSN 1,7 %; casi todos entre el 24-11 y el 15-12).
 - Riesgo regulatorio: los gemelos (X-Perps, Kraken, contado) existen para poder mudarse si un exchange deja de ofrecer perpetuos en España.
 
 ### 5. Algún día (sin fecha ni dato)
