@@ -452,3 +452,8 @@ Cerrado el 29-12 (Claude): desplegada (27-12) y con copia diaria (agente, 29-12)
   (`leadlag.py`, monedas fijas + las de las micro que tiene Binance): **falta desplegar (usuario)**; sus archivos no van a la copia, así
   que en unos días habrá que subirlos como los de la grabadora.
   *29-12:* la grabadora Binance-OKX ya está desplegada (27-12) y graba. ~~Falta solo subir sus archivos a la copia~~ hecho el 29-12: `deploy/agente.sh` (paso leadlag_step) copia cada día cerrado a edge-lab-backup, `externos/leadlag/`, desde la 01:00 UTC. (Cambio solo del agente: no reinicia el bot.)
+
+Hecho el 29-12 (Claude): descartada, RESULTS §172.
+
+- **`mm-avellaneda` (Claude, de `docs/mejoras_2026-12.md` punto 5b, apuntada en ideas.json el 29-12):** inclinar las órdenes según el inventario
+  (la salida dinámica clásica de los creadores de mercado). Fijar la regla antes de simular sobre la v16.

@@ -111,8 +111,6 @@ deriva nocturna y hora mágica, §96).
   ocupa al final aquí): unas 19 h en total. Los otros tres tramos tienen el doble de días cada uno: ~1,5-2 días por tramo. Hecho:
   `montar.sh` apunta su avance cada 10 min (los siguientes montajes) y `research/mm_dinamica/comparar.sh` compara una variante con la
   v16 en los tramos que haya montados y pasa el verificador, como un solo trabajo de la cola (Claude).
-- **`mm-avellaneda` (Claude, de `docs/mejoras_2026-12.md` punto 5b, apuntada en ideas.json el 29-12):** inclinar las órdenes según el inventario
-  (la salida dinámica clásica de los creadores de mercado). Fijar la regla antes de simular sobre la v16.
 
 ### 1b. Ahora, el investigador
 
