@@ -2460,6 +2460,18 @@
    "resultado": "29-12 (RESULTS §160): sale igual que el seguro entero en tres tramos y −0,71 $ en diciembre (el modelo habría aguantado CP a −32 %). Solo hay ~10 sucesos en 200 días: el modelo no puede abaratar el seguro de forma demostrable. El coste del seguro viene de dos casos sin episodio (KII, SECZ).",
    "donde": "research/mm_golpes/rebote.py (verdicts) · research/mm_replay/mm_replay.py (shock_keep)",
    "siguiente": "Repetir con más sucesos (papel en vivo, tramo de enero). El seguro entero (§159) va al usuario para papel."
+  },
+  {
+   "id": "mm-salida-limite-baja",
+   "fecha": "2026-12-29",
+   "familia": "microtransacciones",
+   "origen": "Claude, 29-12-2026, de docs/direccion_aparcadas.md: los profesionales no esperan al precio de entrada; inclinan la orden de cierre y aceptan perder un poco antes que mucho.",
+   "idea": "En la v16, la orden límite de cierre de lo aparcado baja (o sube, en cortos) poco a poco desde el empate hacia un precio peor: se acepta una pérdida pequeña si el mercado la ofrece, en vez de esperar al empate o al stop del 40 %. Sigue siendo una orden maker (solo se llena si el mercado la toca).",
+   "regla": "Fijada el 29-12 antes de simular, dos variantes y nada más: L1 = desde las 24 h hasta los 7 días, el precio de cierre va en línea recta del empate al stop (−40 %); L2 = desde las 24 h hasta las 72 h, del empate a −10 %, y luego se queda en −10 % hasta los 7 días. Simulador fijo (fase_b A0, MM_LATENCY=0.3 MM_MAX_HOLD=604800 MM_STOP_BP=4000 MM_SIZING=cap) más MM_DECAY='inicio,fin,pb'; cuatro tramos contra la misma v16. Juez: research/verificar.py. GANA o EMPATA → a papel (avisar al usuario); con dos variantes, si las dos ganan se elige la de mejor t por días.",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/mm_replay/mm_replay.py (decay_*) · research/mm_dinamica/fase_b.py (MM_DECAY)",
+   "siguiente": "Por hacer (Claude, noche del 29-12)."
   }
  ]
 }

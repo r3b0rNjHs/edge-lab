@@ -379,6 +379,9 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
         pol = replace(pol, gap_double_bp=float(os.environ["MM_GAP_DOUBLE"]))
     if os.environ.get("MM_CAP_FRAC"):  # mm-tope-fino
         pol = replace(pol, cap_frac=float(os.environ["MM_CAP_FRAC"]))
+    if os.environ.get("MM_DECAY"):  # mm-salida-limite-baja: "inicio,fin,pb"
+        a, b, c = (float(x) for x in os.environ["MM_DECAY"].split(","))
+        pol = replace(pol, decay_start=a, decay_end=b, decay_bp=c)
     if os.environ.get("MM_SHOCK_CUT_LONG"):  # mm-cortar-largos-sacudon
         pol = replace(pol, shock_cut_long=True, shock_cut_file=os.environ.get("MM_SHOCK_CUT_FILE", ""))
     if os.environ.get("MM_MAX_PARKED"):  # mm-tope-aparcado

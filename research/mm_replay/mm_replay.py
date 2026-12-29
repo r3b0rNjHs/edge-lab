@@ -46,6 +46,9 @@ class Policy:
     name: str = "v10"
     # escáner (SpreadScanner)
     min_inner_bp: float = 12.0
+    decay_start: float = 0.0  # mm-salida-limite-baja: el cierre baja del empate a decay_bp en contra entre decay_start y decay_end (s)
+    decay_end: float = 0.0
+    decay_bp: float = 0.0
     shock_cut_file: str = ""  # mm-cortar-largos-modelo: JSON con los sacudones que el modelo cerraría (los demás se aguantan)
     shock_cut_long: bool = False  # mm-cortar-largos-sacudon: comprado y el precio cae ≥ 5 % en 60 s → cerrar a los 300 s
     max_parked: int = 0  # mm-tope-aparcado: > 0 = no abrir nada nuevo con ≥ max_parked posiciones a ≥ parked_bp en contra
@@ -635,6 +638,15 @@ class Sim:
             self._taker_close(inst, bid, ask, now, "stop" if adverse else ("halt" if self.halted else "timeout"))
             return
         px = inv["target"]
+        if p.decay_end > p.decay_start and held > p.decay_start:
+            f = p.min_gap_fee_mult * p.maker_fee
+            even = inv["entry_px"] * (1 + f) if pos > 0 else inv["entry_px"] * (1 - f)
+            worst = inv["entry_px"] * (1 - p.decay_bp / 1e4) if pos > 0 else inv["entry_px"] * (1 + p.decay_bp / 1e4)
+            k = min(1.0, (held - p.decay_start) / (p.decay_end - p.decay_start))
+            dp = even + k * (worst - even)
+            px = min(px, dp) if pos > 0 else max(px, dp)
+            px = (math.floor(px / d.tick) if pos > 0 else math.ceil(px / d.tick)) * d.tick
+            px = max(px, (math.floor(bid / d.tick) + 1) * d.tick) if pos > 0 else min(px, (math.ceil(ask / d.tick) - 1) * d.tick)
         if p.skew_ticks_per_min > 0:
             f = p.min_gap_fee_mult * p.maker_fee
             floor = inv["entry_px"] * (1 + f) if pos > 0 else inv["entry_px"] * (1 - f)
