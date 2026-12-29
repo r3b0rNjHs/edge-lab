@@ -34,6 +34,11 @@ exec 9>"$WORK/.lock"
 flock -n 9 || exit 0
 [ -e "$HOME/agente.off" ] && { echo '{"estado": "apagado por el usuario (~/agente.off)", "ts": '"$(date +%s)"'}' > "$STATE"; exit 0; }
 
+killtree_list() {  # el proceso y todos sus descendientes
+  [ -n "${1:-}" ] || return
+  local c; for c in $(pgrep -P "$1" 2>/dev/null); do killtree_list "$c"; done
+  echo "$1"
+}
 log() { echo "$(date -u +%FT%TZ) $*" >> "$WORK/agente.log"; }
 avisar() { (cd "$APP_DIR" && "$PY" -m edge_lab avisar "$1" > /dev/null 2>&1) || true; log "aviso: $1"; }
 get() { cat "$WORK/$1" 2>/dev/null || echo "${2:-}"; }
@@ -99,6 +104,17 @@ cola_step() {
   local cola
   cola="$(git show FETCH_HEAD:cola.json 2>/dev/null)" || return
   local running=0 d
+  # trabajos que hay que parar («parar» en cola.json, 29-12): se cortan todos sus procesos (los que corren desde su copia de main)
+  local stop
+  stop="$(echo "$cola" | "$PY" -c 'import json,sys
+for i in json.load(sys.stdin).get("parar", []): print(i)' 2>/dev/null)"
+  while read -r id; do
+    [[ "$id" =~ ^[A-Za-z0-9_-]+$ ]] && [ -d "$JOBS/$id" ] && [ ! -e "$JOBS/$id/fin" ] || continue
+    local tree
+    tree="$(killtree_list "$(cat "$JOBS/$id/pid" 2>/dev/null)")"
+    [ -n "$tree" ] && kill -TERM $tree 2>/dev/null; sleep 5; [ -n "$tree" ] && kill -KILL $tree 2>/dev/null
+    sleep 2; echo "parado $(date -u +%FT%TZ)" > "$JOBS/$id/fin"; log "parado $id"
+  done <<< "$stop"
   for d in "$JOBS"/*/; do [ -e "$d/pid" ] && kill -0 "$(cat "$d/pid")" 2>/dev/null && running=$((running + 1)); done
   # trabajos que han terminado: subir lo que dejaron
   for d in "$JOBS"/*/; do
@@ -117,8 +133,9 @@ cola_step() {
   # trabajos nuevos
   local ids
   ids="$(echo "$cola" | "$PY" -c 'import json,sys
-for t in json.load(sys.stdin).get("trabajos", []): print(t["id"], t.get("horas", 12), sep="\t")' 2>/dev/null)" || return
-  while IFS=$'\t' read -r id horas; do
+for t in json.load(sys.stdin).get("trabajos", []): print(t["id"], t.get("horas", 12), int(t.get("cpu", 200)), sep="\t")' 2>/dev/null)" || return
+  local cpu_max=$(( ($(nproc) - 1) * 100 )); [ "$cpu_max" -ge 200 ] || cpu_max=200
+  while IFS=$'\t' read -r id horas cpu; do
     [ -n "$id" ] || continue
     [[ "$id" =~ ^[A-Za-z0-9_-]+$ ]] || continue
     [ -d "$JOBS/$id" ] && continue
@@ -126,13 +143,14 @@ for t in json.load(sys.stdin).get("trabajos", []): print(t["id"], t.get("horas",
     local orden
     orden="$(echo "$cola" | "$PY" -c 'import json,sys
 print(next(t["orden"] for t in json.load(sys.stdin)["trabajos"] if t["id"]==sys.argv[1]))' "$id")"
+    [[ "$cpu" =~ ^[0-9]+$ ]] || cpu=200; [ "$cpu" -le "$cpu_max" ] || cpu=$cpu_max; [ "$cpu" -ge 100 ] || cpu=100  # «cpu» en cola.json (29-12), con tope núcleos − 1
     [[ "$orden" =~ ^(python|bash)\ research/ ]] || { log "orden rechazada ($id): $orden"; mkdir -p "$JOBS/$id"; echo "rechazada" > "$JOBS/$id/fin"; continue; }
     mkdir -p "$JOBS/$id/out"
     # el código de main más reciente (los scripts de research/ no esperan al despliegue)
     git clone -q "$APP_DIR" "$JOBS/$id/src" && (cd "$JOBS/$id/src" && git fetch -q "$APP_DIR" refs/remotes/origin/main && git reset -q --hard FETCH_HEAD) || continue
     orden="${orden//\{OUT\}/$JOBS/$id/out}"
     orden="${orden/#python /$PY }"  # el python del bot (código propio de research/, no archivos bajados)
-    local lim="systemd-run --user --scope --quiet -p MemoryMax=$MEM_MAX -p MemorySwapMax=0 -p CPUQuota=200%"
+    local lim="systemd-run --user --scope --quiet -p MemoryMax=$MEM_MAX -p MemorySwapMax=0 -p CPUQuota=${cpu}%"
     $lim true 2>/dev/null || lim="prlimit --as=$((4 * 1024 * 1024 * 1024))"  # sin systemd de usuario: tope de memoria virtual
     (
       cd "$JOBS/$id/src" || exit 1
@@ -142,7 +160,7 @@ print(next(t["orden"] for t in json.load(sys.stdin)["trabajos"] if t["id"]==sys.
     ) < /dev/null 9>&- &  # sin el candado: el agente sigue pasando cada 10 min mientras el trabajo corre
     echo $! > "$JOBS/$id/pid"
     running=$((running + 1))
-    log "lanzado $id ($horas h): $orden"
+    log "lanzado $id ($horas h, CPU $cpu %): $orden"
   done <<< "$ids"
 }
 
@@ -234,7 +252,7 @@ work, jobs, state = sys.argv[1:4]
 def r(p, d=""):
     try: return open(p).read().strip()
     except OSError: return d
-out = {"ts": int(time.time()), "despliegue": r(f"{work}/deploy_msg"), "ultimo_despliegue": int(r(f"{work}/last_deploy", "0") or 0),
+out = {"ts": int(time.time()), "cpus": os.cpu_count(), "carga": [round(x, 2) for x in os.getloadavg()], "despliegue": r(f"{work}/deploy_msg"), "ultimo_despliegue": int(r(f"{work}/last_deploy", "0") or 0),
        "grabadora_copiada_hasta": r(f"{work}/grabadora_last"), "trabajos": {}}
 def du(p):
     t = 0

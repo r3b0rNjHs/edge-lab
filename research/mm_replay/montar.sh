@@ -3,11 +3,12 @@
 # 28-12 se hacían a mano en el contenedor de Claude (AMPLIAR.md, «Cómo reproducirlo»), para correrlos en el VPS desde la cola
 # del agente (deploy/agente.sh).
 #
-#   bash research/mm_replay/montar.sh NOMBRE D0 D1 [SPECS] [OUT]
+#   bash research/mm_replay/montar.sh NOMBRE D0 D1 [SPECS] [OUT] [P]
 #     NOMBRE  carpeta del tramo dentro de $EDGE_DATOS/historia (p. ej. dic)
 #     D0 D1   primer y último día (AAAA-MM-DD) que el simulador puede operar
 #     SPECS   especificaciones de contrato (por defecto entradas/specs_2026-12-24.json; diciembre usó entradas/specs_dic.json)
 #     OUT     carpeta del resumen que sube el agente (opcional)
+#     P       moneda-días a la vez (por defecto 3; cada uno ~80 MB y ~10 s de CPU; dar a la vez más CPU con «cpu» en cola.json)
 #
 # Pasos: (1) velas de 1 min de todas las monedas del universo, de D0−3 a D1+2 (el volumen de 24 h necesita días previos);
 # (2) prep_ampliar.py: volumen por minuto, tamaño de contrato por día y la lista de moneda-día con ≥ 1 M$ (más el día siguiente);
@@ -16,7 +17,9 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 NOMBRE="$1"; D0="$2"; D1="$3"
-SPECS="${4:-$HERE/entradas/specs_2026-12-24.json}"; OUT="${5:-}"
+SPECS="${4:-$HERE/entradas/specs_2026-12-24.json}"; OUT="${5:-}"; P="${6:-3}"
+[ -n "$SPECS" ] || SPECS="$HERE/entradas/specs_2026-12-24.json"
+[[ "$P" =~ ^[0-9]+$ ]] && [ "$P" -ge 1 ] && [ "$P" -le 16 ] || P=3
 PY="${PYTHON:-python3}"
 "$PY" -c "import numpy, orjson" 2>/dev/null || "$PY" -c "import numpy" || { echo "ERROR: $PY no tiene numpy (usar el python del bot: PYTHON=...)"; exit 1; }
 UNI="${UNIVERSE:-$HERE/entradas/universe.json}"
@@ -55,7 +58,8 @@ log "moneda-días: $(wc -l < "$DEST/jobs.txt")"
 export PY HERE
 ( while sleep 600; do log "avance: $(find "$DEST/data" -name '*.npz' | wc -l) de $(wc -l < "$DEST/jobs.txt") moneda-días · $(du -sh "$DEST/data" | cut -f1)"; done ) &
 AVANCE=$!
-xargs -P 3 -n 3 sh -c '[ -s "$DEST/data/$1/$0.npz" ] && exit 0; "$PY" "$HERE/hist_day.py" "$DEST/data" "$DEST/tmp" "$0" "$1" "$2" 8 >> "$DEST/log.jsonl" 2>> "$DEST/err.log"' < "$DEST/jobs.txt"
+log "a la vez: $P"
+xargs -P "$P" -n 3 sh -c '[ -s "$DEST/data/$1/$0.npz" ] && exit 0; "$PY" "$HERE/hist_day.py" "$DEST/data" "$DEST/tmp" "$0" "$1" "$2" 8 >> "$DEST/log.jsonl" 2>> "$DEST/err.log"' < "$DEST/jobs.txt"
 kill "$AVANCE" 2>/dev/null || true
 # (4) limpieza
 hechos=$(find "$DEST/data" -name '*.npz' | wc -l)

@@ -108,6 +108,8 @@ deriva nocturna y hora mágica, §96).
   ocupa al final aquí): unas 19 h en total. Los otros tres tramos tienen el doble de días cada uno: ~1,5-2 días por tramo. Hecho:
   `montar.sh` apunta su avance cada 10 min (los siguientes montajes) y `research/mm_dinamica/comparar.sh` compara una variante con la
   v16 en los tramos que haya montados y pasa el verificador, como un solo trabajo de la cola (Claude).
+  *29-12, 17:40:* agosto-septiembre a ~265 moneda-días por hora (acabaría hacia el 01-01, dentro de su tope de 72 h). El usuario prefiere
+  los tramos enteros a media muestra (29-12): se sigue igual.
 
 ### 1b. Ahora, el investigador
 
