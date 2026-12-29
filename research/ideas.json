@@ -2624,6 +2624,18 @@
    "resultado": "",
    "donde": "research/mm_replay/mm_replay.py, por hacer",
    "siguiente": "Por hacer (Claude): fijar la regla."
+  },
+  {
+   "id": "opciones-binarias-bot",
+   "fecha": "2026-12-29",
+   "familia": "otros",
+   "origen": "Usuario, 29-12-2026: captura de un directo de TikTok con «Voltage | AI Trading Bot for Pocket Option» (EUR/USD OTC, VENDER, 15 s) y «App in my Bio».",
+   "idea": "Seguir las señales de un bot de IA para opciones binarias de 15 s en Pocket Option.",
+   "regla": "Sin prueba: no hay nada que simular con datos limpios (los pares «OTC» son precios que genera el propio bróker fuera del mercado real).",
+   "estado": "descartada",
+   "resultado": "29-12 (análisis, sin simular): (1) las opciones binarias están prohibidas para clientes minoristas en la UE desde el 02-07-2018 (ESMA, art. 40 MiFIR); (2) Pocket Option (Gembell Ltd) figura con advertencia de la CNMV como entidad no autorizada (IOSCO I-SCAN 8718); (3) «EUR/USD OTC» no es el mercado: es un precio sintético del bróker, que además es la contraparte; (4) con un pago del 80-92 % hay que acertar el 52-56 % solo para empatar, y la dirección a 15 s es casi azar (nuestro §143: ni Binance adelanta a OKX a segundos); (5) quien enseña la app gana una comisión de afiliado (se anuncia hasta un 80 % de lo que el bróker gana con sus referidos), es decir, de lo que pierden.",
+   "donde": "—",
+   "siguiente": "Las cuatro preguntas (29-12): 1) ¿otra estrategia? no: el problema es el producto (contraparte que fija el precio, pago < 1:1), no la estrategia. 2) ¿dato o señal? no: sus precios OTC no son del mercado. 3) ¿poco o de verdad? de verdad: la esperanza es negativa por construcción. 4) ¿cambia con el tiempo? solo si un bróker regulado en la UE ofreciera algo parecido, y la prohibición lo impide. Nada que apuntar en el ROADMAP."
   }
  ]
 }
