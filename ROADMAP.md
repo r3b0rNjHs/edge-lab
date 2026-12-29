@@ -313,7 +313,7 @@ deriva nocturna y hora mágica, §96).
   → `montar-dic-2`. Faltan unas 150 monedas por día en las velas: son las que no existían en diciembre (404), lo esperado.
   Falta: montar los otros tres tramos (jj, sep, on: ~25 GB) y lanzar las simulaciones desde la cola.
 
-- Comprobar con el tramo de enero la hipótesis de §161 (bajada brusca con el OI de Binance subiendo ≥ 2 % → sigue cayendo en 72 h); regla ya fijada en mm-oi-sacudon. Y grabar el OI en vivo para poder afinar el seguro de la v23 (Claude, 29-12).
+- Comprobar con el tramo de enero la hipótesis de §161 (bajada brusca con el OI de Binance subiendo ≥ 2 % → sigue cayendo en 72 h); regla ya fijada en mm-oi-sacudon. El OI de OKX ya se graba cada 5 min (tabla oi_5m de la grabadora, desde el despliegue del 29-12); falta el de Binance en vivo (`leadlag.py`) si hiciera falta (Claude, 29-12).
 
 ## En marcha en el laboratorio (papel, 100 $ ficticios cada una)
 

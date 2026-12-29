@@ -808,6 +808,17 @@ class App:
         else:
             await hl.run_ws(self.market, self.hl_coins)
 
+    async def oi_loop(self) -> None:
+        """Interés abierto de OKX cada 5 min a la grabadora (oi_5m; idea mm-oi-sacudon, RESULTS §161)."""
+        while True:
+            t0 = time.time()
+            try:
+                ts = int(t0)
+                self.recorder.add_rows("oi_5m", [(ts, *r) for r in await self.rest.open_interest()])
+            except Exception as e:  # noqa: BLE001
+                log.warning("interés abierto de OKX: %s", e)
+            await asyncio.sleep(max(30.0, 300 - (time.time() - t0)))
+
     async def hl_radar_loop(self) -> None:
         """Radar de Hyperliquid: foto de todos los mercados cada minuto; graba los que tienen volumen."""
         while True:
@@ -1051,7 +1062,7 @@ class App:
             asyncio.create_task(c())
             for c in (self.loopwatch.run, self.memwatch.run, self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
                       self.breakout_loop, self.scanner_loop, self.xp_scanner_loop, self.xp_feed_loop, self.kr_scanner_loop, self.kr_feed_loop, self.hl_mm_scanner_loop, self.hl_mm_feed_loop, self.overnight_loop, self.funding_extreme_loop, self.listing_binance_loop, self.token_unlocks_loop, self.events_loop, self.pool_loop,
-                      self.venues_loop, self.hl_loop, self.hl_radar_loop, self.xperp_loop, self.korea_loop, self.upbit_watch_loop, self.news_loop, self.ibs_hl.run, self.ibs_hl_ewy.run, self.ibs_hl_intc.run, self.ibs_hl_smh.run, self.ibs_hl_soxl.run, self.ibs_xp_qqq.run, self.ibs_xp_soxl.run, self.vix_xp_soxl.run, self.ibs_hl_baba.run, self.vix_hl_soxl.run, self.vix_hl_lite.run, self.rev_hl_tsla.run, *(s.run for s in self.ibs_kr), self.executor.run, self.executor_okx.run,
+                      self.venues_loop, self.hl_loop, self.hl_radar_loop, self.oi_loop, self.xperp_loop, self.korea_loop, self.upbit_watch_loop, self.news_loop, self.ibs_hl.run, self.ibs_hl_ewy.run, self.ibs_hl_intc.run, self.ibs_hl_smh.run, self.ibs_hl_soxl.run, self.ibs_xp_qqq.run, self.ibs_xp_soxl.run, self.vix_xp_soxl.run, self.ibs_hl_baba.run, self.vix_hl_soxl.run, self.vix_hl_lite.run, self.rev_hl_tsla.run, *(s.run for s in self.ibs_kr), self.executor.run, self.executor_okx.run,
                       self.leadlag.run, self.dashboard_loop, self.genome_loop, self.watcher_loop, self.maintenance_loop, self.summary_loop, self.notifier.run)
         ]
         stop = asyncio.Event()

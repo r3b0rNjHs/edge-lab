@@ -57,3 +57,28 @@ def test_metrics():
     assert s["profit_factor"] == 2.5
     assert math.isclose(s["total_return"], 1.02 * 0.99 * 1.03 * 0.99 - 1)
     assert trade_stats([])["n"] == 0
+
+
+def test_recorder_writes_okx_open_interest(tmp_path):
+    """oi_5m (29-12): el bucle de interés abierto deja filas (ts, inst, oi, oi_ccy, oi_usd) en el archivo del día."""
+    rec = MarketRecorder(MarketState(), tmp_path, (INST,))
+    rec.add_rows("oi_5m", [(int(T0), INST, 5e6, 1e4, 5e8)])
+    rec.flush(T0 + 1)
+    db = sqlite3.connect(tmp_path / "2026-12-14.sqlite")
+    assert db.execute("SELECT inst, oi_usd FROM oi_5m").fetchall() == [(INST, 5e8)]
+
+
+def test_okx_open_interest_parses_rows():
+    import asyncio
+    from edge_lab.okx import OkxRest
+
+    class R(OkxRest):
+        def __init__(self):
+            pass
+
+        async def get(self, path, params=None, retries=3):
+            assert path == "/api/v5/public/open-interest" and params == {"instType": "SWAP"}
+            return [{"instId": INST, "oi": "10", "oiCcy": "0.1", "oiUsd": "9000", "ts": "1"}, {"instId": "X-USDT-SWAP", "oi": ""}]
+
+    rows = asyncio.run(R().open_interest())
+    assert rows[0] == (INST, 10.0, 0.1, 9000.0) and math.isnan(rows[1][3])

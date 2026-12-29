@@ -120,6 +120,12 @@ class OkxRest:
         data = await self.get("/api/v5/market/candles", {"instId": inst, "bar": "1Dutc", "limit": str(min(n, 300))})
         return sorted((int(c[0]), float(c[1]), float(c[2]), float(c[3]), float(c[4]), c[8] == "1") for c in data)
 
+    async def open_interest(self) -> list[tuple[str, float, float, float]]:
+        """Interés abierto de todos los perpetuos (una sola llamada): (inst, contratos, moneda, USD)."""
+        f = lambda x: float(x) if x not in (None, "") else float("nan")
+        return [(r["instId"], f(r.get("oi")), f(r.get("oiCcy")), f(r.get("oiUsd")))
+                for r in await self.get("/api/v5/public/open-interest", {"instType": "SWAP"})]
+
     async def swap_specs(self) -> dict[str, dict]:
         """Perpetuos en USDT activos: tamaño de contrato y salto mínimo de precio."""
         data = await self.get("/api/v5/public/instruments", {"instType": "SWAP"})
