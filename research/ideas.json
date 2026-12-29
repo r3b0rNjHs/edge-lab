@@ -2587,6 +2587,18 @@
    "donde": "research/mm_dinamica/fase_b.py",
    "siguiente": "Decisión del usuario (29-12): la v23 se queda como está. Volver a mirarlo cuando haya ≥ 10 días nuevos de caída general (BTC −1 % en 5 min) desde el 01-12-2026 (~1 al mes → hacia la revisión de la v23 del 29-01-2027 contar cuántos hay, y repetir §167 con la misma regla cuando lleguen a 10, ~otoño de 2027). Script: research/mm_golpes/seguro_general.py.",
    "resultado": "29-12 (RESULTS §167): NO PASA la regla (t por días +1,47 < 2; 13 días con caída general en jun 2025-may 2026), pero apunta en el mismo sentido en las dos mitades y en jun-nov 2026: tras una bajada con todo el mercado cayendo, la moneda sube de media en 72 h (+43,8 % con el 10-10-2025, +1,8 % sin él, +2,3 % en 2026); tras una bajada de la moneda sola, la mediana es −5 % (el seguro acierta). Contraejemplo en el simulador: CP el 04-12-2026 cayó con BTC a −6,4 % y el seguro acertó (callarse habría costado ~0,7 $, como en §160)."
+  },
+  {
+   "id": "mm-escaner-mejor",
+   "fecha": "2026-12-29",
+   "familia": "microtransacciones",
+   "origen": "Usuario, 29-12-2026: «más bien sería ampliar y mejorar el escáner» (el panel enseñó 12 aparcadas en solo 3 monedas). §103 ya probó abrir el filtro (menos volumen o spread) y salió peor; lo que no se ha probado es cuántas monedas elige y en qué orden.",
+   "idea": "El escáner de la v16 elige las 3 de más volumen entre las que tienen spread ≥ 12 pb y ≥ 5 M$/día. Dos cambios: (1) más monedas a la vez; (2) ordenar por el margen que queda (spread por dentro − 2σ de 60 s, lo mismo que exige la v13-v16 para cotizar) en vez de por volumen.",
+   "regla": "Fijada el 29-12 antes de simular, tres variantes y nada más, todas sobre la v16 (fase_b A0, MM_LATENCY=0.3 MM_MAX_HOLD=604800 MM_STOP_BP=4000 MM_SIZING=cap): E6 = 6 monedas, orden por volumen; EM = 3 monedas, orden por margen; E6M = 6 monedas, orden por margen. Mismo filtro (≥ 12 pb, ≥ 5 M$), mismo tope de 1/3 por moneda. Cuatro tramos, juez research/verificar.py frente a la v16. GANA o EMPATA sin empeorar la fiabilidad (t por días, caída máxima) → a papel como versión nueva (preguntando al usuario); si varias, la de mejor t por días.",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/mm_replay/mm_replay.py (scan_order) · research/mm_dinamica/fase_b.py (MM_MAX_INST, MM_SCAN_ORDER)",
+   "siguiente": "Por hacer (Claude, 29-12)."
   }
  ]
 }

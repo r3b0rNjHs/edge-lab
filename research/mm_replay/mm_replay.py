@@ -58,6 +58,7 @@ class Policy:
     max_inner_bp: float = 1e9  # NUEVO: no cotiza si el spread interior es mayor (libros rotos)
     min_volume_usd: float = 5e6
     max_instruments: int = 3
+    scan_order: str = "vol"  # mm-escaner-mejor: "vol" (más volumen primero, como en vivo) · "margin" (spread − k·σ primero)
     scan_secs: int = 60
     scan_phase: int = 0  # segundo del minuto en que corre el escáner (en vivo cambia con cada arranque)
     # cotización
@@ -486,7 +487,11 @@ class Sim:
             else:
                 vol = d.vol24[li]
             if inner >= p.min_inner_bp and vol >= p.min_volume_usd:
-                ok.append((-vol, inst))
+                if p.scan_order == "margin":
+                    sg = self._sig[inst][li] if p.vol_widen_k > 0 else 0.0
+                    ok.append((-(inner - p.vol_widen_k * (sg if sg == sg else 0.0)), inst))
+                else:
+                    ok.append((-vol, inst))
         ok.sort()
         self.selected = [x[1] for x in ok[: p.max_instruments]]
 
