@@ -99,8 +99,6 @@ deriva nocturna y hora mágica, §96).
 
 ### 1. Ahora, Claude (por este orden)
 
-- **El aviso de pérdida grande, con su importe (vigilante a156, 28-12):** el oyente despierta a la IA por porcentaje (−6 %) aunque sean 0,08 $. Propuesta: enseñar el
-  importe y no despertar por menos de un mínimo (p. ej. 0,5 % de la cuenta); dejarlo en el registro. Cambio en `edge_lab/watcher.py` (Claude).
 - **28-12, simulaciones en el VPS (D, en marcha):** `research/mm_replay/montar.sh` monta un tramo del historial en `~/agente/datos/historia/`
   (comprobado aquí: el día montado es idéntico al de diciembre) y `research/mm_dinamica/sim_tramo.sh` simula sobre él. En la cola: `montar-dic` falló el 28-12 (arrancó con el agente viejo y el python del sistema, sin numpy; las velas ya están bajadas)
   → `montar-dic-2`. Faltan unas 150 monedas por día en las velas: son las que no existían en diciembre (404), lo esperado.

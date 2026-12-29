@@ -23,9 +23,9 @@ def make_app(tmp_path, monkeypatch, token=True):
     return App(Settings.from_env(tmp_path))
 
 
-def loss(led, name, ts, net=-0.08):
+def loss(led, name, ts, net=-0.08, qty=30):  # unos 30 $ de 100 (un lote de micro)
     led.record_round_trip(strategy=name, inst="X-USDT-SWAP", day="d", status="closed", entry_ts=ts - 60, exit_ts=ts,
-                          entry_px=1, exit_px=1 + net, qty=1, gross_ret=net, net_ret=net, fees=0, ideal_ret=None,
+                          entry_px=1, exit_px=1 + net, qty=qty, gross_ret=net, net_ret=net, fees=0, ideal_ret=None,
                           note="sell taker-stop")
 
 
@@ -181,10 +181,10 @@ def test_coin_table_shows_each_strategy_per_coin(tmp_path):
     from edge_lab.ledger import Ledger
 
     led = Ledger(tmp_path / "l.sqlite")
-    loss(led, "market_maker_v11", NOW - 100, -0.10)
-    loss(led, "market_maker_v10", NOW - 200, +0.02)
-    loss(led, "market_maker_v10", NOW - 8 * 86400, -0.5)   # fuera de los 7 días
-    loss(led, "grid", NOW - 100, -0.3)                     # no es de microtransacciones
+    loss(led, "market_maker_v11", NOW - 100, -0.10, qty=1)
+    loss(led, "market_maker_v10", NOW - 200, +0.02, qty=1)
+    loss(led, "market_maker_v10", NOW - 8 * 86400, -0.5, qty=1)   # fuera de los 7 días
+    loss(led, "grid", NOW - 100, -0.3, qty=1)                     # no es de microtransacciones
     t = W.coin_table(led, NOW)
     assert t[1] == "- X-USDT-SWAP: mm_v10 +0.02 (1) · mm_v11 -0.10 (1)"
     assert "RESULTADO POR MONEDA" in W.payload(led, {"strategies": {}}, [], NOW)
@@ -321,3 +321,17 @@ def test_coin_table_always_shows_event_coins(tmp_path):
     ev = [{"kind": "perdida:x", "strategy": "x", "inst": "O-USDT-SWAP", "text": "x perdió en O-USDT-SWAP"}]
     t = W.coin_table(led, NOW, events=ev)
     assert len(t) == 12 and t[-1].startswith("- O-USDT-SWAP:")
+
+
+def test_small_loss_in_dollars_does_not_wake(tmp_path):
+    """a156 (29-12): −8 % de 1 $ son 0,08 $; con menos del 0,5 % de la cuenta no despierta, pero queda en el registro con su importe."""
+    from edge_lab.ledger import Ledger
+
+    led = Ledger(tmp_path / "l.sqlite")
+    led.account("market_maker_v4", 100.0)
+    loss(led, "market_maker_v4", NOW - 30, qty=1)
+    assert W.detect(led, NOW - 60, NOW) == []
+    assert any("no despierta" in e["message"] and "-0.08 $" in e["message"] for e in led.events(5))
+    loss(led, "market_maker_v4", NOW - 20)
+    ev = W.detect(led, NOW - 25, NOW)
+    assert len(ev) == 1 and "-2.40 $" in ev[0]["text"] and "-2.4% de la cuenta" in ev[0]["text"]

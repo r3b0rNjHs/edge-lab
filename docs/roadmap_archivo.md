@@ -413,3 +413,8 @@ Hecho el 29-12 (Claude): la tabla del auditor tiene la columna «Abierto ahora»
 
 - **Que el auditor cuente también las pérdidas abiertas (investigador, 29-12; Claude):** la v16 de Hyperliquid sale con el 100 % de aciertos, pero arrastra una compra de INIT con −17,5 %
   (−5,43 $ de unos 100). Desde que las versiones aparcan, la tabla «Ganadoras» engaña. Cambio en `edge_lab/audit.py`.
+
+Hecho el 29-12 (Claude): el aviso dice el importe y la parte de la cuenta; con menos del 0,5 % de la cuenta no despierta a la IA y queda en el registro («pérdida pequeña, no despierta»).
+
+- **El aviso de pérdida grande, con su importe (vigilante a156, 28-12):** el oyente despierta a la IA por porcentaje (−6 %) aunque sean 0,08 $. Propuesta: enseñar el
+  importe y no despertar por menos de un mínimo (p. ej. 0,5 % de la cuenta); dejarlo en el registro. Cambio en `edge_lab/watcher.py` (Claude).

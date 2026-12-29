@@ -24,6 +24,7 @@ from . import korea
 log = logging.getLogger(__name__)
 
 BIG_LOSS = -0.06
+MIN_LOSS_FRAC = 0.005  # a156 (29-12): una pérdida de menos del 0,5 % de la cuenta no despierta a la IA; queda en el registro
 MAX_PER_DAY = 6
 COOLDOWN_SECS = 3 * 3600
 ERROR_BURST = 5          # errores en una hora que cuentan como suceso por sí mismos
@@ -70,11 +71,17 @@ def record_boot(ledger, now: float, version: str) -> str | None:
 def detect(ledger, since: float, now: float) -> list[dict]:
     """Sucesos desde `since`. Cada uno: kind (para el tope por tipo), strategy, text."""
     out = []
-    rows = ledger.conn.execute("SELECT strategy, inst, net_ret, exit_ts FROM round_trips WHERE exit_ts > ? AND "
-                               "exit_ts <= ? AND net_ret < ?", (since, now, BIG_LOSS)).fetchall()
+    rows = ledger.conn.execute("SELECT t.strategy, t.inst, t.net_ret, t.exit_ts, t.qty, t.entry_px, a.start_capital "
+                               "FROM round_trips t LEFT JOIN accounts a ON a.strategy = t.strategy WHERE t.exit_ts > ? AND "
+                               "t.exit_ts <= ? AND t.net_ret < ?", (since, now, BIG_LOSS)).fetchall()
     for r in rows:
-        out.append({"kind": f"perdida:{r['strategy']}", "strategy": r["strategy"], "inst": r["inst"],
-                    "text": f"{r['strategy']} perdió {r['net_ret']:.1%} en {r['inst']}"})
+        usd = r["net_ret"] * (r["qty"] or 0) * (r["entry_px"] or 0)
+        cap = r["start_capital"] or 0
+        text = f"{r['strategy']} perdió {r['net_ret']:.1%} en {r['inst']} ({usd:+.2f} $" + (f", {usd / cap:+.1%} de la cuenta)" if cap else ")")
+        if cap and usd > -MIN_LOSS_FRAC * cap:  # mucho en % pero poco dinero: se apunta y no despierta
+            ledger.event("info", "watcher", f"pérdida pequeña, no despierta: {text}", now)
+            continue
+        out.append({"kind": f"perdida:{r['strategy']}", "strategy": r["strategy"], "inst": r["inst"], "text": text})
     ev = ledger.conn.execute("SELECT ts, level, strategy, message FROM events WHERE ts > ? AND ts <= ? ORDER BY ts",
                              (since, now)).fetchall()
     errors = [e for e in ev if e["level"] == "error" and not any(n in e["message"] for n in NOISE)]
