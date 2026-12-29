@@ -105,6 +105,7 @@ class Policy:
     fixed_usd: float = 30.0
     gap_double_bp: float = 0.0  # mm-gap-lote-doble (27-12): lote ×2 en el lado con gap de Binance a 10 s ≥ esto (0 = no); necesita sim.bn
     inv_net_frac: float = 0.0  # mm-avellaneda (29-12): con la cartera neta larga (o corta) > fracción del capital, no abre más en ese sentido
+    leverage: float = 1.0  # mm-apalancamiento (29-12): el lote se calcula sobre capital × apalancamiento (1 = sin apalancamiento)
     cap_frac: float = 1 / 3  # con sizing "cap": tope del lote como fracción de la base (mm-tope-fino, 27-12)
     lot_fraction: float = 0.9
     partial_fills: bool = True
@@ -393,7 +394,7 @@ class Sim:
         base = p.capital * p.lot_fraction
         if p.sizing == "fixed":
             return base / p.max_instruments
-        base = max(self.equity(), 0.0) * p.lot_fraction
+        base = max(self.equity(), 0.0) * p.lot_fraction * p.leverage
         active = set(self.selected) | set(self.pos) | {inst}
         used = sum(abs(q) * self.mid_now.get(i, 0.0) for i, q in self.pos.items() if i != inst)
         lot = max(0.0, min(base / max(len(active), 1), base - used))

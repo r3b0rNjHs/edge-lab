@@ -2728,6 +2728,18 @@
    "origen": "usuario (29-12)",
    "donde": "edge_lab/strategies/market_maker_v2.py",
    "siguiente": "Revisión el 30-01-2027 (Claude), 30 días desde el despliegue."
+  },
+  {
+   "id": "mm-apalancamiento",
+   "fecha": "2026-12-29",
+   "familia": "microtransacciones",
+   "idea": "Petición del usuario: ¿qué pasaría si la v16 usara todo el capital por moneda (sin el tope de 1/3) y con apalancamiento 2× o 3×, con y sin tope?",
+   "regla": "Fijada antes de simular. Informativo (decide el usuario): simulador fijo de la v16 (A0, latencia 0,3 s), cuatro tramos. T1 = tope 1 (todo el capital); P2/P3 = tope 1/3 con 2×/3×; T2/T3 = tope 1 con 2×/3×. Apalancamiento = lote sobre capital × L, margen aislado: el cierre forzoso hace de stop a 1/L − 1 % (2×: 49 %, después del stop del 40 %; 3×: 32 %). Freno de la cuenta al −20 % como en vivo. Se mira en % de la cuenta: capital final, t por días, % de días ganadores, peor día, caída máxima, y verificador frente a la v16. Pasa a papel solo si el usuario lo decide y si no empeora la fiabilidad (t por días y caída) frente a la v16.",
+   "estado": "probando",
+   "resultado": null,
+   "origen": "usuario (29-12)",
+   "donde": "research/mm_dinamica/fase_b.py (MM_LEVERAGE, MM_CAP_FRAC)",
+   "siguiente": "Simulaciones en marcha (29-12)."
   }
  ]
 }

@@ -379,6 +379,9 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
         pol = replace(pol, gap_double_bp=float(os.environ["MM_GAP_DOUBLE"]))
     if os.environ.get("MM_CAP_FRAC"):  # mm-tope-fino
         pol = replace(pol, cap_frac=float(os.environ["MM_CAP_FRAC"]))
+    if os.environ.get("MM_LEVERAGE"):  # mm-apalancamiento: margen aislado; el cierre forzoso hace de stop a (1/L − 1 %) si llega antes
+        lev = float(os.environ["MM_LEVERAGE"])
+        pol = replace(pol, leverage=lev, stop_bp=min(pol.stop_bp, 1e4 / lev - 100.0))
     if os.environ.get("MM_INV_NET"):  # mm-avellaneda
         pol = replace(pol, inv_net_frac=float(os.environ["MM_INV_NET"]))
     if os.environ.get("MM_COIN_BP"):  # mm-escaner-por-moneda
