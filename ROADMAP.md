@@ -36,7 +36,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 28-01-2027 | 🔁 Microtransacciones v16 en Hyperliquid (30 días desde el despliegue; regla mm-v16-hl) | `python -m edge_lab analizar market_maker_v16_hl` · comparar con la v13 de Hyperliquid en los mismos días · con funding: `python research/mm_hl_funding.py COPIA.sqlite` |
 | 28-01-2027 | 🔁 Microtransacciones v19: la v16 con el VPIN rápido (30 días desde el despliegue; regla mm-v19-papel) | `python -m edge_lab analizar market_maker_v19 · y comparar con la v16 en los mismos días (t por días, caída, capital, contadores vpin_block_secs)` |
 | 28-01-2027 | 🔁 Microtransacciones v18: la v16 con la puerta de desplomes (30 días desde el despliegue; regla mm-v18-puerta-desplomes) | `python -m edge_lab analizar market_maker_v18 · y comparar con la v16 en los mismos días (t por días, caída, capital, contadores crash_block_secs)` |
-| 29-01-2027 | 🔁 Microtransacciones v23: la v16 con seguro contra desplomes (30 días desde el despliegue; regla mm-cortar-largos-sacudon, empate en el simulador, RESULTS §159-§160) | `python -m edge_lab analizar market_maker_v23` · comparar con la v16 y contar cuántas veces saltó el seguro |
+| 29-01-2027 | 🔁 Microtransacciones v23: la v16 con seguro contra desplomes (30 días desde el despliegue; regla mm-cortar-largos-sacudon, empate en el simulador, RESULTS §159-§160) | `python -m edge_lab analizar market_maker_v23` · comparar con la v16 y contar cuántas veces saltó el seguro y los días de caída general (§167) |
 | 12-02-2027 | ⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días) | `python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid` |
 | 15-02-2027 | ⏱️ Latencia de los avisos de Upbit: ¿≥ 30 avisos medidos? ¿Mediana ≤ 60 s y 70 % ≤ 90 s con < 5 % de 429? (regla upbit-avisos-segundos) | kv upbit.latency · edge_lab.upbit_watch.stats |
 | 17-02-2027 | 🔥 Funding extremo (~100 sucesos; regla de RESULTS §32 sin tocar) | `python -m edge_lab analizar funding_extreme` |
@@ -331,6 +331,8 @@ deriva nocturna y hora mágica, §96).
 - Comprobar con el tramo de enero la hipótesis de §161 (bajada brusca con el OI de Binance subiendo ≥ 2 % → sigue cayendo en 72 h); regla ya fijada en mm-oi-sacudon. El OI de OKX ya se graba cada 5 min (tabla oi_5m de la grabadora, desde el despliegue del 29-12); falta el de Binance en vivo (`leadlag.py`) si hiciera falta (Claude, 29-12).
 
 - Con el tramo de enero: seguro de la v23 al 7 % frente al 5 % (regla fijada en §164; si el 7 % no pierde, se cambia la v23) (Claude, 29-12).
+
+- **`seguro-caida-general` (§167; decisión del usuario 29-12: la v23 se queda igual):** volver a mirarlo con más días de caída general (BTC −1 % en 5 min). En la revisión de la v23 (29-01-2027) contar cuántos hay desde el 01-12-2026; con ≥ 10, repetir §167 con la misma regla (`research/mm_golpes/seguro_general.py`) (Claude).
 
 ## En marcha en el laboratorio (papel, 100 $ ficticios cada una)
 
