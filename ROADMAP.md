@@ -127,8 +127,13 @@ deriva nocturna y hora mágica, §96).
   grabadora, con cada perpetuo de spread interior ≥ 6 pb en cada pasada del escáner principal; la fase (segundo del minuto) queda en `ts`.
   Desplegado el 26-12 a las 19:29 UTC.
 - ~~**`reequilibrio-comprar` (investigador, §127)**~~ hecha el 27-12 (§138): no pasa en 1986-2002; lo explican pocos meses.
-- **`etf-apalancados-solitaria` (investigador, §138, 27-12):** el lunes 28-12 por la tarde, medir el spread de las acciones de `xyz:` con la bolsa
-  abierta; después, prueba única en 16 acciones no miradas (regla fijada).
+- ~~**`etf-apalancados-solitaria` (investigador, §138, 27-12)**~~ hecha el 28-12 (§154): spread medido (unos 2,7 pb con comisión) y no pasa, con el signo contrario.
+- **`funding-acciones-cesta` (investigador, §154, 28-12):** cesta semanal de acciones de Hyperliquid según su funding. Bajar el historial (~30 min) y prueba única.
+- **`dividendo-perpetuo` (investigador, §154, 28-12):** contar los dividendos ≥ 1 % de las acciones de `xyz:` en 2026; con < 15 queda solo como regla de riesgo.
+- **Microtransacciones y apertura de EE. UU. (vigilante a155, 28-12):** medir si conviene evitar los perpetuos de acciones (USAR y similares) en los primeros
+  minutos tras las 14:30 UTC, contando lo que se dejaría de ganar. Regla antes de mirar; es un solo caso (−10,8 % en la v4).
+- **El aviso de pérdida grande, con su importe (vigilante a156, 28-12):** el oyente despierta a la IA por porcentaje (−6 %) aunque sean 0,08 $. Propuesta: enseñar el
+  importe y no despertar por menos de un mínimo (p. ej. 0,5 % de la cuenta); dejarlo en el registro. Cambio en `edge_lab/watcher.py` (Claude).
 - **La v10 en OKX Europe se paró por su freno el 27-12 a las 03:34 UTC, a los 8 días (vigilante a146).** No llega a los 30 días que pide su regla.
   De lo perdido (−20,1 % en 1.834 operaciones), unas tres cuartas partes son HOME (−9,0 $) y BTW (−6,2 $). **Decide el usuario:** (1) si se adelanta y se
   cierra la revisión del 17-01 (calendario, `reviews.py` e idea `mm-v10-xperps`); (2) si otra versión toma el relevo en las X-Perps, porque era la
@@ -139,11 +144,12 @@ deriva nocturna y hora mágica, §96).
 - ~~Reiniciar el servidor una vez~~ **Hecho el 28-12 a las 14:34 UTC (núcleo 6.8.0-155; PM2 volvió solo).**
 - **`mm-v16-hl` (investigador, 28-12): sí del usuario (28-12), `market_maker_v16_hl` en marcha desde el 28-12 a las 14:35 UTC.** Revisión
   el 28-01 frente a la v13 de Hyperliquid, con el funding medido aparte (con 7 días dentro puede pesar).
-- **¿Llegarán con datos las v14-v21 a sus revisiones del 26 al 28-01? (investigador, 28-12):** contar sus operaciones el 07-01; si siguen casi a cero,
+- **¿Llegarán con datos las v14-v21 a sus revisiones del 26 al 28-01? (investigador, 28-12):** (corregido el 28-12: sí operan, 20 cerradas cada una) contar sus operaciones el 07-01; si son pocas,
   proponer al usuario mover las fechas antes de mirar resultados.
 
 ### 2. Esperando datos (sin fecha fija)
 
+- **`funding-soxl-soxs` (investigador, §154, 28-12):** SOXL y SOXS a la vez, cobrando funding; ≥ 60 sesiones desde el 29-12 (finales de marzo de 2027). Regla fijada.
 - **`dinero-nuevo-dos-puertas` (investigador, §153, 28-12):** largo en BTC solo con las dos señales altas; semanas desde el 04-01-2027, repetir en 01-2028.
 - **`mm-liq-previa` (Claude, ~27-01):** no entrar si acaban de liquidar a otros del mismo lado (5 min). Pista en la exploración (6,8 % de
   golpes frente al 2,1 %, pero con solo 5 golpes); regla fijada; prueba con el 26-12 al 25-01.
@@ -175,7 +181,8 @@ deriva nocturna y hora mágica, §96).
   Hyperliquid), monedas con varias etiquetas a la vez (a079, HOME), repetir `research/mm_funding.py` (§86) y `research/mm_upbit.py` (§60).
   INIT otra vez (a154, 27-12: −10,4 % en la v13 de Hyperliquid tras recomprar con la moneda cayendo un 11 % en 12 min): medir si el freno de
   la v12 (3 % en 30 min) lo habría evitado y cuánto se dejaría de ganar.
-- **19-01, v12:** qué monedas y horas tumbaron la v3 y la v10 (detenidas el 23-12; no se reabren a mano), JELLYJELLY (a094) y DGAI (a104).
+- **19-01, v12:** qué monedas y horas tumbaron la v3 y la v10 (detenidas el 23-12; no se reabren a mano), JELLYJELLY (a094), DGAI (a104) y GPRO (a157, 28-12: corto
+  contra una subida de varias horas, abierto quizá justo al soltarse el freno; stop de −10,1 %, unos 0,27 $. Comprobar la hora y medir, con regla antes, si conviene evitarlo).
 - **23-01, v13 y v13 en Hyperliquid:** funding real con `research/mm_hl_funding.py` (decisión del usuario: no se toca la versión), STRN
   frente a la v12 (a138), repetir `research/mm_euforia.py` (§108), `mm-precio-separado` (a130, regla antes de mirar) y el peso de AKE.
 - **Calibrar el simulador con la v13 real (`mm-sim-calibrar`, §132), ~06-01, Claude:** bajar el historial de OKX del 24-12 al 05-01 y
