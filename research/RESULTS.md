@@ -5033,3 +5033,63 @@ por segundo al montar). 5) La prueba de verdad del simulador sigue siendo compar
 
 **Decisión:** no se cambia nada. hftbacktest queda instalable (`pip install hftbacktest`) y el script, para repetirlo si algún día montamos el libro tick a tick.
 NautilusTrader (motor común simulación-vivo) y Tardis.dev (de pago) siguen como notas en el ROADMAP, sin prisa.
+
+
+## 172. Inventario de toda la cartera, al estilo Avellaneda-Stoikov (mm-avellaneda, 29-12-2026) — no: frena entradas buenas
+
+Lo clásico de Avellaneda-Stoikov ya estaba probado (spread que crece con la volatilidad, §110 y §120; cierre que se acerca con el tiempo, §162; y la v16 ya no
+cotiza el lado que agranda una posición abierta). Faltaba el inventario de **toda la cartera**: si la suma de posiciones abiertas (largos − cortos, a precio
+actual) pasa de una fracción del capital, no abrir nuevas en el mismo sentido. Regla fijada antes (ideas.json). Sobre la v16 (fase_b A0, latencia 0,3 s),
+cuatro tramos. S1: 0,30 del capital (≈ un lote); S2: 0,60 (≈ dos lotes). `MM_INV_NET` en fase_b.py.
+
+```
+Verificador: S1 frente a v16
+1. Capital final: diferencia total -4.71 $; la variante gana en 1 de 4 tramos, y en 1 de 16 fases
+  tramo 1: v16 -5.92 · S1 -7.51 · diferencia -1.58 (fases: -2.4 -1.8 -1.5 -0.7)
+  tramo 2: v16 +17.33 · S1 +14.65 · diferencia -2.68 (fases: -0.4 -0.7 -4.2 -5.4)
+  tramo 3: v16 +21.12 · S1 +20.65 · diferencia -0.47 (fases: -0.4 -0.8 -0.3 -0.3)
+  tramo 4: v16 +0.04 · S1 +0.06 · diferencia +0.02 (fases: -0.1 +0.8 -0.2 -0.4)
+2. Ruido: la diferencia cambia de un tramo a otro ±1.21 $; t de la diferencia por tramos -1.95 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (RLS-USDT-SWAP, -2.18 $): queda -2.82 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-09-22, -2.12 $): queda -2.88 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 174 solo en v16 (0 con pérdida) y 297 solo en S1 (1 con pérdida)
+6. Por días: t 3.36 → 2.99 · peor día -2.59 → -2.59 · caída -5.12 → -5.55
+7. Diferencia día a día: 199 días, t -2.22 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA (en contra de la fiabilidad)
+Escéptico: la diferencia viene de 1 operaciones con pérdida (los golpes): muy pocas para fiarse; la diferencia no se repite con claridad (t por tramos -1.95, día a día -2.22).
+A papel: no por sí solo (empate en contra de la fiabilidad); decirlo al usuario con las cifras.
+```
+
+```
+Verificador: S2 frente a v16
+1. Capital final: diferencia total -0.52 $; la variante gana en 0 de 4 tramos, y en 1 de 16 fases
+  tramo 1: v16 -5.92 · S2 -6.09 · diferencia -0.17 (fases: +0.1 -0.4 -0.0 -0.3)
+  tramo 2: v16 +17.33 · S2 +16.98 · diferencia -0.35 (fases: +0.0 -0.0 -1.4 +0.0)
+  tramo 3: v16 +21.12 · S2 +21.12 · diferencia +0.00 (fases: +0.0 +0.0 +0.0 +0.0)
+  tramo 4: v16 +0.04 · S2 +0.04 · diferencia +0.00 (fases: +0.0 +0.0 +0.0 +0.0)
+2. Ruido: la diferencia cambia de un tramo a otro ±0.17 $; t de la diferencia por tramos -1.55 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (RLS-USDT-SWAP, -0.34 $): queda -0.18 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-09-22, -0.34 $): queda -0.18 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 19 solo en v16 (0 con pérdida) y 20 solo en S2 (0 con pérdida)
+6. Por días: t 3.36 → 3.32 · peor día -2.59 → -2.59 · caída -5.12 → -5.15
+7. Diferencia día a día: 199 días, t -1.41 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA
+Escéptico: la diferencia no se repite con claridad (t por tramos -1.55, día a día -1.41).
+A papel: sí (los empates van a papel, decisión del usuario, 27-12).
+```
+
+**Antes de contarlo:**
+1. **¿Gana, empata o pierde?** S1 **pierde** en la práctica (−4,71 $, gana en 1 de 16 fases, t por días 3,36 → 2,99, caída peor); el verificador lo llama empate
+   en contra de la fiabilidad. S2 casi no cambia nada (39 operaciones distintas, −0,52 $, t 3,32): empate sin efecto, y empeora un poco la t y la caída, así
+   que la regla fijada dice que no.
+2. **¿Sentido común?** Sí: con el lote ya topado a un tercio, tener otra moneda abierta en el mismo sentido no hace peor a la siguiente entrada. Las 174
+   operaciones que S1 quita tenían 0 pérdidas: frena lo que gana.
+3. **Casos:** cientos de operaciones distintas en S1; la conclusión no depende de los golpes.
+4. **Escéptico:** «en un desplome general todas las posiciones van en el mismo sentido; el freno debería ayudar ahí». Puede ser, pero eso es justo lo que mide
+   el seguro de caída general (v23, §164-165), que se repite con más días de caída general.
+5. **¿Qué haría falta?** Un freno que distinga si las posiciones abiertas están **perdiendo** (aparcadas) y no solo abiertas: es el tope de aparcadas por lado
+   de §156-157, ya apuntado para el tramo de enero.
+
+**Decisión:** descartada. Nada a papel.
