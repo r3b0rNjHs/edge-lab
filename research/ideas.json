@@ -2513,12 +2513,11 @@
    "fecha": "2026-12-28",
    "familia": "funding",
    "idea": "La misma pregunta en acciones normales de Hyperliquid: cada semana, vender las acciones cuyo perpetuo paga más funding y comprar las que menos, en una cesta sin dirección. El precio está atado a la bolsa, así que el funding quizá no sea un precio justo como en cripto (§84).",
-   "regla": "Se fija antes de bajar el historial: universo (acciones xyz: con ≥ 5 M$ al día y ≥ 60 días de historia), quintos por funding de los 7 días anteriores, una semana, neto con funding real y coste medido, ≥ 40 semanas, t ≥ 2 y las dos mitades.",
-   "estado": "pendiente",
+   "regla": "Se fija antes de bajar el historial: universo (acciones xyz: con ≥ 5 M$ al día y ≥ 60 días de historia), quintos por funding de los 7 días anteriores, una semana, neto con funding real y coste medido, ≥ 40 semanas, t ≥ 2 y las dos mitades. DETALLE fijado el 29-12-2026 (tarde), tras contar semanas y acciones (solo volumen y fechas: 43 semanas, 10-35 acciones) y haber visto la foto del funding de una hora de hoy; sin mirar ningún historial de precio ni de funding. Universo: lista cerrada de empresas en el script (fuera ETF, índices, materias primas, divisas y empresas antes de salir a bolsa; incluye las asiáticas), con ≥ 60 velas diarias y ≥ 5 M$ de media al día en los 30 días anteriores; ≥ 10 acciones. Cada lunes al cierre de la vela diaria (martes 00:00 UTC) hasta el lunes siguiente, 1 $ comprado en el quinto (mínimo 2) con menor funding de los 7 días anteriores y 1 $ vendido en el quinto con mayor, a partes iguales; precio del perpetuo y funding real por hora. Coste por lado: comisión de taker de cada mercado (0,9 pb en modo crecimiento, 9 pb el resto) más la mitad del spread medido hoy con la bolsa abierta, sobre lo que cambia. Fuera la acción-semana con un salto de más del 40 % en un día (cambio de escala), y se dice cuál. Pasa si: ≥ 40 semanas; neto > 0 en las dos mitades a ×1 y ×2; t ≥ 2; > 0 sin el 2 % de semanas mejor; y > 0 en las dos mitades después de quitar la parte del mercado (beta con la media del universo). K = 1. Con diez meses de datos es como mucho un indicio: si pasa, a papel.",
+   "estado": "probada",
    "origen": "investigador",
-   "resultado": "Sin probar.",
-   "donde": "RESULTS §154",
-   "siguiente": "Por hacer (investigador): bajar el historial de funding en segundo plano (unos 30 min por el límite de la API) y prueba única; antes, detallar la regla."
+   "resultado": "§173: NO PASA (solo falla la t). 43 semanas: neto +0,839 % por semana y 1 $ por lado, t 0,84; mitades +1,378 y +0,324 %; ×2 +0,795 %. El funding cobrado sí es claro: +0,253 % por semana (t 8,3), con un coste de 0,043 %, y el precio no lo devuelve en esta muestra (+0,629 %, t 0,6). La cobertura es mala: un vaivén de 6,5 puntos por semana. Cuatro preguntas: (1) otra estrategia: sí, la misma acción en dos sitios (funding-acciones-misma); (2) dato: el funding semanal de una acción es estable; (3) poco en euros, pero ~11 % al año sobre 1 $ por lado, si se pudiera cubrir bien; (4) cambia: más acciones y más semanas en 2027.",
+   "donde": "research/funding_acciones_cesta.py"
   },
   {
    "id": "funding-soxl-soxs",
@@ -2537,12 +2536,11 @@
    "familia": "sucesos",
    "fecha": "2026-12-28",
    "origen": "investigador",
-   "resultado": "Sin probar.",
+   "resultado": "§173: contado y NO SE PRUEBA. En 2026 hubo 6 dividendos ≥ 1 % en mercados de xyz: con ≥ 1 M$ al día, sin contar EWY (EWT, MUU, EWZ, COST, SKHX, SMSN); la regla pedía 15. Cuatro preguntas: (1) otra estrategia: importa a las IBS que aguantan de noche; (2) dato: aviso de una caída programada; (3) pocos casos, no poco dinero (EWT 9,2 %); (4) cambia: volver a contar en 01-2028, con dos diciembres completos. Queda como regla de riesgo en el ROADMAP.",
    "idea": "Un perpetuo de xyz: cae lo que vale el dividendo el día que se paga, y el largo solo cobra a cambio lo que dé el funding. En EWY (15-12-2026) el dividendo fue de 16,08 $ (11,5 %) y el funding de esos días sumó un 5,6 %; el resto lo adelantó el precio, que ya estaba un 5 % por debajo la víspera. ¿Gana quien se pone corto días antes, cubierto con algo parecido?",
    "regla": "Primero contar: dividendos ≥ 1 % en acciones y ETF de xyz: con ≥ 1 M$ al día en 2026. Si hay < 15, no se prueba y queda como regla de riesgo. Si hay ≥ 15, se fija la regla de entrada, salida y cobertura antes de mirar precios. EWY no cuenta: es el caso que dio la idea.",
-   "estado": "pendiente",
-   "donde": "RESULTS §154",
-   "siguiente": "Por hacer (investigador): contar los dividendos grandes en una próxima tanda."
+   "estado": "descartada",
+   "donde": "RESULTS §154"
   },
   {
    "id": "sacudon-corto-72h",
@@ -2672,6 +2670,40 @@
    "resultado": "29-12 (primera pasada, sin sección propia): en la v16 del simulador, 130 operaciones entran en perpetuos de acciones en los 15 min tras abrir Nueva York en los cuatro tramos (13 / 87 / 20 / 10) y suman +5,41 $ sin ninguna con pérdida. Quitarlas empeora los cuatro tramos. El caso de USAR (a155) fue de la v4, que corta con stop; la v16 aparca. Nota: instCategory 3 de OKX mete también alguna cripto (QNT, PURR).",
    "donde": "research/mm_golpes/apertura_eeuu.py",
    "siguiente": "Las cuatro preguntas (29-12): 1) ¿otra estrategia? sí: para las versiones con stop (v4, v12) podría servir; no se miran porque están paradas o archivadas. 2) ¿dato o señal? la apertura sí mueve las acciones: posible suceso para otra familia (no micro). 3) ¿poco o de verdad? de verdad: 0 pérdidas en 130. 4) ¿cambia con el tiempo? revisar con las operaciones reales de la v16 en la revisión del 27-01 (horas de datos de EE. UU., §65)."
+  },
+  {
+   "id": "noche-persistente",
+   "fecha": "2026-12-29",
+   "familia": "acciones diarias",
+   "idea": "Territorio nuevo: en la bolsa, quien opera de noche y quien opera de día no son los mismos, y las acciones que suben de noche tienden a seguir subiendo de noche (Lou, Polk y Skouras, 2019). Con un bróker normal no se podía cobrar por los costes de dos operaciones al día; en Hyperliquid las acciones cotizan toda la noche y cuestan unos 2,7 pb ida y vuelta (§154).",
+   "regla": "Fijada el 29-12-2026 (tarde) antes de bajar ningún precio. Velas diarias de Yahoo. Unas 100 grandes de EE. UU. (S&P 100 de hoy, lista en el script; hay sesgo de supervivencia) de 2010 al 24-12-2026. Cada cierre, media de cierre → apertura de las 21 noches anteriores; 1 $ comprado en el quinto mejor, 1 $ vendido en el quinto peor, fuera en la apertura siguiente. Coste 2,7 pb ida y vuelta por pata (5,4 pb por noche); ×2, el doble. Pasa si: neto > 0 en las dos mitades a ×1 y ×2; t ≥ 2; > 0 sin el 2 % de noches mejor; desde 2024, t ≥ 1; y > 0 desde 2024 en las acciones de EE. UU. con perpetuo en Hyperliquid. K = 1. Si pasa, antes de papel hay que medir el spread al cierre y a la apertura y el funding de la noche.",
+   "estado": "descartada",
+   "origen": "investigador",
+   "donde": "research/noche_persistente.py",
+   "resultado": "§174: NO PASA. 100 grandes, 4.271 noches: +3,0 pb en bruto (t 3,5) y −2,4 pb netos (t −2,7); desde 2024, −0,2 pb. Cuatro preguntas: (1) otra estrategia: como momento de ejecutar; (2) dato: la media de 21 noches es una variable gratis; (3) el efecto existe, pero es menor que el coste; (4) cambia con costes por debajo de 1,5 pb por pata, que hoy no hay. Abre noche-persistente-volatiles."
+  },
+  {
+   "id": "noche-persistente-volatiles",
+   "fecha": "2026-12-29",
+   "familia": "acciones diarias",
+   "idea": "Lo que asoma en noche-persistente después del resultado: en las 100 grandes el empujón de la noche es de 3 pb y no paga los costes, pero en las acciones con perpetuo en Hyperliquid, más nerviosas, es de 9 pb (2010-2023) y 13 pb (2024-2026). ¿Es de las acciones volátiles en general o solo de esa lista, elegida hoy porque son las populares?",
+   "regla": "Fijada el 29-12-2026 (tarde), después de ver noche-persistente y antes de bajar ningún precio de estas acciones. La misma prueba exacta (21 noches, quintos, cierre → apertura, 2,7 pb ida y vuelta por pata) en unas 125 acciones volátiles de EE. UU. que no están en la lista de las grandes ni en la de Hyperliquid (lista cerrada en el script, de memoria; hay sesgo de supervivencia). Pasa si: neto > 0 en las dos mitades a ×1 y ×2; t ≥ 2; > 0 sin el 2 % de noches mejor; y desde 2024, t ≥ 1. K = 2 con noche-persistente. Si pasa, antes de papel: medir spread y funding de Hyperliquid al cierre y a la apertura.",
+   "estado": "descartada",
+   "origen": "investigador",
+   "donde": "research/noche_persistente.py volatiles",
+   "resultado": "§174: NO PASA por «desde 2024». 122 acciones, 4.271 noches: +10,1 pb netos por noche (t 6,0), mitades +12,7 y +7,5, ×2 +4,7; pero desde 2024 −1,3 pb (t −0,3): en bruto 2024 +14,2, 2025 +0,3 y 2026 −2,5. Cuatro preguntas: (1) otra estrategia: momento de ejecutar (cierre o apertura); (2) dato: variable gratis; (3) antes era mucho, ahora nada; (4) sí cambia: repetir con la misma regla en 12-2027. En las acciones de Hyperliquid asoma +7,7 pb netos desde 2024 (t 1,3), visto después y con una lista elegida hoy."
+  },
+  {
+   "id": "funding-acciones-misma",
+   "fecha": "2026-12-29",
+   "familia": "funding",
+   "idea": "De §173: el funding de las acciones de Hyperliquid es claro (+0,25 % por semana, t 8), pero comprar unas y vender otras deja demasiado vaivén. Cubrir cada acción consigo misma: vender el perpetuo donde el funding es más alto y comprar la misma acción donde es más bajo (Hyperliquid frente a las X-Perps de OKX Europe o Kraken, o frente al token de la acción al contado).",
+   "regla": "Fijada el 29-12-2026 antes de mirar ningún funding de OKX Europe ni de Kraken. Acciones con perpetuo en Hyperliquid (≥ 5 M$ al día) y X-Perp en OKX Europe. Cada lunes, si la diferencia de funding de los 7 días anteriores pasa del coste de entrar y salir (comisión real de cada sitio más medio spread, las dos patas), se abre la pareja, y se cierra cuando la diferencia media de 7 días baja de cero o a las 4 semanas. Neto con funding real de las dos patas y precio de las dos. Pasa si: ≥ 30 parejas-operación en ≥ 10 acciones; neto > 0 en las dos mitades a ×1 y ×2; t ≥ 2 por semanas; y > 0 sin la acción que más aporta. K = 1.",
+   "estado": "pendiente",
+   "origen": "investigador",
+   "resultado": "Sin probar.",
+   "donde": "RESULTS §173",
+   "siguiente": "Por hacer (investigador, 30-12): primero mirar cuánto historial de funding dan OKX Europe y Kraken; si hay < 12 semanas, empezar a grabarlo."
   }
  ]
 }

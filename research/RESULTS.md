@@ -5098,3 +5098,67 @@ A papel: sí (los empates van a papel, decisión del usuario, 27-12).
    de §156-157, ya apuntado para el tramo de enero.
 
 **Decisión:** descartada. Nada a papel.
+
+
+## 173. Funding en acciones normales de Hyperliquid, en cesta, y recuento de dividendos (29-12-2026, tarde) — `research/funding_acciones_cesta.py`
+
+Regla detallada y fijada tras contar semanas y acciones, antes de bajar precios o funding (`funding-acciones-cesta`). Cada lunes tras el cierre, 1 $ comprado en el quinto
+de acciones con menor funding de los 7 días anteriores y 1 $ vendido en el quinto con mayor, una semana. 43 semanas (02-03 a 28-12-2026), de 10 a 35 acciones.
+
+Por semana y 1 $ por lado:
+
+| | Media | t | Mitades | Peor semana |
+|---|---|---|---|---|
+| Precio | +0,629 % | 0,6 | +1,110 / +0,170 % | −13,6 % |
+| Funding cobrado | +0,253 % | 8,3 | +0,306 / +0,203 % | −0,1 % |
+| Coste | −0,043 % | | | |
+| **Neto ×1** | **+0,839 %** | **0,84** | +1,378 / +0,324 % | −13,7 % |
+| Neto ×2 | +0,795 % | 0,8 | +1,341 / +0,275 % | −13,7 % |
+| Neto sin la parte del mercado (beta −0,28) | +0,958 % | 1,0 | +1,682 / +0,266 % | −14,8 % |
+
+**NO PASA:** cumple todo menos la t (pedía 2). Se quitó una acción-semana por cambio de escala (SNDK, división 8:1 del 20-11).
+
+**Lo que enseña.** El funding se cobra casi todas las semanas (93 %) y paga casi seis veces el coste: unos +0,21 % netos por semana. En esta muestra el precio no lo devuelve,
+al contrario que en cripto (§84) y en los ETF apalancados (§154), aunque con este ruido no se puede asegurar. Lo que falla es la cobertura: comprar unas acciones y vender otras deja
+un vaivén de unos 6,5 puntos por semana, 30 veces lo que se cobra. MU sola restó un 51 % vendida y SNDK sumó un 50 % entre los dos lados.
+
+**Antes de contar el resultado.** (1) Empata, con la media a favor. (2) Tiene sentido: hay mucha gente larga y apalancada en acciones de moda, y paga por ello. (3) 43 semanas; al
+principio solo dos acciones por lado. (4) Escéptico: «el 75 % de la ganancia es precio, o sea, suerte con unas pocas acciones de chips». Cierto. (5) Qué haría falta: cubrir cada acción
+**consigo misma** en otro sitio (`funding-acciones-misma`). Para confirmar la cesta tal cual harían falta unas 240 semanas: en papel no se aprendería nada, por eso no la propongo.
+
+**Dividendos (`dividendo-perpetuo`).** En 2026, los dividendos ≥ 1 % en mercados de `xyz:` con ≥ 1 M$ al día la semana anterior fueron 6 sin contar EWY: EWT 9,2 %, MUU 3,7 %, EWZ 3,2 %, COST 2,7 %,
+SKHX 1,9 % y SMSN 1,7 %. La regla pedía 15: **no se prueba**. Queda como regla de riesgo en el ROADMAP (apartado 4).
+
+**Límites.** El spread se midió hoy con la bolsa abierta y se entra a las 00:00 UTC, con ella cerrada: el coste real será algo mayor. El precio es el último de la vela diaria, no uno
+ejecutado. Yahoo no da datos de CXMT, UNITREE, JIO ni SSI: algún dividendo puede faltar.
+
+
+## 174. Las acciones que suben de noche, ¿siguen subiendo de noche? (noche-persistente y noche-persistente-volatiles, 29-12-2026, tarde) — `research/noche_persistente.py`
+
+Idea de Lou, Polk y Skouras (2019). Cada cierre de Nueva York, 1 $ comprado en el quinto de acciones con mejor media de cierre → apertura de las 21 noches
+anteriores y 1 $ vendido en el quinto peor; todo fuera en la apertura. Coste 2,7 pb ida y vuelta por pata (medido en Hyperliquid a mediodía, §154). Velas de Yahoo,
+2010 a 24-12-2026, 4.271 noches. Dos reglas fijadas con su commit: la primera antes de bajar precios; la segunda tras ver la primera, en 122 acciones no miradas.
+
+Por noche y 1 $ por lado:
+
+| Acciones | Bruto (t) | Neto ×1 (t) | Neto ×2 | Mitades ×1 | Neto desde 2024 (t) | Veredicto |
+|---|---|---|---|---|---|---|
+| 100 grandes | +3,0 pb (3,5) | −2,4 pb (−2,7) | −7,8 pb | −2,4 / −2,3 | −0,2 pb (−0,1) | **NO PASA** |
+| 122 volátiles no miradas | +15,5 pb (9,3) | +10,1 pb (6,0) | +4,7 pb | +12,7 / +7,5 | −1,3 pb (−0,3) | **NO PASA** (solo falla «desde 2024») |
+
+Bruto por año en las volátiles: 2020 +37,6 · 2021 +11,2 · 2022 +14,3 · 2023 +17,9 · 2024 +14,2 · **2025 +0,3 · 2026 −2,5**.
+
+**Visto después (no cuenta como prueba):** en las acciones de EE. UU. con perpetuo en Hyperliquid, +9,0 pb en bruto en 2010-2023 (t 6,3) y +7,7 pb netos desde
+2024 (749 noches, t 1,3; por años, brutos: 2024 +7,9, 2025 +22,5, 2026 +8,9). Pero esa lista se eligió por ser las acciones populares de hoy, y tres cuartas partes vienen de lo
+comprado (las que más suman: USAR, MSTR, IREN, SNDK). Sin las 15 mejores noches de 749, el bruto baja de +13,1 a +3,6 pb, menos que el coste.
+
+**Antes de contar el resultado.** (1) Las grandes pierden tras costes. Las volátiles ganaban con claridad y desde 2025 empatan con cero. (2) Tiene sentido: el efecto
+se publicó en 2019 y crece con lo nerviosa que es la acción; de día la misma cesta hace lo contrario (−15,9 pb). (3) Casos: 4.271 noches; el tramo que decide, 749.
+(4) Escéptico: «en los primeros años hay acciones de céntimos que no se podían operar». Cierto: QUBT, BLNK o MARA se movían más de un 100 % en un día; los años buenos
+están inflados. Y las listas son de hoy: faltan las que desaparecieron. (5) Qué haría falta: que vuelva en las volátiles, o que en Hyperliquid se confirme con noches nuevas.
+
+**Cuatro preguntas.** Otra estrategia: sí, como momento de ejecutar (comprar al cierre y vender en la apertura lo que suele subir de noche). Dato: la media de las 21 noches
+es gratis y sirve de variable. Poco o poco de verdad: antes era mucho; desde 2025, nada. Cambia con el tiempo: sí, ha caducado; repetir en 12-2027.
+
+**Límites.** La apertura es la oficial de la bolsa, no un precio del perpetuo; no se resta el funding de la noche; el spread a la apertura será mayor que a mediodía. Todo
+empuja a favor de la idea, y aun así no pasa. Para verla en papel harían falta unas 1.600 noches (el ruido es de 160 pb por noche): no compensa montarla ahora.
