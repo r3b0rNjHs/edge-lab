@@ -2704,6 +2704,18 @@
    "resultado": "Sin probar.",
    "donde": "RESULTS §173",
    "siguiente": "Por hacer (investigador, 30-12): primero mirar cuánto historial de funding dan OKX Europe y Kraken; si hay < 12 semanas, empezar a grabarlo."
+  },
+  {
+   "id": "mm-empates-juntos",
+   "fecha": "2026-12-29",
+   "familia": "microtransacciones",
+   "origen": "Claude, 29-12 (propuesta aceptada por el usuario): v22, v23 y v24 empatan solas con la v16; ¿juntas suman?",
+   "idea": "Juntar en una versión las mejoras que empataron y están en papel: el umbral por moneda (v24), el seguro de caída general (v23) y el spread de 10 pb (v22).",
+   "regla": "Fijada por Claude el 29-12 antes de simular. Simulador fijo (fase_b A0, MM_LATENCY=0.3 MM_MAX_HOLD=604800 MM_STOP_BP=4000 MM_SIZING=cap), cuatro tramos. C1 = v24 + v23 (MM_COIN_BP=relax, MM_SHOCK_CUT_LONG=1). C2 = v22 + v23 (MM_MIN_INNER_BP=10, MM_SHOCK_CUT_LONG=1). Las tres juntas no se prueban: con 10 pb de base, el umbral por moneda de la v24 (que baja a 10 pb) no cambia nada. Juez: research/verificar.py contra la v16 y, como informativo, contra la v24 (C1) o la v22 (C2). Va a papel si GANA a la v16, o si EMPATA con mejor t por días y menor caída máxima que la v16 y que su versión sola.",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/mm_dinamica/fase_b.py",
+   "siguiente": "Simulando (Claude, 29-12)."
   }
  ]
 }
