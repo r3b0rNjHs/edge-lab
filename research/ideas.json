@@ -2514,11 +2514,10 @@
    "familia": "funding",
    "idea": "La misma pregunta en acciones normales de Hyperliquid: cada semana, vender las acciones cuyo perpetuo paga más funding y comprar las que menos, en una cesta sin dirección. El precio está atado a la bolsa, así que el funding quizá no sea un precio justo como en cripto (§84).",
    "regla": "Se fija antes de bajar el historial: universo (acciones xyz: con ≥ 5 M$ al día y ≥ 60 días de historia), quintos por funding de los 7 días anteriores, una semana, neto con funding real y coste medido, ≥ 40 semanas, t ≥ 2 y las dos mitades. DETALLE fijado el 29-12-2026 (tarde), tras contar semanas y acciones (solo volumen y fechas: 43 semanas, 10-35 acciones) y haber visto la foto del funding de una hora de hoy; sin mirar ningún historial de precio ni de funding. Universo: lista cerrada de empresas en el script (fuera ETF, índices, materias primas, divisas y empresas antes de salir a bolsa; incluye las asiáticas), con ≥ 60 velas diarias y ≥ 5 M$ de media al día en los 30 días anteriores; ≥ 10 acciones. Cada lunes al cierre de la vela diaria (martes 00:00 UTC) hasta el lunes siguiente, 1 $ comprado en el quinto (mínimo 2) con menor funding de los 7 días anteriores y 1 $ vendido en el quinto con mayor, a partes iguales; precio del perpetuo y funding real por hora. Coste por lado: comisión de taker de cada mercado (0,9 pb en modo crecimiento, 9 pb el resto) más la mitad del spread medido hoy con la bolsa abierta, sobre lo que cambia. Fuera la acción-semana con un salto de más del 40 % en un día (cambio de escala), y se dice cuál. Pasa si: ≥ 40 semanas; neto > 0 en las dos mitades a ×1 y ×2; t ≥ 2; > 0 sin el 2 % de semanas mejor; y > 0 en las dos mitades después de quitar la parte del mercado (beta con la media del universo). K = 1. Con diez meses de datos es como mucho un indicio: si pasa, a papel.",
-   "estado": "probando",
+   "estado": "probada",
    "origen": "investigador",
-   "resultado": "Sin probar.",
-   "donde": "research/funding_acciones_cesta.py",
-   "siguiente": "Por hacer en esta tanda (29-12, tarde)."
+   "resultado": "§173: NO PASA (solo falla la t). 43 semanas: neto +0,839 % por semana y 1 $ por lado, t 0,84; mitades +1,378 y +0,324 %; ×2 +0,795 %. El funding cobrado sí es claro: +0,253 % por semana (t 8,3), con un coste de 0,043 %, y el precio no lo devuelve en esta muestra (+0,629 %, t 0,6). La cobertura es mala: un vaivén de 6,5 puntos por semana. Cuatro preguntas: (1) otra estrategia: sí, la misma acción en dos sitios (funding-acciones-misma); (2) dato: el funding semanal de una acción es estable; (3) poco en euros, pero ~11 % al año sobre 1 $ por lado, si se pudiera cubrir bien; (4) cambia: más acciones y más semanas en 2027.",
+   "donde": "research/funding_acciones_cesta.py"
   },
   {
    "id": "funding-soxl-soxs",
@@ -2693,6 +2692,18 @@
    "origen": "investigador",
    "donde": "research/noche_persistente.py volatiles",
    "resultado": "§174: NO PASA por «desde 2024». 122 acciones, 4.271 noches: +10,1 pb netos por noche (t 6,0), mitades +12,7 y +7,5, ×2 +4,7; pero desde 2024 −1,3 pb (t −0,3): en bruto 2024 +14,2, 2025 +0,3 y 2026 −2,5. Cuatro preguntas: (1) otra estrategia: momento de ejecutar (cierre o apertura); (2) dato: variable gratis; (3) antes era mucho, ahora nada; (4) sí cambia: repetir con la misma regla en 12-2027. En las acciones de Hyperliquid asoma +7,7 pb netos desde 2024 (t 1,3), visto después y con una lista elegida hoy."
+  },
+  {
+   "id": "funding-acciones-misma",
+   "fecha": "2026-12-29",
+   "familia": "funding",
+   "idea": "De §173: el funding de las acciones de Hyperliquid es claro (+0,25 % por semana, t 8), pero comprar unas y vender otras deja demasiado vaivén. Cubrir cada acción consigo misma: vender el perpetuo donde el funding es más alto y comprar la misma acción donde es más bajo (Hyperliquid frente a las X-Perps de OKX Europe o Kraken, o frente al token de la acción al contado).",
+   "regla": "Fijada el 29-12-2026 antes de mirar ningún funding de OKX Europe ni de Kraken. Acciones con perpetuo en Hyperliquid (≥ 5 M$ al día) y X-Perp en OKX Europe. Cada lunes, si la diferencia de funding de los 7 días anteriores pasa del coste de entrar y salir (comisión real de cada sitio más medio spread, las dos patas), se abre la pareja, y se cierra cuando la diferencia media de 7 días baja de cero o a las 4 semanas. Neto con funding real de las dos patas y precio de las dos. Pasa si: ≥ 30 parejas-operación en ≥ 10 acciones; neto > 0 en las dos mitades a ×1 y ×2; t ≥ 2 por semanas; y > 0 sin la acción que más aporta. K = 1.",
+   "estado": "pendiente",
+   "origen": "investigador",
+   "resultado": "Sin probar.",
+   "donde": "RESULTS §173",
+   "siguiente": "Por hacer (investigador, 30-12): primero mirar cuánto historial de funding dan OKX Europe y Kraken; si hay < 12 semanas, empezar a grabarlo."
   }
  ]
 }

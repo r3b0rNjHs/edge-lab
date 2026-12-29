@@ -111,7 +111,7 @@ deriva nocturna y hora mágica, §96).
 
 ### 1b. Ahora, el investigador
 
-- **`funding-acciones-cesta` (investigador, §154, 28-12):** cesta semanal de acciones de Hyperliquid según su funding. Bajar el historial (~30 min) y prueba única.
+- **`funding-acciones-misma` (investigador, §173, 29-12):** la misma acción en Hyperliquid y en las X-Perps de OKX Europe (o Kraken), cobrando la diferencia de funding. Primero, cuánto historial dan. Regla fijada.
 - **`calendario-resultados` (investigador, §106):** ¿pierden más las IBS de acciones sueltas (Intel) con resultados en la ventana? Regla antes.
 
 ### 2. Esperando datos (sin fecha fija)
