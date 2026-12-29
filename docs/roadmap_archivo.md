@@ -418,3 +418,13 @@ Hecho el 29-12 (Claude): el aviso dice el importe y la parte de la cuenta; con m
 
 - **El aviso de pérdida grande, con su importe (vigilante a156, 28-12):** el oyente despierta a la IA por porcentaje (−6 %) aunque sean 0,08 $. Propuesta: enseñar el
   importe y no despertar por menos de un mínimo (p. ej. 0,5 % de la cuenta); dejarlo en el registro. Cambio en `edge_lab/watcher.py` (Claude).
+
+Cerrado el 29-12 (Claude) con la medición de `loop.panel` y `loop.blocks` (38 min tras el despliegue de las 14:42): el panel tarda 0,68 s de media cada 30 s; atascos de más de 0,5 s, 8 en 38 min con 9 s en total (≈ 13 por hora y 14 s por hora), frente a 228 en 3,7 h con 174 s (≈ 62 por hora y 47 s por hora) el 26-12: unas 4-5 veces menos. Memoria 251 MB (tope 600). Lo que queda va en la tarea del comparador.
+
+- **Recursos que gastamos sin usar (idea del usuario, 28-12):** medir cuánto CPU y memoria se lleva cada parte (estrategias paradas por
+  su freno que siguen recibiendo datos, búferes de versiones que no los usan, grabaciones duplicadas) y proponer qué apagar. Claude.
+  Medido el 28-12 (lectura): 13 micro paradas por su freno desde hace 1,5-14 días (v1-v3, v5-v11, v10_xp, v10_kr, v10_spot) y
+  s005. Cada una costaba ~0,012 s del panel cada 30 s y recorría sus monedas en cada paso del bucle. Hecho (28-12): sin nada abierto, su
+  bloque del panel se rehace cada 10 min (dashboard.FROZEN) y su paso del bucle no hace nada. Sin cambio en resultados (no pueden abrir).
+  Falta: medir con loop.panel cuánto bajó, y revisar el resto (grabaciones, cerebro) con memwatch.
+  *29-12:* lo que queda es medir con `loop.panel` cuánto bajó (Claude).
