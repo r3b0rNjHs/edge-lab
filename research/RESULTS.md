@@ -4990,8 +4990,13 @@ Por aviso y mitad:  1.ª: 27 avisos −2,63 % (t −0,53) · 2.ª: 33 avisos +5,
    donde operamos: según §146 solo 5 de 55 perpetuos retirados estaban en OKX y 9 en Hyperliquid. El medidor de noticias del laboratorio lo mide
    hacia delante en OKX (revisión del 15-01).
 
-**Decisión propuesta (para el usuario):** no se monta nada aún. Se apunta `retirada-perpetuo-1h` para fijar su regla en vivo (solo retiradas de
-perpetuos de Binance, corto en OKX o Hyperliquid si la moneda está, entrada al verlo) y que el sondeo de anuncios de Binance pase de 2 min a ~15 s.
+**Añadido el mismo día: ¿y donde podríamos operar?** (`research/news_h4_okx.py`, informativo). Con las velas de 1 min del historial de OKX, solo 17 de las
+117 monedas tenían perpetuo en OKX el día del aviso (15 avisos). Ahí el corto de 1 h da **+0,14 %** (t 0,05); en las 10 retiradas de perpetuos, **−3,64 %**
+(las mismas en Bybit, +0,54 %). La caída se concentra en las monedas pequeñas que solo estaban en Binance y Bybit: donde hay más mercado, no se ve. Son solo
+10 casos, pero apuntan en contra.
+
+**Decisión propuesta (para el usuario):** no montar `retirada-perpetuo-1h`: donde podríamos operar no se ve la ventaja. Queda como dato: la H4 del medidor de
+noticias (OKX, revisión del 15-01) dirá lo mismo hacia delante.
 
 
 ## 171. Nuestro simulador frente a hftbacktest en los mismos días (29-12-2026) — no sale más optimista, pero la prueba sirve poco con libro por segundo

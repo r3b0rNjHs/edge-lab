@@ -94,9 +94,6 @@ deriva nocturna y hora mágica, §96).
 
 ### 0. Decide el usuario
 
-- **Retirada de perpetuos de Binance (§170, Claude 29-12):** la H4 con el historial pasa por monedas pero no por avisos; lo que se sostiene es
-  la retirada de perpetuos (20 avisos en 2025-2026, +8,84 % en 1 h, t 3,72). ¿Se fija `retirada-perpetuo-1h` en vivo (corto en OKX o Hyperliquid)
-  y se acelera el sondeo de anuncios de Binance de 2 min a ~15 s?
 - **Hacia marzo de 2027: la copia de la grabadora en GitHub pasará de ~5 GB** (~2 GB al mes). Decidir antes: guardar solo los últimos
   N meses en la copia o mover lo viejo a otro sitio (de A4).
 
@@ -201,6 +198,8 @@ deriva nocturna y hora mágica, §96).
 
 ### 5. Algún día (sin fecha ni dato)
 
+- **Retiradas de Binance como aviso de riesgo de las micro (§170, 29-12):** no abrir largos en una moneda que Binance acaba de retirar. Y si algún día
+  se pudiera operar en Bybit, la retirada de perpetuos daba +8,84 % por aviso en 1 h (2025-2026).
 - **Herramientas de fuera (de `docs/mejoras_2026-12.md`):** hftbacktest ya comparado (§171, 29-12: nuestro simulador no sale más optimista). Quedan: repetirlo con
   el libro tick a tick si algún día se monta; NautilusTrader como motor común simulación-vivo; Tardis.dev (de pago) solo si hace falta libro de Binance antiguo.
 - Escáner universal: cada estrategia probada en cada mercado, con aprobación por mercado.

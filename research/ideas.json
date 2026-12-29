@@ -2656,10 +2656,10 @@
    "origen": "Claude, de §170 (y §146, retirada-perpetuo-cierre): lo que se sostiene de la H4 es la retirada de perpetuos de Binance.",
    "idea": "Cuando Binance anuncia que cierra el perpetuo de una moneda, abrir un corto de 1 h en OKX o Hyperliquid si la moneda está allí, entrando en cuanto se lee el aviso.",
    "regla": "Sin fijar: fijarla antes de mirar avisos nuevos (desde el día en que se fije). Necesita sondear los anuncios de Binance cada ~15 s en vez de 2 min.",
-   "estado": "pendiente",
-   "resultado": "",
+   "estado": "descartada",
+   "resultado": "29-12 (§170, añadido): de las 117 monedas, solo 17 tenían perpetuo en OKX el día del aviso; ahí el corto de 1 h da +0,14 % (t 0,05) y en las 10 retiradas de perpetuos −3,64 % (en Bybit, las mismas +0,54 %). La caída es de las monedas pequeñas que no están donde operamos.",
    "donde": "edge_lab/news.py (lector de anuncios), por hacer",
-   "siguiente": "Decide el usuario (29-12)."
+   "siguiente": "Cuatro preguntas (29-12): 1) ¿otra estrategia? como aviso de riesgo: no abrir largos de micro en una moneda que Binance acaba de retirar. 2) ¿dato o señal? sí, eso. 3) ¿poco o de verdad? de verdad: en OKX no hay ventaja. 4) ¿cambia con el tiempo? si operásemos en Bybit (hoy bloqueado desde España, docs/palancas.md) sí sería de interés: +8,84 % por aviso en 2025-2026."
   },
   {
    "id": "mm-apertura-eeuu",
