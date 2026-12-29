@@ -225,7 +225,12 @@ async def main(n: int) -> None:
         res["orden"] = {"moneda": coin, "inst": inst["id"], "importe_usd": round(need, 2), "saldo_libre_usd": round(cash, 2)}
         print(f"Órdenes en {inst['id']}: {inst['min']:g} contratos ≈ {need:.2f} $ (saldo libre {cash:.2f} $)")
         if cash < need * 1.05:
-            print("   ⚠️ Sin saldo suficiente: OKX rechazará las órdenes y la medida sería la de un rechazo, no la de una orden.")
+            print("   ⚠️ Sin saldo suficiente: no se envía ninguna orden (la medida sería la de un rechazo). Mete unos euros en la")
+            print("      parte de X-Perps (derivados) de OKX Europe y vuelve a lanzarlo. Lo de arriba (la vuelta) sí vale.")
+            res["ida"] = "sin saldo: no se envió ninguna orden"
+            out = s.data_dir / f"latencia_okx_{datetime.now(timezone.utc):%Y%m%d_%H%M}.json"
+            out.write_text(json.dumps(res, ensure_ascii=False, indent=1))
+            return
         try:
             await ex._ensure_lever_1(inst["id"])
             print(f"2/3 La ida por REST ({n} órdenes)…")
