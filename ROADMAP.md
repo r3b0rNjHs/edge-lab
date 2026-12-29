@@ -116,7 +116,12 @@ deriva nocturna y hora mágica, §96).
   *29-12, 20:40:* **diciembre montado entero** (7.073 moneda-días, 3,5 GB, acabó a las 19:47). Agosto-septiembre con 3 núcleos va a ~620 moneda-días por hora
   (antes 270): acabaría hacia el 30-12 por la noche. En la cola detrás: `montar-jj-b` (1 núcleo) y `montar-on-b` (3 núcleos).
 
-- **Leer a fondo la documentación de la API de OKX y de OKX Europe (petición del usuario, 29-12):** que algo ya funcione no quiere decir que sea la mejor forma para OKX. Repasar la documentación entera (trading, datos de mercado, cuenta, WebSocket público y privado, límites, comisiones por nivel, X-Perps) buscando lo que cambie cómo hacemos las cosas: canales de datos más rápidos o más completos que los que usamos (p. ej. libro por ticks, operaciones agregadas), tipos de orden (amend, post-only, cancel-all-after, lotes), descuentos por volumen o por ser market maker, límites de peticiones, horas de mantenimiento, datos de historial que no conocemos. Si algo solo se ve con la cuenta del usuario (páginas con sesión, condiciones de su nivel), **pedírselo al usuario** para que lo enseñe (captura o texto). Lo que salga se apunta aquí y en palancas.md (Claude).
+- **Documentación de OKX leída (§178, 29-12).** Salió lo siguiente (a, b y c son las tareas del grupo 1):
+  (a) **Medir las órdenes RPI en la v16_xp (Claude, ya):** en las X-Perps, 23 de las 40 con más volumen tienen el mejor precio ocupado sobre todo por órdenes RPI, que no vemos (solo se cruzan con clientes de la app). Grabar `books-rpi` y `trades` de las monedas de la v16_xp unos días y contar cuántas de las ejecuciones que se apunta el papel caen con RPI a su mismo precio o mejor. Si son muchas, el papel de las X-Perps es optimista y hay que contarlo así.
+  (b) **El usuario lanza `research/okx_cuenta.py` en el VPS (solo lee):** comisiones reales (también la RPI), si la cuenta puede poner órdenes RPI, límites, inscripción en el «X-Perps & Spot Booster» y mantenimientos. Con eso se decide si probar a poner órdenes RPI.
+  (c) **Preguntar a OKX Europe (el usuario, por el chat de soporte) por el «X-Perps & Spot Booster»:** quién entra y cómo se reparte. Y si una cuenta particular puede poner órdenes RPI.
+  Para el módulo real (grupo 4): `cancel-all-after`, `amend` con `cxlOnFail`, `expTime`, lotes, `system/status` antes de un mantenimiento, y probar la mecánica en el modo de prueba de OKX Europe (wseeapap).
+  Algún día: GLP (comisiones de VIP 6-9 para market makers) cuando haya capital y volumen; `trades-all` para afinar la cola del papel; SBE no compensa hoy.
 
 ### 1b. Ahora, el investigador
 

@@ -5387,3 +5387,63 @@ efecto: ~100 ms (vuelta) + espera hasta el siguiente segundo del bot (0-1 s) + ~
 - **El simulador** usa 0,3 s y no tiene el retraso de la vuelta: medido, serían ~0,1 + 0,11 ≈ 0,21 s. Los 0,3 s siguen siendo prudentes
   y no se cambian.
 - Hyperliquid y OKX global no se han medido con órdenes; se les aplica lo mismo (el motor de OKX global es probablemente el mismo).
+
+## 178. Lectura de la documentación de la API de OKX y de OKX Europe (29-12-2026, petición del usuario)
+
+Leídas la documentación global (www.okx.com/docs-v5) y la de OKX Europe (my.okx.com/docs-v5, la que da eea.okx.com), comparando con lo
+que usamos. Lo que cambia cosas, de más a menos importante:
+
+**1. Órdenes RPI («Retail Price Improvement»): en las X-Perps el mejor precio es casi todo liquidez oculta.** Son órdenes de market maker
+que solo se cruzan con clientes de la app y la web (o con quien las pide con `rpiTakerAccess` y acepta un retraso a propósito, el
+«speedbump»). No salen en `bbo-tbt` ni en `books5`, que es lo que miramos; sí en el libro `books-rpi` (cada nivel: precio, total,
+orgánico, órdenes). Medido ahora con el libro REST de las 40 X-Perps con más volumen de OKX Europe y los 40 perpetuos de OKX global:
+
+| | X-Perps (OKX Europe) | Perpetuos (OKX global) |
+|---|---|---|
+| Monedas con RPI en el mejor nivel | 23 de 40 | 14 de 40 |
+| RPI en el mejor nivel, donde lo hay | 66-100 % (BTC 86 %, HYPE 95 %, DOGE 97 %) | 4-100 % (la mayoría 25-65 %) |
+| Un lado del mejor nivel es solo RPI | 11 | 1 |
+| RPI a mejor precio que el orgánico | ZEC, LIT, VVV, DRAM, PENGU, ETH-27-03 (y BTW, ANTHROPIC) | WLD, NEAR, LIT, VVV |
+
+En 150 s de operaciones de 12 X-Perps, solo el 1-4 % se hizo a un precio dentro del spread orgánico. Es poco tiempo para sacar nada.
+
+**Qué significa:**
+- **Para el papel (posible optimismo):** la v16_xp y el simulador ven el spread orgánico y suponen que somos los primeros a nuestro
+  precio. Un cliente de la app que vende se cruza antes con las RPI, que a veces están a mejor precio; y cuando están al mismo precio, la
+  documentación no dice quién va primero. Si a la misma altura las RPI van antes que nosotros, el papel se apunta ejecuciones que el real
+  no tendría, sobre todo en las X-Perps. Además, el flujo de la app (el menos «tóxico», el que más le conviene a un market maker) se lo
+  quedan las RPI, y a nosotros nos llegaría más el de los bots. **Hay que medirlo antes de fiarse de la v16_xp** (ROADMAP, grupo 1).
+- **Oportunidad:** si nuestra cuenta pudiera poner órdenes RPI (`ordType: rpi`), nos cruzaríamos solo con clientes de la app. Eso es
+  justo lo que busca un market maker: menos golpes de gente informada. Hace falta permiso: el campo `rpi` de account/instruments
+  dice si lo tenemos, y account/trade-fee da la comisión RPI (`rpiMaker`). Se mira con `research/okx_cuenta.py`.
+
+**2. Programas para market makers:**
+- «X-Perps & Spot Booster» y «TradFi Booster» (solo en la documentación de OKX Europe): un presupuesto mensual en USDT que se reparte
+  entre las cuentas inscritas. No dice cómo se reparte ni quién entra. Hay que preguntarlo (lo dirá account/liquidity-booster-budget si ya
+  estamos inscritos, cosa improbable).
+- Global Liquidity Program (GLP-A, B y C): VIP 6-9 en comisiones para market makers con cuota de mercado, con requisitos de patrimonio
+  y de nivel VIP. Hoy no es para nosotros. Con capital y volumen, sí (cuarta pregunta: ¿cambia con el tiempo?). GLP-C da comisiones de VIP
+  6-9 por hora según la cuota de cotización a dos lados en algunas monedas.
+
+**3. Herramientas de órdenes para el módulo real:**
+- `cancel-all-after` (de 10 a 120 s): si el bot se cae, OKX cancela todo solo. Imprescindible.
+- `amend-order` / `amend multiple`: cambiar precio o tamaño en un mensaje; `cxlOnFail` cancela si no se puede; como mucho 3 cambios en
+  vuelo por orden. La documentación no dice si un cambio de precio conserva el sitio en la cola (casi seguro que no; bajar el tamaño,
+  probablemente sí).
+- `expTime` en cada orden: OKX la descarta si llega tarde (p. ej. 300 ms). Evita que una orden vieja se ejecute a un precio que ya no
+  queremos.
+- Lotes: 20 órdenes por mensaje; 60 peticiones/2 s por moneda para poner, cambiar o cancelar; 1.000 órdenes/2 s por cuenta. Sobra.
+- `stpMode` (anti-autoejecución): por defecto cancela la orden que estaba esperando. Nuestras órdenes no se cruzan entre sí, pero sí
+  entre estrategias si algún día hay dos en la misma cuenta y la misma moneda.
+
+**4. Datos:**
+- `bbo-tbt` (10 ms) es el mejor canal sin nivel VIP; `books-l2-tbt` y `books50-l2-tbt` (el libro entero cada 10 ms) piden VIP4.
+- SBE (binario): más rápido de leer, pero de los canales que nos sirven sin VIP solo da `bbo-tbt`, y pide iniciar sesión. Ganaría unos
+  ms al leer, nada en la red: no compensa hoy.
+- `trades` agrupa por orden del que toma; `trades-all` da cada cruce. Para saber cuánto nos habría tocado en la cola, `trades-all`
+  es más fiel. Pendiente de mirar en la grabadora.
+- `system/status`: mantenimientos anunciados. No lo usamos. El módulo real debería dejar de cotizar antes de uno.
+
+**5. Modo de prueba de OKX Europe (`wseeapap.okx.com`, cabecera `x-simulated-trading: 1`):** para probar el módulo real sin dinero.
+Su libro es aparte y más pobre, así que sirve para la mecánica (órdenes, cambios, cancelaciones, `cancel-all-after`), no para medir
+ejecuciones.
