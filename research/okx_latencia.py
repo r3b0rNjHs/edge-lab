@@ -80,7 +80,7 @@ async def xperp(h: httpx.AsyncClient, coin: str) -> dict | None:
         return None
     i = sorted(rows, key=lambda r: r["instId"])[0]
     return {"id": i["instId"], "ct": float(i["ctVal"]), "lot": float(i["lotSz"]), "min": float(i.get("minSz") or i["lotSz"]),
-            "tick": float(i["tickSz"])}
+            "tick": float(i["tickSz"]), "code": i.get("instIdCode")}
 
 
 async def feed_delay(insts: list[str], offset: float, secs: float = 60.0) -> dict:
@@ -157,7 +157,7 @@ async def ws_orders(s: Settings, ex: OkxEuExecutor, inst: dict, n: int) -> dict:
         for k in range(n):
             bid, _ = await ex.book_inst(inst["id"])
             px = floor_to(bid * (1 - BELOW), inst["tick"])
-            m, dt = await call("order", {"instId": inst["id"], "tdMode": "isolated", "side": "buy", "ordType": "post_only",
+            m, dt = await call("order", {"instId": inst["id"], "instIdCode": inst["code"], "tdMode": "isolated", "side": "buy", "ordType": "post_only",
                                          "px": f"{px:.10g}", "sz": f"{inst['min']:.10g}"}, f"o{k}")
             row = (m.get("data") or [{}])[0]
             if m.get("code") != "0" or row.get("sCode") not in ("0", None):
@@ -167,7 +167,7 @@ async def ws_orders(s: Settings, ex: OkxEuExecutor, inst: dict, n: int) -> dict:
             out["place"].append(dt)
             if m.get("inTime") and m.get("outTime"):
                 out["okx_place"].append((float(m["outTime"]) - float(m["inTime"])) / 1000)
-            m2, dt2 = await call("cancel-order", {"instId": inst["id"], "ordId": row["ordId"]}, f"c{k}")
+            m2, dt2 = await call("cancel-order", {"instId": inst["id"], "instIdCode": inst["code"], "ordId": row["ordId"]}, f"c{k}")
             if m2.get("code") == "0":
                 out["cancel"].append(dt2)
             else:
