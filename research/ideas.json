@@ -2582,10 +2582,10 @@
    "familia": "microtransacciones",
    "origen": "investigador (§165)",
    "idea": "El seguro de la v23 vende lo comprado 5 minutos después de una caída brusca. Si cae todo el mercado a la vez (10-10-2025), eso es vender en el suelo. ¿Conviene que el seguro no salte cuando caen muchas monedas a la vez, y solo salte cuando cae una sola?",
-   "regla": "Fijada el 29-12-2026 antes de simular. Simulador fijo de la v23 (caída ≥ 5 % en 60 s, cierre a los 300 s) con una sola variante: el seguro no salta si en los 10 minutos anteriores al cierre ≥ 5 monedas del historial han tenido su propia caída ≥ 5 % en 60 s. Tramos: los cuatro de siempre y uno nuevo que incluya el 10-10-2025 (01-10 a 31-10-2025), si el historial de OKX llega. Juez: research/verificar.py frente a la v23. Pasa si no PIERDE en los cuatro tramos de siempre y el tramo de octubre de 2025 acaba con más capital que la v23. Con un solo día así, como mucho es un indicio.",
-   "estado": "pendiente",
+   "regla": "Fijada por Claude el 29-12 antes de mirar los datos (el historial con libro de OKX solo llega al 10-06-2026, así que octubre de 2025 no entra en el simulador; se mide como suceso con las velas de 1 min de Binance de research/sacudon_corto.py). Caída general = BTCUSDT cae ≥ 1 % desde su máximo de los 5 min anteriores al minuto del sacudón (en vivo, la v23 tiene el precio de BTC-USDT-SWAP). Bajada brusca = vela de 1 min a ≤ −5 %, como en §165, todas las separadas ≥ 30 min. Valor de NO vender en una caída general = movimiento de la moneda de τ (5 min después) a τ + 72 h, menos nada (vender costaría 13 pb). PASA si, en jun 2025–may 2026 (150 monedas, la muestra del investigador), las bajadas con caída general suben de media > +0,13 % en 72 h con t agrupada por DÍA ≥ 2, y en las dos mitades (corte 01-12-2025); y en jun-nov 2026 (EDGE_SACUDON_2026) la media no es < −1 %. Se informa también la mediana, el número de días distintos y qué pasa sin el 10/11-10-2025. Si pasa: propuesta de cambio de la v23 (que el seguro no salte con caída general) al usuario.",
+   "estado": "probando",
    "donde": "research/mm_dinamica/fase_b.py",
-   "siguiente": "Por hacer (Claude, antes de la revisión de la v23 del 29-01-2027): comprobar si el historial de OKX tiene octubre de 2025 y simular ahí la v16, la v23 y esta variante.",
+   "siguiente": "Por hacer (Claude, 29-12): bajar las velas y medir.",
    "resultado": ""
   }
  ]
