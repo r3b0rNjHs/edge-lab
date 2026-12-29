@@ -2484,6 +2484,18 @@
    "resultado": "29-12 (RESULTS §161): NO PASA (mejora en 2 de 4 tramos; media +19,56 → +18,12 pt). Hipótesis vista a posteriori: bajada brusca con OI subiendo (≥ +2 %) sigue cayendo en los 4 tramos (−7 a −13 %, 233 casos).",
    "donde": "research/mm_golpes/oi.py",
    "siguiente": "Comprobar la hipótesis con el tramo de enero (regla fijada: bajadas con oi_post ≥ +2 % → r72 medio < 0). Grabar el OI de OKX/Binance en vivo para el seguro de la v23."
+  },
+  {
+   "id": "mm-v21-v22-juntas",
+   "fecha": "2026-12-29",
+   "familia": "microtransacciones",
+   "origen": "Claude, 28-12-2026 (pregunta al usuario aún sin contestar; se simula de noche porque no cuesta nada)",
+   "idea": "La puerta de desplomes de la v21 (umbral 2) con el spread mínimo de 10 pb de la v22: más ocasiones, pero sin entrar cuando el modelo ve peligro.",
+   "regla": "Fijada el 29-12 antes de simular: simulador como la v21 de §151 (fase_b X1 2 0 999 con MM_DESPL y los mismos modelos por tramo, MM_LATENCY=0.3 MM_MAX_HOLD=604800 MM_STOP_BP=4000 MM_SIZING=cap) más MM_MIN_INNER_BP=10, cuatro tramos. Juez: research/verificar.py frente a la v21 (din_n28/*_U2) y frente a la v16. GANA o EMPATA frente a las dos → a papel como v24 (preguntando al usuario).",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/mm_dinamica/fase_b.py",
+   "siguiente": "Por hacer (Claude, noche del 29-12)."
   }
  ]
 }
