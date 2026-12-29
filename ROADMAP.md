@@ -212,6 +212,7 @@ deriva nocturna y hora mágica, §96).
 
 ### 5. Algún día (sin fecha ni dato)
 
+- **Apalancamiento en la v16 (pregunta del usuario, 29-12):** hoy no sirve: la v16 usa de media el 6,7 % de su capital (lectura del 29-12). Le faltan oportunidades, no dinero, y el apalancamiento solo añade dinero. Además, el cierre forzoso a 3× llega antes que su stop del 40 % y las pérdidas de las aparcadas se multiplican. La pregunta útil es si la v16 escala con lotes más grandes (= más capital): probarlo en el simulador con 200 y 300 € midiendo en % (t por días, peor día, caída) cuando haya receta o si el capital en uso sube de ~50 %. Si escala, 2× sería el techo (el cierre forzoso queda al 50 %, más lejos que el stop) y en España quizá también el límite legal para minoristas en cripto (palancas.md, sin verificar).
 - **Cuando haya receta ganadora (idea del usuario, 29-12):** gran parte de lo montado (historial de cuatro tramos, simulaciones en el VPS, grabadoras
   ampliadas) sirve para buscarla. Encontrada, repasar qué sigue haciendo falta y apagar o archivar lo demás. Los datos de Claude no se pasan al
   VPS (decisión del usuario, 29-12): el VPS los monta a su ritmo.
