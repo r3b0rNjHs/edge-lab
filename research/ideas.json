@@ -2619,11 +2619,11 @@
    "familia": "microtransacciones",
    "origen": "docs/mejoras_2026-12.md, punto 5b (27-12); se había quedado sin apuntar aquí (limpieza de la lista del 29-12).",
    "idea": "Inclinar las órdenes según el inventario (Avellaneda-Stoikov): con una posición abierta, acercar la orden que la cierra y alejar la que la agranda, en vez de un objetivo fijo.",
-   "regla": "Sin fijar: fijarla antes de simular sobre la v16 (fase_b A0, latencia 0,3 s) con los cuatro tramos y research/verificar.py.",
-   "estado": "pendiente",
+   "regla": "Fijada por Claude el 29-12 antes de simular. Lo clásico de Avellaneda-Stoikov ya está probado: spread que crece con la volatilidad (§110, §120), cierre que se acerca al precio con el tiempo (§162) y, con posición abierta, la v16 ya no cotiza el lado que la agranda. Lo que falta es el inventario de TODA la cartera: si la suma de posiciones abiertas (largos − cortos, a precio actual) pasa de una fracción del capital, no abrir nuevas en el mismo sentido (solo el contrario). Variantes sobre la v16 (fase_b A0, latencia 0,3 s, cuatro tramos): S1 fracción 0,30 (≈ un lote entero), S2 0,60 (≈ dos lotes). Se juzga con research/verificar.py contra la v16: GANA o EMPATA sin empeorar la t por días ni la caída máxima → se propone a papel; si no, se descarta con las cuatro preguntas.",
+   "estado": "probando",
    "resultado": "",
-   "donde": "research/mm_replay/mm_replay.py, por hacer",
-   "siguiente": "Por hacer (Claude): fijar la regla."
+   "donde": "research/mm_replay/mm_replay.py (inv_net_frac), MM_INV_NET en fase_b.py",
+   "siguiente": "Simulando (Claude, 29-12)."
   },
   {
    "id": "opciones-binarias-bot",

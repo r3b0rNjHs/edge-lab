@@ -379,6 +379,8 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
         pol = replace(pol, gap_double_bp=float(os.environ["MM_GAP_DOUBLE"]))
     if os.environ.get("MM_CAP_FRAC"):  # mm-tope-fino
         pol = replace(pol, cap_frac=float(os.environ["MM_CAP_FRAC"]))
+    if os.environ.get("MM_INV_NET"):  # mm-avellaneda
+        pol = replace(pol, inv_net_frac=float(os.environ["MM_INV_NET"]))
     if os.environ.get("MM_COIN_BP"):  # mm-escaner-por-moneda
         pol = replace(pol, coin_bp=os.environ["MM_COIN_BP"])
     if os.environ.get("MM_MAX_INST"):  # mm-escaner-mejor

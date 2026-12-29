@@ -104,6 +104,7 @@ class Policy:
     sizing: str = "active"  # "active" (v10) · "fixed" (v4: capital·0,9/3) · "usd" (fixed_usd) · "cap" (v10 con tope 1/3)
     fixed_usd: float = 30.0
     gap_double_bp: float = 0.0  # mm-gap-lote-doble (27-12): lote ×2 en el lado con gap de Binance a 10 s ≥ esto (0 = no); necesita sim.bn
+    inv_net_frac: float = 0.0  # mm-avellaneda (29-12): con la cartera neta larga (o corta) > fracción del capital, no abre más en ese sentido
     cap_frac: float = 1 / 3  # con sizing "cap": tope del lote como fracción de la base (mm-tope-fino, 27-12)
     lot_fraction: float = 0.9
     partial_fills: bool = True
@@ -559,6 +560,13 @@ class Sim:
             if sell_flow:
                 sides.discard("buy")
             if buy_flow:
+                sides.discard("sell")
+        if p.inv_net_frac > 0:
+            net = sum(q * self.mid_now.get(j, 0.0) for j, q in self.pos.items() if j != inst)
+            lim = p.inv_net_frac * max(self.equity(), 0.0)
+            if net >= lim:
+                sides.discard("buy")
+            if net <= -lim:
                 sides.discard("sell")
         if p.gate_thr is not None:
             g = self.gate.get(inst)
