@@ -112,7 +112,7 @@ deriva nocturna y hora mágica, §96).
   ido en contra en el último medio segundo); en octubre-noviembre no. Desempate con junio-julio hecho (§147): no pasa. Grabadora Binance-OKX al cuarto de segundo conectada
   (`leadlag.py`, monedas fijas + las de las micro que tiene Binance): **falta desplegar (usuario)**; sus archivos no van a la copia, así
   que en unos días habrá que subirlos como los de la grabadora.
-  *29-12:* la grabadora Binance-OKX ya está desplegada (27-12) y graba. Falta solo subir sus archivos a la copia, como los de la grabadora (Claude).
+  *29-12:* la grabadora Binance-OKX ya está desplegada (27-12) y graba. ~~Falta solo subir sus archivos a la copia~~ hecho el 29-12: `deploy/agente.sh` (paso leadlag_step) copia cada día cerrado a edge-lab-backup, `externos/leadlag/`, desde la 01:00 UTC. (Cambio solo del agente: no reinicia el bot.)
 - **Recursos que gastamos sin usar (idea del usuario, 28-12):** medir cuánto CPU y memoria se lleva cada parte (estrategias paradas por
   su freno que siguen recibiendo datos, búferes de versiones que no los usan, grabaciones duplicadas) y proponer qué apagar. Claude.
   Medido el 28-12 (lectura): 13 micro paradas por su freno desde hace 1,5-14 días (v1-v3, v5-v11, v10_xp, v10_kr, v10_spot) y

@@ -203,6 +203,29 @@ grabadora_step() {
   done
 }
 
+# ---------------------------------------------------------------- 5) copia de la grabadora Binance-OKX (leadlag, 29-12)
+# data/leadlag/AAAA-MM-DD.csv.gz (~10 MB/día, ya comprimido) se borraba a los 45 días sin copia. Cada día cerrado que falte va a
+# edge-lab-backup (externos/leadlag/), con coins.json (las monedas fijas). Todos los que falten en un solo commit.
+leadlag_step() {
+  [ "$((10#$(date -u +%H)))" -ge 1 ] || return
+  local src="$APP_DIR/data/leadlag" dst="$BK_DIR/externos/leadlag" today f d n=0
+  [ -d "$BK_DIR/.git" ] && [ -d "$src" ] || return
+  mkdir -p "$dst"
+  today="$(date -u +%F)"
+  for f in $(ls "$src/"20??-??-??.csv.gz 2>/dev/null | sort); do
+    d="$(basename "$f" .csv.gz)"
+    [ "$d" = "$today" ] && continue
+    [ -s "$dst/$d.csv.gz" ] && continue
+    [ "$(stat -c %s "$f")" -gt $((90 * 1024 * 1024)) ] && { log "leadlag: $d pasa de 90 MB, no se copia"; continue; }
+    cp "$f" "$dst/" && n=$((n + 1))
+  done
+  [ -s "$src/coins.json" ] && cp "$src/coins.json" "$dst/"
+  [ "$n" -gt 0 ] || return
+  (cd "$BK_DIR" && git add externos/leadlag && git -c user.name="edge-lab VPS" -c user.email="edge-lab@localhost" commit -q -m "leadlag: $n días" && \
+    for i in 1 2 3; do git pull -q --rebase origin main; git push -q origin HEAD:main && break; sleep 20; done) >> "$WORK/agente.log" 2>&1
+  log "leadlag copiado: $n días"
+}
+
 # ---------------------------------------------------------------- estado
 write_state() {
   "$PY" - "$WORK" "$JOBS" "$STATE" <<'EOF'
@@ -238,5 +261,6 @@ deploy_step
 cola_step
 audit_check
 grabadora_step
+leadlag_step
 write_state
 tail -n 2000 "$WORK/agente.log" > "$WORK/agente.log.tmp" 2>/dev/null && mv "$WORK/agente.log.tmp" "$WORK/agente.log"
