@@ -2586,7 +2586,7 @@
    "estado": "probada",
    "donde": "research/mm_dinamica/fase_b.py",
    "siguiente": "Pregunta al usuario: ¿callar el seguro de la v23 con caída general (BTC −1 % en 5 min) o esperar más días? Repetir con más días de caída general (~1 al mes).",
-   "resultado": "29-12 (RESULTS §167): NO PASA la regla (t por días +1,47 < 2; 13 días con caída general en jun 2025-may 2026), pero apunta en el mismo sentido en las dos mitades y en jun-nov 2026: tras una bajada con todo el mercado cayendo, la moneda sube de media en 72 h (+43,8 % con el 10-10-2025, +1,8 % sin él, +2,3 % en 2026); tras una bajada de la moneda sola, la mediana es −5 % (el seguro acierta)."
+   "resultado": "29-12 (RESULTS §167): NO PASA la regla (t por días +1,47 < 2; 13 días con caída general en jun 2025-may 2026), pero apunta en el mismo sentido en las dos mitades y en jun-nov 2026: tras una bajada con todo el mercado cayendo, la moneda sube de media en 72 h (+43,8 % con el 10-10-2025, +1,8 % sin él, +2,3 % en 2026); tras una bajada de la moneda sola, la mediana es −5 % (el seguro acierta). Contraejemplo en el simulador: CP el 04-12-2026 cayó con BTC a −6,4 % y el seguro acertó (callarse habría costado ~0,7 $, como en §160)."
   }
  ]
 }

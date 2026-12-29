@@ -4802,9 +4802,15 @@ bajadas bruscas: 887 en 165 días · con caída general (BTC ≤ −1 % en 5 min
    en −5 % en los dos periodos: ahí el seguro acierta.
 3. **¿Cuántos casos?** Pocos días: 13 y 6 (329 bajadas, pero caen a la vez). Uno solo, el 10-10-2025, pesa la mitad.
 4. **Escéptico:** «es un día». Sin él la media sigue a favor (+1,8 %), pero la mediana es −0,4 %: a favor de callarse, aunque por poco.
-5. **¿Qué haría falta?** Más días de caída general (hay ~1 al mes). En el simulador no cambia nada: ningún corte de los cuatro tramos
-   coincide con una caída de BTC así.
+5. **¿Qué haría falta?** Más días de caída general (hay ~1 al mes).
 
-**Lectura práctica:** callar el seguro cuando BTC cae ≥ 1 % en 5 min es una excepción barata. Casi nunca se activa (~1 día al mes), y
-cuando se activa es justo el día en que vender sería lo peor. Pero la regla fijada no lo da por demostrado. Se le pregunta al usuario si
+**Comprobación en el simulador (hecha después, corrige lo que había escrito antes de mirar):** de los cortes del seguro en los cuatro
+tramos, los de junio-julio (LAB, TRUTH y RE), ago-sep (KII), oct-nov (SECZ) y dos de diciembre (TRUTH, UP) llegan con BTC quieto
+(−0,0 a −0,15 %). Pero **CP, el 04-12-2026 a las 23:07, llega con BTC a −6,4 %: una caída general**. Ahí el seguro acertó (CP ya iba a
+−32 % y siguió): con la excepción, la v23 lo habría aguantado como la v16. Es lo mismo que pasó con el seguro barato de §160: −0,71 $ en
+diciembre. Así que, de dos caídas generales que conocemos bien, en una (10-10-2025) callarse habría sido mucho mejor y en otra
+(04-12-2026, CP) peor.
+
+**Lectura práctica:** callar el seguro cuando BTC cae ≥ 1 % en 5 min casi nunca se activa (~1 día al mes). De media, esos días vender
+sale peor que aguantar, pero no siempre (CP, 04-12-2026), y la regla fijada no lo da por demostrado. Se le pregunta al usuario si
 cambiar la v23 (es su estrategia en papel) o esperar a más datos.
