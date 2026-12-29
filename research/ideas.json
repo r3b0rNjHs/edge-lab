@@ -2542,6 +2542,39 @@
    "estado": "pendiente",
    "donde": "RESULTS §154",
    "siguiente": "Por hacer (investigador): contar los dividendos grandes en una próxima tanda."
+  },
+  {
+   "id": "sacudon-corto-72h",
+   "fecha": "2026-12-29",
+   "familia": "sucesos",
+   "origen": "investigador",
+   "idea": "Revelación de §158 que nadie ha probado como operación: tras un sacudón de ±5 % en un minuto, la moneda acaba más abajo tres días después, haya sido bajada (−5,2 %) o subida (−4,5 %). A) Corto tras una bajada brusca (seguirla). B) Corto tras una subida brusca (devolución). Con meses que §158 no miró, costes y funding reales, y control.",
+   "regla": "Fijada el 29-12-2026 antes de bajar datos. Periodo 2025-06-01 a 2026-05-31 (§158 usa desde el 10-06-2026): mitades jun-nov y dic-may. 150 perpetuos USDT de Binance al azar (random.Random(29).sample sobre la lista ordenada de los que tienen velas de ese periodo, retirados incluidos, sin BTC, ETH ni índices o monedas estables). Suceso: una vela de 1 min cierra a ≥ 5 % del cierre anterior, con ≥ 1 M$ de volumen en las 24 h previas. Entrada: apertura de la vela que empieza 5 min después del cierre del sacudón; salida a las 72 h. Una posición por moneda a la vez. Corto en la moneda y largo del mismo importe en BTC. Coste 13 pb por lado y pata (52 pb en total), funding real en las dos patas; si el precio sube ≥ 95 % dentro de la operación, liquidada: −100 %. t por semanas (error agrupado por semana de entrada). A y B se juzgan por separado. PASA si: neta ×1 > 0 en las dos mitades, t ≥ 2,25 en el total, neta con costes ×2 > 0, media mayor que la del control en las dos mitades (la misma moneda, corto igual, entrando en un momento al azar entre 7 y 30 días antes o después sin sacudón en las 72 h previas ni durante, 5 sorteos por suceso) con t ≥ 2 de la diferencia, y sigue > 0 sin la semana que más aporta. Mínimo 60 sucesos por lado. Si pasa: contar cuántas de esas monedas están hoy en Hyperliquid u OKX antes de proponer papel.",
+   "estado": "probando",
+   "donde": "research/sacudon_corto.py",
+   "siguiente": "Por hacer en esta tanda (29-12, mañana)."
+  },
+  {
+   "id": "prima-miedo-btc",
+   "fecha": "2026-12-29",
+   "familia": "diarias",
+   "origen": "investigador",
+   "idea": "Territorio nuevo: el precio del miedo como señal, no como producto (venderlo se descartó por falta de capital, §14). Cuando las opciones de BTC cobran mucho más miedo (DVOL de Deribit) del que luego hay (volatilidad real), quien aguanta el riesgo debería cobrar. ¿Sube BTC más esas semanas?",
+   "regla": "Fijada el 29-12-2026 antes de cruzar señal y precios. Cada lunes 00:00 UTC: señal = cierre del DVOL de BTC del domingo menos la volatilidad anualizada de los 30 rendimientos diarios anteriores. Largo en el perpetuo de BTC de Binance la semana si supera su mediana de las 52 semanas anteriores; si no, fuera (nada de cortos, lección de §153). Coste 13 pb por lado y funding real. DVOL desde 2021-03-24. PASA si: la semana siguiente rinde más con la señal alta que con la baja en las dos mitades y t ≥ 2,25 de la diferencia; neta ×1 > 0 en las dos mitades; Sharpe mayor que estar siempre largo; y supera al 95 % de las señales desplazadas. Informativo: ETH con su DVOL y una semana de retraso.",
+   "estado": "probando",
+   "donde": "research/prima_miedo.py",
+   "siguiente": "Por hacer en esta tanda (29-12, mañana)."
+  },
+  {
+   "id": "prima-miedo-bolsa",
+   "fecha": "2026-12-29",
+   "familia": "diarias",
+   "origen": "investigador",
+   "idea": "La misma pregunta donde hay 36 años de datos: ¿rinde más el S&P 500 la semana siguiente cuando el VIX está muy por encima de la volatilidad real? (Bollerslev, Tauchen y Zhou, 2009, lo vieron a tres meses.) Sirve de comprobación de prima-miedo-btc y se podría operar en xyz:SP500.",
+   "regla": "Fijada el 29-12-2026 antes de cruzar señal y precios. Yahoo, ^VIX y ^GSPC de 1990 a hoy. Al cierre del último día de bolsa de cada semana: señal = VIX menos la volatilidad anualizada de los 21 rendimientos diarios anteriores; largo la semana siguiente (de cierre a cierre) si supera su mediana de las 52 semanas anteriores; si no, fuera. Coste 3 pb ida y vuelta por cambio (§154). PASA si: la semana siguiente rinde más con señal alta que con señal baja en 1991-2008 y en 2009-2026, t ≥ 2,25 de la diferencia en el total, Sharpe mayor que estar siempre largo en las dos mitades, y supera al 95 % de las señales desplazadas. Sin dividendos (igual en los dos lados).",
+   "estado": "probando",
+   "donde": "research/prima_miedo.py",
+   "siguiente": "Por hacer en esta tanda (29-12, mañana)."
   }
  ]
 }
