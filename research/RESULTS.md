@@ -5447,3 +5447,14 @@ En 150 s de operaciones de 12 X-Perps, solo el 1-4 % se hizo a un precio dentro 
 **5. Modo de prueba de OKX Europe (`wseeapap.okx.com`, cabecera `x-simulated-trading: 1`):** para probar el módulo real sin dinero.
 Su libro es aparte y más pobre, así que sirve para la mecánica (órdenes, cambios, cancelaciones, `cancel-all-after`), no para medir
 ejecuciones.
+
+**Añadido el 30-12 a las 00:00 UTC: lo que dice la cuenta del usuario (`research/okx_cuenta.py`, solo lectura).**
+- Nivel Lv1, modo de cuenta 2 (un solo margen), posición neta, liquidación en USDC, anti-autoejecución `cancel_maker`.
+  La clave tiene permisos de lectura y de operar, sin retiro.
+- **X-Perps:** maker 0,02 % y taker 0,05 % (las del papel, bien puestas). **RPI maker: 0,02 %, lo mismo que una orden normal.**
+- **La cuenta puede poner órdenes RPI en las 274 X-Perps (rpi = 2).** Sin pedir nada y sin pagar más.
+- Apalancamiento máximo de las X-Perps: 10× (133), 20× (124) o 50× (17).
+- **Contado de OKX Europe:** los pares en USDT y USDC pagan maker 0,08 % y taker 0,10 %, y en algunos pares es 0 %. El papel de la v10_spot usa
+  0,10 % y 0,20 %: es más pesimista que la realidad.
+- Límite: 1.000 órdenes cada 2 s.
+- Booster: la consulta da «Not Found», sin documentar para nuestra cuenta (no estamos inscritos o no se ofrece). Mantenimientos: ninguno anunciado.

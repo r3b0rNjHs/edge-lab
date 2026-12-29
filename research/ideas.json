@@ -2747,7 +2747,7 @@
    "fecha": "2026-12-29",
    "origen": "documentación de OKX (§178), petición del usuario",
    "regla": "Con ≥ 5 días de books-rpi y trades grabados en las monedas de la v16_xp: contar las ejecuciones del papel de la v16_xp con RPI del mismo lado a su precio o mejor en ese momento. Si son ≥ 30 % de sus ejecuciones, el papel de las X-Perps es optimista: se avisa en su ficha y se corrige el papel o se le quitan esas ejecuciones en la revisión del 30-01.",
-   "siguiente": "grabar books-rpi (REST cada 2-5 s o WS) de las monedas de la v16_xp; y con okx_cuenta.py, ver si la cuenta puede poner RPI (oportunidad: cruzarse solo con clientes de la app)",
+   "siguiente": "grabar books-rpi (REST cada 2-5 s o WS) de las monedas de la v16_xp; y con okx_cuenta.py, ver si la cuenta puede poner RPI (oportunidad: cruzarse solo con clientes de la app); 30-12: la cuenta SÍ puede poner RPI en las 274 X-Perps al 0,02 % (ROADMAP grupo 1, b1-b3)",
    "familia": "microtransacciones",
    "idea": "Las órdenes RPI ocultas en las X-Perps: ¿se quedan las ejecuciones que el papel se apunta?",
    "resultado": "",
