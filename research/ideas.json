@@ -2079,11 +2079,10 @@
    "familia": "flujos obligados",
    "idea": "La compra obligada de los ETF apalancados al cierre, solo los días en que se mueve una acción sola y no todo su grupo. Visto en §138 después del resultado: necesita acciones no miradas.",
    "regla": "Fijada el 27-12-2026 (mañana) sin bajar los datos de la prueba. Dieciséis acciones no miradas en §138: AVGO, MU, INTC, HOOD, BABA, META, AMZN, GOOGL, AAPL, MSFT, NFLX, ORCL, CRCL, HIMS, IONQ y RKLB. Velas de 1 h de Yahoo (unos 730 días), hasta el día de la prueba. Misma señal y operación que etf-apalancados-cierre (|r| ≥ 5 % del cierre anterior a las 15:30; a favor, de 15:30 al cierre), solo los días en que exactamente una de las dieciséis cumple |r| ≥ 5 %. Coste 0,08 % ida y vuelta (×2 = 0,16 %), siempre que antes se compruebe con la bolsa abierta que el spread mediano en xyz: de Hyperliquid más dos comisiones de taker no lo supera; si lo supera, se usa el medido. K = 1. Pasa si: neto > 0 a costes ×1 y ×2 en las dos mitades (partidas por la fecha mediana de los días); neto > 0 en los últimos 12 meses a coste ×1; t ≥ 2; neto > 0 sin el 2 % mejor; ≥ 100 días; y mejor en bruto que una hora antes en las dos mitades. Si no pasa, descartada.",
-   "estado": "pendiente",
+   "estado": "descartada",
    "origen": "investigador",
-   "resultado": "Sin probar. Origen: diagnóstico de §138, que no cuenta como prueba.",
-   "donde": "RESULTS §138, research/etf_apalancados.py",
-   "siguiente": "Por hacer (investigador): medir el spread de xyz: con la bolsa abierta (tanda de la tarde del lunes 28-12) y después la prueba única."
+   "resultado": "§154: NO PASA, y con el signo contrario. 186 días (02-2024 a 12-2026): −0,071 % en bruto (t −1,0), −0,151 % neto; mitades −0,171 y −0,131 %. Una hora antes, +0,170 % (t 2,2). El empujón de los días solitarios visto en §138 no se repite en acciones nuevas. Coste comprobado antes: unos 2,7 pb (spread mediano 0,87 pb y comisión 1,8 pb). Cuatro preguntas: (1) otra estrategia: no hay flujo que seguir en estas acciones; (2) dato: el coste real en xyz: (unos 3 pb) sirve para cualquier idea con acciones; (3) poco de verdad: el bruto es negativo; (4) cambia con el tiempo: solo si sus ETF apalancados crecen mucho frente a lo que se negocia.",
+   "donde": "RESULTS §138, research/etf_solitaria.py, research/hl_acciones_spread.py"
   },
   {
    "id": "mm-tope-fino",
@@ -2496,6 +2495,98 @@
    "resultado": "29-12 (RESULTS §163): EMPATA con la v21 (+1,41 $) y con la v16 (−1,27 $), pero la caída máxima se duplica (−5 → −10 $) y el peor día pasa de −2,6 a −5,0 $. Propuesta: no a papel.",
    "donde": "research/mm_dinamica/fase_b.py",
    "siguiente": "Pregunta al usuario. Si se quisiera: probar con el seguro de la v23 encima."
+  },
+  {
+   "id": "funding-etf-apalancados",
+   "fecha": "2026-12-28",
+   "familia": "funding",
+   "idea": "Territorio nuevo: los perpetuos de ETF apalancados de Hyperliquid (SOXL, SOXS, KORU, MUU, SNXX) pagan a veces mucho a quien los compra, porque es popular ponerse corto en ellos para cobrar su desgaste. En cripto el funding es un precio justo (§84), pero aquí el precio está atado a un ETF que cotiza fuera: comprar el ETF apalancado y vender L veces su subyacente quita la dirección y deja el funding.",
+   "regla": "Fijada el 28-12-2026 (tarde), tras ver solo una foto del funding de hoy y las fechas de alta; sin mirar ningún historial de precio ni de funding de estos mercados. Cinco parejas en xyz: SOXL con SMH (×3), SOXS con SMH (×−3), KORU con EWY (×3), MUU con MU (×2), SNXX con SNDK (×2). Velas de 1 h y funding horario real de Hyperliquid, desde el alta de cada ETF hasta el 27-12-2026. En cada cierre de la bolsa de Nueva York (vela de las 15:00, sesiones completas) se fija la posición hasta el cierre siguiente: 1 $ en el ETF y −L $ en el subyacente, rehechos cada sesión. Lado: comprar la pareja si en los 7 días naturales anteriores tenerla cobró funding neto (las dos patas), y al revés si lo pagó. Coste por pata: 0,9 pb de comisión más la mitad del spread mediano medido hoy con la bolsa abierta, sobre lo que cambia cada pata; ×2 = el doble. Cartera: media de las parejas disponibles cada sesión (por 1 $ de ETF). K = 1. Pasa si: neto > 0 a ×1 y ×2 en las dos mitades de las sesiones; t ≥ 2 por sesiones; neto > 0 sin el 2 % mejor; ≥ 90 sesiones; ≥ 3 de las 5 parejas con neto > 0; y el funding neto cobrado explica al menos la mitad de la ganancia neta (si no, es desajuste de precios y no la idea). Si un mercado cambia de escala (salto > 60 % en una hora), se quita esa sesión y se dice. Si pasa, con unos cinco meses de datos es como mucho un indicio y va a papel, no a dinero.",
+   "estado": "descartada",
+   "origen": "investigador",
+   "resultado": "§154: NO PASA. 92 sesiones (13-08 a 23-12-2026): neto +0,021 % por sesión y 1 $ de ETF (t 0,25), mitades +0,044 y −0,002 %. El funding se cobra (+0,103 %, t 3,4) y el precio devuelve −0,071 %. Sin los dos días del dividendo de EWY (informativo), +0,061 % (t 0,8): tampoco. Cuatro preguntas: (1) otra estrategia: sí, SOXL con SOXS, que se cubren mejor entre sí (funding-soxl-soxs), y los dividendos grandes (dividendo-perpetuo); (2) dato: un funding muy negativo de golpe avisa de un dividendo; (3) poco de verdad: no se distingue de cero; (4) cambia con el tiempo: solo hay cinco meses de historia.",
+   "donde": "research/funding_etf_apalancados.py"
+  },
+  {
+   "id": "funding-acciones-cesta",
+   "fecha": "2026-12-28",
+   "familia": "funding",
+   "idea": "La misma pregunta en acciones normales de Hyperliquid: cada semana, vender las acciones cuyo perpetuo paga más funding y comprar las que menos, en una cesta sin dirección. El precio está atado a la bolsa, así que el funding quizá no sea un precio justo como en cripto (§84).",
+   "regla": "Se fija antes de bajar el historial: universo (acciones xyz: con ≥ 5 M$ al día y ≥ 60 días de historia), quintos por funding de los 7 días anteriores, una semana, neto con funding real y coste medido, ≥ 40 semanas, t ≥ 2 y las dos mitades.",
+   "estado": "pendiente",
+   "origen": "investigador",
+   "resultado": "Sin probar.",
+   "donde": "RESULTS §154",
+   "siguiente": "Por hacer (investigador): bajar el historial de funding en segundo plano (unos 30 min por el límite de la API) y prueba única; antes, detallar la regla."
+  },
+  {
+   "id": "funding-soxl-soxs",
+   "familia": "funding",
+   "fecha": "2026-12-28",
+   "origen": "investigador",
+   "resultado": "Sin probar.",
+   "idea": "De §154: cobrar el funding de los ETF apalancados con una cobertura mejor. SOXL y SOXS siguen el mismo índice en sentido contrario, así que tener los dos a la vez casi quita la dirección (con SMH quedaba un ruido del 2 % al día).",
+   "regla": "Fijada el 28-12-2026 (tarde). Solo sesiones desde el 29-12-2026. En cada cierre de Nueva York, 1 $ en xyz:SOXL y 1 $ en xyz:SOXS del mismo lado, rehechos cada sesión: comprados si en los 7 días anteriores tener los dos cobró funding, vendidos si lo pagó. Costes y cuentas como en funding-etf-apalancados. Una sola prueba con ≥ 60 sesiones. Pasa si: neto > 0 a ×1 y ×2 en las dos mitades, t ≥ 2 y neto > 0 sin el 2 % mejor. Si pasa, papel.",
+   "estado": "pendiente",
+   "donde": "RESULTS §154, research/funding_etf_apalancados.py",
+   "siguiente": "Esperando datos: ≥ 60 sesiones desde el 29-12-2026 (finales de marzo de 2027). El historial se baja de la API en el momento."
+  },
+  {
+   "id": "dividendo-perpetuo",
+   "familia": "sucesos",
+   "fecha": "2026-12-28",
+   "origen": "investigador",
+   "resultado": "Sin probar.",
+   "idea": "Un perpetuo de xyz: cae lo que vale el dividendo el día que se paga, y el largo solo cobra a cambio lo que dé el funding. En EWY (15-12-2026) el dividendo fue de 16,08 $ (11,5 %) y el funding de esos días sumó un 5,6 %; el resto lo adelantó el precio, que ya estaba un 5 % por debajo la víspera. ¿Gana quien se pone corto días antes, cubierto con algo parecido?",
+   "regla": "Primero contar: dividendos ≥ 1 % en acciones y ETF de xyz: con ≥ 1 M$ al día en 2026. Si hay < 15, no se prueba y queda como regla de riesgo. Si hay ≥ 15, se fija la regla de entrada, salida y cobertura antes de mirar precios. EWY no cuenta: es el caso que dio la idea.",
+   "estado": "pendiente",
+   "donde": "RESULTS §154",
+   "siguiente": "Por hacer (investigador): contar los dividendos grandes en una próxima tanda."
+  },
+  {
+   "id": "sacudon-corto-72h",
+   "fecha": "2026-12-29",
+   "familia": "sucesos",
+   "origen": "investigador",
+   "idea": "Revelación de §158 que nadie ha probado como operación: tras un sacudón de ±5 % en un minuto, la moneda acaba más abajo tres días después, haya sido bajada (−5,2 %) o subida (−4,5 %). A) Corto tras una bajada brusca (seguirla). B) Corto tras una subida brusca (devolución). Con meses que §158 no miró, costes y funding reales, y control.",
+   "regla": "Fijada el 29-12-2026 antes de bajar datos. Periodo 2025-06-01 a 2026-05-31 (§158 usa desde el 10-06-2026): mitades jun-nov y dic-may. 150 perpetuos USDT de Binance al azar (random.Random(29).sample sobre la lista ordenada de los que tienen velas de ese periodo, retirados incluidos, sin BTC, ETH ni índices o monedas estables). Suceso: una vela de 1 min cierra a ≥ 5 % del cierre anterior, con ≥ 1 M$ de volumen en las 24 h previas. Entrada: apertura de la vela que empieza 5 min después del cierre del sacudón; salida a las 72 h. Una posición por moneda a la vez. Corto en la moneda y largo del mismo importe en BTC. Coste 13 pb por lado y pata (52 pb en total), funding real en las dos patas; si el precio sube ≥ 95 % dentro de la operación, liquidada: −100 %. t por semanas (error agrupado por semana de entrada). A y B se juzgan por separado. PASA si: neta ×1 > 0 en las dos mitades, t ≥ 2,25 en el total, neta con costes ×2 > 0, media mayor que la del control en las dos mitades (la misma moneda, corto igual, entrando en un momento al azar entre 7 y 30 días antes o después sin sacudón en las 72 h previas ni durante, 5 sorteos por suceso) con t ≥ 2 de la diferencia, y sigue > 0 sin la semana que más aporta. Mínimo 60 sucesos por lado. Si pasa: contar cuántas de esas monedas están hoy en Hyperliquid u OKX antes de proponer papel.",
+   "estado": "descartada",
+   "donde": "research/sacudon_corto.py",
+   "resultado": "§165 (29-12): NO PASA ninguno de los dos lados. Tras bajada, −11,32 % neto (658 sucesos, t −1,4; 72 liquidados, 54 de ellos con el desplome del 10-10-2025; sin esos dos días, −1,90 %). Tras subida, −2,79 % (472, t −1,6). Pierden en las dos mitades y van peor que el control. Además, la media de §158 no se repite fuera de sus meses; la mediana sí. Cuatro preguntas: (1) otra estrategia: no se propone comprar la caída general, descansa en un día; (2) señal: cuántas monedas caen a la vez, para el seguro de la v23 (`seguro-caida-general`); (3) no es poco, es negativo; (4) cambia: repetir la medida de §158 con el tramo de enero."
+  },
+  {
+   "id": "prima-miedo-btc",
+   "fecha": "2026-12-29",
+   "familia": "diarias",
+   "origen": "investigador",
+   "idea": "Territorio nuevo: el precio del miedo como señal, no como producto (venderlo se descartó por falta de capital, §14). Cuando las opciones de BTC cobran mucho más miedo (DVOL de Deribit) del que luego hay (volatilidad real), quien aguanta el riesgo debería cobrar. ¿Sube BTC más esas semanas?",
+   "regla": "Fijada el 29-12-2026 antes de cruzar señal y precios. Cada lunes 00:00 UTC: señal = cierre del DVOL de BTC del domingo menos la volatilidad anualizada de los 30 rendimientos diarios anteriores. Largo en el perpetuo de BTC de Binance la semana si supera su mediana de las 52 semanas anteriores; si no, fuera (nada de cortos, lección de §153). Coste 13 pb por lado y funding real. DVOL desde 2021-03-24. PASA si: la semana siguiente rinde más con la señal alta que con la baja en las dos mitades y t ≥ 2,25 de la diferencia; neta ×1 > 0 en las dos mitades; Sharpe mayor que estar siempre largo; y supera al 95 % de las señales desplazadas. Informativo: ETH con su DVOL y una semana de retraso.",
+   "estado": "descartada",
+   "donde": "research/prima_miedo.py",
+   "resultado": "§166 (29-12): NO PASA. 247 semanas: +0,16 % con señal alta y +0,06 % con señal baja (t 0,1), signo contrario en la segunda mitad y peor que estar siempre largo. Cuatro preguntas: (1) otra estrategia: no se ve; (2) dato: el DVOL es gratis desde 2021 y puede servir para el tamaño; (3) poco también en porcentaje; (4) solo con años de datos nuevos."
+  },
+  {
+   "id": "prima-miedo-bolsa",
+   "fecha": "2026-12-29",
+   "familia": "diarias",
+   "origen": "investigador",
+   "idea": "La misma pregunta donde hay 36 años de datos: ¿rinde más el S&P 500 la semana siguiente cuando el VIX está muy por encima de la volatilidad real? (Bollerslev, Tauchen y Zhou, 2009, lo vieron a tres meses.) Sirve de comprobación de prima-miedo-btc y se podría operar en xyz:SP500.",
+   "regla": "Fijada el 29-12-2026 antes de cruzar señal y precios. Yahoo, ^VIX y ^GSPC de 1990 a hoy. Al cierre del último día de bolsa de cada semana: señal = VIX menos la volatilidad anualizada de los 21 rendimientos diarios anteriores; largo la semana siguiente (de cierre a cierre) si supera su mediana de las 52 semanas anteriores; si no, fuera. Coste 3 pb ida y vuelta por cambio (§154). PASA si: la semana siguiente rinde más con señal alta que con señal baja en 1991-2008 y en 2009-2026, t ≥ 2,25 de la diferencia en el total, Sharpe mayor que estar siempre largo en las dos mitades, y supera al 95 % de las señales desplazadas. Sin dividendos (igual en los dos lados).",
+   "estado": "descartada",
+   "donde": "research/prima_miedo.py",
+   "resultado": "§166 (29-12): NO PASA. 1.877 semanas (1991-2026): +0,22 % con señal alta y +0,17 % con señal baja (t 0,5); mismo signo en las dos mitades pero peor que estar siempre largo. Cuatro preguntas: (1) el VIX alto ya se usa en SOXL y LITE con otra señal (§41); (2) no añade nada como dato; (3) poco también en porcentaje; (4) el efecto publicado es a tres meses, con unos 140 casos sin solaparse: no se prueba."
+  },
+  {
+   "id": "seguro-caida-general",
+   "fecha": "2026-12-29",
+   "familia": "microtransacciones",
+   "origen": "investigador (§165)",
+   "idea": "El seguro de la v23 vende lo comprado 5 minutos después de una caída brusca. Si cae todo el mercado a la vez (10-10-2025), eso es vender en el suelo. ¿Conviene que el seguro no salte cuando caen muchas monedas a la vez, y solo salte cuando cae una sola?",
+   "regla": "Fijada el 29-12-2026 antes de simular. Simulador fijo de la v23 (caída ≥ 5 % en 60 s, cierre a los 300 s) con una sola variante: el seguro no salta si en los 10 minutos anteriores al cierre ≥ 5 monedas del historial han tenido su propia caída ≥ 5 % en 60 s. Tramos: los cuatro de siempre y uno nuevo que incluya el 10-10-2025 (01-10 a 31-10-2025), si el historial de OKX llega. Juez: research/verificar.py frente a la v23. Pasa si no PIERDE en los cuatro tramos de siempre y el tramo de octubre de 2025 acaba con más capital que la v23. Con un solo día así, como mucho es un indicio.",
+   "estado": "pendiente",
+   "donde": "research/mm_dinamica/fase_b.py",
+   "siguiente": "Por hacer (Claude, antes de la revisión de la v23 del 29-01-2027): comprobar si el historial de OKX tiene octubre de 2025 y simular ahí la v16, la v23 y esta variante.",
+   "resultado": ""
   }
  ]
 }
