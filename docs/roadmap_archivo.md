@@ -444,3 +444,11 @@ Hecho el 29-12 (Claude, `research/mm_golpes/apertura_eeuu.py`): descartado; en l
 
 - **Microtransacciones y apertura de EE. UU. (vigilante a155, 28-12):** medir si conviene evitar los perpetuos de acciones (USAR y similares) en los primeros
   minutos tras las 14:30 UTC, contando lo que se dejaría de ganar. Regla antes de mirar; es un solo caso (−10,8 % en la v4).
+
+Cerrado el 29-12 (Claude): desplegada (27-12) y con copia diaria (agente, 29-12). Lo que queda (volver a probar con lo grabado) va en la revisión de mm-ms-adelanto.
+
+- **Binance en milisegundos (`mm-ms-adelanto`, §145):** en diciembre separa los golpes (−0,21 % y 9 veces más golpes cuando Binance se ha
+  ido en contra en el último medio segundo); en octubre-noviembre no. Desempate con junio-julio hecho (§147): no pasa. Grabadora Binance-OKX al cuarto de segundo conectada
+  (`leadlag.py`, monedas fijas + las de las micro que tiene Binance): **falta desplegar (usuario)**; sus archivos no van a la copia, así
+  que en unos días habrá que subirlos como los de la grabadora.
+  *29-12:* la grabadora Binance-OKX ya está desplegada (27-12) y graba. ~~Falta solo subir sus archivos a la copia~~ hecho el 29-12: `deploy/agente.sh` (paso leadlag_step) copia cada día cerrado a edge-lab-backup, `externos/leadlag/`, desde la 01:00 UTC. (Cambio solo del agente: no reinicia el bot.)

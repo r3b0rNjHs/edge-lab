@@ -111,11 +111,6 @@ deriva nocturna y hora mágica, §96).
   ocupa al final aquí): unas 19 h en total. Los otros tres tramos tienen el doble de días cada uno: ~1,5-2 días por tramo. Hecho:
   `montar.sh` apunta su avance cada 10 min (los siguientes montajes) y `research/mm_dinamica/comparar.sh` compara una variante con la
   v16 en los tramos que haya montados y pasa el verificador, como un solo trabajo de la cola (Claude).
-- **Binance en milisegundos (`mm-ms-adelanto`, §145):** en diciembre separa los golpes (−0,21 % y 9 veces más golpes cuando Binance se ha
-  ido en contra en el último medio segundo); en octubre-noviembre no. Desempate con junio-julio hecho (§147): no pasa. Grabadora Binance-OKX al cuarto de segundo conectada
-  (`leadlag.py`, monedas fijas + las de las micro que tiene Binance): **falta desplegar (usuario)**; sus archivos no van a la copia, así
-  que en unos días habrá que subirlos como los de la grabadora.
-  *29-12:* la grabadora Binance-OKX ya está desplegada (27-12) y graba. ~~Falta solo subir sus archivos a la copia~~ hecho el 29-12: `deploy/agente.sh` (paso leadlag_step) copia cada día cerrado a edge-lab-backup, `externos/leadlag/`, desde la 01:00 UTC. (Cambio solo del agente: no reinicia el bot.)
 - **`mm-avellaneda` (Claude, de `docs/mejoras_2026-12.md` punto 5b, apuntada en ideas.json el 29-12):** inclinar las órdenes según el inventario
   (la salida dinámica clásica de los creadores de mercado). Fijar la regla antes de simular sobre la v16.
 - **Herramientas de fuera (Claude, de `docs/mejoras_2026-12.md`):** comparar nuestro simulador `mm_replay` con hftbacktest en un mismo día (cola y latencia); mirar NautilusTrader como motor común simulación-vivo; Tardis.dev (de pago) solo si hace falta libro de Binance antiguo.

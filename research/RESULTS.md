@@ -4992,3 +4992,44 @@ Por aviso y mitad:  1.ª: 27 avisos −2,63 % (t −0,53) · 2.ª: 33 avisos +5,
 
 **Decisión propuesta (para el usuario):** no se monta nada aún. Se apunta `retirada-perpetuo-1h` para fijar su regla en vivo (solo retiradas de
 perpetuos de Binance, corto en OKX o Hyperliquid si la moneda está, entrada al verlo) y que el sondeo de anuncios de Binance pase de 2 min a ~15 s.
+
+
+## 171. Nuestro simulador frente a hftbacktest en los mismos días (29-12-2026) — no sale más optimista, pero la prueba sirve poco con libro por segundo
+
+Herramienta de fuera apuntada en `docs/mejoras_2026-12.md`. `research/mm_replay/hft_cruce.py`: una estrategia sencilla e idéntica en los dos motores (sin
+posición y con spread interior ≥ 12 pb, un tick por dentro a cada lado; con posición, solo la orden que cierra a entrada ± 12 pb; 30 $, latencia 0,3 s, sin
+stops), en los 10 moneda-días de diciembre en que más operó la v16. A = regla de llenado de mm_replay; B y C = hftbacktest 2.4.4 con dos modelos de cola.
+
+```
+moneda-día                                      A mm_replay           B risk_adverse             C power_prob   (llenados / vueltas / $)
+2026-12-25 UP-USDT-SWAP               327    111     +0.97    424    206     +5.42    424    206     +5.42
+2026-12-11 AXIS-USDT-SWAP               4      1     -0.12      3      1     -5.84      3      1     -5.84
+2026-12-10 AXIS-USDT-SWAP              91     32     -0.82     83     36     +0.26     83     36     +0.26
+2026-12-18 AXIS-USDT-SWAP               3      1     -0.47      7      3     -4.71      7      3     -4.71
+2026-12-09 AXIS-USDT-SWAP               1      0     -2.84     11      5     -1.78     11      5     -1.78
+2026-12-24 CRML-USDT-SWAP              87     35     -2.91    201     98     -5.28    201     98     -5.28
+2026-12-21 XDP-USDT-SWAP              176     68     -1.08    549    258     +1.49    550    258     +1.53
+2026-12-15 TRUTH-USDT-SWAP              5      1     -4.75      9      3     -4.58      9      3     -4.58
+2026-12-03 CP-USDT-SWAP               110     34     -0.70     45     18     +0.06     45     18     +0.06
+2026-12-09 CP-USDT-SWAP               203     64     +0.93      2      0     +0.00      2      0     +0.00
+TOTAL                                1007    347    -11.79   1334    628    -14.95   1335    628    -14.92
+
+```
+
+**Qué se ve:**
+- **Los dos modelos de cola de hftbacktest dan lo mismo** (B = C). Es lo esperado: al cotizar un tick por dentro estamos solos en un precio nuevo y no hay
+  cola delante. Para nuestra forma de cotizar, la cola no es el riesgo.
+- **En total, hftbacktest llena un 33 % más (1.334 frente a 1.007) y gana algo menos (−14,95 frente a −11,79 $)**: nuestro simulador no sale más optimista.
+  hftbacktest también da por llenada la orden cuando el libro llega a su precio sin operación (quien puso ese precio nos habría vendido a nosotros); el
+  nuestro exige una operación real. Es razonable que el nuestro sea el prudente.
+- **Pero día a día no se parecen** (CP del 09-12: 203 llenados frente a 2). La diferencia sale de la mecánica de órdenes y no de la regla de llenado: en
+  hftbacktest cancelar también tarda 0,3 s y un cierre parcial deja un resto pequeño que bloquea la moneda el resto del día. La réplica sencilla de A tampoco
+  es mm_replay (no tiene las órdenes «fantasma» durante la latencia ni el resto de reglas de la v16).
+
+**Antes de contarlo:** 1) No es gana/pierde: es una comprobación del simulador, y no encuentra que sea optimista. 2) Sentido común: sí (estar solos en un precio
+nuevo → la cola no importa). 3) 10 moneda-días, un mes. 4) Escéptico: «con el libro por segundo, ningún motor puede ver lo que pasa dentro del segundo, que es
+donde se decide si te llenan». Cierto: para una comparación fina haría falta el libro tick a tick (OKX lo publica con 400 niveles; nosotros lo reducimos a un dato
+por segundo al montar). 5) La prueba de verdad del simulador sigue siendo compararlo con lo que hacen las versiones en papel (`mm-sim-calibrar`).
+
+**Decisión:** no se cambia nada. hftbacktest queda instalable (`pip install hftbacktest`) y el script, para repetirlo si algún día montamos el libro tick a tick.
+NautilusTrader (motor común simulación-vivo) y Tardis.dev (de pago) siguen como notas en el ROADMAP, sin prisa.
