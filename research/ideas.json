@@ -2660,6 +2660,18 @@
    "resultado": "",
    "donde": "edge_lab/news.py (lector de anuncios), por hacer",
    "siguiente": "Decide el usuario (29-12)."
+  },
+  {
+   "id": "mm-apertura-eeuu",
+   "fecha": "2026-12-29",
+   "familia": "microtransacciones",
+   "origen": "Vigilante a155 (28-12): stop de la v4 en USAR (−10,8 %) a los cinco minutos de abrir la bolsa de EE. UU.",
+   "idea": "No abrir operaciones en los perpetuos de acciones (instCategory 3 de OKX) en los primeros minutos tras la apertura de Nueva York.",
+   "regla": "Fijada por Claude el 29-12 antes de mirar: primera pasada sobre las operaciones de la v16 en el simulador (cuatro tramos, pkl de base): se quitan las que entran en un perpetuo de acciones entre la apertura (13:30 UTC con horario de verano de EE. UU., 14:30 sin él) y 15 min después. Se cuenta lo que se deja de ganar y lo que se evita. Solo si quitarlas mejora en ≥ 3 de 4 tramos se simula la variante entera (que libera el capital); si no, se descarta. Escéptico de antemano: un solo caso en vivo.",
+   "estado": "descartada",
+   "resultado": "29-12 (primera pasada, sin sección propia): en la v16 del simulador, 130 operaciones entran en perpetuos de acciones en los 15 min tras abrir Nueva York en los cuatro tramos (13 / 87 / 20 / 10) y suman +5,41 $ sin ninguna con pérdida. Quitarlas empeora los cuatro tramos. El caso de USAR (a155) fue de la v4, que corta con stop; la v16 aparca. Nota: instCategory 3 de OKX mete también alguna cripto (QNT, PURR).",
+   "donde": "research/mm_golpes/apertura_eeuu.py",
+   "siguiente": "Las cuatro preguntas (29-12): 1) ¿otra estrategia? sí: para las versiones con stop (v4, v12) podría servir; no se miran porque están paradas o archivadas. 2) ¿dato o señal? la apertura sí mueve las acciones: posible suceso para otra familia (no micro). 3) ¿poco o de verdad? de verdad: 0 pérdidas en 130. 4) ¿cambia con el tiempo? revisar con las operaciones reales de la v16 en la revisión del 27-01 (horas de datos de EE. UU., §65)."
   }
  ]
 }

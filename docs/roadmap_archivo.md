@@ -439,3 +439,8 @@ Hecho el 29-12 (Claude): RESULTS §170.
 
 - **Hipótesis H4 de las noticias (retirada → cae en 1 h) con el historial de Binance (investigador, §146, 27-12):** para la revisión del 15-01 no hace falta
   esperar casos de Binance: hay avisos desde 2022 con su hora. Ojo: −9 % de mediana ocurre en el primer minuto, así que cuenta desde cuándo se entra.
+
+Hecho el 29-12 (Claude, `research/mm_golpes/apertura_eeuu.py`): descartado; en la v16 del simulador las 130 operaciones de acciones en los 15 min tras abrir NY suman +5,41 $ sin ninguna pérdida (ideas.json, mm-apertura-eeuu).
+
+- **Microtransacciones y apertura de EE. UU. (vigilante a155, 28-12):** medir si conviene evitar los perpetuos de acciones (USAR y similares) en los primeros
+  minutos tras las 14:30 UTC, contando lo que se dejaría de ganar. Regla antes de mirar; es un solo caso (−10,8 % en la v4).
