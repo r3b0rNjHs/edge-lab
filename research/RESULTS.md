@@ -4763,3 +4763,6 @@ gratis y desde 2021: puede servir para el tamaño de las posiciones. (3) Es poco
 
 **Límites.** En bolsa se decide y se compra al mismo cierre, y no hay dividendos ni interés del dinero parado: afecta poco a la diferencia. El funding de
 diciembre de 2026 cuenta como cero (2 semanas).
+
+
+**Decisión del usuario (29-12):** §162 (L1, L2) y §163 (v21 con 10 pb) se quedan fuera de papel: empatan pero empeoran la fiabilidad.

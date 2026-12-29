@@ -50,7 +50,7 @@ cada decisión del usuario. Si ves algo desfasado, dilo en tu diario o en tu men
   tramo. Un tope de aparcadas para toda la cuenta empata en contra de la fiabilidad (no va a papel).
 - **Dirección tras un sacudón (28-12, §158-159):** con 4.607 sacudones del mercado, tras una bajada brusca el precio sigue cayendo
   (−5,2 % de media en 72 h, los 4 tramos) y tras una subida se desinfla (+4,5 % para el corto). Cerrar lo comprado tras una bajada
-  brusca en la v16 es un seguro: arregla junio-julio (LAB) y cuesta ~1 $ en otros tramos (empate en contra de la fiabilidad). **En papel como v23** (sí del usuario, 29-12); el seguro barato con el modelo sale igual (§160).
+  brusca en la v16 es un seguro: arregla junio-julio (LAB) y cuesta ~1 $ en otros tramos (empate en contra de la fiabilidad). **En papel como v23** (sí del usuario, 29-12); el seguro barato con el modelo sale igual (§160) y es sólido con 4-7 % y 60-900 s (§164). Fuera de papel por decisión del usuario (29-12): la salida con límite que baja (§162) y la v21 con 10 pb (§163), porque empeoran la fiabilidad.
 - **v22 (28-12, §155):** la v16 con spread ≥ 0,10 % y su propio escáner. EMPATE en el verificador (gana en sep y on, pierde en dic;
   descansa en 24 golpes) → en papel desde el despliegue; revisión el 28-01 frente a la v16.
 - **Lo vigente (28-12):** la v16 (la v13 aguantando hasta 7 días con stop al 40 %, tope de 1/3 por moneda) es la base más fiable
