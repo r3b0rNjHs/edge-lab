@@ -214,6 +214,10 @@ async def main(n: int) -> None:
             return float(r["bidPx"]), float(r["askPx"])
         ex.book_inst = book_inst
         cash = await ex.free_cash()
+        bal = (await ex._private("GET", "account/balance", params={"ccy": "USDC"}))[0].get("details") or [{}]
+        usdc = float(bal[0].get("availBal") or 0) if bal else 0.0
+        print(f"   USDC disponible: {usdc:.2f} (las X-Perps usan USDC como margen; los euros no cuentan)")
+        cash = min(cash, usdc)
         cands = []
         for c in ORDER_COINS:
             i = specs.get(c)
