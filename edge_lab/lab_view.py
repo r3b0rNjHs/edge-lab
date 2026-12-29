@@ -143,7 +143,7 @@ def audit(data_dir: Path) -> dict | None:
             "adverse": t.get("adverse_selection"), "health": t.get("health"),
             "multitest": {k: {x: v.get(x) for x in ("days", "t", "n_trials", "dsr", "psr", "family")}
                           for k, v in (t.get("multitest") or {}).items()},
-            "strategies": {k: {x: v.get(x) for x in ("n", "mean", "wins", "account", "n_24h", "sum_24h")}
+            "strategies": {k: {x: v.get(x) for x in ("n", "mean", "wins", "account", "n_24h", "sum_24h", "open_n", "open_usd", "open_ret")}
                            for k, v in (t.get("strategies") or {}).items()}}
 
 

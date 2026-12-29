@@ -187,3 +187,24 @@ def test_brain_inventory_dates_are_in_the_calendar():
         if p["revision"]:
             assert p["revision"] in cal, p["pieza"]
     assert rows(date(2027, 1, 7))[0]["dias"] == 21
+
+
+def test_audit_counts_open_losses(tmp_path):
+    """29-12: «Ganadoras» solo cuenta lo cerrado; lo aparcado en contra sale aparte y, si es ≥ 2 % de la cuenta, como hallazgo."""
+    led = Ledger(tmp_path / "ledger.sqlite")
+    for i in range(20):
+        trip(led, "market_maker_v16_hl", "HL:INIT", NOW - 3600 + i, 0.01, "buy maker")  # +0,20 $ cerrados, todas ganadoras
+    acc = led.account("market_maker_v16_hl", 100.0)
+    acc.positions = {"HL:INIT": 100.0}
+    led.save_account(acc)
+    led.kv_set("market_maker_v16_hl.inv", {"HL:INIT": {"side": "long", "qty": 100.0, "entry_px": 0.3, "entry_ts": NOW - 7200}})
+    led.record_equity("market_maker_v16_hl", NOW - 7200, 100, 100, 0)
+    led.record_equity("market_maker_v16_hl", NOW - 60, 94.7, 94.7, 0)  # 100 + 0,20 cerrado − 5,50 abierto
+    rep = run(tmp_path, NOW, {})
+    row = rep["tables"]["strategies"]["market_maker_v16_hl"]
+    assert row["wins"] == 20 and row["open_n"] == 1 and abs(row["open_usd"] + 5.5) < 1e-6
+    assert abs(row["open_ret"] + 5.5 / 30) < 1e-6
+    f = [x for x in rep["findings"] if x["kind"] == "pérdida abierta"]
+    assert len(f) == 1 and f[0]["importance"] == "alta" and "HL:INIT" in f[0]["text"]
+    md = to_markdown(rep)
+    assert "Abierto ahora" in md and "1 · -5.50 $" in md

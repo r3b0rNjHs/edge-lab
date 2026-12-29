@@ -135,6 +135,34 @@ def adverse_selection(market_dir: Path, fills: list[dict]) -> dict | None:
             "share_against": float(np.mean(np.array(moves) < 0))}
 
 
+OPEN_LOSS = -0.02  # pérdida abierta que se señala: ≤ −2 % del capital inicial (29-12)
+
+
+def open_positions(c, s: str, trips: list[dict], equity_last: float | None) -> dict:
+    """Lo abierto ahora de una estrategia: cuántas posiciones, en qué y cuánto van (capital de ahora − inicial − lo ya cerrado).
+
+    Lo cerrado en $ es la suma de net_ret · qty · precio de entrada de sus operaciones; la diferencia con el capital es lo que va
+    abierto (sin la comisión de salida). Sobre lo invertido, si la estrategia guarda su inventario (kv «<nombre>.inv»)."""
+    acc = c.execute("SELECT positions, start_capital FROM accounts WHERE strategy=?", (s,)).fetchone()
+    if not acc or equity_last is None:
+        return {}
+    pos = {k: v for k, v in json.loads(acc[0] or "{}").items() if v}
+    out = {"open_n": len(pos), "open_insts": sorted(pos), "start": acc[1], "open_usd": None, "open_ret": None}
+    if not pos:
+        out["open_usd"] = 0.0
+        return out
+    closed = sum(r["net_ret"] * (r.get("qty") or 0) * (r.get("entry_px") or 0) for r in trips)
+    out["open_usd"] = equity_last - acc[1] - closed
+    try:
+        kv = c.execute("SELECT value FROM kv WHERE key=?", (f"{s}.inv",)).fetchone()
+    except sqlite3.Error:
+        kv = None
+    inv = json.loads(kv[0]) if kv and kv[0] else {}
+    cost = sum(abs(v.get("qty", 0)) * v.get("entry_px", 0) for k, v in inv.items() if k in pos and isinstance(v, dict))
+    out["open_ret"] = out["open_usd"] / cost if cost > 0 else None
+    return out
+
+
 def _f(kind: str, importance: str, strategy: str | None, text: str, n: int | None = None,
        level: str | None = None, **data) -> dict:
     return {"kind": kind, "importance": importance, "strategy": strategy, "text": text, "n": n, "level": level,
@@ -152,7 +180,7 @@ def run(data_dir: Path, now: float, labels: dict | None = None) -> dict:
     c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     c.row_factory = sqlite3.Row
     trips_all = [dict(r) for r in c.execute(
-        "SELECT strategy, inst, entry_ts, exit_ts, net_ret, note FROM round_trips "
+        "SELECT strategy, inst, entry_ts, exit_ts, net_ret, note, qty, entry_px FROM round_trips "
         "WHERE status='closed' AND net_ret IS NOT NULL ORDER BY exit_ts")]
     big_losses: list[dict] = []
     weak: list[dict] = []
@@ -168,7 +196,16 @@ def run(data_dir: Path, now: float, labels: dict | None = None) -> dict:
         eq = c.execute("SELECT (SELECT equity FROM equity WHERE strategy=? ORDER BY ts LIMIT 1), "
                        "(SELECT equity FROM equity WHERE strategy=? ORDER BY ts DESC LIMIT 1)", (s, s)).fetchone()
         row["account"] = (eq[1] / eq[0] - 1) if eq and eq[0] and eq[1] else None
+        row.update(open_positions(c, s, trips, eq[1] if eq else None))
         tables["strategies"][s] = row
+        # 5. pérdida abierta (29-12): desde que las micro aparcan, una posición puede ir muy en contra sin cerrarse
+        if row.get("open_usd") is not None and row.get("start") and row["open_usd"] <= OPEN_LOSS * row["start"]:
+            findings.append(_f("pérdida abierta", "alta" if s.startswith("market_maker") else "media", s,
+                               f"{lab(s)}: {row['open_n']} posición(es) abierta(s) ({', '.join(row['open_insts'])}) van "
+                               f"{row['open_usd']:+.2f} $ ({row['open_usd'] / row['start']:+.1%} de la cuenta)"
+                               + (f", {row['open_ret']:+.1%} sobre lo invertido" if row.get("open_ret") is not None else "")
+                               + "; las ganadoras de la tabla solo cuentan lo cerrado", row["open_n"], "indicio",
+                               insts=row["open_insts"]))
         # 4. pérdidas grandes del día (se agrupan después: varias versiones caen en la misma a la vez)
         for r in day:
             if r["net_ret"] < BIG_LOSS:
@@ -398,16 +435,19 @@ def to_markdown(rep: dict, labels: dict | None = None) -> str:
     for f in rep["findings"]:
         extra = f" · {f['n']} casos · {f['level']}" if f.get("n") and f.get("level") else ""
         lines.append(f"- **{f['importance']}** · {f['kind']}: {f['text']}{extra}")
-    lines += ["", "## Estrategias", "", "| Estrategia | Cuenta | Operaciones | Media por operación | Ganadoras | 24 h | Media 24 h |",
-              "|---|---|---|---|---|---|---|"]
+    lines += ["", "## Estrategias", "", "| Estrategia | Cuenta | Operaciones | Media por operación | Ganadoras (cerradas) | Abierto ahora | 24 h | Media 24 h |",
+              "|---|---|---|---|---|---|---|---|"]
     rows = sorted(rep["tables"].get("strategies", {}).items(), key=lambda x: -(x[1]["account"] if x[1].get("account") is not None else x[1]["mean"]))
     for s, r in rows:
         acc = f"{r['account']:+.2%}" if r.get("account") is not None else "—"
         m24 = f"{r['sum_24h'] / r['n_24h']:+.3%}" if r["n_24h"] else "—"
+        op = (f"{r['open_n']} · {r['open_usd']:+.2f} $" if r.get("open_n") and r.get("open_usd") is not None
+              else ("nada" if r.get("open_n") == 0 else "—"))
         lines.append(f"| {labels.get(s, s)} | {acc} | {r['n']} | {r['mean']:+.3%} | "
-                     f"{r['wins'] / r['n']:.0%} | {r['n_24h']} | {m24} |")
+                     f"{r['wins'] / r['n']:.0%} | {op} | {r['n_24h']} | {m24} |")
     lines += ["", "Cuenta = cambio del capital de papel desde que arrancó. Media por operación = rendimiento medio de cada "
-                  "operación sobre lo que se puso en ella (en microtransacciones, unos 30 $ de 100)."]
+                  "operación sobre lo que se puso en ella (en microtransacciones, unos 30 $ de 100). Ganadoras solo cuenta lo cerrado: "
+                  "una posición aparcada en contra aparece en «Abierto ahora» (cuántas y cuánto van)."]
     adv = rep["tables"].get("adverse_selection")
     if adv:
         lines += ["", f"Selección adversa (microtransacciones, 24 h): {adv['n']} ejecuciones · precio a los "

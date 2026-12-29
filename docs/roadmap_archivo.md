@@ -408,3 +408,8 @@ Decidida por el usuario el 29-12 («Cierra la v10 Europe»): archivada.
   De lo perdido (−20,1 % en 1.834 operaciones), unas tres cuartas partes son HOME (−9,0 $) y BTW (−6,2 $). **Decide el usuario:** (1) si se adelanta y se
   cierra la revisión del 17-01 (calendario, `reviews.py` e idea `mm-v10-xperps`); (2) si otra versión toma el relevo en las X-Perps, porque era la
   única que medía allí. Recomendación: cerrarla y esperar al examen de la v13 (23-01) antes de elegir relevo. No se reanuda.
+
+Hecho el 29-12 (Claude): la tabla del auditor tiene la columna «Abierto ahora» (cuántas posiciones y cuánto van) y una pérdida abierta ≤ −2 % de la cuenta es un hallazgo «pérdida abierta» (alta en las micro, media en las demás).
+
+- **Que el auditor cuente también las pérdidas abiertas (investigador, 29-12; Claude):** la v16 de Hyperliquid sale con el 100 % de aciertos, pero arrastra una compra de INIT con −17,5 %
+  (−5,43 $ de unos 100). Desde que las versiones aparcan, la tabla «Ganadoras» engaña. Cambio en `edge_lab/audit.py`.
