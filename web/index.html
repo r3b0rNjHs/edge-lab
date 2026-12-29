@@ -626,7 +626,22 @@ function splitLine(s) {
   const open = Object.keys(s.positions || {}).length;
   return `<div class="split" title="La rentabilidad es la suma de las dos: lo cerrado ya está ganado o perdido; lo abierto cambia con el precio hasta que se cierre">
     <span>${icon("lock")}cerrado <b class="${cls(s.closed_pnl)}">${sUsd(s.closed_pnl)}</b></span>
-    <span>${icon("radio")}abierto ahora${(s.open_positions || []).length ? " (" + s.open_positions.map(p => short(p.inst)).join(", ") + ")" : ""} <b class="${open ? cls(s.open_pnl) : "muted"}">${open ? sUsd(s.open_pnl) : "nada"}</b></span></div>`;
+    <span>${icon("radio")}abierto ahora${(s.open_positions || []).length ? " (" + s.open_positions.map(p => short(p.inst)).join(", ") + ")" : ""} <b class="${open ? cls(s.open_pnl) : "muted"}">${open ? sUsd(s.open_pnl) : "nada"}</b></span>${parkedSpan(s)}</div>`;
+}
+/* Aparcadas (29-12, §157): posiciones abiertas a ≥ 2 % en contra, esperando a volver (la v16 y sus hijas las aguantan hasta 7 días) */
+const PARK = 0.02;
+function parked(s) { return (s.open_positions || []).filter(p => isNum(p.pnl_pct) && p.pnl_pct <= -PARK); }
+function parkedSpan(s) {
+  const P = parked(s); if (!P.length) return "";
+  const usd = P.reduce((a, p) => a + (p.pnl || 0), 0), worst = Math.min(...P.map(p => p.pnl_pct));
+  return `<span title="Posiciones a ≥ 2 % en contra que la estrategia aguanta esperando a que vuelvan">${icon("anchor")}aparcadas ${P.length} (peor ${fmtPct(worst)}) <b class="${cls(usd)}">${sUsd(usd)}</b></span>`;
+}
+function parkedSummary(S, keys) {
+  const rows = keys.map(k => [k, parked(S[k])]).filter(([, P]) => P.length);
+  if (!rows.length) return `<p class="note">${icon("anchor")} Aparcadas ahora: ninguna posición a ≥ 2 % en contra.</p>`;
+  const n = rows.reduce((a, [, P]) => a + P.length, 0), usd = rows.reduce((a, [, P]) => a + P.reduce((b, p) => b + (p.pnl || 0), 0), 0);
+  const coins = [...new Set(rows.flatMap(([, P]) => P.map(p => short(p.inst))))];
+  return `<p class="note" title="Suma de todas las microtransacciones: si varias aparcan la misma moneda, el riesgo se repite">${icon("anchor")} Aparcadas ahora: <b>${n}</b> posiciones en ${rows.length} estrategias (${esc(coins.join(", "))}), <b class="${cls(usd)}">${sUsd(usd)}</b> abiertos.</p>`;
 }
 /* Microtransacciones: qué parte del capital estuvo operando de media y cuánto rinde esa parte */
 /* Ficha común de fiabilidad (28-12, petición del usuario: «los datos de las estrategias no se ven igual según la estrategia»).
@@ -792,7 +807,9 @@ function viewEstrategias(st, view) {
   const extra = ui.filter === "micro" && cmp ? `<details class="panel" style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:600">${icon("arrow-left-right")} Comparador de versiones (expectativas fijadas el 15/16-12)</summary>
     <p class="note">Cada comparación usa solo las horas en que todas sus versiones estaban en marcha, y se repite en las dos mitades. Revisión el 14-01-2027.</p>
     <pre class="out">${esc(cmp.join("\n"))}</pre></details>` : "";
-  if (ex._h !== extra) { ex.innerHTML = extra; ex._h = extra; }
+  const microKeys = keys.filter(k => meta(k, S[k]).group === "micro");
+  const extra2 = (ui.filter === "micro" ? parkedSummary(S, microKeys) : "") + extra;
+  if (ex._h !== extra2) { ex.innerHTML = extra2; ex._h = extra2; }
   let shown = keys.filter(k => ui.filter === "todas" || meta(k, S[k]).group === ui.filter);
   if (ui.sort === "fiab") {  // petición del usuario (28-12): ver arriba las más fiables
     const t = Object.fromEntries(shown.map(k => [k, relStats(S[k]).t]));

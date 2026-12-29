@@ -334,6 +334,8 @@ deriva nocturna y hora mágica, §96).
 
 - **`seguro-caida-general` (§167; decisión del usuario 29-12: la v23 se queda igual):** volver a mirarlo con más días de caída general (BTC −1 % en 5 min). En la revisión de la v23 (29-01-2027) contar cuántos hay desde el 01-12-2026; con ≥ 10, repetir §167 con la misma regla (`research/mm_golpes/seguro_general.py`) (Claude).
 
+- ~~Número de aparcadas en el panel (§157)~~ hecho el 29-12: cada tarjeta de micro enseña «aparcadas N (peor x %)» y la pestaña Microtransacciones, el total. **Lo primero que enseña:** 12 aparcadas en 11 estrategias, pero solo en 3 monedas (AXIS, BANANA, INIT): todas las versiones comparten el escáner, así que con dinero real el riesgo de una moneda se multiplica. Pendiente: **tope entre estrategias** (cuánto capital puede haber en una misma moneda sumando todas) antes de pasar más de una versión a dinero real (Claude, 29-12).
+
 ## En marcha en el laboratorio (papel, 100 $ ficticios cada una)
 
 | Estrategia | Desde | Revisión (reglas del README) |
