@@ -110,6 +110,8 @@ deriva nocturna y hora mágica, §96).
   v16 en los tramos que haya montados y pasa el verificador, como un solo trabajo de la cola (Claude).
   *29-12, 17:40:* agosto-septiembre a ~265 moneda-días por hora (acabaría hacia el 01-01, dentro de su tope de 72 h). El usuario prefiere
   los tramos enteros a media muestra (29-12): se sigue igual.
+  *29-12, 18:10:* el VPS tiene **4 núcleos** y ya va a carga 5,8 (los dos montajes a 2 núcleos cada uno). Más CPU solo cuando acabe diciembre
+  (20:30): agosto-septiembre pasa a 3 núcleos y 5 moneda-días a la vez («cpu» y «parar» nuevos en la cola). Más que eso pediría un VPS mayor.
 
 ### 1b. Ahora, el investigador
 
