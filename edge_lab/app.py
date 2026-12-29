@@ -33,7 +33,7 @@ from .strategies.breakout import BreakoutStrategy
 from .strategies.grid import GridStrategy
 from .chain import ChainError, UniV3PoolReader
 from .strategies.liquidity import VARIANTS, LiquidityStrategy
-from .strategies.market_maker_v2 import KrakenScanner, MarketMakerV10Kraken, MarketMakerV10Spot, MarketMakerV10XPerp, HLScanner, MarketMakerV12, MarketMakerV13, MarketMakerV14, MarketMakerV15, MarketMakerV16, MarketMakerV17, MarketMakerV18, MarketMakerV19, MarketMakerV20, MarketMakerV21, MarketMakerV22, LowSpreadScanner, MarketMakerV13HL, MarketMakerV16HL, SpotScanner, XPerpScanner, MarketMakerV2, MarketMakerV4, SpreadScanner
+from .strategies.market_maker_v2 import KrakenScanner, MarketMakerV10Kraken, MarketMakerV10Spot, MarketMakerV10XPerp, HLScanner, MarketMakerV12, MarketMakerV13, MarketMakerV14, MarketMakerV15, MarketMakerV16, MarketMakerV17, MarketMakerV18, MarketMakerV19, MarketMakerV20, MarketMakerV21, MarketMakerV22, MarketMakerV23, LowSpreadScanner, MarketMakerV13HL, MarketMakerV16HL, SpotScanner, XPerpScanner, MarketMakerV2, MarketMakerV4, SpreadScanner
 from .strategies.overnight import OvernightStrategy
 from .strategies.rsi2 import Rsi2Strategy
 from .strategies.funding_extreme import FundingExtremeStrategy
@@ -176,6 +176,8 @@ class App:
         self.scanner22 = LowSpreadScanner(self.ledger)  # 10 pb; sigue al escáner principal (v22, 28-12)
         self.mm22 = MarketMakerV22(self.ledger, self.market, self.scanner22, settings.paper_capital,
                                    settings.perp_maker_fee, settings.perp_taker_fee, notify=self.notifier)
+        self.mm23 = MarketMakerV23(self.ledger, self.market, self.scanner, settings.paper_capital,
+                                   settings.perp_maker_fee, settings.perp_taker_fee, notify=self.notifier)
         self.hl_mm_market = MarketState()
         self.hl_mm_rest = hl.HLRest(self.http)
         self.hl_mm_scanner = HLScanner(self.ledger)
@@ -261,7 +263,7 @@ class App:
             settings.paper_capital, notify=self.notifier,
         )
         self.strategies = {"night_hour": self.night, "trend": self.trend, "breakout": self.breakout,
-                           "market_maker_v2": self.mm2, "market_maker_v4": self.mm4, "market_maker_v10_xp": self.mm10xp, "market_maker_v12": self.mm12, "market_maker_v13": self.mm13, "market_maker_v14": self.mm14, "market_maker_v15": self.mm15, "market_maker_v16": self.mm16, "market_maker_v17": self.mm17, "market_maker_v18": self.mm18, "market_maker_v19": self.mm19, "market_maker_v20": self.mm20, "market_maker_v21": self.mm21, "market_maker_v22": self.mm22, "market_maker_v13_hl": self.mm13hl, "market_maker_v16_hl": self.mm16hl, "market_maker_v10_spot": self.mm10spot, "market_maker_v10_kr": self.mm10kr, **{lp.name: lp for lp in self.lps}, "grid": self.grid,
+                           "market_maker_v2": self.mm2, "market_maker_v4": self.mm4, "market_maker_v10_xp": self.mm10xp, "market_maker_v12": self.mm12, "market_maker_v13": self.mm13, "market_maker_v14": self.mm14, "market_maker_v15": self.mm15, "market_maker_v16": self.mm16, "market_maker_v17": self.mm17, "market_maker_v18": self.mm18, "market_maker_v19": self.mm19, "market_maker_v20": self.mm20, "market_maker_v21": self.mm21, "market_maker_v22": self.mm22, "market_maker_v23": self.mm23, "market_maker_v13_hl": self.mm13hl, "market_maker_v16_hl": self.mm16hl, "market_maker_v10_spot": self.mm10spot, "market_maker_v10_kr": self.mm10kr, **{lp.name: lp for lp in self.lps}, "grid": self.grid,
                            "arbitrage": self.arb, "overnight": self.overnight,
                            "world_overnight": self.world, "rsi2": self.rsi2,
                            "asia_overnight": self.asia, "ibs": self.ibs, "ibs_hl": self.ibs_hl,
@@ -269,7 +271,7 @@ class App:
                            "ibs_hl_intc": self.ibs_hl_intc, "ibs_hl_smh": self.ibs_hl_smh, "ibs_hl_soxl": self.ibs_hl_soxl, "ibs_xp_qqq": self.ibs_xp_qqq, "ibs_xp_soxl": self.ibs_xp_soxl, "vix_xp_soxl": self.vix_xp_soxl, "ibs_hl_baba": self.ibs_hl_baba, "vix_hl_soxl": self.vix_hl_soxl, "vix_hl_lite": self.vix_hl_lite, "rev_hl_tsla": self.rev_hl_tsla, **{s.NAME: s for s in self.ibs_kr},
                            "funding_extreme": self.fext, "listing_binance": self.listing,
                            "token_unlocks": self.unlocks}
-        self.ticking = [self.night, self.breakout, self.mm2, self.mm4, self.mm10xp, self.mm12, self.mm13, self.mm14, self.mm15, self.mm16, self.mm17, self.mm18, self.mm19, self.mm20, self.mm21, self.mm22, self.mm13hl, self.mm16hl, self.mm10spot, self.mm10kr, self.grid, self.arb]
+        self.ticking = [self.night, self.breakout, self.mm2, self.mm4, self.mm10xp, self.mm12, self.mm13, self.mm14, self.mm15, self.mm16, self.mm17, self.mm18, self.mm19, self.mm20, self.mm21, self.mm22, self.mm23, self.mm13hl, self.mm16hl, self.mm10spot, self.mm10kr, self.grid, self.arb]
         # genoma (docs/autonomia.md §4): variantes en papel que entran solas; el torneo las juzga cada noche
         self.genome: dict = self.ledger.kv_get("genome.variants", {}) or {}
         self.variants: dict = {}
@@ -602,7 +604,7 @@ class App:
         aunque salgan y entren de la selección, para poder diagnosticar la estrategia con su libro completo."""
         now = time.time()
         seen = self.__dict__.setdefault("_dyn_seen", {})
-        for inst in self.mm2.wanted() | self.mm4.wanted() | self.mm12.wanted() | self.mm13.wanted() | self.mm14.wanted() | self.mm15.wanted() | self.mm16.wanted() | self.mm17.wanted() | self.mm18.wanted() | self.mm19.wanted() | self.mm20.wanted() | self.mm21.wanted() | self.mm22.wanted() | set().union(*(v.wanted() for v in self.variants.values() if hasattr(v, "wanted"))):
+        for inst in self.mm2.wanted() | self.mm4.wanted() | self.mm12.wanted() | self.mm13.wanted() | self.mm14.wanted() | self.mm15.wanted() | self.mm16.wanted() | self.mm17.wanted() | self.mm18.wanted() | self.mm19.wanted() | self.mm20.wanted() | self.mm21.wanted() | self.mm22.wanted() | self.mm23.wanted() | set().union(*(v.wanted() for v in self.variants.values() if hasattr(v, "wanted"))):
             seen[inst] = now
         for inst in [i for i, t in seen.items() if now - t > 86400]:
             del seen[inst]
@@ -1007,7 +1009,7 @@ class App:
         """Microtransacciones tras un reinicio (RESULTS §96): lo que habrían hecho en OKX el cierre y el stop de cada
         posición abierta mientras el laboratorio estaba caído (velas de 1 min). Kraken no: otra API de velas."""
         now = time.time()
-        pairs = [(s, self.rest) for s in (self.mm2, self.mm4, self.mm12, self.mm13, self.mm14, self.mm15, self.mm16, self.mm17, self.mm18, self.mm19, self.mm20, self.mm21, self.mm22)]
+        pairs = [(s, self.rest) for s in (self.mm2, self.mm4, self.mm12, self.mm13, self.mm14, self.mm15, self.mm16, self.mm17, self.mm18, self.mm19, self.mm20, self.mm21, self.mm22, self.mm23)]
         pairs += [(self.mm10xp, self.xp_rest), (self.mm10spot, self.xp_rest)]
         for s, rest in pairs:
             for inst in list(s.inv):

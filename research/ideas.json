@@ -2444,10 +2444,10 @@
    "origen": "Claude, 28-12-2026, de mm-rebote-ganancia (§158): tras una bajada brusca el precio sigue cayendo de media; tras una subida brusca, se desinfla.",
    "idea": "La v16 cerrando lo comprado tras una bajada brusca: si estamos comprados y el precio medio cae ≥ 5 % desde el máximo de los 60 s anteriores, se cierra a mercado 300 s después. Los cortos tras una subida se aguantan como en la v16.",
    "regla": "Fijada el 28-12 antes de simular: una sola variante (5 %, 60 s, 300 s, solo largos). Simulador fijo (fase_b, A0 con MM_LATENCY=0.3 MM_MAX_HOLD=604800 MM_STOP_BP=4000 MM_SIZING=cap) más MM_SHOCK_CUT_LONG=1, en los cuatro tramos contra la misma v16. Juez: research/verificar.py. GANA → v23 en papel; EMPATA → v23 en papel; PIERDE → se apunta con las cuatro preguntas.",
-   "estado": "probada",
+   "estado": "papel",
    "resultado": "28-12 (RESULTS §159): EMPATA en contra de la fiabilidad. +21,02 $ en total, casi todo de LAB el 13-07 (junio-julio pasa de −5,92 $ a +15,88 $); cuesta −0,6 y −1,1 $ en ago-sep y oct-nov; t por días 3,36 → 2,72. Es un seguro: paga mucho en la catástrofe y cuesta poco el resto del tiempo.",
    "donde": "research/mm_replay/mm_replay.py (shock_cut_long) · research/mm_dinamica/fase_b.py (MM_SHOCK_CUT_LONG)",
-   "siguiente": "Decisión del usuario: ¿a papel como seguro? Y probar a abaratarlo cerrando solo los largos que el modelo de §158 ve peor (mm-cortar-largos-modelo)."
+   "siguiente": "En papel como v23 desde el despliegue (decisión del usuario, 29-12). Revisión el 29-01-2027."
   },
   {
    "id": "mm-cortar-largos-modelo",

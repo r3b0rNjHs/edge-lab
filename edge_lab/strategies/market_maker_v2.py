@@ -1144,6 +1144,38 @@ class MarketMakerV22(MarketMakerV16):
     DEFAULT_CFG = replace(MarketMakerV16.DEFAULT_CFG, min_inner_bp=10.0)
 
 
+class MarketMakerV23(MarketMakerV16):
+    """La v16 con un seguro contra los desplomes (idea mm-cortar-largos-sacudon, RESULTS §158-§160).
+
+    Con 4.607 sacudones del mercado, tras una bajada brusca el precio sigue cayendo de media (−5,2 % en 72 h, en los cuatro tramos).
+    Si estamos comprados y el precio medio cae ≥ SHOCK_PCT desde el máximo de los últimos 60 s, se cierra a mercado SHOCK_WAIT
+    segundos después. Los cortos tras una subida se aguantan como en la v16. En el simulador: junio-julio de −5,92 $ a +15,88 $
+    (sale a tiempo de LAB), y cuesta ~1 $ en ago-sep y oct-nov; el verificador da empate en contra de la fiabilidad. A papel por
+    decisión del usuario (29-12). Todo lo demás igual que la v16, que no se toca.
+    """
+
+    name = "market_maker_v23"
+    TITLE = "🔁 Microtransacciones v23"
+    SUBTITLE = "La v16 con seguro: si está comprada y la moneda cae un 5 % en un minuto, cierra a los 5 minutos"
+    SHOCK_PCT = 0.05
+    SHOCK_WAIT = 300.0
+
+    def _manage_inventory(self, inst: str, q, pos: float, orders: dict, now: float) -> None:
+        inv = self.inv.get(inst)
+        if inv is not None and pos > 0:
+            if "shock_t" not in inv:
+                last, xs = self.mids.get(inst, (0, []))
+                mx = max(xs) if xs and now - last <= 5 else 0.0
+                if mx > 0 and q.mid / mx - 1 <= -self.SHOCK_PCT:
+                    inv["shock_t"] = now
+                    self._dirty = True
+                    self._count("seguro.saltos")
+            elif now >= inv["shock_t"] + self.SHOCK_WAIT:
+                self._taker_close(inst, q, now, "sacudon")
+                return
+        super()._manage_inventory(inst, q, pos, orders, now)
+
+
 V13_HL_CFG = MMv2Config(stop_bp=1000.0, max_hold_secs=4 * 3600.0, breakeven_after_secs=1800.0, size_by_active=True,
                         vol_widen_k=2.0, vol_secs=60, min_volume_usd=1e6)
 
