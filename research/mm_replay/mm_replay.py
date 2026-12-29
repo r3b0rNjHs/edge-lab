@@ -58,6 +58,7 @@ class Policy:
     max_inner_bp: float = 1e9  # NUEVO: no cotiza si el spread interior es mayor (libros rotos)
     min_volume_usd: float = 5e6
     max_instruments: int = 3
+    coin_bp: str = ""  # mm-escaner-por-moneda: "both" (10/12/16 pb según sus 7 días) · "relax" (solo baja a 10 pb)
     scan_order: str = "vol"  # mm-escaner-mejor: "vol" (más volumen primero, como en vivo) · "margin" (spread − k·σ primero)
     scan_secs: int = 60
     scan_phase: int = 0  # segundo del minuto en que corre el escáner (en vivo cambia con cada arranque)
@@ -486,7 +487,7 @@ class Sim:
                 vol = e[3][m] if e and 0 <= m < len(e[3]) else 0.0
             else:
                 vol = d.vol24[li]
-            if inner >= p.min_inner_bp and vol >= p.min_volume_usd:
+            if inner >= self._coin_min(inst, self.ds.t0 + i) and vol >= p.min_volume_usd:
                 if p.scan_order == "margin":
                     sg = self._sig[inst][li] if p.vol_widen_k > 0 else 0.0
                     ok.append((-(inner - p.vol_widen_k * (sg if sg == sg else 0.0)), inst))
@@ -504,11 +505,11 @@ class Sim:
         p = self.p
         bid, ask, tick = d.bid[i], d.ask[i], d.tick
         inner = inner_spread_bp(bid, ask, tick)
-        need = p.min_inner_bp
+        need = self._coin_min(inst, now)
         if p.vol_widen_k > 0:
             sg = self._sig[inst][i]
             extra = p.vol_widen_k * (sg if sg == sg else 0.0)
-            need = max(p.min_inner_bp, p.vol_base_bp + extra) if p.vol_base_bp is not None else need + extra
+            need = max(need, p.vol_base_bp + extra) if p.vol_base_bp is not None else need + extra
         ok = (not self.halted and inst in self.selected and tick > 0 and now >= self.cooldown.get(inst, 0)
               and need <= inner <= p.max_inner_bp)
         if ok and p.pause_range > 0:
@@ -822,6 +823,18 @@ class Sim:
         self.realized += s * abs(pos) * (px - inv["entry_px"]) - fee
         self._close_trip(inst, px, now, fee, f"taker-{reason}")
 
+    def _coin_min(self, inst: str, now: float) -> float:
+        """mm-escaner-por-moneda: umbral de spread de la moneda según sus operaciones cerradas de los 7 días anteriores."""
+        p = self.p
+        if not p.coin_bp:
+            return p.min_inner_bp
+        h = [x for x in self.__dict__.get("_coin_hist", {}).get(inst, ()) if now - 7 * 86400 <= x[0] <= now]
+        if p.coin_bp == "both" and any(hold > 6 * 3600 or net < -0.01 for _, hold, net in h):
+            return 16.0
+        if len(h) >= 5 and all(hold <= 3600 and net >= 0 for _, hold, net in h):
+            return 10.0
+        return p.min_inner_bp
+
     def _close_trip(self, inst: str, px: float, ts: float, fee: float, how: str) -> None:
         inv = self.inv.pop(inst)
         self.pos.pop(inst, None)
@@ -838,6 +851,8 @@ class Sim:
             "exit_px": exit_px, "qty": inv["qty"], "notional": notional, "gross_ret": sign * (exit_px / inv["entry_px"] - 1),
             "net_ret": net, "pnl_usd": pnl, "fees": fees, "how": how, "ideal_ret": inv["spread"],
         })
+        if self.p.coin_bp:
+            self.__dict__.setdefault("_coin_hist", {}).setdefault(inst, []).append((ts, ts - inv["entry_ts"], net))
         if net < 0 and self.p.cooldown_secs > 0:
             self.cooldown[inst] = ts + self.p.cooldown_secs
 
