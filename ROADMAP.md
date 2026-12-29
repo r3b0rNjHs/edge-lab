@@ -121,6 +121,8 @@ deriva nocturna y hora mágica, §96).
 - **`funding-acciones-misma` (investigador, §173, 29-12):** la misma acción en Hyperliquid y en las X-Perps de OKX Europe (o Kraken), cobrando la diferencia de funding. Primero, cuánto historial dan. Regla fijada.
 - **`calendario-resultados` (investigador, §106):** ¿pierden más las IBS de acciones sueltas (Intel) con resultados en la ventana? Regla antes.
 
+- **Leer a fondo la documentación de la API de OKX y de OKX Europe (petición del usuario, 29-12):** que algo ya funcione no quiere decir que sea la mejor forma para OKX. Repasar la documentación entera (trading, datos de mercado, cuenta, WebSocket público y privado, límites, comisiones por nivel, X-Perps) buscando lo que cambie cómo hacemos las cosas: canales de datos más rápidos o más completos que los que usamos (p. ej. libro por ticks, operaciones agregadas), tipos de orden (amend, post-only, cancel-all-after, lotes), descuentos por volumen o por ser market maker, límites de peticiones, horas de mantenimiento, datos de historial que no conocemos. Si algo solo se ve con la cuenta del usuario (páginas con sesión, condiciones de su nivel), **pedírselo al usuario** para que lo enseñe (captura o texto). Lo que salga se apunta aquí y en palancas.md (Claude).
+
 ### 2. Esperando datos (sin fecha fija)
 
 - **`funding-soxl-soxs` (investigador, §154, 28-12):** SOXL y SOXS a la vez, cobrando funding; ≥ 60 sesiones desde el 29-12 (finales de marzo de 2027). Regla fijada.

@@ -61,6 +61,10 @@ textos, logs y documentación en español).
   Un id ya usado no se repite: para relanzar, otro id.
 - Estado en `lectura.json` → `agente`. El usuario lo para con `touch ~/agente.off` (o solo el despliegue: `~/agente.nodeploy`).
 
+## Leer la documentación del exchange (petición del usuario, 29-12-2026)
+
+Que algo ya funcione no quiere decir que sea la mejor forma. Antes de construir o dar por bueno algo que hable con un exchange (datos, órdenes, cuenta), leer su documentación oficial buscando una forma mejor (canales, tipos de orden, descuentos, límites). Si algo solo se ve con la cuenta del usuario, pedirle que lo enseñe.
+
 ## Antes de descartar algo (regla del usuario, 18-12-2026)
 
 Descartar mirando solo la estrategia de ese momento deja pasar oportunidades. Antes de dar algo por descartado (un exchange,
