@@ -118,3 +118,5 @@ hallazgos se repiten, así que reutiliza la nota y actualízala.
 - El usuario quiere **resultados y propuestas concretas**, con lo que tiene que hacer él al final.
 
 - **28-12, decisiones del usuario:** fusión automática de los PR del investigador que solo tocan sus archivos (ver INSTRUCCIONES, paso 1); el agente del VPS despliega solo y corre la cola de investigación (CLAUDE.md, «Agente del VPS»); archivar las estrategias terminadas (`docs/ciclo_de_vida.md`).
+
+- **29-12:** el escáner deja pasar 0,31 monedas por pasada (§168): elegir más o en otro orden no cambia nada. Umbral por moneda (10 pb a las que cumplen, §169) empata a favor de la fiabilidad → **v24 en papel**.

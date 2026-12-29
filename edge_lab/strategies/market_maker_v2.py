@@ -273,7 +273,11 @@ class MarketMakerV2:
         sg = self.vol_bp(inst, now)
         if sg is None:
             return "sin-datos-vol"
-        return "spread-vol" if inner_bp < self.cfg.min_inner_bp + k * sg else None
+        return "spread-vol" if inner_bp < self._min_bp(inst, now) + k * sg else None
+
+    def _min_bp(self, inst: str, now: float) -> float:
+        """Spread mínimo por dentro para cotizar en esta moneda (la v24 lo cambia según cómo le fue a cada moneda)."""
+        return self.cfg.min_inner_bp
 
     # --- utilidades ------------------------------------------------------------
     def wanted(self) -> set[str]:
@@ -377,7 +381,7 @@ class MarketMakerV2:
         tick = self._spec(inst)["tick"]
         ok = (not self.halted and not self.paused and inst in self.scanner.selected and tick > 0
               and now >= self.cooldown.get(inst, 0)
-              and inner_spread_bp(q.bid, q.ask, tick) >= self.cfg.min_inner_bp)
+              and inner_spread_bp(q.bid, q.ask, tick) >= self._min_bp(inst, now))
         if not ok:
             orders.clear()
             return
@@ -1203,6 +1207,65 @@ class HLScanner(SpreadScanner):
                 sp["tick"] = hl_tick((t["bid"] + t["ask"]) / 2, sp.get("sz", 0))
         self.last_tickers = tickers
         return self.evaluate(tickers, now)
+
+
+class CoinScanner(LowSpreadScanner):
+    """Escáner de la v24: las de spread ≥ 10 pb del escáner principal, y de ellas solo las que pasan el umbral de su moneda
+    (strategy._min_bp), las 3 de más volumen. No hace ninguna llamada más a OKX."""
+
+    KEY = "market_maker_v24.scanner"
+
+    def __init__(self, ledger: Ledger):
+        super().__init__(ledger)
+        self.strategy = None
+
+    def follow(self, main: SpreadScanner, now: float) -> list[str]:
+        super().follow(main, now)
+        if self.strategy is not None:
+            ok = [r["inst"] for r in self.last if r["inner_bp"] >= self.strategy._min_bp(r["inst"], now)]
+            self.selected = ok[: self.cfg.max_instruments]
+        return self.selected
+
+
+class MarketMakerV24(MarketMakerV16):
+    """La v16 con un umbral de spread propio de cada moneda (idea mm-escaner-por-moneda, RESULTS §169). Una moneda que «cumple»
+    (≥ 5 operaciones cerradas en los 7 días anteriores, ninguna aguantada más de 1 h ni con pérdida) se cotiza desde 10 pb; el resto,
+    desde 12 pb como la v16 (más 2σ de la volatilidad de 60 s en las dos). En el simulador (variante F2) empata a favor de la
+    fiabilidad: +3,26 $ en cuatro tramos, t por días 3,36 → 3,58 y caída máxima −5,12 → −2,75 $."""
+
+    name = "market_maker_v24"
+    TITLE = "🔁 Microtransacciones v24"
+    SUBTITLE = "La v16 con un umbral por moneda: a las que cumplen les basta un spread ≥ 0,10 %"
+    RELAX_BP = 10.0
+    WINDOW = 7 * 86400
+    MIN_TRIPS = 5
+    MAX_HOLD_OK = 3600
+
+    def __init__(self, ledger: Ledger, market, scanner, *a, **kw):
+        super().__init__(ledger, market, scanner, *a, **kw)
+        scanner.strategy = self
+        self.hist: dict[str, list] = {k: [tuple(x) for x in v] for k, v in (ledger.kv_get(f"{self.name}.hist") or {}).items()}
+
+    def _min_bp(self, inst: str, now: float) -> float:
+        h = [x for x in self.hist.get(inst, ()) if now - self.WINDOW <= x[0] <= now]
+        if len(h) >= self.MIN_TRIPS and all(hold <= self.MAX_HOLD_OK and net >= 0 for _, hold, net in h):
+            return self.RELAX_BP
+        return self.cfg.min_inner_bp
+
+    def _close_trip(self, inst: str, px: float, ts: float, fee: float, how: str) -> None:
+        inv = self.inv.get(inst)
+        n0 = self.counters.get("trips", 0)
+        super()._close_trip(inst, px, ts, fee, how)
+        if inv is None or self.counters.get("trips", 0) == n0:
+            return
+        sign = 1 if inv["side"] == "long" else -1
+        rest = max(inv["qty"] - inv.get("x_qty", 0.0), 0.0)
+        exit_px = (inv.get("x_val", 0.0) + rest * px) / inv["qty"]
+        fees = inv["fee"] + inv.get("x_fee", 0.0) + fee
+        net = (sign * inv["qty"] * (exit_px - inv["entry_px"]) - fees) / (inv["qty"] * inv["entry_px"])
+        h = [x for x in self.hist.get(inst, []) if ts - x[0] <= self.WINDOW] + [(ts, ts - inv["entry_ts"], net)]
+        self.hist[inst] = h
+        self.ledger.kv_set(f"{self.name}.hist", self.hist)
 
 
 class MarketMakerV13HL(MarketMakerV13):

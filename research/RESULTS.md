@@ -4891,3 +4891,59 @@ decide nada. Las mismas pocas monedas (AXIS, CRML, XDP, UP…) se repiten porque
 
 **Decisión propuesta:** EM empata pero opera casi igual que la v16 (50 operaciones más en 200 días); en papel no daría información nueva.
 No se pone. Lo que sí se apunta es el filtro por moneda como siguiente idea del escáner.
+
+
+## 169. Un umbral de spread propio de cada moneda (mm-escaner-por-moneda, 29-12-2026) — F2 empata a favor de la fiabilidad → v24 en papel
+
+Sigue a §168 (el cuello de botella es el filtro, igual para todas). Regla fijada antes (el usuario: «haz lo que veas mejor»): cada moneda
+mira SUS operaciones cerradas de los 7 días anteriores. «Cumple» = ≥ 5 operaciones, ninguna aguantada > 1 h ni con pérdida → 10 pb.
+F1 además sube a 16 pb las que dan golpes (alguna > 6 h o con pérdida > 1 %); F2 solo baja. El resto, 12 pb como la v16; más 2σ de 60 s.
+
+```
+Verificador: F1 frente a v16
+1. Capital final: diferencia total -0.84 $; la variante gana en 2 de 4 tramos, y en 6 de 16 fases
+  tramo 1: v16 -5.92 · F1 -2.36 · diferencia +3.56 (fases: +13.4 -1.5 -1.6 +3.9)
+  tramo 2: v16 +17.33 · F1 +12.65 · diferencia -4.68 (fases: -8.9 -2.4 -6.0 -1.5)
+  tramo 3: v16 +21.12 · F1 +22.54 · diferencia +1.43 (fases: +3.7 -1.0 +1.9 +1.2)
+  tramo 4: v16 +0.04 · F1 -1.11 · diferencia -1.15 (fases: -2.3 -0.7 +2.2 -3.8)
+2. Ruido: la diferencia cambia de un tramo a otro ±3.55 $; t de la diferencia por tramos -0.12 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (RLS-USDT-SWAP, -2.02 $): queda +1.85 $ en operaciones cerradas → CAMBIA DE SIGNO
+4. Sin el día que más aporta (2026-09-22, -2.20 $): queda +2.03 $ en operaciones cerradas → CAMBIA DE SIGNO
+5. Operaciones distintas: 1769 solo en v16 (8 con pérdida) y 2118 solo en F1 (11 con pérdida)
+6. Por días: t 3.36 → 3.45 · peor día -2.59 → -2.56 · caída -5.12 → -2.75
+7. Diferencia día a día: 199 días, t -0.04 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA
+Escéptico: la diferencia depende de una sola moneda (RLS-USDT-SWAP); la diferencia depende de un solo día (2026-09-22); la diferencia viene de 19 operaciones con pérdida (los golpes): muy pocas para fiarse; la diferencia no se repite con claridad (t por tramos -0.12, día a día -0.04).
+A papel: sí (los empates van a papel, decisión del usuario, 27-12).
+
+Verificador: F2 frente a v16
+1. Capital final: diferencia total +3.26 $; la variante gana en 2 de 4 tramos, y en 11 de 16 fases
+  tramo 1: v16 -5.92 · F2 -2.10 · diferencia +3.82 (fases: +13.9 -1.2 -1.4 +4.1)
+  tramo 2: v16 +17.33 · F2 +16.84 · diferencia -0.49 (fases: -4.5 +1.1 +0.6 +0.8)
+  tramo 3: v16 +21.12 · F2 +22.83 · diferencia +1.71 (fases: +3.5 +0.5 +1.8 +1.1)
+  tramo 4: v16 +0.04 · F2 -1.74 · diferencia -1.78 (fases: -13.5 +4.7 +4.4 -2.7)
+2. Ruido: la diferencia cambia de un tramo a otro ±2.47 $; t de la diferencia por tramos +0.66 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (RE-USDT-SWAP, +1.41 $): queda +1.46 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-06-18, +1.71 $): queda +1.15 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 829 solo en v16 (8 con pérdida) y 1797 solo en F2 (12 con pérdida)
+6. Por días: t 3.36 → 3.58 · peor día -2.59 → -2.72 · caída -5.12 → -2.75
+7. Diferencia día a día: 199 días, t +0.63 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA (a favor de la fiabilidad)
+Escéptico: la diferencia viene de 20 operaciones con pérdida (los golpes): muy pocas para fiarse; la diferencia no se repite con claridad (t por tramos +0.66, día a día +0.63).
+A papel: sí (los empates van a papel, decisión del usuario, 27-12).
+```
+
+**Antes de contar el resultado:**
+1. **¿Gana, empata o pierde?** F1 empata con la diferencia colgando de una moneda (RLS) y un día: no. **F2 empata a favor de la
+   fiabilidad:** +3,26 $ en total, gana en 11 de 16 fases, t por días 3,36 → 3,58, caída máxima −5,12 → −2,75 $; el peor día empeora un
+   poco (−2,59 → −2,72). Sin la moneda o el día que más aportan sigue a favor. Pero el tramo 4 (diciembre) pierde −1,78 $ y el 2, −0,49 $.
+2. **¿Sentido común?** Sí: exigir menos solo a las monedas que ya demostraron que vuelven rápido es «cada moneda es única». Que F1 (subir
+   el listón a las que dan golpes) salga peor también encaja: una moneda que dio un golpe no tiene por qué dar el siguiente, y el listón
+   alto le quita las operaciones buenas.
+3. **¿Cuántos casos?** ~2.600 operaciones distintas, pero la diferencia de dinero viene de 20 golpes: no se distingue del azar.
+4. **Escéptico:** «es la v22 (10 pb) con un filtro; en papel podría salir como ella». Puede; la v22 lleva pocos días y se comparan juntas.
+5. **¿Qué haría falta?** Más días con la v24 en papel; si se confirma, probar el umbral por moneda también en la v23 (seguro).
+
+**Decisión:** a papel como **v24** (los empates van a papel; este además mejora la caída). Calendario: 29-01-2027.

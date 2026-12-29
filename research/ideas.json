@@ -2607,10 +2607,10 @@
    "origen": "Claude, 29-12-2026, de §168 y del principio «cada moneda es única» (docs/microtransacciones_vision.md): el filtro igual para todas (≥ 12 pb) deja pasar 0,31 monedas por pasada.",
    "idea": "Que el escáner use un umbral de spread propio de cada moneda: según cómo le ha ido a esa moneda en sus operaciones pasadas (más exigente con las que dan golpes, menos con las que cumplen) y según el spread que suele tener.",
    "regla": "Fijada por Claude el 29-12 antes de simular (el usuario: «haz lo que veas mejor»). Umbral de spread de cada moneda según SUS operaciones cerradas de los 7 días anteriores (solo las ya cerradas en ese momento): «cumple» = ≥ 5 operaciones y ninguna aguantada > 1 h ni con pérdida → umbral 10 pb; «da golpes» = alguna aguantada > 6 h o con pérdida > 1 % → 16 pb; si no, 12 pb (como la v16). Se suma el 2σ de 60 s como siempre, y vale en el escáner y al cotizar. Dos variantes: F1 = las dos reglas; F2 = solo bajar a 10 pb a las que cumplen. Sobre la v16 (fase_b A0, MM_LATENCY=0.3 MM_MAX_HOLD=604800 MM_STOP_BP=4000 MM_SIZING=cap), cuatro tramos, juez research/verificar.py frente a la v16. GANA o EMPATA sin empeorar la fiabilidad (t por días, caída) → a papel (preguntando al usuario); si las dos, la de mejor t por días. Límite: cada tramo empieza sin historia.",
-   "estado": "probando",
-   "resultado": "",
-   "siguiente": "Por hacer (Claude, 29-12): simular.",
-   "donde": "research/mm_replay/mm_replay.py (coin_bp) · research/mm_dinamica/fase_b.py (MM_COIN_BP)"
+   "estado": "papel",
+   "resultado": "29-12 (RESULTS §169): F1 empata (−0,84 $, depende de una moneda y un día). F2 empata a favor de la fiabilidad: +3,26 $, 11 de 16 fases, t por días 3,36 → 3,58, caída −5,12 → −2,75 $ (diciembre −1,78 $). En papel como market_maker_v24 desde el 29-12.",
+   "siguiente": "Revisión el 29-01-2027 (Claude): comparar la v24 con la v16 y la v22 en los mismos días.",
+   "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV24, CoinScanner) · research/mm_replay/mm_replay.py (coin_bp)"
   }
  ]
 }

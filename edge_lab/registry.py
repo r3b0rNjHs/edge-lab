@@ -64,6 +64,7 @@ CREATED: dict[str, tuple[str, str]] = {
     "market_maker_v14": ("2026-12-26 12:00", "la v13 aguantando hasta 24 h con stop al 20 % (idea mm-esperar-empate, RESULTS §115-§121; decisión del usuario)"),
     "market_maker_v15": ("2026-12-27 00:00", "la v14 con tope de 1/3 del capital por moneda (idea mm-tope-tamano, RESULTS §133-§134; decisión del usuario)"),
     "market_maker_v20": ("2026-12-28 05:00", "la v16 con las dos puertas a la vez (desplomes de la v18 y VPIN rápido de la v19; manda el mayor peligro); RESULTS §151, empate a favor de la fiabilidad; empieza al desplegar"),
+    "market_maker_v24": ("2026-12-29 18:00", "la v16 con umbral por moneda: ≥ 5 operaciones en 7 días sin pérdida ni > 1 h → 10 pb; el resto 12 pb (idea mm-escaner-por-moneda, RESULTS §169: empate a favor de la fiabilidad); empieza al desplegar"),
     "market_maker_v23": ("2026-12-29 12:00", "la v16 con seguro: comprada y −5 % en 60 s → cierre a los 300 s (idea mm-cortar-largos-sacudon, RESULTS §159-§160: empate); empieza al desplegar"),
     "market_maker_v22": ("2026-12-28 21:00", "la v16 con spread ≥ 10 pb y su propio escáner (idea mm-v16-spread-10, RESULTS §155: empate en el simulador); empieza al desplegar"),
     "market_maker_v21": ("2026-12-28 05:00", "la v18 con la puerta de desplomes el doble de exigente (bloquea con peligro ≥ 2); RESULTS §151, gana a la v18 en el simulador; empieza al desplegar"),
