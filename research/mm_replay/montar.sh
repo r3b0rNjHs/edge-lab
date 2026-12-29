@@ -54,15 +54,16 @@ fi
 [ -s "$DEST/jobs.txt" ] || { log "ERROR: la preparación no dejó jobs.txt (¿falta numpy en $PY?): paro aquí"; [ -n "$OUT" ] && cp "$DEST/montar.log" "$OUT/"; exit 1; }
 cp "$SPECS" "$DEST/specs.json"
 # (3) operaciones y libro por moneda-día (lo hecho deja su .npz y no se repite)
+find "$DEST/data" -name "*.tmp.npz" -delete  # restos de un montaje cortado a medias (29-12)
 log "moneda-días: $(wc -l < "$DEST/jobs.txt")"
 export PY HERE
-( while sleep 600; do log "avance: $(find "$DEST/data" -name '*.npz' | wc -l) de $(wc -l < "$DEST/jobs.txt") moneda-días · $(du -sh "$DEST/data" | cut -f1)"; done ) &
+( while sleep 600; do log "avance: $(find "$DEST/data" -name '*.npz' ! -name '*.tmp.npz' | wc -l) de $(wc -l < "$DEST/jobs.txt") moneda-días · $(du -sh "$DEST/data" | cut -f1)"; done ) &
 AVANCE=$!
 log "a la vez: $P"
 xargs -P "$P" -n 3 sh -c '[ -s "$DEST/data/$1/$0.npz" ] && exit 0; "$PY" "$HERE/hist_day.py" "$DEST/data" "$DEST/tmp" "$0" "$1" "$2" 8 >> "$DEST/log.jsonl" 2>> "$DEST/err.log"' < "$DEST/jobs.txt"
 kill "$AVANCE" 2>/dev/null || true
 # (4) limpieza
-hechos=$(find "$DEST/data" -name '*.npz' | wc -l)
+hechos=$(find "$DEST/data" -name '*.npz' ! -name '*.tmp.npz' | wc -l)
 log "hechos: $hechos de $(wc -l < "$DEST/jobs.txt") · $(du -sh "$DEST/data" | cut -f1)"
 [ "$hechos" -ge "$(( $(wc -l < "$DEST/jobs.txt") * 95 / 100 ))" ] && rm -rf "$CAND" "$DEST/tmp" && log "velas crudas borradas"
 if [ -n "$OUT" ]; then
