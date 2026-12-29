@@ -4443,3 +4443,41 @@ aguantado CP (ya a −32 % a los 5 minutos) y eso cuesta −0,71 $ (falla).
    defecto (KII, SECZ): es lo que de verdad cuesta.
 
 **Decisión:** el seguro entero (§159) es igual de bueno y más sencillo. Va al usuario con las cifras: ¿a papel como v23?
+
+
+## 161. ¿Ayuda el interés abierto (OI) de Binance a prever qué pasa tras un sacudón? (mm-oi-sacudon, 29-12-2026) — no pasa
+
+Regla fijada antes de bajar los datos: los mismos 4.607 sacudones y el mismo modelo de §158, con y sin cuatro variables del OI de Binance
+(`research/mm_golpes/oi.py`: cambio del OI en la hora antes, cambio entre antes del sacudón y la decisión, ratio de los takers y ratio de
+los grandes traders; solo filas publicadas antes de decidir). Pasa si mejora la diferencia entre el 20 % con más nota y el 20 % con menos
+en ≥ 3 de 4 tramos y en la media. Hay datos de Binance para el 84-87 % de los sacudones (3.938 archivos diarios).
+
+```
+jj: 1099 sacudones · con datos de Binance 922 (84 %) · oi_post mediana -0.31 %
+sep: 1449 sacudones · con datos de Binance 1243 (86 %) · oi_post mediana -0.35 %
+on: 1208 sacudones · con datos de Binance 1033 (86 %) · oi_post mediana -0.03 %
+dic: 851 sacudones · con datos de Binance 737 (87 %) · oi_post mediana -0.16 %
+jj: diferencia r72 (20 % alto − 20 % bajo) sin OI +32.69 pt · con OI +29.34 pt
+sep: diferencia r72 (20 % alto − 20 % bajo) sin OI +15.68 pt · con OI +16.50 pt
+on: diferencia r72 (20 % alto − 20 % bajo) sin OI +18.23 pt · con OI +13.71 pt
+dic: diferencia r72 (20 % alto − 20 % bajo) sin OI +11.65 pt · con OI +12.93 pt
+media: sin OI +19.56 pt · con OI +18.12 pt
+VEREDICTO: NO PASA (mejora en 2 de 4 tramos)
+  OI baja en el sacudón (oi_post ≤ −2 %), bajadas: 390 casos · r72 por tramo -11.6 / +3.8 / -10.0 / -6.6
+  OI baja en el sacudón (oi_post ≤ −2 %), subidas: 244 casos · r72 por tramo +16.6 / -2.2 / +20.5 / +7.8
+  OI sube en el sacudón (oi_post ≥ +2 %), bajadas: 233 casos · r72 por tramo -7.8 / -7.1 / -13.5 / -6.8
+  OI sube en el sacudón (oi_post ≥ +2 %), subidas: 310 casos · r72 por tramo +11.3 / -1.9 / -4.6 / +3.0
+```
+
+**Antes de contar el resultado:**
+1. **¿Gana, empata o pierde?** Empata o pierde: mejora en 2 de 4 tramos y la media baja (+19,56 → +18,12 puntos). El modelo ya sabe casi
+   todo lo que dice el OI (con el volumen, la tendencia y el mercado).
+2. **¿Sentido común?** Las reglas sencillas sí van en el sentido de la literatura: **una bajada brusca con el OI subiendo (posiciones
+   nuevas en corto) sigue cayendo en los cuatro tramos** (−7,8 / −7,1 / −13,5 / −6,8 %, 233 casos), más que la media de las bajadas
+   (−5,2 %). Una subida con el OI cayendo (cortos liquidados) se desinfla en 3 de 4. Pero esto se ha visto después de mirar: es una
+   hipótesis, no un resultado.
+3. **¿Cuántos casos?** 233 y 244: suficientes para la hipótesis, no para dar por bueno un filtro mirado a posteriori.
+4. **Escéptico:** «con 8 cortes mirados a la vez, que uno salga 4 de 4 es fácil». Cierto: por eso se apunta como hipótesis.
+5. **¿Qué haría falta?** Comprobarla con datos nuevos (el tramo de enero, con la regla ya fijada: bajada con oi_post ≥ +2 % → r72 < 0 en
+   enero). Y para el seguro de la v23: saltaría menos veces si solo saltara con el OI subiendo, pero con ~10 casos en 200 días no se
+   puede probar; queda para cuando haya más. El OI en vivo lo tendría la grabadora (tarea apuntada).

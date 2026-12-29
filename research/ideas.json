@@ -2472,6 +2472,18 @@
    "resultado": "",
    "donde": "research/mm_replay/mm_replay.py (decay_*) · research/mm_dinamica/fase_b.py (MM_DECAY)",
    "siguiente": "Por hacer (Claude, noche del 29-12)."
+  },
+  {
+   "id": "mm-oi-sacudon",
+   "fecha": "2026-12-29",
+   "familia": "microtransacciones",
+   "origen": "Claude, 29-12-2026, de docs/direccion_aparcadas.md: Binance publica el interés abierto (OI) y el flujo de los takers cada 5 min con años de historia; la literatura dice que un sacudón con OI que cae (liquidaciones) tiende a volver y con OI que sube (posiciones nuevas) tiende a seguir.",
+   "idea": "Añadir al modelo de §158 (lo que gana quien aguanta 72 h tras un sacudón) variables del OI de Binance: cambio del OI en la hora antes, cambio entre antes del sacudón y la decisión (τ), ratio comprador/vendedor de los takers y ratio de largos/cortos de los grandes traders, solo con filas publicadas ≤ τ.",
+   "regla": "Fijada el 29-12 antes de bajar los datos: mismos episodios, mismo modelo y misma validación que mm-rebote-ganancia (cada tramo con el modelo entrenado en los otros tres). PASA si con el OI la diferencia r72 entre el 20 % con más nota y el 20 % con menos es mayor que sin el OI en ≥ 3 de 4 tramos y en la media de los cuatro. Si pasa: probarlo en el simulador (cerrar los largos que el modelo ve peor, como mm-cortar-largos-modelo).",
+   "estado": "probada",
+   "resultado": "29-12 (RESULTS §161): NO PASA (mejora en 2 de 4 tramos; media +19,56 → +18,12 pt). Hipótesis vista a posteriori: bajada brusca con OI subiendo (≥ +2 %) sigue cayendo en los 4 tramos (−7 a −13 %, 233 casos).",
+   "donde": "research/mm_golpes/oi.py",
+   "siguiente": "Comprobar la hipótesis con el tramo de enero (regla fijada: bajadas con oi_post ≥ +2 % → r72 medio < 0). Grabar el OI de OKX/Binance en vivo para el seguro de la v23."
   }
  ]
 }
