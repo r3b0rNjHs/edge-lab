@@ -4947,3 +4947,48 @@ A papel: sí (los empates van a papel, decisión del usuario, 27-12).
 5. **¿Qué haría falta?** Más días con la v24 en papel; si se confirma, probar el umbral por moneda también en la v23 (seguro).
 
 **Decisión:** a papel como **v24** (los empates van a papel; este además mejora la caída). Calendario: 29-01-2027.
+
+
+## 170. H4 de las noticias con el historial: retirada de Binance → cae en la hora siguiente (news-h4-historia, 29-12-2026) — pasa por monedas, no por avisos
+
+Regla de `news_study.py` (16-12) adaptada al historial y fijada antes de calcular (`ideas.json`). Avisos de retirada de Binance desde 2022 (contado y
+perpetuos, con su hora exacta) y precio del perpetuo de **Bybit** (como §146). Corto desde la primera operación a ≥ 2 min del aviso, 60 min, 0,10 %.
+Cada moneda es un caso. `python research/news_h4_historia.py`.
+
+```
+Avisos de retirada: 270 monedas (89 avisos) · con precio en Bybit: 117 (60 avisos)
+Mitades por fecha: hasta 26-06-2025 58 casos · desde entonces 59 casos
+REGLA (entrada a 2 min, corto 60 min, 0,10 %):
+  1.ª mitad  n= 58 media +1.47% · t +0.55 · mediana +0.64% · aciertos 55% · peor -125.1%
+  2.ª mitad  n= 59 media +5.09% · t +3.08 · mediana +3.98% · aciertos 66% · peor -27.5%
+  todo       n=117 media +3.29% · t +2.11 · mediana +2.22% · aciertos 61% · peor -125.1%
+  → PASA (≥ 20 casos en la 2.ª mitad, media > 0 con t ≥ 2.0, y > 0 en la 1.ª)
+Informativo (no decide):
+  por aviso: 60 avisos, media +1.75%, t +0.70
+  entrada a 1 min: media +3.80% · t +2.21 · mediana +2.37%
+  entrada a 5 min: media +2.20% · t +1.48 · mediana +0.23%
+  sin la mejor (PROS +46.3%): media +2.92% · t +1.91
+  movimiento ya hecho al entrar (aviso → 2 min): mediana -6.0%
+  contado: n=56 media +1.66% t +0.56
+  perpetuo: n=61 media +4.79% t +3.80
+Por aviso y mitad:  1.ª: 27 avisos −2,63 % (t −0,53) · 2.ª: 33 avisos +5,34 % (t +2,77)
+  2.ª mitad, perpetuos: 20 avisos +8,84 % (t +3,72) · contado: 13 avisos −0,06 %
+```
+
+**Antes de contar el resultado:**
+1. **¿Gana, empata o pierde?** La regla, tal como se fijó (por monedas), **pasa**. Pero las monedas de un mismo aviso se mueven juntas (de 1 a 7 por
+   aviso), y **por avisos la 1.ª mitad es negativa** (−2,63 %): no se repite en las dos mitades. Lo que sí se sostiene es una parte: **la retirada de
+   perpetuos en 2025-2026** (20 avisos, +8,84 %, t 3,72), la misma que en §146 salía en la 2.ª mitad (+13,65 % hasta el cierre). El contado, nada.
+   Veredicto: **indicio**, no prueba.
+2. **¿Sentido común?** Sí: cuando Binance cierra un perpetuo, los que tienen largos allí tienen que salir a la fuerza (solo se puede reducir) y el
+   precio se hunde unos minutos. Que la ventaja se esfume entre el minuto 2 y el 5 (de +5 % a +2 %, mediana de +2,4 % a +0,2 %) también encaja: es la
+   cola de la caída, y llega primero quien lee antes.
+3. **¿Cuántos casos?** 20 avisos de perpetuos en la mitad buena: menos de 30.
+4. **Escéptico:** «el precio es el último de cada segundo en Bybit, sin spread, en monedas que se están desplomando: entrar en corto a los 2 minutos
+   con ese libro cuesta bastante más de 0,10 %». Sin respuesta con estos datos.
+5. **¿Qué haría falta?** Leer el aviso en segundos, no en 2 min (el lector de Binance sondea cada 2 min), y una moneda que se pueda vender en corto
+   donde operamos: según §146 solo 5 de 55 perpetuos retirados estaban en OKX y 9 en Hyperliquid. El medidor de noticias del laboratorio lo mide
+   hacia delante en OKX (revisión del 15-01).
+
+**Decisión propuesta (para el usuario):** no se monta nada aún. Se apunta `retirada-perpetuo-1h` para fijar su regla en vivo (solo retiradas de
+perpetuos de Binance, corto en OKX o Hyperliquid si la moneda está, entrada al verlo) y que el sondeo de anuncios de Binance pase de 2 min a ~15 s.

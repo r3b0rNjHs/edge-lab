@@ -94,6 +94,9 @@ deriva nocturna y hora mágica, §96).
 
 ### 0. Decide el usuario
 
+- **Retirada de perpetuos de Binance (§170, Claude 29-12):** la H4 con el historial pasa por monedas pero no por avisos; lo que se sostiene es
+  la retirada de perpetuos (20 avisos en 2025-2026, +8,84 % en 1 h, t 3,72). ¿Se fija `retirada-perpetuo-1h` en vivo (corto en OKX o Hyperliquid)
+  y se acelera el sondeo de anuncios de Binance de 2 min a ~15 s?
 - **Hacia marzo de 2027: la copia de la grabadora en GitHub pasará de ~5 GB** (~2 GB al mes). Decidir antes: guardar solo los últimos
   N meses en la copia o mover lo viejo a otro sitio (de A4).
 
@@ -113,8 +116,6 @@ deriva nocturna y hora mágica, §96).
   (`leadlag.py`, monedas fijas + las de las micro que tiene Binance): **falta desplegar (usuario)**; sus archivos no van a la copia, así
   que en unos días habrá que subirlos como los de la grabadora.
   *29-12:* la grabadora Binance-OKX ya está desplegada (27-12) y graba. ~~Falta solo subir sus archivos a la copia~~ hecho el 29-12: `deploy/agente.sh` (paso leadlag_step) copia cada día cerrado a edge-lab-backup, `externos/leadlag/`, desde la 01:00 UTC. (Cambio solo del agente: no reinicia el bot.)
-- **Hipótesis H4 de las noticias (retirada → cae en 1 h) con el historial de Binance (investigador, §146, 27-12):** para la revisión del 15-01 no hace falta
-  esperar casos de Binance: hay avisos desde 2022 con su hora. Ojo: −9 % de mediana ocurre en el primer minuto, así que cuenta desde cuándo se entra.
 - **Microtransacciones y apertura de EE. UU. (vigilante a155, 28-12):** medir si conviene evitar los perpetuos de acciones (USAR y similares) en los primeros
   minutos tras las 14:30 UTC, contando lo que se dejaría de ganar. Regla antes de mirar; es un solo caso (−10,8 % en la v4).
 - **`mm-avellaneda` (Claude, de `docs/mejoras_2026-12.md` punto 5b, apuntada en ideas.json el 29-12):** inclinar las órdenes según el inventario

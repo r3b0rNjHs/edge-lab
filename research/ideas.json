@@ -2636,6 +2636,30 @@
    "resultado": "29-12 (análisis, sin simular): (1) las opciones binarias están prohibidas para clientes minoristas en la UE desde el 02-07-2018 (ESMA, art. 40 MiFIR); (2) Pocket Option (Gembell Ltd) figura con advertencia de la CNMV como entidad no autorizada (IOSCO I-SCAN 8718); (3) «EUR/USD OTC» no es el mercado: es un precio sintético del bróker, que además es la contraparte; (4) con un pago del 80-92 % hay que acertar el 52-56 % solo para empatar, y la dirección a 15 s es casi azar (nuestro §143: ni Binance adelanta a OKX a segundos); (5) quien enseña la app gana una comisión de afiliado (se anuncia hasta un 80 % de lo que el bróker gana con sus referidos), es decir, de lo que pierden.",
    "donde": "—",
    "siguiente": "Las cuatro preguntas (29-12): 1) ¿otra estrategia? no: el problema es el producto (contraparte que fija el precio, pago < 1:1), no la estrategia. 2) ¿dato o señal? no: sus precios OTC no son del mercado. 3) ¿poco o de verdad? de verdad: la esperanza es negativa por construcción. 4) ¿cambia con el tiempo? solo si un bróker regulado en la UE ofreciera algo parecido, y la prohibición lo impide. Nada que apuntar en el ROADMAP."
+  },
+  {
+   "id": "news-h4-historia",
+   "fecha": "2026-12-29",
+   "familia": "sucesos",
+   "origen": "ROADMAP (investigador, §146, 27-12): la H4 de las noticias se puede probar ya con los avisos de Binance desde 2022, sin esperar a los que graba el laboratorio.",
+   "idea": "H4 (fijada el 16-12 en research/news_study.py): tras un anuncio de retirada de Binance, la moneda cae en la hora siguiente. Probarla con el historial.",
+   "regla": "Fijada por Claude el 29-12 antes de calcular nada, la misma de news_study.py adaptada al historial: sucesos = avisos de retirada de Binance desde 2022 (contado y perpetuos, los de research/retiradas_binance.py, con su hora exacta). Precio = perpetuo de Bybit (archivo público), como en §146. Entrada: primera operación desde 2 min después del aviso (lo que tarda el lector en verlo, sondeo de 2 min); corto; salida a los 60 min; coste 0,10 % ida y vuelta. Cada moneda es un caso. Mitades por fecha. Pasa si: ≥ 20 casos en la 2.ª mitad, media neta > 0 con t ≥ 2, y > 0 en la 1.ª mitad. Informativo (no decide): t por aviso, entrada a 1 y 5 min, sin la mejor moneda.",
+   "estado": "probada",
+   "resultado": "29-12 (RESULTS §170): la regla por monedas PASA (2.ª mitad +5,09 %, t 3,08; 1.ª +1,47 %), pero por avisos la 1.ª mitad es −2,63 %: indicio, no prueba. Se sostiene la retirada de perpetuos en 2025-2026 (20 avisos, +8,84 %, t 3,72); el contado no. Muy sensible a la hora de entrada: a 5 min, +2,20 % (t 1,48).",
+   "donde": "research/news_h4_historia.py",
+   "siguiente": "Decide el usuario (29-12): fijar retirada-perpetuo-1h en vivo y acelerar el sondeo de anuncios de Binance."
+  },
+  {
+   "id": "retirada-perpetuo-1h",
+   "fecha": "2026-12-29",
+   "familia": "sucesos",
+   "origen": "Claude, de §170 (y §146, retirada-perpetuo-cierre): lo que se sostiene de la H4 es la retirada de perpetuos de Binance.",
+   "idea": "Cuando Binance anuncia que cierra el perpetuo de una moneda, abrir un corto de 1 h en OKX o Hyperliquid si la moneda está allí, entrando en cuanto se lee el aviso.",
+   "regla": "Sin fijar: fijarla antes de mirar avisos nuevos (desde el día en que se fije). Necesita sondear los anuncios de Binance cada ~15 s en vez de 2 min.",
+   "estado": "pendiente",
+   "resultado": "",
+   "donde": "edge_lab/news.py (lector de anuncios), por hacer",
+   "siguiente": "Decide el usuario (29-12)."
   }
  ]
 }

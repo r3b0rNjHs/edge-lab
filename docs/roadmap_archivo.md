@@ -434,3 +434,8 @@ Hecho el 29-12 (Claude): `lab_view.compare_lines` guarda su resultado 10 min (CO
 - **El comparador de versiones atasca el bucle (de la medición del 29-12, Claude):** tras archivar y congelar, lo que más para el bucle es
   `compare.account` y `compare._trips` (leen la curva y las operaciones enteras: 3 atascos y ~3 s cada uno en 38 min). Guardar su resultado
   y rehacerlo cada 10 min, como las estrategias congeladas.
+
+Hecho el 29-12 (Claude): RESULTS §170.
+
+- **Hipótesis H4 de las noticias (retirada → cae en 1 h) con el historial de Binance (investigador, §146, 27-12):** para la revisión del 15-01 no hace falta
+  esperar casos de Binance: hay avisos desde 2022 con su hora. Ojo: −9 % de mediana ocurre en el primer minuto, así que cuenta desde cuándo se entra.
