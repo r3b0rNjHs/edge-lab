@@ -194,6 +194,8 @@ deriva nocturna y hora mágica, §96).
 
 ### 4. Reglas de riesgo para el dinero real (deciden cuando toque)
 
+- **Frenos iguales en papel y en real (pregunta del usuario, 29-12):** el módulo real tiene frenos que el papel no tiene (pérdida diaria máxima del 5 %, tope por orden, precio a menos del 1 % del índice). Antes de activar dinero real, o se meten los mismos frenos en el papel o se ajustan los del real a la estrategia ganadora, para que el papel mida lo mismo que hará el real. Lo mismo con la escalera: el tamaño del papel tiene que ser el del peldaño.
+- **v16 gemela en X-Perps en papel, pronto (29-12):** desde España la vía regulada es OKX Europe (X-Perps); la v10_xp perdió −20 % en 8 días, pero era la v10. Hace falta saber cuanto antes si la v16 aguanta en ese libro. Propuesta pendiente del sí del usuario.
 - **Módulo de órdenes reales de microtransacciones en OKX Europe:** cuando una versión de micro pase su revisión y la v10_xp lleve días
   midiendo qué órdenes se ejecutan de verdad.
 - Tope de 30 $ por moneda con 100 € (§66). Ningún corto sin stop puede perder más del 10 % de la cuenta si la moneda se multiplica por 8 en una
