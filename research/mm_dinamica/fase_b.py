@@ -380,7 +380,7 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
     if os.environ.get("MM_CAP_FRAC"):  # mm-tope-fino
         pol = replace(pol, cap_frac=float(os.environ["MM_CAP_FRAC"]))
     if os.environ.get("MM_SHOCK_CUT_LONG"):  # mm-cortar-largos-sacudon
-        pol = replace(pol, shock_cut_long=True)
+        pol = replace(pol, shock_cut_long=True, shock_cut_file=os.environ.get("MM_SHOCK_CUT_FILE", ""))
     if os.environ.get("MM_MAX_PARKED"):  # mm-tope-aparcado
         pol = replace(pol, max_parked=int(os.environ["MM_MAX_PARKED"]), parked_bp=float(os.environ.get("MM_PARKED_BP", "200")))
     if os.environ.get("MM_MIN_INNER_BP"):  # mm-v16-spread-10: otro spread mínimo (escáner y al cotizar)

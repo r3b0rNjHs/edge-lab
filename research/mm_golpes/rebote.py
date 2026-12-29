@@ -311,3 +311,31 @@ def gain(*paths):
 
 if __name__ == "__main__" and sys.argv[1] == "gain":
     gain(*sys.argv[2:])
+
+
+def verdicts(out_dir, *paths):
+    """mm-cortar-largos-modelo (regla fijada el 28-12): para cada tramo, qué bajadas cerraría el modelo entrenado con los otros tres."""
+    import lightgbm as lgb
+    D = [np.load(p) for p in paths]; names = [Path(p).stem for p in paths]; feats = list(D[0]["feats"]); di = feats.index("dir")
+    for i, n in enumerate(names):
+        tr = [d for j, d in enumerate(D) if j != i]
+        X = np.concatenate([d["X"] for d in tr]); y = np.clip(np.concatenate([d["r72"] for d in tr]), -0.3, 0.3)
+        k = np.isfinite(y) & (X[:, di] < 0)
+        m = lgb.LGBMRegressor(n_estimators=300, learning_rate=0.03, num_leaves=15, min_child_samples=40, subsample=0.8,
+                              subsample_freq=1, colsample_bytree=0.8, verbose=-1, n_jobs=2).fit(X[k], y[k])
+        thr = float(np.quantile(m.predict(X[k]), 0.4))
+        s = D[i]["X"][:, di] < 0
+        p = m.predict(D[i]["X"][s]); coins = D[i]["coin"][s]; t1 = D[i]["t1"][s]
+        allv, cut = {}, {}
+        for c, t, v in zip(coins, t1, p):
+            allv.setdefault(str(c), []).append(int(t))
+            if v < thr:
+                cut.setdefault(str(c), []).append(int(t))
+        json.dump({"threshold": thr, "all": allv, "cut": cut}, open(Path(out_dir) / f"cortes_{n}.json", "w"))
+        r = D[i]["r72"][s]
+        print(f"{n}: {s.sum()} bajadas · cerraría {sum(len(v) for v in cut.values())} · r72 de las que cierra {100*np.nanmean(r[p < thr]):+.1f} %"
+              f" · de las que aguanta {100*np.nanmean(r[p >= thr]):+.1f} %")
+
+
+if __name__ == "__main__" and sys.argv[1] == "verdicts":
+    verdicts(*sys.argv[2:])

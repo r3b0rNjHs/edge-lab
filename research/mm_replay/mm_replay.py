@@ -46,6 +46,7 @@ class Policy:
     name: str = "v10"
     # escáner (SpreadScanner)
     min_inner_bp: float = 12.0
+    shock_cut_file: str = ""  # mm-cortar-largos-modelo: JSON con los sacudones que el modelo cerraría (los demás se aguantan)
     shock_cut_long: bool = False  # mm-cortar-largos-sacudon: comprado y el precio cae ≥ 5 % en 60 s → cerrar a los 300 s
     max_parked: int = 0  # mm-tope-aparcado: > 0 = no abrir nada nuevo con ≥ max_parked posiciones a ≥ parked_bp en contra
     parked_bp: float = 200.0
@@ -347,6 +348,17 @@ class Sim:
                     self._flow[i] = np.where(b + s > 0, (b - s) / (b + s), 0.0)
 
     # --- cuenta ---------------------------------------------------------------------------------------------------
+    def _shock_keep(self, inst: str, now: float) -> bool:
+        """mm-cortar-largos-modelo: True si el sacudón está entre los episodios y el modelo NO lo cerraría."""
+        if not self.p.shock_cut_file:
+            return False
+        v = self.__dict__.get("_cuts")
+        if v is None:
+            import json as _j
+            v = self._cuts = _j.load(open(self.p.shock_cut_file))
+        near = lambda xs: any(abs(t - now) <= 90 for t in xs)
+        return near(v["all"].get(inst, [])) and not near(v["cut"].get(inst, []))
+
     def _parked(self) -> int:
         """Posiciones abiertas que van ≥ parked_bp en contra (mm-tope-aparcado)."""
         n = 0
@@ -615,7 +627,8 @@ class Sim:
                 mx = np.nanmax((d.bid[lo:i + 1] + d.ask[lo:i + 1]) / 2)
                 if mx > 0 and (bid + ask) / 2 / mx - 1 <= -0.05:
                     inv["shock_t"] = now
-            elif now >= inv["shock_t"] + 300:
+                    inv["shock_keep"] = self._shock_keep(inst, now)
+            elif not inv.get("shock_keep") and now >= inv["shock_t"] + 300:
                 self._taker_close(inst, bid, ask, now, "sacudon")
                 return
         if held > p.max_hold_secs or adverse or self.halted:
