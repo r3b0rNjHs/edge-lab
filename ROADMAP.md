@@ -20,7 +20,6 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 15-01-2027 | 💥 Liquidaciones (método fijado en RESULTS) | `python -m edge_lab liquidations` |
 | 15-01-2027 | 📰 Noticias: ¿algún tipo de noticia anticipa el precio? (H1-H4 fijadas) | `python research/news_study.py` |
 | 15-01-2027 | 🧠 Pieza C: ¿hay ~2.000 operaciones para decidir el modelo de entrada? | `research/mm_features.py y research/mm_book.py` |
-| 17-01-2027 | 🇪🇺 Microtransacciones v10 en OKX Europe: el gemelo en las X-Perps (30 días; regla fijada el 18-12 en ideas.json, mm-v10-xperps) | `python -m edge_lab analizar market_maker_v10_xp` |
 | 18-01-2027 | 🔁 Gemelo de la v10 en el contado de OKX Europe (30 días; regla fijada el 18-12 en ideas.json, mm-v10-spot-eea) | `python -m edge_lab analizar market_maker_v10_spot` |
 | 18-01-2027 | 🔁 Microtransacciones v10 en Kraken: el gemelo en sus perpetuos (30 días; regla fijada el 19-12 en ideas.json, mm-v10-kraken) | `python -m edge_lab analizar market_maker_v10_kr` |
 | 19-01-2027 | 🔁 Microtransacciones v12: la v10 con freno de volatilidad (30 días; regla fijada el 20-12 en ideas.json, mm-v12-freno) | `python -m edge_lab analizar market_maker_v12 · y comparar con la v10` |
@@ -95,10 +94,6 @@ deriva nocturna y hora mágica, §96).
 
 ### 0. Decide el usuario
 
-- **La v10 en OKX Europe se paró por su freno el 27-12 a las 03:34 UTC, a los 8 días (vigilante a146).** No llega a los 30 días que pide su regla.
-  De lo perdido (−20,1 % en 1.834 operaciones), unas tres cuartas partes son HOME (−9,0 $) y BTW (−6,2 $). **Decide el usuario:** (1) si se adelanta y se
-  cierra la revisión del 17-01 (calendario, `reviews.py` e idea `mm-v10-xperps`); (2) si otra versión toma el relevo en las X-Perps, porque era la
-  única que medía allí. Recomendación: cerrarla y esperar al examen de la v13 (23-01) antes de elegir relevo. No se reanuda.
 - **Hacia marzo de 2027: la copia de la grabadora en GitHub pasará de ~5 GB** (~2 GB al mes). Decidir antes: guardar solo los últimos
   N meses en la copia o mover lo viejo a otro sitio (de A4).
 
@@ -189,6 +184,8 @@ deriva nocturna y hora mágica, §96).
   entrar cuando la X-Perp está muy separada del global. Prueba el 17-01 (Claude). *29-12:* ya desplegado y grabando; queda solo la prueba.
 - **19-01, v12:** qué monedas y horas tumbaron la v3 y la v10 (detenidas el 23-12; no se reabren a mano), JELLYJELLY (a094), DGAI (a104) y GPRO (a157, 28-12: corto
   contra una subida de varias horas, abierto quizá justo al soltarse el freno; stop de −10,1 %, unos 0,27 $. Comprobar la hora y medir, con regla antes, si conviene evitarlo).
+- **23-01, relevo en las X-Perps de OKX Europe (decisión del usuario 29-12: la v10_xp archivada):** tras el examen de la v13, proponer
+  qué versión (v13-v24) pasa a medir en las X-Perps; su escáner sigue en marcha (Claude).
 - **23-01, v13 y v13 en Hyperliquid:** funding real con `research/mm_hl_funding.py` (decisión del usuario: no se toca la versión), STRN
   frente a la v12 (a138), repetir `research/mm_euforia.py` (§108), `mm-precio-separado` (a130, regla antes de mirar) y el peso de AKE.
 - **26-01, v14** (en el simulador perdió en diciembre, §132: −5,31 $; para el dinero real tiene que ganar en papel sin un día de frenesí): dar el resultado con y sin la moneda que más gana (§131: en el simulador, AKE fue el 70 % de octubre-noviembre en un

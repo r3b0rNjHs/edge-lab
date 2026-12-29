@@ -120,3 +120,4 @@ hallazgos se repiten, así que reutiliza la nota y actualízala.
 - **28-12, decisiones del usuario:** fusión automática de los PR del investigador que solo tocan sus archivos (ver INSTRUCCIONES, paso 1); el agente del VPS despliega solo y corre la cola de investigación (CLAUDE.md, «Agente del VPS»); archivar las estrategias terminadas (`docs/ciclo_de_vida.md`).
 
 - **29-12:** el escáner deja pasar 0,31 monedas por pasada (§168): elegir más o en otro orden no cambia nada. Umbral por moneda (10 pb a las que cumplen, §169) empata a favor de la fiabilidad → **v24 en papel**.
+- **29-12, decisión del usuario:** la v10 en OKX Europe (v10_xp) se cierra antes de su revisión y se archiva (−20,1 %, parada por su freno el 27-12). Su escáner sigue para la grabadora; el relevo en las X-Perps se decide tras el examen de la v13 (23-01).

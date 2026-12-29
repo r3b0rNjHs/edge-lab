@@ -401,3 +401,10 @@ Entradas hechas, ya en papel o sustituidas (texto completo tal como estaba):
   `edge_lab/portfolio.py`; (c) con el tramo de enero, repetir el tope por **lado** (no abrir más cortos con cortos aparcados).
 - **28-12, política de datos (A4, hecho):** la grabadora se copia sola a edge-lab-backup cada día (agente, desde la 01:00 UTC); en el VPS
   quedan 120 días. El disco libre y lo que ocupa cada cosa salen en `lectura.json → agente.disco_gb`. Ver `docs/ciclo_de_vida.md`, «Datos».
+
+Decidida por el usuario el 29-12 («Cierra la v10 Europe»): archivada.
+
+- **La v10 en OKX Europe se paró por su freno el 27-12 a las 03:34 UTC, a los 8 días (vigilante a146).** No llega a los 30 días que pide su regla.
+  De lo perdido (−20,1 % en 1.834 operaciones), unas tres cuartas partes son HOME (−9,0 $) y BTW (−6,2 $). **Decide el usuario:** (1) si se adelanta y se
+  cierra la revisión del 17-01 (calendario, `reviews.py` e idea `mm-v10-xperps`); (2) si otra versión toma el relevo en las X-Perps, porque era la
+  única que medía allí. Recomendación: cerrarla y esperar al examen de la v13 (23-01) antes de elegir relevo. No se reanuda.

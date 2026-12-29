@@ -695,20 +695,6 @@ class XPerpScanner(SpreadScanner):
         return self.evaluate(out, now)
 
 
-class MarketMakerV10XPerp(MarketMakerV10):
-    """Gemelo en papel de la v10 en las X-Perps de OKX Europe (18-12-2026, idea mm-v10-xperps).
-
-    Misma lógica que la v10; cambia dónde: libros y operaciones reales de las X-Perps (WebSocket de eea.okx.com), su
-    escáner propio (volumen ≥ 0,5 M$/día) y las comisiones de la cuenta estándar de X-Perps (0,02 % maker, 0,05 %
-    taker). Responde a si la ventaja de la v10 existe en la cuenta regulada del usuario. Pedida por el usuario.
-    """
-
-    name = "market_maker_v10_xp"
-    TITLE = "🔁 Microtransacciones v10 en OKX Europe"
-    SUBTITLE = "La v10 en las X-Perps de OKX Europe (MiFID II, CNMV 5024): libros reales, 0,02 % maker · 0,05 % taker"
-    DEFAULT_CFG = XPERP_CFG
-
-
 class MarketMakerV12(MarketMakerV10):
     """Microtransacciones v12 (20-12-2026, idea mm-v12-freno): la v10 con freno de volatilidad.
 

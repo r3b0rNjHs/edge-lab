@@ -30,8 +30,6 @@ REVIEWS: list[tuple[date, str, str]] = [
     (date(2027, 1, 15), "📰 Noticias: ¿algún tipo de noticia anticipa el precio? (H1-H4 fijadas)", "python research/news_study.py"),
     (date(2027, 1, 15), "🧠 Pieza C: ¿hay ~2.000 operaciones para decidir el modelo de entrada?",
      "research/mm_features.py y research/mm_book.py"),
-    (date(2027, 1, 17), "🇪🇺 Microtransacciones v10 en OKX Europe: el gemelo en las X-Perps (30 días; regla fijada el "
-     "18-12 en ideas.json, mm-v10-xperps)", "python -m edge_lab analizar market_maker_v10_xp"),
     (date(2027, 1, 18), "🔁 Gemelo de la v10 en el contado de OKX Europe (30 días; regla fijada el 18-12 en ideas.json, "
      "mm-v10-spot-eea)", "python -m edge_lab analizar market_maker_v10_spot"),
     (date(2027, 1, 18), "🔁 Microtransacciones v10 en Kraken: el gemelo en sus perpetuos (30 días; regla fijada el 19-12 "

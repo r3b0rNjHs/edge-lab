@@ -33,7 +33,7 @@ from .strategies.breakout import BreakoutStrategy
 from .strategies.grid import GridStrategy
 from .chain import ChainError, UniV3PoolReader
 from .strategies.liquidity import VARIANTS, LiquidityStrategy
-from .strategies.market_maker_v2 import KrakenScanner, MarketMakerV10Kraken, MarketMakerV10Spot, MarketMakerV10XPerp, HLScanner, MarketMakerV12, MarketMakerV13, MarketMakerV14, MarketMakerV15, MarketMakerV16, MarketMakerV17, MarketMakerV18, MarketMakerV19, MarketMakerV20, MarketMakerV21, MarketMakerV22, MarketMakerV23, MarketMakerV24, CoinScanner, LowSpreadScanner, MarketMakerV13HL, MarketMakerV16HL, SpotScanner, XPerpScanner, MarketMakerV2, MarketMakerV4, SpreadScanner
+from .strategies.market_maker_v2 import KrakenScanner, MarketMakerV10Kraken, MarketMakerV10Spot, HLScanner, MarketMakerV12, MarketMakerV13, MarketMakerV14, MarketMakerV15, MarketMakerV16, MarketMakerV17, MarketMakerV18, MarketMakerV19, MarketMakerV20, MarketMakerV21, MarketMakerV22, MarketMakerV23, MarketMakerV24, CoinScanner, LowSpreadScanner, MarketMakerV13HL, MarketMakerV16HL, SpotScanner, XPerpScanner, MarketMakerV2, MarketMakerV4, SpreadScanner
 from .strategies.overnight import OvernightStrategy
 from .strategies.rsi2 import Rsi2Strategy
 from .strategies.funding_extreme import FundingExtremeStrategy
@@ -142,10 +142,9 @@ class App:
         self.brain.strategy = self.scanner      # muestras en las monedas que tiene elegidas el escáner
         self.mm4.on_entry = self.brain.on_entry  # y lo que se veía en cada entrada real de la v4
         # v1, v3, v5-v11 y la adaptativa: archivadas el 28-12 (research/archivo/, docs/ciclo_de_vida.md)
-        from .xperps import FEE_MAKER as XP_MAKER, FEE_TAKER as XP_TAKER
+        # la v10 en OKX Europe (v10_xp): archivada el 29-12 (decisión del usuario). Su escáner sigue: la grabadora graba sus X-Perps
+        # y el perpetuo global de cada una (mm-precio-separado)
         self.xp_scanner = XPerpScanner(self.ledger)
-        self.mm10xp = MarketMakerV10XPerp(self.ledger, self.xp_market, self.xp_scanner, settings.paper_capital,
-                                          XP_MAKER, XP_TAKER, notify=self.notifier)
         from .kraken import FEE_MAKER as KR_MAKER, FEE_TAKER as KR_TAKER, KrakenRest
         self.kr_market = MarketState()
         self.kr_rest = KrakenRest(self.http)
@@ -266,7 +265,7 @@ class App:
             settings.paper_capital, notify=self.notifier,
         )
         self.strategies = {"night_hour": self.night, "trend": self.trend, "breakout": self.breakout,
-                           "market_maker_v2": self.mm2, "market_maker_v4": self.mm4, "market_maker_v10_xp": self.mm10xp, "market_maker_v12": self.mm12, "market_maker_v13": self.mm13, "market_maker_v14": self.mm14, "market_maker_v15": self.mm15, "market_maker_v16": self.mm16, "market_maker_v17": self.mm17, "market_maker_v18": self.mm18, "market_maker_v19": self.mm19, "market_maker_v20": self.mm20, "market_maker_v21": self.mm21, "market_maker_v22": self.mm22, "market_maker_v23": self.mm23, "market_maker_v24": self.mm24, "market_maker_v13_hl": self.mm13hl, "market_maker_v16_hl": self.mm16hl, "market_maker_v10_spot": self.mm10spot, "market_maker_v10_kr": self.mm10kr, **{lp.name: lp for lp in self.lps}, "grid": self.grid,
+                           "market_maker_v2": self.mm2, "market_maker_v4": self.mm4, "market_maker_v12": self.mm12, "market_maker_v13": self.mm13, "market_maker_v14": self.mm14, "market_maker_v15": self.mm15, "market_maker_v16": self.mm16, "market_maker_v17": self.mm17, "market_maker_v18": self.mm18, "market_maker_v19": self.mm19, "market_maker_v20": self.mm20, "market_maker_v21": self.mm21, "market_maker_v22": self.mm22, "market_maker_v23": self.mm23, "market_maker_v24": self.mm24, "market_maker_v13_hl": self.mm13hl, "market_maker_v16_hl": self.mm16hl, "market_maker_v10_spot": self.mm10spot, "market_maker_v10_kr": self.mm10kr, **{lp.name: lp for lp in self.lps}, "grid": self.grid,
                            "arbitrage": self.arb, "overnight": self.overnight,
                            "world_overnight": self.world, "rsi2": self.rsi2,
                            "asia_overnight": self.asia, "ibs": self.ibs, "ibs_hl": self.ibs_hl,
@@ -274,7 +273,7 @@ class App:
                            "ibs_hl_intc": self.ibs_hl_intc, "ibs_hl_smh": self.ibs_hl_smh, "ibs_hl_soxl": self.ibs_hl_soxl, "ibs_xp_qqq": self.ibs_xp_qqq, "ibs_xp_soxl": self.ibs_xp_soxl, "vix_xp_soxl": self.vix_xp_soxl, "ibs_hl_baba": self.ibs_hl_baba, "vix_hl_soxl": self.vix_hl_soxl, "vix_hl_lite": self.vix_hl_lite, "rev_hl_tsla": self.rev_hl_tsla, **{s.NAME: s for s in self.ibs_kr},
                            "funding_extreme": self.fext, "listing_binance": self.listing,
                            "token_unlocks": self.unlocks}
-        self.ticking = [self.night, self.breakout, self.mm2, self.mm4, self.mm10xp, self.mm12, self.mm13, self.mm14, self.mm15, self.mm16, self.mm17, self.mm18, self.mm19, self.mm20, self.mm21, self.mm22, self.mm23, self.mm24, self.mm13hl, self.mm16hl, self.mm10spot, self.mm10kr, self.grid, self.arb]
+        self.ticking = [self.night, self.breakout, self.mm2, self.mm4, self.mm12, self.mm13, self.mm14, self.mm15, self.mm16, self.mm17, self.mm18, self.mm19, self.mm20, self.mm21, self.mm22, self.mm23, self.mm24, self.mm13hl, self.mm16hl, self.mm10spot, self.mm10kr, self.grid, self.arb]
         # genoma (docs/autonomia.md §4): variantes en papel que entran solas; el torneo las juzga cada noche
         self.genome: dict = self.ledger.kv_get("genome.variants", {}) or {}
         self.variants: dict = {}
@@ -468,7 +467,7 @@ class App:
 
     def eea_wanted(self) -> set[str]:
         """Lo que se pide al WebSocket de OKX Europe: X-Perps del gemelo y pares de contado del gemelo de contado."""
-        return self.mm10xp.wanted() | self.mm10spot.wanted()
+        return set(self.xp_scanner.selected) | self.mm10spot.wanted()
 
     async def hl_mm_feed_loop(self) -> None:
         """Mejor precio y operaciones de los perpetuos de Hyperliquid que quiere la v13 de Hyperliquid."""
@@ -619,7 +618,7 @@ class App:
             del near[inst]
         # mm-precio-separado (27-12): de cada X-Perp de la v10_xp, también el perpetuo global de la misma moneda, para comparar
         # cada segundo el precio de OKX Europe con el global
-        xp = {i.split("-")[0] + "-USDT-SWAP" for i in self.mm10xp.wanted() if "_XPERP" in i}
+        xp = {i.split("-")[0] + "-USDT-SWAP" for i in self.xp_scanner.selected if "_XPERP" in i}
         return set(seen) | set(near) | xp
 
     async def brake_bars(self) -> None:
@@ -1025,7 +1024,7 @@ class App:
         posición abierta mientras el laboratorio estaba caído (velas de 1 min). Kraken no: otra API de velas."""
         now = time.time()
         pairs = [(s, self.rest) for s in (self.mm2, self.mm4, self.mm12, self.mm13, self.mm14, self.mm15, self.mm16, self.mm17, self.mm18, self.mm19, self.mm20, self.mm21, self.mm22, self.mm23, self.mm24)]
-        pairs += [(self.mm10xp, self.xp_rest), (self.mm10spot, self.xp_rest)]
+        pairs += [(self.mm10spot, self.xp_rest)]
         for s, rest in pairs:
             for inst in list(s.inv):
                 try:

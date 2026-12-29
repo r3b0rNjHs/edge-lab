@@ -372,7 +372,6 @@ const META = {
   listing_binance: { t: "Listados de Binance", i: "bell", g: "cripto", s: "Tras un listado en Binance, corto 4 h en OKX (a la sombra: largo y corto a 15 min, 1 h y 4 h)" },
   market_maker_v2: { t: "Microtransacciones v2", i: "repeat", g: "micro" },
   market_maker_v4: { t: "Microtransacciones v4", i: "repeat", g: "micro" },
-  market_maker_v10_xp: { t: "Microtransacciones v10 en OKX Europe", i: "repeat", g: "micro" },
   market_maker_v12: { t: "Microtransacciones v12", i: "repeat", g: "micro" },
   market_maker_v13: { t: "Microtransacciones v13", i: "repeat", g: "micro" },
   market_maker_v14: { t: "Microtransacciones v14", i: "repeat", g: "micro" },
@@ -561,7 +560,7 @@ const BODY = {
   },
 };
 BODY.asia_overnight = BODY.world_overnight; BODY.ibs_hl = BODY.ibs; BODY.ibs_hl_ewy = BODY.ibs; BODY.ibs_hl_intc = BODY.ibs; BODY.ibs_hl_smh = BODY.ibs; BODY.ibs_hl_soxl = BODY.ibs; BODY.ibs_xp_qqq = BODY.ibs; BODY.ibs_kr_qqq = BODY.ibs; BODY.ibs_sp_soxl = BODY.ibs; BODY.ibs_kr_ewy = BODY.ibs; BODY.ibs_kr_intc = BODY.ibs; BODY.ibs_kr_soxl = BODY.ibs; BODY.vix_kr_soxl = BODY.ibs; BODY.rev_kr_tsla = BODY.ibs; BODY.ibs_xp_soxl = BODY.ibs; BODY.vix_xp_soxl = BODY.ibs; BODY.ibs_hl_baba = BODY.ibs; BODY.vix_hl_soxl = BODY.ibs; BODY.vix_hl_lite = BODY.ibs; BODY.rev_hl_tsla = BODY.ibs;
-BODY.market_maker_v2 = BODY.market_maker; BODY.market_maker_v4 = BODY.market_maker; BODY.market_maker_v10_xp = BODY.market_maker; BODY.market_maker_v12 = BODY.market_maker; BODY.market_maker_v13 = BODY.market_maker; BODY.market_maker_v13_hl = BODY.market_maker; BODY.market_maker_v16_hl = BODY.market_maker; BODY.market_maker_v10_kr = BODY.market_maker; BODY.market_maker_v10_spot = BODY.market_maker; BODY.lp_wide = BODY.lp; BODY.lp_hedged = BODY.lp;
+BODY.market_maker_v2 = BODY.market_maker; BODY.market_maker_v4 = BODY.market_maker; BODY.market_maker_v12 = BODY.market_maker; BODY.market_maker_v13 = BODY.market_maker; BODY.market_maker_v13_hl = BODY.market_maker; BODY.market_maker_v16_hl = BODY.market_maker; BODY.market_maker_v10_kr = BODY.market_maker; BODY.market_maker_v10_spot = BODY.market_maker; BODY.lp_wide = BODY.lp; BODY.lp_hedged = BODY.lp;
 const body = (k, s) => (BODY[k] || (k.startsWith("lp_") ? BODY.lp : x => criteria(x.criteria)))(s);
 
 /* ---------- gráficos (TradingView Lightweight Charts) ---------- */
