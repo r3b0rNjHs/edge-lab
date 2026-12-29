@@ -229,7 +229,8 @@ tiene, eso sí es código: va en un PR.
      pocos casos que explican la diferencia…). Si no ves ninguno, dilo.
    - Lo que propongo y qué tiene que hacer el usuario (aprobar el PR, ejecutar un comando en el VPS, decidir algo).
    - Pendiente para mañana (y apuntado en la lista única del ROADMAP).
-2. Commit y push de la rama de tu tanda (`investigador/AAAA-MM-DD` o `investigador/AAAA-MM-DD-tarde`), y abre un **PR en borrador** contra `main` con el diario como
+2. **Antes de cada push, `python -m pytest -q` en verde** (también si solo tocas `research/ideas.json`: un test exige `resultado` en
+   cada idea probada; el 29-12 un push sin él hizo fallar el CI y llegó un aviso al usuario). Commit y push de la rama de tu tanda (`investigador/AAAA-MM-DD` o `investigador/AAAA-MM-DD-tarde`), y abre un **PR en borrador** contra `main` con el diario como
    descripción. Si no hay nada que proponer, el PR lleva solo el diario y el registro.
 3. Termina la sesión con un mensaje de 3 líneas: es el aviso que recibe el usuario.
 
