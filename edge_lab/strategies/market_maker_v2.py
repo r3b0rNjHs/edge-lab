@@ -183,6 +183,13 @@ class MarketMakerV2:
     TITLE = "🔁 Microtransacciones v2"
     SUBTITLE = "Solo donde el spread deja ≥ 0,12 % · un tick por delante de la cola · cierre fijo con beneficio"
     DEFAULT_CFG = MMv2Config()
+    # Latencia de las órdenes (29-12-2026, decisión del usuario: «lo que den los datos reales»). Medido desde el VPS con
+    # research/okx_latencia.py en OKX Europe: confirmar una orden o una cancelación tarda 171/166 ms de mediana y ~200-220 ms
+    # en el p90 (ida y vuelta), así que la ida hasta el motor es ~85 ms de mediana y ~110 ms en el p90. Se usa el p90.
+    # Una orden nueva solo vale desde ahora + ORDER_LATENCY, y una orden de entrada retirada o movida sigue pudiendo
+    # llenarse hasta ahora + ORDER_LATENCY (la cancelación aún no ha llegado). El retraso del precio (~85-100 ms) ya está
+    # en el papel, que recibe los datos reales con su retraso real.
+    ORDER_LATENCY = 0.11
 
     def __init__(self, ledger: Ledger, state: MarketState, scanner: SpreadScanner, capital: float,
                  maker_fee: float, taker_fee: float, cfg: MMv2Config | None = None,
@@ -199,6 +206,7 @@ class MarketMakerV2:
         self.account.allow_short = True
         self.funding = FundingSettler(ledger, state, self.account, self.name)
         self.orders: dict[str, dict[str, MMOrder]] = {}
+        self._ghosts: dict[str, list[tuple[MMOrder, float]]] = {}  # órdenes de entrada retiradas cuya cancelación aún viaja
         self.inv: dict = ledger.kv_get(f"{self.name}.inv", {}) or {}
         self.counters: dict = ledger.kv_get(f"{self.name}.counters", {}) or {}
         self.cooldown: dict[str, float] = {}
@@ -360,6 +368,7 @@ class MarketMakerV2:
             if self._dirty:
                 self._save()
             return
+        before = {i: dict(o) for i, o in self.orders.items()} if self.ORDER_LATENCY > 0 else None
         for inst in sorted(self.wanted()):
             q = self.state.quote(inst, max_age=self.cfg.max_quote_age, now=now)
             orders = self.orders.setdefault(inst, {})
@@ -374,8 +383,55 @@ class MarketMakerV2:
                 self._quote_flat(inst, q, orders, now)
             else:
                 self._manage_inventory(inst, q, pos, orders, now)
+        if before is not None:
+            self._apply_latency(before, now)
         if self._dirty or int(now) % 60 == 0:
             self._save()
+
+    def _apply_latency(self, before: dict, now: float) -> None:
+        """Órdenes nuevas: valen desde ahora + latencia. Entradas retiradas (sin posición en la moneda): fantasmas hasta
+        ahora + latencia. Las de cierre no: su precio no se mueve y solo se retiran al cerrar la posición."""
+        lat = self.ORDER_LATENCY
+        for inst, sides in before.items():
+            cur = self.orders.get(inst, {})
+            if self.account.positions.get(inst, 0.0):
+                continue
+            for side, o in sides.items():
+                if cur.get(side) is not o and inst not in self.inv:
+                    self._ghosts.setdefault(inst, []).append((o, now + lat))
+        for inst, sides in self.orders.items():
+            old = before.get(inst, {})
+            for side, o in sides.items():
+                if old.get(side) is not o and o.placed_ts >= now - 1e-9:
+                    o.placed_ts = now + lat
+        for inst in list(self._ghosts):
+            g = [x for x in self._ghosts[inst] if x[1] > now - 5.0]  # las operaciones llegan con ~0,1 s de retraso
+            if g:
+                self._ghosts[inst] = g
+            else:
+                del self._ghosts[inst]
+
+    def _ghost_fill(self, t: Trade) -> None:
+        """Una entrada ya retirada que el mercado llena antes de que llegue la cancelación (como en el simulador)."""
+        gs = self._ghosts.get(t.inst)
+        if not gs or self.account.positions.get(t.inst, 0.0):
+            return
+        for k, (o, until) in enumerate(gs):
+            if t.ts > until or t.ts < o.placed_ts:
+                continue
+            hit = (t.px < o.px - 1e-12 or (abs(t.px - o.px) <= 1e-12 and t.side == "sell")) if o.side == "buy" else \
+                  (t.px > o.px + 1e-12 or (abs(t.px - o.px) <= 1e-12 and t.side == "buy"))
+            if not hit:
+                continue
+            qty = min(o.qty, t.sz * self._spec(t.inst).get("ct", 1.0)) if self.cfg.partial_fills else o.qty
+            if qty <= 0:
+                return
+            del self._ghosts[t.inst]
+            orders = self.orders.setdefault(t.inst, {})
+            orders.pop(o.side, None)  # la orden nueva del mismo lado se retira: ya tenemos la entrada
+            self._count("ghost_fills")
+            self._fill(t.inst, o, t.ts, qty)
+            return
 
     def _quote_flat(self, inst: str, q, orders: dict, now: float) -> None:
         tick = self._spec(inst)["tick"]
@@ -439,6 +495,8 @@ class MarketMakerV2:
 
     # --- ejecuciones -------------------------------------------------------------
     def on_trade(self, t: Trade) -> None:
+        if self._ghosts:
+            self._ghost_fill(t)
         orders = self.orders.get(t.inst)
         if not orders:
             return

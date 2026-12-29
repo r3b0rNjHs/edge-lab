@@ -335,3 +335,40 @@ def test_v15_caps_the_lot_at_a_third_even_with_one_coin(tmp_path):
     assert v15._lot_usd(X) == pytest.approx(30.0)  # la v15, como mucho 1/3 de 0,9 × 100
     scanner.selected = [X, "B-USDT-SWAP", "C-USDT-SWAP", "D-USDT-SWAP"]
     assert v15._lot_usd(X) == pytest.approx(22.5)  # con cuatro, el reparto ya queda por debajo del tope
+
+
+def test_order_latency_new_order_waits(tmp_path):
+    """29-12: una orden nueva solo vale desde ahora + ORDER_LATENCY (medido desde el VPS)."""
+    ledger, market, scanner, mm = setup(tmp_path)
+    q(market, 100.0, 100.5, T0)
+    mm.tick(T0)
+    lat = mm.ORDER_LATENCY
+    assert lat > 0 and mm.orders[X]["buy"].placed_ts == pytest.approx(T0 + lat)
+    mm.on_trade(Trade(X, 100.0, 1.0, "sell", T0 + lat / 2))  # antes de llegar al exchange: no nos llena
+    assert not mm.account.positions.get(X)
+    mm.on_trade(Trade(X, 100.0, 1.0, "sell", T0 + lat * 2))
+    assert mm.account.positions.get(X, 0) > 0
+
+
+def test_order_latency_cancelled_entry_can_still_fill(tmp_path):
+    """Una entrada movida sigue viva hasta que llega la cancelación: la llena el mercado si cruza su precio."""
+    ledger, market, scanner, mm = setup(tmp_path)
+    q(market, 100.0, 100.5, T0)
+    mm.tick(T0)
+    old = mm.orders[X]["buy"]
+    q(market, 99.5, 100.5, T0 + 1)  # el mercado se aleja: se recoloca la compra más abajo
+    mm.tick(T0 + 1)
+    assert mm.orders[X]["buy"] is not old
+    mm.on_trade(Trade(X, old.px, 1.0, "sell", T0 + 1 + mm.ORDER_LATENCY / 2))
+    assert mm.account.positions.get(X, 0) > 0 and mm.counters.get("ghost_fills") == 1
+
+
+def test_order_latency_ghost_expires(tmp_path):
+    ledger, market, scanner, mm = setup(tmp_path)
+    q(market, 100.0, 100.5, T0)
+    mm.tick(T0)
+    old = mm.orders[X]["buy"]
+    q(market, 99.5, 100.5, T0 + 1)
+    mm.tick(T0 + 1)
+    mm.on_trade(Trade(X, old.px, 1.0, "sell", T0 + 1 + mm.ORDER_LATENCY * 2))  # la cancelación ya llegó
+    assert not mm.account.positions.get(X)

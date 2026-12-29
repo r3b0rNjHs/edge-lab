@@ -125,3 +125,4 @@ hallazgos se repiten, así que reutiliza la nota y actualízala.
 
 - **29-12, decisión del usuario:** el módulo de dinero real se ajustará al papel (frenos, tamaños, escalera), nunca el papel al real. Opera el mismo bot y el mismo código que en papel.
 - **29-12:** la v16 en las X-Perps de OKX Europe en papel (market_maker_v16_xp, idea mm-v16-xperps), por decisión del usuario: es la única vía regulada desde España.
+- **29-12, latencia medida (§177):** el precio llega en ~85-100 ms y una orden tarda ~85-110 ms en llegar al motor de OKX. Desde el 30-12 el papel de las micro lleva 0,11 s de ida (decisión del usuario: latencia sacada de datos reales). Los resultados en papel de antes y después no se comparan sin más.

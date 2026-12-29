@@ -5357,3 +5357,33 @@ Escéptico: la diferencia viene de 7 operaciones con pérdida (los golpes): muy 
 A papel: no por sí solo (empate en contra de la fiabilidad); decirlo al usuario con las cifras.
 
 ```
+
+## 177. Latencia de punta a punta medida desde el VPS en OKX Europe (`research/okx_latencia.py`; 29-12-2026, decisión del usuario)
+
+Petición del usuario: «en papel meteremos lo que nos den los datos reales de latencia». Medido desde el VPS con la clave de OKX Europe
+(operar sí, retirar no), con órdenes «post_only» de compra de 1 contrato de NOT (0,03 $), un 2 % por debajo del mejor precio,
+canceladas nada más confirmarse. Las 20 quedaron «Cancelado», con 0 ejecutado y 0 de comisión (capturas del usuario); limpieza: nada abierto.
+
+| tramo | mínimo | mediana | p90 | casos |
+|---|---|---|---|---|
+| Reloj del VPS frente a OKX | | +3 ms | | 8 |
+| Ida y vuelta pública con eea.okx.com | 30-35 ms | | | 8 × 5 pasadas |
+| **La vuelta**: precio de una X-Perp hasta el VPS (bbo-tbt) | 81-96 ms | **85-99 ms** | 92-109 ms | ~1.300-1.900 × 5 pasadas |
+| La ida, orden confirmada (REST, conexión abierta) | 166 ms | 172 ms | 202 ms | 10 |
+| La ida, cancelación confirmada (REST) | 166 ms | 168 ms | 186 ms | 10 |
+| La ida, orden confirmada (WebSocket privado) | 166 ms | 171 ms | 220 ms | 10 |
+| La ida, cancelación confirmada (WebSocket) | 166 ms | 166 ms | 196 ms | 10 |
+| Dentro de OKX (inTime → outTime, WebSocket) | 137 ms | 137 ms | 142 ms | 10 |
+
+**Qué significa:** la entrada de OKX Europe está cerca (30 ms de ida y vuelta), pero 137 de los ~170 ms de una confirmación pasan
+dentro de OKX: el motor que casa las órdenes está lejos (casi seguro en Asia, como el de OKX global). Una orden tarda en llegar al motor
+~85 ms de mediana y ~110 ms en el p90 (la mitad de la confirmación). De punta a punta, ver un cambio y que nuestra cancelación surta
+efecto: ~100 ms (vuelta) + espera hasta el siguiente segundo del bot (0-1 s) + ~85-110 ms (ida).
+
+**Lo que se cambia:**
+- **El papel en vivo** ya recibe los precios con su retraso real (la vuelta), así que solo le faltaba la ida: desde el 30-12, 0,11 s
+  (p90) en todas las micro (`MarketMakerV2.ORDER_LATENCY`). Una orden nueva vale desde ahora + 0,11 s y una entrada retirada puede
+  llenarse hasta entonces (contador `ghost_fills`). Apuntado en `registry.py`.
+- **El simulador** usa 0,3 s y no tiene el retraso de la vuelta: medido, serían ~0,1 + 0,11 ≈ 0,21 s. Los 0,3 s siguen siendo prudentes
+  y no se cambian.
+- Hyperliquid y OKX global no se han medido con órdenes; se les aplica lo mismo (el motor de OKX global es probablemente el mismo).

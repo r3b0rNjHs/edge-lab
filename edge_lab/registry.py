@@ -100,6 +100,12 @@ CHANGES: list[tuple[str, tuple[str, ...], str]] = [
     ("2026-12-23 23:30", ("market_maker_v2", "market_maker_v3", "market_maker_v4", "market_maker_v5", "market_maker_v6", "market_maker_v7", "market_maker_v8", "market_maker_v9", "market_maker_v10", "market_maker_v10_xp", "market_maker_v10_spot", "market_maker_v11", "market_maker_v12", "market_maker_adapt"), "tras un reinicio, las posiciones abiertas se cierran como lo habrían hecho sus órdenes en el exchange durante el tiempo caído (velas de 1 min; RESULTS §96: el 25 % de las pérdidas grandes atravesaban un reinicio); antes se gestionaban tarde, al volver"),
     ("2026-12-28 19:30", ("market_maker", "market_maker_v3", "market_maker_v5", "market_maker_v6", "market_maker_v7", "market_maker_v8", "market_maker_v9", "market_maker_v10", "market_maker_v11", "market_maker_adapt"), "archivadas (decisión del usuario, docs/ciclo_de_vida.md): salen del bot; foto final en research/archivo/ y su papel sigue en el registro"),
     ("2026-12-29 15:00", ("market_maker_v10_xp",), "archivada (decisión del usuario, 29-12): parada por su freno el 27-12 con −20,1 %; foto final en research/archivo/; su escáner sigue para la grabadora"),
+    ("2026-12-30 00:00", ("market_maker_v2", "market_maker_v4", "market_maker_v12", "market_maker_v13", "market_maker_v14",
+                          "market_maker_v15", "market_maker_v16", "market_maker_v17", "market_maker_v18", "market_maker_v19",
+                          "market_maker_v20", "market_maker_v21", "market_maker_v22", "market_maker_v23", "market_maker_v24",
+                          "market_maker_v13_hl", "market_maker_v16_hl", "market_maker_v16_xp", "market_maker_v10_spot",
+                          "market_maker_v10_kr"),
+     "latencia de las órdenes en papel: 0,11 s (p90 de la ida medida desde el VPS en OKX Europe, research/okx_latencia.py; decisión del usuario). Una orden nueva vale desde ahora + 0,11 s y una entrada retirada puede llenarse hasta entonces (contador ghost_fills). Los resultados de antes y después no se comparan sin más"),
 ]
 
 # Datos grabados: desde cuándo hay cada cosa (para saber qué periodo puede usar un estudio)
