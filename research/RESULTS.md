@@ -4481,3 +4481,62 @@ VEREDICTO: NO PASA (mejora en 2 de 4 tramos)
 5. **¿Qué haría falta?** Comprobarla con datos nuevos (el tramo de enero, con la regla ya fijada: bajada con oi_post ≥ +2 % → r72 < 0 en
    enero). Y para el seguro de la v23: saltaría menos veces si solo saltara con el OI subiendo, pero con ~10 casos en 200 días no se
    puede probar; queda para cuando haya más. El OI en vivo lo tendría la grabadora (tarea apuntada).
+
+
+## 162. Cerrar lo aparcado con una orden límite que baja poco a poco (mm-salida-limite-baja, 29-12-2026) — empata, sin mejorar
+
+Lo que hacen los profesionales según `docs/direccion_aparcadas.md`: no esperar al empate, sino aceptar una pérdida pequeña si el
+mercado la ofrece. Regla fijada antes, dos variantes: **L1** = desde las 24 h hasta los 7 días el precio de cierre baja en línea recta
+del empate al stop (−40 %); **L2** = de las 24 h a las 72 h baja del empate a −10 % y se queda ahí. Sigue siendo una orden límite (maker).
+
+L1:
+```
+Verificador: L1 frente a v16
+1. Capital final: diferencia total -5.65 $; la variante gana en 2 de 4 tramos, y en 5 de 16 fases
+  tramo 1: v16 -5.92 · L1 -5.52 · diferencia +0.41 (fases: -2.4 +1.3 +1.2 +1.6)
+  tramo 2: v16 +17.33 · L1 +15.80 · diferencia -1.54 (fases: -1.7 -0.8 -0.8 -2.9)
+  tramo 3: v16 +21.12 · L1 +21.45 · diferencia +0.34 (fases: +1.2 -0.5 +1.2 -0.5)
+  tramo 4: v16 +0.04 · L1 -4.81 · diferencia -4.85 (fases: -2.9 -9.1 -4.0 -3.5)
+2. Ruido: la diferencia cambia de un tramo a otro ±2.46 $; t de la diferencia por tramos -1.15 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (BB-USDT-SWAP, -1.81 $): queda -5.45 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-11-20, -1.81 $): queda -5.46 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 20 solo en v16 (14 con pérdida) y 47 solo en L1 (26 con pérdida)
+6. Por días: t 3.36 → 2.86 · peor día -2.59 → -2.56 · caída -5.12 → -3.72
+7. Diferencia día a día: 199 días, t -1.93 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA
+Escéptico: la diferencia no se repite con claridad (t por tramos -1.15, día a día -1.93).
+A papel: sí (los empates van a papel, decisión del usuario, 27-12).
+```
+L2:
+```
+Verificador: L2 frente a v16
+1. Capital final: diferencia total -2.27 $; la variante gana en 2 de 4 tramos, y en 5 de 16 fases
+  tramo 1: v16 -5.92 · L2 -4.61 · diferencia +1.32 (fases: -0.9 +2.2 +1.9 +2.1)
+  tramo 2: v16 +17.33 · L2 +16.12 · diferencia -1.22 (fases: -1.3 -1.3 -0.1 -2.2)
+  tramo 3: v16 +21.12 · L2 +21.49 · diferencia +0.37 (fases: +1.2 -0.4 +1.2 -0.5)
+  tramo 4: v16 +0.04 · L2 -2.70 · diferencia -2.73 (fases: -1.1 -6.0 -2.1 -1.8)
+2. Ruido: la diferencia cambia de un tramo a otro ±1.78 $; t de la diferencia por tramos -0.64 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (BB-USDT-SWAP, -1.81 $): queda -1.88 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-11-20, -1.81 $): queda -1.88 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 22 solo en v16 (14 con pérdida) y 43 solo en L2 (26 con pérdida)
+6. Por días: t 3.36 → 3.12 · peor día -2.59 → -2.56 · caída -5.12 → -3.08
+7. Diferencia día a día: 199 días, t -1.14 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA
+Escéptico: la diferencia no se repite con claridad (t por tramos -0.64, día a día -1.14).
+A papel: sí (los empates van a papel, decisión del usuario, 27-12).
+```
+
+**Antes de contar el resultado:**
+1. **¿Gana, empata o pierde?** Empatan las dos, pero hacia abajo: −5,65 $ y −2,27 $ en total; la t por días baja (3,36 → 2,86 y
+   3,12). Lo único mejor es la caída máxima (−5,12 → −3,72 y −3,08 $).
+2. **¿Sentido común?** Sí: el 80 % de lo aparcado acaba volviendo (§158); vender antes con pérdida cuesta en esos casos más de lo que
+   ahorra en los pocos que no vuelven. En junio-julio (LAB) ayuda poco porque LAB cayó de golpe, no poco a poco.
+3. **¿Cuántos casos?** Cambian 43-47 operaciones; descansa en pocas.
+4. **Escéptico:** «es pagar para tener una caída algo menor». Sí.
+5. **¿Qué haría falta?** Que la orden baje solo en las posiciones que no van a volver: es la misma pregunta que §158-§160, y con el
+   seguro de la v23 lo peor (las caídas bruscas) ya está cubierto. Combinarlo con la v23 queda apuntado como idea, no como prueba de hoy.
+
+**Decisión:** el verificador dice EMPATA y los empates van a papel, pero ganan menos que la v16 y bajan la fiabilidad por días; se le
+pregunta al usuario antes de ponerlas (L2 sería la elegida por la regla: mejor t).

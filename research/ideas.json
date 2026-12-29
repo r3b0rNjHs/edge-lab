@@ -2468,10 +2468,10 @@
    "origen": "Claude, 29-12-2026, de docs/direccion_aparcadas.md: los profesionales no esperan al precio de entrada; inclinan la orden de cierre y aceptan perder un poco antes que mucho.",
    "idea": "En la v16, la orden límite de cierre de lo aparcado baja (o sube, en cortos) poco a poco desde el empate hacia un precio peor: se acepta una pérdida pequeña si el mercado la ofrece, en vez de esperar al empate o al stop del 40 %. Sigue siendo una orden maker (solo se llena si el mercado la toca).",
    "regla": "Fijada el 29-12 antes de simular, dos variantes y nada más: L1 = desde las 24 h hasta los 7 días, el precio de cierre va en línea recta del empate al stop (−40 %); L2 = desde las 24 h hasta las 72 h, del empate a −10 %, y luego se queda en −10 % hasta los 7 días. Simulador fijo (fase_b A0, MM_LATENCY=0.3 MM_MAX_HOLD=604800 MM_STOP_BP=4000 MM_SIZING=cap) más MM_DECAY='inicio,fin,pb'; cuatro tramos contra la misma v16. Juez: research/verificar.py. GANA o EMPATA → a papel (avisar al usuario); con dos variantes, si las dos ganan se elige la de mejor t por días.",
-   "estado": "probando",
-   "resultado": "",
+   "estado": "probada",
+   "resultado": "29-12 (RESULTS §162): EMPATAN las dos, hacia abajo: L1 −5,65 $ (t 3,36 → 2,86), L2 −2,27 $ (t → 3,12); solo mejora la caída máxima (−5,12 → −3,08 $ con L2). Vender antes con pérdida cuesta más en lo que vuelve (80 %) de lo que ahorra.",
    "donde": "research/mm_replay/mm_replay.py (decay_*) · research/mm_dinamica/fase_b.py (MM_DECAY)",
-   "siguiente": "Por hacer (Claude, noche del 29-12)."
+   "siguiente": "Pregunta al usuario: ¿L2 a papel (empate)? Idea abierta: que la orden baje solo en lo que el modelo ve que no vuelve."
   },
   {
    "id": "mm-oi-sacudon",
