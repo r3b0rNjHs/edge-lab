@@ -113,7 +113,6 @@ deriva nocturna y hora mágica, §96).
   v16 en los tramos que haya montados y pasa el verificador, como un solo trabajo de la cola (Claude).
 - **`mm-avellaneda` (Claude, de `docs/mejoras_2026-12.md` punto 5b, apuntada en ideas.json el 29-12):** inclinar las órdenes según el inventario
   (la salida dinámica clásica de los creadores de mercado). Fijar la regla antes de simular sobre la v16.
-- **Herramientas de fuera (Claude, de `docs/mejoras_2026-12.md`):** comparar nuestro simulador `mm_replay` con hftbacktest en un mismo día (cola y latencia); mirar NautilusTrader como motor común simulación-vivo; Tardis.dev (de pago) solo si hace falta libro de Binance antiguo.
 
 ### 1b. Ahora, el investigador
 
@@ -204,6 +203,8 @@ deriva nocturna y hora mágica, §96).
 
 ### 5. Algún día (sin fecha ni dato)
 
+- **Herramientas de fuera (de `docs/mejoras_2026-12.md`):** hftbacktest ya comparado (§171, 29-12: nuestro simulador no sale más optimista). Quedan: repetirlo con
+  el libro tick a tick si algún día se monta; NautilusTrader como motor común simulación-vivo; Tardis.dev (de pago) solo si hace falta libro de Binance antiguo.
 - Escáner universal: cada estrategia probada en cada mercado, con aprobación por mercado.
 - Sentimiento de noticias sin coste (FinBERT, fuera del VPS).
 - Interactive Brokers, cuando haya una estrategia de bolsa probada y varios miles de capital (`funding-fx-cubierto`).
