@@ -315,6 +315,8 @@ deriva nocturna y hora mágica, §96).
 
 - Comprobar con el tramo de enero la hipótesis de §161 (bajada brusca con el OI de Binance subiendo ≥ 2 % → sigue cayendo en 72 h); regla ya fijada en mm-oi-sacudon. El OI de OKX ya se graba cada 5 min (tabla oi_5m de la grabadora, desde el despliegue del 29-12); falta el de Binance en vivo (`leadlag.py`) si hiciera falta (Claude, 29-12).
 
+- Con el tramo de enero: seguro de la v23 al 7 % frente al 5 % (regla fijada en §164; si el 7 % no pierde, se cambia la v23) (Claude, 29-12).
+
 ## En marcha en el laboratorio (papel, 100 $ ficticios cada una)
 
 | Estrategia | Desde | Revisión (reglas del README) |

@@ -4598,3 +4598,51 @@ A papel: sí (los empates van a papel, decisión del usuario, 27-12).
 
 **Decisión:** el verificador dice EMPATA, pero la fiabilidad (caída y peor día) empeora claramente, y el usuario prefiere la fiabilidad.
 La v22 sola ya está en papel. **Propuesta: no ponerla en papel**; se le pregunta al usuario.
+
+
+## 164. Sensibilidad del seguro de la v23 (29-12-2026): el resultado no depende de los números exactos
+
+Para saber si §159 es un golpe de suerte con «5 % y 300 s», no para elegir otros números (la v23 ya está en papel con 5 %/300 s):
+el mismo simulador con caída del 4 % y del 7 % (espera 300 s), y con espera de 60 s y de 900 s (caída 5 %). Frente a la misma v16:
+
+```
+p4:
+1. Capital final: diferencia total +12.91 $; la variante gana en 1 de 4 tramos, y en 5 de 16 fases
+  tramo 1: v16 -5.92 · p4 +14.05 · diferencia +19.97 (fases: +17.2 +19.3 +20.6 +22.7)
+  tramo 2: v16 +17.33 · p4 +15.30 · diferencia -2.04 (fases: -1.2 -3.9 -1.9 -1.2)
+  tramo 3: v16 +21.12 · p4 +19.97 · diferencia -1.15 (fases: +0.2 -1.6 -1.6 -1.5)
+  tramo 4: v16 +0.04 · p4 -3.84 · diferencia -3.88 (fases: -1.5 -10.1 -0.5 -3.5)
+6. Por días: t 3.36 → 2.66 · peor día -2.59 → -2.61 · caída -5.12 → -5.11
+p7:
+1. Capital final: diferencia total +22.98 $; la variante gana en 2 de 4 tramos, y en 8 de 16 fases
+  tramo 1: v16 -5.92 · p7 +16.33 · diferencia +22.26 (fases: +19.1 +22.1 +23.4 +24.4)
+  tramo 2: v16 +17.33 · p7 +17.33 · diferencia +0.00 (fases: +0.0 +0.0 +0.0 +0.0)
+  tramo 3: v16 +21.12 · p7 +21.12 · diferencia +0.00 (fases: +0.0 +0.0 +0.0 +0.0)
+  tramo 4: v16 +0.04 · p7 +0.76 · diferencia +0.73 (fases: +1.0 +0.9 +0.0 +1.0)
+6. Por días: t 3.36 → 2.81 · peor día -2.59 → -2.60 · caída -5.12 → -4.72
+w60:
+1. Capital final: diferencia total +20.59 $; la variante gana en 2 de 4 tramos, y en 9 de 16 fases
+  tramo 1: v16 -5.92 · w60 +15.92 · diferencia +21.84 (fases: +18.7 +21.7 +23.1 +23.9)
+  tramo 2: v16 +17.33 · w60 +16.45 · diferencia -0.88 (fases: -1.3 -1.1 +0.0 -1.1)
+  tramo 3: v16 +21.12 · w60 +19.85 · diferencia -1.27 (fases: +0.2 -1.8 -1.7 -1.7)
+  tramo 4: v16 +0.04 · w60 +0.93 · diferencia +0.89 (fases: +1.0 +0.9 +0.7 +1.0)
+6. Por días: t 3.36 → 2.75 · peor día -2.59 → -2.61 · caída -5.12 → -4.65
+w900:
+1. Capital final: diferencia total +21.25 $; la variante gana en 2 de 4 tramos, y en 10 de 16 fases
+  tramo 1: v16 -5.92 · w900 +15.31 · diferencia +21.24 (fases: +18.4 +20.9 +22.3 +23.4)
+  tramo 2: v16 +17.33 · w900 +17.29 · diferencia -0.04 (fases: -0.2 -0.0 +0.0 +0.0)
+  tramo 3: v16 +21.12 · w900 +20.05 · diferencia -1.07 (fases: +0.2 -1.5 -1.5 -1.4)
+  tramo 4: v16 +0.04 · w900 +1.17 · diferencia +1.13 (fases: +1.2 +1.2 +0.9 +1.2)
+6. Por días: t 3.36 → 2.81 · peor día -2.59 → -2.60 · caída -5.12 → -4.89
+```
+Con 5 %/300 s (§159): +21,02 $ en total, t por días 2,72, caída −5,11 $.
+
+**Lectura:** las cinco versiones salvan junio-julio (+20 a +22 $: salen todas a tiempo de LAB) y cuestan poco en el resto. El seguro
+**no es frágil**: el beneficio no depende del número exacto. Lo que cambia es el coste: con 4 % salta más y cuesta −2 a −4 $ en
+ago-sep y diciembre; con 7 % no salta nunca en ago-sep ni oct-nov (coste 0) y sigue salvando junio-julio y diciembre. Es tentador
+pasar al 7 %, pero sería elegir mirando los mismos datos: queda como regla fijada para comprobar con el tramo de enero
+(7 % frente a 5 %; si el 7 % no pierde en enero, se cambia la v23).
+
+**Antes de contar el resultado:** (1) no es una prueba de ganar o perder sino de solidez: sólido. (2) Sentido común: sí; un seguro
+que salta antes cuesta más. (3) Pocos sucesos (~10), lo mismo que en §159. (4) Escéptico: «sigue siendo un solo suceso (LAB)».
+Cierto: lo que cambia es que ya no depende de afinar los números. (5) Para saber más hacen falta más sucesos (enero, papel).
