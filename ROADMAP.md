@@ -206,6 +206,9 @@ deriva nocturna y hora mágica, §96).
 
 ### 5. Algún día (sin fecha ni dato)
 
+- **Cuando haya receta ganadora (idea del usuario, 29-12):** gran parte de lo montado (historial de cuatro tramos, simulaciones en el VPS, grabadoras
+  ampliadas) sirve para buscarla. Encontrada, repasar qué sigue haciendo falta y apagar o archivar lo demás. Los datos de Claude no se pasan al
+  VPS (decisión del usuario, 29-12): el VPS los monta a su ritmo.
 - **Retiradas de Binance como aviso de riesgo de las micro (§170, 29-12):** no abrir largos en una moneda que Binance acaba de retirar. Y si algún día
   se pudiera operar en Bybit, la retirada de perpetuos daba +8,84 % por aviso en 1 h (2025-2026).
 - **Herramientas de fuera (de `docs/mejoras_2026-12.md`):** hftbacktest ya comparado (§171, 29-12: nuestro simulador no sale más optimista). Quedan: repetirlo con
