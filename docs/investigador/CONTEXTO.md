@@ -122,3 +122,5 @@ hallazgos se repiten, así que reutiliza la nota y actualízala.
 - **29-12:** el escáner deja pasar 0,31 monedas por pasada (§168): elegir más o en otro orden no cambia nada. Umbral por moneda (10 pb a las que cumplen, §169) empata a favor de la fiabilidad → **v24 en papel**.
 - **29-12, decisión del usuario:** la v10 en OKX Europe (v10_xp) se cierra antes de su revisión y se archiva (−20,1 %, parada por su freno el 27-12). Su escáner sigue para la grabadora; el relevo en las X-Perps se decide tras el examen de la v13 (23-01).
 - **29-12, auditoría:** «Ganadoras» solo cuenta lo cerrado. La columna nueva «Abierto ahora» dice cuántas posiciones siguen abiertas y cuánto van, y el hallazgo «pérdida abierta» salta con ≤ −2 % de la cuenta (alta en micro; media en sucesos y funding, que aguantan días por diseño). Probado con la copia del 29-12: v16 de Hyperliquid −5,46 $ en INIT (−17,6 %), funding_extreme −6,69 $, s014 −5,52 $, s006 −2,40 $.
+
+- **29-12, decisión del usuario:** el módulo de dinero real se ajustará al papel (frenos, tamaños, escalera), nunca el papel al real. Opera el mismo bot y el mismo código que en papel.
