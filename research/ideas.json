@@ -2672,6 +2672,17 @@
    "resultado": "29-12 (primera pasada, sin sección propia): en la v16 del simulador, 130 operaciones entran en perpetuos de acciones en los 15 min tras abrir Nueva York en los cuatro tramos (13 / 87 / 20 / 10) y suman +5,41 $ sin ninguna con pérdida. Quitarlas empeora los cuatro tramos. El caso de USAR (a155) fue de la v4, que corta con stop; la v16 aparca. Nota: instCategory 3 de OKX mete también alguna cripto (QNT, PURR).",
    "donde": "research/mm_golpes/apertura_eeuu.py",
    "siguiente": "Las cuatro preguntas (29-12): 1) ¿otra estrategia? sí: para las versiones con stop (v4, v12) podría servir; no se miran porque están paradas o archivadas. 2) ¿dato o señal? la apertura sí mueve las acciones: posible suceso para otra familia (no micro). 3) ¿poco o de verdad? de verdad: 0 pérdidas en 130. 4) ¿cambia con el tiempo? revisar con las operaciones reales de la v16 en la revisión del 27-01 (horas de datos de EE. UU., §65)."
+  },
+  {
+   "id": "noche-persistente",
+   "fecha": "2026-12-29",
+   "familia": "acciones diarias",
+   "idea": "Territorio nuevo: en la bolsa, quien opera de noche y quien opera de día no son los mismos, y las acciones que suben de noche tienden a seguir subiendo de noche (Lou, Polk y Skouras, 2019). Con un bróker normal no se podía cobrar por los costes de dos operaciones al día; en Hyperliquid las acciones cotizan toda la noche y cuestan unos 2,7 pb ida y vuelta (§154).",
+   "regla": "Fijada el 29-12-2026 (tarde) antes de bajar ningún precio. Velas diarias de Yahoo. Unas 100 grandes de EE. UU. (S&P 100 de hoy, lista en el script; hay sesgo de supervivencia) de 2010 al 24-12-2026. Cada cierre, media de cierre → apertura de las 21 noches anteriores; 1 $ comprado en el quinto mejor, 1 $ vendido en el quinto peor, fuera en la apertura siguiente. Coste 2,7 pb ida y vuelta por pata (5,4 pb por noche); ×2, el doble. Pasa si: neto > 0 en las dos mitades a ×1 y ×2; t ≥ 2; > 0 sin el 2 % de noches mejor; desde 2024, t ≥ 1; y > 0 desde 2024 en las acciones de EE. UU. con perpetuo en Hyperliquid. K = 1. Si pasa, antes de papel hay que medir el spread al cierre y a la apertura y el funding de la noche.",
+   "estado": "probando",
+   "origen": "investigador",
+   "donde": "research/noche_persistente.py",
+   "siguiente": "Por hacer en esta tanda (29-12, tarde)."
   }
  ]
 }
