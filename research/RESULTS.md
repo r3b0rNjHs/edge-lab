@@ -5162,3 +5162,73 @@ es gratis y sirve de variable. Poco o poco de verdad: antes era mucho; desde 202
 
 **Límites.** La apertura es la oficial de la bolsa, no un precio del perpetuo; no se resta el funding de la noche; el spread a la apertura será mayor que a mediodía. Todo
 empuja a favor de la idea, y aun así no pasa. Para verla en papel harían falta unas 1.600 noches (el ruido es de 160 pb por noche): no compensa montarla ahora.
+
+## 175. Las mejoras empatadas, juntas (`mm-empates-juntos`, regla fijada en 5420841; 29-12-2026) — no pasa: juntas no suman
+
+**Pregunta.** La v22 (spread ≥ 10 pb), la v23 (seguro contra desplomes) y la v24 (umbral por moneda) empataron cada una con la v16. ¿Juntas
+dan algo más? Regla fijada antes: pasa a papel si GANA a la v16, o si EMPATA con mejor t por días **y** menor caída que la v16 y que su
+versión sola. Simulador fijo (A0, `MM_LATENCY=0.3 MM_MAX_HOLD=604800 MM_STOP_BP=4000 MM_SIZING=cap`), cuatro tramos (jun-jul, ago-sep,
+oct-nov, dic):
+- C1 = `MM_COIN_BP=relax` + `MM_SHOCK_CUT_LONG=1` (v24 + v23)
+- C2 = `MM_MIN_INNER_BP=10` + `MM_SHOCK_CUT_LONG=1` (v22 + v23)
+
+| frente a la v16 | $ total | tramos que gana | t por días | peor día | caída | veredicto |
+|---|---|---|---|---|---|---|
+| v16 | — | — | 3,36 | −2,59 | −5,12 | — |
+| C1 | +22,19 | 2 de 4 (13 de 16 fases) | 2,69 | −2,75 | −4,26 | EMPATA |
+| C2 | +30,32 | 3 de 4 (14 de 16 fases) | 2,99 | −3,06 | −5,66 | EMPATA (en contra de la fiabilidad) |
+
+Informativo, frente a cada versión sola:
+- C1 frente a la v23: +1,17 $, t 2,72 → 2,69, caída −5,11 → −4,26: EMPATA. **C1 es la v23**: lo de la v24 no añade nada encima.
+- C1 frente a la v24: +18,93 $, pero t 3,58 → 2,69 y caída −2,75 → −4,26: EMPATA en contra de la fiabilidad.
+- C2 frente a la v23: +9,30 $, t 2,72 → 2,99, peor día −2,60 → −3,06, caída −5,11 → −5,66: EMPATA.
+
+**Las cinco preguntas:**
+1. **¿Gana, empata o pierde?** Las dos empatan con la v16. Ninguna cumple la regla: las dos bajan la t por días (3,36 → 2,69 y 2,99), y C2
+   además empeora el peor día y la caída. C1 baja la caída, pero no la t.
+2. **¿Sentido común?** Sí: el dinero de más sale casi entero del seguro (la v23) en LAB el 13-07, el golpe que la v16 se come en jun-jul
+   (tramo 1: −5,92 $ la v16, +16-17 $ las dos). Sin LAB, C1 cambia de signo (−0,70 $). C2 conserva +9,61 $ sin LAB, porque bajar a 10 pb
+   da más operaciones (7.139 que solo tiene C2), pero con más pérdidas (62 frente a 17) y peores días.
+3. **¿Cuántos casos?** Lo que separa C1 de la v16 es un solo suceso (LAB, 13-07). Con eso no se distingue nada del azar.
+4. **Escéptico:** «C1 es la v23 con otro nombre, y C2 es la v22 con el seguro: compra más dinero con más riesgo, justo lo que no quieres».
+5. **¿Qué haría falta?** Que la parte de la v24 o de la v22 mejorara la fiabilidad encima del seguro, y no lo hace. Las tres siguen en
+   papel por separado (v22, v23, v24); su revisión del 28-29-01 dirá con datos reales cuál aporta. Si la v22 y la v23 pasan las dos, se
+   repite esta prueba con días nuevos.
+
+**Veredicto: no pasa.** Ninguna combinación va a papel. Salida del verificador (C1 y C2 frente a la v16):
+
+```
+Verificador: C1 frente a v16
+1. Capital final: diferencia total +22.19 $; la variante gana en 2 de 4 tramos, y en 13 de 16 fases
+  tramo 1: v16 -5.92 · C1 +17.01 · diferencia +22.94 (fases: +21.5 +20.9 +21.4 +27.9)
+  tramo 2: v16 +17.33 · C1 +15.92 · diferencia -1.42 (fases: -6.7 +0.4 +0.6 +0.1)
+  tramo 3: v16 +21.12 · C1 +22.87 · diferencia +1.75 (fases: +3.6 +0.5 +1.8 +1.1)
+  tramo 4: v16 +0.04 · C1 -1.04 · diferencia -1.08 (fases: -12.7 +4.7 +5.5 -1.8)
+2. Ruido: la diferencia cambia de un tramo a otro ±11.68 $; t de la diferencia por tramos +0.95 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (LAB-USDT-SWAP, +22.50 $): queda -0.70 $ en operaciones cerradas → CAMBIA DE SIGNO
+4. Sin el día que más aporta (2026-07-13, +22.50 $): queda -0.70 $ en operaciones cerradas → CAMBIA DE SIGNO
+5. Operaciones distintas: 692 solo en v16 (15 con pérdida) y 2268 solo en C1 (32 con pérdida)
+6. Por días: t 3.36 → 2.69 · peor día -2.59 → -2.75 · caída -5.12 → -4.26
+7. Diferencia día a día: 199 días, t +0.95 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA
+Escéptico: la diferencia depende de una sola moneda (LAB-USDT-SWAP); la diferencia depende de un solo día (2026-07-13); la diferencia no se repite con claridad (t por tramos +0.95, día a día +0.95).
+A papel: sí (los empates van a papel, decisión del usuario, 27-12).
+
+Verificador: C2 frente a v16
+1. Capital final: diferencia total +30.32 $; la variante gana en 3 de 4 tramos, y en 14 de 16 fases
+  tramo 1: v16 -5.92 · C2 +16.21 · diferencia +22.14 (fases: +29.7 +20.2 +16.9 +21.8)
+  tramo 2: v16 +17.33 · C2 +22.51 · diferencia +5.17 (fases: +1.1 +3.4 +9.1 +7.1)
+  tramo 3: v16 +21.12 · C2 +27.66 · diferencia +6.54 (fases: +14.9 +2.1 +4.4 +4.7)
+  tramo 4: v16 +0.04 · C2 -3.49 · diferencia -3.53 (fases: -15.4 -7.8 +8.3 +0.7)
+2. Ruido: la diferencia cambia de un tramo a otro ±10.68 $; t de la diferencia por tramos +1.42 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (LAB-USDT-SWAP, +23.68 $): queda +9.61 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-07-13, +23.65 $): queda +9.65 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 3102 solo en v16 (17 con pérdida) y 7139 solo en C2 (62 con pérdida)
+6. Por días: t 3.36 → 2.99 · peor día -2.59 → -3.06 · caída -5.12 → -5.66
+7. Diferencia día a día: 199 días, t +1.33 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA (en contra de la fiabilidad)
+Escéptico: la diferencia no se repite con claridad (t por tramos +1.42, día a día +1.33).
+A papel: no por sí solo (empate en contra de la fiabilidad); decirlo al usuario con las cifras.
+```
