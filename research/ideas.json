@@ -2683,6 +2683,17 @@
    "origen": "investigador",
    "donde": "research/noche_persistente.py",
    "siguiente": "Por hacer en esta tanda (29-12, tarde)."
+  },
+  {
+   "id": "noche-persistente-volatiles",
+   "fecha": "2026-12-29",
+   "familia": "acciones diarias",
+   "idea": "Lo que asoma en noche-persistente después del resultado: en las 100 grandes el empujón de la noche es de 3 pb y no paga los costes, pero en las acciones con perpetuo en Hyperliquid, más nerviosas, es de 9 pb (2010-2023) y 13 pb (2024-2026). ¿Es de las acciones volátiles en general o solo de esa lista, elegida hoy porque son las populares?",
+   "regla": "Fijada el 29-12-2026 (tarde), después de ver noche-persistente y antes de bajar ningún precio de estas acciones. La misma prueba exacta (21 noches, quintos, cierre → apertura, 2,7 pb ida y vuelta por pata) en unas 125 acciones volátiles de EE. UU. que no están en la lista de las grandes ni en la de Hyperliquid (lista cerrada en el script, de memoria; hay sesgo de supervivencia). Pasa si: neto > 0 en las dos mitades a ×1 y ×2; t ≥ 2; > 0 sin el 2 % de noches mejor; y desde 2024, t ≥ 1. K = 2 con noche-persistente. Si pasa, antes de papel: medir spread y funding de Hyperliquid al cierre y a la apertura.",
+   "estado": "probando",
+   "origen": "investigador",
+   "donde": "research/noche_persistente.py volatiles",
+   "siguiente": "Por hacer en esta tanda (29-12, tarde)."
   }
  ]
 }
