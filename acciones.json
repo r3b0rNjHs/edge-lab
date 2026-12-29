@@ -1364,6 +1364,22 @@
       "accion": "apuntar",
       "objetivo": "market_maker_v13_hl",
       "motivo": "INIT, medida de Corea del 13-14/01 y revisión del 23-01 (sigue a a085, a117, a130 y a154): cuarto stop de la v13 de Hyperliquid en INIT (25, 26, 27 y 29-12, de -10,1 a -10,7 %), unas 12 h después de acabar la pausa a147. Nuevo: por el precio, la compra fue entre las 00:01 y las 00:05 UTC, y en la media hora anterior ninguna vela de 1 minuto de Hyperliquid llegó al 3 % (máximo 2,1 %): con esas velas, el freno de la v12 no la habría evitado; comprobarlo con el registro. Medir, con la regla fijada antes de mirar, si no operar monedas «en vigilancia» en Upbit compensa, contando lo que se dejaría de ganar: la v16 de Hyperliquid gana 3,35 € con INIT. Es una sola moneda, no una prueba."
+    },
+    {
+      "id": "a160",
+      "ts": "2026-12-29T07:42:28Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v13_hl",
+      "moneda": "HL:BANANA",
+      "horas": 24,
+      "motivo": "BANANA está pegando un salto ahora mismo en Hyperliquid (de 2,65 a 2,98, un +12 %, en dos minutos) y el stop de un corto se ejecutó a -7,6 % (unos 3 €). Es su segundo salto en 13 horas (ayer a las 19:00 UTC pasó de 2,39 a 3,35) y casi no se negocia entre uno y otro: 24 h sin abrir en ella. No se pausa en la v16 de Hyperliquid, que no pierde en ella (+0,04 € en 2 operaciones)."
+    },
+    {
+      "id": "a161",
+      "ts": "2026-12-29T07:42:28Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v13_hl",
+      "motivo": "Medir si el escáner de Hyperliquid debe exigir negociación repartida, no solo ≥ 1 M$ en 24 h. Caso BANANA, 29-12 a las 07:40 UTC (-7,6 % en un corto de la v13_hl): llevaba unos 1,1 M$ en 24 h, pero unos 0,7 M$ eran de un solo salto (28-12, 18:45-20:00 UTC), y en la hora anterior al golpe 34 de 60 minutos no tuvieron ninguna operación. El freno de la v12 no lo habría evitado: en la media hora previa ninguna vela de 1 minuto pasó del 0,4 %. Probar, con la regla fijada antes de mirar, un mínimo de minutos con operaciones o de volumen sin contar la mejor hora, sumando lo que se dejaría de ganar. Es un solo caso, no una prueba."
     }
   ]
 }
