@@ -4766,3 +4766,45 @@ diciembre de 2026 cuenta como cero (2 semanas).
 
 
 **Decisión del usuario (29-12):** §162 (L1, L2) y §163 (v21 con 10 pb) se quedan fuera de papel: empatan pero empeoran la fiabilidad.
+
+
+## 167. ¿Debe callarse el seguro de la v23 cuando cae todo el mercado? (seguro-caida-general, 29-12-2026) — no pasa la regla, pero apunta en el mismo sentido en los dos periodos
+
+Idea del investigador (§165): el 10-10-2025 cayó todo a la vez y casi todo rebotó; el seguro habría vendido en el suelo. El historial
+con libro de OKX solo llega al 10-06-2026, así que octubre de 2025 no cabe en el simulador: se mide como suceso con las velas de 1 min
+de Binance (la misma muestra de 150 monedas de §165; `research/mm_golpes/seguro_general.py`). Regla fijada antes de mirar: caída
+general = BTC a ≤ −1 % de su máximo de los 5 min anteriores; valor de no vender = lo que se mueve la moneda de 6 min después a 72 h.
+PASA si en jun 2025–may 2026 las bajadas con caída general suben > +0,13 % con t por días ≥ 2 y en las dos mitades, y en jun-nov 2026
+la media no es < −1 %.
+
+Jun 2025 – may 2026:
+```
+bajadas bruscas: 1820 en 325 días · con caída general (BTC ≤ −1 % en 5 min): 255 en 13 días
+  caída general: 255 · 72 h media +43.75% (t por días +1.47) · mediana +17.57% · suben 73 % · 24 h media +27.47% · mitades +53.33% (206) / +3.45% (49)
+  solo la moneda: 1565 · 72 h media +1.42% (t por días -0.65) · mediana -4.96% · suben 39 % · 24 h media +1.31% · mitades +7.64% (789) / -4.91% (776)
+  días con caída general (bajadas, media 72 h): 2025-08-14 +11.1% (13) · 2025-09-22 +0.3% (19) · 2025-10-10 +86.7% (126) · 2025-10-16 -24.2% (2) · 2025-11-03 -1.2% (33) · 2025-11-21 -0.4% (13) · 2026-01-19 +6.5% (4) · 2026-01-31 -0.5% (32) · 2026-02-05 +22.4% (2) · 2026-02-06 +18.0% (5) · 2026-04-16 +7.8% (1) · 2026-05-17 +3.1% (4) · 2026-05-23 +5.4% (1)
+  caída general sin el 10/11-10-2025: 129 · media +1.76% (t por días +1.20) · mediana -0.36%
+```
+Jun – nov 2026 (diagnóstico de la segunda condición):
+```
+bajadas bruscas: 887 en 165 días · con caída general (BTC ≤ −1 % en 5 min): 74 en 6 días
+  caída general: 74 · 72 h media +2.26% (t por días +2.12) · mediana +1.26% · suben 54 % · 24 h media -3.75% · mitades +1.67% (65) / +6.45% (9)
+  solo la moneda: 813 · 72 h media -1.98% (t por días -0.27) · mediana -5.58% · suben 37 % · 24 h media -1.98% · mitades -3.07% (386) / -1.00% (427)
+  días con caída general (bajadas, media 72 h): 2026-06-25 +22.6% (2) · 2026-08-22 +1.0% (63) · 2026-09-04 +4.0% (4) · 2026-10-07 +19.2% (2) · 2026-10-15 -1.0% (2) · 2026-11-08 +5.6% (1)
+  caída general sin el 10/11-10-2025: 74 · media +2.26% (t por días +2.12) · mediana +1.26%
+```
+
+**Antes de contar el resultado:**
+1. **¿Gana, empata o pierde?** **No pasa** la regla: la t por días es +1,47 (pide ≥ 2). Se cumplen las otras condiciones: sube en las dos
+   mitades (+53 % y +3,5 %) y en 2026 sube +2,26 % (t +2,12).
+2. **¿Sentido común?** Sí, y en el mismo sentido en los dos periodos: tras una bajada brusca **con todo el mercado cayendo**, la moneda
+   sube de media en 72 h (+43,8 % con el 10-10; +1,8 % sin él; +2,3 % en 2026). Tras una bajada **de la moneda sola**, la mediana se queda
+   en −5 % en los dos periodos: ahí el seguro acierta.
+3. **¿Cuántos casos?** Pocos días: 13 y 6 (329 bajadas, pero caen a la vez). Uno solo, el 10-10-2025, pesa la mitad.
+4. **Escéptico:** «es un día». Sin él la media sigue a favor (+1,8 %), pero la mediana es −0,4 %: a favor de callarse, aunque por poco.
+5. **¿Qué haría falta?** Más días de caída general (hay ~1 al mes). En el simulador no cambia nada: ningún corte de los cuatro tramos
+   coincide con una caída de BTC así.
+
+**Lectura práctica:** callar el seguro cuando BTC cae ≥ 1 % en 5 min es una excepción barata. Casi nunca se activa (~1 día al mes), y
+cuando se activa es justo el día en que vender sería lo peor. Pero la regla fijada no lo da por demostrado. Se le pregunta al usuario si
+cambiar la v23 (es su estrategia en papel) o esperar a más datos.
