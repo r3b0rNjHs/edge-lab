@@ -4173,6 +4173,9 @@ v11 (decisión del usuario, 28-12). Regla fijada antes de simular en ideas.json.
 (La tabla es el resumen del simulador con lo que queda abierto valorado al final; el verificador cuenta por tramo solo lo cerrado y por eso
 da otras cifras: en diciembre, −5,05 $ para la variante.)
 
+(Nota del investigador, 29-12: es al revés. La tabla es solo lo cerrado y el verificador usa el capital final, con lo abierto valorado, como
+explica §156. Con lo abierto, la v22 pierde 5 $ en diciembre. Tampoco se simuló junio-julio, donde la v21 con 10 pb sale peor, §163. El veredicto, empate, no cambia.)
+
 Verificador (`research/verificar.py`):
 
 ```
@@ -4392,6 +4395,10 @@ subidas (aparcado en corto)
    Es la duda principal. Se responde simulando la regla en la v16 (mm-cortar-largos-sacudon).
 5. **¿Qué haría falta?** Ver si en la v16 cerrar los largos tras una bajada brusca mejora el resultado y la fiabilidad con el verificador.
    Si pasa, usar el modelo (no solo el sentido) para decidir qué largos cerrar y qué cortos aguantar.
+
+
+**Nota del investigador (29-12, §165):** las t de este apartado cuentan cada sacudón como independiente y salen infladas. En Binance, el año anterior la moneda
+**subió** de media tras los dos tipos de sacudón; solo la mediana sigue bajando.
 
 
 ## 159. La v16 cerrando lo comprado tras una bajada brusca (mm-cortar-largos-sacudon, 28-12-2026) — empate en contra de la fiabilidad: es un seguro
@@ -4690,3 +4697,69 @@ pasar al 7 %, pero sería elegir mirando los mismos datos: queda como regla fija
 **Antes de contar el resultado:** (1) no es una prueba de ganar o perder sino de solidez: sólido. (2) Sentido común: sí; un seguro
 que salta antes cuesta más. (3) Pocos sucesos (~10), lo mismo que en §159. (4) Escéptico: «sigue siendo un solo suceso (LAB)».
 Cierto: lo que cambia es que ya no depende de afinar los números. (5) Para saber más hacen falta más sucesos (enero, papel).
+
+
+## 165. Corto de 72 h tras un sacudón: la revelación de §158, como operación y en otros meses (29-12-2026) — `research/sacudon_corto.py`
+
+Regla fijada antes de bajar datos (commit 940886a, idea `sacudon-corto-72h`). 150 perpetuos de Binance al azar, retirados incluidos, de junio de 2025
+a mayo de 2026 (§158 empieza el 10-06-2026). Suceso: una vela de 1 minuto cierra a ≥ 5 % de la anterior. Entrada 5 minutos después, salida a las 72 h,
+corto en la moneda y largo en BTC. 52 pb de costes en total y funding real. t agrupada por semanas.
+
+| | sucesos | moneda a 72 h: media / mediana | liquidados | neta ×1 (t) | mitades | control | diferencia (t) |
+|---|---|---|---|---|---|---|---|
+| **A. Tras bajada** (seguirla) | 658 | +15,76 % / −0,32 % | 72 | **−11,32 % (−1,4)** | −18,26 / −1,90 % | +0,36 % | −11,80 % (−1,4) |
+| **B. Tras subida** (devolución) | 472 | +3,70 % / −5,01 % | 32 | **−2,79 % (−1,6)** | −3,22 / −2,41 % | +0,55 % | −2,71 % (−1,6) |
+| A sin el 10 y el 11-10-2025 (visto después) | 559 | +1,17 % / −2,10 % | 18 | −1,90 % (−1,7) | −1,89 / −1,90 % | +0,35 % | −2,29 % (−2,2) |
+
+**NO PASAN**, ni A ni B: pierden en las dos mitades y van peor que entrar en un momento cualquiera.
+
+**¿Y §158?** Medido como allí (todos los sacudones, sin costes), movimiento medio de la moneda en 72 h:
+
+| | tras bajada | tras subida |
+|---|---|---|
+| §158: OKX, 10-06 a 25-12-2026 | −5,2 % (2.417) | −4,5 % (2.190) |
+| Esta prueba, Binance, 10-06 a 27-11-2026 (diagnóstico) | −0,8 % (730; t −0,3; mediana −3,9 %) | −2,3 % (592; t −0,6; mediana −8,5 %) |
+| Esta prueba, Binance, jun 2025 a may 2026 | **+9,2 %** (1.514; t +1,3; mediana −2,1 %) | **+2,8 %** (1.154; t +0,7; mediana −6,0 %) |
+
+- Las t de §158 (−6,3 y +4,6) cuentan cada sacudón como independiente (`rebote.py`, línea 306). Muchos caen el mismo día y sus 72 h se pisan. Agrupando
+  por semanas, en casi los mismos meses, mi muestra da −0,3 y −0,6.
+- Lo que sí se repite es la **mediana**: la moneda típica acaba más abajo, en los dos sentidos y en los dos periodos. La media la deciden unas pocas que se disparan.
+- No es una réplica exacta: otro exchange, 150 monedas y velas de 1 minuto en vez de segundos. Desmiente la seguridad de §158, no demuestra lo contrario.
+
+**Lo que importa para la v23 (el seguro).** El 10-10-2025 cayó todo el mercado a la vez. De las 99 bajadas bruscas de ese día en la muestra, 91 acabaron más arriba
+a las 72 h (mediana +97 %). El seguro de la v23 vende a los 5 minutos: en un día así vendería en el suelo. Los cuatro tramos del simulador no tienen un
+día como ese. El seguro sigue sostenido por un solo suceso (LAB, §159), y el apoyo «con miles de casos» de §158 es más débil de lo escrito.
+
+**Antes de contar el resultado.** (1) Pierde, aunque no con claridad (t −1,4 y −1,6). (2) Tiene sentido: es la forma de siempre, el corto acierta a menudo
+(61 % en B) y unas pocas subidas se lo comen (§83, §100, §102). (3) Hay 1.130 sucesos, pero solo 53 semanas, y un día trae 99 de los 658 de A. (4) Escéptico: «un solo
+día hunde A». Cierto, pero sin él también pierde. (5) Qué haría falta: separar la caída de una moneda sola de la de todo el mercado (`seguro-caida-general`).
+
+**Cuatro preguntas.** (1) ¿Otra estrategia? Comprar tras una caída general es otra apuesta, y descansa en un día: no se propone. (2) ¿Señal? Sí: cuántas monedas
+caen a la vez, como permiso del seguro de la v23. (3) No es poco: es negativo. (4) ¿Cambia? §158 salió mejor en 2026 que mi muestra en 2025; el tramo de enero lo dirá.
+
+**Límites.** Favorece a la idea: 13 pb por lado es poco cinco minutos después de un sacudón. La perjudica: liquidar en cuanto el máximo sube un 95 % (los 72 y
+32 casos cuentan −100 %). La muestra de 150 se sacó de 698 perpetuos.
+
+
+## 166. ¿Paga aguantar cuando el miedo está caro? BTC y S&P 500 (29-12-2026) — `research/prima_miedo.py`
+
+Reglas fijadas antes de cruzar señal y precios (commit 940886a). Señal: lo que cobran las opciones (DVOL de Deribit o VIX) menos la volatilidad real
+reciente. Dentro la semana siguiente si supera su mediana de 52 semanas; si no, fuera.
+
+| | semanas | señal alta | señal baja | diferencia (t) | mitades | Sharpe neto frente a siempre largo | señales desplazadas que supera |
+|---|---|---|---|---|---|---|---|
+| **BTC** (`prima-miedo-btc`) | 247 | +0,16 % | +0,06 % | +0,10 % (0,1) | +0,59 / −0,33 % | 0,04 frente a 0,11 | 55 % |
+| **S&P 500** (`prima-miedo-bolsa`), 1991-2026 | 1.877 | +0,22 % | +0,17 % | +0,05 % (0,5) | +0,04 / +0,06 % | 0,50 frente a 0,61 | 70 % |
+| ETH (informativo) | 247 | +0,23 % | −0,22 % | +0,46 % (0,4) | +0,42 / +0,52 % | 0,08 frente a −0,01 | 64 % |
+
+**NO PASAN.** Con una semana de retraso el signo se da la vuelta en BTC (−0,31 %) y en el S&P 500 (−0,12 %).
+
+**Antes de contar el resultado.** (1) Empate con cero. (2) Tiene sentido: el artículo original lo ve a tres meses, no a una semana. (3) 1.877 semanas en bolsa:
+suficientes para ver un efecto grande, y no está. En BTC son 247: ahí solo se vería algo enorme. (4) Escéptico: «a tres meses sería otra cosa». Puede,
+pero con 36 años son unos 140 trimestres sin solaparse, y elegir el plazo ahora sería elegir a la vista del resultado. (5) Qué haría falta: nada barato.
+
+**Cuatro preguntas.** (1) ¿Otra estrategia? El VIX alto ya se usa en SOXL y LITE (§41), con otra señal (el VIX frente a su media). (2) ¿Dato? El DVOL se lee
+gratis y desde 2021: puede servir para el tamaño de las posiciones. (3) Es poco también en porcentaje. (4) ¿Cambia? En BTC, repetir solo con años de datos.
+
+**Límites.** En bolsa se decide y se compra al mismo cierre, y no hay dividendos ni interés del dinero parado: afecta poco a la diferencia. El funding de
+diciembre de 2026 cuenta como cero (2 semanas).

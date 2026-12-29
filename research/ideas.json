@@ -2550,9 +2550,9 @@
    "origen": "investigador",
    "idea": "Revelación de §158 que nadie ha probado como operación: tras un sacudón de ±5 % en un minuto, la moneda acaba más abajo tres días después, haya sido bajada (−5,2 %) o subida (−4,5 %). A) Corto tras una bajada brusca (seguirla). B) Corto tras una subida brusca (devolución). Con meses que §158 no miró, costes y funding reales, y control.",
    "regla": "Fijada el 29-12-2026 antes de bajar datos. Periodo 2025-06-01 a 2026-05-31 (§158 usa desde el 10-06-2026): mitades jun-nov y dic-may. 150 perpetuos USDT de Binance al azar (random.Random(29).sample sobre la lista ordenada de los que tienen velas de ese periodo, retirados incluidos, sin BTC, ETH ni índices o monedas estables). Suceso: una vela de 1 min cierra a ≥ 5 % del cierre anterior, con ≥ 1 M$ de volumen en las 24 h previas. Entrada: apertura de la vela que empieza 5 min después del cierre del sacudón; salida a las 72 h. Una posición por moneda a la vez. Corto en la moneda y largo del mismo importe en BTC. Coste 13 pb por lado y pata (52 pb en total), funding real en las dos patas; si el precio sube ≥ 95 % dentro de la operación, liquidada: −100 %. t por semanas (error agrupado por semana de entrada). A y B se juzgan por separado. PASA si: neta ×1 > 0 en las dos mitades, t ≥ 2,25 en el total, neta con costes ×2 > 0, media mayor que la del control en las dos mitades (la misma moneda, corto igual, entrando en un momento al azar entre 7 y 30 días antes o después sin sacudón en las 72 h previas ni durante, 5 sorteos por suceso) con t ≥ 2 de la diferencia, y sigue > 0 sin la semana que más aporta. Mínimo 60 sucesos por lado. Si pasa: contar cuántas de esas monedas están hoy en Hyperliquid u OKX antes de proponer papel.",
-   "estado": "probando",
+   "estado": "descartada",
    "donde": "research/sacudon_corto.py",
-   "siguiente": "Por hacer en esta tanda (29-12, mañana)."
+   "resultado": "§165 (29-12): NO PASA ninguno de los dos lados. Tras bajada, −11,32 % neto (658 sucesos, t −1,4; 72 liquidados, 54 de ellos con el desplome del 10-10-2025; sin esos dos días, −1,90 %). Tras subida, −2,79 % (472, t −1,6). Pierden en las dos mitades y van peor que el control. Además, la media de §158 no se repite fuera de sus meses; la mediana sí. Cuatro preguntas: (1) otra estrategia: no se propone comprar la caída general, descansa en un día; (2) señal: cuántas monedas caen a la vez, para el seguro de la v23 (`seguro-caida-general`); (3) no es poco, es negativo; (4) cambia: repetir la medida de §158 con el tramo de enero."
   },
   {
    "id": "prima-miedo-btc",
@@ -2561,9 +2561,9 @@
    "origen": "investigador",
    "idea": "Territorio nuevo: el precio del miedo como señal, no como producto (venderlo se descartó por falta de capital, §14). Cuando las opciones de BTC cobran mucho más miedo (DVOL de Deribit) del que luego hay (volatilidad real), quien aguanta el riesgo debería cobrar. ¿Sube BTC más esas semanas?",
    "regla": "Fijada el 29-12-2026 antes de cruzar señal y precios. Cada lunes 00:00 UTC: señal = cierre del DVOL de BTC del domingo menos la volatilidad anualizada de los 30 rendimientos diarios anteriores. Largo en el perpetuo de BTC de Binance la semana si supera su mediana de las 52 semanas anteriores; si no, fuera (nada de cortos, lección de §153). Coste 13 pb por lado y funding real. DVOL desde 2021-03-24. PASA si: la semana siguiente rinde más con la señal alta que con la baja en las dos mitades y t ≥ 2,25 de la diferencia; neta ×1 > 0 en las dos mitades; Sharpe mayor que estar siempre largo; y supera al 95 % de las señales desplazadas. Informativo: ETH con su DVOL y una semana de retraso.",
-   "estado": "probando",
+   "estado": "descartada",
    "donde": "research/prima_miedo.py",
-   "siguiente": "Por hacer en esta tanda (29-12, mañana)."
+   "resultado": "§166 (29-12): NO PASA. 247 semanas: +0,16 % con señal alta y +0,06 % con señal baja (t 0,1), signo contrario en la segunda mitad y peor que estar siempre largo. Cuatro preguntas: (1) otra estrategia: no se ve; (2) dato: el DVOL es gratis desde 2021 y puede servir para el tamaño; (3) poco también en porcentaje; (4) solo con años de datos nuevos."
   },
   {
    "id": "prima-miedo-bolsa",
@@ -2572,9 +2572,21 @@
    "origen": "investigador",
    "idea": "La misma pregunta donde hay 36 años de datos: ¿rinde más el S&P 500 la semana siguiente cuando el VIX está muy por encima de la volatilidad real? (Bollerslev, Tauchen y Zhou, 2009, lo vieron a tres meses.) Sirve de comprobación de prima-miedo-btc y se podría operar en xyz:SP500.",
    "regla": "Fijada el 29-12-2026 antes de cruzar señal y precios. Yahoo, ^VIX y ^GSPC de 1990 a hoy. Al cierre del último día de bolsa de cada semana: señal = VIX menos la volatilidad anualizada de los 21 rendimientos diarios anteriores; largo la semana siguiente (de cierre a cierre) si supera su mediana de las 52 semanas anteriores; si no, fuera. Coste 3 pb ida y vuelta por cambio (§154). PASA si: la semana siguiente rinde más con señal alta que con señal baja en 1991-2008 y en 2009-2026, t ≥ 2,25 de la diferencia en el total, Sharpe mayor que estar siempre largo en las dos mitades, y supera al 95 % de las señales desplazadas. Sin dividendos (igual en los dos lados).",
-   "estado": "probando",
+   "estado": "descartada",
    "donde": "research/prima_miedo.py",
-   "siguiente": "Por hacer en esta tanda (29-12, mañana)."
+   "resultado": "§166 (29-12): NO PASA. 1.877 semanas (1991-2026): +0,22 % con señal alta y +0,17 % con señal baja (t 0,5); mismo signo en las dos mitades pero peor que estar siempre largo. Cuatro preguntas: (1) el VIX alto ya se usa en SOXL y LITE con otra señal (§41); (2) no añade nada como dato; (3) poco también en porcentaje; (4) el efecto publicado es a tres meses, con unos 140 casos sin solaparse: no se prueba."
+  },
+  {
+   "id": "seguro-caida-general",
+   "fecha": "2026-12-29",
+   "familia": "microtransacciones",
+   "origen": "investigador (§165)",
+   "idea": "El seguro de la v23 vende lo comprado 5 minutos después de una caída brusca. Si cae todo el mercado a la vez (10-10-2025), eso es vender en el suelo. ¿Conviene que el seguro no salte cuando caen muchas monedas a la vez, y solo salte cuando cae una sola?",
+   "regla": "Fijada el 29-12-2026 antes de simular. Simulador fijo de la v23 (caída ≥ 5 % en 60 s, cierre a los 300 s) con una sola variante: el seguro no salta si en los 10 minutos anteriores al cierre ≥ 5 monedas del historial han tenido su propia caída ≥ 5 % en 60 s. Tramos: los cuatro de siempre y uno nuevo que incluya el 10-10-2025 (01-10 a 31-10-2025), si el historial de OKX llega. Juez: research/verificar.py frente a la v23. Pasa si no PIERDE en los cuatro tramos de siempre y el tramo de octubre de 2025 acaba con más capital que la v23. Con un solo día así, como mucho es un indicio.",
+   "estado": "pendiente",
+   "donde": "research/mm_dinamica/fase_b.py",
+   "siguiente": "Por hacer (Claude, antes de la revisión de la v23 del 29-01-2027): comprobar si el historial de OKX tiene octubre de 2025 y simular ahí la v16, la v23 y esta variante.",
+   "resultado": ""
   }
  ]
 }

@@ -144,6 +144,12 @@ deriva nocturna y hora mágica, §96).
 - ~~Reiniciar el servidor una vez~~ **Hecho el 28-12 a las 14:34 UTC (núcleo 6.8.0-155; PM2 volvió solo).**
 - **`mm-v16-hl` (investigador, 28-12): sí del usuario (28-12), `market_maker_v16_hl` en marcha desde el 28-12 a las 14:35 UTC.** Revisión
   el 28-01 frente a la v13 de Hyperliquid, con el funding medido aparte (con 7 días dentro puede pesar).
+- **`seguro-caida-general` (investigador, §165, 29-12; Claude):** antes del 29-01, mirar si el historial de OKX tiene octubre de 2025 y simular ahí la v16 y la v23 el día del
+  desplome general (10-10-2025). Si la v23 vende en el suelo, probar que el seguro no salte cuando caen ≥ 5 monedas a la vez. Regla fijada.
+- **Las v14-v21 dependen hoy de una sola moneda (investigador, 29-12):** casi todas sus operaciones son AXIS en 24 horas (146 de 150 en la v16), y la v15, la v16, la v17 y la v19 han hecho las mismas.
+  En las revisiones del 26 al 28-01, contar días y monedas distintas, no operaciones, y dar cada resultado con y sin AXIS. Es otro día de frenesí para `mm-dias-frenesi`.
+- **Que el auditor cuente también las pérdidas abiertas (investigador, 29-12; Claude):** la v16 de Hyperliquid sale con el 100 % de aciertos, pero arrastra una compra de INIT con −17,5 %
+  (−5,43 $ de unos 100). Desde que las versiones aparcan, la tabla «Ganadoras» engaña. Cambio en `edge_lab/audit.py`.
 - **¿Llegarán con datos las v14-v21 a sus revisiones del 26 al 28-01? (investigador, 28-12):** (corregido el 28-12: sí operan, 20 cerradas cada una) contar sus operaciones el 07-01; si son pocas,
   proponer al usuario mover las fechas antes de mirar resultados.
 
@@ -183,6 +189,8 @@ deriva nocturna y hora mágica, §96).
   la v12 (3 % en 30 min) lo habría evitado y cuánto se dejaría de ganar.
 - **19-01, v12:** qué monedas y horas tumbaron la v3 y la v10 (detenidas el 23-12; no se reabren a mano), JELLYJELLY (a094), DGAI (a104) y GPRO (a157, 28-12: corto
   contra una subida de varias horas, abierto quizá justo al soltarse el freno; stop de −10,1 %, unos 0,27 $. Comprobar la hora y medir, con regla antes, si conviene evitarlo).
+- **13-01 y 23-01, INIT en Hyperliquid (vigilante a159, 29-12):** quinto y sexto stop de la v13 de Hyperliquid (28-12 a las 23:02 y 29-12 a la 01:40 UTC). Por las velas, el freno de la v12 no
+  habría evitado el último: comprobarlo con el registro. Medir, con regla antes, si compensa no operar monedas «en vigilancia» en Upbit. La v16 de Hyperliquid no es un contraejemplo: gana 3,35 $ cerrados en INIT y pierde 5,43 $ abiertos.
 - **23-01, v13 y v13 en Hyperliquid:** funding real con `research/mm_hl_funding.py` (decisión del usuario: no se toca la versión), STRN
   frente a la v12 (a138), repetir `research/mm_euforia.py` (§108), `mm-precio-separado` (a130, regla antes de mirar) y el peso de AKE.
 - **Calibrar el simulador con la v13 real (`mm-sim-calibrar`, §132), ~06-01, Claude:** bajar el historial de OKX del 24-12 al 05-01 y

@@ -11,6 +11,8 @@ nada de matched betting, sin API de Claude de pago.
 
 | Fecha | Revelación | Puerta que abre |
 |---|---|---|
+| 29-12 (investigador) | **Tras un sacudón, la moneda típica baja, pero quien apuesta a ello pierde.** En un año de Binance que no se había mirado, el corto de tres días pierde un 11 % tras una bajada brusca y un 3 % tras una subida (1.130 sucesos, §165). La mediana baja y la media sube: unas pocas se disparan. El 10-10-2025 cayó todo a la vez y rebotó casi todo. | El seguro de la v23 vende a los 5 minutos: en una caída general vendería en el suelo (`seguro-caida-general`). Y al contar sucesos, agrupar los que caen la misma semana: la t de §158 estaba inflada. |
+| 29-12 (investigador) | **El miedo caro no avisa de la semana siguiente.** Cuando las opciones cobran más miedo del que luego hay, ni BTC (247 semanas) ni el S&P 500 (1.877 semanas) rinden más (t 0,1 y 0,5, §166). | Dejar de buscar avisos de dirección en BTC: van cuatro (§51, §153 dos veces, §166) y ninguna se distingue del azar. El DVOL queda como dato para el tamaño. |
 | 28-12 (investigador, tarde) | **La foto de una hora engaña, y lo que se ve después del resultado también.** Los perpetuos de ETF apalancados parecían pagar cientos de puntos al año a quien los compra; la media de su historial es normal, y cubiertos con su subyacente el precio devuelve casi todo lo cobrado (+0,021 % por sesión, t 0,25, 92 sesiones, §154). Y el empujón del cierre en acciones que se mueven solas (§138, visto después) sale al revés en 16 acciones nuevas (−0,07 %, 186 días). | Operar acciones en Hyperliquid cuesta unos 3 pb con la bolsa abierta: hay sitio para ideas de acciones con ventajas pequeñas. Un funding muy negativo de golpe puede ser un dividendo (EWY, 11,5 %): `dividendo-perpetuo`. Y `funding-soxl-soxs`, con mejor cobertura. |
 | 28-12 (investigador) | **El dinero que entra apunta bien, pero muy flojo.** Tras una semana con más USDT y USDC creados de lo normal, BTC sube un 1,5 %, y un 0,2 % tras las demás; con la prima de Coinbase, +1,2 % frente a −0,2 % (§153). No se distingue del azar (t 1,0 y 1,3): lo explican unas pocas semanas. | Usarlas como permiso para estar largo, no para ponerse corto (`dinero-nuevo-dos-puertas`, solo con semanas nuevas). Y falta saber si es la tendencia con otro nombre. |
 | 28-12 (investigador) | **Contar primero ahorra la prueba.** Launchpool obligaba a tener BNB y daba decenas de sucesos hasta 2025, pero en 2026 solo hubo uno. | Antes de probar un suceso, contar cuántos ha habido en el último año y dónde se podrían operar. |
@@ -88,7 +90,8 @@ Estado: ⬜ sin explorar · 🔍 explorando · 📄 en papel · ❌ descartado (
 | Arbitraje entre exchanges (precio) | 📄 | En papel | precios |
 | **Posición de los minoristas frente a los grandes** | ❌ como cesta semanal (§87) · ⬜ como filtro de los sucesos de euforia | Ir con los grandes y contra la gente | Binance «metrics» (archivo público, 2020-hoy) · OKX rubik (en vivo) |
 | Funding y basis (cobro) | ❌ | Rentabilidad menor que los costes con 100 € | — |
-| Opciones (prima de volatilidad) | ❌ | Sin acceso a opciones con este capital | — |
+| Opciones (prima de volatilidad) | ❌ venderla: sin acceso con este capital · ❌ como señal semanal en BTC y S&P 500 (§166) | El miedo caro como aviso de subida | DVOL de Deribit (gratis, desde 2021) · VIX (Yahoo) |
+| **Sacudones de un minuto** | ❌ corto de 72 h tras bajada y tras subida (§165) · 📄 como seguro (v23) · ⬜ distinguir la caída de una moneda de la de todo el mercado | La moneda típica sigue bajando, pero la cola se lo come | velas de 1 min de Binance (archivo público) |
 | Análisis técnico de corto plazo, ICT | ❌ | Sin ventaja tras costes | — |
 | Rotación por momentum, miedo y codicia, Polymarket | ❌ | Sin ventaja tras costes | — |
 
