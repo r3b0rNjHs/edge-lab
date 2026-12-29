@@ -4389,3 +4389,57 @@ A papel: no por sí solo (empate en contra de la fiabilidad); decirlo al usuario
    el resto. Es el siguiente paso (`mm-cortar-largos-modelo`), con una regla fijada antes.
 
 **Decisión:** no va a papel por sí solo (el verificador dice «empate en contra de la fiabilidad»); se le enseñan las cifras al usuario.
+
+
+## 160. El seguro más barato: cerrar solo las bajadas que el modelo ve peor (mm-cortar-largos-modelo, 28/29-12-2026) — sale igual que el entero
+
+Pedido por el usuario («Prueba seguro barato»). Regla fijada antes: para cada tramo, el modelo de §158 entrenado solo con las bajadas de
+los otros tres tramos; se cierra si su predicción queda en el 40 % peor (umbral sacado del entreno); el resto se aguanta como la v16; un
+sacudón sin episodio emparejado (≤ 90 s, misma moneda) se cierra como en §159. Fuera de muestra el modelo separa bien los sacudones del
+mercado (r72 de los que cerraría −7,5 a −12,3 %; de los que aguantaría −6,2 a +1,4 %).
+
+Frente a la v16:
+```
+Verificador: barato frente a v16
+1. Capital final: diferencia total +20.31 $; la variante gana en 2 de 4 tramos, y en 6 de 16 fases
+  tramo 1: v16 -5.92 · barato +15.88 · diferencia +21.80 (fases: +19.1 +21.2 +22.6 +24.3)
+  tramo 2: v16 +17.33 · barato +16.75 · diferencia -0.59 (fases: -0.9 -0.8 +0.0 -0.7)
+  tramo 3: v16 +21.12 · barato +19.99 · diferencia -1.13 (fases: +0.2 -1.6 -1.5 -1.5)
+  tramo 4: v16 +0.04 · barato +0.27 · diferencia +0.23 (fases: +0.0 +0.0 +0.9 +0.0)
+2. Ruido: la diferencia cambia de un tramo a otro ±11.16 $; t de la diferencia por tramos +0.91 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (LAB-USDT-SWAP, +21.65 $): queda -1.57 $ en operaciones cerradas → CAMBIA DE SIGNO
+4. Sin el día que más aporta (2026-07-13, +21.65 $): queda -1.57 $ en operaciones cerradas → CAMBIA DE SIGNO
+5. Operaciones distintas: 8 solo en v16 (6 con pérdida) y 490 solo en barato (15 con pérdida)
+6. Por días: t 3.36 → 2.69 · peor día -2.59 → -2.60 · caída -5.12 → -5.11
+7. Diferencia día a día: 199 días, t +0.93 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA (en contra de la fiabilidad)
+Escéptico: la diferencia depende de una sola moneda (LAB-USDT-SWAP); la diferencia depende de un solo día (2026-07-13); la diferencia viene de 21 operaciones con pérdida (los golpes): muy pocas para fiarse; la diferencia no se repite con claridad (t por tramos +0.91, día a día +0.93).
+A papel: no por sí solo (empate en contra de la fiabilidad); decirlo al usuario con las cifras.
+```
+Frente al seguro entero (§159):
+```
+Verificador: barato frente a entero
+1. Capital final: diferencia total -0.71 $; la variante gana en 0 de 4 tramos, y en 0 de 16 fases
+  tramo 1: entero +15.88 · barato +15.88 · diferencia +0.00 (fases: +0.0 +0.0 +0.0 +0.0)
+  tramo 2: entero +16.75 · barato +16.75 · diferencia +0.00 (fases: +0.0 +0.0 +0.0 +0.0)
+  tramo 3: entero +19.99 · barato +19.99 · diferencia +0.00 (fases: +0.0 +0.0 +0.0 +0.0)
+  tramo 4: entero +0.98 · barato +0.27 · diferencia -0.71 (fases: -1.0 -0.9 -0.0 -1.0)
+2. Ruido: la diferencia cambia de un tramo a otro ±0.35 $; t de la diferencia por tramos -1.00 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+```
+
+**Por qué sale igual:** el simulador solo corta ~10 sucesos distintos en 200 días. En junio-julio el modelo habría cerrado todos (LAB,
+TRUTH y RE: acierta). Lo que cuesta el seguro en ago-sep y oct-nov son dos sucesos (KII el 28-09 y SECZ el 11-11) que el modelo no puede
+juzgar: no tienen 72 h de datos detrás o caen cerca del corte del tramo, y la regla los cierra por defecto. En diciembre el modelo habría
+aguantado CP (ya a −32 % a los 5 minutos) y eso cuesta −0,71 $ (falla).
+
+**Antes de contar el resultado:**
+1. **¿Gana, empata o pierde?** Frente a la v16, el mismo empate en contra de la fiabilidad que §159; frente al seguro entero, igual en
+   tres tramos y −0,71 $ en diciembre.
+2. **¿Sentido común?** Sí: el modelo se entrena con miles de sacudones del mercado, pero aquí decide sobre ~10 nuestros.
+3. **¿Cuántos casos?** ~10 sucesos: no se distingue nada del azar. El modelo no puede demostrar que abarata el seguro.
+4. **Escéptico:** «para un seguro que salta 10 veces en 200 días, sobra el modelo». De acuerdo: el seguro entero es más sencillo.
+5. **¿Qué haría falta?** Más sucesos: con papel en vivo y el tramo de enero. Y, para el coste, mirar los casos que se cierran por
+   defecto (KII, SECZ): es lo que de verdad cuesta.
+
+**Decisión:** el seguro entero (§159) es igual de bueno y más sencillo. Va al usuario con las cifras: ¿a papel como v23?

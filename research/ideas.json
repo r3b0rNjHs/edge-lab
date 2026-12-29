@@ -2456,10 +2456,10 @@
    "origen": "Usuario, 28-12-2026 («Prueba seguro barato»), de §159: cerrar todo lo comprado tras una bajada brusca es un seguro que arregla junio-julio pero cuesta ~1 $ en otros tramos.",
    "idea": "Seguro más barato: tras una bajada brusca estando comprados, cerrar solo si el modelo de §158 (lo que gana quien aguanta 72 h) la ve entre las peores; si no, aguantar como la v16.",
    "regla": "Fijada el 28-12 antes de simular: para cada tramo, un LightGBM de regresión sobre r72 entrenado SOLO con las bajadas de los otros tres tramos (mismos parámetros que §158); umbral = percentil 40 de sus predicciones en el entreno; se cierra a los 300 s si la predicción del episodio queda por debajo. Un sacudón del simulador se empareja con su episodio si es de la misma moneda y su t1 está a ≤ 90 s; si no hay episodio (fin de tramo, huecos), se cierra (como §159). Simulador fijo (fase_b, A0 con MM_LATENCY=0.3 MM_MAX_HOLD=604800 MM_STOP_BP=4000 MM_SIZING=cap, MM_SHOCK_CUT_LONG=1 y MM_SHOCK_CUT_FILE), cuatro tramos, contra la v16 y contra el seguro entero de §159. Juez: research/verificar.py. GANA o EMPATA frente a la v16 → v23 en papel; además se compara con §159 para elegir cuál.",
-   "estado": "probando",
-   "resultado": "",
+   "estado": "probada",
+   "resultado": "29-12 (RESULTS §160): sale igual que el seguro entero en tres tramos y −0,71 $ en diciembre (el modelo habría aguantado CP a −32 %). Solo hay ~10 sucesos en 200 días: el modelo no puede abaratar el seguro de forma demostrable. El coste del seguro viene de dos casos sin episodio (KII, SECZ).",
    "donde": "research/mm_golpes/rebote.py (verdicts) · research/mm_replay/mm_replay.py (shock_keep)",
-   "siguiente": "Por hacer (Claude, 28-12)."
+   "siguiente": "Repetir con más sucesos (papel en vivo, tramo de enero). El seguro entero (§159) va al usuario para papel."
   }
  ]
 }
