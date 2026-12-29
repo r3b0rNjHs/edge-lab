@@ -4814,3 +4814,80 @@ diciembre. Así que, de dos caídas generales que conocemos bien, en una (10-10-
 **Lectura práctica:** callar el seguro cuando BTC cae ≥ 1 % en 5 min casi nunca se activa (~1 día al mes). De media, esos días vender
 sale peor que aguantar, pero no siempre (CP, 04-12-2026), y la regla fijada no lo da por demostrado. Se le pregunta al usuario si
 cambiar la v23 (es su estrategia en papel) o esperar a más datos.
+
+
+## 168. Un escáner que elige más monedas o por margen (mm-escaner-mejor, 29-12-2026) — casi no cambia nada: el cuello de botella es el filtro
+
+Pedido por el usuario («ampliar y mejorar el escáner»). Regla fijada antes, tres variantes sobre la v16: E6 = 6 monedas por volumen;
+EM = 3 monedas por margen (spread − 2σ); E6M = 6 por margen. Mismo filtro (≥ 12 pb, ≥ 5 M$).
+
+```
+Verificador: E6 frente a v16
+1. Capital final: diferencia total -0.14 $; la variante gana en 3 de 4 tramos, y en 5 de 16 fases
+  tramo 1: v16 -5.92 · E6 -6.12 · diferencia -0.20 (fases: -0.8 +0.0 +0.0 +0.0)
+  tramo 2: v16 +17.33 · E6 +17.36 · diferencia +0.03 (fases: +0.2 -0.0 -0.1 +0.1)
+  tramo 3: v16 +21.12 · E6 +21.14 · diferencia +0.02 (fases: +0.0 +0.1 +0.0 +0.0)
+  tramo 4: v16 +0.04 · E6 +0.05 · diferencia +0.01 (fases: +0.0 +0.0 -0.0 +0.0)
+2. Ruido: la diferencia cambia de un tramo a otro ±0.11 $; t de la diferencia por tramos -0.63 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (WLFI-USDT-SWAP, -0.03 $): queda +0.09 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-08-06, -0.03 $): queda +0.09 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 3 solo en v16 (0 con pérdida) y 14 solo en E6 (0 con pérdida)
+6. Por días: t 3.36 → 3.36 · peor día -2.59 → -2.59 · caída -5.12 → -5.12
+7. Diferencia día a día: 199 días, t +1.07 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: SIN EFECTO (casi no cambia ninguna operación)
+Escéptico: solo cambian 17 operaciones: con menos de 30 no se distingue del azar.
+A papel: no (no hace nada distinto: en papel no daría ningún dato).
+
+Verificador: EM frente a v16
+1. Capital final: diferencia total +0.39 $; la variante gana en 3 de 4 tramos, y en 8 de 16 fases
+  tramo 1: v16 -5.92 · EM -6.14 · diferencia -0.22 (fases: -0.9 +0.0 +0.0 +0.0)
+  tramo 2: v16 +17.33 · EM +17.90 · diferencia +0.56 (fases: +0.5 +0.4 +0.4 +0.9)
+  tramo 3: v16 +21.12 · EM +21.14 · diferencia +0.02 (fases: +0.0 +0.1 +0.0 +0.0)
+  tramo 4: v16 +0.04 · EM +0.06 · diferencia +0.02 (fases: +0.0 +0.0 +0.0 +0.0)
+2. Ruido: la diferencia cambia de un tramo a otro ±0.33 $; t de la diferencia por tramos +0.59 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (GAS-USDT-SWAP, +0.17 $): queda +0.44 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-08-22, +0.55 $): queda +0.06 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 6 solo en v16 (0 con pérdida) y 50 solo en EM (0 con pérdida)
+6. Por días: t 3.36 → 3.39 · peor día -2.59 → -2.59 · caída -5.12 → -5.12
+7. Diferencia día a día: 199 días, t +1.10 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA
+Escéptico: la diferencia no se repite con claridad (t por tramos +0.59, día a día +1.10).
+A papel: sí (los empates van a papel, decisión del usuario, 27-12).
+
+Verificador: E6M frente a v16
+1. Capital final: diferencia total -0.21 $; la variante gana en 2 de 4 tramos, y en 5 de 16 fases
+  tramo 1: v16 -5.92 · E6M -6.12 · diferencia -0.20 (fases: -0.8 +0.0 +0.0 +0.0)
+  tramo 2: v16 +17.33 · E6M +17.29 · diferencia -0.04 (fases: -0.5 +0.2 -0.6 +0.7)
+  tramo 3: v16 +21.12 · E6M +21.14 · diferencia +0.02 (fases: +0.0 +0.1 +0.0 +0.0)
+  tramo 4: v16 +0.04 · E6M +0.05 · diferencia +0.01 (fases: +0.0 +0.0 -0.0 +0.0)
+2. Ruido: la diferencia cambia de un tramo a otro ±0.10 $; t de la diferencia por tramos -1.02 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (VVV-USDT-SWAP, -0.42 $): queda +0.42 $ en operaciones cerradas → CAMBIA DE SIGNO
+4. Sin el día que más aporta (2026-08-06, -0.03 $): queda +0.02 $ en operaciones cerradas → CAMBIA DE SIGNO
+5. Operaciones distintas: 5 solo en v16 (0 con pérdida) y 58 solo en E6M (2 con pérdida)
+6. Por días: t 3.36 → 3.36 · peor día -2.59 → -2.59 · caída -5.12 → -5.12
+7. Diferencia día a día: 199 días, t -0.12 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA
+Escéptico: la diferencia depende de una sola moneda (VVV-USDT-SWAP); la diferencia depende de un solo día (2026-08-06); la diferencia viene de 2 operaciones con pérdida (los golpes): muy pocas para fiarse; la diferencia no se repite con claridad (t por tramos -1.02, día a día -0.12).
+A papel: sí (los empates van a papel, decisión del usuario, 27-12).
+```
+
+**Por qué casi no cambia:** en vivo el escáner de la v16 encuentra de media **0,31 monedas** que cumplen el filtro en cada pasada, y en
+el 72 % de los minutos ninguna (21.194 pasadas; dato de `state.json`). El tope de 3 casi nunca llega a usarse y el orden casi nunca
+decide nada. Las mismas pocas monedas (AXIS, CRML, XDP, UP…) se repiten porque son las únicas que pasan, no porque el escáner las prefiera.
+
+**Antes de contar el resultado:**
+1. **¿Gana, empata o pierde?** E6: sin efecto (17 operaciones distintas). EM: empata (+0,39 $; 50 operaciones de más, ninguna con pérdida;
+   t por días 3,36 → 3,39). E6M: empata (−0,21 $).
+2. **¿Sentido común?** Sí: si casi nunca hay más de una candidata, ni el número ni el orden importan.
+3. **¿Cuántos casos?** 17-63 operaciones distintas: nada que distinguir del azar.
+4. **Escéptico:** «se ha probado una palanca que no estaba conectada». Sí, y es lo que se aprende.
+5. **¿Qué haría falta para tener más monedas?** Que pasen más monedas el filtro, y abrirlo ya salió mal (§103; la v22 con 10 pb, empate
+   con más caída en §163). Las salidas que quedan: **más mercados con el mismo filtro** (Hyperliquid ya está con la v16_hl; Kraken y las
+   X-Perps de OKX Europe tienen gemelos de la v10), o **un filtro por moneda** en vez de uno igual para todas (cada moneda es única: un
+   umbral de spread según lo que esa moneda suele dar y cómo le fue).
+
+**Decisión propuesta:** EM empata pero opera casi igual que la v16 (50 operaciones más en 200 días); en papel no daría información nueva.
+No se pone. Lo que sí se apunta es el filtro por moneda como siguiente idea del escáner.
