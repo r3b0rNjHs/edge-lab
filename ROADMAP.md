@@ -116,12 +116,12 @@ deriva nocturna y hora mágica, §96).
   *29-12, 20:40:* **diciembre montado entero** (7.073 moneda-días, 3,5 GB, acabó a las 19:47). Agosto-septiembre con 3 núcleos va a ~620 moneda-días por hora
   (antes 270): acabaría hacia el 30-12 por la noche. En la cola detrás: `montar-jj-b` (1 núcleo) y `montar-on-b` (3 núcleos).
 
+- **Leer a fondo la documentación de la API de OKX y de OKX Europe (petición del usuario, 29-12):** que algo ya funcione no quiere decir que sea la mejor forma para OKX. Repasar la documentación entera (trading, datos de mercado, cuenta, WebSocket público y privado, límites, comisiones por nivel, X-Perps) buscando lo que cambie cómo hacemos las cosas: canales de datos más rápidos o más completos que los que usamos (p. ej. libro por ticks, operaciones agregadas), tipos de orden (amend, post-only, cancel-all-after, lotes), descuentos por volumen o por ser market maker, límites de peticiones, horas de mantenimiento, datos de historial que no conocemos. Si algo solo se ve con la cuenta del usuario (páginas con sesión, condiciones de su nivel), **pedírselo al usuario** para que lo enseñe (captura o texto). Lo que salga se apunta aquí y en palancas.md (Claude).
+
 ### 1b. Ahora, el investigador
 
 - **`funding-acciones-misma` (investigador, §173, 29-12):** la misma acción en Hyperliquid y en las X-Perps de OKX Europe (o Kraken), cobrando la diferencia de funding. Primero, cuánto historial dan. Regla fijada.
 - **`calendario-resultados` (investigador, §106):** ¿pierden más las IBS de acciones sueltas (Intel) con resultados en la ventana? Regla antes.
-
-- **Leer a fondo la documentación de la API de OKX y de OKX Europe (petición del usuario, 29-12):** que algo ya funcione no quiere decir que sea la mejor forma para OKX. Repasar la documentación entera (trading, datos de mercado, cuenta, WebSocket público y privado, límites, comisiones por nivel, X-Perps) buscando lo que cambie cómo hacemos las cosas: canales de datos más rápidos o más completos que los que usamos (p. ej. libro por ticks, operaciones agregadas), tipos de orden (amend, post-only, cancel-all-after, lotes), descuentos por volumen o por ser market maker, límites de peticiones, horas de mantenimiento, datos de historial que no conocemos. Si algo solo se ve con la cuenta del usuario (páginas con sesión, condiciones de su nivel), **pedírselo al usuario** para que lo enseñe (captura o texto). Lo que salga se apunta aquí y en palancas.md (Claude).
 
 ### 2. Esperando datos (sin fecha fija)
 
@@ -206,8 +206,8 @@ deriva nocturna y hora mágica, §96).
   *29-12, 22:57 (§177): medida completa.* Ida: confirmación de orden 171 ms de mediana (p90 220), cancelación 166 ms; 137 ms son de dentro de OKX. Hecho: el papel en vivo lleva 0,11 s de ida (p90) desde el 30-12 en todas las micro; el simulador sigue con 0,3 s (prudente). (a), (b) y (c) cerradas.
   *29-12, 22:51:* tras el test de X-Perps y marcar «Vencimiento» en la clave, OKX acepta la clave pero pide **margen en USDC**: los euros de la cuenta no cuentan («Insufficient USDC balance»). Para el módulo real: el saldo libre se mide en USDC, no con totalEq. Vuelta: mediana 85 ms en tres medidas más.
 - **v16 gemela en X-Perps en papel, pronto (29-12):** desde España la vía regulada es OKX Europe (X-Perps); la v10_xp perdió −20 % en 8 días, pero era la v10. Hace falta saber cuanto antes si la v16 aguanta en ese libro. **Sí del usuario (29-12): montada como market_maker_v16_xp**, revisión el 30-01.
-- **Módulo de órdenes reales de microtransacciones en OKX Europe:** cuando una versión de micro pase su revisión y la v10_xp lleve días
-  midiendo qué órdenes se ejecutan de verdad.
+- **Módulo de órdenes reales de microtransacciones en OKX Europe:** cuando una versión de micro pase su revisión y la v16_xp (en papel en
+  las X-Perps desde el 30-12, revisión el 30-01) confirme que la ventaja existe en ese libro.
 - Tope de 30 $ por moneda con 100 € (§66). Ningún corto sin stop puede perder más del 10 % de la cuenta si la moneda se multiplica por 8 en una
   semana: ≤ 1,4 % de la cuenta por corto o margen aislado (`riesgo-corto-x8`, §102). En sucesos con colas grandes, tamaño = min(1, 4 % /
   volatilidad diaria de 30 días) (§72). Stop del 30 % en el funding extremo (§57). Claves sin permiso de retiro.
