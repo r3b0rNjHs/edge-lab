@@ -38,6 +38,7 @@ def build(backup: Path, data: Path) -> list[str]:
         db.parent.mkdir(parents=True, exist_ok=True)
         db.unlink(missing_ok=True)
         mem = Memory(db)
+        mem.conn.execute("PRAGMA synchronous=OFF")  # base desechable: sin esperar al disco en cada fila
         n = 0
         for f in sorted(brain.glob("*.csv.gz")):
             rows = list(csv.DictReader(io.StringIO(gzip.decompress(f.read_bytes()).decode())))

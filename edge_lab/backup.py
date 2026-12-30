@@ -39,6 +39,9 @@ def dump(db: Path, out: Path) -> int:
 def restore(sql_dir: Path, db: Path) -> None:
     """Reconstruye una base de datos a partir de los .sql de una copia."""
     conn = sqlite3.connect(db)
+    # una base nueva que se rehace entera: sin diario ni espera a disco en cada fila (30-12: de más de 2 min a unos segundos)
+    conn.execute("PRAGMA synchronous=OFF")
+    conn.execute("PRAGMA journal_mode=OFF")
     for f in sorted(sql_dir.glob("*.sql")):
         conn.executescript(f.read_text(encoding="utf-8"))
     conn.commit()

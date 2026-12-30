@@ -206,7 +206,7 @@ deriva nocturna y hora mágica, §96).
   sin cerrar de lo más en contra a lo menos (%, dólares, entrada y precio de ahora). Con test. Sigue sin despertarlo una posición abierta en
   contra: eso sería otra regla (proponerla si en enero se repite lo de BANANA).
 - ~~**El auditor no debe vigilar estrategias archivadas (Claude, 30-12, investigador):** avisa de que la adaptativa «no apunta su capital», pero está archivada desde el 28-12.~~ *Hecho el 30-12 (Claude):* las que tienen foto en `research/archivo/` no se miran (con test).
-- **`research/investigador/datos.py` tarda más de dos minutos (Claude, 30-12, investigador):** guarda en disco fila a fila. Con `PRAGMA synchronous=OFF` y `journal_mode=OFF` al reconstruir (la base es desechable) tarda 2 segundos.
+- ~~**`research/investigador/datos.py` tarda más de dos minutos (Claude, 30-12, investigador):** guarda en disco fila a fila. Con `PRAGMA synchronous=OFF` y `journal_mode=OFF` al reconstruir (la base es desechable) tarda 2 segundos.~~ *Hecho el 30-12 (Claude): 3,7 s.*
 - **13-01 y 23-01, INIT en Hyperliquid (vigilante a159, 29-12):** quinto y sexto stop de la v13 de Hyperliquid (28-12 a las 23:02 y 29-12 a la 01:40 UTC). Por las velas, el freno de la v12 no
   habría evitado el último: comprobarlo con el registro. Medir, con regla antes, si compensa no operar monedas «en vigilancia» en Upbit. La v16 de Hyperliquid no es un contraejemplo: gana 3,35 $ cerrados en INIT y pierde 5,43 $ abiertos.
   *30-12 (a162 y a163):* séptimo stop (−10,2 %, −2,21 $): compró a las 02:02 UTC, 19 minutos después de acabar la pausa, y esta vez fue una bajada lenta de dos horas. Medir también no operar la moneda mientras siga «en vigilancia», en vez de encadenar pausas de 24 h.
