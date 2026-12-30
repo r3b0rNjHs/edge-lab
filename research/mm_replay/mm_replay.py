@@ -74,6 +74,7 @@ class Policy:
     max_hold_secs: float = 4 * 3600.0
     breakeven_after_secs: float | None = 1800.0
     cooldown_secs: float = 300.0
+    stop_cooldown_secs: float = 0.0  # mm-tras-stop-40 (A): tras un stop, tanto sin la moneda (0 = como cualquier pérdida)
     kill_drawdown: float = 0.20
     # sesgo de inventario: con posición, el cierre se acerca al empate tantos ticks por minuto
     skew_ticks_per_min: float = 0.0
@@ -862,8 +863,11 @@ class Sim:
         })
         if self.p.coin_bp:
             self.__dict__.setdefault("_coin_hist", {}).setdefault(inst, []).append((ts, ts - inv["entry_ts"], net))
-        if net < 0 and self.p.cooldown_secs > 0:
-            self.cooldown[inst] = ts + self.p.cooldown_secs
+        cool = self.p.cooldown_secs
+        if "stop" in how and self.p.stop_cooldown_secs > 0:
+            cool = max(cool, self.p.stop_cooldown_secs)
+        if net < 0 and cool > 0:  # nunca acorta una pausa más larga (a168, 30-12)
+            self.cooldown[inst] = max(self.cooldown.get(inst, 0.0), ts + cool)
 
 
 def _roll_std_bp(mid: np.ndarray, w: int) -> np.ndarray:

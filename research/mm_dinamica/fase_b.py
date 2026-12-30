@@ -404,6 +404,12 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
         pol = replace(pol, maker_fee=float(os.environ["MM_MAKER_FEE"]))
     if variant in ("B1", "B2", "B3", "B4", "X1"):
         pol = replace(pol, gate_thr=u1)
+    if os.environ.get("MM_STOP_COOL_H"):  # mm-tras-stop-40 (A)
+        pol = replace(pol, stop_cooldown_secs=float(os.environ["MM_STOP_COOL_H"]) * 3600)
+    contra = float(os.environ["MM_CONTRA_PCT"]) if os.environ.get("MM_CONTRA_PCT") else None  # mm-tras-stop-40 (B)
+    if contra is not None:
+        pol = replace(pol, gate_thr=0.5)
+        prev_min = {}  # inst -> (t0 del día, precio medio por minuto de ese día, con el último conocido hacia delante)
     despl = load_despl(os.environ["MM_DESPL"], os.environ.get("MM_DESPL_COINS")) if os.environ.get("MM_DESPL") else None
     vpin_state = {} if os.environ.get("MM_VPIN") else None
     se = os.environ.get("MM_SPREAD_ESTABLE")  # mm-spread-estable: "frac,segundos" (p. ej. 0.8,3600)
@@ -446,6 +452,34 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
                     gates[inst] = (np.fmax(gates[inst][0], a_), np.fmax(gates[inst][1], b_))
                 else:
                     gates[inst] = (a_, b_)
+        if contra is not None:  # no abre corto tras subir ≥ contra en 24 h, ni largo tras bajar lo mismo (solo datos pasados)
+            new_prev = {}
+            for inst, d in ds.insts.items():
+                o_ = getattr(d, "off", 0)
+                with np.errstate(all="ignore"):
+                    mid = np.where((d.bid > 0) & (d.ask > d.bid), (d.bid + d.ask) / 2, np.nan)
+                full = np.full(86400, np.nan)
+                n_ = min(len(mid), 86400 - o_)
+                full[o_:o_ + n_] = mid[:n_]
+                mm = np.nanmean(full.reshape(1440, 60), axis=1) if np.isfinite(full).any() else np.full(1440, np.nan)
+                for k in range(1, 1440):  # el último precio conocido hacia delante
+                    if not mm[k] == mm[k]:
+                        mm[k] = mm[k - 1]
+                new_prev[inst] = (ds.t0, mm)
+                pv = prev_min.get(inst)
+                if pv is None or pv[0] != ds.t0 - 86400:
+                    continue
+                minute = (o_ + np.arange(len(mid))) // 60
+                ago = pv[1][np.minimum(minute, 1439)]
+                with np.errstate(all="ignore"):
+                    r = mid / ago - 1
+                buy = (r <= -contra).astype(np.float32)
+                sell = (r >= contra).astype(np.float32)
+                if inst in gates:
+                    gates[inst] = (np.fmax(gates[inst][0], buy), np.fmax(gates[inst][1], sell))
+                else:
+                    gates[inst] = (buy, sell)
+            prev_min = new_prev
         if se:
             new_tail = {}
             for inst, d in ds.insts.items():
