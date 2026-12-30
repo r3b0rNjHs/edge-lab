@@ -2774,6 +2774,18 @@
    "resultado": "Sin probar.",
    "donde": "research/funding_acciones_misma.py desde 2027-01-05",
    "siguiente": "Esperando datos: 26 semanas desde el 05-01-2027 (julio de 2027). No hace falta grabar el funding: los dos sitios dan todo su historial."
+  },
+  {
+   "id": "mm-tras-stop-40",
+   "fecha": "2026-12-30",
+   "familia": "microtransacciones",
+   "idea": "Tras un stop del 40 % de la v16: (A) 24 h sin la moneda; (B) no abrir corto tras ≥ +30 % en 24 h ni largo tras ≤ −30 %",
+   "regla": "Cuatro tramos del simulador frente a la v16 y verificador fijo. GANA o EMPATA en fiabilidad (t por días, % de días ganadores, peor día, caída máxima) → versión nueva a papel; PIERDE → descartada con las cuatro preguntas.",
+   "estado": "pendiente",
+   "resultado": "",
+   "donde": "RESULTS §180",
+   "origen": "petición del usuario (BANANA en la v16 de Hyperliquid, 29-30/12) y vigilante a166",
+   "siguiente": "añadir al simulador MM_COOLDOWN_STOP_H y MM_NO_CONTRA_24H y correr los cuatro tramos"
   }
  ]
 }

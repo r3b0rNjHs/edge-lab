@@ -5517,3 +5517,32 @@ prestando dólares, con dos exchanges que pueden fallar». Cierto con los costes
 **Límites.** El spread se midió a las 05:50 UTC con la bolsa cerrada, una sola vez, y se aplica a todo el año: en contra de la idea hoy, pero a favor en los primeros meses, cuando Kraken tenía menos negocio. Kraken negocia poco en algunas
 (23.000 $ al día en AMD, 44.000 $ en INTC): con 100 € cabe, con mucho más no. El precio es el último de la vela diaria, no uno ejecutado. No se cuenta el dinero parado como garantía ni el riesgo
 de que una pata se liquide.
+
+## 180. Los dos stops del 40 % de la v16 en Hyperliquid con BANANA (29 y 30-12-2026, petición del usuario)
+
+**Qué pasó** (registro y copia del 30-12):
+1. **29-12:** corto de 11,83 BANANA a 2,5389 (30 $, el tope de 1/3) a las 06:21. A las 06:23 se cerraron 4,2 con ganancia. El resto
+   (7,63) quedó aparcado 12,8 h mientras BANANA subía, y el stop del 40 % saltó a las 19:10 a 3,5557 (+40,05 %): **−7,74 $**. El registro
+   da −25,8 % porque mezcla la parte cerrada con ganancia.
+2. **30-12:** 8 h después, con BANANA ya un 50 % más cara que el día anterior, otro corto de 2,7 a 3,7573 (10 $) a las 03:15. BANANA
+   subió un 43 % en media hora y el stop saltó a las 04:43 a 5,2757: **−40,5 %, −4,11 $**. El vigilante la pausó 24 h justo después (a164).
+- Son los **dos primeros stops del 40 %** de la v16 de Hyperliquid (139 operaciones antes). La v16 de OKX, la v14 y la v15 no han tenido
+  ninguna pérdida de más del 2 % en papel.
+- **El stop funcionó como está diseñado**: aparcar el golpe hasta 7 días, con un stop de seguridad al 40 %. Con los dos, la v16 de
+  Hyperliquid pasa de +0,34 $ a unos −4,6 $ en total.
+
+**¿Es raro?** En el simulador (v16 en OKX, cuatro tramos, cuatro fases cada uno), el stop del 40 % salta pocas veces:
+- jun-jul: RE (corto, −13,0 $), LAB (largo, −4,03 $) y OFC (corto, −3,28 $);
+- ago-sep y oct-nov: ninguno;
+- dic: CP (largo, −4,89 $).
+
+Así que una o dos veces cada dos meses, de 3 a 13 $ cada una: los números de la v16 ya los incluyen. **Lo nuevo es volver a entrar
+en la moneda después del stop.** En el simulador, tras los cinco stops solo hubo vuelta en RE: 8 operaciones en 24 h, con +0,44 $ y
+ninguna mala. En BANANA, la vuelta perdió otro 40 %. Con un caso en vivo y cinco en el simulador no se puede distinguir nada del azar.
+
+**Lo que se puede probar** (idea `mm-tras-stop-40`, regla fijada antes de mirar): en los cuatro tramos, frente a la v16,
+- (A) tras un stop, nada en esa moneda durante 24 h (hoy son 5 min);
+- (B) no abrir un corto si la moneda ha subido ≥ 30 % en 24 h, ni un largo si ha bajado ≥ 30 % (lo que propone el vigilante en a166).
+
+Se pasa el verificador. GANA o EMPATA en fiabilidad → versión nueva a papel (los empates van a papel). Hyperliquid no está en el
+simulador: la prueba se hace con los datos de OKX y se aplica igual a la gemela.

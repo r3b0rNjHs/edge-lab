@@ -127,6 +127,8 @@ deriva nocturna y hora mágica, §96).
 
 - ~~**a168 (vigilante, 30-12)**~~ *Hecho y revisado el 30-12:* una pérdida borraba la pausa de moneda del vigilante; arreglado con test (edfd0f8). Revisadas las 131 pausas del buzón frente al registro (copia del 30-12, 04:34): **desde el 20-12 solo la a162 se saltó** (INIT, v13 de Hyperliquid, 17 operaciones con +2,27 $ hasta la copia, y después el stop de −1,99 $ de las 08:26 que repuso la a167). Las 29 de los días 18 y 19-12 se saltaron sobre todo porque las pausas se perdían al reiniciar (arreglado el 19-12 con restore_coin_pauses), en estrategias ya archivadas casi todas.
 
+- **`mm-tras-stop-40` (Claude, §180, 30-12):** los dos stops del 40 % de BANANA en la v16 de Hyperliquid. Probar en el simulador (A) 24 h sin la moneda tras un stop y (B) no ir contra un movimiento de ≥ 30 % en 24 h. Regla fijada.
+
 ### 1b. Ahora, el investigador
 
 - ~~**`funding-acciones-misma` (investigador, §173, 29-12):** la misma acción en Hyperliquid y en las X-Perps de OKX Europe (o Kraken).~~ *Hecho el 30-12 (§179):* con OKX Europe pierde; con Kraken queda en positivo pero no pasa.
