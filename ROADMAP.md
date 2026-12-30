@@ -100,6 +100,12 @@ deriva nocturna y hora mágica, §96).
 
 ### 1. Ahora, Claude (por este orden)
 
+- **Plan de escalado (petición del usuario, 30-12; `docs/escalado.md`):** «contemplar cómo escalaríamos cuando nuestro capital sea mayor, para
+  seguir creciendo exponencialmente hasta donde podamos». Pasos: (1) medir la capacidad de cada estrategia y mercado: la v16 en la cola del VPS
+  (`capital-v16-1`), luego las demás micro y la v14; (2) interés compuesto hasta la capacidad; (3) por encima, repartir en más monedas, más
+  mercados y más estrategias; (4) lote ligado a lo que se opera en cada moneda; (5) en vivo, vigilar los llenados en cada escalón de la escalera;
+  (6) niveles de comisión que bajan con el volumen. Falta: el resultado del VPS y el dato «capital frente a capacidad» en el panel.
+
 - **28-12, simulaciones en el VPS (D, en marcha):** `research/mm_replay/montar.sh` monta un tramo del historial en `~/agente/datos/historia/`
   (comprobado aquí: el día montado es idéntico al de diciembre) y `research/mm_dinamica/sim_tramo.sh` simula sobre él. En la cola: `montar-dic` falló el 28-12 (arrancó con el agente viejo y el python del sistema, sin numpy; las velas ya están bajadas)
   → `montar-dic-2`. Faltan unas 150 monedas por día en las velas: son las que no existían en diciembre (404), lo esperado.
