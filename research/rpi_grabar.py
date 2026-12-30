@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import gzip
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -47,7 +48,12 @@ async def top(h: httpx.AsyncClient) -> list[str]:
     r.sort(key=lambda t: -float(t.get("volCcy24h") or 0) * float(t.get("last") or 0))
     out = [t["instId"] for t in r[:N]]
     try:
-        sc = (await h.get(STATE, timeout=20)).json()["strategies"]["market_maker_v16_xp"]["scanner"]
+        local = Path(os.environ.get("EDGE_PUBLIC_DIR", "/var/www/edge-lab")) / "state.json"
+        try:  # en el VPS, el panel público no siempre contesta a la propia máquina (30-12): se lee el archivo
+            st = json.loads(local.read_text())
+        except OSError:
+            st = (await h.get(STATE, timeout=20)).json()
+        sc = st["strategies"]["market_maker_v16_xp"]["scanner"]
         live = {t["instId"] for t in r}
         out += [i for i in list(sc.get("selected") or []) + list(sc.get("candidates") or [])
                 if isinstance(i, str) and i in live and i not in out][:MAX_V16]
