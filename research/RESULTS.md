@@ -6005,3 +6005,32 @@ distinguir del azar. (4) Escéptico: «estás mirando una sola operación de Int
 (todas las IBS de acciones sueltas de §22-24 juntas, no solo las dos en papel) o tomarlo como **seguro** y no como ventaja: saltarse 4 de 617
 operaciones cuesta casi nada y quita la cola de −26 %. Eso es decisión del usuario; haría falta un calendario de resultados con fecha previa
 (la SEC solo da la fecha cuando ya ha pasado).
+
+## 190. Órdenes RPI en las X-Perps: primera mirada al flujo de la app (30-12-2026, avance)
+
+**Pregunta** (ROADMAP, tarea b2 de §178): las RPI (órdenes que solo se cruzan con los clientes de la app de OKX) pagan la misma
+comisión que las normales. ¿Ese flujo de la app es bueno para quien le vende, es decir, el precio no se le va en contra después?
+
+**Datos:** `research/rpi_grabar.py`, 8,1 h (30-12, de 13:40 a 21:40 UTC con cortes por los reinicios del contenedor), libro con y sin RPI
+cada 3 s y todas las operaciones de 24 X-Perps: las de la v16 y las grandes. `python research/rpi_resumen.py rpi_*.jsonl.gz`.
+Desde hoy el resumen lee también los archivos con un trozo cortado a medias.
+
+| Monedas | Operaciones del flujo de la app | A 60 s, a favor del que pone la orden (media ponderada) |
+|---|---|---|
+| De la v16 | 619 (433 de ACU) | **−12,5 pb** (sin ACU: −3,9 pb con 186) |
+| Grandes | ~2.000 (BTW 597, ZEC 409, STRK 369, HOME 313) | **−1,7 pb** |
+
+- **Cuánto se esconde:** en las monedas pequeñas, el mejor precio es solo de RPI en el 30-67 % de las fotos (ACU 67 %, DRAM 60 %,
+  FET 50 %). En BTC, ETH, SOL, XRP y el oro, casi nunca.
+- **El flujo de la app no es un regalo:** a 30 y 60 s el precio va de media en contra de quien le vendió, sobre todo en ACU (−16/−20 pb).
+  Los casos a favor (LIT, BASED, PENGU) son de 4 a 20 operaciones: no cuentan.
+
+**Antes de contarlo:**
+1. ¿Gana, empata o pierde? Pierde: en contra en las dos medias, y más que la comisión de maker (2 pb).
+2. ¿Sentido común? Sí: si la app manda a las RPI los clientes «con prisa», es normal que estos lleven algo de información.
+3. ¿Cuántos casos? Muchos en total, pero ACU pesa el 70 % del grupo v16, una sola tarde y cortes por medio.
+4. ¿Escéptico? «Fotos cada 3 s: el precio de referencia es aproximado, y una tarde no es una semana.» Cierto: es un avance.
+5. ¿Qué haría falta? Varios días seguidos (mejor en el VPS cuando se libere la cola, o aquí si el contenedor aguanta) y separar las
+   horas de EE. UU. y de Asia. Si con una semana sigue en contra, poner RPI no aporta y se descarta (con las cuatro preguntas).
+
+**Veredicto (avance): de momento, NO hay ventaja en poner órdenes RPI.** No se cambia nada en papel ni en vivo.
