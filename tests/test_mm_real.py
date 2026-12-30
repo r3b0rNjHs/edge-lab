@@ -164,7 +164,8 @@ def test_demo_translates_to_its_own_xperp(tmp_path):
     _, _, s, b = setup(tmp_path)
     demo_id = "NOT-USD_UM_XPERP-311010"
     b.inst.clear(), b.back.clear()
-    b.http = FakeHttp([{"instId": demo_id, "ctVal": "1", "lotSz": "1", "minSz": "1", "tickSz": "0.0001", "instIdCode": "77"},
+    b.http = FakeHttp([{"instId": "NOT-USD_UM-270129", "ctVal": "1", "lotSz": "1", "minSz": "1", "tickSz": "0.0001", "instIdCode": "5"},
+                       {"instId": demo_id, "ctVal": "1", "lotSz": "1", "minSz": "1", "tickSz": "0.0001", "instIdCode": "77"},
                        {"instId": "BTC-USD_UM_XPERP-310328", "ctVal": "0.0001", "lotSz": "1", "minSz": "1", "tickSz": "0.1"}])
     s.orders[X] = {"buy": MMOrder("buy", 0.0300, 10.0, T0, 0.0)}
     asyncio.run(b.sync())

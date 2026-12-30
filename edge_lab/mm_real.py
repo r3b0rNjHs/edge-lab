@@ -177,6 +177,7 @@ class OkxMMBridge:
         self.mismatch: dict[str, int] = {}
         self.counts: dict[str, int] = {}
         self._seq = 0
+        self.prefix = "mm"  # clOrdId de nuestras órdenes: al arrancar o reconectar solo se quitan las nuestras
         self._outbox: list[tuple[str, dict]] = []
         self.last_error: tuple[float, str] | None = None
         self.connected_ts: float | None = None
@@ -199,7 +200,7 @@ class OkxMMBridge:
 
     def _cl(self) -> str:
         self._seq += 1
-        return f"mm{int(time.time())}{self._seq:04d}"[:32]
+        return f"{self.prefix}{int(time.time())}{self._seq:04d}"[:32]
 
     def _headers(self, method: str, path: str, body: str = "") -> dict:
         ts = iso_ts()
@@ -231,7 +232,8 @@ class OkxMMBridge:
             params = {"instType": "FUTURES"} if self.mode == "demo" else {"instType": "FUTURES", "instId": inst}
             r = await self.http.get(f"{HOST}/api/v5/public/instruments", params=params,
                                     headers={"x-simulated-trading": "1"} if self.mode == "demo" else None, timeout=20)
-            rows = [i for i in r.json().get("data") or [] if i["instId"].split("_UM")[0] == fam and i.get("state", "live") == "live"]
+            rows = [i for i in r.json().get("data") or [] if i["instId"].split("_UM")[0] == fam and "_UM_XPERP" in i["instId"]
+                    and i.get("state", "live") == "live"]  # solo X-Perps: la familia también tiene futuros con vencimiento
             if not rows:
                 self.inst[inst] = None
                 self._count("sin_contrato")
@@ -250,6 +252,8 @@ class OkxMMBridge:
             self._stop("modo real sin la aprobación del director para la v16_xp")
             return
         for o in await self.rest("GET", "trade/orders-pending", {"instType": "FUTURES"}):
+            if not (o.get("clOrdId") or "").startswith(self.prefix):
+                continue
             try:
                 await self.rest("POST", "trade/cancel-order", body={"instId": o["instId"], "ordId": o["ordId"]})
             except Exception as e:  # noqa: BLE001
@@ -271,6 +275,8 @@ class OkxMMBridge:
         okx = await self.okx_positions()
         mine = {i: q for i, q in self.s.account.positions.items() if q}
         for inst in set(okx) | set(mine):
+            if not first and inst not in mine and inst not in self.inst:
+                continue  # una moneda que no es nuestra (p. ej. el ensayo de la mecánica): solo cuenta al arrancar
             a, b = okx.get(inst, 0.0), mine.get(inst, 0.0)
             ct = (self.inst.get(inst) or {}).get("ct", 1.0)
             if abs(a - b) <= ct * 0.5:
@@ -457,6 +463,8 @@ class OkxMMBridge:
             back = min(back * 2, 60.0)
             try:
                 for o in await self.rest("GET", "trade/orders-pending", {"instType": "FUTURES"}):
+                    if not (o.get("clOrdId") or "").startswith(self.prefix):
+                        continue
                     await self.rest("POST", "trade/cancel-order", body={"instId": o["instId"], "ordId": o["ordId"]})
             except Exception as e:  # noqa: BLE001
                 log.warning("cancelar al reconectar: %s", e)
