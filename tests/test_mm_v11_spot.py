@@ -5,7 +5,7 @@ import pytest
 
 from edge_lab.ledger import Ledger
 from edge_lab.market import MarketState, Quote, Trade
-from edge_lab.strategies.market_maker_v2 import (MarketMakerV10Spot, SpotScanner,
+from edge_lab.strategies.market_maker_v2 import (MarketMakerV16Spot, SpotScanner,
                                                  SpreadScanner)
 
 T0 = 1_797_000_000.0
@@ -37,8 +37,15 @@ def setup_spot(tmp_path):
     market = MarketState()
     sc = SpotScanner(ledger)
     asyncio.run(sc.scan(FakeEea(), T0))
-    mm = MarketMakerV10Spot(ledger, market, sc, 100.0, 0.0010, 0.0015)
+    mm = MarketMakerV16Spot(ledger, market, sc, 100.0, 0.0010, 0.0015)
     return ledger, market, sc, mm
+
+
+def warm(market, mm, X, bid, ask):
+    """La v16 mide su volatilidad con ~30 s de precios antes de poner órdenes."""
+    for k in range(40, -1, -1):
+        market.on_quote(Quote(X, bid, ask, 1.0, 1.0, T0 - k))
+        mm.tick(T0 - k)
 
 
 def test_spot_scanner_only_usdt_usdc_live_pairs(tmp_path):
@@ -47,11 +54,10 @@ def test_spot_scanner_only_usdt_usdc_live_pairs(tmp_path):
     assert sc.selected == ["MMT-USDT"]
 
 
-def test_spot_twin_only_buys_to_open_and_sells_at_v10_target(tmp_path):
+def test_spot_twin_only_buys_to_open_and_sells_at_v16_target(tmp_path):
     ledger, market, sc, mm = setup_spot(tmp_path)
     X = "MMT-USDT"
-    market.on_quote(Quote(X, 1.0000, 1.0020, 1.0, 1.0, T0))
-    mm.tick(T0)
+    warm(market, mm, X, 1.0000, 1.0020)
     assert set(mm.orders[X]) == {"buy"}  # nunca abre vendiendo
     assert mm.orders[X]["buy"].px == pytest.approx(1.0001)
     # una compra del mercado al otro lado del spread no nos ejecuta nada: en contado no se abre en corto
@@ -66,15 +72,14 @@ def test_spot_twin_only_buys_to_open_and_sells_at_v10_target(tmp_path):
     mm.tick(T0 + 3)
     assert mm.orders[X]["sell"].px == pytest.approx(max(1.0019, floor))
     market.on_trade(Trade(X, 1.0030, 1e6, "buy", T0 + 4))
-    trip = ledger.round_trips("market_maker_v10_spot")[0]
+    trip = ledger.round_trips("market_maker_v16_spot")[0]
     assert trip["note"] == "long maker" and trip["net_ret"] > 0
 
 
 def test_spot_twin_target_uses_ask_when_spread_is_wide(tmp_path):
     ledger, market, sc, mm = setup_spot(tmp_path)
     X = "MMT-USDT"
-    market.on_quote(Quote(X, 1.0000, 1.0100, 1.0, 1.0, T0))  # 1 %: el ask manda sobre el mínimo
-    mm.tick(T0)
+    warm(market, mm, X, 1.0000, 1.0100)  # 1 %: el ask manda sobre el mínimo
     market.on_trade(Trade(X, 1.0001, 1e6, "sell", T0 + 1))
     assert mm.inv[X]["target"] == pytest.approx(1.0099)
     assert "sell" not in mm.orders[X] or mm.orders[X]["sell"].qty > 0  # la orden auxiliar no queda colgada

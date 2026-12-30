@@ -84,6 +84,9 @@ está en `docs/investigador/MAPA.md`.
   mismo código que la v16_xp de papel; solo las órdenes y los llenados son de OKX. Primero en el modo de prueba de OKX Europe
   (EDGE_MM_REAL_MODE=demo). El dinero real necesita un sí del usuario y la v16_xp aprobada. No lo enciendas tú. Ensayo de la mecánica en DOGE: 10 de 10 bien (§184).
 
+- **30-12: la v16 también en Kraken y en contado de OKX Europe** (decisión del usuario), en papel, revisión el 29-01. Archivadas las v10 de
+  Kraken y de contado (paradas en −20 %; la de contado pagó 18 $ de comisiones de sus 20 $ de pérdida).
+
 ## 4. Cómo leer la auditoría (y revisarla, en la tanda de la mañana)
 
 Las revisiones van a `research/auditoria_revisada.json` (INSTRUCCIONES.md §2.1). Mira las de días anteriores: los

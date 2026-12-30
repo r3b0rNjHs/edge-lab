@@ -20,8 +20,6 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 15-01-2027 | 💥 Liquidaciones (método fijado en RESULTS) | `python -m edge_lab liquidations` |
 | 15-01-2027 | 📰 Noticias: ¿algún tipo de noticia anticipa el precio? (H1-H4 fijadas) | `python research/news_study.py` |
 | 15-01-2027 | 🧠 Pieza C: ¿hay ~2.000 operaciones para decidir el modelo de entrada? | `research/mm_features.py y research/mm_book.py` |
-| 18-01-2027 | 🔁 Gemelo de la v10 en el contado de OKX Europe (30 días; regla fijada el 18-12 en ideas.json, mm-v10-spot-eea) | `python -m edge_lab analizar market_maker_v10_spot` |
-| 18-01-2027 | 🔁 Microtransacciones v10 en Kraken: el gemelo en sus perpetuos (30 días; regla fijada el 19-12 en ideas.json, mm-v10-kraken) | `python -m edge_lab analizar market_maker_v10_kr` |
 | 19-01-2027 | 🔁 Microtransacciones v12: la v10 con freno de volatilidad (30 días; regla fijada el 20-12 en ideas.json, mm-v12-freno) | `python -m edge_lab analizar market_maker_v12 · y comparar con la v10` |
 | 22-01-2027 | 🔀 Arbitraje (30 días desde el 2.º reinicio, 23-12, con el control de retraso de los datos) | `python -m edge_lab analizar arbitrage` |
 | 23-01-2027 | 🔁 Microtransacciones v13: la v10 con spread según la volatilidad (30 días; regla fijada el 24-12 en ideas.json, mm-v13-papel) | `python -m edge_lab analizar market_maker_v13 · y comparar con la v10` |
@@ -37,7 +35,8 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 28-01-2027 | 🔁 Microtransacciones v18: la v16 con la puerta de desplomes (30 días desde el despliegue; regla mm-v18-puerta-desplomes) | `python -m edge_lab analizar market_maker_v18 · y comparar con la v16 en los mismos días (t por días, caída, capital, contadores crash_block_secs)` |
 | 29-01-2027 | 🔁 Microtransacciones v23: la v16 con seguro contra desplomes (30 días desde el despliegue; regla mm-cortar-largos-sacudon, empate en el simulador, RESULTS §159-§160) | `python -m edge_lab analizar market_maker_v23` · comparar con la v16 y contar cuántas veces saltó el seguro y los días de caída general (§167) |
 | 29-01-2027 | 🔁 Microtransacciones v24: la v16 con umbral de spread por moneda (30 días desde el despliegue; regla mm-escaner-por-moneda, empate a favor de la fiabilidad, RESULTS §169) | `python -m edge_lab analizar market_maker_v24` · comparar con la v16 en los mismos días |
-| 30-01-2027 | 🔁 Microtransacciones v16 en OKX Europe (30 días desde el despliegue; regla mm-v16-xperps) | `python -m edge_lab analizar market_maker_v16_xp` · comparar con la v16 de OKX en los mismos días · diferencia de precio con el perpetuo global (mm-precio-separado) |
+| 29-01-2027 | 🔁 Microtransacciones v16 en Kraken y en contado (30 días desde el despliegue; decisión del usuario 30-12) | `python -m edge_lab analizar market_maker_v16_kr` / `market_maker_v16_spot` · comparar con la v16 en X-Perps y la de OKX · en contado, cuánto se va en comisiones |
+| 30-01-2027 | 🔁 Microtransacciones v16 en X-Perps (30 días desde el despliegue; regla mm-v16-xperps) | `python -m edge_lab analizar market_maker_v16_xp` · comparar con la v16 de OKX en los mismos días · diferencia de precio con el perpetuo global (mm-precio-separado) |
 | 12-02-2027 | ⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días) | `python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid` |
 | 15-02-2027 | ⏱️ Latencia de los avisos de Upbit: ¿≥ 30 avisos medidos? ¿Mediana ≤ 60 s y 70 % ≤ 90 s con < 5 % de 429? (regla upbit-avisos-segundos) | kv upbit.latency · edge_lab.upbit_watch.stats |
 | 17-02-2027 | 🔥 Funding extremo (~100 sucesos; regla de RESULTS §32 sin tocar) | `python -m edge_lab analizar funding_extreme` |
@@ -264,6 +263,10 @@ deriva nocturna y hora mágica, §96).
 - **Dividendos en los perpetuos de acciones y ETF (`dividendo-perpetuo`, §173):** el perpetuo cae lo que vale el dividendo. Antes de aguantar una noche en `xyz:`, mirar si al día siguiente hay
   dividendo ≥ 1 % (en 2026: EWY 11,5 %, EWT 9,2 %, MUU 3,7 %, EWZ 3,2 %, COST 2,7 %, SKHX 1,9 %, SMSN 1,7 %; casi todos entre el 24-11 y el 15-12).
 - Riesgo regulatorio: los gemelos (X-Perps, Kraken, contado) existen para poder mudarse si un exchange deja de ofrecer perpetuos en España.
+
+- **DEX con billetera propia (nota que leyó el usuario, 30-12):** la vía legal para productos que OKX Europe no tiene. Ya la usamos en papel
+  (Hyperliquid es un DEX: «v16 en Hyperliquid»). Sin regulador ni fondo de garantía (riesgo del contrato y del puente); tributa igual. Sería
+  la segunda vía después de X-Perps si la v16 en Hyperliquid pasa su revisión (hoy −4,6 $ por los dos stops de BANANA, §180).
 
 ### 5. Algún día (sin fecha ni dato)
 

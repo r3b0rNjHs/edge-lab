@@ -866,8 +866,8 @@
    "idea": "Gemelo en papel de la v10 en el contado de OKX Europe (pares en USDT y USDC, libros y operaciones reales del WebSocket de eea), con comisiones de contado y la restricción del contado: solo se vende lo que se tiene.",
    "regla": "Misma lógica que la v10 salvo cambios fijados de antemano: (1) el escáner revisa los pares de contado en USDT/USDC de OKX Europe con ≥ 0,5 M$/día (como el gemelo de X-Perps); (2) solo compra para abrir (no hay cortos en contado); el objetivo de venta es el mismo de la v10 (un tick por dentro del ask al entrar, y nunca menos que cubrir 2,5 veces la comisión maker); (3) comisiones de contado de la cuenta del usuario (por defecto 0,10 % maker y 0,15 % taker, prudentes, hasta confirmarlas con okx-comprobar; el cambio se apunta en el registro). Se juzga con las reglas del README de las microtransacciones (≥ 30 días, ≥ 200 operaciones completas, gana tras comisiones). Informativo: frente a la v10 y al gemelo de X-Perps en los mismos días. Expectativa fijada antes: gana menos por operación que la v10 por la comisión ~4 veces mayor.",
    "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV10Spot, SpotScanner) · feed de eea en edge_lab/app.py",
-   "estado": "papel",
-   "resultado": null
+   "estado": "descartada",
+   "resultado": " 30-12: parada por su freno con −20,1 % (500 operaciones, 87 % ganadoras, 18,0 $ de comisiones de los 20,1 $ perdidos). Archivada (decisión del usuario): research/archivo/market_maker_v10_spot.json. Su problema era la v10; sigue la v16 en contado (mm-v16-spot)."
   },
   {
    "id": "listado-contado-okx-eea",
@@ -888,8 +888,8 @@
    "idea": "Gemelo en papel de la v10 en los perpetuos de Kraken (PF_*USD): libro y operaciones reales por su WebSocket público, escáner propio y sus comisiones.",
    "regla": "Misma lógica y parámetros que la v10 salvo cambios fijados de antemano: (1) el escáner revisa los perpetuos lineales de Kraken (PF_, negociables, no suspendidos) y exige ≥ 0,5 M$/día (como el gemelo de X-Perps; ninguno pasaba de 5 M$ con spread ≥ 12 pb); (2) comisiones de Kraken Pro/API de nivel base (0,02 % maker, 0,05 % taker; se cambian por las de la cuenta si el usuario la abre, apuntándolo en el registro); (3) sin funding simulado (Kraken lo cobra cada hora; con ≤ 4 h por operación es pequeño; limitación conocida). Se juzga con las reglas del README de las microtransacciones (≥ 30 días, ≥ 200 operaciones completas, gana tras comisiones). Informativo: frente a la v10 y al gemelo de X-Perps en los mismos días.",
    "donde": "edge_lab/kraken.py · edge_lab/strategies/market_maker_v2.py (MarketMakerV10Kraken, KrakenScanner)",
-   "estado": "papel",
-   "resultado": null
+   "estado": "descartada",
+   "resultado": " 30-12: parada por su freno con −20,1 % (1.054 operaciones, 94 % ganadoras, 6,3 $ de comisiones). Archivada (decisión del usuario): research/archivo/market_maker_v10_kr.json. Su problema era la v10; sigue la v16 en Kraken (mm-v16-kraken)."
   },
   {
    "id": "regimen-volatilidad",
@@ -2822,6 +2822,30 @@
    "donde": "research/mercados_spread.py; RESULTS §183",
    "origen": "petición del usuario (30-12: «Busca más mercados»)",
    "siguiente": "resumen de las 48 h (~01-01 en el contenedor; el VPS cuando se libere un hueco)"
+  },
+  {
+   "fecha": "2026-12-30",
+   "familia": "microtransacciones",
+   "estado": "papel",
+   "resultado": "",
+   "donde": "edge_lab/strategies/market_maker_v2.py",
+   "origen": "usuario (30-12: «a lo mejor haría v16 en contado de OKX y v16 en Kraken a papel los dos»)",
+   "id": "mm-v16-kraken",
+   "idea": "La v16 en los perpetuos de Kraken (segunda vía regulada desde España, mismas comisiones que X-Perps).",
+   "regla": "Sí del usuario el 30-12. Fijada antes de ver nada: 30 días en papel (market_maker_v16_kr), misma regla que la v16 sin tocar; escáner de Kraken (≥ 0,5 M$/día) y comisiones 0,02/0,05 %. Se compara con la v16 en X-Perps y la de OKX en los mismos días: t por días, % de días ganadores, peor día, caída máxima, capital final y operaciones por día. Sirve como vía para el dinero real si el capital final es > 0 y la t por días ≥ 2. Con < 30 operaciones no se concluye nada: se alarga.",
+   "siguiente": "Revisión el 29-01-2027."
+  },
+  {
+   "fecha": "2026-12-30",
+   "familia": "microtransacciones",
+   "estado": "papel",
+   "resultado": "",
+   "donde": "edge_lab/strategies/market_maker_v2.py",
+   "origen": "usuario (30-12: «a lo mejor haría v16 en contado de OKX y v16 en Kraken a papel los dos»)",
+   "id": "mm-v16-spot",
+   "idea": "La v16 en el contado de OKX Europe: solo compra para abrir, comisiones de contado 0,08/0,10 %.",
+   "regla": "Sí del usuario el 30-12. Fijada antes de ver nada: 30 días en papel (market_maker_v16_spot), misma regla que la v16 con lo que impone el contado (solo compra para abrir; objetivo de venta el de la v16, nunca menos que 2,5 veces la comisión maker); escáner de contado (≥ 0,5 M$/día) y comisiones reales de la cuenta (0,08/0,10 %). Se compara con la v16 en X-Perps en los mismos días (las mismas medidas) y se mira cuánto se va en comisiones. Sirve si el capital final es > 0 y la t por días ≥ 2. Con < 30 operaciones no se concluye nada: se alarga.",
+   "siguiente": "Revisión el 29-01-2027."
   }
  ]
 }

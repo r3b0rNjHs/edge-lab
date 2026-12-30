@@ -30,10 +30,6 @@ REVIEWS: list[tuple[date, str, str]] = [
     (date(2027, 1, 15), "📰 Noticias: ¿algún tipo de noticia anticipa el precio? (H1-H4 fijadas)", "python research/news_study.py"),
     (date(2027, 1, 15), "🧠 Pieza C: ¿hay ~2.000 operaciones para decidir el modelo de entrada?",
      "research/mm_features.py y research/mm_book.py"),
-    (date(2027, 1, 18), "🔁 Gemelo de la v10 en el contado de OKX Europe (30 días; regla fijada el 18-12 en ideas.json, "
-     "mm-v10-spot-eea)", "python -m edge_lab analizar market_maker_v10_spot"),
-    (date(2027, 1, 18), "🔁 Microtransacciones v10 en Kraken: el gemelo en sus perpetuos (30 días; regla fijada el 19-12 "
-     "en ideas.json, mm-v10-kraken)", "python -m edge_lab analizar market_maker_v10_kr"),
     (date(2027, 1, 19), "🔁 Microtransacciones v12: la v10 con freno de volatilidad (30 días; regla fijada el 20-12 en "
      "ideas.json, mm-v12-freno)", "python -m edge_lab analizar market_maker_v12 · y comparar con la v10"),
     (date(2027, 1, 22), "🔀 Arbitraje (30 días desde el 2.º reinicio, 23-12, con el control de retraso de los datos)",
@@ -64,6 +60,8 @@ REVIEWS: list[tuple[date, str, str]] = [
      "python -m edge_lab analizar market_maker_v23 · comparar con la v16 en los mismos días y contar cuántas veces saltó el seguro (counters seguro.saltos, taker.sacudon) y si las monedas volvieron; contar los días de caída general (BTC −1 % en 5 min) desde el 01-12 y, con ≥ 10, repetir §167 (seguro-caida-general)"),
     (date(2027, 1, 29), "🔁 Microtransacciones v24: la v16 con umbral de spread por moneda (30 días desde el despliegue; regla mm-escaner-por-moneda, empate a favor de la fiabilidad en el simulador, RESULTS §169)",
      "python -m edge_lab analizar market_maker_v24 · comparar con la v16 en los mismos días (t por días, caída, capital) y contar cuántas monedas llegaron a 10 pb (kv market_maker_v24.hist)"),
+    (date(2027, 1, 29), "🔁 Microtransacciones v16 en Kraken y en contado (30 días desde el despliegue; decisión del usuario 30-12)",
+     "python -m edge_lab analizar market_maker_v16_kr / market_maker_v16_spot · comparar con la v16 en X-Perps y con la de OKX en los mismos días (t por días, peor día, caída, capital, operaciones por día) · en contado, cuánto se va en comisiones (la v10 de contado pagó 18 $ de sus 20 $ de pérdida)"),
     (date(2027, 1, 30), "🔁 Microtransacciones v16 en X-Perps (30 días desde el despliegue; regla mm-v16-xperps)",
      "python -m edge_lab analizar market_maker_v16_xp · y comparar con la v16 de OKX en los mismos días (t por días, peor día, caída, capital, operaciones por día) · diferencia de precio con el perpetuo global (mm-precio-separado)"),
     (date(2027, 2, 12), "⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días)",

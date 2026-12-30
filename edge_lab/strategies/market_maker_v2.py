@@ -1391,19 +1391,20 @@ class SpotScanner(SpreadScanner):
         return self.evaluate(out, now)
 
 
-class MarketMakerV10Spot(MarketMakerV10):
-    """Gemelo en papel de la v10 en el contado de OKX Europe (18-12-2026, idea mm-v10-spot-eea).
+class MarketMakerV16Spot(MarketMakerV16):
+    """La v16 en papel en el contado de OKX Europe (30-12-2026, decisión del usuario; sustituye a la v10 de contado).
 
-    Misma lógica que la v10 con lo que impone el contado: solo se compra para abrir (no se puede vender lo que no se
-    tiene), y el objetivo de venta es el mismo que tendría la v10 (un tick por dentro del ask al entrar, nunca menos
-    que cubrir 2,5 veces la comisión maker). Libros y operaciones reales del WebSocket de eea.okx.com, escáner propio
-    (≥ 0,5 M$/día, como el gemelo de X-Perps) y comisiones de contado de la cuenta. Pregunta del usuario.
+    Misma regla que la v16 (aparcar el golpe hasta 7 días, stop al 40 %, tope de 1/3 por moneda) con lo que impone el contado: solo se
+    compra para abrir (no se puede vender lo que no se tiene), y el objetivo de venta es el mismo que tendría la v16 (un tick por dentro
+    del ask al entrar, nunca menos que cubrir 2,5 veces la comisión maker). Libros y operaciones reales de eea.okx.com, escáner de
+    contado (≥ 0,5 M$/día, como el de X-Perps) y las comisiones reales del contado de la cuenta (0,08/0,10 %, §178). Ojo: la v10 de
+    contado pagó 18 $ de comisiones de sus 20 $ de pérdida (research/archivo/market_maker_v10_spot.json).
     """
 
-    name = "market_maker_v10_spot"
-    TITLE = "🔁 Microtransacciones v10 en contado (OKX Europe)"
-    SUBTITLE = "La v10 en el contado de OKX Europe (MiCA): solo compra para abrir · comisiones de contado"
-    DEFAULT_CFG = SPOT_CFG
+    name = "market_maker_v16_spot"
+    TITLE = "🔁 Microtransacciones v16 en contado"
+    SUBTITLE = "La v16 en el contado de OKX Europe (MiCA): solo compra para abrir · comisiones de contado 0,08/0,10 %"
+    DEFAULT_CFG = replace(MarketMakerV16.DEFAULT_CFG, min_volume_usd=SPOT_CFG.min_volume_usd)
 
     def __init__(self, *a, **kw):
         super().__init__(*a, **kw)
@@ -1419,7 +1420,7 @@ class MarketMakerV10Spot(MarketMakerV10):
     def _fill(self, inst: str, o: MMOrder, ts: float, qty: float | None = None) -> None:
         if (o.side == "buy" and self.account.positions.get(inst, 0.0) == 0 and inst in self.ref_sell
                 and "sell" not in self.orders.get(inst, {})):
-            # la v10 usa la otra orden como objetivo de cierre: se pone (sin cantidad) solo para ese cálculo
+            # la v16 usa la otra orden como objetivo de cierre: se pone (sin cantidad) solo para ese cálculo
             self.orders.setdefault(inst, {})["sell"] = MMOrder("sell", self.ref_sell[inst], 0.0, ts, queue=0.0)
         super()._fill(inst, o, ts, qty)
 
@@ -1440,16 +1441,16 @@ class KrakenScanner(SpreadScanner):
         return self.evaluate(await rest.perp_tickers(), now)
 
 
-class MarketMakerV10Kraken(MarketMakerV10):
-    """Gemelo en papel de la v10 en los perpetuos de Kraken (19-12-2026, idea mm-v10-kraken).
+class MarketMakerV16Kraken(MarketMakerV16):
+    """La v16 en papel en los perpetuos de Kraken (30-12-2026, decisión del usuario; sustituye a la v10 de Kraken).
 
-    Misma lógica que la v10; cambia dónde: libros y operaciones reales de los perpetuos de Kraken (WebSocket público),
-    su escáner propio (≥ 0,5 M$/día, como el gemelo de X-Perps) y las comisiones de Kraken Pro/API de nivel base
-    (0,02 % maker, 0,05 % taker). Kraken es la segunda vía regulada para perpetuos desde España (MiFID II, CNMV 4474).
-    Sin funding simulado (limitación conocida). Pregunta del usuario.
+    Misma regla que la v16, sin tocar nada; cambia dónde: libros y operaciones reales de los perpetuos de Kraken (WebSocket público),
+    su escáner (≥ 0,5 M$/día, como el de X-Perps) y las comisiones de Kraken Pro/API de nivel base (0,02 % maker, 0,05 % taker). Kraken es
+    la segunda vía regulada para perpetuos desde España (MiFID II, CNMV 4474; §183). Sin funding simulado y sin reconciliar el hueco tras
+    un reinicio (otra API de velas), como la v10 de Kraken.
     """
 
-    name = "market_maker_v10_kr"
-    TITLE = "🔁 Microtransacciones v10 en Kraken"
-    SUBTITLE = "La v10 en los perpetuos de Kraken (MiFID II, CNMV 4474): libros reales, 0,02 % maker · 0,05 % taker"
-    DEFAULT_CFG = XPERP_CFG
+    name = "market_maker_v16_kr"
+    TITLE = "🔁 Microtransacciones v16 en Kraken"
+    SUBTITLE = "La v16 en los perpetuos de Kraken (MiFID II, CNMV 4474): aparcar el golpe hasta 7 días, stop al 40 %, tope 1/3"
+    DEFAULT_CFG = replace(MarketMakerV16.DEFAULT_CFG, min_volume_usd=XPERP_CFG.min_volume_usd)

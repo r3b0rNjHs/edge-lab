@@ -34,7 +34,7 @@ from .strategies.breakout import BreakoutStrategy
 from .strategies.grid import GridStrategy
 from .chain import ChainError, UniV3PoolReader
 from .strategies.liquidity import VARIANTS, LiquidityStrategy
-from .strategies.market_maker_v2 import KrakenScanner, MarketMakerV10Kraken, MarketMakerV10Spot, HLScanner, MarketMakerV12, MarketMakerV13, MarketMakerV14, MarketMakerV15, MarketMakerV16, MarketMakerV17, MarketMakerV18, MarketMakerV19, MarketMakerV20, MarketMakerV21, MarketMakerV22, MarketMakerV23, MarketMakerV24, CoinScanner, LowSpreadScanner, MarketMakerV13HL, MarketMakerV16HL, MarketMakerV16XPerp, SpotScanner, XPerpScanner, MarketMakerV2, MarketMakerV4, SpreadScanner
+from .strategies.market_maker_v2 import KrakenScanner, MarketMakerV16Kraken, MarketMakerV16Spot, HLScanner, MarketMakerV12, MarketMakerV13, MarketMakerV14, MarketMakerV15, MarketMakerV16, MarketMakerV17, MarketMakerV18, MarketMakerV19, MarketMakerV20, MarketMakerV21, MarketMakerV22, MarketMakerV23, MarketMakerV24, CoinScanner, LowSpreadScanner, MarketMakerV13HL, MarketMakerV16HL, MarketMakerV16XPerp, SpotScanner, XPerpScanner, MarketMakerV2, MarketMakerV4, SpreadScanner
 from .strategies.overnight import OvernightStrategy
 from .strategies.rsi2 import Rsi2Strategy
 from .strategies.funding_extreme import FundingExtremeStrategy
@@ -167,7 +167,8 @@ class App:
         self.kr_market = MarketState()
         self.kr_rest = KrakenRest(self.http)
         self.kr_scanner = KrakenScanner(self.ledger)
-        self.mm10kr = MarketMakerV10Kraken(self.ledger, self.kr_market, self.kr_scanner, settings.paper_capital,
+        # la v10 de Kraken: archivada el 30-12 (parada en −20 %); en su lugar, la v16 (decisión del usuario)
+        self.mm16kr = MarketMakerV16Kraken(self.ledger, self.kr_market, self.kr_scanner, settings.paper_capital,
                                            KR_MAKER, KR_TAKER, notify=self.notifier)
         self.mm12 = MarketMakerV12(self.ledger, self.market, self.scanner, settings.paper_capital,
                                    settings.perp_maker_fee, settings.perp_taker_fee, notify=self.notifier)
@@ -208,7 +209,8 @@ class App:
         self.mm16hl = MarketMakerV16HL(self.ledger, self.hl_mm_market, self.hl_mm_scanner, settings.paper_capital,
                                        HL_MAKER, HL_TAKER, notify=self.notifier)
         self.spot_scanner = SpotScanner(self.ledger)
-        self.mm10spot = MarketMakerV10Spot(self.ledger, self.xp_market, self.spot_scanner, settings.paper_capital,
+        # la v10 de contado: archivada el 30-12 (parada en −20 %); en su lugar, la v16 (decisión del usuario)
+        self.mm16spot = MarketMakerV16Spot(self.ledger, self.xp_market, self.spot_scanner, settings.paper_capital,
                                            settings.spot_eea_maker_fee, settings.spot_eea_taker_fee,
                                            notify=self.notifier)
         self.yahoo = YahooClient()
@@ -285,7 +287,7 @@ class App:
             settings.paper_capital, notify=self.notifier,
         )
         self.strategies = {"night_hour": self.night, "trend": self.trend, "breakout": self.breakout,
-                           "market_maker_v2": self.mm2, "market_maker_v4": self.mm4, "market_maker_v12": self.mm12, "market_maker_v13": self.mm13, "market_maker_v14": self.mm14, "market_maker_v15": self.mm15, "market_maker_v16": self.mm16, "market_maker_v17": self.mm17, "market_maker_v18": self.mm18, "market_maker_v19": self.mm19, "market_maker_v20": self.mm20, "market_maker_v21": self.mm21, "market_maker_v22": self.mm22, "market_maker_v23": self.mm23, "market_maker_v24": self.mm24, "market_maker_v13_hl": self.mm13hl, "market_maker_v16_hl": self.mm16hl, "market_maker_v16_xp": self.mm16xp, **({"market_maker_v16_xp_real": self.mm16xp_real} if self.mm16xp_real else {}), "market_maker_v10_spot": self.mm10spot, "market_maker_v10_kr": self.mm10kr, **{lp.name: lp for lp in self.lps}, "grid": self.grid,
+                           "market_maker_v2": self.mm2, "market_maker_v4": self.mm4, "market_maker_v12": self.mm12, "market_maker_v13": self.mm13, "market_maker_v14": self.mm14, "market_maker_v15": self.mm15, "market_maker_v16": self.mm16, "market_maker_v17": self.mm17, "market_maker_v18": self.mm18, "market_maker_v19": self.mm19, "market_maker_v20": self.mm20, "market_maker_v21": self.mm21, "market_maker_v22": self.mm22, "market_maker_v23": self.mm23, "market_maker_v24": self.mm24, "market_maker_v13_hl": self.mm13hl, "market_maker_v16_hl": self.mm16hl, "market_maker_v16_xp": self.mm16xp, **({"market_maker_v16_xp_real": self.mm16xp_real} if self.mm16xp_real else {}), "market_maker_v16_spot": self.mm16spot, "market_maker_v16_kr": self.mm16kr, **{lp.name: lp for lp in self.lps}, "grid": self.grid,
                            "arbitrage": self.arb, "overnight": self.overnight,
                            "world_overnight": self.world, "rsi2": self.rsi2,
                            "asia_overnight": self.asia, "ibs": self.ibs, "ibs_hl": self.ibs_hl,
@@ -293,7 +295,7 @@ class App:
                            "ibs_hl_intc": self.ibs_hl_intc, "ibs_hl_smh": self.ibs_hl_smh, "ibs_hl_soxl": self.ibs_hl_soxl, "ibs_xp_qqq": self.ibs_xp_qqq, "ibs_xp_soxl": self.ibs_xp_soxl, "vix_xp_soxl": self.vix_xp_soxl, "ibs_hl_baba": self.ibs_hl_baba, "vix_hl_soxl": self.vix_hl_soxl, "vix_hl_lite": self.vix_hl_lite, "rev_hl_tsla": self.rev_hl_tsla, **{s.NAME: s for s in self.ibs_kr},
                            "funding_extreme": self.fext, "listing_binance": self.listing,
                            "token_unlocks": self.unlocks}
-        self.ticking = [self.night, self.breakout, self.mm2, self.mm4, self.mm12, self.mm13, self.mm14, self.mm15, self.mm16, self.mm17, self.mm18, self.mm19, self.mm20, self.mm21, self.mm22, self.mm23, self.mm24, self.mm13hl, self.mm16hl, self.mm16xp, self.mm10spot, self.mm10kr, self.grid, self.arb]
+        self.ticking = [self.night, self.breakout, self.mm2, self.mm4, self.mm12, self.mm13, self.mm14, self.mm15, self.mm16, self.mm17, self.mm18, self.mm19, self.mm20, self.mm21, self.mm22, self.mm23, self.mm24, self.mm13hl, self.mm16hl, self.mm16xp, self.mm16spot, self.mm16kr, self.grid, self.arb]
         if self.mm16xp_real:
             self.ticking.append(self.mm16xp_real)
         # genoma (docs/autonomia.md §4): variantes en papel que entran solas; el torneo las juzga cada noche
@@ -490,7 +492,7 @@ class App:
     def eea_wanted(self) -> set[str]:
         """Lo que se pide al WebSocket de OKX Europe: X-Perps del gemelo y pares de contado del gemelo de contado."""
         real = self.mm16xp_real.wanted() if self.mm16xp_real else set()
-        return set(self.xp_scanner.selected) | self.mm16xp.wanted() | self.mm10spot.wanted() | real
+        return set(self.xp_scanner.selected) | self.mm16xp.wanted() | self.mm16spot.wanted() | real
 
     async def hl_mm_feed_loop(self) -> None:
         """Mejor precio y operaciones de los perpetuos de Hyperliquid que quiere la v13 de Hyperliquid."""
@@ -513,9 +515,9 @@ class App:
             await asyncio.sleep(60)
 
     async def kr_feed_loop(self) -> None:
-        """Libro y operaciones de los perpetuos de Kraken que quiere su gemelo de la v10 (WebSocket público)."""
+        """Libro y operaciones de los perpetuos de Kraken que quiere la v16 de Kraken (WebSocket público)."""
         from .kraken import run_ws as kr_run_ws
-        await kr_run_ws(self.kr_market, self.mm10kr.wanted)
+        await kr_run_ws(self.kr_market, self.mm16kr.wanted)
 
     async def kr_scanner_loop(self) -> None:
         """Cada minuto: qué perpetuos de Kraken cumplen la regla del gemelo (spread ≥ 0,12 %, ≥ 0,5 M$/día)."""
@@ -525,12 +527,12 @@ class App:
                 sel = await self.kr_scanner.scan(self.kr_rest, time.time())
                 fails = 0
                 if sel != last:
-                    log.info("[market_maker_v10_kr] escáner: %s", ", ".join(sel) if sel else "ningún perpetuo de Kraken cumple la regla")
+                    log.info("[market_maker_v16_kr] escáner: %s", ", ".join(sel) if sel else "ningún perpetuo de Kraken cumple la regla")
                     last = sel
             except Exception as e:  # noqa: BLE001
                 fails += 1
                 if fails == 1:
-                    log.warning("[market_maker_v10_kr] escáner: Kraken no respondió (%s)", str(e)[:200])
+                    log.warning("[market_maker_v16_kr] escáner: Kraken no respondió (%s)", str(e)[:200])
             await asyncio.sleep(60)
 
     async def xp_scanner_loop(self) -> None:
@@ -550,10 +552,10 @@ class App:
             try:  # contado de OKX Europe (gemelo de contado de la v10): mismo minuto, misma API
                 sel_s = await self.spot_scanner.scan(self.xp_rest, time.time())
                 if sel_s != self.__dict__.get("_last_spot"):
-                    log.info("[market_maker_v10_spot] escáner: %s", ", ".join(sel_s) if sel_s else "ningún par de contado cumple la regla")
+                    log.info("[market_maker_v16_spot] escáner: %s", ", ".join(sel_s) if sel_s else "ningún par de contado cumple la regla")
                     self._last_spot = sel_s
             except Exception as e:  # noqa: BLE001
-                log.warning("[market_maker_v10_spot] escáner: OKX Europe no respondió (%s)", str(e)[:200])
+                log.warning("[market_maker_v16_spot] escáner: OKX Europe no respondió (%s)", str(e)[:200])
             await asyncio.sleep(60)
 
     async def overnight_loop(self) -> None:
@@ -1047,7 +1049,7 @@ class App:
         posición abierta mientras el laboratorio estaba caído (velas de 1 min). Kraken no: otra API de velas."""
         now = time.time()
         pairs = [(s, self.rest) for s in (self.mm2, self.mm4, self.mm12, self.mm13, self.mm14, self.mm15, self.mm16, self.mm17, self.mm18, self.mm19, self.mm20, self.mm21, self.mm22, self.mm23, self.mm24)]
-        pairs += [(self.mm16xp, self.xp_rest), (self.mm10spot, self.xp_rest)]
+        pairs += [(self.mm16xp, self.xp_rest), (self.mm16spot, self.xp_rest)]
         for s, rest in pairs:
             for inst in list(s.inv):
                 try:
