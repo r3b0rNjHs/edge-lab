@@ -87,6 +87,11 @@ está en `docs/investigador/MAPA.md`.
 - **30-12, tarde: llenados a medias (§184).** La cuenta de prueba llena enteras las «solo maker»; un cierre a mercado de 1.000.000 DOGE llegó en
   718 trozos y el módulo los sumó exactos. Arreglados dos fallos del módulo real: `newSz` con el tamaño total y los cierres a mercado partidos
   por `maxMktSz`, con sus rechazos apuntados.
+- **30-12, noche: escalar y el peligro (§186-§188, `docs/escalado.md`).** El lote de 30 $ cabe casi siempre en el libro de 5 niveles; 1.000 $ no
+  cabe el 61 % del tiempo. Pero la v16 casi no cierra a mercado, así que el libro no la limita: **la limitan los llenados.** Con más capital, lo
+  ganado se estanca (~50 $ desde 3.000 $ en jun-jul) y lo perdido crece (selección adversa). Escalar = más monedas, mercados y estrategias, no
+  lotes más grandes (prueba en el VPS: `capital-v16-1`). Los bandazos se repiten (tras una hora de ≥ 11,5 %, otra el 42 %), pero pausar tras
+  ellos solo quita ganadoras: las horas movidas son las que dan dinero a la v16. No lo vuelvas a proponer sin prever la dirección.
 - **30-12: la v16 también en Kraken y en contado de OKX Europe** (decisión del usuario), en papel, revisión el 29-01. Archivadas las v10 de
   Kraken y de contado (paradas en −20 %; la de contado pagó 18 $ de comisiones de sus 20 $ de pérdida).
 
