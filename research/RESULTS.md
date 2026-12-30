@@ -5969,3 +5969,39 @@ pequeños: más tamaño, peores llenados. (3) Un tramo (jun-jul, el malo: aquí 
 primero que hay que repetir. (5) Siguiente: la misma tabla en los tres tramos que monta el VPS (100, 300, 1.000 y 3.000 $), para saber hasta
 qué capital la v16 gana más en dólares, y con qué capital empieza a perder por selección adversa. Si la capacidad es de cientos de dólares,
 escalar las micro pasa por **más monedas y más mercados**, no por más lote.
+
+## 189. ¿Pierden más la IBS de Intel y la reversión de Tesla con resultados dentro de la posición? (idea `calendario-resultados`, 30-12-2026, noche) — `research/ibs_resultados.py`
+
+Tarea de la lista (investigador, §106). Regla fijada antes de mirar (ideas.json). Reglas de papel tal cual, velas diarias de Yahoo; resultados con
+los 8-K de la SEC (punto 2.02) y el primer cierre que ya los conoce. BABA (también en papel) no presenta 8-K: fuera.
+
+```
+INTC (IBS < 0,1) · 94 resultados · 617 operaciones · 4 con resultados dentro
+  todo        con resultados   4 op, media -5.07% · sin  613 op, media +0.45% · t -0.68 · Sharpe 0.78 → sin ellas 0.94
+  hasta 2015  con resultados   0 op, media +nan% · sin  320 op, media +0.36% · t +nan · Sharpe 0.95 → sin ellas 0.95
+  desde 2016  con resultados   4 op, media -5.07% · sin  293 op, media +0.54% · t -0.70 · Sharpe 0.72 → sin ellas 0.95
+  peor con resultados: [-0.262, -0.086, 0.039] · peor sin: [-0.064, -0.063, -0.058]
+
+TSLA (reversión −1,5 σ) · 116 resultados · 225 operaciones · 8 con resultados dentro
+  todo        con resultados   8 op, media +0.37% · sin  217 op, media +0.72% · t -0.10 · Sharpe 0.64 → sin ellas 0.70
+  hasta 2015  con resultados   1 op, media +8.33% · sin   66 op, media +0.19% · t +nan · Sharpe 0.26 → sin ellas 0.16
+  desde 2016  con resultados   7 op, media -0.77% · sin  151 op, media +0.95% · t -0.46 · Sharpe 0.82 → sin ellas 0.98
+  peor con resultados: [-0.127, -0.076, -0.048] · peor sin: [-0.096, -0.089, -0.088]
+```
+
+Las operaciones con resultados dentro: Intel 27-10-2022 +10,6 %, **01-08-2024 −26,2 %**, 30-10-2024 +3,9 %, 24-07-2025 −8,6 %; Tesla, ocho, de
+−12,7 % a +17,2 %.
+
+**Veredicto: NO CONCLUYENTE** (4 y 8 operaciones; la regla pedía ≥ 30). Las posiciones duran uno o dos días, así que casi nunca cogen unos
+resultados: el 0,6 % de las de Intel y el 3,6 % de las de Tesla.
+
+**Lo que dice.** Con resultados dentro, la operación es una moneda al aire mucho más grande: en Intel están la peor operación de su historia
+(−26,2 %, cuatro veces peor que la peor sin resultados, −6,4 %) y la tercera mejor. Desde 2016, quitarlas sube el Sharpe de Intel de 0,72 a 0,95
+y el de Tesla de 0,82 a 0,98, pero con 4 y 7 casos eso es ruido.
+
+**Antes de contar el resultado.** (1) No concluyente: no gana ni pierde con lo que hay. (2) Sentido común: sí, los resultados multiplican el
+movimiento de un día (§106: 3,7 % frente a 1,1 %); la IBS apuesta a un rebote pequeño, y unos resultados lo tapan. (3) 4 y 8 casos: nada que
+distinguir del azar. (4) Escéptico: «estás mirando una sola operación de Intel (agosto de 2024)». Exacto. (5) Para que sirviera: más casos
+(todas las IBS de acciones sueltas de §22-24 juntas, no solo las dos en papel) o tomarlo como **seguro** y no como ventaja: saltarse 4 de 617
+operaciones cuesta casi nada y quita la cola de −26 %. Eso es decisión del usuario; haría falta un calendario de resultados con fecha previa
+(la SEC solo da la fecha cuando ya ha pasado).

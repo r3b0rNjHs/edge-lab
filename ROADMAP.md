@@ -94,6 +94,10 @@ deriva nocturna y hora mágica, §96).
 
 ### 0. Decide el usuario
 
+- **¿Filtro de seguro por resultados en Intel y Tesla? (§189, 30-12):** no entrar si la empresa presenta resultados antes de la venta prevista.
+  No hay pruebas de que gane (4 y 8 casos), pero quita la cola: la peor operación de Intel (−26 %) fue con resultados, y saltarse esas
+  operaciones afecta al 0,6 % (Intel) y al 3,6 % (Tesla). Necesita un calendario de resultados con fecha previa. Recomendación de Claude: sí, como seguro.
+
 - ~~**30-12: cambiar las claves del .env del VPS**~~ *Hecho el 30-12 (usuario):* clave de OKX Europe nueva (leer y operar, sin retiro, atada a la IP del VPS; comprobada con okx_cuenta.py), token del vigilante y clave de FRED nuevos. Telegram no se cambia (decisión del usuario: no aparece en el historial).
 - **Hacia marzo de 2027: la copia de la grabadora en GitHub pasará de ~5 GB** (~2 GB al mes). Decidir antes: guardar solo los últimos
   N meses en la copia o mover lo viejo a otro sitio (de A4).
@@ -158,7 +162,7 @@ deriva nocturna y hora mágica, §96).
   grabaciones de aquí (acciones, RPI y mercados) se habían parado a las 13:54 y 14:39: relanzadas (acciones 4,5 h, RPI 6 h, mercados 30 h).
   En el VPS, `rpi-grabar-2` no leía las monedas de la v16 (el panel público no contesta a la propia máquina): arreglado (lee el state.json
   local) y relanzado como `rpi-grabar-3`.
-- **`calendario-resultados` (investigador, §106):** ¿pierden más las IBS de acciones sueltas (Intel) con resultados en la ventana? Regla antes.
+- ~~**`calendario-resultados` (investigador, §106):** ¿pierden más las IBS de acciones sueltas (Intel) con resultados en la ventana? Regla antes.~~ *Hecho el 30-12 (§189): NO CONCLUYENTE (4 casos en Intel, 8 en Tesla); la peor operación de Intel (−26 %) fue con resultados.* Pasa al grupo 0: ¿filtro de seguro?
 
 ### 2. Esperando datos (sin fecha fija)
 
