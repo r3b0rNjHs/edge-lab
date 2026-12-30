@@ -125,7 +125,7 @@ deriva nocturna y hora mágica, §96).
   Para el módulo real (grupo 4): `cancel-all-after`, `amend` con `cxlOnFail`, `expTime`, lotes, `system/status` antes de un mantenimiento, y probar la mecánica en el modo de prueba de OKX Europe (wseeapap).
   Algún día: GLP (comisiones de VIP 6-9 para market makers) cuando haya capital y volumen; `trades-all` para afinar la cola del papel; SBE no compensa hoy.
 
-- **a168 (vigilante, 30-12), arreglado:** una pérdida borraba la pausa de moneda del vigilante (la pisaba con los 5 min de después de perder). Queda: el vigilante revisa si pasó con pausas anteriores puestas con la posición abierta (a162 en INIT, v13 de Hyperliquid: 36 operaciones y un stop de −1,99 $ que no debían ocurrir).
+- ~~**a168 (vigilante, 30-12)**~~ *Hecho y revisado el 30-12:* una pérdida borraba la pausa de moneda del vigilante; arreglado con test (edfd0f8). Revisadas las 131 pausas del buzón frente al registro (copia del 30-12, 04:34): **desde el 20-12 solo la a162 se saltó** (INIT, v13 de Hyperliquid, 17 operaciones con +2,27 $ hasta la copia, y después el stop de −1,99 $ de las 08:26 que repuso la a167). Las 29 de los días 18 y 19-12 se saltaron sobre todo porque las pausas se perdían al reiniciar (arreglado el 19-12 con restore_coin_pauses), en estrategias ya archivadas casi todas.
 
 ### 1b. Ahora, el investigador
 
