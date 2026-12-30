@@ -118,9 +118,17 @@ async def main(coin: str) -> None:
             qty = n * sp["ct"]
             strat.orders[inst] = {"buy": MMOrder("buy", bid, qty, time.time(), 0.0)}
             await b.sync()
-            ok = await wait(lambda: (b.live.get(inst, {}).get("buy") or {}).get("ordId") is not None, 5)
+            t0 = time.time()
+            ok = await wait(lambda: (b.live.get(inst, {}).get("buy") or {}).get("ordId") is not None, 15)
             cur = b.live.get(inst, {}).get("buy") or {}
             cl = cur.get("clOrdId", "")
+            if not ok:  # la respuesta de OKX no llegó o no se entendió: se mira la orden por REST y se dice qué pasó
+                st0 = await order(cl) if cl else {}
+                print(f"   Sin respuesta a los {time.time() - t0:.0f} s · en OKX: estado {st0.get('state')} · "
+                      f"en el puente: {cur} · contadores {b.counts} · último error {b.last_error}", flush=True)
+                if st0.get("state") == "live":
+                    cur.update(ordId=st0.get("ordId"), pending=None)
+                    ok = True
             paso("poner una compra «solo maker» grande al mejor precio", ok, f"{n:g} contratos = {qty:g} {coin} ≈ {qty * bid:.2f} $ a {bid}")
             if not ok:
                 return
