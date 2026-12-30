@@ -84,6 +84,9 @@ está en `docs/investigador/MAPA.md`.
   mismo código que la v16_xp de papel; solo las órdenes y los llenados son de OKX. Primero en el modo de prueba de OKX Europe
   (EDGE_MM_REAL_MODE=demo). El dinero real necesita un sí del usuario y la v16_xp aprobada. No lo enciendas tú. Ensayo de la mecánica en DOGE: 10 de 10 bien (§184).
 
+- **30-12, tarde: llenados a medias (§184).** La cuenta de prueba llena enteras las «solo maker»; un cierre a mercado de 1.000.000 DOGE llegó en
+  718 trozos y el módulo los sumó exactos. Arreglados dos fallos del módulo real: `newSz` con el tamaño total y los cierres a mercado partidos
+  por `maxMktSz`, con sus rechazos apuntados.
 - **30-12: la v16 también en Kraken y en contado de OKX Europe** (decisión del usuario), en papel, revisión el 29-01. Archivadas las v10 de
   Kraken y de contado (paradas en −20 %; la de contado pagó 18 $ de comisiones de sus 20 $ de pérdida).
 

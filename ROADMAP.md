@@ -287,6 +287,10 @@ deriva nocturna y hora mágica, §96).
   (Hyperliquid es un DEX: «v16 en Hyperliquid»). Sin regulador ni fondo de garantía (riesgo del contrato y del puente); tributa igual. Sería
   la segunda vía después de X-Perps si la v16 en Hyperliquid pasa su revisión (hoy −4,6 $ por los dos stops de BANANA, §180).
 
+- **Profundidad del libro antes de subir el tamaño (ensayo del 30-12, §184):** en la cuenta de prueba, vender 1.000.000 DOGE a mercado bajó el
+  precio un 7 % de media y un 29 % en el último trozo. Antes de pasar de 35 $ por orden o de usar el apalancamiento, medir con los libros
+  grabados cuánto se mueve el precio al cerrar a mercado cada tamaño en las monedas de la v16 (y si el stop del 40 % cabe en el libro).
+
 ### 5. Algún día (sin fecha ni dato)
 
 - **Apalancamiento en la v16 (pregunta del usuario, 29-12; probado en §176: no pasa, las ganancias suben ~50 % con 2× y las pérdidas se triplican):** hoy no sirve: la v16 usa de media el 6,7 % de su capital (lectura del 29-12). Le faltan oportunidades, no dinero, y el apalancamiento solo añade dinero. Además, el cierre forzoso a 3× llega antes que su stop del 40 % y las pérdidas de las aparcadas se multiplican. La pregunta útil es si la v16 escala con lotes más grandes (= más capital): probarlo en el simulador con 200 y 300 € midiendo en % (t por días, peor día, caída) cuando haya receta o si el capital en uso sube de ~50 %. Si escala, 2× sería el techo (el cierre forzoso queda al 50 %, más lejos que el stop) y en España quizá también el límite legal para minoristas en cripto (palancas.md, sin verificar).

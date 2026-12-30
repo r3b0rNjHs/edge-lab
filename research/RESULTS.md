@@ -5796,3 +5796,19 @@ El cancel-all-after pasa a ser por etiqueta (documentación de OKX): solo quita 
 con margen aislado a 3x OKX liquida con un −33 %, antes que el stop del 40 %. Arreglado: 1x en cada moneda antes de su primera orden, y
 sin 1x no se pone la orden (test). **Siguiente:** ver la de prueba unos días por si opera alguna moneda; el dinero real solo con un sí
 del usuario y la v16 en X-Perps aprobada (su revisión es el 30-01).
+
+**Llenados a medias (tarde del 30-12, `research/okx_ensayo_parcial.py`, siete intentos lanzados por el usuario).**
+- **La cuenta de prueba no simula llenados a medias de las «solo maker»:** llenó de una sola vez órdenes de 640, 5.400, 108.130, 323.900 y
+  1.080.380 DOGE (hasta 50.000 $ de juguete). En OPENAI nadie vendió a nuestro precio en 5 min, ni estando los primeros de la cola.
+- **Sí se vio con mensajes de verdad lo que había que comprobar:** al cerrar 1.080.380 DOGE a mercado, OKX mandó **718 llenados a trozos** y
+  el módulo los sumó exactos. También: la confirmación de cada orden llega y se entiende, y una «solo maker» movida que al llegar ya cruzaría
+  la quita OKX («canceled by system», cancelSource 0) y el módulo la vuelve a poner.
+- **Dos fallos del módulo real, arreglados con test:** (1) al mover una orden ya llenada en parte se mandaba en `newSz` solo lo que quedaba,
+  y OKX pide el tamaño total (habría encogido la orden; visto en la documentación); (2) OKX rechaza una orden a mercado de más de `maxMktSz`
+  contratos (100.000 en DOGE) y el rechazo de un cierre no se apuntaba en ningún sitio: un stop podía fallar sin aviso. Ahora los cierres se
+  parten en trozos ≤ maxMktSz y cada rechazo se cuenta (`rechazo_cierre.<código>`) y queda como último error.
+- **Lo que costó (cuadre del usuario, saldo 100.000 → 95.535 USDC):** casi todo, el cierre de 50.000 $: compra a 0,04628 y venta a 0,04297
+  (1.000.000) y 0,033 (80.380), −4.377 $ de precio y −33 $ de comisiones. Con las otras pruebas, ≈ −4.457 $ calculados frente a −4.465 $
+  de la cuenta; los 8 $ de diferencia son el redondeo de los precios medios que enseña OKX.
+- **Lección para el real:** una orden a mercado grande en un libro fino se come el precio (−7 % de media y −29 % en el último trozo). Con
+  35 $ por orden y las monedas de la v16 no debería pasar, pero antes de subir el tamaño hay que mirar la profundidad del libro.
