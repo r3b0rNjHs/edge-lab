@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import warnings
 import pickle
 import sys
 from dataclasses import replace
@@ -413,6 +414,10 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
     if contra is not None:
         pol = replace(pol, gate_thr=0.5)
         prev_min = {}  # inst -> (t0 del día, precio medio por minuto de ese día, con el último conocido hacia delante)
+    band = float(os.environ["MM_BANDAZO_PCT"]) if os.environ.get("MM_BANDAZO_PCT") else None  # mm-pausa-tras-bandazo (§187)
+    if band is not None:
+        pol = replace(pol, gate_thr=0.5)
+        last_hour = {}  # inst -> (t0 del día, rango de su última hora de reloj)
     despl = load_despl(os.environ["MM_DESPL"], os.environ.get("MM_DESPL_COINS")) if os.environ.get("MM_DESPL") else None
     vpin_state = {} if os.environ.get("MM_VPIN") else None
     se = os.environ.get("MM_SPREAD_ESTABLE")  # mm-spread-estable: "frac,segundos" (p. ej. 0.8,3600)
@@ -483,6 +488,29 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
                 else:
                     gates[inst] = (buy, sell)
             prev_min = new_prev
+        if band is not None:  # no abre nada la hora de reloj siguiente a una hora con rango (máx/mín − 1) ≥ band (solo datos pasados)
+            new_last = {}
+            for inst, d in ds.insts.items():
+                o_ = getattr(d, "off", 0)
+                with np.errstate(all="ignore"):
+                    mid = np.where((d.bid > 0) & (d.ask > d.bid), (d.bid + d.ask) / 2, np.nan)
+                full = np.full(86400, np.nan)
+                n_ = min(len(mid), 86400 - o_)
+                full[o_:o_ + n_] = mid[:n_]
+                hrs = full.reshape(24, 3600)
+                with np.errstate(all="ignore"), warnings.catch_warnings():
+                    warnings.simplefilter("ignore")
+                    rng = np.nanmax(hrs, axis=1) / np.nanmin(hrs, axis=1) - 1
+                pv = last_hour.get(inst)
+                prev = np.concatenate([[pv[1] if pv is not None and pv[0] == ds.t0 - 86400 else np.nan], rng[:-1]])
+                new_last[inst] = (ds.t0, rng[-1])
+                hour = np.minimum((o_ + np.arange(len(mid))) // 3600, 23)
+                blk = (np.nan_to_num(prev, nan=0.0)[hour] >= band).astype(np.float32)
+                if inst in gates:
+                    gates[inst] = (np.fmax(gates[inst][0], blk), np.fmax(gates[inst][1], blk))
+                else:
+                    gates[inst] = (blk, blk.copy())
+            last_hour = new_last
         if se:
             new_tail = {}
             for inst, d in ds.insts.items():
