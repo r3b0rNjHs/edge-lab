@@ -5456,5 +5456,6 @@ ejecuciones.
 - Apalancamiento máximo de las X-Perps: 10× (133), 20× (124) o 50× (17).
 - **Contado de OKX Europe:** los pares en USDT y USDC pagan maker 0,08 % y taker 0,10 %, y en algunos pares es 0 %. El papel de la v10_spot usa
   0,10 % y 0,20 %: es más pesimista que la realidad.
+- La tabla pública de OKX Europe («Spot fees if you have opened a derivatives (X-Perps) account», captura del usuario, 30-12) confirma lo mismo: el nivel normal paga 0,08/0,10 % en el contado solo por tener abierta la cuenta de X-Perps. VIP1 (0,0675/0,08 %) pide más de 100.000 € de patrimonio o más de 1 M€ negociados en 30 días. El 0,20/0,35 % que sale en un grupo de la cuenta será el de quien no tiene X-Perps.
 - Límite: 1.000 órdenes cada 2 s.
 - Booster: la consulta da «Not Found», sin documentar para nuestra cuenta (no estamos inscritos o no se ofrece). Mantenimientos: ninguno anunciado.
