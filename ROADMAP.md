@@ -129,7 +129,7 @@ deriva nocturna y hora mágica, §96).
 
 - **`mm-tras-stop-40` (Claude, §180, 30-12):** los dos stops del 40 % de BANANA en la v16 de Hyperliquid. Probar en el simulador (A) 24 h sin la moneda tras un stop y (B) no ir contra un movimiento de ≥ 30 % en 24 h. Regla fijada.
 
-- **`cerebro-v16-aparcadas` (Claude, 30-12, regla fijada):** el cerebro apunta ya las entradas de la v16 (vivo_v16). Paso 1: aprender con el historial del simulador qué entradas acaban aparcadas (prueba tramo a tramo); paso 2: lo mismo con lo de vivo cuando haya ≥ 300 entradas.
+- **`cerebro-v16-aparcadas` (Claude, 30-12, regla fijada):** el cerebro apunta ya las entradas de la v16 (vivo_v16). Paso 1 hecho (§181): NO PASA; las aparcadas no cuestan, lo caro son los stops (6 casos). Paso 2: en vivo, hacia el 20-01, con el objetivo en los golpes caros y la puntuación para el tamaño.
 
 ### 1b. Ahora, el investigador
 

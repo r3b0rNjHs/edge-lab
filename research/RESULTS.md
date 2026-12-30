@@ -5546,3 +5546,51 @@ ninguna mala. En BANANA, la vuelta perdió otro 40 %. Con un caso en vivo y cinc
 
 Se pasa el verificador. GANA o EMPATA en fiabilidad → versión nueva a papel (los empates van a papel). Hyperliquid no está en el
 simulador: la prueba se hace con los datos de OKX y se aplica igual a la gemela.
+
+## 181. El cerebro sobre las entradas de la v16: ¿se sabe al entrar cuáles acabarán aparcadas? (30-12-2026, idea `cerebro-v16-aparcadas`, paso 1)
+
+**Regla fijada antes de mirar** (ideas.json): MAL = la entrada no cierra con «maker». LightGBM con las variables oficiales del cerebro
+(`F.ALL`, `features.py`), calculadas con el libro y las operaciones por segundo de los segundos ANTERIORES a cada entrada (sin BTC, liquidaciones ni
+libro de 5 niveles: en el historial no están). Entrenado en los tramos anteriores y probado en el siguiente; el umbral sale solo del entrenamiento.
+Pasa si AUC ≥ 0,60 en los tres tramos de prueba y saltarse las de encima del umbral mejora el capital en ≥ 2 de 3. Script: `research/cerebro_v16.py`.
+Entradas: la v16 del simulador, fase 0 (jun-jul 717, ago-sep 812, oct-nov 682, dic 625).
+
+```
+31 variables; entradas por tramo [717, 812, 682, 625]; MAL [41, 94, 48, 48]
+tramo sep: AUC 0.527 · umbral 1.010 · se salta 0 de 812 (0 MAL) · total +18.06 → +18.06 $ · peor día +0.00 → +0.00 · caída máx 0.00 → 0.00
+tramo on: AUC 0.738 · umbral 1.010 · se salta 0 de 682 (0 MAL) · total +20.40 → +20.40 $ · peor día -2.24 → -2.24 · caída máx 2.24 → 2.24
+tramo dic: AUC 0.601 · umbral 1.010 · se salta 0 de 625 (0 MAL) · total +6.85 → +6.85 $ · peor día -3.67 → -3.67 · caída máx 3.67 → 3.67
+variables que más pesan (último modelo): ['b_maxbar_15', 'spread_bp', 'vsurge_60', 'ofi_60', 'hour', 'ofi_10', 'b_vsurge_5', 'b_range_60', 'ret_60', 'vol_60', 'bday_left', 'b_ret_5']
+```
+
+(Una primera pasada metía por error `_bid` y `_ask`, que son el precio en bruto y no variables del cerebro. Se repitió con la lista oficial;
+apenas cambia: AUC 0,544 / 0,731 / 0,602.)
+
+**Veredicto: NO PASA.** Ago-sep se queda en 0,53 y en ningún tramo saltarse entradas mejora el capital: el umbral que sale del
+entrenamiento no se salta ninguna.
+
+**Por qué** (lo que importa de verdad):
+
+| Tramo | Entradas MAL | Cómo acaban | Suman | Las demás suman |
+|---|---|---|---|---|
+| jun-jul | 41 | 37 empates, 2 stops, 1 timeout, 1 cambio de contrato | −21,42 $ | +13,80 $ |
+| ago-sep | 94 | 94 empates | +0,23 $ | +17,83 $ |
+| oct-nov | 48 | 47 empates, 1 timeout | −2,24 $ | +22,63 $ |
+| dic | 48 | 47 empates, 1 stop | −4,80 $ | +11,65 $ |
+
+- Casi todas las aparcadas **acaban en empate y no cuestan nada**: aparcar funciona. Lo que cuesta son **2-3 stops o timeouts por tramo**
+  (en jun-jul, 3 casos se llevan más de lo que gana todo lo demás).
+- Así que «aparcada sí o no» es la pregunta equivocada. La buena es «¿esta entrada acabará en un stop?», y de eso hay **6 casos en
+  cuatro tramos**: con eso no se aprende nada (CLAUDE.md, pregunta 3).
+
+**Las cinco preguntas:**
+1. Pierde frente a la regla. Oct-nov (0,74) y dic (0,60) muestran algo de señal, pero no se traduce en dinero.
+2. Tiene sentido común: si las aparcadas no cuestan, saltárselas solo quita ganancias.
+3. Se basa en 41-94 MAL por tramo, pero solo en 6 golpes caros.
+4. El escéptico: «el cerebro aprende a predecir empates, que no importan».
+5. Para que funcione:
+   - (a) aprender los golpes caros con muchos más casos: más tramos (el repaso de lo montado), las 20 micro de papel juntas o la grabación en vivo (`vivo_v16`, ya apuntando);
+   - (b) usar la puntuación para el tamaño (lote menor si la puntuación es alta) en vez de saltarse la entrada;
+   - (c) las variables que faltan en el historial (Binance por delante, liquidaciones, libro de 5 niveles), que sí están en vivo.
+
+**Revelación:** la v16 pierde dinero en los golpes, no en las aparcadas. El cerebro tiene que mirar los golpes, y para eso hacen falta muchos más casos.
