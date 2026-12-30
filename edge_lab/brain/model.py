@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import math
+import warnings
 
 import numpy as np
 
@@ -38,6 +39,13 @@ def auc(score: np.ndarray, y: np.ndarray) -> float:
     return float((ranks[: len(pos)].sum() - len(pos) * (len(pos) + 1) / 2) / (len(pos) * len(neg)))
 
 
+
+def nan_median(X: np.ndarray) -> np.ndarray:
+    """Mediana por columna sin NaN. Una columna sin ningún dato queda en 0 (lo buscado), sin el aviso de numpy."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        return np.nan_to_num(np.nanmedian(X, axis=0))
+
 class Logistic:
     kind = "logistica"
 
@@ -49,7 +57,7 @@ class Logistic:
         return np.clip((X - self.mu) / self.sd, -6, 6)
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> "Logistic":
-        self.med = np.nan_to_num(np.nanmedian(X, axis=0))
+        self.med = nan_median(X)
         Xf = np.where(np.isnan(X), self.med, X)
         self.mu, self.sd = Xf.mean(axis=0), Xf.std(axis=0)
         self.sd[self.sd == 0] = 1.0
@@ -104,7 +112,7 @@ class Boosted:
     def fit(self, X: np.ndarray, y: np.ndarray) -> "Boosted":
         import lightgbm as lgb
 
-        self.med = np.nan_to_num(np.nanmedian(X, axis=0))
+        self.med = nan_median(X)
         self.booster = lgb.train(BOOST_PARAMS, lgb.Dataset(X, label=y), BOOST_ROUNDS)
         return self
 
