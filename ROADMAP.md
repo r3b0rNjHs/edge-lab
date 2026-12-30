@@ -127,7 +127,10 @@ deriva nocturna y hora mágica, §96).
 
 ### 1b. Ahora, el investigador
 
-- **`funding-acciones-misma` (investigador, §173, 29-12):** la misma acción en Hyperliquid y en las X-Perps de OKX Europe (o Kraken), cobrando la diferencia de funding. Primero, cuánto historial dan. Regla fijada.
+- ~~**`funding-acciones-misma` (investigador, §173, 29-12):** la misma acción en Hyperliquid y en las X-Perps de OKX Europe (o Kraken).~~ *Hecho el 30-12 (§179):* con OKX Europe pierde; con Kraken queda en positivo pero no pasa.
+- **`funding-acciones-kraken-nuevas` (investigador, §179, 30-12), julio de 2027:** repetir la pareja Hyperliquid-Kraken solo con semanas desde el 05-01-2027. Regla fijada; no mirar antes.
+- **Latencia con OKX en un momento movido (Claude, §177, 30-12, investigador):** repetir `research/okx_latencia.py`, que se midió con 10 órdenes por tipo.
+- **Spread de las acciones de Kraken y OKX Europe con la bolsa abierta (investigador, §179, 30-12):** medirlo en una tanda de tarde. Hoy solo hay una foto de madrugada.
 - **`calendario-resultados` (investigador, §106):** ¿pierden más las IBS de acciones sueltas (Intel) con resultados en la ventana? Regla antes.
 
 ### 2. Esperando datos (sin fecha fija)
