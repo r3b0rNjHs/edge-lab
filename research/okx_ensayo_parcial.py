@@ -131,6 +131,8 @@ async def main(coin: str) -> None:
                 if st.get("state") == "canceled" and float(st.get("accFillSz") or 0) == 0:
                     # al ir detrás del precio, OKX quita la orden «solo maker» si el precio nuevo ya cruza (cxlOnFail): se pone otra
                     again += 1
+                    print(f"   OKX quitó la orden sin llenar nada · cancelSource {st.get('cancelSource')} "
+                          f"{st.get('cancelSourceReason') or ''} · último error del puente {b.last_error} · {b.counts}", flush=True)
                     bid, _ = await book()
                     strat.orders[inst]["buy"] = MMOrder("buy", bid, qty, time.time(), 0.0)
                     await wait(lambda: not (b.live.get(inst, {}).get("buy") or {}).get("pending"), 5)
