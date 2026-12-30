@@ -1421,6 +1421,22 @@
       "accion": "apuntar",
       "objetivo": "market_maker_v16_hl",
       "motivo": "BANANA en Hyperliquid, revisión del 23-01 (sigue a a160 y a161): dos cortos de la v16 de Hyperliquid perdidos en menos de 10 h, -25,8 % (7,74 $; abierto el 29-12 a las 06:21 y cerrado a las 19:10 UTC) y -40,5 % (4,11 $; abierto el 30-12 a las 03:15 a 3,757 y cerrado a las 04:43). Tras el primero volvió a abrir en BANANA a los 22 minutos, con la moneda ya un 50 % más cara que un día antes. Medir, con la regla fijada antes de mirar y contando lo que se dejaría de ganar, si conviene no ponerse corto en una moneda que ha subido mucho en 24 h, o esperar más tras un stop del 40 % que los 5 minutos de ahora (§107 midió pausas largas, pero no con este stop: comprobarlo). Corrección a a160: no se pausó la v16 porque «no pierde en ella», pero esa tabla solo cuenta lo cerrado y entonces ya tenía aparcado el corto que acabó en -7,74 $; propuesta: que el aviso enseñe también lo abierto por moneda. Son dos casos de una sola moneda, no una prueba."
+    },
+    {
+      "id": "a167",
+      "ts": "2026-12-30T08:28:38Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v13_hl",
+      "moneda": "HL:INIT",
+      "horas": 20,
+      "motivo": "Repone la pausa a162, que debía durar hasta las 04:04 del 31-12 y se borró sola a los pocos minutos por un fallo del programa (ver a168). Sin ella, la estrategia volvió a operar INIT y a las 08:26 UTC perdió un -10,2 % (1,99 $) en un corto, con la moneda subiendo de 0,180 a 0,197 en diez minutos. No se pausa en la v16 de Hyperliquid porque allí INIT gana 6,69 € en lo cerrado."
+    },
+    {
+      "id": "a168",
+      "ts": "2026-12-30T08:28:38Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v13_hl",
+      "motivo": "FALLO DE CÓDIGO: una pérdida borra la pausa de moneda del vigilante. En _close_trip (market_maker_v2.py:633), «self.cooldown[inst] = ts + cooldown» pisa la pausa larga con los 5 min normales. Caso INIT, v13 de Hyperliquid, 30-12: pausa a162 a las 04:04, stop a las 04:06:15, reabre a las 04:11:16. Arreglo: max(self.cooldown.get(inst, 0), ts + cooldown) y un test. Afecta a toda pausa puesta con posición abierta: revisar si pasó en las anteriores. Entre medias hizo 36 operaciones con 3,54 $ antes de este stop de -1,99 $."
     }
   ]
 }
