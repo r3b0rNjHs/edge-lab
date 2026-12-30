@@ -2899,11 +2899,11 @@
    "familia": "microtransacciones",
    "idea": "La v16 no cotiza (o cotiza con medio lote) en una moneda durante la hora siguiente a una hora en la que su precio se movió ≥ X % de máximo a mínimo (lo que el vigilante hace a mano con sus pausas; §187).",
    "regla": "Simulador de la v16, cuatro tramos, X = 8 % y 11,5 % (fijados por §187), variantes «sin cotizar» y «medio lote»; verificador fijo. GANA o EMPATA sin empeorar la fiabilidad → a papel (decisión del usuario).",
-   "estado": "pendiente",
-   "resultado": "",
+   "estado": "descartada",
+   "resultado": "§187 (cont.): solo jun-jul (los otros historiales se borraron al liberar disco). X=8 %: −3,54 $; X=11,5 %: −1,26 $; 0 de 4 fases; las 100-360 operaciones que se salta eran todas ganadoras. Verificador: empata en contra de la fiabilidad.",
    "donde": "research/mm_replay/ (por montar)",
    "origen": "§187 (cerebro del peligro)",
-   "siguiente": "Montar la variante en el simulador y mandarla a la cola del VPS (o local con el historial que queda)."
+   "siguiente": "Cuatro preguntas: (1) otra estrategia: una que vaya A FAVOR del bandazo podría usar la regla de §187 (tras un bandazo, otro el 42 %); (2) dato: la regla sirve de aviso al vigilante; (3) a escala: igual; (4) con el tiempo: repetir con los otros tres tramos cuando estén en el VPS. Lo que falta es prever la dirección, con datos en vivo."
   }
  ]
 }

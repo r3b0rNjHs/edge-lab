@@ -5911,3 +5911,27 @@ regla fijada (el modelo no bate a la simple), pero deja una regla simple con muc
 el umbral sale de solo 30 pausas. (4) Escéptico: «predecir un bandazo no es perder dinero: la v16 puede ganar en las horas movidas (más
 llenados, spread más ancho) y ya tiene sus stops». Cierto: falta lo que importa, el simulador. (5) Siguiente: en el simulador, la v16 sin
 cotizar (o con medio lote) la hora siguiente a una hora con rango ≥ 8 % / 11,5 % de esa moneda, cuatro tramos y verificador fijo.
+
+### 187 (cont.). `mm-pausa-tras-bandazo` en el simulador (30-12-2026, noche)
+
+La v16 sin abrir nada en una moneda durante la hora de reloj siguiente a una hora con rango ≥ X (`MM_BANDAZO_PCT`, solo datos pasados; lo
+abierto se gestiona igual). **Solo el tramo jun-jul:** borré por error los historiales de ago-sep, oct-nov y dic de este contenedor al liberar
+disco (30-12); jun-jul es justo el tramo en que la v16 pierde, donde una protección debería lucirse.
+
+| | Capital final jun-jul | Fases que gana | Operaciones que se salta (con pérdida) | Caída máx. | Peor día |
+|---|---|---|---|---|---|
+| v16 | −5,92 $ | — | — | 5,12 $ | −2,59 $ |
+| X = 8 % | −9,46 $ (−3,54) | 0 de 4 | 360 (0) | 6,45 $ | −2,55 $ |
+| X = 11,5 % | −7,19 $ (−1,26) | 0 de 4 | 100 (0) | 5,49 $ | −2,57 $ |
+
+Verificador: EMPATA en contra de la fiabilidad en los dos (día a día t −2,12 y −1,90).
+
+**Lo que dice.** Pausar tras un bandazo **quita solo ganadoras**: de las operaciones que se salta, ninguna era una pérdida, y pierde en las
+cuatro fases. Es lo mismo que §180 (B): las horas movidas son las que más le dan a la v16, porque el precio vuelve; las pérdidas caras no
+vienen de las horas siguientes a un bandazo. **Prever el peligro (§187) no sirve si el «peligro» es donde gana.**
+
+**Antes de contar el resultado.** (1) Pierde (empate en contra de la fiabilidad, sin ganar ninguna fase). (2) Sentido común: sí, encaja con
+§180 y con que la v16 vive de la volatilidad. (3) Un tramo, pero 100-360 operaciones distintas, todas ganadoras. (4) Escéptico: «falta probarlo
+en los otros tres tramos». Cierto, pero en el tramo malo debería ayudar y empeora. (5) Para que funcionara: no prever horas movidas, sino
+**cuáles de ellas siguen en la misma dirección** (`docs/direccion_aparcadas.md`), con lo que solo hay en vivo (Binance, liquidaciones).
+Medio lote, en vez de no cotizar, quitaría la mitad de las mismas ganadoras: no se prueba.
