@@ -2846,6 +2846,30 @@
    "idea": "La v16 en el contado de OKX Europe: solo compra para abrir, comisiones de contado 0,08/0,10 %.",
    "regla": "Sí del usuario el 30-12. Fijada antes de ver nada: 30 días en papel (market_maker_v16_spot), misma regla que la v16 con lo que impone el contado (solo compra para abrir; objetivo de venta el de la v16, nunca menos que 2,5 veces la comisión maker); escáner de contado (≥ 0,5 M$/día) y comisiones reales de la cuenta (0,08/0,10 %). Se compara con la v16 en X-Perps en los mismos días (las mismas medidas) y se mira cuánto se va en comisiones. Sirve si el capital final es > 0 y la t por días ≥ 2. Con < 30 operaciones no se concluye nada: se alarga.",
    "siguiente": "Revisión el 29-01-2027."
+  },
+  {
+   "id": "hueco-noche-devuelve",
+   "fecha": "2026-12-30",
+   "familia": "acciones diarias",
+   "estado": "probando",
+   "resultado": "",
+   "origen": "investigador",
+   "donde": "research/reversion_acciones.py",
+   "siguiente": "Por hacer en esta tanda (30-12, tarde).",
+   "idea": "La vuelta de §174: en vez de seguir la noche, ir en contra por el día. La acción que abre muy por encima de su cierre anterior (frente a las demás) quizá devuelve parte durante la sesión, y la que abre muy por debajo se recupera (Della Corte, Kosowski y Wang). Comprar en la apertura las que peor noche han tenido, vender las que mejor, y cerrar todo al cierre.",
+   "regla": "Fijada antes de bajar o mirar nada de esta señal. Señal: apertura oficial / cierre anterior − 1 de esa misma noche; entrada en la apertura y salida en el cierre del mismo día. Universo: las 100 grandes de EE. UU. de research/noche_persistente.py (lista BIG, ya escrita), velas de Yahoo 2010 a 29-12-2026. Quinto de arriba y quinto de abajo, 1 $ por lado. Coste ×1 = 2,7 pb ida y vuelta por pata (§154); ×2 = 5,4 pb (el spread mediano de las acciones de Hyperliquid del 30-12, 3,8 pb, más comisión). PASA si se cumple TODO: neto ×1 con t ≥ 2,5 (dos ideas a la vez); mitades > 0 con ×1 y con ×2; > 0 sin el 2 % mejor de los días; desde 2024, neto ×1 > 0 con t ≥ 1; y las acciones de EE. UU. con perpetuo en Hyperliquid (HL_ALL), desde 2024, neto ×1 > 0. Además, porque la señal y la entrada usan el mismo precio de apertura (rebote que no se puede cobrar): con velas de 1 h de Yahoo (desde 02-2024), la misma señal entrando a las 10:30 de Nueva York y saliendo al cierre tiene que dar neto ×1 > 0. Si solo falla eso, el dinero está en la primera hora y queda como indicio."
+  },
+  {
+   "id": "perdedoras-de-la-semana",
+   "fecha": "2026-12-30",
+   "familia": "acciones diarias",
+   "estado": "probando",
+   "resultado": "",
+   "origen": "investigador",
+   "donde": "research/reversion_acciones.py",
+   "siguiente": "Por hacer en esta tanda (30-12, tarde).",
+   "idea": "Reversión corta en acciones grandes, que nadie ha probado aquí: comprar las que peor han ido en las cinco últimas sesiones y vender las que mejor (Lehmann, 1990; Jegadeesh, 1990). Se dio por muerta porque los costes se la comían; en Hyperliquid cuesta unos 3-5 pb por semana.",
+   "regla": "Fijada antes de bajar o mirar nada de esta señal. Señal: rendimiento de cierre a cierre de las 5 últimas sesiones; entrada en el cierre SIGUIENTE (una sesión de retraso, para no cobrar el rebote del precio de cierre) y salida 5 sesiones después. Cinco cestas solapadas, 1/5 del dinero cada una; se mide el rendimiento diario de la suma, con un quinto del coste cada día. Universo: las 100 grandes de EE. UU. de research/noche_persistente.py (lista BIG, ya escrita), velas de Yahoo 2010 a 29-12-2026. Quinto de arriba y quinto de abajo, 1 $ por lado. Coste ×1 = 2,7 pb ida y vuelta por pata (§154); ×2 = 5,4 pb (el spread mediano de las acciones de Hyperliquid del 30-12, 3,8 pb, más comisión). PASA si se cumple TODO: neto ×1 con t ≥ 2,5 (dos ideas a la vez); mitades > 0 con ×1 y con ×2; > 0 sin el 2 % mejor de los días; desde 2024, neto ×1 > 0 con t ≥ 1; y las acciones de EE. UU. con perpetuo en Hyperliquid (HL_ALL), desde 2024, neto ×1 > 0."
   }
  ]
 }
