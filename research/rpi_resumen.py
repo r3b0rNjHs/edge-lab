@@ -30,19 +30,31 @@ def contract_values() -> dict[str, float]:
     return {i["instId"]: float(i["ctVal"]) for i in r}
 
 
+def read_members(path: str) -> list[str]:
+    """Líneas de un .gz hecho de trozos pegados; si un trozo quedó a medias (corte del grabador), se salta lo roto y se sigue
+    con el siguiente (30-12-2026: un reinicio del contenedor dejó un trozo sin cerrar en medio del archivo)."""
+    import zlib
+    raw = open(path, "rb").read()
+    starts = [i for i in range(len(raw) - 2) if raw[i:i + 3] == b"\x1f\x8b\x08"]
+    out: list[str] = []
+    for k, a in enumerate(starts):
+        b = starts[k + 1] if k + 1 < len(starts) else len(raw)
+        d = zlib.decompressobj(16 + zlib.MAX_WBITS)
+        try:
+            text = d.decompress(raw[a:b])
+        except zlib.error:
+            continue  # el «inicio» era una casualidad dentro de datos comprimidos, o el trozo está roto
+        out.extend(text.decode("utf-8", "replace").splitlines(True))
+    return out
+
+
 def main(paths: list[str]) -> None:
     ct = contract_values()
     books: dict[str, list] = defaultdict(list)
     trades: dict[str, list] = defaultdict(list)
     lists = []
     for p in paths:
-        lines = []
-        try:
-            with gzip.open(p, "rt") as f:
-                for line in f:
-                    lines.append(line)
-        except (EOFError, OSError):  # archivo aún abierto por el grabador: se lee hasta donde llegue
-            pass
+        lines = read_members(p)
         for line in lines:
             if True:
                 try:
