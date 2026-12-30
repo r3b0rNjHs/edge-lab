@@ -125,6 +125,8 @@ deriva nocturna y hora mágica, §96).
   Para el módulo real (grupo 4): `cancel-all-after`, `amend` con `cxlOnFail`, `expTime`, lotes, `system/status` antes de un mantenimiento, y probar la mecánica en el modo de prueba de OKX Europe (wseeapap).
   Algún día: GLP (comisiones de VIP 6-9 para market makers) cuando haya capital y volumen; `trades-all` para afinar la cola del papel; SBE no compensa hoy.
 
+- **a168 (vigilante, 30-12), arreglado:** una pérdida borraba la pausa de moneda del vigilante (la pisaba con los 5 min de después de perder). Queda: el vigilante revisa si pasó con pausas anteriores puestas con la posición abierta (a162 en INIT, v13 de Hyperliquid: 36 operaciones y un stop de −1,99 $ que no debían ocurrir).
+
 ### 1b. Ahora, el investigador
 
 - ~~**`funding-acciones-misma` (investigador, §173, 29-12):** la misma acción en Hyperliquid y en las X-Perps de OKX Europe (o Kraken).~~ *Hecho el 30-12 (§179):* con OKX Europe pierde; con Kraken queda en positivo pero no pasa.

@@ -372,3 +372,19 @@ def test_order_latency_ghost_expires(tmp_path):
     mm.tick(T0 + 1)
     mm.on_trade(Trade(X, old.px, 1.0, "sell", T0 + 1 + mm.ORDER_LATENCY * 2))  # la cancelación ya llegó
     assert not mm.account.positions.get(X)
+
+
+def test_loss_does_not_shorten_a_longer_pause(tmp_path):
+    """a168 (30-12): una pérdida no puede acortar la pausa de moneda del vigilante con los 5 min normales."""
+    ledger, market, scanner, mm = setup(tmp_path)
+    q(market, 100.0, 100.5, T0)
+    mm.tick(T0)
+    market.on_trade(Trade(X, 100.01, 1.0, "sell", T0 + 1))
+    mm.cooldown[X] = T0 + 24 * 3600  # el vigilante pausa la moneda con la posición abierta
+    q(market, 98.5, 99.0, T0 + 2)  # salta el stop
+    mm.tick(T0 + 2)
+    assert ledger.round_trips("market_maker_v2")[0]["net_ret"] < 0
+    assert mm.cooldown[X] == T0 + 24 * 3600
+    q(market, 98.5, 99.0, T0 + 400)
+    mm.tick(T0 + 400)
+    assert not mm.orders[X]  # sigue en pausa pasados los 5 min

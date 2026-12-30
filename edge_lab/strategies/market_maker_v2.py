@@ -630,7 +630,8 @@ class MarketMakerV2:
             fees=fees, ideal_ret=inv.get("spread"), note=f"{inv['side']} {how}",
         )
         if net < 0 and cooldown > 0:
-            self.cooldown[inst] = ts + cooldown
+            # nunca acorta una pausa más larga (la del vigilante, a168 del 30-12: la pisaba con los 5 min normales)
+            self.cooldown[inst] = max(self.cooldown.get(inst, 0.0), ts + cooldown)
         self._count("trips")
 
     def _check_kill(self, now: float) -> None:
