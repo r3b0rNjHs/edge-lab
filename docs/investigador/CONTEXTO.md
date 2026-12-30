@@ -132,3 +132,4 @@ hallazgos se repiten, así que reutiliza la nota y actualízala.
 - **30-12, a168 arreglado:** una pérdida ya no acorta la pausa de moneda del vigilante. Revisadas las 131 pausas: desde el 20-12 solo se saltó la a162 (INIT, v13 de Hyperliquid). No hace falta volver a mirarlo.
 - **30-12, cerebro:** a petición del usuario, el cerebro pasa a mirar la v16: apunta cada entrada (vivo_v16) e idea `cerebro-v16-aparcadas` con su regla fijada. Las pruebas del 06-01 y del 14-01 siguen igual.
 - **30-12, §181:** el cerebro sobre la v16 no pasa (historial). Las aparcadas de la v16 acaban casi todas en empate y no cuestan; lo caro son 2-3 stops por tramo. El cerebro tiene que apuntar a los golpes, y hacen falta más casos.
+- **30-12, decisión del usuario:** `mm-tras-stop-40` B (no ir contra ≥ 30 % en 24 h) fuera de papel: solo quita ganancias. A, sin efecto.
