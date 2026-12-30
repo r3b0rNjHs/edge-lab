@@ -39,6 +39,8 @@ REVIEWS: list[tuple[date, str, str]] = [
     (date(2027, 1, 23), "🔁 Microtransacciones v13 en Hyperliquid (30 días; misma regla que la v13, mm-v13-papel, y "
      "mm-hyperliquid)", "python -m edge_lab analizar market_maker_v13_hl · y comparar con la v13 · con funding: python research/mm_hl_funding.py COPIA.sqlite"),
     (date(2027, 1, 23), "🌙 Hora mágica (40 días)", "python -m edge_lab analizar night_hour"),
+    (date(2027, 1, 25), "🧠 Cerebro replanteado con datos en vivo: ¿se ven antes las moneda-horas malas de las v16? (regla fijada el "
+     "30-12 en ideas.json, cerebro-hora-vivo; solo si hay ≥ 30 malas)", "research/cerebro_peligro.py (ampliarlo con la regla fijada)"),
     (date(2027, 1, 26), "🔁 Microtransacciones v14: la v13 aguantando hasta 24 h con stop al 20 % (30 días; regla fijada el "
      "26-12 en ideas.json, mm-v14-papel)", "python -m edge_lab analizar market_maker_v14 · y comparar con la v13"),
     (date(2027, 1, 27), "🔁 Microtransacciones v15 y v16: la v14 con tope de 1/3 por moneda; la v16, además, aparcando el golpe hasta 7 días "

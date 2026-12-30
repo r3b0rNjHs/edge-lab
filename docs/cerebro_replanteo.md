@@ -95,3 +95,16 @@ Ordenados por lo que pueden aportar.
   libro**: Binance por delante, liquidaciones y OI, que solo están en vivo (prueba del 06-01 y `vivo_v16`). Para ganar más sin cerebro, **más
   mercados con spreads anchos**.
 - B (el peligro) y C (las aparcadas) quedan para los datos en vivo.
+
+## 6. Dónde queda (30-12, noche)
+
+- Con lo que se ve en el libro de OKX ya no hay más: el escáner (A, §182) lo hace el propio spread, y el peligro (B, §187) se prevé, pero
+  saltarse esas horas cuesta dinero, porque la v16 también gana en las horas movidas (§187 cont.).
+- El adelanto de Binance ya se probó con el historial (§145-148): pasa en diciembre, no en octubre-noviembre.
+- Queda lo que **solo hay en vivo**: interés abierto, liquidaciones, Binance en tiempo real y el libro de 5 niveles, juntos y para todas
+  las v16 en papel. Hoy hay 82 moneda-horas y una sola mala (BANANA en Hyperliquid, −7,74 $): con eso no se aprende nada.
+- **Regla fijada** (`cerebro-hora-vivo`, ideas.json) y **revisión el 25-01-2027**, solo si para entonces hay ≥ 30 moneda-horas malas. La
+  grabadora y el leadlag ya lo graban todo: no hace falta tocar el bot.
+- **Si no pasa**, el cerebro de entrada y peligro de las micro se cierra. El cerebro sigue siendo útil donde ya trabaja sin IA: el vigilante
+  (pausas) y las reglas simples (§187: tras una hora de bandazo, otra el 42 % de las veces).
+

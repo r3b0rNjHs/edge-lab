@@ -3012,6 +3012,18 @@
    "donde": "research/indices_intradia.py",
    "origen": "Usuario, 30-12 («Probar con límite»), tras §191",
    "siguiente": "Cuatro preguntas respondidas en §194."
+  },
+  {
+   "id": "cerebro-hora-vivo",
+   "fecha": "2026-12-30",
+   "familia": "cerebro",
+   "idea": "El cerebro replanteado con lo que solo hay en vivo: ¿se ve antes una moneda-hora mala de las v16 en papel con el interés abierto, las liquidaciones, el adelanto de Binance y el libro de 5 niveles? (docs/cerebro_replanteo.md §6)",
+   "regla": "Casos: cada moneda-hora en que cotizó alguna v16 en papel (OKX, X-Perps, Hyperliquid, Kraken y contado) desde el 28-12. Mala = la suma de esa moneda-hora ≤ −0,50 $. Variables, solo de la hora ANTERIOR y de features.py o la grabadora: rango, spread, volumen, flujo, liquidaciones, cambio del interés abierto en 1 h, distancia a Binance (leadlag) y libro de 5 niveles. Se mira solo cuando haya ≥ 30 moneda-horas malas (no antes del 25-01-2027). Entrena con los días hasta 7 días antes del final y prueba con los 7 últimos. PASA si en la prueba: AUC ≥ 0,70, bate a la regla simple «rango de la hora anterior» (la de §187) y, saltándose el 10 % con más riesgo, la suma de las moneda-horas saltadas es < 0 (es decir, saltarlas habría dado dinero). Si no pasa, el cerebro de entrada y peligro de las micro se cierra y se apunta como revelación.",
+   "estado": "pendiente",
+   "resultado": "",
+   "donde": "research/cerebro_peligro.py (se amplía al revisarlo)",
+   "origen": "Usuario, 30-12 (cerebro replanteado); Claude fija la regla",
+   "siguiente": "Esperar datos: a 30-12 hay 82 moneda-horas en vivo y 1 mala (BANANA en Hyperliquid, −7,74 $). Revisión el 25-01-2027."
   }
  ]
 }
