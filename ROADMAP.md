@@ -317,7 +317,11 @@ deriva nocturna y hora mágica, §96).
   *30-12 (Claude, §186):* en OKX global, con 5 niveles: el lote de 30 $ cabe casi siempre (falta en el 0,1 % de los segundos, mediana entre
   monedas); 100 $ falta en el 0,7 %; 300 $, en el 6,8 %; 1.000 $, en el 61 %. En los segundos agitados el libro cae mucho (HOME 63 $, GPRO 32 $).
   **Escalar las micro pide repartir en más monedas o limitar el lote a una parte del libro.** Pendiente: lo mismo en las X-Perps (grabar 5
-  niveles de las X-Perps de la v16) y fijar la regla del lote antes de subir de 35 $. *Hecho lo primero (Claude, 30-12):* la grabadora graba ya el mejor
+  niveles de las X-Perps de la v16) y fijar la regla del lote antes de subir de 35 $.
+  *30-12 noche (Claude, §188, petición del usuario):* en el simulador (jun-jul), el impacto de los cierres a mercado casi no cuesta y el tope
+  por volumen no hace nada. **Lo que limita es la capacidad:** con más capital lo ganado se estanca (~50 $ desde 3.000 $) y lo perdido crece
+  (selección adversa). **Pendiente:** repetir con 100, 300, 1.000 y 3.000 $ en ago-sep, oct-nov y dic en el VPS cuando estén montados (los de
+  este contenedor se borraron al liberar disco); de ahí sale hasta qué capital escalar la v16 y cuándo repartir en más monedas o mercados. *Hecho lo primero (Claude, 30-12):* la grabadora graba ya el mejor
   precio y los 5 niveles de las X-Perps y del contado de OKX Europe (estaban suscritos pero no se guardaban). Con ~2 semanas, repetir §186.
 
 ### 5. Algún día (sin fecha ni dato)

@@ -5935,3 +5935,37 @@ vienen de las horas siguientes a un bandazo. **Prever el peligro (§187) no sirv
 en los otros tres tramos». Cierto, pero en el tramo malo debería ayudar y empeora. (5) Para que funcionara: no prever horas movidas, sino
 **cuáles de ellas siguen en la misma dirección** (`docs/direccion_aparcadas.md`), con lo que solo hay en vivo (Binance, liquidaciones).
 Medio lote, en vez de no cotizar, quitaría la mitad de las mismas ganadoras: no se prueba.
+
+## 188. Regla del lote: ¿qué pasa con la v16 si sube el capital? (idea `mm-regla-lote`, 30-12-2026, noche) — simulador
+
+Petición del usuario (30-12). Regla fijada antes de mirar (ideas.json). Simulador de la v16 en jun-jul (el único tramo que queda aquí, §187),
+con dos cosas nuevas: **impacto** en los cierres a mercado (ley de la raíz cuadrada, Y = 1: el precio sale peor en σ_día·√(nocional/volumen
+24 h)) y **tope del lote** en el 0,02 % del volumen de 24 h. Las órdenes «solo maker» ya se llenaban solo con lo que mide cada operación que
+pasa por su precio (llenados a medias): eso no cambia.
+
+| Capital | Rentab. final | Caída máx. | Ganado en cerradas | Perdido en cerradas | Resultado final |
+|---|---|---|---|---|---|
+| 100 $ sin impacto (v16) | −5,92 % | −5,12 % | +14,18 $ | −14,07 $ | −5,92 $ |
+| 100 $ con impacto | −5,95 % | −5,14 % | +14,18 $ | −14,07 $ | −5,95 $ |
+| 1.000 $ con impacto | −4,01 % | −4,36 % | +38,56 $ | −72,51 $ | −40,11 $ |
+| 3.000 $ con impacto | −2,57 % | −3,00 % | +49,31 $ | −120,24 $ | −77,08 $ |
+| 10.000 $ con impacto | −0,76 % | −0,90 % | +50,51 $ | −120,24 $ | −75,88 $ |
+| 10.000 $ sin impacto | −0,75 % | −0,89 % | | | |
+| … con el tope del 0,02 % (1.000, 3.000, 10.000 $) | igual que sin tope (±0,01 %) | | | | |
+
+**Lo que dice.**
+1. **El impacto de los cierres a mercado casi no cuesta:** la v16 cierra a mercado unas 4 veces por tramo (stops y tiempos). Con 10.000 $,
+   0,01 %. Por eso el tope del lote no cambia nada: **la regla del lote, tal como estaba pensada, NO PASA (no hace nada).**
+2. **El límite de verdad son los llenados, no el libro de salida.** Lo ganado deja de crecer: 14 $ con 100 $, 39 $ con 1.000 $, 49-50 $ con
+   3.000 y 10.000 $. Las órdenes grandes solo se llenan con lo que pasa por su precio, y eso no crece con el capital.
+3. **Y lo perdido crece más que lo ganado:** de −14 $ a −72 $ y −120 $. Cuando una orden grande sí se llena entera es porque el precio la
+   atraviesa con fuerza, justo antes de seguir en contra (selección adversa). Con 100 $ las cerradas empatan (+0,11 $); con 1.000 $ pierden
+   −34 $. La rentabilidad en % «mejora» con más capital solo porque la mayor parte del dinero se queda sin usar.
+
+**Antes de contar el resultado.** (1) La regla del lote: sin efecto. El hallazgo: la v16 tiene **capacidad limitada**, de unos pocos miles de
+dólares en este tramo, y la selección adversa crece con el tamaño. (2) Sentido común: sí, es lo que les pasa a todos los creadores de mercado
+pequeños: más tamaño, peores llenados. (3) Un tramo (jun-jul, el malo: aquí la v16 pierde incluso con 100 $), 708-716 operaciones por variante.
+(4) Escéptico: «en el tramo en que la v16 pierde, todo empeora con el tamaño; hay que verlo en ago-sep y oct-nov, donde gana». Cierto: es lo
+primero que hay que repetir. (5) Siguiente: la misma tabla en los tres tramos que monta el VPS (100, 300, 1.000 y 3.000 $), para saber hasta
+qué capital la v16 gana más en dólares, y con qué capital empieza a perder por selección adversa. Si la capacidad es de cientos de dólares,
+escalar las micro pasa por **más monedas y más mercados**, no por más lote.

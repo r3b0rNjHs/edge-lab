@@ -2911,11 +2911,11 @@
    "familia": "microtransacciones",
    "idea": "Regla del tamaño del lote para escalar las micro (§186): con más capital, el lote no pasa de una fracción del volumen de 24 h de la moneda, para que los cierres a mercado no muevan el precio.",
    "regla": "Fijada antes de mirar (30-12). Simulador de la v16 con impacto en los cierres a mercado (ley de la raíz cuadrada, Y = 1: precio peor en σ_día·√(nocional/volumen 24 h)). Capital 100, 1.000, 3.000 y 10.000 $; tope del lote g = 0,02 % del volumen de 24 h. Se mira la rentabilidad en % del capital. (1) ¿Cuánto cuesta el impacto con 100 $? (2) ¿Cae la rentabilidad en % al subir el capital? (3) PASA la regla si, con 3.000 y 10.000 $, la rentabilidad en % con el tope es mayor que sin él y la caída máxima en % no empeora. Solo jun-jul disponible aquí; los demás tramos, en el VPS.",
-   "estado": "probando",
-   "resultado": "",
+   "estado": "probada",
+   "resultado": "§188 (jun-jul): NO PASA, sin efecto: el impacto de los cierres a mercado cuesta 0,01 % (unos 4 cierres a mercado por tramo) y el tope del 0,02 % del volumen no cambia nada. Hallazgo: la capacidad de la v16 está limitada por los llenados (lo ganado se queda en ~50 $ desde 3.000 $) y lo perdido crece más que lo ganado (selección adversa: −14 $ con 100 $, −72 $ con 1.000 $, −120 $ con 3.000 $).",
    "donde": "research/mm_replay/mm_replay.py (impact_y, lot_vol_frac); research/mm_dinamica/fase_b.py (MM_CAPITAL, MM_IMPACT, MM_LOT_VOL)",
    "origen": "petición del usuario (30-12: «Regla del lote»)",
-   "siguiente": "Correr jun-jul."
+   "siguiente": "Repetir con 100, 300, 1.000 y 3.000 $ en ago-sep, oct-nov y dic en el VPS cuando estén montados: ¿hasta qué capital gana más en dólares?"
   }
  ]
 }
