@@ -127,7 +127,10 @@ deriva nocturna y hora mágica, §96).
 
 ### 1b. Ahora, el investigador
 
-- **`funding-acciones-misma` (investigador, §173, 29-12):** la misma acción en Hyperliquid y en las X-Perps de OKX Europe (o Kraken), cobrando la diferencia de funding. Primero, cuánto historial dan. Regla fijada.
+- ~~**`funding-acciones-misma` (investigador, §173, 29-12):** la misma acción en Hyperliquid y en las X-Perps de OKX Europe (o Kraken).~~ *Hecho el 30-12 (§179):* con OKX Europe pierde; con Kraken queda en positivo pero no pasa.
+- **`funding-acciones-kraken-nuevas` (investigador, §179, 30-12), julio de 2027:** repetir la pareja Hyperliquid-Kraken solo con semanas desde el 05-01-2027. Regla fijada; no mirar antes.
+- **Latencia con OKX en un momento movido (Claude, §177, 30-12, investigador):** repetir `research/okx_latencia.py`, que se midió con 10 órdenes por tipo.
+- **Spread de las acciones de Kraken y OKX Europe con la bolsa abierta (investigador, §179, 30-12):** medirlo en una tanda de tarde. Hoy solo hay una foto de madrugada.
 - **`calendario-resultados` (investigador, §106):** ¿pierden más las IBS de acciones sueltas (Intel) con resultados en la ventana? Regla antes.
 
 ### 2. Esperando datos (sin fecha fija)
@@ -173,8 +176,15 @@ deriva nocturna y hora mágica, §96).
 - **23-01, v13 y v16 en Hyperliquid, negociación repartida (vigilante a160 y a161, 29-12):** BANANA (stop de −7,6 % en un corto, unos 3 €) tenía 1,1 M$ en 24 h, pero 0,7 M$ de un solo salto, y
   34 de los 60 minutos anteriores sin ninguna operación; el freno de la v12 no lo habría evitado. Medir, con la regla fijada antes de mirar, si el escáner debe exigir un mínimo de minutos con
   operaciones o de volumen sin contar la mejor hora, sumando lo que se dejaría de ganar. Es un solo caso (investigador o Claude).
+- **23-01, cortos de la v16 de Hyperliquid en una moneda disparada (vigilante a164, a165 y a166, 30-12):** dos cortos de BANANA perdidos en menos de 10 h: −25,8 % (−7,74 $, del 29-12 a las 06:21 a las 19:10
+  UTC) y −40,5 % (−4,11 $, del 30-12 a las 03:15 a las 04:43). Tras el primero volvió a abrir a los 21 minutos. Medir, con regla antes y contando lo que se dejaría de ganar, si conviene no ponerse corto en una moneda que ha
+  subido mucho en 24 h o esperar más tras un stop del 40 % (§107 midió pausas, no con este stop). Una sola moneda, no una prueba. Corrige a a160: la v16 sí perdía en BANANA, pero lo tenía abierto.
+- **Aviso del vigilante con lo abierto por moneda (Claude, vigilante a166, 30-12):** la tabla que ve solo cuenta lo cerrado, y por eso no pausó BANANA en la v16 de Hyperliquid.
+- **El auditor no debe vigilar estrategias archivadas (Claude, 30-12, investigador):** avisa de que la adaptativa «no apunta su capital», pero está archivada desde el 28-12.
+- **`research/investigador/datos.py` tarda más de dos minutos (Claude, 30-12, investigador):** guarda en disco fila a fila. Con `PRAGMA synchronous=OFF` y `journal_mode=OFF` al reconstruir (la base es desechable) tarda 2 segundos.
 - **13-01 y 23-01, INIT en Hyperliquid (vigilante a159, 29-12):** quinto y sexto stop de la v13 de Hyperliquid (28-12 a las 23:02 y 29-12 a la 01:40 UTC). Por las velas, el freno de la v12 no
   habría evitado el último: comprobarlo con el registro. Medir, con regla antes, si compensa no operar monedas «en vigilancia» en Upbit. La v16 de Hyperliquid no es un contraejemplo: gana 3,35 $ cerrados en INIT y pierde 5,43 $ abiertos.
+  *30-12 (a162 y a163):* séptimo stop (−10,2 %, −2,21 $): compró a las 02:02 UTC, 19 minutos después de acabar la pausa, y esta vez fue una bajada lenta de dos horas. Medir también no operar la moneda mientras siga «en vigilancia», en vez de encadenar pausas de 24 h.
 - **13-14/01, avisos de Corea y micro v2-v10:** INIT (a085 y a117: stops con Upbit «en vigilancia» y Bithumb «precaución», también en
   Hyperliquid), monedas con varias etiquetas a la vez (a079, HOME), repetir `research/mm_funding.py` (§86) y `research/mm_upbit.py` (§60).
   INIT otra vez (a154, 27-12: −10,4 % en la v13 de Hyperliquid tras recomprar con la moneda cayendo un 11 % en 12 min): medir si el freno de

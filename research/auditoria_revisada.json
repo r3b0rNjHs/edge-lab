@@ -594,6 +594,168 @@
    "contiene": "Cerebro a la sombra",
    "estado": "conocido",
    "nota": "Evita 94 de 146 pérdidas grandes, pero se lleva por delante el 64 % de las ganadoras, y la v4 seguiría en negativo. Revisión del cerebro el 06-01."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "viene de motivo de cierre = taker-stop",
+   "estado": "conocido",
+   "nota": "Es la cola de siempre: el ~3 % de operaciones que acaban en stop se come la ganancia (§97, §103, §104). Lo atacan en papel de la v14 a la v24."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "viene de duración = > 4 h",
+   "estado": "conocido",
+   "nota": "Son las operaciones que aguantan mucho en contra: la deriva lenta de §112. En la v16 de Hyperliquid es un solo corto de BANANA."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "viene de duración = 30 min-4 h",
+   "estado": "conocido",
+   "nota": "Las mismas derivas lentas de §112, cerradas por stop antes de las 4 h."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "BIGTIME-USDT-SWAP -15.46%",
+   "estado": "conocido",
+   "nota": "La misma compra en s006 y s014 tras un funding muy negativo: cuenta como una sola. Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "BTW-USDT-SWAP -43.73%",
+   "estado": "conocido",
+   "nota": "Compra de s014 en BTW, la misma caída que tumbó a s006 el 28-12 y a funding extremo ayer: una sola racha. Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "BTW-USDT-SWAP -41.74%",
+   "estado": "conocido",
+   "nota": "La misma racha de BTW, en funding extremo: cobró un 4,9 % de funding y el precio cayó un 46 %. Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "CRML-USDT-SWAP -10.09%",
+   "estado": "conocido",
+   "nota": "Stop de un corto en la v12 y la v4, la misma operación: saltó un minuto después de abrir la bolsa de EE. UU., como USAR el 28-12. Unos 0,37 $ en cada una. Apuntado con a155 y a156."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "HL:BANANA -7.64%",
+   "estado": "a medir",
+   "nota": "Stop de un corto de la v13 de Hyperliquid en un salto con muy poca negociación (unos 3 $). Va a la medida de negociación repartida del 23-01 (vigilante a160 y a161)."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "HL:BANANA -25.77%",
+   "estado": "a medir",
+   "nota": "La pérdida más grande de la v16 de Hyperliquid (−7,74 $): un corto abierto a las 06:21 que aguantó hasta el stop. A las 04:43 de hoy cayó otro (−40,5 %, −4,11 $). Va a la revisión del 23-01 (vigilante a164 y a166)."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "HL:INIT -10.16%",
+   "estado": "a medir",
+   "nota": "Séptimo stop de INIT en la v13 de Hyperliquid (−2,21 $). El registro confirma que compró a las 02:02, 19 minutos después de acabar la pausa. Va a la medida de Corea del 13-01 (vigilante a162 y a163)."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "ME-USDT-SWAP -16.65%",
+   "estado": "conocido",
+   "nota": "Compra de s006 tras un funding muy negativo. ME cayó en tres estrategias a la vez: una sola racha. Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "ME-USDT-SWAP -11.75%",
+   "estado": "conocido",
+   "nota": "La misma racha de ME, en s014. Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "ME-USDT-SWAP -12.48%",
+   "estado": "conocido",
+   "nota": "La misma racha de ME, en funding extremo. Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "MOVE-USDT-SWAP -18.23%",
+   "estado": "conocido",
+   "nota": "La misma racha de MOVE que cerró s006 con −7,3 % el mismo día, en s014. Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "TRUST-USDT-SWAP -10.20%",
+   "estado": "conocido",
+   "nota": "Un stop normal de la v4, de 0,18 $: la cola de §97."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "ZRX-USDT-SWAP -10.37%",
+   "estado": "conocido",
+   "nota": "Un stop normal en la v4 y la v12, la misma operación: 0,13 $ en cada una. La cola de §97."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "v16 en Hyperliquid: 2 posición(es) abierta(s)",
+   "estado": "a medir",
+   "nota": "A las 04:20 tenía aparcados un corto de BANANA y una compra de INIT. El de BANANA saltó 20 minutos después (−4,11 $). Lo de INIT sigue abierto. Revisión el 23-01 (vigilante a166)."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "reinicios del laboratorio",
+   "estado": "conocido",
+   "nota": "Seis cuadran con despliegues del agente, que respeta las 2 h y la franja de noche. Los de las 00:27 y las 00:30 coinciden con el cambio de claves del .env que hizo el usuario."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "adaptativa: no apunta su capital",
+   "estado": "conocido",
+   "nota": "Se archivó el 28-12 y por eso no apunta nada. El aviso sobra: queda apuntado en el ROADMAP que el auditor no mire las archivadas."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "suceso_s005: pierde",
+   "estado": "conocido",
+   "nota": "s005 está parada por su freno desde el 22-12, así que no abre nada. Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "v10 en Kraken: lo perdido se concentra",
+   "estado": "conocido",
+   "nota": "Son las posiciones que se cierran al agotar el tiempo máximo: la deriva lenta de §112. Parada por su freno; revisión el 18-01."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "contado (OKX Europe): lo perdido se concentra",
+   "estado": "conocido",
+   "nota": "Lo mismo en el contado: cierres por tiempo tras una deriva lenta (§112). Parada por su freno; revisión el 18-01."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "v16 en Hyperliquid: lo perdido se concentra",
+   "estado": "a medir",
+   "nota": "Es una sola operación: el corto de BANANA de −25,77 %. Va a la revisión del 23-01 (vigilante a166)."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "v7: lo perdido se concentra",
+   "estado": "sin acción",
+   "nota": "La v7 está parada desde el 19-12 y archivada desde el 28-12. JELLYJELLY fue el desplome de esos días."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "pierde en total pero gana con",
+   "estado": "sin acción",
+   "nota": "Grupos de una moneda, una hora o un lado: mirando tantas combinaciones siempre sale alguno bueno por casualidad. No se usa sin una regla fijada antes de mirar."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "Funding extremo: 10 posición(es) abierta(s)",
+   "estado": "conocido",
+   "nota": "Diez compras y cortos a la vez que aguantan días por diseño: van −3,69 $. Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-30",
+   "contiene": "Cerebro a la sombra",
+   "estado": "conocido",
+   "nota": "Evita 117 de 170 pérdidas grandes, pero se lleva por delante el 65 % de las ganadoras, y la v4 seguiría en negativo. Revisión del cerebro el 06-01."
   }
  ]
 }

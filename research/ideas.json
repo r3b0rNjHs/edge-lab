@@ -2698,12 +2698,11 @@
    "fecha": "2026-12-29",
    "familia": "funding",
    "idea": "De §173: el funding de las acciones de Hyperliquid es claro (+0,25 % por semana, t 8), pero comprar unas y vender otras deja demasiado vaivén. Cubrir cada acción consigo misma: vender el perpetuo donde el funding es más alto y comprar la misma acción donde es más bajo (Hyperliquid frente a las X-Perps de OKX Europe o Kraken, o frente al token de la acción al contado).",
-   "regla": "Fijada el 29-12-2026 antes de mirar ningún funding de OKX Europe ni de Kraken. Acciones con perpetuo en Hyperliquid (≥ 5 M$ al día) y X-Perp en OKX Europe. Cada lunes, si la diferencia de funding de los 7 días anteriores pasa del coste de entrar y salir (comisión real de cada sitio más medio spread, las dos patas), se abre la pareja, y se cierra cuando la diferencia media de 7 días baja de cero o a las 4 semanas. Neto con funding real de las dos patas y precio de las dos. Pasa si: ≥ 30 parejas-operación en ≥ 10 acciones; neto > 0 en las dos mitades a ×1 y ×2; t ≥ 2 por semanas; y > 0 sin la acción que más aporta. K = 1.",
-   "estado": "pendiente",
+   "regla": "Fijada el 29-12-2026 antes de mirar ningún funding de OKX Europe ni de Kraken. Acciones con perpetuo en Hyperliquid (≥ 5 M$ al día) y X-Perp en OKX Europe. Cada lunes, si la diferencia de funding de los 7 días anteriores pasa del coste de entrar y salir (comisión real de cada sitio más medio spread, las dos patas), se abre la pareja, y se cierra cuando la diferencia media de 7 días baja de cero o a las 4 semanas. Neto con funding real de las dos patas y precio de las dos. Pasa si: ≥ 30 parejas-operación en ≥ 10 acciones; neto > 0 en las dos mitades a ×1 y ×2; t ≥ 2 por semanas; y > 0 sin la acción que más aporta. K = 1. DETALLE fijado el 30-12-2026 antes de bajar el historial (visto antes solo: qué acciones hay en cada sitio, cuánto historial da la API y los últimos cuatro cobros de MU, que en OKX Europe son 0). Empresas: la lista cerrada de §173; en Hyperliquid ≥ 60 velas diarias y ≥ 5 M$ de media al día en los 30 días anteriores. Fuera la pareja cuyo cociente de precios no sea estable (desviación típica del cociente > 2 %: no es la misma empresa) y la semana con un salto > 40 % en un día en una pata (cambio de escala), y se dice cuáles. Decisión cada lunes al cierre de la vela diaria (martes 00:00 UTC); hace falta ≥ 85 % de los cobros de los 7 días. 1 $ por pata, precio de cierre diario de cada sitio, funding real posterior a la entrada. Coste de entrar y salir: 2 × (taker + medio spread) de las dos patas; taker 0,9 pb o 9 pb en Hyperliquid según el mercado y 5 pb en OKX Europe; spread medido hoy (tres fotos). Si a las 4 semanas la condición de entrada se sigue cumpliendo, es una operación nueva y paga otra vez. Lo abierto al final se cierra el último lunes. t sobre la media semanal por pareja abierta; mitades por semanas con parejas. ",
+   "estado": "descartada",
    "origen": "investigador",
-   "resultado": "Sin probar.",
-   "donde": "RESULTS §173",
-   "siguiente": "Por hacer (investigador, 30-12): primero mirar cuánto historial de funding dan OKX Europe y Kraken; si hay < 12 semanas, empezar a grabarlo."
+   "resultado": "§179: NO PASA. 13 semanas, 29 parejas en 16 acciones: funding cobrado +0,057 % por semana (t 2,7), coste 0,100 %, neto −0,063 % (t −1,3), las dos mitades en negativo. OKX Europe y Hyperliquid cobran un funding parecido (0,07 % de diferencia media por semana) y entrar y salir cuesta 0,26 %. Cuatro preguntas: (1) otra estrategia: sí, la misma pareja con Kraken (funding-acciones-misma-kraken); (2) dato: el funding de las X-Perps de acciones es casi siempre 0 o muy bajo, útil para quien esté largo ahí; (3) poco de verdad: la diferencia supera el coste solo 1 de cada 10 semanas; (4) cambia: si bajan los spreads de las X-Perps (6-20 pb hoy en muchas) o la comisión.",
+   "donde": "research/funding_acciones_misma.py · RESULTS §179"
   },
   {
    "id": "mm-empates-juntos",
@@ -2752,6 +2751,29 @@
    "idea": "Las órdenes RPI ocultas en las X-Perps: ¿se quedan las ejecuciones que el papel se apunta?",
    "resultado": "",
    "donde": "RESULTS §178"
+  },
+  {
+   "id": "funding-acciones-misma-kraken",
+   "fecha": "2026-12-30",
+   "familia": "funding",
+   "idea": "La misma acción en Hyperliquid y en Kraken (perpetuos de acciones, MiFID, con historial de funding desde el 06-02-2026): vender donde más se cobra y comprar donde menos. Más semanas que en OKX Europe, con menos acciones.",
+   "regla": "Fijada el 30-12-2026 antes de bajar el historial (visto solo el último cobro de TSLA y las fechas de apertura). Es la misma regla y el mismo detalle que funding-acciones-misma, con Kraken en vez de OKX Europe: taker 5 pb, medio spread medido hoy, funding por hora. Pasa si: ≥ 30 parejas-operación en ≥ 10 acciones; neto > 0 en las dos mitades a ×1 y ×2; t ≥ 2 por semanas; y > 0 sin la acción que más aporta. K = 2 (con la de OKX Europe): si solo pasa una de las dos, hace falta t ≥ 2,3 en esa.",
+   "estado": "probada",
+   "origen": "investigador",
+   "resultado": "§179: NO PASA, solo falla la t. 44 semanas, 139 parejas en 19 acciones: funding cobrado +0,210 % por semana (t 3,9), coste 0,090 %, neto +0,130 % (t 1,25; pedía 2,3), mitades +0,133 / +0,127 %, ×2 +0,041 %, sin NVDA +0,098 %. Son dos patas de 1 $: un 3,4 % al año sobre los 2 $, como prestar USDC. Hasta agosto, el último precio de Kraken iba a saltos (0,7-1,8 % de ruido) y tapa el resultado. Sigue en funding-acciones-kraken-nuevas, solo con semanas nuevas.",
+   "donde": "research/funding_acciones_misma.py · RESULTS §179"
+  },
+  {
+   "id": "funding-acciones-kraken-nuevas",
+   "fecha": "2026-12-30",
+   "familia": "funding",
+   "idea": "De §179: cobrar la diferencia de funding de la misma acción entre Hyperliquid y Kraken, solo con semanas nuevas. Desde agosto el precio de Kraken ya no va a saltos y el neto fue +0,127 % por semana (22 semanas, t 2,5), pero eso se vio después del resultado.",
+   "regla": "Fijada el 30-12-2026, antes de que exista ninguna de esas semanas. Misma regla, costes y script que funding-acciones-misma-kraken, con semanas desde el 05-01-2027 y el spread medido el día de la prueba con la bolsa abierta. Pasa si: ≥ 26 semanas y ≥ 30 parejas en ≥ 10 acciones; neto > 0 en las dos mitades a ×1 y ×2; t ≥ 2 por semanas; > 0 sin la acción que más aporta; y más del 3,5 % al año sobre el dinero de las dos patas (el listón del dinero parado, a 1×), o sea neto ≥ 0,135 % por semana y 1 $ por pata. K = 3 en esta familia. Sin mirar resultados antes de julio de 2027.",
+   "estado": "pendiente",
+   "origen": "investigador",
+   "resultado": "Sin probar.",
+   "donde": "research/funding_acciones_misma.py desde 2027-01-05",
+   "siguiente": "Esperando datos: 26 semanas desde el 05-01-2027 (julio de 2027). No hace falta grabar el funding: los dos sitios dan todo su historial."
   }
  ]
 }

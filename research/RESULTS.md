@@ -5473,3 +5473,47 @@ ejecuciones.
   las órdenes normales de su precio, y se cruzaría solo con clientes de la app. Se puede probar en papel con la grabación: las operaciones
   hechas a un precio donde solo había liquidez RPI son flujo de la app, y se puede ver si después el precio se vuelve en contra.
 - **Booster (`x_perps_spot`):** el soporte no conoce las reglas de reparto. Hace falta el aviso o la página de la campaña.
+
+## 179. La misma acción en dos sitios: cobrar la diferencia de funding (funding-acciones-misma y funding-acciones-misma-kraken, 30-12-2026) — `research/funding_acciones_misma.py`
+
+Sale de §173: el funding de las acciones en Hyperliquid se cobra de verdad, pero comprar unas y vender otras se mueve demasiado. Aquí cada acción se cubre consigo misma. Cada lunes tras el cierre, si la
+diferencia de funding de los 7 días anteriores pasa del coste de entrar y salir, 1 $ vendido donde más se paga y 1 $ comprado donde menos. Se cierra cuando la diferencia cambia de signo o a las 4 semanas.
+Las dos reglas y su detalle se fijaron con un commit antes de bajar el historial. Órdenes a mercado y funding real en las dos patas.
+
+Por semana y 1 $ por pata:
+
+| | OKX Europe (X-Perps) | Kraken |
+|---|---|---|
+| Semanas · parejas · acciones | 13 · 29 · 16 | 44 · 139 · 19 |
+| Coste mediano de ida y vuelta, las dos patas | 0,26 % | 0,19 % |
+| Semanas en que la diferencia supera el coste | 10 % | 62 % |
+| Precio | −0,019 % (t −0,6) | +0,009 % (t 0,1) |
+| Funding cobrado | +0,057 % (t 2,7) | +0,210 % (t 3,9) |
+| Coste | −0,100 % | −0,090 % |
+| **Neto ×1** | **−0,063 % (t −1,3)** | **+0,130 % (t 1,25)** |
+| Mitades ×1 | −0,043 / −0,080 % | +0,133 / +0,127 % |
+| Neto ×2 | −0,163 % | +0,041 % (mitades +0,033 / +0,048 %) |
+| Peor semana | −0,53 % | −1,76 % |
+| Sin la acción que más aporta | −0,079 % (MU) | +0,098 % (NVDA) |
+| Veredicto | **NO PASA** | **NO PASA**: solo falla la t (pedía 2,3) |
+
+Quitadas por la regla: en Kraken, CRCL y ANT (el cociente de precios se mueve más del 2 %) y QNT (es otra cosa: una criptomoneda). En los dos sitios, una semana de SNDK (división de acciones).
+
+**Lo que enseña.**
+- **OKX Europe:** sus X-Perps pagan un funding parecido al de Hyperliquid (0,07 % de diferencia media por semana). No hay nada que cobrar que cubra el coste.
+- **Kraken:** quien compra acciones allí paga más que en Hyperliquid: 0,18 % más por semana de media. En 99 de las 139 parejas se vende en Kraken. Es dinero que se cobra casi todas las semanas (77 %).
+- **Pero es poco.** +0,130 % por semana sobre 1 $ por pata es un 6,8 % al año, y hacen falta 2 $: un **3,4 % al año**, lo mismo que prestar USDC sin hacer nada (palanca 5). Solo sería interesante con
+  comisiones de orden límite (0,02 % en Kraken) o con apalancamiento, que trae riesgo de liquidación en una de las patas.
+
+**Visto después (no cuenta como prueba).** Hasta agosto el último precio de Kraken iba a saltos: se separaba del precio de referencia del propio Kraken entre un 0,7 y un 1,8 % (desviación típica) en NVDA, TSLA y GOOGL; desde
+agosto, un 0,13 %. Ese ruido es lo que baja la t. Con el precio de referencia, sin CRCL, el neto sería +0,133 % (t 2,3). Con el último precio y solo desde agosto, +0,127 % (22 semanas, t 2,5), pero va a menos:
++0,190 % en la primera mitad y +0,063 % en la segunda, y las cuatro últimas semanas sueltas dan −0,07 %.
+CRCL, que la regla dejó fuera, habría cobrado hasta un 10 % en una sola semana de marzo; desde agosto, casi nada.
+
+**Antes de contar el resultado.** (1) OKX Europe pierde. Kraken queda en positivo, pero sin distinguirse de cero. (2) Tiene sentido: los dos perpetuos siguen a la misma acción, así que el precio
+se cancela (+0,009 %) y queda el funding. Las unidades están comprobadas: el funding de BTC en Kraken sale a un 7,5 % al año, lo normal. (3) 44 semanas; hasta julio, solo de tres a seis acciones. (4) Escéptico: «cobras lo mismo que
+prestando dólares, con dos exchanges que pueden fallar». Cierto con los costes de hoy. (5) Qué haría falta: que aguante en semanas nuevas y supere el 3,5 % al año. Regla fijada en `funding-acciones-kraken-nuevas`.
+
+**Límites.** El spread se midió a las 05:50 UTC con la bolsa cerrada, una sola vez, y se aplica a todo el año: en contra de la idea hoy, pero a favor en los primeros meses, cuando Kraken tenía menos negocio. Kraken negocia poco en algunas
+(23.000 $ al día en AMD, 44.000 $ en INTC): con 100 € cabe, con mucho más no. El precio es el último de la vela diaria, no uno ejecutado. No se cuenta el dinero parado como garantía ni el riesgo
+de que una pata se liquide.
