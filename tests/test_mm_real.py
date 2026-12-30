@@ -232,3 +232,14 @@ def test_amend_after_partial_sends_total_size(tmp_path):
     asyncio.run(b.sync())
     (op, a), = ops(b)
     assert op == "amend-order" and a["newSz"] == "10"
+
+
+def test_market_close_splits_and_reports_rejection(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    b.inst[X]["max_mkt"] = 4.0
+    b.market_close(X, 10 * b.inst[X]["ct"], "stop")
+    asyncio.run(b.flush())
+    sent = [a for op, a in ops(b) if op == "order"]
+    assert [float(a["sz"]) for a in sent] == [4.0, 4.0, 2.0] and all(a["reduceOnly"] for a in sent)
+    b.on_message({"op": "order", "data": [{"clOrdId": sent[0]["clOrdId"], "sCode": "51202", "sMsg": "too big"}]})
+    assert b.counts.get("rechazo_cierre.51202") == 1 and "stop" in b.last_error[1]

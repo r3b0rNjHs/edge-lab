@@ -267,6 +267,11 @@ deriva nocturna y hora mágica, §96).
   confirmación de OKX llega y se entiende, y una «solo maker» movida que ya cruzaría la quita OKX («canceled by system») y el módulo la
   vuelve a poner. **Propuesta (pendiente del usuario): parar aquí** (la cuenta de prueba no tiene flujo de verdad): el caso queda cubierto por los tests y por el cuadre cada
   30 s, que para todo si la posición de OKX y la de la estrategia no coinciden. Se comprobará con los primeros llenados de verdad.
+  *17:27-17:30 (el usuario probó 5.000, 15.000, 50.000 y 100.000 $ de juguete):* **la cuenta de prueba llena cualquier tamaño de una sola vez**
+  (1.080.380 DOGE en un único llenado): no simula llenados a medias. **Fallo de verdad encontrado:** el cierre a mercado de 108.038 contratos
+  lo rechazó OKX (tope `maxMktSz` = 100.000) y el módulo no lo apuntaba en ningún sitio. Arreglado: los cierres a mercado se parten en trozos
+  ≤ maxMktSz y un rechazo se cuenta (`rechazo_cierre.<código>`) y queda como último error (con test). Con 35 $ por orden no habría pasado, pero
+  un stop rechazado sin aviso es justo lo que no puede pasar.
 - Tope de 30 $ por moneda con 100 € (§66). Ningún corto sin stop puede perder más del 10 % de la cuenta si la moneda se multiplica por 8 en una
   semana: ≤ 1,4 % de la cuenta por corto o margen aislado (`riesgo-corto-x8`, §102). En sucesos con colas grandes, tamaño = min(1, 4 % /
   volatilidad diaria de 30 días) (§72). Stop del 30 % en el funding extremo (§57). Claves sin permiso de retiro.

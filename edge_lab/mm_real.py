@@ -183,6 +183,7 @@ class OkxMMBridge:
         self.prefix = "mm"  # clOrdId de nuestras órdenes: al arrancar o reconectar solo se quitan las nuestras
         self._outbox: list[tuple[str, dict]] = []
         self.last_error: tuple[float, str] | None = None
+        self.mkt_cl: dict[str, str] = {}  # clOrdId de los cierres a mercado → motivo (para ver sus rechazos)
         self.connected_ts: float | None = None
 
     # --- utilidades ---
@@ -244,7 +245,8 @@ class OkxMMBridge:
                 i = sorted(rows, key=lambda x: x["instId"])[0]
                 self.inst[inst] = {"id": i["instId"], "ct": float(i["ctVal"]), "lot": float(i["lotSz"]),
                                    "min": float(i.get("minSz") or i["lotSz"]), "tick": float(i["tickSz"]),
-                                   "code": int(i["instIdCode"]) if i.get("instIdCode") else None}
+                                   "code": int(i["instIdCode"]) if i.get("instIdCode") else None,
+                                   "max_mkt": float(i.get("maxMktSz") or 0) or None}
                 self.back[i["instId"]] = inst
         return self.inst[inst]
 
@@ -321,9 +323,15 @@ class OkxMMBridge:
         sz = floor_to(abs(pos) / sp["ct"], sp["lot"])
         if sz < sp["min"]:
             return
-        self._queue("order", {"instId": sp["id"], "instIdCode": sp["code"], "tdMode": "isolated",
-                              "side": "sell" if pos > 0 else "buy", "ordType": "market", "sz": f"{sz:.10g}",
-                              "reduceOnly": True, "clOrdId": self._cl(), "tag": self.prefix})
+        cap = sp.get("max_mkt") or sz  # OKX rechaza una orden a mercado de más de maxMktSz contratos: se parte en trozos
+        while sz >= sp["min"]:
+            part = min(sz, cap)
+            cl = self._cl()
+            self.mkt_cl[cl] = reason
+            self._queue("order", {"instId": sp["id"], "instIdCode": sp["code"], "tdMode": "isolated",
+                                  "side": "sell" if pos > 0 else "buy", "ordType": "market", "sz": f"{part:.10g}",
+                                  "reduceOnly": True, "clOrdId": cl, "tag": self.prefix})
+            sz = floor_to(sz - part, sp["lot"])
         self._count("cierres_mercado")
 
     def desired(self) -> dict[str, dict[str, MMOrder]]:
@@ -394,6 +402,10 @@ class OkxMMBridge:
     def on_message(self, m: dict) -> None:
         if m.get("op") in ("order", "amend-order", "cancel-order"):
             for row in m.get("data") or []:
+                why = self.mkt_cl.pop(row.get("clOrdId", ""), None)
+                if why is not None and row.get("sCode") != "0":  # un cierre a mercado rechazado: que se vea (se reintenta)
+                    self._count(f"rechazo_cierre.{row.get('sCode')}")
+                    self.last_error = (time.time(), f"cierre a mercado ({why}) rechazado: {row.get('sCode')} {row.get('sMsg', '')}"[:200])
                 key = self.by_cl.get(row.get("clOrdId", ""))
                 if not key:
                     continue
