@@ -5459,3 +5459,17 @@ ejecuciones.
 - La tabla pública de OKX Europe («Spot fees if you have opened a derivatives (X-Perps) account», captura del usuario, 30-12) confirma lo mismo: el nivel normal paga 0,08/0,10 % en el contado solo por tener abierta la cuenta de X-Perps. VIP1 (0,0675/0,08 %) pide más de 100.000 € de patrimonio o más de 1 M€ negociados en 30 días. El 0,20/0,35 % que sale en un grupo de la cuenta es el de quien no tiene X-Perps: lo confirma la página de ayuda «eea-xperp-spot-trading-fees-comparison» (publicada el 18-05-2026, retocada el 19-10-2026), donde sin X-Perps el nivel normal paga 0,200/0,350 %. Con X-Perps, el maker llega a 0 % en VIP6 (más de 50 M€ de patrimonio o más de 200 M€ al mes) y cobra a partir de VIP7. Los pares sin comisión no cuentan para el volumen. El nivel se recalcula cada día entre las 20:00 y las 22:00 UTC.
 - Límite: 1.000 órdenes cada 2 s.
 - Booster: la consulta da «Not Found», sin documentar para nuestra cuenta (no estamos inscritos o no se ofrece). Mantenimientos: ninguno anunciado.
+
+**Añadido el 30-12: respuesta del soporte de OKX Europe (pregunta del usuario) y reglas de las RPI.**
+- **Prioridad:** al mismo precio, las órdenes normales van antes que las RPI. Un cliente de la app solo se cruza con las RPI de ese precio
+  cuando ya se han llenado las normales. **Así que las RPI no nos quitan las ejecuciones a nuestro precio:** el papel no es optimista por eso.
+  Lo que sí hacen las RPI que están a mejor precio es quedarse con parte del flujo de la app, pero esas operaciones salen a su precio y el
+  papel ya no se las apunta. La preocupación del punto 1 baja mucho. La grabación de `rpi-grabar-1` sigue en marcha para medir cuánto
+  flujo de la app hay y a qué precios: sirve para la oportunidad de abajo.
+- **Regla de separación** (campos `rpiMinLevel` y `rpiMinPxBand` de public/instruments, iguales en las 274 X-Perps: 2 niveles y 20 pb).
+  Una orden RPI vale si cumple una de dos: hay al menos 2 niveles de precio orgánicos entre ella y la primera RPI visible del otro lado,
+  o está a más de 20 pb del mejor precio orgánico del otro lado.
+- **Qué quiere decir para nosotros:** podríamos poner una RPI en monedas con spread de más de ~20 pb (o con hueco de 2 niveles), detrás de
+  las órdenes normales de su precio, y se cruzaría solo con clientes de la app. Se puede probar en papel con la grabación: las operaciones
+  hechas a un precio donde solo había liquidez RPI son flujo de la app, y se puede ver si después el precio se vuelve en contra.
+- **Booster (`x_perps_spot`):** el soporte no conoce las reglas de reparto. Hace falta el aviso o la página de la campaña.
