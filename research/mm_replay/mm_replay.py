@@ -426,7 +426,7 @@ class Sim:
 
     def _sigma_day(self, inst: str) -> float:
         """σ diaria del precio medio de la moneda (rendimientos de 60 s × √1440), una vez por día; solo para el coste del impacto."""
-        c = self.__dict__.setdefault("_sig", {})
+        c = self.__dict__.setdefault("_sig_day", {})
         if inst not in c:
             m = self._mid[inst][::60]
             with np.errstate(all="ignore"):
