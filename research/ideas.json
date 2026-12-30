@@ -2805,11 +2805,11 @@
    "familia": "cerebro",
    "idea": "Un filtro del escáner aprendido para cada moneda: predecir, al empezar cada hora, qué monedas darían dinero cotizándolas aunque no pasen el spread de 12 pb (docs/cerebro_replanteo.md, A)",
    "regla": "Datos: simulador en modo «todas» (MM_TODAS=1, MM_MIN_INNER_BP=4, lote fijo de 10 $, capital sin límite, base v16) en los cuatro tramos. Resultado de una moneda-hora = suma de lo que dan las operaciones abiertas esa hora. Paso 1 (¿hay algo que aprender?): correlación de Spearman entre el resultado de una moneda-hora y el de la hora anterior de la misma moneda (las dos cotizadas). Sigue si es ≥ 0,10 y del mismo signo en los cuatro tramos; si no, se para y se apunta. Paso 2: LightGBM con variables de features.py al empezar la hora, más el resultado y las veces cotizada de la hora anterior; entrenado en tramos anteriores y probado en el siguiente. El escáner con el cerebro (cotiza las monedas con predicción > 0) frente al filtro de 12 pb, en el mismo modo «todas»: debe ganar en dinero en ≥ 2 de 3 tramos de prueba. Después, la v16 con el cerebro en el simulador normal y el verificador fijo: GANA o EMPATA → a papel.",
-   "estado": "probando",
-   "resultado": "Paso 1 (§182): PASA (Spearman +0,37 a +0,51, mismo signo en los 4 tramos). Cotizando todas las monedas ≥ 4 pb, las horas positivas suman +143 $, pero 94 horas desastrosas (< −0,5 $ con 10 $) se lo comen.",
+   "estado": "descartada",
+   "resultado": "Paso 1 (§182): PASA (Spearman +0,37 a +0,51, mismo signo en los 4 tramos). Cotizando todas las monedas ≥ 4 pb, las horas positivas suman +143 $, pero 94 horas desastrosas (< −0,5 $ con 10 $) se lo comen. Paso 2 (§182): NO PASA; el modelo pierde frente al filtro de 12 pb en los 3 tramos de prueba (−16,37/−10,70/+4,70 frente a +5,18/+1,69/+6,24 $). El spread ya es el cerebro: por debajo de 12 pb no hay dinero constante y están casi todas las horas desastrosas.",
    "donde": "research/mm_dinamica/fase_b.py (MM_TODAS), research/ (script por escribir)",
    "origen": "petición del usuario (30-12: replantear el cerebro; «Empieza por el escáner»)",
-   "siguiente": "Paso 2: el modelo al empezar la hora (features.py + hora anterior), tramo a tramo; cotizar si la predicción es > 0."
+   "siguiente": "Cuatro preguntas: (1) sirve para el peligro con variables en vivo (06-01, vivo_v16); (2) los datos del modo «todas» quedan como base; (3) con más capital no cambia: es un problema de selección adversa; (4) reabrir con Binance por delante y liquidaciones en vivo. Vía nueva: el mismo filtro en más mercados."
   }
  ]
 }

@@ -85,3 +85,13 @@ Ordenados por lo que pueden aportar.
      Si ni eso se repite, no hay nada que aprender y se sabe en un día.
 2. **B, el peligro**, empezando por las 131 pausas del vigilante.
 3. **C** cuando haya datos de aparcadas en vivo.
+
+## 5. Lo que salió el mismo día (30-12, §182)
+
+- **A, el escáner, no pasa.** Cotizando todas las monedas con spread ≥ 4 pb, las horas positivas suman +143 $ en cuatro tramos, pero 94 horas
+  desastrosas se lo comen todo, y están casi todas por debajo de 12 pb. Un modelo con las variables del libro no las separa mejor que el
+  propio filtro de 12 pb: **el spread ya hace de cerebro**.
+- **Consecuencia:** con lo que se ve en el libro de OKX no hay más que exprimir. El cerebro solo puede aportar con **información de fuera del
+  libro**: Binance por delante, liquidaciones y OI, que solo están en vivo (prueba del 06-01 y `vivo_v16`). Para ganar más sin cerebro, **más
+  mercados con spreads anchos**.
+- B (el peligro) y C (las aparcadas) quedan para los datos en vivo.

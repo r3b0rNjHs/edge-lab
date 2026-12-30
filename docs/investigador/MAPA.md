@@ -100,3 +100,5 @@ Estado: ⬜ sin explorar · 🔍 explorando · 📄 en papel · ❌ descartado (
 | Rotación por momentum, miedo y codicia, Polymarket | ❌ | Sin ventaja tras costes | — |
 
 Cada idea nueva de un territorio va también a `research/ideas.json` con su regla antes de probarla.
+
+- **Revelación (30-12, §182):** en las microtransacciones, el dinero está en los spreads anchos (≥ 12-16 pb). Por debajo, la selección adversa se lo come y un modelo con el libro no lo arregla. Puertas: más mercados con spreads anchos; información de fuera del libro (Binance, liquidaciones).

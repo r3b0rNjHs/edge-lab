@@ -134,3 +134,4 @@ hallazgos se repiten, así que reutiliza la nota y actualízala.
 - **30-12, §181:** el cerebro sobre la v16 no pasa (historial). Las aparcadas de la v16 acaban casi todas en empate y no cuestan; lo caro son 2-3 stops por tramo. El cerebro tiene que apuntar a los golpes, y hacen falta más casos.
 - **30-12, decisión del usuario:** `mm-tras-stop-40` B (no ir contra ≥ 30 % en 24 h) fuera de papel: solo quita ganancias. A, sin efecto.
 - **30-12, cerebro replanteado** (`docs/cerebro_replanteo.md`): dejar de preguntar «¿esta operación sí o no?» y preguntar «¿qué moneda?» (escáner) y «¿qué hora es peligrosa?». Pendiente de que el usuario elija por dónde empezar.
+- **30-12, §182:** el cerebro del escáner no pasa. Por debajo de 12 pb no hay dinero constante y están casi todas las horas desastrosas; el spread ya hace de cerebro. Para ganar más: más mercados con spreads anchos, o información de fuera del libro en vivo.

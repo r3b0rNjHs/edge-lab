@@ -5686,3 +5686,46 @@ dic: 2514 moneda-horas cotizadas, 130 monedas, total +11.22 $ (el 10 % mejor +16
 
 **Escéptico:** «94 casos siguen siendo pocos, y el lote fijo de 10 $ con capital sin límite no es la v16». Se contesta en el paso 2: si el
 modelo las evita fuera de muestra en ≥ 2 de 3 tramos, se pasa al simulador normal con el verificador.
+
+### 182 (cont.). Paso 2: el modelo frente al filtro de 12 pb — NO PASA
+
+LightGBM (regresión) con las 33 variables al empezar cada hora (`features.py`, más el resultado y las veces cotizada de la hora anterior), entrenado
+con los tramos anteriores. Cotiza si predice > 0. Todo en el modo «todas», con lote de 10 $.
+
+```
+33 variables; moneda-horas por tramo [2994, 7390, 5657, 2499]
+tramo f_sep: todas: 7390 h, -28.35 $, peor día -7.34, caída 35.06, desastrosas 40 · filtro 12 pb: 417 h, +5.18 $, peor día -3.65, caída 5.59, desastrosas 3 · cerebro: 3556 h, -16.37 $, peor día -5.00, caída 20.13, desastrosas 17
+tramo f_on: todas: 5657 h, -27.06 $, peor día -6.59, caída 34.41, desastrosas 28 · filtro 12 pb: 555 h, +1.69 $, peor día -3.37, caída 6.98, desastrosas 5 · cerebro: 2623 h, -10.70 $, peor día -5.37, caída 16.77, desastrosas 13
+tramo f_dic: todas: 2499 h, +11.09 $, peor día -4.50, caída 8.56, desastrosas 7 · filtro 12 pb: 322 h, +6.24 $, peor día -2.84, caída 2.84, desastrosas 1 · cerebro: 1031 h, +4.70 $, peor día -5.17, caída 5.86, desastrosas 3
+variables que más pesan (último modelo): ['prev_y', 'spread_bp', 'b_ret_15', 'vol_60', 'ret_60', 'prev2_y', 'ret_300', 'flow_10', 'vol_300', 'b_ret_60', 'b_vsurge_5', 'b_pos_60']
+```
+
+**Veredicto: NO PASA.** El cerebro pierde frente al filtro de 12 pb en los tres tramos de prueba (−16,37 frente a +5,18 $; −10,70 frente a +1,69 $;
++4,70 frente a +6,24 $). Evita la mitad de las horas desastrosas, pero el filtro de 12 pb evita casi todas (3 de 40, 5 de 28 y 1 de 7 dentro).
+
+**Por qué: el spread ya es el cerebro.** Resultado por spread al empezar la hora:
+```
+spread al empezar la hora (pb) → moneda-horas · $ · desastrosas, por tramo
+jj 4-6: 752 · +1.67 · 2 | 6-8: 387 · +1.26 · 1 | 8-10: 225 · -0.94 · 3 | 10-12: 135 · -2.21 · 2 | 12-16: 74 · +0.04 · 1 | 16-25: 29 · +7.24 · 0 | 25-∞: 4 · -5.44 · 2 | <4: 1388 · -14.48 · 8
+sep 4-6: 1821 · -5.72 · 8 | 6-8: 1098 · -11.42 · 7 | 8-10: 612 · -3.34 · 5 | 10-12: 286 · -1.68 · 2 | 12-16: 291 · -2.06 · 3 | 16-25: 113 · +4.75 · 0 | 25-∞: 13 · +2.49 · 0 | <4: 3156 · -11.36 · 15
+on 4-6: 1177 · -10.21 · 6 | 6-8: 926 · -7.54 · 4 | 8-10: 552 · -14.19 · 7 | 10-12: 307 · +3.71 · 0 | 12-16: 362 · -3.38 · 3 | 16-25: 180 · -1.68 · 2 | 25-∞: 13 · +6.74 · 0 | <4: 2140 · -0.53 · 6
+dic 4-6: 471 · +1.27 · 1 | 6-8: 419 · +1.45 · 1 | 8-10: 313 · +3.61 · 0 | 10-12: 225 · -1.43 · 2 | 12-16: 228 · +6.03 · 0 | 16-25: 90 · +0.01 · 1 | 25-∞: 4 · +0.21 · 0 | <4: 749 · -0.06 · 2
+```
+- Por debajo de 12 pb, ningún tramo de spread da dinero de forma constante, y ahí están casi todas las horas desastrosas: el spread estrecho es
+  donde el flujo informado se come al creador de mercado.
+- Por encima de 16 pb, casi siempre positivo. El filtro de 12 pb de la v16 está bien puesto; la v24 (umbral por moneda) lo afina.
+- Lo que no pasa el filtro **no tiene dinero escondido** que un modelo con estas variables sepa encontrar.
+
+**Las cinco preguntas:**
+1. Pierde, en los tres tramos.
+2. Tiene sentido común: es lo que dice la literatura de selección adversa (`docs/cerebro.md` §3.3).
+3. Hay 94 horas desastrosas, suficientes para ver que el filtro ya las separa.
+4. El escéptico: «faltan las variables que solo hay en vivo (Binance por delante, liquidaciones, OI, libro de 5 niveles), que son justo las que
+   anuncian el flujo informado». Es cierto, y es la salida.
+5. Para que funcione:
+   - (a) las variables en vivo: la prueba del 06-01 y `vivo_v16`;
+   - (b) en vez de bajar el filtro, **más mercados donde haya spreads de ≥ 12 pb** (Hyperliquid y X-Perps ya en papel, y otros exchanges que el VPS
+     alcanza). Es la vía que ya apuntaba la §168.
+
+**Revelación:** el dinero de las microtransacciones está en los spreads anchos, y no hay más que exprimir por debajo con lo que se ve en el libro.
+Para ganar más, hacen falta más spreads anchos (más mercados) o información de fuera del libro (Binance, liquidaciones).

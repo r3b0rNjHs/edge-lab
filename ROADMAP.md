@@ -131,7 +131,7 @@ deriva nocturna y hora mágica, §96).
 
 - **`cerebro-v16-aparcadas` (Claude, 30-12, regla fijada):** el cerebro apunta ya las entradas de la v16 (vivo_v16). Paso 1 hecho (§181): NO PASA; las aparcadas no cuestan, lo caro son los stops (6 casos). Paso 2: en vivo, hacia el 20-01, con el objetivo en los golpes caros y la puntuación para el tamaño.
 
-- **Cerebro replanteado (usuario, 30-12; `docs/cerebro_replanteo.md`):** los cinco intentos fallan porque preguntan «¿esta operación sí o no?» y los golpes caros son 5 de 312 moneda-días. Propuesta: (A) cerebro del escáner, que elige dónde cotizar con decenas de miles de casos; primero se comprueba si la moneda buena una hora lo sigue siendo la siguiente. (B) Cerebro del peligro, empezando por las 131 pausas del vigilante. (C) Salida de las aparcadas con datos en vivo. **El usuario elige por dónde empezar.**
+- **Cerebro replanteado (usuario, 30-12; `docs/cerebro_replanteo.md`):** los cinco intentos fallan porque preguntan «¿esta operación sí o no?» y los golpes caros son 5 de 312 moneda-días. Propuesta: (A) cerebro del escáner, que elige dónde cotizar con decenas de miles de casos; primero se comprueba si la moneda buena una hora lo sigue siendo la siguiente. (B) Cerebro del peligro, empezando por las 131 pausas del vigilante. (C) Salida de las aparcadas con datos en vivo. Empezado por A (usuario, 30-12): **no pasa** (§182). El spread de 12 pb ya separa las horas desastrosas, y un modelo con el libro no lo mejora. El cerebro espera a las variables en vivo (Binance, liquidaciones; 06-01 y vivo_v16). Propuesta: el mismo filtro en más mercados.
 
 ### 1b. Ahora, el investigador
 
