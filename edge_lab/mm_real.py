@@ -66,6 +66,11 @@ class MarketMakerV16XPerpReal(MarketMakerV16XPerp):
         self.bridge: OkxMMBridge | None = None
         self.closing: dict[str, tuple[float, str]] = {}  # moneda → (cuándo se mandó el cierre a mercado, motivo)
 
+    def summary(self, now: float) -> dict:
+        out = super().summary(now)
+        out["okx"] = self.bridge.summary() if self.bridge else None  # conexión, órdenes puestas, rechazos (para el panel)
+        return out
+
     # --- lo que en papel simula el mercado ------------------------------------------------------------------------
     def on_trade(self, t) -> None:  # los llenados los da OKX: aquí no se simula nada
         return
@@ -165,6 +170,8 @@ class OkxMMBridge:
         self.counts: dict[str, int] = {}
         self._seq = 0
         self._outbox: list[tuple[str, dict]] = []
+        self.last_error: tuple[float, str] | None = None
+        self.connected_ts: float | None = None
 
     # --- utilidades ---
     @property
@@ -429,9 +436,12 @@ class OkxMMBridge:
                         raise RuntimeError(f"login del WebSocket privado: {r.get('msg')}")
                     await ws.send(json.dumps({"op": "subscribe", "args": [{"channel": "orders", "instType": "FUTURES"}]}))
                     self.ws, self.ready, back = ws, True, 1.0
+                    self.connected_ts = time.time()
                     await self._loop(ws)
             except Exception as e:  # noqa: BLE001
                 log.warning("microtransacciones de verdad: WebSocket privado: %s", e)
+                self.last_error = (time.time(), f"WebSocket privado: {e}"[:200])
+                self._count("reconexiones")
             self.ws, self.ready = None, False
             self.live.clear()  # lo puesto lo quita OKX (cancel-all-after) o se quita al volver
             self.by_cl.clear()
@@ -452,12 +462,14 @@ class OkxMMBridge:
                     await self.heartbeat()
                 except Exception as e:  # noqa: BLE001
                     log.warning("cancel-all-after: %s", e)
+                    self.last_error = (time.time(), f"cancel-all-after: {e}"[:200])
                 last_hb = now
             if now - last_rec >= RECONCILE_EVERY:
                 try:
                     await self.reconcile()
                 except Exception as e:  # noqa: BLE001
                     log.warning("cuadre con OKX: %s", e)
+                    self.last_error = (time.time(), f"cuadre con OKX: {e}"[:200])
                 last_rec = now
             await self.sync()
             try:
@@ -476,5 +488,6 @@ class OkxMMBridge:
                     self.on_message(json.loads(raw))
 
     def summary(self) -> dict:
-        return {"modo": self.mode, "conectado": self.ready, "parado": self.stopped, "puestas": sum(len(v) for v in self.live.values()),
+        return {"modo": self.mode, "conectado": self.ready, "conectado_desde": self.connected_ts, "parado": self.stopped,
+                "puestas": sum(len(v) for v in self.live.values()), "ultimo_error": self.last_error,
                 "contadores": dict(self.counts)}

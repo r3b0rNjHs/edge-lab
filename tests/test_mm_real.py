@@ -184,3 +184,9 @@ def test_coin_missing_in_demo_is_skipped(tmp_path):
     s.orders[X] = {"buy": MMOrder("buy", 0.0300, 10.0, T0, 0.0)}
     asyncio.run(b.sync())
     assert ops(b) == [] and b.counts.get("sin_contrato") == 1
+
+
+def test_summary_shows_bridge(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    out = s.summary(T0)
+    assert out["okx"]["modo"] == "demo" and out["okx"]["puestas"] == 0
