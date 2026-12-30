@@ -2956,38 +2956,50 @@
   {
    "id": "idx-impulso-ultima-media-hora",
    "familia": "indices-intradia",
-   "estado": "pendiente",
+   "estado": "descartada",
    "fecha": "2026-12-30",
    "regla": "Impulso dentro del día (Gao, Han, Li y Zhou 2018): r1 = precio a las 10:00 de Nueva York / cierre del día anterior (15:59) − 1. A las 15:30 se compra si r1 > 0 y se vende si r1 < 0; se cierra a las 15:59. Datos: research/indices_minuto.py (HistData, S&P 500 y Nasdaq 100 desde 2011; 2023 con huecos). Coste: 3 pb ida y vuelta (comisión de taker de Hyperliquid en modo growth, 0,009 % por lado, más ~1 pb de spread), y prueba de esfuerzo a 6 pb. Solo dentro del día (sin funding ni noche). PASA si, con 3 pb: media neta > 0 con t ≥ 2 por días en todo el periodo, positiva en las dos mitades (2011-2018 y 2019-2026) y en los dos índices, y sigue > 0 con 6 pb. Son 3 ideas probadas a la vez: con t entre 2 y 2,5 se trata como indicio.",
    "idea": "La primera media hora del día predice la última (publicado en 2018 con datos de 1993-2013).",
-   "resultado": "",
+   "resultado": "§191: pierde. Bruto −0,50 pb (S&P) y −0,05 pb (Nasdaq); neto con 3 pb −3,5 y −3,0 pb (t −8,3 y −6,6), en las dos mitades. Se ha apagado desde la publicación.",
    "donde": "research/indices_intradia.py",
    "origen": "Claude, 30-12 (tarea datos-indices-minuto; petición del usuario de probarlas)",
-   "siguiente": "Probar con research/indices_intradia.py (RESULTS §191)."
+   "siguiente": "Cuatro preguntas respondidas en RESULTS §191."
   },
   {
    "id": "idx-rango-apertura",
    "familia": "indices-intradia",
-   "estado": "pendiente",
+   "estado": "descartada",
    "fecha": "2026-12-30",
    "regla": "Rotura del rango de la primera media hora: máximo y mínimo de 9:30 a 10:00. Desde las 10:00, la primera vez que el precio supera el máximo se compra (al máximo, o a la apertura del minuto si salta por encima), con stop en el mínimo; si baja del mínimo, al revés. Se cierra a las 15:59 o en el stop (si en el mismo minuto se tocan los dos lados, se cuenta el peor caso). Una operación al día como mucho. Datos: research/indices_minuto.py (HistData, S&P 500 y Nasdaq 100 desde 2011; 2023 con huecos). Coste: 3 pb ida y vuelta (comisión de taker de Hyperliquid en modo growth, 0,009 % por lado, más ~1 pb de spread), y prueba de esfuerzo a 6 pb. Solo dentro del día (sin funding ni noche). PASA si, con 3 pb: media neta > 0 con t ≥ 2 por días en todo el periodo, positiva en las dos mitades (2011-2018 y 2019-2026) y en los dos índices, y sigue > 0 con 6 pb. Son 3 ideas probadas a la vez: con t entre 2 y 2,5 se trata como indicio.",
    "idea": "Seguir la rotura del rango de la primera media hora, con stop en el otro lado.",
-   "resultado": "",
+   "resultado": "§191: pierde. Bruto +1,7 pb (S&P) y +2,7 pb (Nasdaq), menos que el coste; neto −1,3 y −0,3 pb. Con ~1 pb de coste (límite) seguiría con t baja.",
    "donde": "research/indices_intradia.py",
    "origen": "Claude, 30-12 (tarea datos-indices-minuto; petición del usuario de probarlas)",
-   "siguiente": "Probar con research/indices_intradia.py (RESULTS §191)."
+   "siguiente": "Cuatro preguntas respondidas en RESULTS §191."
   },
   {
    "id": "idx-vuelta-tarde",
    "familia": "indices-intradia",
-   "estado": "pendiente",
+   "estado": "descartada",
    "fecha": "2026-12-30",
    "regla": "Vuelta tras un día fuerte: si de las 9:30 a las 15:30 el índice se ha movido ≥ 1 % (en valor absoluto), a las 15:30 se toma la posición contraria y se cierra a las 15:59. Datos: research/indices_minuto.py (HistData, S&P 500 y Nasdaq 100 desde 2011; 2023 con huecos). Coste: 3 pb ida y vuelta (comisión de taker de Hyperliquid en modo growth, 0,009 % por lado, más ~1 pb de spread), y prueba de esfuerzo a 6 pb. Solo dentro del día (sin funding ni noche). PASA si, con 3 pb: media neta > 0 con t ≥ 2 por días en todo el periodo, positiva en las dos mitades (2011-2018 y 2019-2026) y en los dos índices, y sigue > 0 con 6 pb. Son 3 ideas probadas a la vez: con t entre 2 y 2,5 se trata como indicio.",
    "idea": "Tras un día muy movido, la última media hora devuelve parte.",
-   "resultado": "",
+   "resultado": "§191: pierde, y al revés: en los días de ±1 % la última media hora SIGUE el movimiento (bruto −5,2 pb en S&P y −2,7 pb en Nasdaq para la vuelta). Abre idx-gamma-ultima-media-hora.",
    "donde": "research/indices_intradia.py",
    "origen": "Claude, 30-12 (tarea datos-indices-minuto; petición del usuario de probarlas)",
-   "siguiente": "Probar con research/indices_intradia.py (RESULTS §191)."
+   "siguiente": "Cuatro preguntas respondidas en RESULTS §191."
+  },
+  {
+   "id": "idx-gamma-ultima-media-hora",
+   "fecha": "2026-12-30",
+   "familia": "indices-intradia",
+   "idea": "Coberturas de gamma de las opciones (Baltussen, Da, Lammers y Martens 2021): en los días muy movidos, la última media hora sigue el movimiento.",
+   "regla": "Si de las 9:30 a las 15:30 (hora local del mercado, que se ajusta al cierre de cada bolsa) el índice se ha movido ≥ 1 %, a 30 min del cierre se toma la posición a favor y se cierra 1 min antes del cierre. Coste 3 pb (6 de esfuerzo). PASA si, en un mercado que NO sea el S&P 500 ni el Nasdaq 100 de 2011-2026 (que es donde se vio): media neta > 0 con t ≥ 2 y positiva en las dos mitades. Se mira por separado cada índice nuevo (DAX, Nikkei, FTSE, Euro Stoxx en HistData) y el S&P 500 desde 12-2026 en adelante.",
+   "estado": "pendiente",
+   "resultado": "",
+   "donde": "research/indices_intradia.py",
+   "origen": "Claude, 30-12, de la §191 (el revés de idx-vuelta-tarde: +5,2 pb en bruto en S&P, t ≈ 2,8; visto después del dato)",
+   "siguiente": "Bajar con indices_minuto.py otros índices de HistData y probarla con la regla fija. Comprobar antes qué índices de esos lista Hyperliquid o Kraken."
   }
  ]
 }

@@ -6034,3 +6034,46 @@ Desde hoy el resumen lee también los archivos con un trozo cortado a medias.
    horas de EE. UU. y de Asia. Si con una semana sigue en contra, poner RPI no aporta y se descarta (con las cuatro preguntas).
 
 **Veredicto (avance): de momento, NO hay ventaja en poner órdenes RPI.** No se cambia nada en papel ni en vivo.
+
+## 191. Tres ideas dentro del día en el S&P 500 y el Nasdaq 100 (30-12-2026)
+
+**Ideas** (reglas fijadas antes en ideas.json): `idx-impulso-ultima-media-hora`, `idx-rango-apertura` e `idx-vuelta-tarde`.
+**Datos:** velas de 1 min de HistData (`research/indices_minuto.py`, comprobadas con Dukascopy), de 2011 a 11-2026, unas 4.085 sesiones
+por índice. **Coste:** 3 pb ida y vuelta (taker de Hyperliquid en modo growth más ~1 pb de spread); esfuerzo a 6 pb.
+`python research/indices_intradia.py <carpeta>`.
+
+| Idea | Índice | Bruto | Neto 3 pb | t | 2011-18 | 2019-26 | 100 → |
+|---|---|---|---|---|---|---|---|
+| Impulso de la última media hora | S&P 500 | −0,50 pb | −3,50 pb | −8,3 | −2,6 | −4,6 | 28 |
+| | Nasdaq 100 | −0,05 pb | −3,05 pb | −6,6 | −2,3 | −4,0 | 33 |
+| Rango de apertura | S&P 500 | +1,67 pb | −1,33 pb | −1,5 | −2,4 | −0,1 | 58 |
+| | Nasdaq 100 | +2,72 pb | −0,28 pb | −0,2 | −2,5 | +2,2 | 82 |
+| Vuelta de la tarde (días de ±1 %) | S&P 500 | −5,17 pb | −8,17 pb | −4,4 | −11,1 | −5,8 | 67 |
+| | Nasdaq 100 | −2,70 pb | −5,70 pb | −4,4 | −7,8 | −4,2 | 62 |
+
+(n: 3.567-3.730 operaciones en las dos primeras y 487-843 en la tercera.)
+
+**Antes de contarlo:**
+1. ¿Gana, empata o pierde? **Pierden las tres**, en los dos índices y en las dos mitades. Ninguna llega a 3 pb en bruto.
+2. ¿Sentido común? Sí. El impulso de la última media hora se publicó con datos de 1993-2013 y en bruto aquí sale ~0: cuadra con los
+   estudios posteriores que dicen que se ha ido apagando. Que «la vuelta» salga negativa en bruto (−5 pb) quiere decir que en los días
+   muy movidos la última media hora **sigue** el movimiento: es lo que cuentan Baltussen, Da, Lammers y Martens (2021) con las
+   coberturas de gamma de las opciones.
+3. ¿Cuántos casos? Muchos: de 487 a 3.730 operaciones por idea e índice.
+4. ¿Escéptico? «Los precios son de un CFD, no del futuro.» Comparados con Dukascopy son el mismo dato, y en media hora el CFD sigue al
+   índice. Con un coste de 0 pb, aun así, ninguna pasaría la regla.
+5. ¿Qué haría falta para que funcionara? Un coste de ~1 pb (entrar con órdenes límite en lugar de a mercado) haría que el rango de
+   apertura del Nasdaq quedara en ~+1,7 pb, aún con t baja. Y está el revés de «la vuelta» (seguir los días de ±1 %): **+5,2 pb en bruto en
+   el S&P 500 (t ≈ +2,8) y +2,7 en el Nasdaq (t ≈ +2,1)**. Es mirar después de ver el dato, así que solo puede ser una idea nueva que
+   se pruebe en otros mercados (abajo).
+
+**Las cuatro preguntas antes de descartar:**
+1. ¿Otra estrategia? El rango de apertura podría servir como filtro de dirección del día para otras (por ejemplo, la IBS), no como
+   operación suelta.
+2. ¿Dato o señal? Sí: «día de ±1 % a las 15:30» es un suceso que ya predice algo, la continuación de la última media hora.
+3. ¿Poco en euros o poco de verdad? Poco de verdad: en bruto, de −5 a +3 pb por operación.
+4. ¿Cambia con el tiempo? Con comisiones de maker más baratas en Hyperliquid, o si sube mucho el volumen de opciones de 0 días
+   (que alimenta lo de la gamma).
+
+**Veredicto: las tres, DESCARTADAS.** Nueva idea apuntada: `idx-gamma-ultima-media-hora` (seguir los días de ±1 % en la última media
+hora), para probarla **en otros índices** (DAX, Nikkei, FTSE en HistData) y en el S&P 500 después de 11-2026, con la regla fija.
