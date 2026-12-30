@@ -125,9 +125,20 @@ async def main(coin: str) -> None:
             if not ok:
                 return
             print("   Esperando hasta 5 min a que OKX la llene en parte (si sube el precio, se va detrás)…", flush=True)
-            t_end, st = time.time() + 300, {}
+            t_end, st, again = time.time() + 300, {}, 0
             while time.time() < t_end:
                 st = await order(cl)
+                if st.get("state") == "canceled" and float(st.get("accFillSz") or 0) == 0:
+                    # al ir detrás del precio, OKX quita la orden «solo maker» si el precio nuevo ya cruza (cxlOnFail): se pone otra
+                    again += 1
+                    bid, _ = await book()
+                    strat.orders[inst]["buy"] = MMOrder("buy", bid, qty, time.time(), 0.0)
+                    await wait(lambda: not (b.live.get(inst, {}).get("buy") or {}).get("pending"), 5)
+                    await b.sync()
+                    await wait(lambda: (b.live.get(inst, {}).get("buy") or {}).get("ordId") is not None, 5)
+                    cl = (b.live.get(inst, {}).get("buy") or {}).get("clOrdId", cl)
+                    await asyncio.sleep(2)
+                    continue
                 if st.get("state") in ("partially_filled", "filled", "canceled"):
                     break
                 nb, _ = await book()
@@ -138,6 +149,8 @@ async def main(coin: str) -> None:
                 await asyncio.sleep(2)
             state = st.get("state")
             acc = float(st.get("accFillSz") or 0)
+            if again:
+                print(f"   (OKX quitó la orden al moverla {again} veces y se volvió a poner)")
             if state != "partially_filled":
                 paso("OKX la llena en parte", False, f"estado {state}, llenado {acc:g} de {n:g}: "
                      + ("se llenó entera de golpe; repetir más tarde" if state == "filled" else "no llegó ningún llenado; repetir con más movimiento"))
