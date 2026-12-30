@@ -195,7 +195,10 @@ deriva nocturna y hora mágica, §96).
 - **23-01, cortos de la v16 de Hyperliquid en una moneda disparada (vigilante a164, a165 y a166, 30-12):** dos cortos de BANANA perdidos en menos de 10 h: −25,8 % (−7,74 $, del 29-12 a las 06:21 a las 19:10
   UTC) y −40,5 % (−4,11 $, del 30-12 a las 03:15 a las 04:43). Tras el primero volvió a abrir a los 21 minutos. Medir, con regla antes y contando lo que se dejaría de ganar, si conviene no ponerse corto en una moneda que ha
   subido mucho en 24 h o esperar más tras un stop del 40 % (§107 midió pausas, no con este stop). Una sola moneda, no una prueba. Corrige a a160: la v16 sí perdía en BANANA, pero lo tenía abierto.
-- **Aviso del vigilante con lo abierto por moneda (Claude, vigilante a166, 30-12):** la tabla que ve solo cuenta lo cerrado, y por eso no pausó BANANA en la v16 de Hyperliquid.
+- ~~**Aviso del vigilante con lo abierto por moneda (Claude, vigilante a166, 30-12):** la tabla que ve solo cuenta lo cerrado, y por eso no pausó BANANA en la v16 de Hyperliquid.~~
+  *Hecho el 30-12 (Claude):* lo que el vigilante recibe al despertar lleva una tabla nueva, «ABIERTO AHORA EN LAS MICRO», con cada posición
+  sin cerrar de lo más en contra a lo menos (%, dólares, entrada y precio de ahora). Con test. Sigue sin despertarlo una posición abierta en
+  contra: eso sería otra regla (proponerla si en enero se repite lo de BANANA).
 - **El auditor no debe vigilar estrategias archivadas (Claude, 30-12, investigador):** avisa de que la adaptativa «no apunta su capital», pero está archivada desde el 28-12.
 - **`research/investigador/datos.py` tarda más de dos minutos (Claude, 30-12, investigador):** guarda en disco fila a fila. Con `PRAGMA synchronous=OFF` y `journal_mode=OFF` al reconstruir (la base es desechable) tarda 2 segundos.
 - **13-01 y 23-01, INIT en Hyperliquid (vigilante a159, 29-12):** quinto y sexto stop de la v13 de Hyperliquid (28-12 a las 23:02 y 29-12 a la 01:40 UTC). Por las velas, el freno de la v12 no

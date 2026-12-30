@@ -162,6 +162,7 @@ def payload(ledger, state: dict, events: list[dict], now: float, audit_lines: li
         pos = (strategies[name].get("positions") or strategies[name].get("inventory") or {})
         lines.append(f"  abierto: {json.dumps(pos, default=str)[:800]}")
     lines += ["", *coin_table(ledger, now, events=events)]
+    lines += open_table(strategies)
     lines += ["", *korea.lines(ledger, now)]
     lines += ["", *macro_lines(state, now), *korea.steth_lines(ledger, now), *korea.weekend_lines(ledger, now),
               *korea.prima_lines(ledger, now)]
@@ -176,6 +177,27 @@ def payload(ledger, state: dict, events: list[dict], now: float, audit_lines: li
     lines += ["", "ACCIONES PERMITIDAS: " + "; ".join(f"{k} ({v})" for k, v in ACTIONS.items())]
     text = "\n".join(lines)
     return text[:PAYLOAD_MAX]
+
+
+def open_table(strategies: dict, max_rows: int = 15) -> list[str]:
+    """Lo ABIERTO ahora en las micro, de lo más en contra a lo menos (a166, 30-12: la tabla de monedas solo cuenta lo cerrado y el
+    vigilante no vio que BANANA llevaba horas en contra en la v16 de Hyperliquid)."""
+    rows = []
+    for name, s in strategies.items():
+        if not name.startswith("market_maker"):
+            continue
+        for p in s.get("open_positions") or []:
+            if isinstance(p, dict) and p.get("inst"):
+                rows.append((p.get("pnl_pct") or 0.0, name.replace("market_maker", "mm"), p))
+    if not rows:
+        return []
+    rows.sort(key=lambda r: r[0])
+    out = ["", "ABIERTO AHORA EN LAS MICRO (sin cerrar; de lo más en contra a lo menos):"]
+    for pct, name, p in rows[:max_rows]:
+        side = "corto" if p.get("side") == "short" else "largo"
+        out.append(f"- {p['inst']} {name} {side}: {pct:+.1%} ({(p.get('pnl') or 0):+.2f} $ sobre {(p.get('value') or 0):.2f} $), "
+                   f"entrada {p.get('entry')} · ahora {p.get('price')}")
+    return out
 
 
 def coin_table(ledger, now: float, days: int = 7, max_coins: int = 10, events: list[dict] | None = None) -> list[str]:

@@ -335,3 +335,14 @@ def test_small_loss_in_dollars_does_not_wake(tmp_path):
     loss(led, "market_maker_v4", NOW - 20)
     ev = W.detect(led, NOW - 25, NOW)
     assert len(ev) == 1 and "-2.40 $" in ev[0]["text"] and "-2.4% de la cuenta" in ev[0]["text"]
+
+
+def test_open_table_lists_open_micro_positions_worst_first():
+    st = {"market_maker_v16_hl": {"open_positions": [{"inst": "HL:BANANA", "side": "short", "entry": 2.54, "price": 3.3,
+                                                      "value": 25.0, "pnl": -7.0, "pnl_pct": -0.28}]},
+          "market_maker_v16": {"open_positions": [{"inst": "AXIS-USDT-SWAP", "side": "long", "entry": 1.0, "price": 1.01,
+                                                   "value": 10.0, "pnl": 0.1, "pnl_pct": 0.01}]},
+          "trend": {"open_positions": [{"inst": "BTC-USDT", "pnl_pct": -0.5}]}}
+    t = W.open_table(st)
+    assert "HL:BANANA mm_v16_hl corto: -28.0%" in t[2] and "AXIS" in t[3] and not any("BTC" in l for l in t)
+    assert W.open_table({}) == []
