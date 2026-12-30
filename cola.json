@@ -43,9 +43,22 @@
    "orden": "bash research/mm_replay/montar.sh on 2026-10-01 2026-11-30 '' {OUT} 5",
    "horas": 72,
    "cpu": 300
+  },
+  {
+   "id": "montar-sep-3",
+   "orden": "bash research/mm_replay/montar.sh sep 2026-08-01 2026-09-30 '' {OUT} 5",
+   "horas": 72,
+   "cpu": 300
+  },
+  {
+   "id": "montar-jj-c",
+   "orden": "bash research/mm_replay/montar.sh jj 2026-06-10 2026-07-31 '' {OUT} 5",
+   "horas": 72,
+   "cpu": 300
   }
  ],
  "parar": [
-  "montar-sep"
+  "montar-sep",
+  "montar-jj-b"
  ]
 }
