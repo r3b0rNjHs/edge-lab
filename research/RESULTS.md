@@ -5766,3 +5766,25 @@ Hyperliquid: 41 perpetuos · vol ≥ 5 M$ 15 · de esos con spread ≥ 12 pb 0 �
 cola del VPS (`mercados-1`, primera de la lista; con Binance y Bybit). **Regla fijada:** un exchange pasa a la lista de candidatos si de media
 pasan el filtro de la v16 (≥ 12 pb y ≥ 5 M$) **≥ 0,3 monedas por minuto**, lo que hay hoy en OKX global. Si Kraken pasa: grabarlo y una gemela
 de la v16 en papel (`v16_kr`).
+
+
+## 183. El módulo real de las micro, ensayado en la cuenta de prueba de OKX Europe (30-12-2026)
+
+Pedido por el usuario («Pasa al módulo real»). `edge_lab/mm_real.py`: la «Microtransacciones v16 en X-Perps (prueba)» decide con el mismo
+código que la de papel; sus órdenes van a OKX y sus llenados y comisiones son los de OKX. Encendida en el VPS con la clave de prueba
+(EDGE_MM_REAL_MODE=demo), del mismo tamaño que la de papel (decisión del usuario).
+
+**Límite de la cuenta de prueba:** tiene X-Perps de 55 de las 275 monedas, casi todas grandes, y su propio libro (otros spreads y volumen).
+Las que elige la v16 (LIT, PIEVERSE, VVV el 30-12) no están: la de prueba casi nunca podrá operar. Por eso, un ensayo aparte de la mecánica,
+`research/okx_ensayo_mm.py`, con el mismo código en DOGE.
+
+**Resultado (VPS, 30-12 13:15 UTC): 10 de 10 pasos bien.**
+- Poner una orden «solo maker»: 207 ms; moverla un tick (amend, un mensaje): 246 ms; quitarla: ~240 ms (+0,5 s de espera del ensayo).
+- Entrada llenada como maker a 0,04679 (10 DOGE), comisión 0,000094 $ = 0,02 % (la maker de X-Perps), apuntada con lo que dio OKX.
+- La estrategia quita la otra entrada y pone su venta de cierre «solo maker», solo para reducir, al objetivo (0,047).
+- Stop: cierre a mercado, solo para reducir, en 404 ms; viaje apuntado con las comisiones reales (0,000328 $ = 0,02 % + 0,05 %).
+- Cuadre final: OKX y la estrategia a cero, nada puesto.
+
+**Lo que no prueba:** la ganancia (otro libro y una sola operación), llenados parciales, reconexión del WebSocket ni el «cancelar todo si me
+caigo» (cancel-all-after) en una caída real. **Siguiente:** ver la de prueba unos días por si opera alguna moneda; el dinero real solo con un sí
+del usuario y la v16 en X-Perps aprobada (su revisión es el 30-01).
