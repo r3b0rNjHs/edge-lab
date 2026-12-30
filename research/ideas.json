@@ -2940,6 +2940,18 @@
    "donde": "research/mm_replay/mm_replay.py (imb_lo ya existe para no cotizar; falta para el tamaño)",
    "origen": "literatura sobre capacidad (30-12, petición del usuario)",
    "siguiente": "Esperar a capital-v16-1."
+  },
+  {
+   "id": "calendario-resultados",
+   "fecha": "2026-12-30",
+   "familia": "ibs",
+   "idea": "¿Pierden más las estrategias de acciones sueltas en papel (IBS de Intel, reversión de Tesla) cuando la empresa presenta resultados mientras la posición está abierta? Si es así, no entrar (o salir) antes de los resultados.",
+   "regla": "Fijada el 30-12 (noche), antes de mirar. Reglas de papel tal cual (Intel: compra al cierre con IBS < 0,1 y vende en el primer cierre con IBS ≥ 0,1; Tesla: compra si cae > 1,5 σ de las últimas 20 sesiones y vende al cierre siguiente salvo que se repita), velas diarias de Yahoo desde 2004 (Tesla desde 2011). Fechas de resultados: 8-K punto 2.02 de la SEC, con el primer cierre posterior al anuncio. Operación «con resultados» = ese primer cierre posterior cae dentro de la posición (después de la compra, hasta la venta incluida). PASA (filtro: no entrar si hay resultados antes de la venta prevista) si, en cada acción, las operaciones con resultados rinden menos que las demás con t de Welch ≤ −2, con el mismo signo hasta 2015 y desde 2016, Y quitarlas sube el Sharpe anual de la estrategia en las dos mitades. Con < 30 operaciones con resultados, NO CONCLUYENTE. BABA (también en papel) no presenta 8-K: fuera.",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/ibs_resultados.py",
+   "origen": "investigador (§106) y lista única",
+   "siguiente": "Correrlo."
   }
  ]
 }
