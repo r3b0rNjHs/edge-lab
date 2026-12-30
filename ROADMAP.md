@@ -314,6 +314,10 @@ deriva nocturna y hora mágica, §96).
 - **Profundidad del libro antes de subir el tamaño (ensayo del 30-12, §184):** en la cuenta de prueba, vender 1.000.000 DOGE a mercado bajó el
   precio un 7 % de media y un 29 % en el último trozo. Antes de pasar de 35 $ por orden o de usar el apalancamiento, medir con los libros
   grabados cuánto se mueve el precio al cerrar a mercado cada tamaño en las monedas de la v16 (y si el stop del 40 % cabe en el libro).
+  *30-12 (Claude, §186):* en OKX global, con 5 niveles: el lote de 30 $ cabe casi siempre (falta en el 0,1 % de los segundos, mediana entre
+  monedas); 100 $ falta en el 0,7 %; 300 $, en el 6,8 %; 1.000 $, en el 61 %. En los segundos agitados el libro cae mucho (HOME 63 $, GPRO 32 $).
+  **Escalar las micro pide repartir en más monedas o limitar el lote a una parte del libro.** Pendiente: lo mismo en las X-Perps (grabar 5
+  niveles de las X-Perps de la v16) y fijar la regla del lote antes de subir de 35 $.
 
 ### 5. Algún día (sin fecha ni dato)
 

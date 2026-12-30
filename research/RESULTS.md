@@ -5845,3 +5845,30 @@ el funding. El spread mediano de las acciones de Hyperliquid medido hoy (3,8 pb,
 - §181 dice que lo que cuesta son «2-3 stops o timeouts por tramo». Su tabla da 4, 0, 1 y 1 (contando un cambio de contrato). El veredicto no cambia; refuerza que hay pocos casos.
 - §182: sumando su tabla, las 955 moneda-horas de 12-16 pb dejan +0,63 $ (7 desastrosas) y las 446 de 16 pb o más, +14,32 $ (5 desastrosas). El filtro de 12 pb está bien para no perder, pero **lo que gana está por
   encima de 16**. Son pocas horas malas y se vio después: queda como idea con regla fijada (`mm-v16-spread-16`), solo con datos de enero.
+
+## 186. ¿Cabe el lote de las micro en el libro? Profundidad de los 5 mejores niveles (30-12-2026, tarea del ROADMAP) — `research/profundidad_libro.py`
+
+Sale del ensayo de §184: vender 1.000.000 DOGE a mercado en la cuenta de prueba bajó el precio un 7 %. Con la grabadora del 28 y el 29-12
+(book5_1s y bbo_1s, cada segundo), en las 42 monedas de OKX que tenían libro de 5 niveles grabado (las que elegían las micro), el **lado más
+fino** de los 5 mejores niveles en dólares (el que se comería un cierre a mercado):
+
+| | |
+|---|---|
+| Segundos en que no llega a **30 $** (el lote de hoy) | mediana entre monedas **0,1 %** (CORE 29 %, GPRO 3 %, PIEVERSE 2 %) |
+| … a **100 $** | 0,7 % (CORE 62 %, ZIL 23 %, CRML 19 %, PIEVERSE 18 %) |
+| … a **300 $** | 6,8 % (CORE 95 %, ZIL 69 %, CRML 52 %, PIEVERSE 50 %, VVV 45 %) |
+| … a **1.000 $** | **60,7 %** |
+| Profundidad mediana de las monedas más usadas | 250-1.500 $ (AXIS 445, TRUST 483, PIEVERSE 303, BEAT 1.578, HOME 1.371) |
+| El 10 % peor de los segundos agitados (≥ 2 % en el último minuto, cuando salta un stop) | baja mucho: HOME 63 $, USAR 75 $, GPRO 32 $, CRML 30 $, CORE 1 $ |
+
+**Lo que dice.** Con 100 € (lotes de ~30 $) el lote cabe casi siempre en los 5 niveles: un stop a mercado se come poco. Con lotes de 100 $
+(unos 330 € de capital) empieza a no caber en algunas monedas, y justo en los momentos agitados. Con 300 $ por moneda (~1.000 €) no cabe en
+la mitad de las monedas finas, y con 1.000 $ (~3.300 €) no cabe la mayor parte del tiempo. **Escalar las micro no es solo cuestión de
+capital: las monedas que eligen tienen libros de cientos de dólares.** Con más capital habría que repartirlo en más monedas, limitar el lote
+a una fracción de la profundidad, o cerrar los stops a trozos.
+
+**Antes de contar el resultado.** (1) Es una medida, no un veredicto. (2) Tiene sentido: la v16 elige monedas de spread ancho, que son las de
+poco libro. (3) Dos días y 42 monedas; los segundos agitados son pocos en algunas (49-1.500). (4) Escéptico: «son los perpetuos de OKX
+global; las X-Perps de OKX Europe, donde iría el dinero real, tienen libros más finos aún». Cierto: hay que repetirlo con las X-Perps (la
+grabadora guarda `xperp_spread` con el mejor nivel, no 5). Y más allá del 5.º nivel no se sabe cuánto hay. (5) Siguiente: medir lo mismo en las
+X-Perps de las monedas de la v16 y, antes de subir el lote, fijar una regla tipo «lote ≤ X % de la profundidad de 5 niveles».
