@@ -3000,6 +3000,18 @@
    "donde": "research/indices_intradia.py",
    "origen": "Claude, 30-12, de la §191 (el revés de idx-vuelta-tarde: +5,2 pb en bruto en S&P, t ≈ 2,8; visto después del dato)",
    "siguiente": "Mirarla una vez al año en el S&P 500 con datos posteriores a 11-2026 (regla fija), por si crecen las opciones de 0 días. Cuatro preguntas en §192."
+  },
+  {
+   "id": "idx-rango-apertura-limite",
+   "fecha": "2026-12-30",
+   "familia": "indices-intradia",
+   "idea": "La rotura del rango de apertura, pero entrando con una orden límite (maker) para pagar ~1,5 pb en lugar de 3 (petición del usuario, 30-12).",
+   "regla": "Rango = máximo y mínimo de 9:30 a 10:00 de Nueva York. Cuando el precio rompe por un lado (desde las 10:00), se pone una orden límite en ese borde (comprar en el máximo si rompe arriba, vender en el mínimo si rompe abajo), desde el minuto SIGUIENTE a la rotura. Se llena solo si el precio vuelve y cruza el borde (mínimo del minuto < máximo del rango, en compra). Si a las 15:30 no se ha llenado, o si antes rompe por el otro lado, se anula. Stop en el otro borde (a mercado) y cierre a las 15:59 (a mercado); si en el minuto del llenado también toca el stop, se cuenta el stop. Coste: entrada maker 0,15 pb (comisión de Hyperliquid en modo growth) más salida taker 0,9 pb y medio spread ~0,5 pb = 1,5 pb; esfuerzo a 3 pb. PASA si con 1,5 pb: media neta > 0 con t ≥ 2 en 2011-2026, positiva en las dos mitades y en los dos índices, y > 0 con 3 pb.",
+   "estado": "pendiente",
+   "resultado": "",
+   "donde": "research/indices_intradia.py",
+   "origen": "Usuario, 30-12 («Probar con límite»), tras §191",
+   "siguiente": "Probarla (RESULTS §194)."
   }
  ]
 }
