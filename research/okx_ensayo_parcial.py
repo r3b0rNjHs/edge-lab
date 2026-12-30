@@ -11,7 +11,7 @@ Usa EL MISMO código que mandará las órdenes de verdad (`edge_lab/mm_real.py`)
 
 Solo en el modo de prueba (dinero de juguete). Registro aparte (data/ensayo_parcial.sqlite); órdenes con el prefijo «enp».
 
-Uso (en el VPS, como deploy):  .venv/bin/python research/okx_ensayo_parcial.py [MONEDA]
+Uso (en el VPS, como deploy):  .venv/bin/python research/okx_ensayo_parcial.py [MONEDA] [DÓLARES de juguete, 250 por defecto]
 """
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ def paso(nombre: str, ok: bool, detalle: str = "") -> None:
     print(f"  {'✅' if ok else '❌'} {nombre}{' · ' + detalle if detalle else ''}", flush=True)
 
 
-async def main(coin: str) -> None:
+async def main(coin: str, usd: float = 250.0) -> None:
     root = Path(__file__).resolve().parents[1]
     s = Settings.from_env(root)
     if not (s.okx_demo_key and s.okx_demo_secret and s.okx_demo_passphrase):
@@ -55,7 +55,7 @@ async def main(coin: str) -> None:
     strat = MarketMakerV16XPerpReal(ledger, market, SpreadScanner(ledger), 100.0, 0.0002, 0.0005)
     http = httpx.AsyncClient(transport=httpx.AsyncHTTPTransport(local_address="0.0.0.0"))
     b = OkxMMBridge(strat, "demo", s.okx_demo_key, s.okx_demo_secret, s.okx_demo_passphrase, data / "ensayo_sin_parar",
-                    max_usd=300.0, http=http)  # dinero de juguete: una orden grande se llena a medias más a menudo
+                    max_usd=usd * 1.2, http=http)  # dinero de juguete: una orden grande se llena a medias más a menudo
     b.prefix = "enp"
     inst = f"{coin}-USD_UM_XPERP"
     sp = await b.spec(inst)
@@ -120,7 +120,7 @@ async def main(coin: str) -> None:
         try:
             # 1) entrada grande al mejor precio de compra
             bid = await entry_px()
-            n = max(sp["min"], int(250.0 / (bid * sp["ct"]) / sp["lot"]) * sp["lot"])
+            n = max(sp["min"], int(usd / (bid * sp["ct"]) / sp["lot"]) * sp["lot"])
             qty = n * sp["ct"]
             strat.orders[inst] = {"buy": MMOrder("buy", bid, qty, time.time(), 0.0)}
             await b.sync()
@@ -247,4 +247,4 @@ async def main(coin: str) -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else "DOGE"))
+    asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else "DOGE", float(sys.argv[2]) if len(sys.argv) > 2 else 250.0))
