@@ -226,3 +226,24 @@ def test_business_day_of_month():
     assert F.business_day(date(2027, 1, 2)) == (1, 18)    # sábado: cuenta como el siguiente día hábil
     assert F.business_day(date(2026, 12, 31)) == (22, 0)  # 25-12 cerrado: 23 días laborables y 22 hábiles
     assert F.business_day(date(2026, 9, 8)) == (5, 16)    # el 7-09 (Labor Day) no cuenta
+
+
+def test_v16_entries_go_to_their_own_source(tmp_path):
+    """30-12: las entradas de la v16 se apuntan aparte (vivo_v16) y se etiquetan con su registro, (el tiempo dentro sale del registro)."""
+    bbo, tr, lq = synth(secs=2 * 3600)
+    mem = Memory(tmp_path / "brain" / "memory.sqlite")
+    eng = BrainEngine(mem, None, None, strategy=Sel(), every=60)
+    eng._watch = {INST, "BTC-USDT-SWAP"}
+    t1 = T0 + 3600
+    eng.on_rows("bbo_1s", [r for r in bbo if r[0] < t1])
+    eng.on_rows("trades_1s", [r for r in tr if r[0] < t1])
+    eng.on_entry(INST, -1, t1 + 0.2, src="vivo_v16", strategy="market_maker_v16")
+    assert eng.counts["vivo_v16"] == 1 and eng.counts["vivo_v4"] == 0
+    led = Ledger(tmp_path / "ledger.sqlite")
+    led.record_round_trip(strategy="market_maker_v16", inst=INST, day="d", status="closed", entry_ts=t1 + 0.2,
+                          exit_ts=t1 + 7200, net_ret=-0.40, note="short taker-stop")
+    led.close()
+    assert label_entries(mem, tmp_path / "ledger.sqlite") == 0  # la de la v4 no la toca
+    assert label_entries(mem, tmp_path / "ledger.sqlite", strategy="market_maker_v16", src="vivo_v16") == 1
+    r = mem.conn.execute("SELECT strategy, bad, big, how FROM opportunities WHERE src='vivo_v16'").fetchone()
+    assert tuple(r) == ("market_maker_v16", 1, 1, "taker-stop")

@@ -192,7 +192,8 @@ def main() -> None:
         if args.accion == "etiquetar":
             a = label_samples(mem, settings.data_dir / "market", _t.time())
             b = label_entries(mem, settings.data_dir / "ledger.sqlite")
-            print(f"Etiquetadas: {a} muestras y {b} entradas reales de la v4")
+            c = label_entries(mem, settings.data_dir / "ledger.sqlite", strategy="market_maker_v16", src="vivo_v16")
+            print(f"Etiquetadas: {a} muestras, {b} entradas reales de la v4 y {c} de la v16")
         print("Memoria del cerebro (fuente · oportunidades · con resultado · ejecutadas · MAL · grandes · desde → hasta UTC)")
         for r in mem.counts():
             span = (f"{_t.strftime('%d/%m %H:%M', _t.gmtime(r['t0']))} → {_t.strftime('%d/%m %H:%M', _t.gmtime(r['t1']))}"

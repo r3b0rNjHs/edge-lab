@@ -2786,6 +2786,18 @@
    "donde": "RESULTS §180",
    "origen": "petición del usuario (BANANA en la v16 de Hyperliquid, 29-30/12) y vigilante a166",
    "siguiente": "añadir al simulador MM_COOLDOWN_STOP_H y MM_NO_CONTRA_24H y correr los cuatro tramos"
+  },
+  {
+   "id": "cerebro-v16-aparcadas",
+   "fecha": "2026-12-30",
+   "familia": "cerebro",
+   "idea": "El cerebro aprende, de lo que se veía al entrar (features.py: libro, flujo, volatilidad, liquidaciones), qué entradas de la v16 acaban aparcadas, y la v16 se salta las de más riesgo",
+   "regla": "MAL = la entrada no cierra con «maker» (acaba en empate, timeout o stop). (1) Historial: entradas de la v16 del simulador en los cuatro tramos, variables con features.py a partir del libro por segundo; LightGBM entrenado en tramos anteriores y probado en el siguiente (jj→sep, jj+sep→on, jj+sep+on→dic). Umbral elegido solo con los tramos de entrenamiento. Pasa si AUC ≥ 0,60 en los tres tramos de prueba Y saltarse las entradas por encima del umbral mejora el capital final en ≥ 2 de 3 sin empeorar la caída máxima; luego, simulador con la puerta y verificador fijo. (2) En vivo (vivo_v16): misma prueba cuando haya ≥ 300 entradas con ≥ 30 MAL. Las pruebas fijadas del 06-01 y del 14-01 no se tocan.",
+   "estado": "pendiente",
+   "resultado": "",
+   "donde": "edge_lab/brain/engine.py (vivo_v16); research/ (script por escribir)",
+   "origen": "petición del usuario (30-12: mejorar el cerebro)",
+   "siguiente": "escribir el script del paso 1 y lanzarlo"
   }
  ]
 }

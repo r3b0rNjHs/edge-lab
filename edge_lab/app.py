@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import functools
 import logging
 import signal
 import time
@@ -164,6 +165,8 @@ class App:
                                    settings.perp_maker_fee, settings.perp_taker_fee, notify=self.notifier)
         self.mm16 = MarketMakerV16(self.ledger, self.market, self.scanner, settings.paper_capital,
                                    settings.perp_maker_fee, settings.perp_taker_fee, notify=self.notifier)
+        # el cerebro apunta también lo que se veía en cada entrada de la v16 (30-12: aprender qué entradas acaban aparcadas)
+        self.mm16.on_entry = functools.partial(self.brain.on_entry, src="vivo_v16", strategy="market_maker_v16")
         self.mm17 = MarketMakerV17(self.ledger, self.market, self.scanner, settings.paper_capital,
                                    settings.perp_maker_fee, settings.perp_taker_fee, notify=self.notifier,
                                    bn_source=lambda c: self.leadlag.bn.get(c))

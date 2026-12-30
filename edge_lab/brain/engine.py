@@ -45,7 +45,7 @@ class BrainEngine:
         self.ctx: F.ContextArrays | None = None
         self.ctx_ts = 0.0
         self.last_sample = 0.0
-        self.counts = {"vivo_muestra": 0, "vivo_v4": 0, "sin_libro": 0}
+        self.counts = {"vivo_muestra": 0, "vivo_v4": 0, "vivo_v16": 0, "sin_libro": 0}
 
     # --- datos de la grabadora --------------------------------------------------------------------------------
     def on_rows(self, table: str, rows: list[tuple]) -> None:
@@ -120,8 +120,9 @@ class BrainEngine:
                 self.memory.add(t1, inst, side, "vivo_muestra", self.strategy_name, F.VERSION, f)
                 self.counts["vivo_muestra"] += 1
 
-    def on_entry(self, inst: str, side: int, ts: float) -> None:
-        """La v4 acaba de abrir una posición (llamado desde la estrategia)."""
+    def on_entry(self, inst: str, side: int, ts: float, src: str = "vivo_v4", strategy: str | None = None) -> None:
+        """Una estrategia acaba de abrir una posición (llamado desde ella): la v4 (`vivo_v4`) y, desde el 30-12, la v16
+        (`vivo_v16`, para aprender qué entradas acaban aparcadas; la prueba fijada de la sombra no la usa)."""
         try:
             t1 = int(ts)
             f = self.snapshot(inst, side, t1)
@@ -129,8 +130,8 @@ class BrainEngine:
                 self.counts["sin_libro"] += 1
                 return
             f["entry_ts"] = ts
-            self.memory.add(t1, inst, side, "vivo_v4", self.strategy_name, F.VERSION, f)
-            self.counts["vivo_v4"] += 1
+            self.memory.add(t1, inst, side, src, strategy or self.strategy_name, F.VERSION, f)
+            self.counts[src] = self.counts.get(src, 0) + 1
         except Exception:  # noqa: BLE001 — el cerebro nunca debe romper la estrategia
             log.exception("cerebro: fallo al apuntar la entrada")
 

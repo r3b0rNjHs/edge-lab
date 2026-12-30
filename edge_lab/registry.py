@@ -108,6 +108,7 @@ CHANGES: list[tuple[str, tuple[str, ...], str]] = [
      "latencia de las órdenes en papel: 0,11 s (p90 de la ida medida desde el VPS en OKX Europe, research/okx_latencia.py; decisión del usuario). Una orden nueva vale desde ahora + 0,11 s y una entrada retirada puede llenarse hasta entonces (contador ghost_fills). Los resultados de antes y después no se comparan sin más"),
     ("2026-12-30 00:30", ("market_maker_v10_spot", "ibs_sp_soxl"), "comisiones del contado de OKX Europe las reales de la cuenta del usuario (§178; decisión del usuario): maker 0,08 % y taker 0,10 % en pares USDT/USDC (antes 0,10 % y 0,20 %)"),
     ("2026-12-30 10:00", ("market_maker_v13_hl", "market_maker_v16_hl", "market_maker_v13", "market_maker_v16", "market_maker_v14"), "una pérdida ya no acorta la pausa de moneda del vigilante (a168: en _close_trip la pisaba con los 5 min normales; afectaba a toda micro con pausa puesta con la posición abierta)"),
+    ("2026-12-30 12:00", ("market_maker_v16",), "el cerebro apunta también lo que se veía en cada entrada de la v16 (vivo_v16) y lo etiqueta cada noche con su registro; la sombra fijada no lo usa"),
 ]
 
 # Datos grabados: desde cuándo hay cada cosa (para saber qué periodo puede usar un estudio)

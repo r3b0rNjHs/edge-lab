@@ -129,6 +129,8 @@ deriva nocturna y hora mágica, §96).
 
 - **`mm-tras-stop-40` (Claude, §180, 30-12):** los dos stops del 40 % de BANANA en la v16 de Hyperliquid. Probar en el simulador (A) 24 h sin la moneda tras un stop y (B) no ir contra un movimiento de ≥ 30 % en 24 h. Regla fijada.
 
+- **`cerebro-v16-aparcadas` (Claude, 30-12, regla fijada):** el cerebro apunta ya las entradas de la v16 (vivo_v16). Paso 1: aprender con el historial del simulador qué entradas acaban aparcadas (prueba tramo a tramo); paso 2: lo mismo con lo de vivo cuando haya ≥ 300 entradas.
+
 ### 1b. Ahora, el investigador
 
 - ~~**`funding-acciones-misma` (investigador, §173, 29-12):** la misma acción en Hyperliquid y en las X-Perps de OKX Europe (o Kraken).~~ *Hecho el 30-12 (§179):* con OKX Europe pierde; con Kraken queda en positivo pero no pasa.
