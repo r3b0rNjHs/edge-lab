@@ -1,7 +1,7 @@
 """Graba las órdenes RPI ocultas de las X-Perps de OKX Europe (idea mm-rpi-oculto, §178; 29-12-2026).
 
-Cada 3 s, el libro `books-rpi` (3 niveles por lado: precio, total, orgánico) de las 15 X-Perps con más volumen (la lista se rehace cada
-hora), y por WebSocket todas sus operaciones (`trades`). El precio orgánico va en el propio libro (columna 3). Con eso se cuenta luego cuántas
+Cada 3 s, el libro `books-rpi` (3 niveles por lado: precio, total, orgánico) de las 15 X-Perps con más volumen y de las que mira el
+escáner de la v16 en X-Perps (la lista se rehace cada hora), y por WebSocket todas sus operaciones (`trades`). El precio orgánico va en el propio libro (columna 3). Con eso se cuenta luego cuántas
 ejecuciones del papel de la v16_xp tenían RPI a su precio o mejor.
 
 Uso (cola del VPS):  python research/rpi_grabar.py {OUT} [horas=120]
@@ -22,6 +22,8 @@ import websockets
 HOST = "https://eea.okx.com"
 WS = "wss://wseea.okx.com/ws/v5/public"
 N, EVERY = 15, 3.0
+STATE = "https://edge.yoqze.com/state.json"
+MAX_V16 = 12
 
 
 class Out:
@@ -38,10 +40,20 @@ class Out:
 
 
 async def top(h: httpx.AsyncClient) -> list[str]:
+    """Las 15 X-Perps con más volumen y, además (30-12), las que mira el escáner de la v16 en X-Perps (sale en el panel público):
+    las de la v16 son pequeñas y casi nunca están entre las 15 primeras, y la pregunta (a) es sobre ellas."""
     r = (await h.get(f"{HOST}/api/v5/market/tickers", params={"instType": "FUTURES"}, timeout=20)).json()["data"]
     r = [t for t in r if "XPERP" in t["instId"]]
     r.sort(key=lambda t: -float(t.get("volCcy24h") or 0) * float(t.get("last") or 0))
-    return [t["instId"] for t in r[:N]]
+    out = [t["instId"] for t in r[:N]]
+    try:
+        sc = (await h.get(STATE, timeout=20)).json()["strategies"]["market_maker_v16_xp"]["scanner"]
+        live = {t["instId"] for t in r}
+        out += [i for i in list(sc.get("selected") or []) + list(sc.get("candidates") or [])
+                if isinstance(i, str) and i in live and i not in out][:MAX_V16]
+    except Exception as e:  # noqa: BLE001 — sin el panel, solo las 15
+        print("sin las monedas de la v16:", e, flush=True)
+    return out
 
 
 async def books(h: httpx.AsyncClient, out: Out, insts: list[str]) -> None:
