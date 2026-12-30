@@ -6155,3 +6155,32 @@ se cortó dos veces por los reinicios del contenedor). 62 acciones en X-Perps, 1
 **Veredicto (avance): el spread confirma Hyperliquid como el sitio más barato para las IBS de acciones; X-Perps sale de 2 a 7 pb más caro
 (y Corea, 24 pb).** Para el dinero real esto pesa a favor de Hyperliquid, pero Hyperliquid no tiene licencia MiCA: es una decisión del usuario,
 que se toma en las revisiones (abril-septiembre de 2027) con los datos del papel de cada sitio. No se cambia nada ahora.
+
+## 194. Rotura del rango de apertura entrando con orden límite (30-12-2026)
+
+**Idea** `idx-rango-apertura-limite` (petición del usuario, regla fijada antes en ideas.json): igual que `idx-rango-apertura` (§191), pero
+tras la rotura se pone una orden límite en el borde del rango y solo entra si el precio vuelve a cruzarlo. Se anula a las 15:30 o si rompe
+por el otro lado. Coste 1,5 pb (entrada maker, salida a mercado); esfuerzo a 3 pb. `python research/indices_intradia.py limite <carpeta>`.
+
+| Índice | Operaciones | Bruto | Neto 1,5 pb | t | 2011-18 | 2019-26 | 100 → |
+|---|---|---|---|---|---|---|---|
+| S&P 500 | 3.522 | **−1,11 pb** | −2,61 pb | −2,9 | −4,22 | −0,84 | 38 |
+| Nasdaq 100 | 3.557 | **−0,77 pb** | −2,27 pb | −1,9 | −4,38 | +0,10 | 41 |
+| *(a mercado, §191)* | ~3.700 | +1,67 / +2,72 pb | | | | | |
+
+**Antes de contarlo:**
+1. ¿Gana, empata o pierde? **Pierde**, y peor que a mercado: el bruto cae unos 3 pb por operación, más de lo que se ahorra en coste (1,5 pb).
+2. ¿Sentido común? Sí, es lo esperable: la orden límite **solo se llena cuando el precio vuelve atrás**, que es lo que pasa en las
+   roturas falsas. Las roturas buenas siguen de largo y se quedan sin llenar. Es la selección adversa de las órdenes límite (la misma
+   que en las micro, §188).
+3. ¿Cuántos casos? 3.500 por índice: suficientes.
+4. ¿Escéptico? «Con velas de 1 minuto, el llenado es aproximado.» Pero se ha contado a favor de llenar (basta con que el precio cruce el
+   borde), así que la realidad sería igual o peor.
+5. ¿Qué haría falta? Una señal que diga qué roturas van a seguir. Sin ella, ni a mercado ni con límite queda margen.
+
+**Cuatro preguntas antes de descartar:** (1) ¿otra estrategia? Lo aprendido vale para cualquier entrada con límite «a favor de la
+rotura»: el llenado elige los casos malos. (2) ¿dato o señal? Que una rotura vuelva al borde en la primera hora es un aviso de rotura
+falsa; podría servir como suceso para la dirección del día. (3) ¿poco de verdad? Sí. (4) ¿cambia con el tiempo? No por las comisiones:
+lo que lo mata es la selección, no el coste.
+
+**Veredicto: DESCARTADA.** Las ideas dentro del día en índices (§191-194) quedan cerradas, salvo la revisión anual de la gamma en el S&P 500.

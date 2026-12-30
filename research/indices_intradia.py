@@ -2,6 +2,7 @@
 idx-impulso-ultima-media-hora, idx-rango-apertura e idx-vuelta-tarde.
 
 Uso:  python research/indices_intradia.py <carpeta con sp500.csv.gz y nasdaq100.csv.gz>   (de research/indices_minuto.py histdata)
+      python research/indices_intradia.py limite <carpeta>   (idx-rango-apertura-limite; §194)
       python research/indices_intradia.py gamma <carpeta> [nombre ...]   (idx-gamma-ultima-media-hora en otros índices; §192)
 
 Horas de Nueva York. Precio de un minuto = cierre de la última vela a esa hora o antes (como mucho 5 min atrás; si no, el día no cuenta).
@@ -83,6 +84,64 @@ def rango(close, high, low, opn) -> pd.Series:
             if side:
                 out[day] = side * (close.loc[day, M(15, 59)] / entry - 1)
     return pd.Series(out, dtype=float)
+
+
+def rango_limite(close, high, low, opn) -> pd.Series:
+    """idx-rango-apertura-limite (§194): tras la rotura, límite en el borde desde el minuto siguiente; llena si el precio lo cruza."""
+    out = {}
+    a, b = M(9, 30), M(9, 59)
+    for day in close.index:
+        hi = high.loc[day, a:b].max()
+        lo = low.loc[day, a:b].min()
+        if not np.isfinite(hi) or not np.isfinite(lo) or hi <= lo or not np.isfinite(close.loc[day, M(15, 59)]):
+            continue
+        side, filled, broke_at = 0, False, None
+        for m in range(M(10, 0), M(15, 59)):
+            h, l, o = high.loc[day, m], low.loc[day, m], opn.loc[day, m]
+            if not np.isfinite(h):
+                continue
+            if side == 0:
+                up, dn = h > hi, l < lo
+                if up and dn:
+                    break
+                if up or dn:
+                    side, broke_at = (1 if up else -1), m
+                    entry, stop = (hi, lo) if up else (lo, hi)
+                continue
+            if not filled:
+                if m >= M(15, 30):
+                    break  # sin llenar a las 15:30: se anula
+                if (side == 1 and l < lo) or (side == -1 and h > hi):
+                    break  # rompe por el otro lado antes de llenarse: se anula
+                if (side == 1 and l < entry) or (side == -1 and h > entry):
+                    filled = True
+                    if (side == 1 and l <= stop) or (side == -1 and h >= stop):
+                        out[day] = side * (stop / entry - 1)
+                        break
+                continue
+            if (side == 1 and l <= stop) or (side == -1 and h >= stop):
+                px = min(stop, o) if side == 1 else max(stop, o)
+                out[day] = side * (px / entry - 1)
+                break
+        else:
+            if filled:
+                out[day] = side * (close.loc[day, M(15, 59)] / entry - 1)
+    return pd.Series(out, dtype=float)
+
+
+def main_limite(folder: Path) -> None:
+    for name in ("sp500", "nasdaq100"):
+        close, high, low, opn = load(folder / f"{name}.csv.gz")
+        close = close[pd.to_datetime(close.index) >= "2011-01-01"]
+        r = rango_limite(close, high, low, opn)
+        yr = pd.to_datetime(r.index).year
+        print(f"\n=== {name} · idx-rango-apertura-limite ({len(r)} de {len(close)} sesiones; bruto {r.mean() * 1e4:+.2f} pb)")
+        for cost in (0.00015, 0.0003):
+            print(f"   coste {cost * 1e4:.1f} pb  todo    {fmt(stats(r, cost))}")
+        print(f"   coste 1.5 pb  2011-18 {fmt(stats(r[yr <= 2018], 0.00015))}")
+        print(f"   coste 1.5 pb  2019-26 {fmt(stats(r[yr >= 2019], 0.00015))}")
+        by = (r - 0.00015).groupby(yr).mean() * 1e4
+        print("   por año (pb, 1,5 pb):", " ".join(f"{y}:{v:+.1f}" for y, v in by.items()))
 
 
 def vuelta(close: pd.DataFrame) -> pd.Series:
@@ -170,6 +229,9 @@ def main_gamma(folder: Path, names: list[str]) -> None:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "limite":
+        main_limite(Path(sys.argv[2]))
+        raise SystemExit
     if len(sys.argv) >= 3 and sys.argv[1] == "gamma":
         main_gamma(Path(sys.argv[2]), sys.argv[3:] or ["dax", "eurostoxx", "ftse", "nikkei"])
         raise SystemExit

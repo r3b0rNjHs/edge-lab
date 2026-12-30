@@ -3007,11 +3007,11 @@
    "familia": "indices-intradia",
    "idea": "La rotura del rango de apertura, pero entrando con una orden límite (maker) para pagar ~1,5 pb en lugar de 3 (petición del usuario, 30-12).",
    "regla": "Rango = máximo y mínimo de 9:30 a 10:00 de Nueva York. Cuando el precio rompe por un lado (desde las 10:00), se pone una orden límite en ese borde (comprar en el máximo si rompe arriba, vender en el mínimo si rompe abajo), desde el minuto SIGUIENTE a la rotura. Se llena solo si el precio vuelve y cruza el borde (mínimo del minuto < máximo del rango, en compra). Si a las 15:30 no se ha llenado, o si antes rompe por el otro lado, se anula. Stop en el otro borde (a mercado) y cierre a las 15:59 (a mercado); si en el minuto del llenado también toca el stop, se cuenta el stop. Coste: entrada maker 0,15 pb (comisión de Hyperliquid en modo growth) más salida taker 0,9 pb y medio spread ~0,5 pb = 1,5 pb; esfuerzo a 3 pb. PASA si con 1,5 pb: media neta > 0 con t ≥ 2 en 2011-2026, positiva en las dos mitades y en los dos índices, y > 0 con 3 pb.",
-   "estado": "pendiente",
-   "resultado": "",
+   "estado": "descartada",
+   "resultado": "§194: pierde, peor que a mercado. Bruto −1,11 pb (S&P) y −0,77 pb (Nasdaq), frente a +1,7 y +2,7 a mercado: la límite solo se llena en las roturas que vuelven atrás (selección adversa).",
    "donde": "research/indices_intradia.py",
    "origen": "Usuario, 30-12 («Probar con límite»), tras §191",
-   "siguiente": "Probarla (RESULTS §194)."
+   "siguiente": "Cuatro preguntas respondidas en §194."
   }
  ]
 }
