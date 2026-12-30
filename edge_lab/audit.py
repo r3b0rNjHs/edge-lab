@@ -43,6 +43,13 @@ MISSED_MIN, MISSED_SHARE = 20, 0.5   # variante de sucesos que pierde ≥ 50 % d
 OBVIOUS_STRONG = ("motivo de cierre", "duración")
 
 
+
+def archived() -> set[str]:
+    """Estrategias archivadas (tienen foto final en research/archivo/): ya no están en el bot y no se les pide que apunten su capital
+    (30-12: el auditor avisaba de que la adaptativa, archivada el 28-12, «no apunta su capital»)."""
+    folder = Path(__file__).resolve().parents[1] / "research" / "archivo"
+    return {p.stem for p in folder.glob("*.json")} if folder.is_dir() else set()
+
 def _t(xs: list[float]) -> float:
     if len(xs) < 2:
         return 0.0
@@ -312,7 +319,8 @@ def run(data_dir: Path, now: float, labels: dict | None = None) -> dict:
         findings.append(_f("salud", "media", None, f"{len(starts)} reinicios del laboratorio en 24 h", len(starts)))
     last_eq = {r[0]: r[1] for r in c.execute("SELECT strategy, MAX(ts) FROM equity GROUP BY strategy")}
     halted = {e["strategy"] for e in c.execute("SELECT strategy FROM events WHERE message LIKE 'detenido%'")}
-    live = {s: ts for s, ts in last_eq.items() if s not in halted and now - ts < 30 * DAY}
+    gone = archived()
+    live = {s: ts for s, ts in last_eq.items() if s not in halted and s not in gone and now - ts < 30 * DAY}
     newest = max(live.values(), default=now)
     if live and now - newest > 3600:  # nada apunta desde hace más de 1 h: el laboratorio está parado
         findings.append(_f("salud", "alta", None, f"El laboratorio no apunta nada desde hace "
