@@ -27,6 +27,12 @@
 6. **Lo que mejora con el tamaño** (pregunta 4 de CLAUDE.md): con más volumen, los niveles de comisión de los exchanges bajan (y algunos
    pagan por poner liquidez). Eso sube la capacidad de las micro: mirarlo en cada exchange cuando el volumen se acerque al siguiente nivel.
 
+## Estado
+
+Aprobado «de momento» por el usuario (30-12): hay que probarlo e investigarlo más a fondo antes de darlo por bueno. Por investigar, además
+de lo de abajo: qué dice la literatura sobre la capacidad de los creadores de mercado pequeños (cómo crece la selección adversa con el
+tamaño) y cómo reparten el capital entre mercados los que ya lo hacen.
+
 ## Lo que falta
 
 - El resultado de `capital-v16-1` (VPS) para saber la capacidad de la v16 en los tramos en que gana.
