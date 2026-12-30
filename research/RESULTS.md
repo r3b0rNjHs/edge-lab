@@ -5652,3 +5652,37 @@ El verificador dice EMPATA, pero mirado de cerca **no protege de nada**:
 4. El escéptico: «BANANA es un solo caso en Hyperliquid, y B se lo cobra con una ganancia de 12 $ en OKX».
 5. Para que funcione: separar las subidas que vuelven de las que siguen (`docs/direccion_aparcadas.md`: vuelve si es solo de la moneda,
    sin noticia y con poco volumen). Es el mismo objetivo que el cerebro (§181): los golpes caros. Hacen falta más casos, sobre todo de Hyperliquid.
+
+## 182. El cerebro del escáner, paso 1: ¿la moneda buena una hora lo sigue siendo la siguiente? (30-12-2026, idea `cerebro-escaner`)
+
+**Montaje.** El simulador en modo «todas» (`MM_TODAS=1`): la v16 cotiza **a la vez todas las monedas** con spread ≥ 4 pb (la v16 pide 12)
+y volumen ≥ 5 M$, con un lote fijo de 10 $ y capital sin límite, de modo que ninguna moneda le quita sitio a otra. El resultado de una
+moneda-hora es lo que dan las operaciones abiertas esa hora. Script: `research/cerebro_escaner.py persistencia`.
+
+```
+jj: 3002 moneda-horas cotizadas, 140 monedas, total -12.85 $ (el 10 % mejor +18.38 $) · pares seguidos 1563 · Spearman +0.369 · tras una hora positiva -0.0091 $/h (n 1072) · tras una no positiva +0.0025 $/h (n 491)
+sep: 7409 moneda-horas cotizadas, 222 monedas, total -28.22 $ (el 10 % mejor +32.90 $) · pares seguidos 4439 · Spearman +0.421 · tras una hora positiva -0.0031 $/h (n 2930) · tras una no positiva -0.0056 $/h (n 1509)
+on: 5670 moneda-horas cotizadas, 208 monedas, total -27.02 $ (el 10 % mejor +28.79 $) · pares seguidos 3353 · Spearman +0.452 · tras una hora positiva -0.0068 $/h (n 2321) · tras una no positiva -0.0074 $/h (n 1032)
+dic: 2514 moneda-horas cotizadas, 130 monedas, total +11.22 $ (el 10 % mejor +16.83 $) · pares seguidos 1573 · Spearman +0.505 · tras una hora positiva +0.0043 $/h (n 1161) · tras una no positiva +0.0030 $/h (n 412)
+```
+
+**Por la regla fijada, pasa:** la correlación de Spearman es de +0,37 a +0,51, con el mismo signo en los cuatro tramos. Se sigue con el paso 2.
+
+**Pero el dinero cuenta otra cosa:**
+
+| Tramo | Moneda-horas | Positivas | Suman | Moneda-horas con < −0,5 $ (más de un 5 % del lote) | Suman | Resto de negativas |
+|---|---|---|---|---|---|---|
+| jun-jul | 3.002 | 66 % | +25,04 $ | 19 | −36,46 $ | −1,43 $ |
+| ago-sep | 7.409 | 62 % | +48,28 $ | 40 | −73,77 $ | −2,73 $ |
+| oct-nov | 5.670 | 63 % | +42,38 $ | 28 | −67,81 $ | −1,59 $ |
+| dic | 2.514 | 70 % | +27,75 $ | 7 | −15,42 $ | −1,11 $ |
+
+- Ampliar a todas las monedas **daría dinero de sobra** si no fuera por unas pocas horas desastrosas: **94 en cuatro tramos**, frente a
+  más de 18.000 moneda-horas.
+- Lo que se repite de una hora a la siguiente es sobre todo la **actividad** (la correlación). En dinero, una hora positiva no anuncia
+  otra mejor, porque la media la deciden las horas desastrosas.
+- El trabajo del cerebro del escáner es, por tanto, **evitar las horas desastrosas**: es la misma pregunta que el cerebro del peligro (B).
+  Ahora con 94 casos en vez de 6, y con la recompensa a la vista: +143 $ en las horas positivas de los cuatro tramos.
+
+**Escéptico:** «94 casos siguen siendo pocos, y el lote fijo de 10 $ con capital sin límite no es la v16». Se contesta en el paso 2: si el
+modelo las evita fuera de muestra en ≥ 2 de 3 tramos, se pasa al simulador normal con el verificador.
