@@ -1,0 +1,145 @@
+import asyncio
+import json
+
+import pytest
+
+from edge_lab.ledger import Ledger
+from edge_lab.market import MarketState, Quote
+from edge_lab.mm_real import MarketMakerV16XPerpReal, OkxMMBridge
+from edge_lab.strategies.market_maker_v2 import MMOrder, SpreadScanner
+
+X = "NOT-USD_UM_XPERP-310905"
+T0 = 1_797_000_000.0
+
+
+class FakeWS:
+    def __init__(self):
+        self.sent = []
+
+    async def send(self, raw):
+        self.sent.append(json.loads(raw))
+
+
+def setup(tmp_path):
+    ledger = Ledger(tmp_path / "l.sqlite")
+    market = MarketState()
+    s = MarketMakerV16XPerpReal(ledger, market, SpreadScanner(ledger), 10.0, 0.0002, 0.0005)
+    b = OkxMMBridge(s, "demo", "k", "s", "p", tmp_path)
+    b.inst[X] = {"ct": 1.0, "lot": 1.0, "min": 1.0, "tick": 0.0001, "code": 42}
+    b.ws = FakeWS()
+    return ledger, market, s, b
+
+
+def ops(b):
+    out = [(m["op"], m["args"][0]) for m in b.ws.sent]
+    b.ws.sent.clear()
+    return out
+
+
+def test_places_post_only_then_amends_then_cancels(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    s.orders[X] = {"buy": MMOrder("buy", 0.0300, 10.0, T0, 0.0), "sell": MMOrder("sell", 0.0310, 10.0, T0, 0.0)}
+    asyncio.run(b.sync())
+    sent = ops(b)
+    assert [o for o, _ in sent] == ["order", "order"]
+    assert all(a["ordType"] == "post_only" and a["reduceOnly"] is False and a["instIdCode"] == 42 for _, a in sent)
+    for _, a in sent:  # OKX acepta las dos
+        b.on_message({"op": "order", "data": [{"clOrdId": a["clOrdId"], "ordId": "o" + a["side"], "sCode": "0"}]})
+    s.orders[X]["buy"] = MMOrder("buy", 0.0301, 10.0, T0 + 1, 0.0)
+    asyncio.run(b.sync())
+    (op, a), = ops(b)
+    assert op == "amend-order" and a["newPx"] == "0.0301" and a["cxlOnFail"] is True
+    del s.orders[X]["sell"]
+    asyncio.run(b.sync())
+    assert [o for o, _ in ops(b)] == ["cancel-order"]
+
+
+def test_rejected_post_only_is_dropped_and_retried(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    s.orders[X] = {"buy": MMOrder("buy", 0.0300, 10.0, T0, 0.0)}
+    asyncio.run(b.sync())
+    (_, a), = ops(b)
+    b.on_message({"op": "order", "data": [{"clOrdId": a["clOrdId"], "sCode": "51124", "sMsg": "would take"}]})
+    assert not b.live
+    asyncio.run(b.sync())
+    assert [o for o, _ in ops(b)] == ["order"]
+
+
+def test_real_fills_open_and_close_like_paper(tmp_path):
+    ledger, _, s, b = setup(tmp_path)
+    s.orders[X] = {"buy": MMOrder("buy", 0.0300, 10.0, T0, 0.0), "sell": MMOrder("sell", 0.0310, 10.0, T0, 0.0)}
+    # OKX llena la compra a 0,0300 con 0,00006 $ de comisión
+    b.on_order({"instId": X, "side": "buy", "fillSz": "10", "fillPx": "0.03", "fillFee": "-0.00006", "execType": "M",
+                "fillTime": str(int(T0 * 1000)), "state": "filled"})
+    assert s.account.positions[X] == pytest.approx(10.0)
+    assert s.inv[X]["entry_px"] == pytest.approx(0.03) and s.inv[X]["target"] == pytest.approx(0.031)
+    assert "sell" not in s.orders[X] and "buy" not in s.orders[X]  # la otra entrada se retira
+    b.on_order({"instId": X, "side": "sell", "fillSz": "10", "fillPx": "0.031", "fillFee": "-0.000062", "execType": "M",
+                "fillTime": str(int((T0 + 5) * 1000)), "state": "filled"})
+    assert not s.account.positions.get(X)
+    rt = ledger.round_trips(s.name)
+    assert s.counters.get("opens") == 1 and len(rt) == 1
+    assert rt[0]["fees"] == pytest.approx(0.000122) and rt[0]["exit_px"] == pytest.approx(0.031)  # las comisiones de OKX
+
+
+def test_stop_sends_market_reduce_only_and_books_on_fill(tmp_path):
+    _, market, s, b = setup(tmp_path)
+    b.on_order({"instId": X, "side": "buy", "fillSz": "10", "fillPx": "0.03", "fillFee": "-0.00006", "execType": "M",
+                "fillTime": str(int(T0 * 1000)), "state": "filled"})
+    q = Quote(X, 0.01, 0.0101, 1.0, 1.0, T0 + 10)  # −66 %: pasa el stop del 40 %
+    s._manage_inventory(X, q, 10.0, s.orders.setdefault(X, {}), T0 + 10)
+    asyncio.run(b.flush())
+    (op, a), = ops(b)
+    assert op == "order" and a["ordType"] == "market" and a["reduceOnly"] is True and a["side"] == "sell" and a["sz"] == "10"
+    s._manage_inventory(X, q, 10.0, s.orders[X], T0 + 11)  # en camino: no se repite
+    asyncio.run(b.flush())
+    assert ops(b) == []
+    assert s.account.positions[X] == pytest.approx(10.0)  # hasta que OKX confirme
+    b.on_order({"instId": X, "side": "sell", "fillSz": "10", "fillPx": "0.01", "fillFee": "-0.00005", "execType": "T",
+                "fillTime": str(int((T0 + 11) * 1000)), "state": "filled"})
+    assert not s.account.positions.get(X) and X not in s.closing
+
+
+def test_paper_trades_do_not_fill_the_real_twin(tmp_path):
+    from edge_lab.market import Trade
+    _, market, s, _ = setup(tmp_path)
+    s.orders[X] = {"buy": MMOrder("buy", 0.0300, 10.0, T0, 0.0)}
+    market.on_trade(Trade(X, 0.0290, 100.0, "sell", T0 + 1))
+    assert not s.account.positions.get(X)
+
+
+def test_stop_file_cancels_everything(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    s.orders[X] = {"buy": MMOrder("buy", 0.0300, 10.0, T0, 0.0)}
+    asyncio.run(b.sync())
+    (_, a), = ops(b)
+    b.on_message({"op": "order", "data": [{"clOrdId": a["clOrdId"], "ordId": "1", "sCode": "0"}]})
+    (tmp_path / "PARAR").write_text("x")
+    asyncio.run(b.sync())
+    assert [o for o, _ in ops(b)] == ["cancel-order"]
+
+
+def test_order_size_capped(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    b.max_usd = 1.0
+    s.orders[X] = {"buy": MMOrder("buy", 0.03, 1000.0, T0, 0.0)}  # 30 $ pedidos
+    asyncio.run(b.sync())
+    (_, a), = ops(b)
+    assert float(a["sz"]) * 0.03 <= 1.0 + 1e-9
+
+
+def test_position_mismatch_stops(tmp_path):
+    _, _, s, b = setup(tmp_path)
+
+    async def okx_pos():
+        return {X: 50.0}
+    b.okx_positions = okx_pos
+    asyncio.run(b.reconcile(first=True))
+    assert b.stopped and "no cuadra" in b.stopped
+
+
+def test_real_mode_needs_director_approval(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    b.mode = "real"
+    asyncio.run(b.start_checks())
+    assert b.stopped and "aprobación" in b.stopped

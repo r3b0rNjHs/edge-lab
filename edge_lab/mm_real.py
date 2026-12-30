@@ -1,0 +1,466 @@
+"""Las microtransacciones con órdenes de verdad en las X-Perps de OKX Europe (30-12-2026, decisión del usuario).
+
+**El módulo real se ajusta al papel, no al revés** (29-12). La gemela `market_maker_v16_xp_real` es la MISMA clase que la v16_xp
+de papel, con el mismo escáner y los mismos datos, y decide con el mismo código (`tick`, `_quote_flat`, `_manage_inventory`,
+frenos, tamaños). Solo cambian dos cosas:
+
+1. Las órdenes que la estrategia quiere tener (`strategy.orders`) se ponen de verdad en OKX. `OkxMMBridge.sync` compara lo que
+   quiere con lo que hay puesto y manda por el WebSocket privado: poner (post_only, solo maker), mover (amend con cxlOnFail) o
+   quitar. Las de cierre van con reduceOnly.
+2. Los llenados llegan de OKX (canal `orders`), no de la simulación. Entran por `real_fill`, que hace la misma contabilidad del
+   papel, con el precio y la comisión reales. Los cierres a mercado (stop, timeout, freno) se mandan como orden de mercado
+   reduceOnly y se apuntan cuando OKX confirma el llenado.
+
+Modos (EDGE_MM_REAL_MODE): `off` (por defecto, no existe), `demo` (el modo de prueba de OKX Europe: misma dirección REST con la
+cabecera x-simulated-trading: 1, WebSocket wseeapap y una clave de prueba EDGE_OKX_DEMO_KEY/SECRET/PASSPHRASE) y `real`
+(la clave EDGE_OKX_API_*, y solo si el director tiene aprobada la v16_xp).
+
+Frenos, además de los de la estrategia (freno del −20 %, pausas del vigilante, stop):
+- parada de emergencia común (`data/PARAR`, /parar): quita todas las órdenes y no pone ninguna;
+- «cancelar todo si me caigo» de OKX (cancel-all-after a 30 s, renovado cada 10 s): si el bot se cuelga, OKX quita las órdenes;
+- tope por orden (EDGE_MM_REAL_MAX_USD) y capital propio (EDGE_MM_REAL_CAPITAL);
+- cuadre con OKX cada 30 s: si la posición de OKX y la de la estrategia no coinciden dos veces seguidas, se para y avisa;
+- al arrancar, quita todas las órdenes que hubiera; si OKX tiene una posición que la estrategia no conoce, no opera y avisa.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import base64
+import hashlib
+import hmac
+import json
+import logging
+import math
+import socket
+import time
+from pathlib import Path
+from typing import Callable
+
+import httpx
+
+from .execution_okx import okx_sign, iso_ts, floor_to, round_to
+from .strategies.market_maker_v2 import MMOrder, MarketMakerV16XPerp
+
+log = logging.getLogger(__name__)
+
+HOST = "https://eea.okx.com"
+WS = {"real": "wss://wseea.okx.com/ws/v5/private", "demo": "wss://wseeapap.okx.com/ws/v5/private"}
+CAA_TIMEOUT = 30       # segundos: OKX quita todas las órdenes si no le renovamos el aviso
+CAA_EVERY = 10.0
+RECONCILE_EVERY = 30.0
+SYNC_EVERY = 0.25
+CLOSE_RETRY = 15.0     # un cierre a mercado sin llenado en 15 s se vuelve a mandar
+
+
+class MarketMakerV16XPerpReal(MarketMakerV16XPerp):
+    """La v16_xp que opera de verdad: misma regla; los llenados vienen de OKX (ver el docstring del módulo)."""
+
+    name = "market_maker_v16_xp_real"
+    TITLE = "💶 Microtransacciones v16 en OKX Europe (órdenes de verdad)"
+    SUBTITLE = "La v16_xp con órdenes de verdad: mismas decisiones que el papel; los llenados, los de OKX"
+    ORDER_LATENCY = 0.0  # la latencia es la de verdad
+
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        self.bridge: OkxMMBridge | None = None
+        self.closing: dict[str, tuple[float, str]] = {}  # moneda → (cuándo se mandó el cierre a mercado, motivo)
+
+    # --- lo que en papel simula el mercado ------------------------------------------------------------------------
+    def on_trade(self, t) -> None:  # los llenados los da OKX: aquí no se simula nada
+        return
+
+    def _taker_close(self, inst: str, q, now: float, reason: str) -> None:
+        self.orders.get(inst, {}).clear()
+        sent = self.closing.get(inst)
+        if sent and now - sent[0] < CLOSE_RETRY:
+            return
+        self.closing[inst] = (now, reason)
+        if self.bridge:
+            self.bridge.market_close(inst, self.account.positions.get(inst, 0.0), reason)
+        self._count(f"taker.{reason}")
+
+    def _manage_inventory(self, inst: str, q, pos: float, orders: dict, now: float) -> None:
+        if inst in self.closing:  # ya hay un cierre a mercado en camino: nada más que hacer hasta que llegue
+            orders.clear()
+            t, reason = self.closing[inst]
+            if now - t >= CLOSE_RETRY:
+                self._taker_close(inst, q, now, reason)
+            return
+        super()._manage_inventory(inst, q, pos, orders, now)
+
+    # --- llenados de verdad ---------------------------------------------------------------------------------------
+    def real_fill(self, inst: str, side: str, px: float, qty: float, fee_usd: float, taker: bool, ts: float) -> None:
+        """Un llenado confirmado por OKX (qty en unidades de la moneda, fee_usd ≥ 0 pagado). Misma contabilidad del papel."""
+        pos = self.account.positions.get(inst, 0.0)
+        sign = 1 if side == "buy" else -1
+        rate = fee_usd / (qty * px) if qty > 0 and px > 0 else self.maker_fee
+        self._count("real_fees_usd", fee_usd)
+        # 1) añade a la posición (una entrada que se sigue llenando mientras llega su cancelación): se suma al inventario
+        if pos != 0 and (pos > 0) == (sign > 0):
+            inv = self.inv.get(inst)
+            fee = self.account.apply_fill(side, inst, qty, px, rate)
+            self.ledger.record_fill(self.name, inst, side, qty, px, fee, "taker" if taker else "maker", ts, note="suma")
+            if inv:
+                tot = inv["qty"] + qty
+                inv["entry_px"] = (inv["entry_px"] * inv["qty"] + px * qty) / tot
+                inv["qty"], inv["fee"] = tot, inv["fee"] + fee
+            self._count("real_adds")
+            self._dirty = True
+            return
+        # 2) cierre a mercado (stop, timeout, freno)
+        if taker and inst in self.closing and pos != 0:
+            reason = self.closing[inst][1]
+            fee = self.account.apply_fill(side, inst, qty, px, rate)
+            self.ledger.record_fill(self.name, inst, side, qty, px, fee, "taker", ts, note=reason)
+            if self.account.positions.get(inst, 0.0) == 0:
+                self.closing.pop(inst, None)
+                self._close_trip(inst, px, ts, fee, f"taker-{reason}")
+            elif inst in self.inv:
+                inv = self.inv[inst]
+                inv["x_qty"] = inv.get("x_qty", 0.0) + qty
+                inv["x_val"] = inv.get("x_val", 0.0) + qty * px
+                inv["x_fee"] = inv.get("x_fee", 0.0) + fee
+            self._dirty = True
+            return
+        # 3) maker: entrada o cierre, igual que en papel (on_trade → _fill), con el precio de verdad
+        orders = self.orders.setdefault(inst, {})
+        o = orders.get(side)
+        if o is not None:
+            flat = pos == 0
+            if qty >= o.qty * (1 - 1e-9) or flat:
+                orders.pop(side)
+            else:
+                o.qty -= qty
+        self._fill(inst, MMOrder(side, px, qty, ts, queue=0.0), ts, qty)
+
+
+def ws_sign(secret: str, ts: str) -> str:
+    return base64.b64encode(hmac.new(secret.encode(), f"{ts}GET/users/self/verify".encode(), hashlib.sha256).digest()).decode()
+
+
+class OkxMMBridge:
+    """Pone en OKX las órdenes que quiere la estrategia y le pasa los llenados de verdad (ver el docstring del módulo)."""
+
+    def __init__(self, strategy: MarketMakerV16XPerpReal, mode: str, key: str, secret: str, passphrase: str,
+                 data_dir: Path, max_usd: float = 50.0, notify: Callable[[str], None] | None = None,
+                 approved: Callable[[str], bool] | None = None, http: httpx.AsyncClient | None = None):
+        self.s = strategy
+        strategy.bridge = self
+        self.mode = mode
+        self.key, self.secret, self.passphrase = key, secret, passphrase
+        self.data_dir = Path(data_dir)
+        self.max_usd = max_usd
+        self.notify = notify or (lambda m: None)
+        self.approved = approved or (lambda name: False)
+        self.http = http
+        self.inst: dict[str, dict] = {}          # instId → ct, lot, min, tick, code
+        self.live: dict[str, dict[str, dict]] = {}  # instId → lado → {clOrdId, ordId, px, sz, reduce, state}
+        self.by_cl: dict[str, tuple[str, str]] = {}  # clOrdId → (instId, lado)
+        self.ws = None
+        self.ready = False
+        self.stopped: str | None = None
+        self.mismatch: dict[str, int] = {}
+        self.counts: dict[str, int] = {}
+        self._seq = 0
+        self._outbox: list[tuple[str, dict]] = []
+
+    # --- utilidades ---
+    @property
+    def halted(self) -> bool:
+        return self.stopped is not None or (self.data_dir / "PARAR").exists()
+
+    def _count(self, k: str) -> None:
+        self.counts[k] = self.counts.get(k, 0) + 1
+
+    def _stop(self, why: str) -> None:
+        if self.stopped is None:
+            self.stopped = why
+            msg = f"Microtransacciones de verdad ({self.mode}) PARADAS: {why}"
+            log.warning(msg)
+            self.s.ledger.event("warning", self.s.name, msg, time.time())
+            self.notify(msg)
+
+    def _cl(self) -> str:
+        self._seq += 1
+        return f"mm{int(time.time())}{self._seq:04d}"[:32]
+
+    def _headers(self, method: str, path: str, body: str = "") -> dict:
+        ts = iso_ts()
+        h = {"OK-ACCESS-KEY": self.key, "OK-ACCESS-SIGN": okx_sign(self.secret, ts, method, path, body),
+             "OK-ACCESS-TIMESTAMP": ts, "OK-ACCESS-PASSPHRASE": self.passphrase, "Content-Type": "application/json"}
+        if self.mode == "demo":
+            h["x-simulated-trading"] = "1"
+        return h
+
+    async def rest(self, method: str, path: str, params: dict | None = None, body: dict | None = None) -> list[dict]:
+        full = f"/api/v5/{path}" + ("?" + "&".join(f"{k}={v}" for k, v in params.items()) if params else "")
+        raw = json.dumps(body, separators=(",", ":")) if body is not None else ""
+        h = self._headers(method, full, raw)
+        if method == "GET":
+            r = await self.http.get(HOST + full, headers=h, timeout=20)
+        else:
+            r = await self.http.post(HOST + full, content=raw, headers=h, timeout=20)
+        d = r.json()
+        if d.get("code") != "0":
+            det = (d.get("data") or [{}])[0]
+            raise RuntimeError(f"OKX {path}: {d.get('msg')} {det.get('sMsg', '')}".strip())
+        return d["data"]
+
+    async def spec(self, inst_id: str) -> dict:
+        if inst_id not in self.inst:
+            r = await self.http.get(f"{HOST}/api/v5/public/instruments", params={"instType": "FUTURES", "instId": inst_id},
+                                    headers={"x-simulated-trading": "1"} if self.mode == "demo" else None, timeout=20)
+            i = r.json()["data"][0]
+            self.inst[inst_id] = {"ct": float(i["ctVal"]), "lot": float(i["lotSz"]), "min": float(i.get("minSz") or i["lotSz"]),
+                                  "tick": float(i["tickSz"]), "code": int(i["instIdCode"]) if i.get("instIdCode") else None}
+        return self.inst[inst_id]
+
+    # --- arranque y cuadre ---
+    async def start_checks(self) -> None:
+        """Quita las órdenes que hubiera y comprueba que OKX no tenga posiciones que la estrategia no conoce."""
+        if self.mode == "real" and not self.approved("market_maker_v16_xp"):
+            self._stop("modo real sin la aprobación del director para la v16_xp")
+            return
+        for o in await self.rest("GET", "trade/orders-pending", {"instType": "FUTURES"}):
+            try:
+                await self.rest("POST", "trade/cancel-order", body={"instId": o["instId"], "ordId": o["ordId"]})
+            except Exception as e:  # noqa: BLE001
+                log.warning("cancelar al arrancar: %s", e)
+        await self.reconcile(first=True)
+
+    async def okx_positions(self) -> dict[str, float]:
+        """Posición de OKX por instrumento, en unidades de la moneda (contratos × valor del contrato)."""
+        out = {}
+        for p in await self.rest("GET", "account/positions", {"instType": "FUTURES"}):
+            n = float(p.get("pos") or 0)
+            if n:
+                out[p["instId"]] = n * (await self.spec(p["instId"]))["ct"]
+        return out
+
+    async def reconcile(self, first: bool = False) -> None:
+        okx = await self.okx_positions()
+        mine = {i: q for i, q in self.s.account.positions.items() if q}
+        for inst in set(okx) | set(mine):
+            a, b = okx.get(inst, 0.0), mine.get(inst, 0.0)
+            ct = self.inst.get(inst, {}).get("ct", 1.0)
+            if abs(a - b) <= ct * 0.5:
+                self.mismatch.pop(inst, None)
+                continue
+            if inst in self.s.closing:  # un cierre en camino: se mira en la siguiente
+                continue
+            self.mismatch[inst] = self.mismatch.get(inst, 0) + (2 if first else 1)
+            if self.mismatch[inst] >= 2:
+                self._stop(f"la posición de {inst} no cuadra: OKX {a:+.6g}, estrategia {b:+.6g}")
+
+    async def heartbeat(self) -> None:
+        await self.rest("POST", "trade/cancel-all-after", body={"timeOut": str(CAA_TIMEOUT)})
+
+    # --- órdenes ---
+    def _queue(self, op: str, args: dict) -> None:
+        self._outbox.append((op, args))
+
+    def market_close(self, inst: str, pos: float, reason: str) -> None:
+        """Cierre a mercado reduceOnly. Se permite aunque esté parado: solo reduce el riesgo."""
+        sp = self.inst.get(inst)
+        if not sp or not pos:
+            return
+        sz = floor_to(abs(pos) / sp["ct"], sp["lot"])
+        if sz < sp["min"]:
+            return
+        self._queue("order", {"instId": inst, "instIdCode": sp["code"], "tdMode": "isolated",
+                              "side": "sell" if pos > 0 else "buy", "ordType": "market", "sz": f"{sz:.10g}",
+                              "reduceOnly": True, "clOrdId": self._cl()})
+        self._count("cierres_mercado")
+
+    def desired(self) -> dict[str, dict[str, MMOrder]]:
+        if self.halted:
+            return {}
+        return {i: dict(o) for i, o in self.s.orders.items() if o}
+
+    async def sync(self) -> None:
+        """Lo que quiere la estrategia frente a lo que hay puesto en OKX: poner, mover o quitar."""
+        want = self.desired()
+        for inst in set(want) | set(self.live):
+            if inst in want:
+                await self.spec(inst)
+            sp = self.inst.get(inst)
+            for side in ("buy", "sell"):
+                o = want.get(inst, {}).get(side)
+                cur = self.live.get(inst, {}).get(side)
+                if cur and cur.get("pending"):
+                    continue  # una operación en camino: se espera a su respuesta
+                if o is None or sp is None:
+                    if cur:
+                        self._queue("cancel-order", {"instId": inst, "instIdCode": cur["code"], "clOrdId": cur["clOrdId"]})
+                        cur["pending"] = "cancel"
+                    continue
+                pos = self.s.account.positions.get(inst, 0.0)
+                reduce = pos != 0
+                px = round_to(o.px, sp["tick"])
+                sz = floor_to(o.qty / sp["ct"], sp["lot"])
+                if sz * sp["ct"] * px > self.max_usd:
+                    sz = floor_to(self.max_usd / px / sp["ct"], sp["lot"])
+                if sz < sp["min"]:
+                    self._count("bajo_minimo")
+                    if cur:
+                        self._queue("cancel-order", {"instId": inst, "instIdCode": cur["code"], "clOrdId": cur["clOrdId"]})
+                        cur["pending"] = "cancel"
+                    continue
+                if cur is None:
+                    cl = self._cl()
+                    self.live.setdefault(inst, {})[side] = {"clOrdId": cl, "px": px, "sz": sz, "reduce": reduce,
+                                                           "code": sp["code"], "pending": "place"}
+                    self.by_cl[cl] = (inst, side)
+                    self._queue("order", {"instId": inst, "instIdCode": sp["code"], "tdMode": "isolated", "side": side,
+                                          "ordType": "post_only", "px": f"{px:.10g}", "sz": f"{sz:.10g}",
+                                          "reduceOnly": reduce, "clOrdId": cl})
+                elif abs(cur["px"] - px) > sp["tick"] * 0.5 or abs(cur["sz"] - sz) > sp["lot"] * 0.5:
+                    if cur["reduce"] != reduce:  # de entrada a cierre: otra orden
+                        self._queue("cancel-order", {"instId": inst, "instIdCode": cur["code"], "clOrdId": cur["clOrdId"]})
+                        cur["pending"] = "cancel"
+                        continue
+                    self._queue("amend-order", {"instId": inst, "instIdCode": cur["code"], "clOrdId": cur["clOrdId"],
+                                                "newPx": f"{px:.10g}", "newSz": f"{sz:.10g}", "cxlOnFail": True})
+                    cur.update(pending="amend", want_px=px, want_sz=sz)
+        await self.flush()
+
+    async def flush(self) -> None:
+        if not self._outbox or self.ws is None:
+            return
+        box, self._outbox = self._outbox, []
+        for op, args in box:
+            self._seq += 1
+            await self.ws.send(json.dumps({"id": f"{op[:2]}{self._seq}", "op": op, "args": [args]}))
+            self._count(op)
+
+    # --- mensajes de OKX ---
+    def on_message(self, m: dict) -> None:
+        if m.get("op") in ("order", "amend-order", "cancel-order"):
+            for row in m.get("data") or []:
+                key = self.by_cl.get(row.get("clOrdId", ""))
+                if not key:
+                    continue
+                cur = self.live.get(key[0], {}).get(key[1])
+                if cur is None:
+                    continue
+                ok = row.get("sCode") == "0"
+                if m["op"] == "order":
+                    if ok:
+                        cur["ordId"], cur["pending"] = row.get("ordId"), None
+                    else:  # rechazada (p. ej. post_only que cruzaría): fuera; la estrategia la volverá a pedir
+                        self._count(f"rechazo.{row.get('sCode')}")
+                        self._drop(key)
+                elif m["op"] == "amend-order":
+                    if ok:
+                        cur["px"], cur["sz"], cur["pending"] = cur.pop("want_px", cur["px"]), cur.pop("want_sz", cur["sz"]), None
+                    else:  # con cxlOnFail, OKX la quita: el «cancelada» llega por el canal de órdenes
+                        self._count(f"rechazo_mover.{row.get('sCode')}")
+                        cur["pending"] = "cancel"
+                elif not ok:  # ya no existe (llenada o quitada): fuera de la lista
+                    self._count(f"rechazo_quitar.{row.get('sCode')}")
+                    self._drop(key)
+            return
+        arg = m.get("arg") or {}
+        if arg.get("channel") == "orders":
+            for d in m.get("data") or []:
+                self.on_order(d)
+
+    def _drop(self, key: tuple[str, str]) -> None:
+        cur = self.live.get(key[0], {}).pop(key[1], None)
+        if cur:
+            self.by_cl.pop(cur["clOrdId"], None)
+        if key[0] in self.live and not self.live[key[0]]:
+            del self.live[key[0]]
+
+    def on_order(self, d: dict) -> None:
+        inst, side = d["instId"], d["side"]
+        fsz = float(d.get("fillSz") or 0)
+        if fsz > 0:
+            sp = self.inst.get(inst) or {"ct": 1.0}
+            px = float(d.get("fillPx") or d.get("px") or 0)
+            fee = -float(d.get("fillFee") or 0)  # OKX: negativo = pagado
+            ts = float(d.get("fillTime") or d.get("uTime") or time.time() * 1000) / 1000
+            self.s.real_fill(inst, side, px, fsz * sp["ct"], fee, d.get("execType") == "T", ts)
+            self._count("llenados")
+        key = self.by_cl.get(d.get("clOrdId", ""))
+        if key is None:
+            return
+        cur = self.live.get(key[0], {}).get(key[1])
+        if cur is not None and d.get("state") in ("filled", "canceled", "mmp_canceled"):
+            self._drop(key)
+        elif cur is not None and fsz > 0:
+            cur["sz"] = max(0.0, cur["sz"] - fsz)
+
+    # --- bucle ---
+    async def run(self) -> None:
+        import websockets
+
+        if self.http is None:
+            self.http = httpx.AsyncClient(transport=httpx.AsyncHTTPTransport(local_address="0.0.0.0"))
+        try:
+            await self.start_checks()
+        except Exception as e:  # noqa: BLE001
+            self._stop(f"no se pudo arrancar: {e}")
+        back = 1.0
+        while True:
+            try:
+                async with websockets.connect(WS[self.mode], ping_interval=20, open_timeout=20,
+                                              family=socket.AF_INET) as ws:
+                    ts = str(int(time.time()))
+                    await ws.send(json.dumps({"op": "login", "args": [{"apiKey": self.key, "passphrase": self.passphrase,
+                                                                       "timestamp": ts, "sign": ws_sign(self.secret, ts)}]}))
+                    r = json.loads(await asyncio.wait_for(ws.recv(), timeout=10))
+                    if r.get("event") != "login" or r.get("code") != "0":
+                        raise RuntimeError(f"login del WebSocket privado: {r.get('msg')}")
+                    await ws.send(json.dumps({"op": "subscribe", "args": [{"channel": "orders", "instType": "FUTURES"}]}))
+                    self.ws, self.ready, back = ws, True, 1.0
+                    await self._loop(ws)
+            except Exception as e:  # noqa: BLE001
+                log.warning("microtransacciones de verdad: WebSocket privado: %s", e)
+            self.ws, self.ready = None, False
+            self.live.clear()  # lo puesto lo quita OKX (cancel-all-after) o se quita al volver
+            self.by_cl.clear()
+            await asyncio.sleep(back)
+            back = min(back * 2, 60.0)
+            try:
+                for o in await self.rest("GET", "trade/orders-pending", {"instType": "FUTURES"}):
+                    await self.rest("POST", "trade/cancel-order", body={"instId": o["instId"], "ordId": o["ordId"]})
+            except Exception as e:  # noqa: BLE001
+                log.warning("cancelar al reconectar: %s", e)
+
+    async def _loop(self, ws) -> None:
+        last_hb = last_rec = 0.0
+        while True:
+            now = time.time()
+            if now - last_hb >= CAA_EVERY:
+                try:
+                    await self.heartbeat()
+                except Exception as e:  # noqa: BLE001
+                    log.warning("cancel-all-after: %s", e)
+                last_hb = now
+            if now - last_rec >= RECONCILE_EVERY:
+                try:
+                    await self.reconcile()
+                except Exception as e:  # noqa: BLE001
+                    log.warning("cuadre con OKX: %s", e)
+                last_rec = now
+            await self.sync()
+            try:
+                raw = await asyncio.wait_for(ws.recv(), timeout=SYNC_EVERY)
+            except asyncio.TimeoutError:
+                continue
+            if raw == "pong":
+                continue
+            self.on_message(json.loads(raw))
+            while True:  # todo lo que haya llegado, antes de volver a comparar
+                try:
+                    raw = await asyncio.wait_for(ws.recv(), timeout=0.001)
+                except asyncio.TimeoutError:
+                    break
+                if raw != "pong":
+                    self.on_message(json.loads(raw))
+
+    def summary(self) -> dict:
+        return {"modo": self.mode, "conectado": self.ready, "parado": self.stopped, "puestas": sum(len(v) for v in self.live.values()),
+                "contadores": dict(self.counts)}

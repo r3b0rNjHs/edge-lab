@@ -80,6 +80,10 @@ avisos de Upbit se cobran en 1-2 minutos y ahí somos los lentos (§56).
 cortos (§102), resultados de empresas (§106), LP que recoloca (§81). El mapa completo, con la puerta que abre cada fracaso,
 está en `docs/investigador/MAPA.md`.
 
+- **30-12: módulo real de micro escrito y apagado** (`edge_lab/mm_real.py`): la gemela `market_maker_v16_xp_real` decide con el
+  mismo código que la v16_xp de papel; solo las órdenes y los llenados son de OKX. Primero en el modo de prueba de OKX Europe
+  (EDGE_MM_REAL_MODE=demo). El dinero real necesita un sí del usuario y la v16_xp aprobada. No lo enciendas tú.
+
 ## 4. Cómo leer la auditoría (y revisarla, en la tanda de la mañana)
 
 Las revisiones van a `research/auditoria_revisada.json` (INSTRUCCIONES.md §2.1). Mira las de días anteriores: los

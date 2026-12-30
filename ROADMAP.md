@@ -235,6 +235,16 @@ deriva nocturna y hora mágica, §96).
 - **v16 gemela en X-Perps en papel, pronto (29-12):** desde España la vía regulada es OKX Europe (X-Perps); la v10_xp perdió −20 % en 8 días, pero era la v10. Hace falta saber cuanto antes si la v16 aguanta en ese libro. **Sí del usuario (29-12): montada como market_maker_v16_xp**, revisión el 30-01.
 - **Módulo de órdenes reales de microtransacciones en OKX Europe:** cuando una versión de micro pase su revisión y la v16_xp (en papel en
   las X-Perps desde el 30-12, revisión el 30-01) confirme que la ventaja existe en ese libro.
+  *30-12, «Pasa al módulo real»: escrito, apagado.* `edge_lab/mm_real.py`: la gemela `market_maker_v16_xp_real` es la misma clase de la
+  v16_xp (mismas decisiones, mismo escáner y mismos datos); solo cambia que sus órdenes se ponen en OKX (post_only, mover con amend y
+  cxlOnFail, quitar; reduceOnly en los cierres; stop y timeout a mercado reduceOnly) y que los llenados y las comisiones son los de OKX
+  (canal `orders` del WebSocket privado). Frenos: `data/PARAR`, cancel-all-after a 30 s renovado cada 10 s, tope por orden, cuadre de
+  posiciones con OKX cada 30 s (para si no cuadra dos veces), al arrancar quita lo que haya y no opera si OKX tiene algo que no conoce;
+  en real, además, solo con la v16_xp aprobada por el director. 9 tests. Se enciende con `EDGE_MM_REAL_MODE=demo|real` (por defecto off).
+  **Pendiente:** (m1) el usuario crea una clave del modo de prueba (OKX → Trading → Demo Trading → Demo Trading API) y la pone en el
+  `.env` del VPS como EDGE_OKX_DEMO_KEY/SECRET/PASSPHRASE, sin pegarla aquí; comprobar si el modo de prueba de OKX Europe tiene X-Perps;
+  (m2) unos días en demo comparando con la v16_xp de papel (mismas entradas, llenados, comisiones, rechazos de post_only); (m3) panel:
+  enseñar la gemela y su `summary()`; (m4) saldo en USDC, no totalEq; (m5) el dinero real solo con un sí del usuario y la v16_xp aprobada.
 - Tope de 30 $ por moneda con 100 € (§66). Ningún corto sin stop puede perder más del 10 % de la cuenta si la moneda se multiplica por 8 en una
   semana: ≤ 1,4 % de la cuenta por corto o margen aislado (`riesgo-corto-x8`, §102). En sucesos con colas grandes, tamaño = min(1, 4 % /
   volatilidad diaria de 30 días) (§72). Stop del 30 % en el funding extremo (§57). Claves sin permiso de retiro.

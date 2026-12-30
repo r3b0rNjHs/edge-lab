@@ -72,6 +72,12 @@ class Settings:
     okx_api_secret: str | None
     okx_api_passphrase: str | None
     okx_exec_allowed: tuple[str, ...]  # monedas de X-Perp autorizadas para órdenes reales
+    mm_real_mode: str = "off"  # off | demo | real: la v16_xp con órdenes de verdad (edge_lab/mm_real.py, 30-12)
+    okx_demo_key: str | None = None  # clave del modo de prueba de OKX Europe (Demo Trading)
+    okx_demo_secret: str | None = None
+    okx_demo_passphrase: str | None = None
+    mm_real_capital: float = 10.0  # capital propio de la gemela de verdad
+    mm_real_max_usd: float = 20.0  # tope por orden
     watch_url: str | None = None  # URL para despertar a la tarea «Vigilante» de Claude Code (docs/autonomia.md §6)
     watch_token: str | None = None  # su token: solo puede lanzar esa tarea
 
@@ -133,6 +139,12 @@ class Settings:
             okx_api_secret=env("EDGE_OKX_API_SECRET") or None,
             okx_api_passphrase=env("EDGE_OKX_API_PASSPHRASE") or None,
             okx_exec_allowed=tuple(x.strip() for x in env("EDGE_OKX_EXEC_ALLOWED", "QQQ,SOXL").split(",") if x.strip()),
+            mm_real_mode=env("EDGE_MM_REAL_MODE", "off").strip().lower(),
+            okx_demo_key=env("EDGE_OKX_DEMO_KEY") or None,
+            okx_demo_secret=env("EDGE_OKX_DEMO_SECRET") or None,
+            okx_demo_passphrase=env("EDGE_OKX_DEMO_PASSPHRASE") or None,
+            mm_real_capital=float(env("EDGE_MM_REAL_CAPITAL", "10")),
+            mm_real_max_usd=float(env("EDGE_MM_REAL_MAX_USD", "20")),
             watch_url=env("EDGE_WATCH_URL") or None,
             watch_token=env("EDGE_WATCH_TOKEN") or None,
         )
