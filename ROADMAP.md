@@ -140,6 +140,8 @@ deriva nocturna y hora mágica, §96).
 
 ### 1b. Ahora, el investigador
 
+- **`datos-indices-minuto` (investigador, 30-12, tarde):** velas de 1 min del S&P 500 y el Nasdaq 100 con muchos años, para ideas dentro del día en índices (en Hyperliquid cuestan ~1 pb de spread o menos).
+  Primero, comprobar en Dukascopy que existen y desde cuándo; después, un subcomando para `research/recolectar.py` en un PR aparte, para el usuario.
 - ~~**`funding-acciones-misma` (investigador, §173, 29-12):** la misma acción en Hyperliquid y en las X-Perps de OKX Europe (o Kraken).~~ *Hecho el 30-12 (§179):* con OKX Europe pierde; con Kraken queda en positivo pero no pasa.
 - **`funding-acciones-kraken-nuevas` (investigador, §179, 30-12), julio de 2027:** repetir la pareja Hyperliquid-Kraken solo con semanas desde el 05-01-2027. Regla fijada; no mirar antes.
 - **Latencia con OKX en un momento movido (Claude, §177, 30-12, investigador):** repetir `research/okx_latencia.py`, que se midió con 10 órdenes por tipo.
@@ -151,6 +153,7 @@ deriva nocturna y hora mágica, §96).
 
 ### 2. Esperando datos (sin fecha fija)
 
+- **`mm-v16-spread-16` (Claude, ~27-01, §185):** la v16 con spread mínimo de 16 pb, una sola vez, con el historial del 26-12 al 25-01. Regla fijada.
 - **`funding-soxl-soxs` (investigador, §154, 28-12):** SOXL y SOXS a la vez, cobrando funding; ≥ 60 sesiones desde el 29-12 (finales de marzo de 2027). Regla fijada.
 - **`dinero-nuevo-dos-puertas` (investigador, §153, 28-12):** largo en BTC solo con las dos señales altas; semanas desde el 04-01-2027, repetir en 01-2028.
 - **`mm-liq-previa` (Claude, ~27-01):** no entrar si acaban de liquidar a otros del mismo lado (5 min). Pista en la exploración (6,8 % de
@@ -227,7 +230,7 @@ deriva nocturna y hora mágica, §96).
 - **15-03, Corea:** repetir §64 con las altas grabadas hacia delante (≥ 30 casos); si el vigilante ve «EUFORIA COREANA» en una moneda de las
   micro, repetir `mm-filtro-corea` (§74).
 - **06-2027:** repetir HLP (§118, `research/fondos_hl.py`).
-- **12-2027, repetir con la misma regla:** `noche-persistente-volatiles` (§174), `reequilibrio-vuelta` (§127), interés abierto (§100), `cola-a-favor` (§105), monedas nuevas (§83),
+- **12-2027, repetir con la misma regla:** `noche-persistente-volatiles` (§174), `hueco-noche-devuelve` y `perdedoras-de-la-semana` (§185), `reequilibrio-vuelta` (§127), interés abierto (§100), `cola-a-favor` (§105), monedas nuevas (§83),
   posición de minoristas B (§87), cestas (§102), BtcTurk (§76), `tendencia-en-calma` (§52) y `etf-apalancados-noche` (§138).
 
 ### 4. Reglas de riesgo para el dinero real (deciden cuando toque)
