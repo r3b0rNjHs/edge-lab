@@ -27,6 +27,7 @@ def setup(tmp_path):
     b = OkxMMBridge(s, "demo", "k", "s", "p", tmp_path)
     b.inst[X] = {"id": X, "ct": 1.0, "lot": 1.0, "min": 1.0, "tick": 0.0001, "code": 42}
     b.back[X] = X
+    b.lever_ok.add(X)
     b.ws = FakeWS()
     return ledger, market, s, b
 
@@ -164,7 +165,13 @@ class FakeHttp:
 def test_demo_translates_to_its_own_xperp(tmp_path):
     _, _, s, b = setup(tmp_path)
     demo_id = "NOT-USD_UM_XPERP-311010"
-    b.inst.clear(), b.back.clear()
+    b.inst.clear(), b.back.clear(), b.lever_ok.clear()
+
+    async def rest(method, path, params=None, body=None):
+        b.rest_calls.append((path, body))
+        return [{}]
+    b.rest_calls = []
+    b.rest = rest
     b.http = FakeHttp([{"instId": "NOT-USD_UM-270129", "ctVal": "1", "lotSz": "1", "minSz": "1", "tickSz": "0.0001", "instIdCode": "5"},
                        {"instId": demo_id, "ctVal": "1", "lotSz": "1", "minSz": "1", "tickSz": "0.0001", "instIdCode": "77"},
                        {"instId": "BTC-USD_UM_XPERP-310328", "ctVal": "0.0001", "lotSz": "1", "minSz": "1", "tickSz": "0.1"}])
@@ -172,6 +179,7 @@ def test_demo_translates_to_its_own_xperp(tmp_path):
     asyncio.run(b.sync())
     (_, a), = ops(b)
     assert a["instId"] == demo_id and a["instIdCode"] == 77
+    assert b.rest_calls == [("account/set-leverage", {"instId": demo_id, "lever": "1", "mgnMode": "isolated"})]
     assert b.http.calls[0][1] == {"x-simulated-trading": "1"}
     # el llenado llega con el id del modo de prueba y se apunta en la moneda de la estrategia
     b.on_order({"instId": demo_id, "side": "buy", "fillSz": "10", "fillPx": "0.03", "fillFee": "-0.00006", "execType": "M",
@@ -198,3 +206,15 @@ def test_capital_change_before_any_trade(tmp_path):
     ledger, market, s, _ = setup(tmp_path)  # creada con 10 $
     s2 = MarketMakerV16XPerpReal(ledger, market, SpreadScanner(ledger), 100.0, 0.0002, 0.0005)
     assert s2.account.start_capital == 100.0 and s2.account.cash == 100.0
+
+
+def test_no_order_without_leverage_1(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    b.lever_ok.clear()
+
+    async def rest(method, path, params=None, body=None):
+        raise RuntimeError("OKX account/set-leverage: no")
+    b.rest = rest
+    s.orders[X] = {"buy": MMOrder("buy", 0.0300, 10.0, T0, 0.0)}
+    asyncio.run(b.sync())
+    assert ops(b) == [] and b.counts.get("sin_apalancamiento_1x") == 1

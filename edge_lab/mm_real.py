@@ -20,6 +20,7 @@ Frenos, además de los de la estrategia (freno del −20 %, pausas del vigilante
 - «cancelar todo si me caigo» de OKX (cancel-all-after a 30 s, renovado cada 10 s, por etiqueta): si el bot se cuelga, OKX quita sus
   órdenes (solo las que llevan su etiqueta);
 - tope por orden (EDGE_MM_REAL_MAX_USD) y capital propio (EDGE_MM_REAL_CAPITAL);
+- apalancamiento 1x con margen aislado en cada moneda antes de su primera orden (la liquidación, lejos del stop del 40 %);
 - cuadre con OKX cada 30 s: si la posición de OKX y la de la estrategia no coinciden dos veces seguidas, se para y avisa;
 - al arrancar, quita todas las órdenes que hubiera; si OKX tiene una posición que la estrategia no conoce, no opera y avisa.
 """
@@ -178,6 +179,7 @@ class OkxMMBridge:
         self.mismatch: dict[str, int] = {}
         self.counts: dict[str, int] = {}
         self._seq = 0
+        self.lever_ok: set[str] = set()  # monedas ya puestas a 1x
         self.prefix = "mm"  # clOrdId de nuestras órdenes: al arrancar o reconectar solo se quitan las nuestras
         self._outbox: list[tuple[str, dict]] = []
         self.last_error: tuple[float, str] | None = None
@@ -289,6 +291,20 @@ class OkxMMBridge:
             if self.mismatch[inst] >= 2:
                 self._stop(f"la posición de {inst} no cuadra: OKX {a:+.6g}, estrategia {b:+.6g}")
 
+    async def ensure_lever_1(self, inst: str, sp: dict) -> bool:
+        """Apalancamiento 1x antes de la primera orden de cada moneda (30-12: la cuenta venía a 3x; con margen aislado a 3x OKX
+        liquida con un −33 %, antes que el stop del 40 %). Si no se puede poner, no se pone la orden."""
+        if inst in self.lever_ok:
+            return True
+        try:
+            await self.rest("POST", "account/set-leverage", body={"instId": sp["id"], "lever": "1", "mgnMode": "isolated"})
+            self.lever_ok.add(inst)
+            return True
+        except Exception as e:  # noqa: BLE001
+            self._count("sin_apalancamiento_1x")
+            self.last_error = (time.time(), f"apalancamiento 1x en {sp['id']}: {e}"[:200])
+            return False
+
     async def heartbeat(self) -> None:
         # por etiqueta (documentación de OKX): solo quita las órdenes con nuestra etiqueta, no las de un ensayo ni las puestas a mano
         await self.rest("POST", "trade/cancel-all-after", body={"timeOut": str(CAA_TIMEOUT), "tag": self.prefix})
@@ -345,6 +361,8 @@ class OkxMMBridge:
                         cur["pending"] = "cancel"
                     continue
                 if cur is None:
+                    if not await self.ensure_lever_1(inst, sp):
+                        continue
                     cl = self._cl()
                     self.live.setdefault(inst, {})[side] = {"clOrdId": cl, "px": px, "sz": sz, "reduce": reduce,
                                                            "code": sp["code"], "id": sp["id"], "pending": "place"}

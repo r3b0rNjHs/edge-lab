@@ -81,7 +81,7 @@ async def main(coin: str) -> None:
         r = await b.rest("POST", "trade/cancel-all-after", body={"timeOut": "10", "tag": TAG})
         armed = time.time()
         paso("poner el «cancelar todo si me caigo» a 10 s con la etiqueta del ensayo", bool(r and r[0].get("triggerTime")),
-             f"salta a las {time.strftime('%H:%M:%S', time.gmtime(int(r[0]['triggerTime'])))} UTC" if r else "")
+             f"salta a las {time.strftime('%H:%M:%S', time.gmtime(int(r[0]['triggerTime']) / 1000))} UTC" if r else "")
         cl = b._cl()
         await b.rest("POST", "trade/order", body={"instId": sp["id"], "tdMode": "isolated", "side": "buy", "ordType": "post_only",
                                                   "px": f"{px:.10g}", "sz": f"{max(sp['min'], 1):.10g}", "clOrdId": cl, "tag": TAG})

@@ -5785,6 +5785,14 @@ Las que elige la v16 (LIT, PIEVERSE, VVV el 30-12) no están: la de prueba casi 
 - Stop: cierre a mercado, solo para reducir, en 404 ms; viaje apuntado con las comisiones reales (0,000328 $ = 0,02 % + 0,05 %).
 - Cuadre final: OKX y la estrategia a cero, nada puesto.
 
-**Lo que no prueba:** la ganancia (otro libro y una sola operación), llenados parciales, reconexión del WebSocket ni el «cancelar todo si me
-caigo» (cancel-all-after) en una caída real. **Siguiente:** ver la de prueba unos días por si opera alguna moneda; el dinero real solo con un sí
+**Lo que no prueba:** la ganancia (otro libro y una sola operación) ni los llenados parciales.
+
+**Cortes de conexión (`research/okx_ensayo_corte.py`, VPS, 30-12 13:22): 7 de 7 bien.** (A) «Cancelar todo si me caigo» a 10 s con la
+etiqueta del ensayo, sin renovarlo: OKX quita la orden sola a los 11,0 s (cancelSource 20). (B) Corte del WebSocket con una orden puesta:
+el bucle del bot reconecta en 3,6 s, quita la vieja y vuelve a poner la que quiere la estrategia: una sola puesta. (C) Nada puesto al final.
+El cancel-all-after pasa a ser por etiqueta (documentación de OKX): solo quita las órdenes del bot.
+
+**Visto por el usuario en la web de OKX: las órdenes salían «Aislado 3x»** (la cuenta venía a 3x). Mismo tamaño y misma pérdida, pero
+con margen aislado a 3x OKX liquida con un −33 %, antes que el stop del 40 %. Arreglado: 1x en cada moneda antes de su primera orden, y
+sin 1x no se pone la orden (test). **Siguiente:** ver la de prueba unos días por si opera alguna moneda; el dinero real solo con un sí
 del usuario y la v16 en X-Perps aprobada (su revisión es el 30-01).
