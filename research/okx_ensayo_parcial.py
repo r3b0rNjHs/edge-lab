@@ -2,7 +2,7 @@
 
 Usa EL MISMO código que mandará las órdenes de verdad (`edge_lab/mm_real.py`) en DOGE (o la moneda que se diga):
 
-1. una compra «solo maker» grande (≈ 30 $) al mejor precio de compra; espera hasta 5 min a que OKX la llene EN PARTE;
+1. una compra «solo maker» grande (≈ 250 $ de juguete: con 30 $ se llenó entera de golpe) al mejor precio de compra; espera hasta 5 min a que OKX la llene EN PARTE;
 2. con la orden a medias, la mueve un tick: OKX pide en «newSz» el tamaño TOTAL (lo llenado más lo que queda); se comprueba que el
    tamaño total no cambia, que lo llenado sigue ahí y que la orden sigue viva;
 3. la estrategia pasa a cerrar: quita lo que queda de la entrada (lo que se llene mientras tanto se suma) y su posición cuadra con la de OKX;
@@ -54,7 +54,7 @@ async def main(coin: str) -> None:
     strat = MarketMakerV16XPerpReal(ledger, market, SpreadScanner(ledger), 100.0, 0.0002, 0.0005)
     http = httpx.AsyncClient(transport=httpx.AsyncHTTPTransport(local_address="0.0.0.0"))
     b = OkxMMBridge(strat, "demo", s.okx_demo_key, s.okx_demo_secret, s.okx_demo_passphrase, data / "ensayo_sin_parar",
-                    max_usd=35.0, http=http)
+                    max_usd=300.0, http=http)  # dinero de juguete: una orden grande se llena a medias más a menudo
     b.prefix = "enp"
     inst = f"{coin}-USD_UM_XPERP"
     sp = await b.spec(inst)
@@ -114,7 +114,7 @@ async def main(coin: str) -> None:
         try:
             # 1) entrada grande al mejor precio de compra
             bid, ask = await book()
-            n = max(sp["min"], int(30.0 / (bid * sp["ct"]) / sp["lot"]) * sp["lot"])
+            n = max(sp["min"], int(250.0 / (bid * sp["ct"]) / sp["lot"]) * sp["lot"])
             qty = n * sp["ct"]
             strat.orders[inst] = {"buy": MMOrder("buy", bid, qty, time.time(), 0.0)}
             await b.sync()
