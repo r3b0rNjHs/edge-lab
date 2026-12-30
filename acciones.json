@@ -1389,6 +1389,13 @@
       "moneda": "HL:INIT",
       "horas": 24,
       "motivo": "INIT vuelve a caer en Hyperliquid (de 0,197 a 0,175, un -11 %, en 4 horas) y la pausa anterior (a158) acaba de vencer. Es la moneda que más le resta a esta estrategia (-13,85 € en 7 días) y sigue «en vigilancia» en Upbit y con «precaución» en Bithumb: 24 h más sin abrir en ella. No se pausa en la v16 de Hyperliquid porque allí INIT gana 6,69 €."
+    },
+    {
+      "id": "a163",
+      "ts": "2026-12-30T04:08:10Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v13_hl",
+      "motivo": "INIT, medida de Corea del 13-14/01 y revisión del 23-01 (sigue a a159 y a162): otro stop de la v13 de Hyperliquid, -10,2 % (2,21 $) el 30-12 a las 04:06 UTC. Nuevo: la pausa a158 venció hacia la 01:43 y, por el precio, la compra perdedora se abrió hacia las 02:02-02:05, unos 20 minutos después; la pausa a162 llegó con ella ya abierta y no cierra lo que hay. Esta vez no fue un golpe sino una bajada lenta de dos horas (de 0,193 a 0,173): comprobar en el registro la hora de entrada. Medir, con la regla fijada antes de mirar y contando lo que se dejaría de ganar, si compensa no operar una moneda mientras siga «en vigilancia» en Upbit en vez de encadenar pausas de 24 h. En la v16 de Hyperliquid, contar también lo que tenga abierto en INIT: los 6,69 € que gana son solo lo cerrado. Es una sola moneda, no una prueba."
     }
   ]
 }
