@@ -147,6 +147,7 @@ DATA: list[tuple[str, str]] = [
     ("2026-12-26 00:00", "grabadora: libro en 5 niveles de las monedas del escáner de OKX y X-Perps (tabla book5_1s: suma de tamaños de los 5 primeros niveles de cada lado, cada segundo; canal books5) para el desequilibrio en 5 niveles, la única señal del filtro de golpes (§104); empieza al desplegar"),
     ("2026-12-27 14:00", "grabadora: el perpetuo global (USDT-SWAP) de cada X-Perp que mira la v10_xp, cada segundo en bbo_1s, para comparar el precio de OKX Europe con el global (mm-precio-separado, §142); empieza al desplegar"),
     ("2026-12-27 18:00", "grabadora Binance-OKX al cuarto de segundo (edge_lab/leadlag.py, data/leadlag/AAAA-MM-DD.csv.gz): estaba escrita desde el 22-12 pero nunca se había conectado; ahora graba las monedas fijas y además las del escáner de las micro que tienen perpetuo en Binance (mm-ms-adelanto, §145); empieza al desplegar"),
+    ("2026-12-30 19:00", "grabadora: mejor precio (bbo_1s) y libro de 5 niveles (book5_1s) también de las X-Perps y del contado de OKX Europe que miran las micro de allí (antes solo se grababan los de OKX global), para medir la profundidad de las X-Perps (§186); empieza al desplegar"),
 ]
 
 

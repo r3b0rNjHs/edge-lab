@@ -101,6 +101,7 @@ class App:
             self.market, settings.data_dir / "market", settings.live_instruments + external, settings.retention_days,
             extra=self.dynamic_instruments,
         )
+        self.recorder.extra_states.append((self.xp_market, self.eea_wanted))  # X-Perps: mejor precio y 5 niveles (§186)
         from .brain.engine import BrainEngine
         from .brain.memory import Memory
 

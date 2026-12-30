@@ -317,7 +317,8 @@ deriva nocturna y hora mágica, §96).
   *30-12 (Claude, §186):* en OKX global, con 5 niveles: el lote de 30 $ cabe casi siempre (falta en el 0,1 % de los segundos, mediana entre
   monedas); 100 $ falta en el 0,7 %; 300 $, en el 6,8 %; 1.000 $, en el 61 %. En los segundos agitados el libro cae mucho (HOME 63 $, GPRO 32 $).
   **Escalar las micro pide repartir en más monedas o limitar el lote a una parte del libro.** Pendiente: lo mismo en las X-Perps (grabar 5
-  niveles de las X-Perps de la v16) y fijar la regla del lote antes de subir de 35 $.
+  niveles de las X-Perps de la v16) y fijar la regla del lote antes de subir de 35 $. *Hecho lo primero (Claude, 30-12):* la grabadora graba ya el mejor
+  precio y los 5 niveles de las X-Perps y del contado de OKX Europe (estaban suscritos pero no se guardaban). Con ~2 semanas, repetir §186.
 
 ### 5. Algún día (sin fecha ni dato)
 

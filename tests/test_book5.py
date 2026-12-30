@@ -31,3 +31,18 @@ def test_recorder_writes_book5(tmp_path):
     day = next(tmp_path.glob("*.sqlite"))
     rows = sqlite3.connect(day).execute("SELECT inst, bid5_sz, ask5_sz FROM book5_1s").fetchall()
     assert rows == [("X-USDT-SWAP", 7.0, 9.0)]
+
+
+def test_recorder_writes_other_markets_too(tmp_path):
+    st, xp = MarketState(), MarketState()
+    now = time.time()
+    X = "LIT-USD_UM_XPERP-310704"
+    xp.on_quote(Quote(X, 2.0, 2.1, 3.0, 4.0, now))
+    xp.depth5[X] = (30.0, 40.0, now)
+    rec = MarketRecorder(st, tmp_path, ())
+    rec.extra_states.append((xp, lambda: {X}))
+    rec.sample_quotes(now)
+    rec.flush(now)
+    c = sqlite3.connect(next(tmp_path.glob("*.sqlite")))
+    assert c.execute("SELECT inst, bid5_sz, ask5_sz FROM book5_1s").fetchall() == [(X, 30.0, 40.0)]
+    assert c.execute("SELECT inst, bid, ask FROM bbo_1s").fetchall() == [(X, 2.0, 2.1)]

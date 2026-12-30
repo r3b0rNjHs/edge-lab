@@ -84,6 +84,9 @@ class MarketRecorder:
         self.rows_last_minute: list[tuple[float, int]] = []
         # quien quiera las filas en cuanto se forman (el cerebro): listener(tabla, filas)
         self.listeners: list[Callable[[str, list[tuple]], None]] = []
+        # otros mercados con su propio estado (30-12: las X-Perps de OKX Europe): (estado, qué instrumentos); se graba su mejor
+        # precio y su libro de 5 niveles, como los de OKX (§186: hace falta la profundidad de las X-Perps antes de subir el lote)
+        self.extra_states: list[tuple[MarketState, Callable[[], set[str]]]] = []
         state.subscribe_trades(self.on_trade)
         state.subscribe_liquidations(self.on_liquidation)
         state.subscribe_funding(self.on_funding)
@@ -112,10 +115,17 @@ class MarketRecorder:
         """Llamar una vez por segundo: guarda la foto del mejor precio de cada instrumento."""
         now = now or time.time()
         rows: list[tuple] = []
+        seen: set[str] = set()
         for inst in (*self.instruments, *sorted(set(self.extra()) - set(self.instruments))):
             q = self.state.quote(inst, max_age=5, now=now)
             if q:
                 rows.append((int(now), inst, q.bid, q.ask, q.bid_sz, q.ask_sz))
+                seen.add(inst)
+        for st, want in self.extra_states:
+            for inst in sorted(set(want()) - seen):
+                q = st.quote(inst, max_age=5, now=now)
+                if q:
+                    rows.append((int(now), inst, q.bid, q.ask, q.bid_sz, q.ask_sz))
         self._pending["bbo_1s"].extend(rows)
         self._emit("bbo_1s", rows)
         d5 = []
@@ -123,6 +133,12 @@ class MarketRecorder:
             v = self.state.depth5.get(inst)
             if v and now - v[2] <= 5:
                 d5.append((int(now), inst, v[0], v[1]))
+        got = {r[1] for r in d5}
+        for st, want in self.extra_states:
+            for inst in sorted(set(want()) - got):
+                v = st.depth5.get(inst)
+                if v and now - v[2] <= 5:
+                    d5.append((int(now), inst, v[0], v[1]))
         if d5:
             self._pending["book5_1s"].extend(d5)
             self._emit("book5_1s", d5)
