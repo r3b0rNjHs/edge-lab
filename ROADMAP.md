@@ -246,7 +246,10 @@ deriva nocturna y hora mágica, §96).
   de 55 de las 275 monedas, con otro vencimiento y otro código (la gemela las traduce por moneda) y **su propio libro** (precio parecido,
   otro spread y otro volumen): sirve para probar la mecánica, no la ganancia;
   (m2) unos días en demo comparando con la v16_xp de papel (mismas entradas, llenados, comisiones, rechazos de post_only); (m3) panel:
-  enseñar la gemela y su `summary()`; (m4) saldo en USDC, no totalEq; (m5) el dinero real solo con un sí del usuario y la v16_xp aprobada.
+  enseñar la gemela y su `summary()`; (m4) saldo en USDC, no totalEq; (m5) el dinero real solo con un sí del usuario y la v16_xp aprobada. *30-12, 12:15:* encendida en el VPS en el modo de prueba
+  (clave de prueba en el .env). Nombres en el panel (petición del usuario): «Microtransacciones v16 en X-Perps» (papel) y
+  «Microtransacciones v16 en X-Perps (prueba)». **Decisión del usuario: la de prueba, del mismo tamaño que la de papel** (100 $, hasta 30 $
+  por moneda; tope por orden 35 $).
 - Tope de 30 $ por moneda con 100 € (§66). Ningún corto sin stop puede perder más del 10 % de la cuenta si la moneda se multiplica por 8 en una
   semana: ≤ 1,4 % de la cuenta por corto o margen aislado (`riesgo-corto-x8`, §102). En sucesos con colas grandes, tamaño = min(1, 4 % /
   volatilidad diaria de 30 días) (§72). Stop del 30 % en el funding extremo (§57). Claves sin permiso de retiro.

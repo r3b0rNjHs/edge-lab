@@ -156,7 +156,7 @@ class App:
                  (settings.okx_api_key, settings.okx_api_secret, settings.okx_api_passphrase) if mm_mode == "real" else None)
         if creds and all(creds):
             from .mm_real import MarketMakerV16XPerpReal, OkxMMBridge
-            self.mm16xp_real = MarketMakerV16XPerpReal(self.ledger, self.xp_market, self.xp_scanner, settings.mm_real_capital,
+            self.mm16xp_real = MarketMakerV16XPerpReal(self.ledger, self.xp_market, self.xp_scanner, settings.mm_real_capital or settings.paper_capital,
                                                        XP_MAKER, XP_TAKER, notify=self.notifier)
             self.mm_bridge = OkxMMBridge(
                 self.mm16xp_real, mm_mode, *creds, settings.data_dir, max_usd=settings.mm_real_max_usd, notify=self.notifier,

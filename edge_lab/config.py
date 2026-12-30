@@ -76,8 +76,8 @@ class Settings:
     okx_demo_key: str | None = None  # clave del modo de prueba de OKX Europe (Demo Trading)
     okx_demo_secret: str | None = None
     okx_demo_passphrase: str | None = None
-    mm_real_capital: float = 10.0  # capital propio de la gemela de verdad
-    mm_real_max_usd: float = 20.0  # tope por orden
+    mm_real_capital: float | None = None  # capital de la v16 en X-Perps (prueba); sin poner, el mismo que el papel (decisión del usuario, 30-12)
+    mm_real_max_usd: float = 35.0  # tope por orden: el papel llega a 30 $ por moneda (1/3 de 90 $); 35 deja margen al redondeo
     watch_url: str | None = None  # URL para despertar a la tarea «Vigilante» de Claude Code (docs/autonomia.md §6)
     watch_token: str | None = None  # su token: solo puede lanzar esa tarea
 
@@ -143,8 +143,8 @@ class Settings:
             okx_demo_key=env("EDGE_OKX_DEMO_KEY") or None,
             okx_demo_secret=env("EDGE_OKX_DEMO_SECRET") or None,
             okx_demo_passphrase=env("EDGE_OKX_DEMO_PASSPHRASE") or None,
-            mm_real_capital=float(env("EDGE_MM_REAL_CAPITAL", "10")),
-            mm_real_max_usd=float(env("EDGE_MM_REAL_MAX_USD", "20")),
+            mm_real_capital=float(env("EDGE_MM_REAL_CAPITAL")) if env("EDGE_MM_REAL_CAPITAL") else None,
+            mm_real_max_usd=float(env("EDGE_MM_REAL_MAX_USD", "35")),
             watch_url=env("EDGE_WATCH_URL") or None,
             watch_token=env("EDGE_WATCH_TOKEN") or None,
         )

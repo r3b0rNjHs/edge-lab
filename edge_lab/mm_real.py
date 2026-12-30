@@ -63,6 +63,14 @@ class MarketMakerV16XPerpReal(MarketMakerV16XPerp):
 
     def __init__(self, *a, **kw):
         super().__init__(*a, **kw)
+        cap = a[3] if len(a) > 3 else kw.get("capital")
+        acc = self.account
+        if (cap and abs(acc.start_capital - cap) > 1e-9 and not any(acc.positions.values())
+                and not self.ledger.round_trips(self.name)):
+            # sin ninguna operación todavía: empieza con el capital nuevo (30-12: de 10 $ al mismo que el papel)
+            acc.cash = acc.start_capital = float(cap)
+            with self.ledger.conn:
+                self.ledger.conn.execute("UPDATE accounts SET cash=?, start_capital=? WHERE strategy=?", (acc.cash, acc.cash, self.name))
         self.bridge: OkxMMBridge | None = None
         self.closing: dict[str, tuple[float, str]] = {}  # moneda → (cuándo se mandó el cierre a mercado, motivo)
 

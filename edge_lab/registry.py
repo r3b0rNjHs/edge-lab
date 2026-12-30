@@ -72,7 +72,7 @@ CREATED: dict[str, tuple[str, str]] = {
     "market_maker_v18": ("2026-12-28 01:00", "la v16 con la puerta de desplomes (modelo de §149 entrenado con los cinco tramos, variables en brain/features.py): no pone la compra si ve venir una caída ≥ 5 % en el próximo minuto, ni la venta si ve venir una subida; empate a favor de la fiabilidad en el simulador, a papel por decisión del usuario; empieza al desplegar"),
     "market_maker_v17": ("2026-12-27 22:00", "la v16 con lote doble cuando Binance ya se ha ido ≥ 10 pb en contra en 10 s (mm-gap-lote-doble, RESULTS §148: empate en el simulador; a papel por decisión del usuario, «los empates a papel»); empieza al desplegar"),
     "market_maker_v16": ("2026-12-27 00:00", "la v15 aparcando el golpe hasta 7 días con stop al 40 % (idea mm-aparcar, RESULTS §135; decisión del usuario)"),
-    "market_maker_v16_xp_real": ("2026-12-30 14:00", "la v16_xp con órdenes de verdad en OKX Europe (edge_lab/mm_real.py): modo de prueba (demo) primero; apagada salvo EDGE_MM_REAL_MODE"),
+    "market_maker_v16_xp_real": ("2026-12-30 14:00", "la v16_xp con órdenes de verdad en OKX Europe (edge_lab/mm_real.py): modo de prueba (demo) desde el 30-12 12:15; del mismo tamaño que la de papel (100 $) desde el despliegue siguiente (decisión del usuario)"),
     "market_maker_v16_xp": ("2026-12-29 23:30", "la v16 en las X-Perps de OKX Europe, 0,02/0,05 %, escáner ≥ 0,5 M$/día (idea mm-v16-xperps, decisión del usuario)"),
     "market_maker_v16_hl": ("2026-12-28 16:00", "la v16 en los perpetuos de Hyperliquid, 0,015/0,045 % (idea mm-v16-hl, decisión del usuario)"),
     "market_maker_v13_hl": ("2026-12-24 13:00", "la v13 en los perpetuos de Hyperliquid, 0,015/0,045 % (ideas mm-hyperliquid, mm-v13-papel)"),

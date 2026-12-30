@@ -190,3 +190,9 @@ def test_summary_shows_bridge(tmp_path):
     _, _, s, b = setup(tmp_path)
     out = s.summary(T0)
     assert out["okx"]["modo"] == "demo" and out["okx"]["puestas"] == 0
+
+
+def test_capital_change_before_any_trade(tmp_path):
+    ledger, market, s, _ = setup(tmp_path)  # creada con 10 $
+    s2 = MarketMakerV16XPerpReal(ledger, market, SpreadScanner(ledger), 100.0, 0.0002, 0.0005)
+    assert s2.account.start_capital == 100.0 and s2.account.cash == 100.0
