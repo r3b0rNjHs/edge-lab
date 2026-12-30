@@ -1,6 +1,12 @@
 {
  "trabajos": [
   {
+   "id": "rpi-grabar-3",
+   "orden": "python research/rpi_grabar.py {OUT} 120",
+   "horas": 121,
+   "cpu": 50
+  },
+  {
    "id": "rpi-grabar-2",
    "orden": "python research/rpi_grabar.py {OUT} 120",
    "horas": 121,
@@ -72,6 +78,7 @@
  "parar": [
   "montar-sep",
   "montar-jj-b",
-  "rpi-grabar-1"
+  "rpi-grabar-1",
+  "rpi-grabar-2"
  ]
 }
