@@ -2810,6 +2810,18 @@
    "donde": "research/mm_dinamica/fase_b.py (MM_TODAS), research/ (script por escribir)",
    "origen": "petición del usuario (30-12: replantear el cerebro; «Empieza por el escáner»)",
    "siguiente": "Cuatro preguntas: (1) sirve para el peligro con variables en vivo (06-01, vivo_v16); (2) los datos del modo «todas» quedan como base; (3) con más capital no cambia: es un problema de selección adversa; (4) reabrir con Binance por delante y liquidaciones en vivo. Vía nueva: el mismo filtro en más mercados."
+  },
+  {
+   "id": "mm-mas-mercados",
+   "fecha": "2026-12-30",
+   "familia": "microtransacciones",
+   "idea": "Llevar la v16 a otros exchanges legales en España con spreads anchos (Kraken como candidato), porque el dinero de las micro está en los spreads de ≥ 12 pb (§182)",
+   "regla": "48 h de research/mercados_spread.py. Un exchange es candidato si de media pasan el filtro de la v16 (≥ 12 pb y ≥ 5 M$) ≥ 0,3 monedas por minuto (lo de OKX global). Candidato → grabarlo y gemela de la v16 en papel; se compara con la v16 en 30 días.",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/mercados_spread.py; RESULTS §183",
+   "origen": "petición del usuario (30-12: «Busca más mercados»)",
+   "siguiente": "resumen de las 48 h (~01-01 en el contenedor; el VPS cuando se libere un hueco)"
   }
  ]
 }

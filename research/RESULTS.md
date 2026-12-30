@@ -5729,3 +5729,40 @@ dic 4-6: 471 · +1.27 · 1 | 6-8: 419 · +1.45 · 1 | 8-10: 313 · +3.61 · 0 | 
 
 **Revelación:** el dinero de las microtransacciones está en los spreads anchos, y no hay más que exprimir por debajo con lo que se ve en el libro.
 Para ganar más, hacen falta más spreads anchos (más mercados) o información de fuera del libro (Binance, liquidaciones).
+
+## 183. ¿Dónde más hay spreads anchos? (30-12-2026, petición del usuario: «Busca más mercados») — en marcha
+
+**Por qué:** la §182 dice que el dinero de las micro está en los spreads de ≥ 12 pb, y que en OKX global casi nunca hay alguna
+moneda que pase el filtro (0,31 por pasada, §168). Para ganar más hacen falta más sitios con spreads anchos.
+
+**Primero, lo legal** (búsqueda del 30-12; fuentes secundarias, a confirmar en los registros de la CNMV y ESMA antes de abrir cuenta):
+- Desde el 1-07-2026, en España solo pueden operar con clientes los exchanges autorizados por MiCA. Los perpetuos necesitan además una licencia
+  MiFID, y España los trata como CFD (apalancamiento máximo 2:1 para minoristas; la v16 va a 1×).
+- Con perpetuos para España: **OKX Europe** (X-Perps, ya en papel), **Kraken** (Payward Europe, Chipre, MiFID), Coinbase, Bitstamp,
+  Backpack EU y Nexo. Hyperliquid es descentralizado (ya en papel).
+- Bitget, MEXC, HTX y BingX: sin licencia o con avisos de la CNMV. Binance no da de alta a clientes españoles. **No se usan** (regla: no sortear
+  bloqueos). Binance y Bybit solo se miden como referencia y como dato.
+- **Kraken, comisiones de derivados en el EEE:** maker 0,02 % y taker 0,05 % (a partir de 2,5 M$ en 30 días: 0,015/0,045 %). Igual que OKX.
+
+**Foto de un minuto (30-12, 11:20 UTC):**
+```
+2026-12-30 11:20 UTC
+OKX global (referencia): 557 perpetuos · vol ≥ 5 M$ 98 · de esos con spread ≥ 12 pb 1 · vol ≥ 1 M$ y ≥ 12 pb 21 · maker 0,02 %
+     [('COAI-USDT-SWAP', 27.4, 1.7), ('BAND-USDT-SWAP', 22.1, 1.1), ('AXIS-USDT-SWAP', 22.1, 4.3), ('KGEN-USDT-SWAP', 21.5, 2.0), ('THETA-USDT-SWAP', 19.1, 1.1), ('AIXBT-USDT-SWAP', 18.7, 1.9), ('SHELL-USDT-SWAP', 17.8, 1.1), ('METIS-USDT-SWAP', 16.8, 1.7)]
+OKX Europe X-Perps: 278 perpetuos · vol ≥ 5 M$ 13 · de esos con spread ≥ 12 pb 2 · vol ≥ 1 M$ y ≥ 12 pb 7 · maker 0,02 %
+     [('VVV-USD_UM_XPERP-310704', 32.6, 1.0), ('PIEVERSE-USD_UM_XPERP-310822', 23.7, 2.2), ('DRAM-USD_UM_XPERP-310627', 20.7, 1.5), ('LIT-USD_UM_XPERP-310704', 19.8, 2.8), ('BTW-USD_UM_XPERP-311024', 15.5, 8.4), ('ONDO-USD_UM_XPERP-310620', 13.7, 1.4), ('TAO-USD_UM_XPERP-310523', 12.7, 9.6)]
+Kraken (UE): 188 perpetuos · vol ≥ 5 M$ 12 · de esos con spread ≥ 12 pb 2 · vol ≥ 1 M$ y ≥ 12 pb 3 · maker 0,02 %
+     [('PF_RIVERUSD', 30.4, 7.1), ('PF_WIFUSD', 16.5, 1.1), ('PF_STRKUSD', 16.5, 7.6)]
+Bitstamp: 24 perpetuos · vol ≥ 5 M$ 4 · de esos con spread ≥ 12 pb 0 · vol ≥ 1 M$ y ≥ 12 pb 1 · maker ?
+     [('LIT/USD-PERP', 13.1, 1.5)]
+Hyperliquid: 41 perpetuos · vol ≥ 5 M$ 15 · de esos con spread ≥ 12 pb 0 · vol ≥ 1 M$ y ≥ 12 pb 2 · maker 0,015 %
+     [('MEME', 25.2, 1.1), ('INIT', 14.3, 1.7)]
+```
+- **Kraken** tiene tantas monedas que pasen el filtro como las X-Perps (RIVER y STRK, con 7-8 M$ y 16-30 pb). Las mismas comisiones y
+  legal en España: es el candidato.
+- Bitstamp tiene pocos perpetuos y ninguno pasa. Coinbase no ofrece perpetuos por su API pública desde aquí.
+
+**Medida de verdad:** `research/mercados_spread.py` repite la foto cada minuto durante 48 h. Corre en el contenedor desde el 30-12 a las 11:30 y en la
+cola del VPS (`mercados-1`, primera de la lista; con Binance y Bybit). **Regla fijada:** un exchange pasa a la lista de candidatos si de media
+pasan el filtro de la v16 (≥ 12 pb y ≥ 5 M$) **≥ 0,3 monedas por minuto**, lo que hay hoy en OKX global. Si Kraken pasa: grabarlo y una gemela
+de la v16 en papel (`v16_kr`).

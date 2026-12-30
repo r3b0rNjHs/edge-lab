@@ -135,3 +135,4 @@ hallazgos se repiten, así que reutiliza la nota y actualízala.
 - **30-12, decisión del usuario:** `mm-tras-stop-40` B (no ir contra ≥ 30 % en 24 h) fuera de papel: solo quita ganancias. A, sin efecto.
 - **30-12, cerebro replanteado** (`docs/cerebro_replanteo.md`): dejar de preguntar «¿esta operación sí o no?» y preguntar «¿qué moneda?» (escáner) y «¿qué hora es peligrosa?». Pendiente de que el usuario elija por dónde empezar.
 - **30-12, §182:** el cerebro del escáner no pasa. Por debajo de 12 pb no hay dinero constante y están casi todas las horas desastrosas; el spread ya hace de cerebro. Para ganar más: más mercados con spreads anchos, o información de fuera del libro en vivo.
+- **30-12, más mercados (§183):** solo exchanges legales en España (MiCA + MiFID): OKX Europe, Kraken, Bitstamp, Coinbase, Backpack EU, Nexo; Hyperliquid es descentralizado. Bitget, MEXC, BingX y Binance no. Kraken es el candidato (0,02/0,05 %).

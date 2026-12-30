@@ -133,6 +133,8 @@ deriva nocturna y hora mágica, §96).
 
 - **Cerebro replanteado (usuario, 30-12; `docs/cerebro_replanteo.md`):** los cinco intentos fallan porque preguntan «¿esta operación sí o no?» y los golpes caros son 5 de 312 moneda-días. Propuesta: (A) cerebro del escáner, que elige dónde cotizar con decenas de miles de casos; primero se comprueba si la moneda buena una hora lo sigue siendo la siguiente. (B) Cerebro del peligro, empezando por las 131 pausas del vigilante. (C) Salida de las aparcadas con datos en vivo. Empezado por A (usuario, 30-12): **no pasa** (§182). El spread de 12 pb ya separa las horas desastrosas, y un modelo con el libro no lo mejora. El cerebro espera a las variables en vivo (Binance, liquidaciones; 06-01 y vivo_v16). Propuesta: el mismo filtro en más mercados.
 
+- **`mm-mas-mercados` (Claude, §183, 30-12):** 48 h midiendo spreads anchos en OKX Europe, Kraken, Bitstamp y Hyperliquid (y en OKX global, Binance y Bybit como referencia). Kraken es el candidato: legal en España, mismas comisiones y, en la primera foto, tantas monedas como las X-Perps. Resumen hacia el 01-01. Si pasa: grabar Kraken y la v16_kr en papel. Para operar de verdad haría falta una cuenta de Kraken (cosa del usuario, más adelante).
+
 ### 1b. Ahora, el investigador
 
 - ~~**`funding-acciones-misma` (investigador, §173, 29-12):** la misma acción en Hyperliquid y en las X-Perps de OKX Europe (o Kraken).~~ *Hecho el 30-12 (§179):* con OKX Europe pierde; con Kraken queda en positivo pero no pasa.
