@@ -1380,6 +1380,15 @@
       "accion": "apuntar",
       "objetivo": "market_maker_v13_hl",
       "motivo": "Medir si el escáner de Hyperliquid debe exigir negociación repartida, no solo ≥ 1 M$ en 24 h. Caso BANANA, 29-12 a las 07:40 UTC (-7,6 % en un corto de la v13_hl): llevaba unos 1,1 M$ en 24 h, pero unos 0,7 M$ eran de un solo salto (28-12, 18:45-20:00 UTC), y en la hora anterior al golpe 34 de 60 minutos no tuvieron ninguna operación. El freno de la v12 no lo habría evitado: en la media hora previa ninguna vela de 1 minuto pasó del 0,4 %. Probar, con la regla fijada antes de mirar, un mínimo de minutos con operaciones o de volumen sin contar la mejor hora, sumando lo que se dejaría de ganar. Es un solo caso, no una prueba."
+    },
+    {
+      "id": "a162",
+      "ts": "2026-12-30T04:03:57Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v13_hl",
+      "moneda": "HL:INIT",
+      "horas": 24,
+      "motivo": "INIT vuelve a caer en Hyperliquid (de 0,197 a 0,175, un -11 %, en 4 horas) y la pausa anterior (a158) acaba de vencer. Es la moneda que más le resta a esta estrategia (-13,85 € en 7 días) y sigue «en vigilancia» en Upbit y con «precaución» en Bithumb: 24 h más sin abrir en ella. No se pausa en la v16 de Hyperliquid porque allí INIT gana 6,69 €."
     }
   ]
 }
