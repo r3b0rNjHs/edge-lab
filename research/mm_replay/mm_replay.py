@@ -417,6 +417,10 @@ class Sim:
         if d is None:
             return float("nan")
         t = self.__dict__.get("_now", 0.0) if now is None else now
+        if getattr(self, "vol_from_ext", False):  # historial: el volumen de 24 h sale de las velas (como el escáner)
+            e = self.ext.get(inst)
+            m = int(t // 60) - e[0] if e else -1
+            return float(e[3][m]) if e and 0 <= m < len(e[3]) else float("nan")
         i = int(min(max(t - self.ds.t0 - d.off, 0), d.L - 1))
         return float(d.vol24[i])
 
