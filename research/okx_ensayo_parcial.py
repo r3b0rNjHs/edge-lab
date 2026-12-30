@@ -1,0 +1,221 @@
+"""Ensayo de llenados a medias en la cuenta de prueba de OKX Europe (30-12-2026, lo que faltaba de la mecánica).
+
+Usa EL MISMO código que mandará las órdenes de verdad (`edge_lab/mm_real.py`) en DOGE (o la moneda que se diga):
+
+1. una compra «solo maker» grande (≈ 30 $) al mejor precio de compra; espera hasta 5 min a que OKX la llene EN PARTE;
+2. con la orden a medias, la mueve un tick: OKX pide en «newSz» el tamaño TOTAL (lo llenado más lo que queda); se comprueba que el
+   tamaño total no cambia, que lo llenado sigue ahí y que la orden sigue viva;
+3. la estrategia pasa a cerrar: quita lo que queda de la entrada (lo que se llene mientras tanto se suma) y su posición cuadra con la de OKX;
+4. la venta de cierre va por la posición entera; un stop la cierra a mercado; cuadre a cero.
+
+Solo en el modo de prueba (dinero de juguete). Registro aparte (data/ensayo_parcial.sqlite); órdenes con el prefijo «enp».
+
+Uso (en el VPS, como deploy):  .venv/bin/python research/okx_ensayo_parcial.py [MONEDA]
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import socket
+import sys
+import time
+from pathlib import Path
+
+import httpx
+import websockets
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from edge_lab.config import Settings  # noqa: E402
+from edge_lab.ledger import Ledger  # noqa: E402
+from edge_lab.market import MarketState, Quote  # noqa: E402
+from edge_lab.mm_real import HOST, WS, MarketMakerV16XPerpReal, OkxMMBridge, ws_sign  # noqa: E402
+from edge_lab.strategies.market_maker_v2 import MMOrder, SpreadScanner  # noqa: E402
+
+RESULT: list[tuple[str, bool, str]] = []
+
+
+def paso(nombre: str, ok: bool, detalle: str = "") -> None:
+    RESULT.append((nombre, ok, detalle))
+    print(f"  {'✅' if ok else '❌'} {nombre}{' · ' + detalle if detalle else ''}", flush=True)
+
+
+async def main(coin: str) -> None:
+    root = Path(__file__).resolve().parents[1]
+    s = Settings.from_env(root)
+    if not (s.okx_demo_key and s.okx_demo_secret and s.okx_demo_passphrase):
+        print("Falta la clave del modo de prueba (EDGE_OKX_DEMO_KEY/SECRET/PASSPHRASE en el .env).")
+        return
+    data = Path(s.data_dir)
+    db = data / "ensayo_parcial.sqlite"
+    db.unlink(missing_ok=True)
+    ledger = Ledger(db)
+    market = MarketState()
+    strat = MarketMakerV16XPerpReal(ledger, market, SpreadScanner(ledger), 100.0, 0.0002, 0.0005)
+    http = httpx.AsyncClient(transport=httpx.AsyncHTTPTransport(local_address="0.0.0.0"))
+    b = OkxMMBridge(strat, "demo", s.okx_demo_key, s.okx_demo_secret, s.okx_demo_passphrase, data / "ensayo_sin_parar",
+                    max_usd=35.0, http=http)
+    b.prefix = "enp"
+    inst = f"{coin}-USD_UM_XPERP"
+    sp = await b.spec(inst)
+    if not sp:
+        print(f"{coin} no tiene X-Perp en la cuenta de prueba.")
+        return
+    print(f"Ensayo de llenados a medias en {sp['id']} (cuenta de prueba): contrato {sp['ct']} {coin}, tick {sp['tick']}")
+
+    async def book() -> tuple[float, float]:
+        r = await http.get(f"{HOST}/api/v5/market/ticker", params={"instId": sp["id"]},
+                           headers={"x-simulated-trading": "1"}, timeout=20)
+        t = r.json()["data"][0]
+        return float(t["bidPx"]), float(t["askPx"])
+
+    async def pending() -> list[dict]:
+        return [o for o in await b.rest("GET", "trade/orders-pending", {"instId": sp["id"]})
+                if (o.get("clOrdId") or "").startswith("enp")]
+
+    async def order(cl: str) -> dict:
+        r = await b.rest("GET", "trade/order", {"instId": sp["id"], "clOrdId": cl})
+        return r[0] if r else {}
+
+    async def wait(cond, secs: float) -> bool:
+        end = time.time() + secs
+        while time.time() < end:
+            if cond():
+                return True
+            await asyncio.sleep(0.1)
+        return cond()
+
+    async with websockets.connect(WS["demo"], ping_interval=20, open_timeout=20, family=socket.AF_INET) as ws:
+        ts = str(int(time.time()))
+        await ws.send(json.dumps({"op": "login", "args": [{"apiKey": s.okx_demo_key, "passphrase": s.okx_demo_passphrase,
+                                                           "timestamp": ts, "sign": ws_sign(s.okx_demo_secret, ts)}]}))
+        r = json.loads(await asyncio.wait_for(ws.recv(), timeout=10))
+        if r.get("code") != "0":
+            print("No se pudo entrar en el WebSocket privado de prueba:", r.get("msg"))
+            return
+        await ws.send(json.dumps({"op": "subscribe", "args": [{"channel": "orders", "instType": "FUTURES"}]}))
+        b.ws = ws
+
+        async def reader():
+            async for raw in ws:
+                if raw != "pong":
+                    m = json.loads(raw)
+                    if m.get("event") == "error":
+                        print("   OKX:", m)
+                    b.on_message(m)
+        rd = asyncio.create_task(reader())
+        await asyncio.sleep(1)
+        pos0 = (await b.okx_positions()).get(inst, 0.0)
+        if pos0:
+            print(f"   La cuenta de prueba ya tiene {pos0:+g} {coin}: se cierra antes de empezar.")
+            b.market_close(inst, pos0, "limpieza")
+            await b.flush()
+            await asyncio.sleep(3)
+        try:
+            # 1) entrada grande al mejor precio de compra
+            bid, ask = await book()
+            n = max(sp["min"], int(30.0 / (bid * sp["ct"]) / sp["lot"]) * sp["lot"])
+            qty = n * sp["ct"]
+            strat.orders[inst] = {"buy": MMOrder("buy", bid, qty, time.time(), 0.0)}
+            await b.sync()
+            ok = await wait(lambda: (b.live.get(inst, {}).get("buy") or {}).get("ordId") is not None, 5)
+            cur = b.live.get(inst, {}).get("buy") or {}
+            cl = cur.get("clOrdId", "")
+            paso("poner una compra «solo maker» grande al mejor precio", ok, f"{n:g} contratos = {qty:g} {coin} ≈ {qty * bid:.2f} $ a {bid}")
+            if not ok:
+                return
+            print("   Esperando hasta 5 min a que OKX la llene en parte (si sube el precio, se va detrás)…", flush=True)
+            t_end, st = time.time() + 300, {}
+            while time.time() < t_end:
+                st = await order(cl)
+                if st.get("state") in ("partially_filled", "filled", "canceled"):
+                    break
+                nb, _ = await book()
+                if nb > bid + sp["tick"] / 2 and st.get("state") == "live":  # el precio se va: la sigue (es la medida, no el resultado)
+                    bid = nb
+                    strat.orders[inst]["buy"] = MMOrder("buy", bid, qty, time.time(), 0.0)
+                    await b.sync()
+                await asyncio.sleep(2)
+            state = st.get("state")
+            acc = float(st.get("accFillSz") or 0)
+            if state != "partially_filled":
+                paso("OKX la llena en parte", False, f"estado {state}, llenado {acc:g} de {n:g}: "
+                     + ("se llenó entera de golpe; repetir más tarde" if state == "filled" else "no llegó ningún llenado; repetir con más movimiento"))
+                return
+            await asyncio.sleep(1)
+            pos = strat.account.positions.get(inst, 0.0)
+            paso("OKX la llena en parte y la estrategia apunta solo lo llenado", abs(pos - acc * sp["ct"]) < 1e-9,
+                 f"llenado {acc:g} de {n:g} contratos · estrategia {pos:g} {coin}")
+
+            # 2) mover la orden a medias: newSz = total
+            cur = b.live.get(inst, {}).get("buy") or {}
+            px2 = round((float(st["px"]) - sp["tick"]) / sp["tick"]) * sp["tick"]
+            new_sz = cur.get("sz", 0.0) + cur.get("filled", 0.0)
+            b._queue("amend-order", {"instId": sp["id"], "instIdCode": sp["code"], "clOrdId": cl,
+                                     "newPx": f"{px2:.10g}", "newSz": f"{new_sz:.10g}", "cxlOnFail": True})
+            cur.update(pending="amend", want_px=px2, want_sz=cur.get("sz", 0.0))
+            await b.flush()
+            await asyncio.sleep(1.5)
+            st2 = await order(cl)
+            paso("moverla un tick con la orden a medias (newSz = total)",
+                 st2.get("state") == "partially_filled" and abs(float(st2.get("sz") or 0) - n) < 1e-9
+                 and abs(float(st2.get("px") or 0) - px2) < sp["tick"] / 2 and float(st2.get("accFillSz") or 0) >= acc,
+                 f"estado {st2.get('state')} · total {st2.get('sz')} (antes {n:g}) · llenado {st2.get('accFillSz')} · precio {st2.get('px')}")
+
+            # 3) la estrategia pasa a cerrar: quita lo que queda de la entrada
+            bid, ask = await book()
+            q = Quote(inst, bid, ask, 1.0, 1.0, time.time())
+            strat.orders[inst].pop("buy", None)
+            strat._manage_inventory(inst, q, strat.account.positions[inst], strat.orders.setdefault(inst, {}), time.time())
+            await b.sync()
+            await wait(lambda: not any(v.get("pending") for v in b.live.get(inst, {}).values()), 5)
+            await asyncio.sleep(1.5)
+            st3 = await order(cl)
+            okx = (await b.okx_positions()).get(inst, 0.0)
+            pos = strat.account.positions.get(inst, 0.0)
+            paso("quita lo que queda de la entrada; la posición de la estrategia = la de OKX",
+                 st3.get("state") == "canceled" and abs(okx - pos) < 1e-9 and abs(pos - float(st3.get("accFillSz") or 0) * sp["ct"]) < 1e-9,
+                 f"entrada {st3.get('state')} con {st3.get('accFillSz')} llenados · OKX {okx:+g} · estrategia {pos:+g} {coin} · sumas {strat.counters.get('real_adds', 0)}")
+
+            # 4) cierre por la posición entera y stop
+            await b.sync()
+            await wait(lambda: (b.live.get(inst, {}).get("sell") or {}).get("ordId") is not None, 5)
+            await asyncio.sleep(0.5)
+            close = [o for o in await pending() if o["side"] == "sell"]
+            paso("la venta de cierre va por la posición entera, solo para reducir",
+                 len(close) == 1 and close[0].get("reduceOnly") == "true" and abs(float(close[0]["sz"]) * sp["ct"] - pos) < 1e-9,
+                 f"{close[0]['sz'] if close else '-'} contratos a {close[0]['px'] if close else '-'}")
+            if strat.account.positions.get(inst, 0.0) > 0:
+                strat._taker_close(inst, q, time.time(), "stop")
+                await b.sync()
+                ok = await wait(lambda: not strat.account.positions.get(inst), 10)
+                rt = ledger.round_trips(strat.name)
+                paso("stop a mercado; un solo viaje con todo lo llenado", ok and len(rt) == 1,
+                     (f"neto {rt[0]['net_ret'] * 100:+.3f} % · comisiones {rt[0]['fees']:.6f} $" if rt else "sin viaje"))
+        finally:
+            strat.orders[inst] = {}
+            await b.sync()
+            await asyncio.sleep(2)
+            for o in await pending():
+                await b.rest("POST", "trade/cancel-order", body={"instId": sp["id"], "ordId": o["ordId"]})
+            okx = (await b.okx_positions()).get(inst, 0.0)
+            if okx:
+                b.market_close(inst, okx, "limpieza")
+                await b.flush()
+                await asyncio.sleep(3)
+                okx = (await b.okx_positions()).get(inst, 0.0)
+            mine = strat.account.positions.get(inst, 0.0)
+            paso("cuadre: OKX y la estrategia a cero, nada puesto", abs(okx) < 1e-9 and abs(mine) < 1e-9 and not await pending(),
+                 f"OKX {okx:+g}, estrategia {mine:+g}")
+            rd.cancel()
+    await http.aclose()
+    bad = [n for n, ok, _ in RESULT if not ok]
+    print(f"\n{len(RESULT) - len(bad)} de {len(RESULT)} pasos bien." + (f" Fallan: {'; '.join(bad)}" if bad else ""))
+    print("Contadores:", json.dumps(b.counts, ensure_ascii=False))
+    out = data / f"ensayo_parcial_{time.strftime('%Y%m%d_%H%M')}.json"
+    out.write_text(json.dumps({"moneda": coin, "pasos": RESULT, "contadores": b.counts}, ensure_ascii=False, indent=1))
+    print(f"Guardado en {out}. Pégame lo de arriba (no lleva la clave).")
+
+
+if __name__ == "__main__":
+    asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else "DOGE"))

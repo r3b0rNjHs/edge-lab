@@ -218,3 +218,17 @@ def test_no_order_without_leverage_1(tmp_path):
     s.orders[X] = {"buy": MMOrder("buy", 0.0300, 10.0, T0, 0.0)}
     asyncio.run(b.sync())
     assert ops(b) == [] and b.counts.get("sin_apalancamiento_1x") == 1
+
+
+def test_amend_after_partial_sends_total_size(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    s.account.positions[X] = 10.0  # una orden de cierre de 10
+    s.orders[X] = {"sell": MMOrder("sell", 0.0310, 10.0, T0, 0.0)}
+    asyncio.run(b.sync())
+    (_, a), = ops(b)
+    b.on_message({"op": "order", "data": [{"clOrdId": a["clOrdId"], "ordId": "1", "sCode": "0"}]})
+    b.live[X]["sell"]["sz"], b.live[X]["sell"]["filled"] = 6.0, 4.0  # OKX ya ha llenado 4
+    s.orders[X]["sell"] = MMOrder("sell", 0.0309, 6.0, T0 + 1, 0.0)
+    asyncio.run(b.sync())
+    (op, a), = ops(b)
+    assert op == "amend-order" and a["newSz"] == "10"

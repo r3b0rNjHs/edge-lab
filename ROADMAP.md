@@ -258,7 +258,10 @@ deriva nocturna y hora mágica, §96).
   por moneda; tope por orden 35 $). *30-12, 13:15:* **(m1) hecho: ensayo de la mecánica en la cuenta de prueba, 10 de 10 pasos bien (§184).**
   Las monedas de la v16 no están en la cuenta de prueba, así que la de prueba casi no operará. Pendiente de la mecánica: probar a propósito
   la reconexión y el cancel-all-after (cortar la conexión con una orden puesta y ver que OKX la quita a los 30 s). Escrito: `research/okx_ensayo_corte.py` (pedido por el usuario). De paso, el cancel-all-after pasa a ser por
-  etiqueta (documentación de OKX): solo quita las órdenes del bot, no las de un ensayo ni las puestas a mano.
+  etiqueta (documentación de OKX): solo quita las órdenes del bot, no las de un ensayo ni las puestas a mano. *13:22:* cortes 7 de 7 (§184).
+  *30-12, tarde (pedido por el usuario):* **llenados a medias.** Arreglado en `mm_real.py`: al mover una orden ya llenada en parte, OKX pide
+  en `newSz` el tamaño TOTAL y se le mandaba solo lo que quedaba (habría encogido la orden; con test). Escrito `research/okx_ensayo_parcial.py`
+  (compra «solo maker» de ≈ 30 $ en DOGE, espera un llenado a medias, la mueve, pasa a cerrar, stop y cuadre): lo lanza el usuario en el VPS.
 - Tope de 30 $ por moneda con 100 € (§66). Ningún corto sin stop puede perder más del 10 % de la cuenta si la moneda se multiplica por 8 en una
   semana: ≤ 1,4 % de la cuenta por corto o margen aislado (`riesgo-corto-x8`, §102). En sucesos con colas grandes, tamaño = min(1, 4 % /
   volatilidad diaria de 30 días) (§72). Stop del 30 % en el funding extremo (§57). Claves sin permiso de retiro.

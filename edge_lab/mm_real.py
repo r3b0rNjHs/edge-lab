@@ -376,7 +376,8 @@ class OkxMMBridge:
                         cur["pending"] = "cancel"
                         continue
                     self._queue("amend-order", {"instId": cur["id"], "instIdCode": cur["code"], "clOrdId": cur["clOrdId"],
-                                                "newPx": f"{px:.10g}", "newSz": f"{sz:.10g}", "cxlOnFail": True})
+                                                "newPx": f"{px:.10g}", "newSz": f"{sz + cur.get('filled', 0.0):.10g}",
+                                                "cxlOnFail": True})  # OKX: newSz es el tamaño total, con lo ya llenado
                     cur.update(pending="amend", want_px=px, want_sz=sz)
         await self.flush()
 
@@ -446,6 +447,7 @@ class OkxMMBridge:
             self._drop(key)
         elif cur is not None and fsz > 0:
             cur["sz"] = max(0.0, cur["sz"] - fsz)
+            cur["filled"] = cur.get("filled", 0.0) + fsz
 
     # --- bucle ---
     async def run(self) -> None:
