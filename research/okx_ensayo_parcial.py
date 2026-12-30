@@ -2,7 +2,8 @@
 
 Usa EL MISMO código que mandará las órdenes de verdad (`edge_lab/mm_real.py`) en DOGE (o la moneda que se diga):
 
-1. una compra «solo maker» grande (≈ 250 $ de juguete: con 30 $ se llenó entera de golpe) al mejor precio de compra; espera hasta 5 min a que OKX la llene EN PARTE;
+1. una compra «solo maker» grande (≈ 250 $ de juguete: con 30 $ se llenó entera de golpe) al mejor precio de compra (con el spread
+   ancho, un tick por dentro, como la v16); espera hasta 5 min a que OKX la llene EN PARTE;
 2. con la orden a medias, la mueve un tick: OKX pide en «newSz» el tamaño TOTAL (lo llenado más lo que queda); se comprueba que el
    tamaño total no cambia, que lo llenado sigue ahí y que la orden sigue viva;
 3. la estrategia pasa a cerrar: quita lo que queda de la entrada (lo que se llene mientras tanto se suma) y su posición cuadra con la de OKX;
@@ -69,6 +70,11 @@ async def main(coin: str) -> None:
         t = r.json()["data"][0]
         return float(t["bidPx"]), float(t["askPx"])
 
+    async def entry_px() -> float:
+        """Como la v16: con el spread ancho, un tick por dentro del mejor precio de compra (así es la primera en la cola)."""
+        bid, ask = await book()
+        return bid + sp["tick"] if ask - bid > 2.5 * sp["tick"] else bid
+
     async def pending() -> list[dict]:
         return [o for o in await b.rest("GET", "trade/orders-pending", {"instId": sp["id"]})
                 if (o.get("clOrdId") or "").startswith("enp")]
@@ -113,7 +119,7 @@ async def main(coin: str) -> None:
             await asyncio.sleep(3)
         try:
             # 1) entrada grande al mejor precio de compra
-            bid, ask = await book()
+            bid = await entry_px()
             n = max(sp["min"], int(250.0 / (bid * sp["ct"]) / sp["lot"]) * sp["lot"])
             qty = n * sp["ct"]
             strat.orders[inst] = {"buy": MMOrder("buy", bid, qty, time.time(), 0.0)}
@@ -141,7 +147,7 @@ async def main(coin: str) -> None:
                     again += 1
                     print(f"   OKX quitó la orden sin llenar nada · cancelSource {st.get('cancelSource')} "
                           f"{st.get('cancelSourceReason') or ''} · último error del puente {b.last_error} · {b.counts}", flush=True)
-                    bid, _ = await book()
+                    bid = await entry_px()
                     strat.orders[inst]["buy"] = MMOrder("buy", bid, qty, time.time(), 0.0)
                     await wait(lambda: not (b.live.get(inst, {}).get("buy") or {}).get("pending"), 5)
                     await b.sync()
@@ -151,7 +157,7 @@ async def main(coin: str) -> None:
                     continue
                 if st.get("state") in ("partially_filled", "filled", "canceled"):
                     break
-                nb, _ = await book()
+                nb = await entry_px()
                 if nb > bid + sp["tick"] / 2 and st.get("state") == "live":  # el precio se va: la sigue (es la medida, no el resultado)
                     bid = nb
                     strat.orders[inst]["buy"] = MMOrder("buy", bid, qty, time.time(), 0.0)
