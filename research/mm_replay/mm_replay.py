@@ -111,6 +111,9 @@ class Policy:
     cap_frac: float = 1 / 3  # con sizing "cap": tope del lote como fracción de la base (mm-tope-fino, 27-12)
     lot_fraction: float = 0.9
     partial_fills: bool = True
+    # regla del lote (30-12, §186): impacto de los cierres a mercado y tope del lote según el volumen
+    impact_y: float = 0.0  # cierre a mercado: precio peor en Y · σ_día · √(nocional / volumen 24 h) (ley de la raíz cuadrada; 0 = sin impacto)
+    lot_vol_frac: float = 0.0  # tope del lote: esta fracción del volumen de 24 h de la moneda en USD (0 = sin tope)
     # comisiones y cuenta (config.py: EDGE_PERP_MAKER_FEE 0,0002 · EDGE_PERP_TAKER_FEE 0,0005; capital 100)
     maker_fee: float = 0.0002
     taker_fee: float = 0.0005
@@ -403,7 +406,30 @@ class Sim:
         lot = max(0.0, min(base / max(len(active), 1), base - used))
         if p.sizing == "cap":
             lot = min(lot, base * p.cap_frac)
+        if p.lot_vol_frac > 0:
+            v = self._vol24_now(inst)
+            if v == v:
+                lot = min(lot, p.lot_vol_frac * v)
         return lot
+
+    def _vol24_now(self, inst: str, now: float | None = None) -> float:
+        d = self.ds.insts.get(inst)
+        if d is None:
+            return float("nan")
+        t = self.__dict__.get("_now", 0.0) if now is None else now
+        i = int(min(max(t - self.ds.t0 - d.off, 0), d.L - 1))
+        return float(d.vol24[i])
+
+    def _sigma_day(self, inst: str) -> float:
+        """σ diaria del precio medio de la moneda (rendimientos de 60 s × √1440), una vez por día; solo para el coste del impacto."""
+        c = self.__dict__.setdefault("_sig", {})
+        if inst not in c:
+            m = self._mid[inst][::60]
+            with np.errstate(all="ignore"):
+                r = np.diff(np.log(m))
+            r = r[np.isfinite(r)]
+            c[inst] = float(np.std(r) * math.sqrt(1440)) if len(r) > 10 else 0.05
+        return c[inst]
 
     # --- bucle ----------------------------------------------------------------------------------------------------
     def run(self) -> Result:
@@ -412,6 +438,7 @@ class Sim:
         i = self.start_i
         while i < self.end_i:
             now = ds.t0 + i + TICK_OFFSET
+            self._now = now
             while pk < len(self.pauses) and self.pauses[pk][0] <= now:
                 _, inst_p, until = self.pauses[pk]
                 if until is None:
@@ -831,6 +858,12 @@ class Sim:
     def _taker_close(self, inst: str, bid: float, ask: float, now: float, reason: str) -> None:
         pos = self.pos[inst]
         px = bid if pos > 0 else ask
+        if self.p.impact_y > 0:
+            v = self._vol24_now(inst, now)
+            if v == v and v > 0:
+                imp = min(self.p.impact_y * self._sigma_day(inst) * math.sqrt(abs(pos) * px / v), 0.5)
+                px = px * (1 - imp) if pos > 0 else px * (1 + imp)
+                self.res.impact_usd = getattr(self.res, "impact_usd", 0.0) + abs(pos) * px * imp
         self.orders[inst].clear()
         fee = abs(pos) * px * self.p.taker_fee
         inv = self.inv[inst]

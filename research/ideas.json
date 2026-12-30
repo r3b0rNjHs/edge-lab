@@ -2904,6 +2904,18 @@
    "donde": "research/mm_replay/ (por montar)",
    "origen": "§187 (cerebro del peligro)",
    "siguiente": "Cuatro preguntas: (1) otra estrategia: una que vaya A FAVOR del bandazo podría usar la regla de §187 (tras un bandazo, otro el 42 %); (2) dato: la regla sirve de aviso al vigilante; (3) a escala: igual; (4) con el tiempo: repetir con los otros tres tramos cuando estén en el VPS. Lo que falta es prever la dirección, con datos en vivo."
+  },
+  {
+   "id": "mm-regla-lote",
+   "fecha": "2026-12-30",
+   "familia": "microtransacciones",
+   "idea": "Regla del tamaño del lote para escalar las micro (§186): con más capital, el lote no pasa de una fracción del volumen de 24 h de la moneda, para que los cierres a mercado no muevan el precio.",
+   "regla": "Fijada antes de mirar (30-12). Simulador de la v16 con impacto en los cierres a mercado (ley de la raíz cuadrada, Y = 1: precio peor en σ_día·√(nocional/volumen 24 h)). Capital 100, 1.000, 3.000 y 10.000 $; tope del lote g = 0,02 % del volumen de 24 h. Se mira la rentabilidad en % del capital. (1) ¿Cuánto cuesta el impacto con 100 $? (2) ¿Cae la rentabilidad en % al subir el capital? (3) PASA la regla si, con 3.000 y 10.000 $, la rentabilidad en % con el tope es mayor que sin él y la caída máxima en % no empeora. Solo jun-jul disponible aquí; los demás tramos, en el VPS.",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/mm_replay/mm_replay.py (impact_y, lot_vol_frac); research/mm_dinamica/fase_b.py (MM_CAPITAL, MM_IMPACT, MM_LOT_VOL)",
+   "origen": "petición del usuario (30-12: «Regla del lote»)",
+   "siguiente": "Correr jun-jul."
   }
  ]
 }

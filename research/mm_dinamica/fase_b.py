@@ -414,6 +414,12 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
     if contra is not None:
         pol = replace(pol, gate_thr=0.5)
         prev_min = {}  # inst -> (t0 del día, precio medio por minuto de ese día, con el último conocido hacia delante)
+    if os.environ.get("MM_CAPITAL"):  # regla del lote (§186): más capital
+        pol = replace(pol, capital=float(os.environ["MM_CAPITAL"]))
+    if os.environ.get("MM_IMPACT"):  # impacto de los cierres a mercado (ley de la raíz cuadrada, Y)
+        pol = replace(pol, impact_y=float(os.environ["MM_IMPACT"]))
+    if os.environ.get("MM_LOT_VOL"):  # tope del lote: fracción del volumen de 24 h
+        pol = replace(pol, lot_vol_frac=float(os.environ["MM_LOT_VOL"]))
     band = float(os.environ["MM_BANDAZO_PCT"]) if os.environ.get("MM_BANDAZO_PCT") else None  # mm-pausa-tras-bandazo (§187)
     if band is not None:
         pol = replace(pol, gate_thr=0.5)
