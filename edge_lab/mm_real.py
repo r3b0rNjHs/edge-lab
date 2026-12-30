@@ -52,7 +52,12 @@ CAA_TIMEOUT = 30       # segundos: OKX quita todas las órdenes si no le renovam
 CAA_EVERY = 10.0
 RECONCILE_EVERY = 30.0
 SYNC_EVERY = 0.25
-CLOSE_RETRY = 15.0     # un cierre a mercado sin llenado en 15 s se vuelve a mandar
+CLOSE_RETRY = 15
+BALANCE_EVERY = 60     # saldo en USDC (el margen de las X-Perps), cada minuto
+MAINT_EVERY = 300      # avisos de mantenimiento de OKX (system/status), cada 5 min
+MAINT_BEFORE = 600     # se quitan las órdenes 10 min antes de un mantenimiento y no se ponen hasta 1 min después
+MAINT_AFTER = 60
+MAINT_TYPES = {"0", "5", "8", "9"}  # WebSocket y servicio de órdenes (todo o por tandas de cuentas o productos).0     # un cierre a mercado sin llenado en 15 s se vuelve a mandar
 
 
 class MarketMakerV16XPerpReal(MarketMakerV16XPerp):
@@ -73,8 +78,31 @@ class MarketMakerV16XPerpReal(MarketMakerV16XPerp):
             acc.cash = acc.start_capital = float(cap)
             with self.ledger.conn:
                 self.ledger.conn.execute("UPDATE accounts SET cash=?, start_capital=? WHERE strategy=?", (acc.cash, acc.cash, self.name))
+        self._cleanup(cap)
         self.bridge: OkxMMBridge | None = None
         self.closing: dict[str, tuple[float, str]] = {}  # moneda → (cuándo se mandó el cierre a mercado, motivo)
+
+    CLEANUPS = {"2026-12-30-ensayos": "los llenados de los ensayos de la cuenta de prueba se apuntaron a esta estrategia"}
+
+    def _cleanup(self, cap: float | None) -> None:
+        """Limpiezas de una sola vez del registro de esta estrategia (lo que se apuntó por un fallo ya arreglado): borra sus
+        llenados, viajes y curva, y vuelve a empezar con el capital, sin posiciones."""
+        done = set(self.ledger.kv_get(f"{self.name}.limpiezas", []) or [])
+        todo = [k for k in self.CLEANUPS if k not in done]
+        if not todo:
+            return
+        cap = float(cap or self.account.start_capital)
+        with self.ledger.conn:
+            for t in ("fills", "round_trips", "equity"):
+                self.ledger.conn.execute(f"DELETE FROM {t} WHERE strategy=?", (self.name,))
+            self.ledger.conn.execute("DELETE FROM kv WHERE key LIKE ? AND key != ?", (f"{self.name}.%", f"{self.name}.limpiezas"))
+            self.ledger.conn.execute("UPDATE accounts SET cash=?, start_capital=?, positions='{}' WHERE strategy=?", (cap, cap, self.name))
+        self.ledger.kv_set(f"{self.name}.limpiezas", sorted(done | set(todo)))
+        self.account.cash = self.account.start_capital = cap
+        self.account.positions = {}
+        self.inv, self.counters, self.halted, self.paused = {}, {}, False, False
+        for k in todo:
+            self.ledger.event("info", self.name, f"registro limpiado ({k}): {self.CLEANUPS[k]}", time.time())
 
     def summary(self, now: float) -> dict:
         out = super().summary(now)
@@ -183,7 +211,9 @@ class OkxMMBridge:
         self.prefix = "mm"  # clOrdId de nuestras órdenes: al arrancar o reconectar solo se quitan las nuestras
         self._outbox: list[tuple[str, dict]] = []
         self.last_error: tuple[float, str] | None = None
-        self.mkt_cl: dict[str, str] = {}  # clOrdId de los cierres a mercado → motivo (para ver sus rechazos)
+        self.mkt_cl: dict[str, str] = {}
+        self.usdc: dict | None = None          # {"eq": saldo, "avail": libre} en USDC, de account/balance
+        self.maint: str | None = None          # mantenimiento de OKX en curso o a punto: no se ponen órdenes  # clOrdId de los cierres a mercado → motivo (para ver sus rechazos)
         self.connected_ts: float | None = None
 
     # --- utilidades ---
@@ -307,6 +337,32 @@ class OkxMMBridge:
             self.last_error = (time.time(), f"apalancamiento 1x en {sp['id']}: {e}"[:200])
             return False
 
+    async def balance(self) -> None:
+        """Saldo en USDC: es el margen de las X-Perps (los euros u otras monedas de la cuenta no cuentan)."""
+        d = await self.rest("GET", "account/balance", {"ccy": "USDC"})
+        det = [x for x in (d[0].get("details") or []) if x.get("ccy") == "USDC"] if d else []
+        x = det[0] if det else {}
+        self.usdc = {"eq": float(x.get("eq") or 0), "avail": float(x.get("availBal") or x.get("availEq") or 0)}
+
+    async def maintenance(self, now: float) -> None:
+        """Avisos de mantenimiento de OKX (público): con uno del servicio de órdenes o del WebSocket en curso o a menos de 10 min,
+        se quitan las órdenes y no se ponen otras hasta 1 min después de acabar. Los cierres a mercado no se bloquean."""
+        env = "1" if self.mode == "real" else "2"
+        found = None
+        for state in ("ongoing", "scheduled"):
+            r = await self.http.get(f"{HOST}/api/v5/system/status", params={"state": state}, timeout=20)
+            for m in r.json().get("data") or []:
+                if m.get("serviceType") not in MAINT_TYPES or m.get("env", env) != env:
+                    continue
+                begin, end = float(m.get("begin") or 0) / 1000, float(m.get("end") or 0) / 1000
+                if begin - MAINT_BEFORE <= now <= (end or begin + 3600) + MAINT_AFTER:
+                    found = f"{m.get('title', 'mantenimiento')} ({time.strftime('%d-%m %H:%M', time.gmtime(begin))}-" \
+                            f"{time.strftime('%H:%M', time.gmtime(end)) if end else '?'} UTC)"
+        if found and not self.maint:
+            log.warning("microtransacciones de verdad: mantenimiento de OKX, sin órdenes: %s", found)
+            self._count("mantenimientos")
+        self.maint = found
+
     async def heartbeat(self) -> None:
         # por etiqueta (documentación de OKX): solo quita las órdenes con nuestra etiqueta, no las de un ensayo ni las puestas a mano
         await self.rest("POST", "trade/cancel-all-after", body={"timeOut": str(CAA_TIMEOUT), "tag": self.prefix})
@@ -335,7 +391,7 @@ class OkxMMBridge:
         self._count("cierres_mercado")
 
     def desired(self) -> dict[str, dict[str, MMOrder]]:
-        if self.halted:
+        if self.halted or self.maint:  # parado o con mantenimiento de OKX: se quita todo (los cierres a mercado siguen)
             return {}
         return {i: dict(o) for i, o in self.s.orders.items() if o}
 
@@ -369,6 +425,9 @@ class OkxMMBridge:
                         cur["pending"] = "cancel"
                     continue
                 if cur is None:
+                    if not reduce and self.usdc is not None and sz * sp["ct"] * px > self.usdc["avail"] * 0.98:
+                        self._count("sin_saldo")  # el margen de una entrada a 1x es su valor entero: sin USDC libre, no se pide
+                        continue
                     if not await self.ensure_lever_1(inst, sp):
                         continue
                     cl = self._cl()
@@ -444,6 +503,12 @@ class OkxMMBridge:
     def on_order(self, d: dict) -> None:
         inst, side = self.back.get(d["instId"], d["instId"]), d["side"]
         fsz = float(d.get("fillSz") or 0)
+        if not (d.get("clOrdId") or "").startswith(self.prefix):
+            # una orden que no es nuestra (un ensayo, una puesta a mano): no se apunta a la estrategia. El 30-12 la de prueba se
+            # apuntó los 759 llenados de los ensayos y se paró por no cuadrar con OKX.
+            if fsz > 0:
+                self._count("llenados_ajenos")
+            return
         if fsz > 0:
             sp = self.inst.get(inst) or {"ct": 1.0}
             px = float(d.get("fillPx") or d.get("px") or 0)
@@ -504,9 +569,22 @@ class OkxMMBridge:
                 log.warning("cancelar al reconectar: %s", e)
 
     async def _loop(self, ws) -> None:
-        last_hb = last_rec = 0.0
+        last_hb = last_rec = last_bal = last_mnt = 0.0
         while True:
             now = time.time()
+            if now - last_mnt >= MAINT_EVERY:
+                try:
+                    await self.maintenance(now)
+                except Exception as e:  # noqa: BLE001
+                    log.warning("avisos de mantenimiento: %s", e)
+                last_mnt = now
+            if now - last_bal >= BALANCE_EVERY:
+                try:
+                    await self.balance()
+                except Exception as e:  # noqa: BLE001
+                    log.warning("saldo en USDC: %s", e)
+                    self.last_error = (time.time(), f"saldo en USDC: {e}"[:200])
+                last_bal = now
             if now - last_hb >= CAA_EVERY:
                 try:
                     await self.heartbeat()
@@ -540,4 +618,4 @@ class OkxMMBridge:
     def summary(self) -> dict:
         return {"modo": self.mode, "conectado": self.ready, "conectado_desde": self.connected_ts, "parado": self.stopped,
                 "puestas": sum(len(v) for v in self.live.values()), "ultimo_error": self.last_error,
-                "contadores": dict(self.counts)}
+                "usdc": self.usdc, "mantenimiento": self.maint, "contadores": dict(self.counts)}

@@ -278,6 +278,15 @@ deriva nocturna y hora mágica, §96).
   órdenes (100.000 + 8.038 contratos) y OKX mandó **718 llenados a trozos**, que el módulo sumó exactos (−1.080.380). Es la prueba que
   faltaba, con mensajes de verdad: los trozos se suman bien. Las «solo maker» la cuenta de prueba las llena enteras; el caso queda cerrado.
   (El ensayo apuntaba esa limpieza a su estrategia y luego pidió una compra «solo para reducir»: 51169. Arreglado en el ensayo.)
+  *18:15 (Claude, en solitario; el usuario dejó seguir con la lista):* **fallo grave encontrado mirando el panel:** la «v16 en X-Perps (prueba)»
+  del bot se apuntó **los 759 llenados de los ensayos** (escucha todas las órdenes de la cuenta) y se paró: «la posición de DOGE no cuadra».
+  Con dinero real habría pasado lo mismo con cualquier orden puesta a mano en la cuenta. Arreglado: solo apunta los llenados de sus órdenes
+  (prefijo «mm»); los demás se cuentan como `llenados_ajenos` (con test). Su registro se limpia una sola vez al desplegar y vuelve a empezar
+  con 100 $. **Hechos también (m3, m4 y mantenimiento):** el panel enseña la conexión con OKX (conectada, parada, mantenimiento, órdenes
+  puestas, saldo y USDC libre, llenados, rechazos, último aviso y un aviso rojo si se rechaza un cierre); el saldo en USDC se lee cada minuto y
+  no se pide una entrada sin USDC libre (`sin_saldo`); `system/status` cada 5 min: con un mantenimiento del servicio de órdenes o del WebSocket
+  a menos de 10 min, se quitan las órdenes y no se ponen hasta 1 min después de acabar (los cierres a mercado siguen). Queda (m5): el dinero
+  real solo con un sí del usuario y la v16 en X-Perps aprobada.
 - Tope de 30 $ por moneda con 100 € (§66). Ningún corto sin stop puede perder más del 10 % de la cuenta si la moneda se multiplica por 8 en una
   semana: ≤ 1,4 % de la cuenta por corto o margen aislado (`riesgo-corto-x8`, §102). En sucesos con colas grandes, tamaño = min(1, 4 % /
   volatilidad diaria de 30 días) (§72). Stop del 30 % en el funding extremo (§57). Claves sin permiso de retiro.

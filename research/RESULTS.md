@@ -5812,6 +5812,10 @@ del usuario y la v16 en X-Perps aprobada (su revisión es el 30-01).
   de la cuenta; los 8 $ de diferencia son el redondeo de los precios medios que enseña OKX.
 - **Lección para el real:** una orden a mercado grande en un libro fino se come el precio (−7 % de media y −29 % en el último trozo). Con
   35 $ por orden y las monedas de la v16 no debería pasar, pero antes de subir el tamaño hay que mirar la profundidad del libro.
+- **Tercer fallo, el más grave (visto en el panel a las 18:00):** el bot escucha todas las órdenes de la cuenta, y la «v16 en X-Perps (prueba)»
+  se apuntó los 759 llenados de los ensayos y se paró por no cuadrar con OKX (bien parada: el cuadre hizo su trabajo). Con dinero real, una
+  orden puesta a mano en la misma cuenta se habría apuntado igual. Arreglado: solo cuenta los llenados de sus órdenes (prefijo «mm»), con test;
+  su registro se limpia una vez y empieza de cero.
 
 ## 185. ¿Se devuelve el movimiento corto de las acciones grandes? (hueco-noche-devuelve y perdedoras-de-la-semana, 30-12-2026, tarde) — `research/reversion_acciones.py`
 

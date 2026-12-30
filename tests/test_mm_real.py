@@ -72,12 +72,12 @@ def test_real_fills_open_and_close_like_paper(tmp_path):
     ledger, _, s, b = setup(tmp_path)
     s.orders[X] = {"buy": MMOrder("buy", 0.0300, 10.0, T0, 0.0), "sell": MMOrder("sell", 0.0310, 10.0, T0, 0.0)}
     # OKX llena la compra a 0,0300 con 0,00006 $ de comisión
-    b.on_order({"instId": X, "side": "buy", "fillSz": "10", "fillPx": "0.03", "fillFee": "-0.00006", "execType": "M",
+    b.on_order({"clOrdId": "mm1", "instId": X, "side": "buy", "fillSz": "10", "fillPx": "0.03", "fillFee": "-0.00006", "execType": "M",
                 "fillTime": str(int(T0 * 1000)), "state": "filled"})
     assert s.account.positions[X] == pytest.approx(10.0)
     assert s.inv[X]["entry_px"] == pytest.approx(0.03) and s.inv[X]["target"] == pytest.approx(0.031)
     assert "sell" not in s.orders[X] and "buy" not in s.orders[X]  # la otra entrada se retira
-    b.on_order({"instId": X, "side": "sell", "fillSz": "10", "fillPx": "0.031", "fillFee": "-0.000062", "execType": "M",
+    b.on_order({"clOrdId": "mm1", "instId": X, "side": "sell", "fillSz": "10", "fillPx": "0.031", "fillFee": "-0.000062", "execType": "M",
                 "fillTime": str(int((T0 + 5) * 1000)), "state": "filled"})
     assert not s.account.positions.get(X)
     rt = ledger.round_trips(s.name)
@@ -87,7 +87,7 @@ def test_real_fills_open_and_close_like_paper(tmp_path):
 
 def test_stop_sends_market_reduce_only_and_books_on_fill(tmp_path):
     _, market, s, b = setup(tmp_path)
-    b.on_order({"instId": X, "side": "buy", "fillSz": "10", "fillPx": "0.03", "fillFee": "-0.00006", "execType": "M",
+    b.on_order({"clOrdId": "mm1", "instId": X, "side": "buy", "fillSz": "10", "fillPx": "0.03", "fillFee": "-0.00006", "execType": "M",
                 "fillTime": str(int(T0 * 1000)), "state": "filled"})
     q = Quote(X, 0.01, 0.0101, 1.0, 1.0, T0 + 10)  # −66 %: pasa el stop del 40 %
     s._manage_inventory(X, q, 10.0, s.orders.setdefault(X, {}), T0 + 10)
@@ -98,7 +98,7 @@ def test_stop_sends_market_reduce_only_and_books_on_fill(tmp_path):
     asyncio.run(b.flush())
     assert ops(b) == []
     assert s.account.positions[X] == pytest.approx(10.0)  # hasta que OKX confirme
-    b.on_order({"instId": X, "side": "sell", "fillSz": "10", "fillPx": "0.01", "fillFee": "-0.00005", "execType": "T",
+    b.on_order({"clOrdId": "mm1", "instId": X, "side": "sell", "fillSz": "10", "fillPx": "0.01", "fillFee": "-0.00005", "execType": "T",
                 "fillTime": str(int((T0 + 11) * 1000)), "state": "filled"})
     assert not s.account.positions.get(X) and X not in s.closing
 
@@ -243,3 +243,71 @@ def test_market_close_splits_and_reports_rejection(tmp_path):
     assert [float(a["sz"]) for a in sent] == [4.0, 4.0, 2.0] and all(a["reduceOnly"] for a in sent)
     b.on_message({"op": "order", "data": [{"clOrdId": sent[0]["clOrdId"], "sCode": "51202", "sMsg": "too big"}]})
     assert b.counts.get("rechazo_cierre.51202") == 1 and "stop" in b.last_error[1]
+
+
+class FakeResp:
+    def __init__(self, data):
+        self._d = data
+
+    def json(self):
+        return self._d
+
+
+class FakeHTTP:
+    def __init__(self, by_state):
+        self.by_state = by_state
+
+    async def get(self, url, params=None, headers=None, timeout=None):
+        return FakeResp({"code": "0", "data": self.by_state.get((params or {}).get("state"), [])})
+
+
+def test_maintenance_pauses_orders_but_not_closes(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    now = T0
+    soon = [{"serviceType": "5", "env": "2", "begin": str(int((now + 300) * 1000)), "end": str(int((now + 1200) * 1000)),
+             "title": "Trading service upgrade", "state": "scheduled"}]
+    b.http = FakeHTTP({"scheduled": soon})
+    asyncio.run(b.maintenance(now))
+    assert b.maint and "Trading service" in b.maint
+    s.orders[X] = {"buy": MMOrder("buy", 0.0300, 10.0, T0, 0.0)}
+    asyncio.run(b.sync())
+    assert not ops(b)  # sin órdenes nuevas
+    b.market_close(X, 5.0, "stop")
+    asyncio.run(b.flush())
+    assert [op for op, _ in ops(b)] == ["order"]  # el cierre a mercado sí sale
+    b.http = FakeHTTP({"scheduled": [dict(soon[0], env="1")]})  # uno del dinero real no afecta a la cuenta de prueba
+    asyncio.run(b.maintenance(now))
+    assert b.maint is None
+
+
+def test_entry_needs_free_usdc(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    b.usdc = {"eq": 5.0, "avail": 0.2}
+    s.orders[X] = {"buy": MMOrder("buy", 0.0300, 10.0, T0, 0.0)}  # 0,30 $ de entrada
+    asyncio.run(b.sync())
+    assert not ops(b) and b.counts.get("sin_saldo")
+    b.usdc["avail"] = 5.0
+    asyncio.run(b.sync())
+    assert [op for op, _ in ops(b)] == ["order"]
+
+
+def test_fills_of_foreign_orders_are_ignored(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    b.on_order({"clOrdId": "enp17991", "instId": X, "side": "buy", "fillSz": "10", "fillPx": "0.03", "fillFee": "-0.00006",
+                "execType": "M", "fillTime": str(int(T0 * 1000)), "state": "filled"})  # un ensayo en la misma cuenta
+    b.on_order({"clOrdId": "", "instId": X, "side": "buy", "fillSz": "5", "fillPx": "0.03", "fillFee": "0",
+                "execType": "T", "fillTime": str(int(T0 * 1000)), "state": "filled"})  # una orden puesta a mano
+    assert not s.account.positions.get(X) and b.counts.get("llenados_ajenos") == 2
+
+
+def test_one_off_cleanup_resets_the_ledger(tmp_path):
+    ledger, market, s, b = setup(tmp_path)
+    b.on_order({"clOrdId": "mm1", "instId": X, "side": "buy", "fillSz": "10", "fillPx": "0.03", "fillFee": "-0.00006",
+                "execType": "M", "fillTime": str(int(T0 * 1000)), "state": "filled"})
+    s._save() if hasattr(s, "_save") else ledger.save_account(s.account)
+    ledger.kv_set(f"{s.name}.limpiezas", [])
+    s2 = MarketMakerV16XPerpReal(ledger, market, SpreadScanner(ledger), 10.0, 0.0002, 0.0005)
+    assert not s2.account.positions.get(X) and s2.account.cash == 10.0 and not s2.inv
+    assert not ledger.conn.execute("SELECT 1 FROM fills WHERE strategy=?", (s2.name,)).fetchone()
+    s3 = MarketMakerV16XPerpReal(ledger, market, SpreadScanner(ledger), 10.0, 0.0002, 0.0005)  # una sola vez
+    assert ledger.kv_get(f"{s3.name}.limpiezas") == ["2026-12-30-ensayos"]

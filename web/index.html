@@ -248,6 +248,7 @@
   .news a { color: var(--text); } .news a:hover { color: var(--accent); }
   .banner { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; margin: 0 0 14px; font-size: 13.5px; }
   .banner.bad { background: var(--down-bg); border: 1px solid rgba(240,112,60,.4); }
+  .banner.warn { background: var(--warn-bg); border: 1px solid rgba(210,153,34,.4); }
   .banner svg { margin-top: 2px; }
   .loading { color: var(--muted); padding: 40px 0; text-align: center; }
   footer { color: var(--faint); font-size: 12px; text-align: center; padding: 6px 16px 26px; max-width: 1240px; margin: 0 auto; }
@@ -460,6 +461,23 @@ function nowLine(k, s) {
 }
 
 /* ---------- detalle de cada estrategia ---------- */
+// Órdenes de verdad en OKX (la «v16 en X-Perps (prueba)» y, algún día, la de dinero real): estado de la conexión (petición m3, 30-12)
+function okxBox(o) {
+  if (!o) return "";
+  const c = o.contadores || {};
+  const rej = Object.entries(c).filter(([k]) => k.startsWith("rechazo")).reduce((a, [, v]) => a + v, 0);
+  const closeRej = Object.entries(c).filter(([k]) => k.startsWith("rechazo_cierre")).reduce((a, [, v]) => a + v, 0);
+  const where = o.modo === "real" ? "dinero real" : "cuenta de prueba";
+  const st = o.parado ? `<div class="banner bad">${icon("octagon-x")}<span>Parada: ${esc(o.parado)}</span></div>`
+    : o.mantenimiento ? `<div class="banner warn">${icon("wrench")}<span>Mantenimiento de OKX, sin órdenes: ${esc(o.mantenimiento)}</span></div>`
+    : !o.conectado ? `<div class="banner warn">${icon("plug-zap")}<span>Sin conexión con OKX (${where}): reconectando.</span></div>` : "";
+  const err = o.ultimo_error ? `<p class="note">Último aviso de OKX (${time(o.ultimo_error[0])}): ${esc(o.ultimo_error[1])}</p>` : "";
+  return `${st}${closeRej ? `<div class="banner bad">${icon("triangle-alert")}<span>OKX ha rechazado ${closeRej} cierre(s) a mercado: mirar el último aviso.</span></div>` : ""}
+    <div class="kpis">${kpi(o.conectado ? "sí" : "no", "conectada a OKX (" + where + ")", o.conectado ? "up" : "down")}
+    ${kpi(o.puestas ?? 0, "órdenes puestas")}${kpi(o.usdc ? fmtUsd(o.usdc.eq) : "—", "saldo USDC")}${kpi(o.usdc ? fmtUsd(o.usdc.avail) : "—", "USDC libre")}
+    ${kpi(c.llenados ?? 0, "llenados")}${kpi(rej, "rechazos", rej ? "warn" : "")}</div>${err}`;
+}
+
 const BODY = {
   night_hour(s) {
     const t = s.trades || {}, ideal = s.ideal || {};
@@ -523,7 +541,7 @@ const BODY = {
     const inv = Object.entries(s.inventory || {}).map(([i, v]) => `<div class="leg"><span>${esc(short(i))}</span>
       <span class="tag">${v.side === "long" ? "comprado" : "vendido"}</span><span>${fmtPx(v.entry_px)}</span></div>`).join("");
     const sc = s.scanner;
-    return `${s.halted ? `<div class="banner bad">${icon("octagon-x")}<span>Detenida por el freno de pérdidas.</span></div>` : ""}
+    return `${s.halted ? `<div class="banner bad">${icon("octagon-x")}<span>Detenida por el freno de pérdidas.</span></div>` : ""}${okxBox(s.okx)}
       <div class="kpis">${tradeKpis(t)}${kpi(fmtPct(s.avg_spread, 3), "spread medio al entrar")}
       ${kpi(fmtPct(s.avg_gross, 3), "ganado de verdad (bruto)", cls(s.avg_gross))}${kpi(pctInt(s.maker_exit_rate), "cierres con orden límite")}${kpi(fmtUsd(s.fees_paid), "comisiones")}</div>
       ${sc ? `<p class="note">Escáner: ${sc.scans} revisiones · con alguna moneda válida el <b>${isNum(sc.share_with_any) ? nf(sc.share_with_any * 100, 1) + " %" : "—"}</b> del tiempo.
