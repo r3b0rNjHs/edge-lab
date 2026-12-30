@@ -5816,3 +5816,32 @@ del usuario y la v16 en X-Perps aprobada (su revisión es el 30-01).
   se apuntó los 759 llenados de los ensayos y se paró por no cuadrar con OKX (bien parada: el cuadre hizo su trabajo). Con dinero real, una
   orden puesta a mano en la misma cuenta se habría apuntado igual. Arreglado: solo cuenta los llenados de sus órdenes (prefijo «mm»), con test;
   su registro se limpia una vez y empieza de cero.
+
+## 185. ¿Se devuelve el movimiento corto de las acciones grandes? (hueco-noche-devuelve y perdedoras-de-la-semana, 30-12-2026, tarde) — `research/reversion_acciones.py`
+
+Dos formas de ir contra lo que acaba de pasar, en acciones de EE. UU. y sin dirección (1 $ comprado y 1 $ vendido). Reglas fijadas en su commit (3e15439) antes de mirar.
+- **A, el hueco de la noche:** en la apertura, comprar el quinto de acciones con peor noche y vender el quinto con mejor; fuera al cierre.
+- **B, las perdedoras de la semana:** comprar el quinto que peor va en cinco sesiones y vender el que mejor, un cierre después, y aguantar cinco sesiones.
+
+102 grandes, velas de Yahoo, 2010 a 29-12-2026 (4.273 sesiones). Coste 2,7 pb ida y vuelta por pata; ×2, el doble. Por día y 1 $ por lado:
+
+| | Bruto (t) | Neto ×1 (t) | Neto ×2 | Mitades ×1 | Sin el 2 % mejor | Desde 2024 (t) | Hyperliquid desde 2024 | Veredicto |
+|---|---|---|---|---|---|---|---|---|
+| A | +9,8 pb (7,4) | +4,4 pb (3,3) | −1,0 pb | +8,3 / +0,5 | −1,6 pb | −0,3 pb (−0,1) | −5,8 pb | **NO PASA** |
+| B | +1,8 pb (1,4) | +0,7 pb (0,5) | −0,4 pb | +0,6 / +0,8 | −5,2 pb | +1,6 pb (0,4) | +0,1 pb | **NO PASA** |
+
+A, entrando a las 10:30 en vez de en la apertura (velas de 1 h, 728 sesiones desde 02-2024): −3,5 pb netos (t −1,2). De la apertura a las 10:30, +3,2 pb en bruto (t 1,1).
+A, bruto por año: 2010 +26,5 · 2014 +19,7 · 2018 +12,3 · 2022 +7,1 · 2024 +6,4 · 2025 +9,2 · **2026 −0,4**.
+
+**Antes de contar el resultado.** (1) A ganó durante años y desde 2024 empata con cero; B no se distingue de cero ni sin costes. (2) Tiene sentido: es dinero para quien da liquidez en la
+apertura, y ese trabajo se paga cada vez menos. (3) 4.273 sesiones; el tramo que decide, 751. (4) Escéptico: «la señal usa el mismo precio de apertura al que se entra, y parte es rebote que no se cobra».
+Cierto: los +9,8 pb son un techo. (5) Qué haría falta: costes por debajo de 1 pb por pata, o acciones menos vigiladas, donde el spread es mayor. Hoy no hay ninguna de las dos cosas.
+A desde 2024 y B se recalcularon aparte, sin las funciones del script: A da lo mismo (+5,0 pb brutos) y B, +9,1 pb por cesta de cinco sesiones, que son 1,8 al día.
+
+**Límites.** Las listas son de hoy: faltan las empresas que se hundieron, y eso favorece a comprar perdedoras (a favor de las dos ideas). El precio es el de la bolsa, no el del perpetuo, y no se resta
+el funding. El spread mediano de las acciones de Hyperliquid medido hoy (3,8 pb, más comisión) se parece más al coste ×2 que al ×1. Todo empuja a favor, y aun así no pasan. Cuatro preguntas: en `ideas.json`.
+
+**De paso, sobre §181 y §182 (segundo par de ojos).**
+- §181 dice que lo que cuesta son «2-3 stops o timeouts por tramo». Su tabla da 4, 0, 1 y 1 (contando un cambio de contrato). El veredicto no cambia; refuerza que hay pocos casos.
+- §182: sumando su tabla, las 955 moneda-horas de 12-16 pb dejan +0,63 $ (7 desastrosas) y las 446 de 16 pb o más, +14,32 $ (5 desastrosas). El filtro de 12 pb está bien para no perder, pero **lo que gana está por
+  encima de 16**. Son pocas horas malas y se vio después: queda como idea con regla fijada (`mm-v16-spread-16`), solo con datos de enero.
