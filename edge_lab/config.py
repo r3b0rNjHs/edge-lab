@@ -77,7 +77,7 @@ class Settings:
     okx_demo_secret: str | None = None
     okx_demo_passphrase: str | None = None
     mm_real_capital: float | None = None  # capital de la v16 en X-Perps (prueba); sin poner, el mismo que el papel (decisión del usuario, 30-12)
-    mm_real_max_usd: float = 35.0  # tope por orden: el papel llega a 30 $ por moneda (1/3 de 90 $); 35 deja margen al redondeo
+    mm_real_max_usd: float = 35.0  # tope mínimo por orden (contra un fallo); crece hasta 1,2 × el lote del papel, que crece con lo ganado
     watch_url: str | None = None  # URL para despertar a la tarea «Vigilante» de Claude Code (docs/autonomia.md §6)
     watch_token: str | None = None  # su token: solo puede lanzar esa tarea
 

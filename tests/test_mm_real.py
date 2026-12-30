@@ -125,7 +125,8 @@ def test_stop_file_cancels_everything(tmp_path):
 def test_order_size_capped(tmp_path):
     _, _, s, b = setup(tmp_path)
     b.max_usd = 1.0
-    s.orders[X] = {"buy": MMOrder("buy", 0.03, 1000.0, T0, 0.0)}  # 30 $ pedidos
+    s._lot_usd = lambda inst: 0.5  # lote del papel pequeño: manda el tope
+    s.orders[X] = {"buy": MMOrder("buy", 0.03, 1000.0, T0, 0.0)}  # 30 $ pedidos (un fallo: 60 veces el lote)
     asyncio.run(b.sync())
     (_, a), = ops(b)
     assert float(a["sz"]) * 0.03 <= 1.0 + 1e-9
@@ -311,3 +312,12 @@ def test_one_off_cleanup_resets_the_ledger(tmp_path):
     assert not ledger.conn.execute("SELECT 1 FROM fills WHERE strategy=?", (s2.name,)).fetchone()
     s3 = MarketMakerV16XPerpReal(ledger, market, SpreadScanner(ledger), 10.0, 0.0002, 0.0005)  # una sola vez
     assert ledger.kv_get(f"{s3.name}.limpiezas") == ["2026-12-30-ensayos"]
+
+
+def test_order_cap_follows_the_paper_lot(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    b.max_usd = 35.0
+    s._lot_usd = lambda inst: 50.0  # el papel ha crecido: su lote es de 50 $
+    assert b.cap_usd(X) == 60.0
+    s._lot_usd = lambda inst: 10.0
+    assert b.cap_usd(X) == 35.0

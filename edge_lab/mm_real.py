@@ -390,6 +390,15 @@ class OkxMMBridge:
             sz = floor_to(sz - part, sp["lot"])
         self._count("cierres_mercado")
 
+    def cap_usd(self, inst: str) -> float:
+        """Tope por orden: solo contra un fallo (p. ej. unidades mal), nunca contra lo que haría el papel (decisión del usuario 29-12:
+        el real se ajusta al papel). El lote del papel crece con lo ganado (1/3 de 0,9 × capital), así que el tope crece con él."""
+        try:
+            lot = float(self.s._lot_usd(inst))
+        except Exception:  # noqa: BLE001
+            lot = 0.0
+        return max(self.max_usd, 1.2 * lot)
+
     def desired(self) -> dict[str, dict[str, MMOrder]]:
         if self.halted or self.maint:  # parado o con mantenimiento de OKX: se quita todo (los cierres a mercado siguen)
             return {}
@@ -416,8 +425,9 @@ class OkxMMBridge:
                 reduce = pos != 0
                 px = round_to(o.px, sp["tick"])
                 sz = floor_to(o.qty / sp["ct"], sp["lot"])
-                if sz * sp["ct"] * px > self.max_usd:
-                    sz = floor_to(self.max_usd / px / sp["ct"], sp["lot"])
+                cap = self.cap_usd(inst)
+                if sz * sp["ct"] * px > cap:
+                    sz = floor_to(cap / px / sp["ct"], sp["lot"])
                 if sz < sp["min"]:
                     self._count("bajo_minimo")
                     if cur:
