@@ -5594,3 +5594,61 @@ entrenamiento no se salta ninguna.
    - (c) las variables que faltan en el historial (Binance por delante, liquidaciones, libro de 5 niveles), que sí están en vivo.
 
 **Revelación:** la v16 pierde dinero en los golpes, no en las aparcadas. El cerebro tiene que mirar los golpes, y para eso hacen falta muchos más casos.
+
+### 180 (cont.). Resultado de `mm-tras-stop-40` en el simulador (30-12-2026)
+
+**A, 24 h sin la moneda tras un stop:** verificador →
+```
+Verificador: A frente a v16
+1. Capital final: diferencia total -0.11 $; la variante gana en 0 de 4 tramos, y en 0 de 16 fases
+  tramo 1: v16 -5.92 · A -6.03 · diferencia -0.11 (fases: -0.4 +0.0 +0.0 +0.0)
+  tramo 2: v16 +17.33 · A +17.33 · diferencia +0.00 (fases: +0.0 +0.0 +0.0 +0.0)
+  tramo 3: v16 +21.12 · A +21.12 · diferencia +0.00 (fases: +0.0 +0.0 +0.0 +0.0)
+  tramo 4: v16 +0.04 · A +0.04 · diferencia +0.00 (fases: +0.0 +0.0 +0.0 +0.0)
+2. Ruido: la diferencia cambia de un tramo a otro ±0.05 $; t de la diferencia por tramos -1.00 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (RE-USDT-SWAP, -0.11 $): queda -0.00 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-06-18, -0.11 $): queda -0.00 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 0 solo en v16 (0 con pérdida) y 0 solo en A (0 con pérdida)
+6. Por días: t 3.36 → 3.35 · peor día -2.59 → -2.59 · caída -5.12 → -5.22
+7. Diferencia día a día: 199 días, t -1.03 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: SIN EFECTO (casi no cambia ninguna operación)
+Escéptico: solo cambian 0 operaciones: con menos de 30 no se distingue del azar.
+A papel: no (no hace nada distinto: en papel no daría ningún dato).
+```
+En los cuatro tramos de OKX, la v16 casi nunca vuelve a una moneda en las 24 h siguientes a un stop. Solo cambia una fase de jun-jul (RE, −0,11 $).
+Habría evitado la segunda pérdida de BANANA en Hyperliquid (−4,11 $), pero también las 9 operaciones ganadoras de entre medias.
+Es una protección que en OKX casi nunca se activa: **sin efecto**.
+
+**B, no ir contra un movimiento de ≥ 30 % en 24 h:** verificador →
+```
+Verificador: B frente a v16
+1. Capital final: diferencia total -13.76 $; la variante gana en 1 de 4 tramos, y en 4 de 16 fases
+  tramo 1: v16 -5.92 · B -6.24 · diferencia -0.31 (fases: -0.2 -0.2 -0.4 -0.4)
+  tramo 2: v16 +17.33 · B +17.59 · diferencia +0.25 (fases: +0.3 -0.2 +0.5 +0.4)
+  tramo 3: v16 +21.12 · B +8.56 · diferencia -12.56 (fases: -12.5 -12.8 -12.4 -12.5)
+  tramo 4: v16 +0.04 · B -1.11 · diferencia -1.14 (fases: -2.1 -1.4 +0.9 -2.0)
+2. Ruido: la diferencia cambia de un tramo a otro ±6.10 $; t de la diferencia por tramos -1.13 (con 4 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (AKE-USDT-SWAP, -12.35 $): queda -2.18 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-11-05, -12.35 $): queda -2.18 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 307 solo en v16 (0 con pérdida) y 377 solo en B (0 con pérdida)
+6. Por días: t 3.36 → 4.65 · peor día -2.59 → -2.59 · caída -5.12 → -5.15
+7. Diferencia día a día: 199 días, t -1.16 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA (a favor de la fiabilidad)
+Escéptico: la diferencia no se repite con claridad (t por tramos -1.13, día a día -1.16).
+A papel: sí (los empates van a papel, decisión del usuario, 27-12).
+```
+El verificador dice EMPATA, pero mirado de cerca **no protege de nada**:
+- de las 307 operaciones que B se salta, **ninguna era una pérdida**;
+- la diferencia es casi toda AKE (oct-nov): mientras subía, la v16 ganó +12,75 $ con sus cortos, y B, al bloquearlos, gana +0,46 $;
+- la t por días sube (3,36 → 4,65) porque desaparece ese día de ganancia grande, no porque haya menos días malos;
+- el peor día no cambia (−2,59 $) y la caída empeora un poco (−5,12 → −5,15 $). En capital, −13,76 $ en total; sin AKE, −2,18 $.
+
+**Las cinco preguntas:**
+1. A: sin efecto. B: empata según el verificador, pero solo quita ganancias.
+2. Sentido común: sí. Ir contra una subida fuerte es justo lo que da dinero a la v16 en OKX: el precio vuelve.
+3. Casos: los stops del 40 % son 5 en el simulador y 2 en vivo; no se distingue nada del azar.
+4. El escéptico: «BANANA es un solo caso en Hyperliquid, y B se lo cobra con una ganancia de 12 $ en OKX».
+5. Para que funcione: separar las subidas que vuelven de las que siguen (`docs/direccion_aparcadas.md`: vuelve si es solo de la moneda,
+   sin noticia y con poco volumen). Es el mismo objetivo que el cerebro (§181): los golpes caros. Hacen falta más casos, sobre todo de Hyperliquid.

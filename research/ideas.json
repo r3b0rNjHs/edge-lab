@@ -2781,11 +2781,11 @@
    "familia": "microtransacciones",
    "idea": "Tras un stop del 40 % de la v16: (A) 24 h sin la moneda; (B) no abrir corto tras ≥ +30 % en 24 h ni largo tras ≤ −30 %",
    "regla": "Cuatro tramos del simulador frente a la v16 y verificador fijo. GANA o EMPATA en fiabilidad (t por días, % de días ganadores, peor día, caída máxima) → versión nueva a papel; PIERDE → descartada con las cuatro preguntas.",
-   "estado": "pendiente",
-   "resultado": "",
+   "estado": "probando",
+   "resultado": "§180: A (24 h tras stop) SIN EFECTO en OKX (casi nunca vuelve a la moneda). B (no ir contra ≥ 30 % en 24 h) EMPATA según el verificador, pero ninguna de las 307 operaciones que se salta era una pérdida: quita ganancias (AKE, −12 $). Pendiente de que el usuario decida si B va a papel.",
    "donde": "RESULTS §180",
    "origen": "petición del usuario (BANANA en la v16 de Hyperliquid, 29-30/12) y vigilante a166",
-   "siguiente": "añadir al simulador MM_COOLDOWN_STOP_H y MM_NO_CONTRA_24H y correr los cuatro tramos"
+   "siguiente": "Decisión del usuario sobre B. Después: separar las subidas que vuelven de las que siguen (mismo objetivo que §181) con más casos de Hyperliquid."
   },
   {
    "id": "cerebro-v16-aparcadas",
