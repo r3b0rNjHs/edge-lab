@@ -6107,3 +6107,51 @@ se vio después del dato. HistData, 2011 a 11-2026 (Euro Stoxx solo hasta 01-201
 opciones de 0 días (y su gamma), en el S&P 500: mirarlo cada año con los datos nuevos.
 
 **Veredicto: DESCARTADA fuera de EE. UU.**; en el S&P 500 queda pendiente de datos nuevos (desde 12-2026), sin operarla.
+
+## 193. Spread de las acciones con la bolsa abierta y cerrada: Hyperliquid, Kraken y X-Perps (30-12-2026, avance)
+
+**Datos:** `research/spread_acciones.py grabar`, 9 fotos del libro de 30-12 (5 con la bolsa de Nueva York abierta y 4 cerrada; la grabación
+se cortó dos veces por los reinicios del contenedor). 62 acciones en X-Perps, 14 en Kraken y 40 en Hyperliquid (xyz). Spread completo
+(compra-venta) mediano, en pb. `python research/spread_acciones.py resumen <carpeta>`.
+
+| Sitio | Mediana de las acciones (abierta) | Cerrada |
+|---|---|---|
+| Hyperliquid (xyz) | **1,6 pb** | 2,7 pb |
+| Kraken | 5,5 pb | 5,5 pb |
+| OKX Europe (X-Perps) | 17,4 pb | 17,0 pb |
+
+**Las de nuestras IBS, con la bolsa abierta** (deciden a las 15:58 de Nueva York):
+
+| Acción | Hyperliquid | Kraken | X-Perps |
+|---|---|---|---|
+| Nasdaq-100 (XYZ100 / QQQ) | 0,4 | 4,5 | 4,9 |
+| SOXL | 0,6 | — | 2,8 |
+| Intel | 1,1 | — | 7,1 |
+| Corea (EWY) | 1,6 | — | **24,2** |
+| Tesla | 0,5 | 4,4 | 8,3 |
+| Semiconductores (SMH) | 1,1 | — | — |
+| Alibaba | 2,7 | — | — |
+
+(«—»: no está entre las que grabó ese sitio.)
+
+**Qué cambia para las IBS:**
+- **Hyperliquid sigue siendo el sitio más barato con diferencia**: 1 pb o menos en casi todas las nuestras. Con la bolsa abierta, más estrecho que cerrada.
+- **X-Perps cuesta de 2 a 7 pb más por lado en QQQ, SOXL, Intel y Tesla.** Frente a lo que gana una operación media (Intel, unos +45 pb),
+  es una parte pequeña pero real: hasta ~15 % de la ventaja de Intel en ida y vuelta.
+- **Corea (EWY) en X-Perps: 24 pb.** Eso se come buena parte de la ventaja: con lo de hoy, la IBS de Corea no tiene sentido en X-Perps.
+- **Kraken queda en medio** (4-5 pb) en las que tiene.
+- En Kraken y X-Perps apenas cambia con la bolsa abierta o cerrada; en Hyperliquid se estrecha al abrir la bolsa.
+
+**Antes de contarlo:**
+1. ¿Gana, empata o pierde? Hyperliquid gana claramente en spread; X-Perps pierde; Kraken en medio. La diferencia (de 3 a 20 pb) es mucho
+   mayor que lo que varía entre fotos.
+2. ¿Sentido común? Sí: Hyperliquid tiene mucho más volumen en estas acciones. (Ojo: en Hyperliquid el resumen da el volumen a 0, es un
+   fallo del campo que lee, no del spread.)
+3. ¿Cuántos casos? Solo 9 fotos de un día, el 30-12, entre fiestas: es un avance. Cuadra con la primera foto de §179.
+4. ¿Escéptico? «Un día entre Navidad y Año Nuevo no es un día normal.» Cierto: se repite con una semana de enero.
+5. ¿Qué haría falta para cambiarlo? Que X-Perps gane volumen en estas acciones (o un programa de creadores de mercado); que Hyperliquid
+   suba comisiones o deje el modo growth.
+
+**Veredicto (avance): el spread confirma Hyperliquid como el sitio más barato para las IBS de acciones; X-Perps sale de 2 a 7 pb más caro
+(y Corea, 24 pb).** Para el dinero real esto pesa a favor de Hyperliquid, pero Hyperliquid no tiene licencia MiCA: es una decisión del usuario,
+que se toma en las revisiones (abril-septiembre de 2027) con los datos del papel de cada sitio. No se cambia nada ahora.
