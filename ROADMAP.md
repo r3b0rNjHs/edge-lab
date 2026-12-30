@@ -242,7 +242,9 @@ deriva nocturna y hora mágica, §96).
   posiciones con OKX cada 30 s (para si no cuadra dos veces), al arrancar quita lo que haya y no opera si OKX tiene algo que no conoce;
   en real, además, solo con la v16_xp aprobada por el director. 9 tests. Se enciende con `EDGE_MM_REAL_MODE=demo|real` (por defecto off).
   **Pendiente:** (m1) el usuario crea una clave del modo de prueba (OKX → Trading → Demo Trading → Demo Trading API) y la pone en el
-  `.env` del VPS como EDGE_OKX_DEMO_KEY/SECRET/PASSPHRASE, sin pegarla aquí; comprobar si el modo de prueba de OKX Europe tiene X-Perps;
+  `.env` del VPS como EDGE_OKX_DEMO_KEY/SECRET/PASSPHRASE, sin pegarla aquí. *Comprobado (30-12):* el modo de prueba tiene X-Perps
+  de 55 de las 275 monedas, con otro vencimiento y otro código (la gemela las traduce por moneda) y **su propio libro** (precio parecido,
+  otro spread y otro volumen): sirve para probar la mecánica, no la ganancia;
   (m2) unos días en demo comparando con la v16_xp de papel (mismas entradas, llenados, comisiones, rechazos de post_only); (m3) panel:
   enseñar la gemela y su `summary()`; (m4) saldo en USDC, no totalEq; (m5) el dinero real solo con un sí del usuario y la v16_xp aprobada.
 - Tope de 30 $ por moneda con 100 € (§66). Ningún corto sin stop puede perder más del 10 % de la cuenta si la moneda se multiplica por 8 en una

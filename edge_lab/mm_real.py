@@ -154,7 +154,8 @@ class OkxMMBridge:
         self.notify = notify or (lambda m: None)
         self.approved = approved or (lambda name: False)
         self.http = http
-        self.inst: dict[str, dict] = {}          # instId → ct, lot, min, tick, code
+        self.inst: dict[str, dict | None] = {}   # moneda de la estrategia → id de OKX, ct, lot, min, tick, code
+        self.back: dict[str, str] = {}            # id de OKX → moneda de la estrategia
         self.live: dict[str, dict[str, dict]] = {}  # instId → lado → {clOrdId, ordId, px, sz, reduce, state}
         self.by_cl: dict[str, tuple[str, str]] = {}  # clOrdId → (instId, lado)
         self.ws = None
@@ -207,14 +208,25 @@ class OkxMMBridge:
             raise RuntimeError(f"OKX {path}: {d.get('msg')} {det.get('sMsg', '')}".strip())
         return d["data"]
 
-    async def spec(self, inst_id: str) -> dict:
-        if inst_id not in self.inst:
-            r = await self.http.get(f"{HOST}/api/v5/public/instruments", params={"instType": "FUTURES", "instId": inst_id},
+    async def spec(self, inst: str) -> dict | None:
+        """Contrato de una moneda de la estrategia. En el modo de prueba, OKX tiene otra X-Perp de la misma moneda (otro
+        vencimiento y otro código, 30-12: 55 de las 275 monedas): se traduce por la familia (p. ej. NOT-USD). None si no hay."""
+        if inst not in self.inst:
+            fam = inst.split("_UM")[0]
+            params = {"instType": "FUTURES"} if self.mode == "demo" else {"instType": "FUTURES", "instId": inst}
+            r = await self.http.get(f"{HOST}/api/v5/public/instruments", params=params,
                                     headers={"x-simulated-trading": "1"} if self.mode == "demo" else None, timeout=20)
-            i = r.json()["data"][0]
-            self.inst[inst_id] = {"ct": float(i["ctVal"]), "lot": float(i["lotSz"]), "min": float(i.get("minSz") or i["lotSz"]),
-                                  "tick": float(i["tickSz"]), "code": int(i["instIdCode"]) if i.get("instIdCode") else None}
-        return self.inst[inst_id]
+            rows = [i for i in r.json().get("data") or [] if i["instId"].split("_UM")[0] == fam and i.get("state", "live") == "live"]
+            if not rows:
+                self.inst[inst] = None
+                self._count("sin_contrato")
+            else:
+                i = sorted(rows, key=lambda x: x["instId"])[0]
+                self.inst[inst] = {"id": i["instId"], "ct": float(i["ctVal"]), "lot": float(i["lotSz"]),
+                                   "min": float(i.get("minSz") or i["lotSz"]), "tick": float(i["tickSz"]),
+                                   "code": int(i["instIdCode"]) if i.get("instIdCode") else None}
+                self.back[i["instId"]] = inst
+        return self.inst[inst]
 
     # --- arranque y cuadre ---
     async def start_checks(self) -> None:
@@ -235,7 +247,9 @@ class OkxMMBridge:
         for p in await self.rest("GET", "account/positions", {"instType": "FUTURES"}):
             n = float(p.get("pos") or 0)
             if n:
-                out[p["instId"]] = n * (await self.spec(p["instId"]))["ct"]
+                inst = self.back.get(p["instId"], p["instId"])
+                sp = self.inst.get(inst) or await self.spec(inst) or {"ct": 1.0}
+                out[inst] = n * sp["ct"]
         return out
 
     async def reconcile(self, first: bool = False) -> None:
@@ -243,7 +257,7 @@ class OkxMMBridge:
         mine = {i: q for i, q in self.s.account.positions.items() if q}
         for inst in set(okx) | set(mine):
             a, b = okx.get(inst, 0.0), mine.get(inst, 0.0)
-            ct = self.inst.get(inst, {}).get("ct", 1.0)
+            ct = (self.inst.get(inst) or {}).get("ct", 1.0)
             if abs(a - b) <= ct * 0.5:
                 self.mismatch.pop(inst, None)
                 continue
@@ -268,7 +282,7 @@ class OkxMMBridge:
         sz = floor_to(abs(pos) / sp["ct"], sp["lot"])
         if sz < sp["min"]:
             return
-        self._queue("order", {"instId": inst, "instIdCode": sp["code"], "tdMode": "isolated",
+        self._queue("order", {"instId": sp["id"], "instIdCode": sp["code"], "tdMode": "isolated",
                               "side": "sell" if pos > 0 else "buy", "ordType": "market", "sz": f"{sz:.10g}",
                               "reduceOnly": True, "clOrdId": self._cl()})
         self._count("cierres_mercado")
@@ -292,7 +306,7 @@ class OkxMMBridge:
                     continue  # una operación en camino: se espera a su respuesta
                 if o is None or sp is None:
                     if cur:
-                        self._queue("cancel-order", {"instId": inst, "instIdCode": cur["code"], "clOrdId": cur["clOrdId"]})
+                        self._queue("cancel-order", {"instId": cur["id"], "instIdCode": cur["code"], "clOrdId": cur["clOrdId"]})
                         cur["pending"] = "cancel"
                     continue
                 pos = self.s.account.positions.get(inst, 0.0)
@@ -304,23 +318,23 @@ class OkxMMBridge:
                 if sz < sp["min"]:
                     self._count("bajo_minimo")
                     if cur:
-                        self._queue("cancel-order", {"instId": inst, "instIdCode": cur["code"], "clOrdId": cur["clOrdId"]})
+                        self._queue("cancel-order", {"instId": cur["id"], "instIdCode": cur["code"], "clOrdId": cur["clOrdId"]})
                         cur["pending"] = "cancel"
                     continue
                 if cur is None:
                     cl = self._cl()
                     self.live.setdefault(inst, {})[side] = {"clOrdId": cl, "px": px, "sz": sz, "reduce": reduce,
-                                                           "code": sp["code"], "pending": "place"}
+                                                           "code": sp["code"], "id": sp["id"], "pending": "place"}
                     self.by_cl[cl] = (inst, side)
-                    self._queue("order", {"instId": inst, "instIdCode": sp["code"], "tdMode": "isolated", "side": side,
+                    self._queue("order", {"instId": sp["id"], "instIdCode": sp["code"], "tdMode": "isolated", "side": side,
                                           "ordType": "post_only", "px": f"{px:.10g}", "sz": f"{sz:.10g}",
                                           "reduceOnly": reduce, "clOrdId": cl})
                 elif abs(cur["px"] - px) > sp["tick"] * 0.5 or abs(cur["sz"] - sz) > sp["lot"] * 0.5:
                     if cur["reduce"] != reduce:  # de entrada a cierre: otra orden
-                        self._queue("cancel-order", {"instId": inst, "instIdCode": cur["code"], "clOrdId": cur["clOrdId"]})
+                        self._queue("cancel-order", {"instId": cur["id"], "instIdCode": cur["code"], "clOrdId": cur["clOrdId"]})
                         cur["pending"] = "cancel"
                         continue
-                    self._queue("amend-order", {"instId": inst, "instIdCode": cur["code"], "clOrdId": cur["clOrdId"],
+                    self._queue("amend-order", {"instId": cur["id"], "instIdCode": cur["code"], "clOrdId": cur["clOrdId"],
                                                 "newPx": f"{px:.10g}", "newSz": f"{sz:.10g}", "cxlOnFail": True})
                     cur.update(pending="amend", want_px=px, want_sz=sz)
         await self.flush()
@@ -374,7 +388,7 @@ class OkxMMBridge:
             del self.live[key[0]]
 
     def on_order(self, d: dict) -> None:
-        inst, side = d["instId"], d["side"]
+        inst, side = self.back.get(d["instId"], d["instId"]), d["side"]
         fsz = float(d.get("fillSz") or 0)
         if fsz > 0:
             sp = self.inst.get(inst) or {"ct": 1.0}

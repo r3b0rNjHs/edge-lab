@@ -25,7 +25,8 @@ def setup(tmp_path):
     market = MarketState()
     s = MarketMakerV16XPerpReal(ledger, market, SpreadScanner(ledger), 10.0, 0.0002, 0.0005)
     b = OkxMMBridge(s, "demo", "k", "s", "p", tmp_path)
-    b.inst[X] = {"ct": 1.0, "lot": 1.0, "min": 1.0, "tick": 0.0001, "code": 42}
+    b.inst[X] = {"id": X, "ct": 1.0, "lot": 1.0, "min": 1.0, "tick": 0.0001, "code": 42}
+    b.back[X] = X
     b.ws = FakeWS()
     return ledger, market, s, b
 
@@ -143,3 +144,43 @@ def test_real_mode_needs_director_approval(tmp_path):
     b.mode = "real"
     asyncio.run(b.start_checks())
     assert b.stopped and "aprobación" in b.stopped
+
+
+class FakeHttp:
+    def __init__(self, rows):
+        self.rows, self.calls = rows, []
+
+    async def get(self, url, params=None, headers=None, timeout=None):
+        self.calls.append((params, headers))
+        rows = self.rows
+
+        class R:
+            def json(self):
+                return {"code": "0", "data": rows}
+        return R()
+
+
+def test_demo_translates_to_its_own_xperp(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    demo_id = "NOT-USD_UM_XPERP-311010"
+    b.inst.clear(), b.back.clear()
+    b.http = FakeHttp([{"instId": demo_id, "ctVal": "1", "lotSz": "1", "minSz": "1", "tickSz": "0.0001", "instIdCode": "77"},
+                       {"instId": "BTC-USD_UM_XPERP-310328", "ctVal": "0.0001", "lotSz": "1", "minSz": "1", "tickSz": "0.1"}])
+    s.orders[X] = {"buy": MMOrder("buy", 0.0300, 10.0, T0, 0.0)}
+    asyncio.run(b.sync())
+    (_, a), = ops(b)
+    assert a["instId"] == demo_id and a["instIdCode"] == 77
+    assert b.http.calls[0][1] == {"x-simulated-trading": "1"}
+    # el llenado llega con el id del modo de prueba y se apunta en la moneda de la estrategia
+    b.on_order({"instId": demo_id, "side": "buy", "fillSz": "10", "fillPx": "0.03", "fillFee": "-0.00006", "execType": "M",
+                "fillTime": str(int(T0 * 1000)), "state": "filled", "clOrdId": a["clOrdId"]})
+    assert s.account.positions[X] == pytest.approx(10.0)
+
+
+def test_coin_missing_in_demo_is_skipped(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    b.inst.clear(), b.back.clear()
+    b.http = FakeHttp([])
+    s.orders[X] = {"buy": MMOrder("buy", 0.0300, 10.0, T0, 0.0)}
+    asyncio.run(b.sync())
+    assert ops(b) == [] and b.counts.get("sin_contrato") == 1
