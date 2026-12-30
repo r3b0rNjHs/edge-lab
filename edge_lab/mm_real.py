@@ -57,8 +57,8 @@ class MarketMakerV16XPerpReal(MarketMakerV16XPerp):
     """La v16_xp que opera de verdad: misma regla; los llenados vienen de OKX (ver el docstring del módulo)."""
 
     name = "market_maker_v16_xp_real"
-    TITLE = "💶 Microtransacciones v16 en OKX Europe (órdenes de verdad)"
-    SUBTITLE = "La v16_xp con órdenes de verdad: mismas decisiones que el papel; los llenados, los de OKX"
+    TITLE = "🔁 Microtransacciones v16 en OKX Europe (prueba)"
+    SUBTITLE = "La v16 en OKX Europe mandando las órdenes a OKX (cuenta de prueba, dinero de juguete): mismas decisiones que la de papel; los llenados y comisiones, los de OKX"
     ORDER_LATENCY = 0.0  # la latencia es la de verdad
 
     def __init__(self, *a, **kw):
