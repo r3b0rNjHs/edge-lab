@@ -34,6 +34,7 @@ from edge_lab.mm_real import HOST, WS, MarketMakerV16XPerpReal, OkxMMBridge, ws_
 from edge_lab.strategies.market_maker_v2 import MMOrder, SpreadScanner  # noqa: E402
 
 RESULT: list[tuple[str, bool, str]] = []
+CTX: dict = {}
 
 
 def paso(nombre: str, ok: bool, detalle: str = "") -> None:
@@ -57,6 +58,7 @@ async def main(coin: str, usd: float = 250.0) -> None:
     b = OkxMMBridge(strat, "demo", s.okx_demo_key, s.okx_demo_secret, s.okx_demo_passphrase, data / "ensayo_sin_parar",
                     max_usd=usd * 1.2, http=http)  # dinero de juguete: una orden grande se llena a medias más a menudo
     b.prefix = "enp"
+    CTX.update(b=b, data=data, coin=coin, http=http)  # para el resumen final, también si el ensayo acaba antes
     inst = f"{coin}-USD_UM_XPERP"
     sp = await b.spec(inst)
     if not sp:
@@ -109,6 +111,14 @@ async def main(coin: str, usd: float = 250.0) -> None:
                     if m.get("event") == "error":
                         print("   OKX:", m)
                     b.on_message(m)
+        fills: list[dict] = []
+        orig = b.on_order
+
+        def spy(d: dict) -> None:
+            if float(d.get("fillSz") or 0) > 0:
+                fills.append({k: d.get(k) for k in ("clOrdId", "state", "fillSz", "accFillSz", "fillPx", "fillFee", "execType", "tradeId")})
+            orig(d)
+        b.on_order = spy
         rd = asyncio.create_task(reader())
         await asyncio.sleep(1)
         pos0 = (await b.okx_positions()).get(inst, 0.0)
@@ -167,9 +177,22 @@ async def main(coin: str, usd: float = 250.0) -> None:
             acc = float(st.get("accFillSz") or 0)
             if again:
                 print(f"   (OKX quitó la orden al moverla {again} veces y se volvió a poner)")
+            if state == "filled":
+                await asyncio.sleep(1.5)
+                mine = [f for f in fills if f["clOrdId"] == cl]
+                okx = (await b.okx_positions()).get(inst, 0.0)
+                pos = strat.account.positions.get(inst, 0.0)
+                print(f"   OKX mandó {len(mine)} llenado(s) para esta orden: "
+                      + "; ".join(f"{f['fillSz']} a {f['fillPx']} (acumulado {f['accFillSz']}, {f['state']})" for f in mine[:12])
+                      + (" …" if len(mine) > 12 else ""), flush=True)
+                if len(mine) > 1:  # llegó a trozos aunque la consulta la viera ya entera: es el caso que se quería probar
+                    paso("OKX la llena a trozos y la estrategia los suma bien", abs(pos - okx) < 1e-9 and abs(pos - n * sp["ct"]) < 1e-9,
+                         f"{len(mine)} trozos · OKX {okx:+g} · estrategia {pos:+g} {coin}")
+                else:
+                    paso("OKX la llena en parte", False, f"se llenó entera de una vez ({n:g} contratos); la estrategia {pos:+g}, OKX {okx:+g}")
+                return
             if state != "partially_filled":
-                paso("OKX la llena en parte", False, f"estado {state}, llenado {acc:g} de {n:g}: "
-                     + ("se llenó entera de golpe; repetir más tarde" if state == "filled" else "no llegó ningún llenado; repetir con más movimiento"))
+                paso("OKX la llena en parte", False, f"estado {state}, llenado {acc:g} de {n:g}: no llegó ningún llenado; repetir con más movimiento")
                 return
             await asyncio.sleep(1)
             pos = strat.account.positions.get(inst, 0.0)
@@ -237,6 +260,9 @@ async def main(coin: str, usd: float = 250.0) -> None:
             paso("cuadre: OKX y la estrategia a cero, nada puesto", abs(okx) < 1e-9 and abs(mine) < 1e-9 and not await pending(),
                  f"OKX {okx:+g}, estrategia {mine:+g}")
             rd.cancel()
+
+
+async def finish(b, data, coin, http) -> None:
     await http.aclose()
     bad = [n for n, ok, _ in RESULT if not ok]
     print(f"\n{len(RESULT) - len(bad)} de {len(RESULT)} pasos bien." + (f" Fallan: {'; '.join(bad)}" if bad else ""))
@@ -247,4 +273,8 @@ async def main(coin: str, usd: float = 250.0) -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else "DOGE", float(sys.argv[2]) if len(sys.argv) > 2 else 250.0))
+    async def _run() -> None:
+        await main(sys.argv[1] if len(sys.argv) > 1 else "DOGE", float(sys.argv[2]) if len(sys.argv) > 2 else 250.0)
+        if CTX:
+            await finish(**CTX)
+    asyncio.run(_run())
