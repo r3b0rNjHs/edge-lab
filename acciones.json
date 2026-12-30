@@ -1396,6 +1396,31 @@
       "accion": "apuntar",
       "objetivo": "market_maker_v13_hl",
       "motivo": "INIT, medida de Corea del 13-14/01 y revisión del 23-01 (sigue a a159 y a162): otro stop de la v13 de Hyperliquid, -10,2 % (2,21 $) el 30-12 a las 04:06 UTC. Nuevo: la pausa a158 venció hacia la 01:43 y, por el precio, la compra perdedora se abrió hacia las 02:02-02:05, unos 20 minutos después; la pausa a162 llegó con ella ya abierta y no cierra lo que hay. Esta vez no fue un golpe sino una bajada lenta de dos horas (de 0,193 a 0,173): comprobar en el registro la hora de entrada. Medir, con la regla fijada antes de mirar y contando lo que se dejaría de ganar, si compensa no operar una moneda mientras siga «en vigilancia» en Upbit en vez de encadenar pausas de 24 h. En la v16 de Hyperliquid, contar también lo que tenga abierto en INIT: los 6,69 € que gana son solo lo cerrado. Es una sola moneda, no una prueba."
+    },
+    {
+      "id": "a164",
+      "ts": "2026-12-30T04:45:38Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v16_hl",
+      "moneda": "HL:BANANA",
+      "horas": 24,
+      "motivo": "BANANA se está disparando ahora mismo en Hyperliquid (de 3,99 a 5,72, un +43 %, en media hora) y el stop de un corto se ejecutó a -40,5 % (4,11 $). Es el segundo corto que esta estrategia pierde en ella en menos de 10 horas (el 29-12 a las 19:10 UTC, -25,8 %, unos 7,74 $): le resta 11,28 € en 7 días, más de lo que pierde la cuenta entera. 24 h sin abrir en ella."
+    },
+    {
+      "id": "a165",
+      "ts": "2026-12-30T04:45:38Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v13_hl",
+      "moneda": "HL:BANANA",
+      "horas": 24,
+      "motivo": "BANANA se está disparando ahora mismo en Hyperliquid (+43 % en media hora) y la pausa a160 de esta estrategia acaba hoy a las 07:43 UTC. También pierde en ella (-3,04 € en 7 días): se alarga hasta 24 h desde ahora."
+    },
+    {
+      "id": "a166",
+      "ts": "2026-12-30T04:45:38Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v16_hl",
+      "motivo": "BANANA en Hyperliquid, revisión del 23-01 (sigue a a160 y a161): dos cortos de la v16 de Hyperliquid perdidos en menos de 10 h, -25,8 % (7,74 $; abierto el 29-12 a las 06:21 y cerrado a las 19:10 UTC) y -40,5 % (4,11 $; abierto el 30-12 a las 03:15 a 3,757 y cerrado a las 04:43). Tras el primero volvió a abrir en BANANA a los 22 minutos, con la moneda ya un 50 % más cara que un día antes. Medir, con la regla fijada antes de mirar y contando lo que se dejaría de ganar, si conviene no ponerse corto en una moneda que ha subido mucho en 24 h, o esperar más tras un stop del 40 % que los 5 minutos de ahora (§107 midió pausas largas, pero no con este stop: comprobarlo). Corrección a a160: no se pausó la v16 porque «no pierde en ella», pero esa tabla solo cuenta lo cerrado y entonces ya tenía aparcado el corto que acabó en -7,74 $; propuesta: que el aviso enseñe también lo abierto por moneda. Son dos casos de una sola moneda, no una prueba."
     }
   ]
 }
