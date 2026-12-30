@@ -251,7 +251,8 @@ deriva nocturna y hora mágica, §96).
   «Microtransacciones v16 en X-Perps (prueba)». **Decisión del usuario: la de prueba, del mismo tamaño que la de papel** (100 $, hasta 30 $
   por moneda; tope por orden 35 $). *30-12, 13:15:* **(m1) hecho: ensayo de la mecánica en la cuenta de prueba, 10 de 10 pasos bien (§184).**
   Las monedas de la v16 no están en la cuenta de prueba, así que la de prueba casi no operará. Pendiente de la mecánica: probar a propósito
-  la reconexión y el cancel-all-after (cortar la conexión con una orden puesta y ver que OKX la quita a los 30 s).
+  la reconexión y el cancel-all-after (cortar la conexión con una orden puesta y ver que OKX la quita a los 30 s). Escrito: `research/okx_ensayo_corte.py` (pedido por el usuario). De paso, el cancel-all-after pasa a ser por
+  etiqueta (documentación de OKX): solo quita las órdenes del bot, no las de un ensayo ni las puestas a mano.
 - Tope de 30 $ por moneda con 100 € (§66). Ningún corto sin stop puede perder más del 10 % de la cuenta si la moneda se multiplica por 8 en una
   semana: ≤ 1,4 % de la cuenta por corto o margen aislado (`riesgo-corto-x8`, §102). En sucesos con colas grandes, tamaño = min(1, 4 % /
   volatilidad diaria de 30 días) (§72). Stop del 30 % en el funding extremo (§57). Claves sin permiso de retiro.

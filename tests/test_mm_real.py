@@ -44,6 +44,7 @@ def test_places_post_only_then_amends_then_cancels(tmp_path):
     sent = ops(b)
     assert [o for o, _ in sent] == ["order", "order"]
     assert all(a["ordType"] == "post_only" and a["reduceOnly"] is False and a["instIdCode"] == 42 for _, a in sent)
+    assert all(a["tag"] == "mm" and a["clOrdId"].startswith("mm") for _, a in sent)  # la etiqueta del cancel-all-after
     for _, a in sent:  # OKX acepta las dos
         b.on_message({"op": "order", "data": [{"clOrdId": a["clOrdId"], "ordId": "o" + a["side"], "sCode": "0"}]})
     s.orders[X]["buy"] = MMOrder("buy", 0.0301, 10.0, T0 + 1, 0.0)

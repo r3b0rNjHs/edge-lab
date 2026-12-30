@@ -17,7 +17,8 @@ cabecera x-simulated-trading: 1, WebSocket wseeapap y una clave de prueba EDGE_O
 
 Frenos, además de los de la estrategia (freno del −20 %, pausas del vigilante, stop):
 - parada de emergencia común (`data/PARAR`, /parar): quita todas las órdenes y no pone ninguna;
-- «cancelar todo si me caigo» de OKX (cancel-all-after a 30 s, renovado cada 10 s): si el bot se cuelga, OKX quita las órdenes;
+- «cancelar todo si me caigo» de OKX (cancel-all-after a 30 s, renovado cada 10 s, por etiqueta): si el bot se cuelga, OKX quita sus
+  órdenes (solo las que llevan su etiqueta);
 - tope por orden (EDGE_MM_REAL_MAX_USD) y capital propio (EDGE_MM_REAL_CAPITAL);
 - cuadre con OKX cada 30 s: si la posición de OKX y la de la estrategia no coinciden dos veces seguidas, se para y avisa;
 - al arrancar, quita todas las órdenes que hubiera; si OKX tiene una posición que la estrategia no conoce, no opera y avisa.
@@ -289,7 +290,8 @@ class OkxMMBridge:
                 self._stop(f"la posición de {inst} no cuadra: OKX {a:+.6g}, estrategia {b:+.6g}")
 
     async def heartbeat(self) -> None:
-        await self.rest("POST", "trade/cancel-all-after", body={"timeOut": str(CAA_TIMEOUT)})
+        # por etiqueta (documentación de OKX): solo quita las órdenes con nuestra etiqueta, no las de un ensayo ni las puestas a mano
+        await self.rest("POST", "trade/cancel-all-after", body={"timeOut": str(CAA_TIMEOUT), "tag": self.prefix})
 
     # --- órdenes ---
     def _queue(self, op: str, args: dict) -> None:
@@ -305,7 +307,7 @@ class OkxMMBridge:
             return
         self._queue("order", {"instId": sp["id"], "instIdCode": sp["code"], "tdMode": "isolated",
                               "side": "sell" if pos > 0 else "buy", "ordType": "market", "sz": f"{sz:.10g}",
-                              "reduceOnly": True, "clOrdId": self._cl()})
+                              "reduceOnly": True, "clOrdId": self._cl(), "tag": self.prefix})
         self._count("cierres_mercado")
 
     def desired(self) -> dict[str, dict[str, MMOrder]]:
@@ -349,7 +351,7 @@ class OkxMMBridge:
                     self.by_cl[cl] = (inst, side)
                     self._queue("order", {"instId": sp["id"], "instIdCode": sp["code"], "tdMode": "isolated", "side": side,
                                           "ordType": "post_only", "px": f"{px:.10g}", "sz": f"{sz:.10g}",
-                                          "reduceOnly": reduce, "clOrdId": cl})
+                                          "reduceOnly": reduce, "clOrdId": cl, "tag": self.prefix})
                 elif abs(cur["px"] - px) > sp["tick"] * 0.5 or abs(cur["sz"] - sz) > sp["lot"] * 0.5:
                     if cur["reduce"] != reduce:  # de entrada a cierre: otra orden
                         self._queue("cancel-order", {"instId": cur["id"], "instIdCode": cur["code"], "clOrdId": cur["clOrdId"]})
