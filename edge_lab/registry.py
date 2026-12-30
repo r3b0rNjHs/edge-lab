@@ -106,6 +106,7 @@ CHANGES: list[tuple[str, tuple[str, ...], str]] = [
                           "market_maker_v13_hl", "market_maker_v16_hl", "market_maker_v16_xp", "market_maker_v10_spot",
                           "market_maker_v10_kr"),
      "latencia de las órdenes en papel: 0,11 s (p90 de la ida medida desde el VPS en OKX Europe, research/okx_latencia.py; decisión del usuario). Una orden nueva vale desde ahora + 0,11 s y una entrada retirada puede llenarse hasta entonces (contador ghost_fills). Los resultados de antes y después no se comparan sin más"),
+    ("2026-12-30 00:30", ("market_maker_v10_spot", "ibs_sp_soxl"), "comisiones del contado de OKX Europe las reales de la cuenta del usuario (§178; decisión del usuario): maker 0,08 % y taker 0,10 % en pares USDT/USDC (antes 0,10 % y 0,20 %)"),
 ]
 
 # Datos grabados: desde cuándo hay cada cosa (para saber qué periodo puede usar un estudio)

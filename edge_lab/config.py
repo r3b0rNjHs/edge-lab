@@ -91,8 +91,8 @@ class Settings:
             perp_maker_fee=float(env("EDGE_PERP_MAKER_FEE", "0.0002")),
             perp_taker_fee=float(env("EDGE_PERP_TAKER_FEE", "0.0005")),
             # las de la cuenta del usuario, nivel Lv1 (leídas con `okx-comprobar` el 18-12-2026)
-            spot_eea_maker_fee=float(env("EDGE_SPOT_EEA_MAKER_FEE", "0.0010")),
-            spot_eea_taker_fee=float(env("EDGE_SPOT_EEA_TAKER_FEE", "0.0020")),
+            spot_eea_maker_fee=float(env("EDGE_SPOT_EEA_MAKER_FEE", "0.0008")),
+            spot_eea_taker_fee=float(env("EDGE_SPOT_EEA_TAKER_FEE", "0.0010")),
             # 23-12: comisión real del contado de OKX Europe (grupos 12 y 18 de la cuenta: 0,10 % maker y 0,20 % taker, palanca 2b).
             # Nombre nuevo a propósito: el .env del VPS traía EDGE_SPOT_FEE=0.001 (de deploy/setup.sh) y lo habría tapado.
             spot_fee=float(env("EDGE_OKX_SPOT_TAKER_FEE", "0.002")),
