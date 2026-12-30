@@ -82,7 +82,7 @@ está en `docs/investigador/MAPA.md`.
 
 - **30-12: módulo real de micro escrito y apagado** (`edge_lab/mm_real.py`): la gemela `market_maker_v16_xp_real` decide con el
   mismo código que la v16_xp de papel; solo las órdenes y los llenados son de OKX. Primero en el modo de prueba de OKX Europe
-  (EDGE_MM_REAL_MODE=demo). El dinero real necesita un sí del usuario y la v16_xp aprobada. No lo enciendas tú. Ensayo de la mecánica en DOGE: 10 de 10 bien (§183).
+  (EDGE_MM_REAL_MODE=demo). El dinero real necesita un sí del usuario y la v16_xp aprobada. No lo enciendas tú. Ensayo de la mecánica en DOGE: 10 de 10 bien (§184).
 
 ## 4. Cómo leer la auditoría (y revisarla, en la tanda de la mañana)
 

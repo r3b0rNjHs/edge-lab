@@ -249,7 +249,7 @@ deriva nocturna y hora mágica, §96).
   enseñar la gemela y su `summary()`; (m4) saldo en USDC, no totalEq; (m5) el dinero real solo con un sí del usuario y la v16_xp aprobada. *30-12, 12:15:* encendida en el VPS en el modo de prueba
   (clave de prueba en el .env). Nombres en el panel (petición del usuario): «Microtransacciones v16 en X-Perps» (papel) y
   «Microtransacciones v16 en X-Perps (prueba)». **Decisión del usuario: la de prueba, del mismo tamaño que la de papel** (100 $, hasta 30 $
-  por moneda; tope por orden 35 $). *30-12, 13:15:* **(m1) hecho: ensayo de la mecánica en la cuenta de prueba, 10 de 10 pasos bien (§183).**
+  por moneda; tope por orden 35 $). *30-12, 13:15:* **(m1) hecho: ensayo de la mecánica en la cuenta de prueba, 10 de 10 pasos bien (§184).**
   Las monedas de la v16 no están en la cuenta de prueba, así que la de prueba casi no operará. Pendiente de la mecánica: probar a propósito
   la reconexión y el cancel-all-after (cortar la conexión con una orden puesta y ver que OKX la quita a los 30 s).
 - Tope de 30 $ por moneda con 100 € (§66). Ningún corto sin stop puede perder más del 10 % de la cuenta si la moneda se multiplica por 8 en una
