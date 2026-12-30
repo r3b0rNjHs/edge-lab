@@ -262,6 +262,11 @@ deriva nocturna y hora mágica, §96).
   *30-12, tarde (pedido por el usuario):* **llenados a medias.** Arreglado en `mm_real.py`: al mover una orden ya llenada en parte, OKX pide
   en `newSz` el tamaño TOTAL y se le mandaba solo lo que quedaba (habría encogido la orden; con test). Escrito `research/okx_ensayo_parcial.py`
   (compra «solo maker» de ≈ 30 $ en DOGE, espera un llenado a medias, la mueve, pasa a cerrar, stop y cuadre): lo lanza el usuario en el VPS.
+  *Cinco intentos (30-12, 16:33-17:11 hora del usuario):* en la cuenta de prueba no se consigue un llenado a medias: DOGE se llena entera de
+  golpe (hasta 5.400 DOGE) y OPENAI no recibe ninguna venta en 5 min (ni al mejor precio ni un tick por delante). Lo que sí se vio: la
+  confirmación de OKX llega y se entiende, y una «solo maker» movida que ya cruzaría la quita OKX («canceled by system») y el módulo la
+  vuelve a poner. **Se para aquí** (la cuenta de prueba no tiene flujo de verdad): el caso queda cubierto por los tests y por el cuadre cada
+  30 s, que para todo si la posición de OKX y la de la estrategia no coinciden. Se comprobará con los primeros llenados de verdad.
 - Tope de 30 $ por moneda con 100 € (§66). Ningún corto sin stop puede perder más del 10 % de la cuenta si la moneda se multiplica por 8 en una
   semana: ≤ 1,4 % de la cuenta por corto o margen aislado (`riesgo-corto-x8`, §102). En sucesos con colas grandes, tamaño = min(1, 4 % /
   volatilidad diaria de 30 días) (§72). Stop del 30 % en el funding extremo (§57). Claves sin permiso de retiro.
