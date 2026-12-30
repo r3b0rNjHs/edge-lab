@@ -157,9 +157,9 @@ async def main(coin: str) -> None:
                     continue
                 if st.get("state") in ("partially_filled", "filled", "canceled"):
                     break
-                nb = await entry_px()
-                if nb > bid + sp["tick"] / 2 and st.get("state") == "live":  # el precio se va: la sigue (es la medida, no el resultado)
-                    bid = nb
+                top, _ = await book()
+                if top > bid + sp["tick"] / 2 and st.get("state") == "live":  # alguien compra más caro: la sigue (no contra sí misma)
+                    bid = await entry_px()
                     strat.orders[inst]["buy"] = MMOrder("buy", bid, qty, time.time(), 0.0)
                     await b.sync()
                 await asyncio.sleep(2)
