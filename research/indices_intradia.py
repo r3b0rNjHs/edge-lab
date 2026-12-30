@@ -2,6 +2,7 @@
 idx-impulso-ultima-media-hora, idx-rango-apertura e idx-vuelta-tarde.
 
 Uso:  python research/indices_intradia.py <carpeta con sp500.csv.gz y nasdaq100.csv.gz>   (de research/indices_minuto.py histdata)
+      python research/indices_intradia.py gamma <carpeta> [nombre ...]   (idx-gamma-ultima-media-hora en otros índices; §192)
 
 Horas de Nueva York. Precio de un minuto = cierre de la última vela a esa hora o antes (como mucho 5 min atrás; si no, el día no cuenta).
 Rendimiento por operación en % del nocional, sin apalancamiento. Coste de ida y vuelta: 3 pb (y 6 pb de esfuerzo).
@@ -126,7 +127,52 @@ def main(folder: Path) -> None:
             print("   por año (pb, 3 pb):", " ".join(f"{y}:{v:+.1f}" for y, v in by.items()))
 
 
+# hora de cada bolsa (apertura y cierre de la sesión de contado, en su hora local)
+MARKETS = {"sp500": ("America/New_York", (9, 30), (16, 0)), "nasdaq100": ("America/New_York", (9, 30), (16, 0)),
+           "dax": ("Europe/Berlin", (9, 0), (17, 30)), "eurostoxx": ("Europe/Berlin", (9, 0), (17, 30)),
+           "ftse": ("Europe/London", (8, 0), (16, 30)), "nikkei": ("Asia/Tokyo", (9, 0), (15, 0))}
+
+
+def gamma(path: Path, tz: str, op: tuple, cl: tuple) -> pd.Series:
+    """Si de la apertura a 30 min del cierre se ha movido ≥ 1 %, a favor hasta 1 min antes del cierre (idx-gamma-ultima-media-hora)."""
+    df = pd.read_csv(path)
+    t = pd.to_datetime(df.ts_utc, unit="s", utc=True).dt.tz_convert(tz)
+    df["date"] = t.dt.date
+    df["m"] = t.dt.hour * 60 + t.dt.minute
+    a, e = M(*op), M(*cl)
+    df = df[(df.m >= a - 5) & (df.m <= e)]
+    close = df.pivot_table(index="date", columns="m", values="close", aggfunc="last").reindex(columns=range(a - 5, e + 1)).ffill(axis=1, limit=5)
+    p0, p1, p2 = close[a], close[e - 30], close[e - 1]
+    r = p1 / p0 - 1
+    ret = np.sign(r) * (p2 / p1 - 1)
+    ok = (r.abs() >= 0.01) & p0.notna() & p1.notna() & p2.notna()
+    out = ret[ok]
+    return out[pd.to_datetime(out.index) >= "2011-01-01"]
+
+
+def main_gamma(folder: Path, names: list[str]) -> None:
+    for name in names:
+        f = folder / f"{name}.csv.gz"
+        if not f.exists():
+            print(f"{name}: sin datos")
+            continue
+        r = gamma(f, *MARKETS[name])
+        if name == "nikkei":  # la bolsa de Tokio cierra a las 15:30 desde el 05-11-2024
+            late = gamma(f, "Asia/Tokyo", (9, 0), (15, 30))
+            cut = pd.Timestamp("2024-11-05").date()
+            r = pd.concat([r[[d < cut for d in r.index]], late[[d >= cut for d in late.index]]])
+        yr = pd.to_datetime(r.index).year
+        print(f"\n=== {name} · idx-gamma-ultima-media-hora (bruto {r.mean() * 1e4:+.2f} pb)")
+        for cost in COSTS:
+            print(f"   coste {cost * 1e4:.0f} pb  todo    {fmt(stats(r, cost))}")
+        print(f"   coste 3 pb  2011-18 {fmt(stats(r[yr <= 2018], COSTS[0]))}")
+        print(f"   coste 3 pb  2019-26 {fmt(stats(r[yr >= 2019], COSTS[0]))}")
+
+
 if __name__ == "__main__":
+    if len(sys.argv) >= 3 and sys.argv[1] == "gamma":
+        main_gamma(Path(sys.argv[2]), sys.argv[3:] or ["dax", "eurostoxx", "ftse", "nikkei"])
+        raise SystemExit
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
     main(Path(sys.argv[1]))

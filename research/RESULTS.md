@@ -6077,3 +6077,33 @@ por índice. **Coste:** 3 pb ida y vuelta (taker de Hyperliquid en modo growth m
 
 **Veredicto: las tres, DESCARTADAS.** Nueva idea apuntada: `idx-gamma-ultima-media-hora` (seguir los días de ±1 % en la última media
 hora), para probarla **en otros índices** (DAX, Nikkei, FTSE en HistData) y en el S&P 500 después de 11-2026, con la regla fija.
+
+## 192. ¿Sigue la última media hora a los días muy movidos fuera de EE. UU.? (30-12-2026)
+
+**Idea** `idx-gamma-ultima-media-hora`, con la regla fijada en ideas.json después de §191 y antes de mirar estos datos: si de la apertura a
+30 min del cierre el índice se ha movido ≥ 1 %, a favor hasta 1 min antes del cierre. Se prueba en **otros mercados**, porque en el S&P 500
+se vio después del dato. HistData, 2011 a 11-2026 (Euro Stoxx solo hasta 01-2019), hora local de cada bolsa; el Nikkei cierra a las 15:30 desde el 05-11-2024.
+`python research/indices_intradia.py gamma <carpeta> dax ftse nikkei eurostoxx`.
+
+| Índice | n | Bruto | Neto 3 pb | t | 2011-18 | 2019-26 |
+|---|---|---|---|---|---|---|
+| DAX | 811 | +1,27 pb | −1,73 pb | −1,6 | −0,97 | −2,80 |
+| FTSE 100 | 509 | +0,35 pb | −2,65 pb | −2,1 | −2,30 | −3,06 |
+| Nikkei 225 | 662 | −0,65 pb | −3,65 pb | −2,5 | −2,89 | −4,37 |
+| Euro Stoxx 50 | 508 | +1,65 pb | −1,35 pb | −1,0 | −1,26 | (5 casos) |
+| *(S&P 500, donde se vio)* | 487 | +5,17 pb | +2,17 pb | +1,2 | | |
+
+**Antes de contarlo:**
+1. ¿Gana, empata o pierde? **Pierde** en los cuatro mercados nuevos; en bruto, de −0,7 a +1,7 pb, por debajo del coste.
+2. ¿Sentido común? Sí: lo de la gamma de las opciones de 0 días es sobre todo cosa del S&P 500, y fuera de EE. UU. hay mucha menos.
+   Que solo aparezca en el S&P concuerda con la explicación, pero también con el azar (se eligió mirando).
+3. ¿Cuántos casos? 500-800 por índice: suficientes.
+4. ¿Escéptico? «Fuera de EE. UU. no hay ese efecto de gamma, así que no era la prueba justa.» Puede ser, pero entonces solo queda el S&P 500,
+   que no pasa el coste (t 1,2 neto) y se vio después del dato. Lo justo es mirarlo en el S&P 500 desde 12-2026, con datos nuevos.
+5. ¿Qué haría falta? Costes de ~1 pb (límite en vez de mercado) y confirmarlo en el S&P 500 con datos posteriores.
+
+**Cuatro preguntas antes de descartar:** (1) ¿otra estrategia? Como filtro: no abrir en contra del día en la última media hora de los días de
+±1 % del S&P. (2) ¿dato o señal? Solo en el S&P 500. (3) ¿poco de verdad? Sí, unos pocos pb. (4) ¿cambia con el tiempo? Si crecen las
+opciones de 0 días (y su gamma), en el S&P 500: mirarlo cada año con los datos nuevos.
+
+**Veredicto: DESCARTADA fuera de EE. UU.**; en el S&P 500 queda pendiente de datos nuevos (desde 12-2026), sin operarla.

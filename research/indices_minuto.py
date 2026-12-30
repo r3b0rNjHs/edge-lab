@@ -1,7 +1,8 @@
 """Velas de 1 minuto del S&P 500 y el Nasdaq 100 de Dukascopy (CFD de índice, precio de compra), para ideas dentro del día en
 índices (tarea `datos-indices-minuto` del ROADMAP, 30-12-2026). En Hyperliquid operarlos cuesta ~1 pb o menos.
 
-Uso:  python research/indices_minuto.py histdata <carpeta> [desde=2010]       (lo recomendado: un archivo por año, rápido)
+Uso:  python research/indices_minuto.py histdata <carpeta> [desde=2010] [PAR:nombre ...]   (un archivo por año, rápido; sin pares,
+      S&P 500 y Nasdaq 100; otros de HistData: GRXEUR DAX, UKXGBP FTSE, JPXJPY Nikkei, ETXEUR Euro Stoxx, FRXEUR CAC...)
       python research/indices_minuto.py bajar <carpeta> [desde=2013-01-01] [hasta=ayer]   (Dukascopy: ~37 s por día desde aquí)
       python research/indices_minuto.py juntar <carpeta>                                   (Dukascopy → <carpeta>/<índice>.csv.gz)
 
@@ -156,6 +157,9 @@ if __name__ == "__main__":
         b = date.fromisoformat(sys.argv[4]) if len(sys.argv) > 4 else date.today() - timedelta(days=1)
         bajar(Path(sys.argv[2]), a, b)
     elif len(sys.argv) >= 3 and sys.argv[1] == "histdata":
+        if len(sys.argv) > 4:  # otros índices: histdata <carpeta> <desde> PAR:nombre ...
+            HD.clear()
+            HD.update(dict(x.split(":") for x in sys.argv[4:]))
         histdata(Path(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 2010)
     elif len(sys.argv) == 3 and sys.argv[1] == "juntar":
         juntar(Path(sys.argv[2]))
