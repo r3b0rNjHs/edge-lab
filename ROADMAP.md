@@ -148,7 +148,10 @@ deriva nocturna y hora mágica, §96).
 - **Spread de las acciones de Kraken y OKX Europe con la bolsa abierta (investigador, §179, 30-12):** medirlo en una tanda de tarde. Hoy solo hay una foto de madrugada. *30-12, 14:39 (Claude, pedido por el usuario):* `research/spread_acciones.py` grabando cada 10 min durante 8 h
   (abierta y cerrada) en OKX Europe, Kraken y Hyperliquid. Primera foto con la bolsa abierta, spread completo mediano: **Hyperliquid 3,8 pb**
   (XYZ100 0,4, TSLA 1,5, INTC 1,6, EWY 2,4, SOXL 3,8), **Kraken 9,7 pb** (QQQ 4,4, TSLA 11,8), **X-Perps más ancho** (QQQ 9,9, SOXL 8,1,
-  TSLA 14,4, INTC 20,9). Resumen con abierta frente a cerrada hacia las 22:40 UTC.
+  TSLA 14,4, INTC 20,9). Resumen con abierta frente a cerrada hacia las 22:40 UTC. *17:55:* el contenedor de Claude se reinició y las tres
+  grabaciones de aquí (acciones, RPI y mercados) se habían parado a las 13:54 y 14:39: relanzadas (acciones 4,5 h, RPI 6 h, mercados 30 h).
+  En el VPS, `rpi-grabar-2` no leía las monedas de la v16 (el panel público no contesta a la propia máquina): arreglado (lee el state.json
+  local) y relanzado como `rpi-grabar-3`.
 - **`calendario-resultados` (investigador, §106):** ¿pierden más las IBS de acciones sueltas (Intel) con resultados en la ventana? Regla antes.
 
 ### 2. Esperando datos (sin fecha fija)
