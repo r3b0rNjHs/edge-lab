@@ -1355,7 +1355,7 @@ class MarketMakerV16XPerp(MarketMakerV16):
     """
 
     name = "market_maker_v16_xp"
-    TITLE = "🔁 Microtransacciones v16 en OKX Europe"
+    TITLE = "🔁 Microtransacciones v16 en X-Perps"
     SUBTITLE = "La v16 en las X-Perps de OKX Europe (MiFID II, CNMV 5024): aparcar el golpe hasta 7 días, stop al 40 %, tope 1/3"
     DEFAULT_CFG = replace(MarketMakerV16.DEFAULT_CFG, min_volume_usd=XPERP_CFG.min_volume_usd)
 
