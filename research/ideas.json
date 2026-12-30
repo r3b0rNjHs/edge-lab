@@ -2887,11 +2887,23 @@
    "familia": "cerebro",
    "idea": "Cerebro del peligro (docs/cerebro_replanteo.md, B): prever qué horas de una moneda del escáner van a dar bandazos (las que hacen saltar stops), con lo que se veía la hora anterior en la grabadora (flujo, volatilidad, liquidaciones, spread, libro de 5 niveles), para cotizar menos o nada esa hora.",
    "regla": "Fijada antes de mirar (30-12). (0) Calibrar el bandazo con las pausas del vigilante: rango máx/mín del precio medio en los 60 min antes de cada pausa; UMBRAL = la mediana de esos rangos, redondeada a 0,5 %. (1) Casos: cada hora de cada moneda elegida por el escáner (scanner_1m selected=1, o bbo_1s de las no fijas si no hay escáner) de la grabadora 14-29/12; PELIGRO = su rango en esa hora ≥ UMBRAL. Variables de la hora anterior. (2) Prueba barata: ¿se repite? P(peligro | la hora anterior fue peligro) frente a la tasa base. (3) Modelo (LightGBM) entrenado del 14 al 24-12 y probado del 25 al 29-12. PASA si en la prueba AUC ≥ 0,70 Y saltarse el 10 % de horas con más riesgo evita ≥ 30 % de las horas de peligro Y bate a la regla simple «la hora anterior fue peligro» en horas de peligro evitadas por hora saltada. Si pasa: simulador con la puerta y verificador fijo antes de papel. Menos de 30 horas de peligro en la prueba = no concluyente.",
-   "estado": "probando",
-   "resultado": "",
+   "estado": "probada",
+   "resultado": "§187: NO PASA (el modelo, AUC 0,857, no bate a la regla simple «la hora anterior tuvo un rango ≥ 11,5 %», AUC 0,858). Pero la regla simple sí tiene señal: tras una hora de bandazo, la siguiente lo es el 42 % de las veces frente al 2,6 % (umbral calibrado con 30 pausas del vigilante; 3.748 horas, 97 monedas).",
    "donde": "research/cerebro_peligro.py",
    "origen": "petición del usuario (30-12: «Cerebro del peligro»)",
-   "siguiente": "Correr research/cerebro_peligro.py con la grabadora del 14 al 29-12."
+   "siguiente": "Nueva idea mm-pausa-tras-bandazo: probar la regla simple en el simulador."
+  },
+  {
+   "id": "mm-pausa-tras-bandazo",
+   "fecha": "2026-12-30",
+   "familia": "microtransacciones",
+   "idea": "La v16 no cotiza (o cotiza con medio lote) en una moneda durante la hora siguiente a una hora en la que su precio se movió ≥ X % de máximo a mínimo (lo que el vigilante hace a mano con sus pausas; §187).",
+   "regla": "Simulador de la v16, cuatro tramos, X = 8 % y 11,5 % (fijados por §187), variantes «sin cotizar» y «medio lote»; verificador fijo. GANA o EMPATA sin empeorar la fiabilidad → a papel (decisión del usuario).",
+   "estado": "pendiente",
+   "resultado": "",
+   "donde": "research/mm_replay/ (por montar)",
+   "origen": "§187 (cerebro del peligro)",
+   "siguiente": "Montar la variante en el simulador y mandarla a la cola del VPS (o local con el historial que queda)."
   }
  ]
 }

@@ -5872,3 +5872,42 @@ poco libro. (3) Dos días y 42 monedas; los segundos agitados son pocos en algun
 global; las X-Perps de OKX Europe, donde iría el dinero real, tienen libros más finos aún». Cierto: hay que repetirlo con las X-Perps (la
 grabadora guarda `xperp_spread` con el mejor nivel, no 5). Y más allá del 5.º nivel no se sabe cuánto hay. (5) Siguiente: medir lo mismo en las
 X-Perps de las monedas de la v16 y, antes de subir el lote, fijar una regla tipo «lote ≤ X % de la profundidad de 5 niveles».
+
+## 187. Cerebro del peligro: ¿se pueden prever las horas de bandazos? (idea `cerebro-peligro`, 30-12-2026, noche) — `research/cerebro_peligro.py`
+
+Petición del usuario (30-12): el cerebro B de `docs/cerebro_replanteo.md`. Regla fijada en ideas.json antes de mirar. Las 128 pausas del
+vigilante (`watcher.done`) se quedan en 46 sucesos únicos (moneda y hora), 30 de ellos con grabadora (14-29/12). En la hora del daño (la que
+llevó a pausar), el precio se movió de máximo a mínimo una mediana del **11,6 %** (p25 8,7 %, p75 16,5 %) → bandazo = **rango ≥ 11,5 % en una hora**.
+Casos: cada hora de cada moneda no fija de la grabadora (las que eligieron los escáneres de las micro): 3.748 horas de 97 monedas, 161 de bandazo.
+
+```
+Pausas únicas con grabadora: 30 · rango en la hora del daño: mediana 11.57%, p25 8.67%, p75 16.50% → UMBRAL 11.5%
+Horas-moneda: 3748 · monedas 97 · peligro 161 (4.3%)
+¿Se repite? P(peligro | hora anterior peligro) = 41.9% (160 horas) frente a 2.6% si no; tasa base 4.3%
+Entrenamiento 2424 horas (120 peligro) · prueba 1324 horas (41 peligro)
+
+PRUEBA (25-29/12): AUC modelo 0.857 (solo el rango de la hora anterior: 0.858)
+Saltarse el 10 % con más riesgo (132 horas) evita 43.9% de las horas de peligro · acierto por hora saltada 13.6%
+Regla simple «la hora anterior fue peligro»: salta 37 horas (2.8%), evita 26.8% · acierto por hora saltada 29.7%
+
+VEREDICTO (regla fijada): NO PASA · AUC≥0,70 True · evita≥30 % True · bate a la simple False
+Lo que más usa el modelo: p1_vol 511, p2_rng 498, p1_spr 379, p24_rng 364, p1_n 352, abs_ret 344
+  2026-12-26: 171 horas, 5 peligro, AUC 0.89
+  2026-12-27: 192 horas, 5 peligro, AUC 0.77
+  2026-12-28: 342 horas, 13 peligro, AUC 0.89
+  2026-12-29: 385 horas, 16 peligro, AUC 0.82
+```
+
+Con el mismo número de horas saltadas, el modelo y la regla simple evitan casi lo mismo (37 horas: 9 frente a 11; 66: 14 frente a 15; 132: 18
+frente a 21, de 41).
+
+**Lo que dice.** (1) **Los bandazos se repiten:** después de una hora con un rango ≥ 11,5 %, la siguiente también lo es el 42 % de las veces,
+frente al 2,6 % si no (16 veces más). Con un rango anterior ≥ 8 %, el 28 %. (2) **El modelo no añade nada** a esa regla simple: AUC 0,857
+frente a 0,858 solo con el rango de la hora anterior; ni Binance ni liquidaciones (aquí no están) hacían falta para esto. **NO PASA** según la
+regla fijada (el modelo no bate a la simple), pero deja una regla simple con mucha señal: lo que el vigilante hace a mano, sin IA.
+
+**Antes de contar el resultado.** (1) El modelo empata con la regla simple; la regla simple gana a no hacer nada en predecir bandazos.
+(2) Sentido común: sí, la volatilidad se agrupa (es lo más sabido de los mercados). (3) Casos: 41 horas de bandazo en la prueba (≥ 30, vale);
+el umbral sale de solo 30 pausas. (4) Escéptico: «predecir un bandazo no es perder dinero: la v16 puede ganar en las horas movidas (más
+llenados, spread más ancho) y ya tiene sus stops». Cierto: falta lo que importa, el simulador. (5) Siguiente: en el simulador, la v16 sin
+cotizar (o con medio lote) la hora siguiente a una hora con rango ≥ 8 % / 11,5 % de esa moneda, cuatro tramos y verificador fijo.
