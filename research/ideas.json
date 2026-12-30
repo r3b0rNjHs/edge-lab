@@ -2952,6 +2952,42 @@
    "donde": "research/ibs_resultados.py",
    "origen": "investigador (§106) y lista única",
    "siguiente": "Filtro en papel desde el 30-12 (decisión del usuario): Intel y Tesla en Hyperliquid y Kraken. Se revisa con las suyas (septiembre de 2027 Intel); contar las compras saltadas (estado earnings_skips)."
+  },
+  {
+   "id": "idx-impulso-ultima-media-hora",
+   "familia": "indices-intradia",
+   "estado": "pendiente",
+   "fecha": "2026-12-30",
+   "regla": "Impulso dentro del día (Gao, Han, Li y Zhou 2018): r1 = precio a las 10:00 de Nueva York / cierre del día anterior (15:59) − 1. A las 15:30 se compra si r1 > 0 y se vende si r1 < 0; se cierra a las 15:59. Datos: research/indices_minuto.py (HistData, S&P 500 y Nasdaq 100 desde 2011; 2023 con huecos). Coste: 3 pb ida y vuelta (comisión de taker de Hyperliquid en modo growth, 0,009 % por lado, más ~1 pb de spread), y prueba de esfuerzo a 6 pb. Solo dentro del día (sin funding ni noche). PASA si, con 3 pb: media neta > 0 con t ≥ 2 por días en todo el periodo, positiva en las dos mitades (2011-2018 y 2019-2026) y en los dos índices, y sigue > 0 con 6 pb. Son 3 ideas probadas a la vez: con t entre 2 y 2,5 se trata como indicio.",
+   "idea": "La primera media hora del día predice la última (publicado en 2018 con datos de 1993-2013).",
+   "resultado": "",
+   "donde": "research/indices_intradia.py",
+   "origen": "Claude, 30-12 (tarea datos-indices-minuto; petición del usuario de probarlas)",
+   "siguiente": "Probar con research/indices_intradia.py (RESULTS §191)."
+  },
+  {
+   "id": "idx-rango-apertura",
+   "familia": "indices-intradia",
+   "estado": "pendiente",
+   "fecha": "2026-12-30",
+   "regla": "Rotura del rango de la primera media hora: máximo y mínimo de 9:30 a 10:00. Desde las 10:00, la primera vez que el precio supera el máximo se compra (al máximo, o a la apertura del minuto si salta por encima), con stop en el mínimo; si baja del mínimo, al revés. Se cierra a las 15:59 o en el stop (si en el mismo minuto se tocan los dos lados, se cuenta el peor caso). Una operación al día como mucho. Datos: research/indices_minuto.py (HistData, S&P 500 y Nasdaq 100 desde 2011; 2023 con huecos). Coste: 3 pb ida y vuelta (comisión de taker de Hyperliquid en modo growth, 0,009 % por lado, más ~1 pb de spread), y prueba de esfuerzo a 6 pb. Solo dentro del día (sin funding ni noche). PASA si, con 3 pb: media neta > 0 con t ≥ 2 por días en todo el periodo, positiva en las dos mitades (2011-2018 y 2019-2026) y en los dos índices, y sigue > 0 con 6 pb. Son 3 ideas probadas a la vez: con t entre 2 y 2,5 se trata como indicio.",
+   "idea": "Seguir la rotura del rango de la primera media hora, con stop en el otro lado.",
+   "resultado": "",
+   "donde": "research/indices_intradia.py",
+   "origen": "Claude, 30-12 (tarea datos-indices-minuto; petición del usuario de probarlas)",
+   "siguiente": "Probar con research/indices_intradia.py (RESULTS §191)."
+  },
+  {
+   "id": "idx-vuelta-tarde",
+   "familia": "indices-intradia",
+   "estado": "pendiente",
+   "fecha": "2026-12-30",
+   "regla": "Vuelta tras un día fuerte: si de las 9:30 a las 15:30 el índice se ha movido ≥ 1 % (en valor absoluto), a las 15:30 se toma la posición contraria y se cierra a las 15:59. Datos: research/indices_minuto.py (HistData, S&P 500 y Nasdaq 100 desde 2011; 2023 con huecos). Coste: 3 pb ida y vuelta (comisión de taker de Hyperliquid en modo growth, 0,009 % por lado, más ~1 pb de spread), y prueba de esfuerzo a 6 pb. Solo dentro del día (sin funding ni noche). PASA si, con 3 pb: media neta > 0 con t ≥ 2 por días en todo el periodo, positiva en las dos mitades (2011-2018 y 2019-2026) y en los dos índices, y sigue > 0 con 6 pb. Son 3 ideas probadas a la vez: con t entre 2 y 2,5 se trata como indicio.",
+   "idea": "Tras un día muy movido, la última media hora devuelve parte.",
+   "resultado": "",
+   "donde": "research/indices_intradia.py",
+   "origen": "Claude, 30-12 (tarea datos-indices-minuto; petición del usuario de probarlas)",
+   "siguiente": "Probar con research/indices_intradia.py (RESULTS §191)."
   }
  ]
 }
