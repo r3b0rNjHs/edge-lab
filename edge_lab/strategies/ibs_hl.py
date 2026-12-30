@@ -82,6 +82,29 @@ class IbsHlStrategy:
     DD_HIST = "−16 %"
     TRADES_HINT = "~4 meses"
     OFFICIAL_RNG = "3mo"  # velas diarias para la señal oficial
+    # filtro de seguro por resultados (§189, decisión del usuario 30-12): no compra si la empresa presenta resultados hoy o la
+    # siguiente sesión (las posiciones duran 1-2 días; los resultados salen casi siempre al cierre). Solo en acciones sueltas.
+    EARNINGS_GUARD = False
+
+    async def earnings_soon(self, now: float) -> str | None:
+        """Fecha de resultados (AAAA-MM-DD) si cae hoy o en el siguiente día laborable de Nueva York; None si no o si falla."""
+        if not self.EARNINGS_GUARD:
+            return None
+        try:
+            dates = await self.yahoo.earnings_dates(self.SIGNAL_SYM)
+        except Exception as e:  # noqa: BLE001
+            self.st["earnings_err"] = self.st.get("earnings_err", 0) + 1
+            log.warning("[%s] fecha de resultados no leída: %s", self.NAME, e)
+            return None
+        today = datetime.fromtimestamp(now, NY).date()
+        nxt = today + timedelta(days=1)
+        while nxt.weekday() >= 5:
+            nxt += timedelta(days=1)
+        for ts in dates:
+            d = datetime.fromtimestamp(ts, NY).date()
+            if today <= d <= nxt:
+                return d.isoformat()
+        return None
 
     # --- señal (se redefine en las variantes) ---
     def wants(self, x: float) -> bool:
@@ -214,19 +237,23 @@ class IbsHlStrategy:
         funding = None
         if self.st["open"] and not self.wants(sig[1]):
             funding = await self.funding_rate_sum(self.st["open"]["ts"])
-        act = self.apply(sig[0], sig[1], bk[0], bk[1], fee, now, funding)
+        earn = await self.earnings_soon(now) if self.st["open"] is None and self.wants(sig[1]) else None
+        act = self.apply(sig[0], sig[1], bk[0], bk[1], fee, now, funding, earnings=earn)
         if act and self.executor is not None:
             await self.executor.order(self.NAME, self.COIN, act == "buy", bk[0], bk[1],
                                       paper_px=bk[1] if act == "buy" else bk[0], close=act == "sell")
 
     def apply(self, day: str, x: float, bid: float, ask: float, fee: float, now: float,
-              funding_rate: float | None = None) -> str | None:
-        """Decisión de papel. Devuelve "buy", "sell" o None."""
+              funding_rate: float | None = None, earnings: str | None = None) -> str | None:
+        """Decisión de papel. Devuelve "buy", "sell" o None. Con `earnings` (fecha de resultados cercana) no compra."""
         act = None
         self.st["signals"][day] = x
         self.st["last"] = {"day": day, "ibs": x, "bid": bid, "ask": ask, "fee": fee}
         op = self.st["open"]
-        if op is None and self.wants(x):
+        if op is None and self.wants(x) and earnings:
+            self.st.setdefault("earnings_skips", []).append([day, earnings, x])
+            self._event(f"{self.LABEL}: sin comprar hoy ({self.SIG} {x:.2f}): presenta resultados el {earnings} (filtro de seguro, §189)", now)
+        elif op is None and self.wants(x):
             qty = self.size(ask, fee)
             paid = self.account.apply_fill("buy", self.INST, qty, ask, fee)
             self.ledger.record_fill(self.NAME, self.INST, "buy", qty, ask, paid, "taker", now, note="15:58 NY")
@@ -361,6 +388,7 @@ class IbsHlIntelStrategy(IbsHlStrategy):
     MAX_DD = -0.45
     DD_HIST = "−37 %"
     TRADES_HINT = "~9 meses; unas 27 al año"
+    EARNINGS_GUARD = True  # filtro de seguro por resultados (§189)
 
 
 class ReversalHlTeslaStrategy(IbsHlStrategy):
@@ -378,6 +406,7 @@ class ReversalHlTeslaStrategy(IbsHlStrategy):
     MAX_DD = -0.25
     DD_HIST = "−14 %"
     TRADES_HINT = "~10 meses; unas 14 al año"
+    EARNINGS_GUARD = True  # filtro de seguro por resultados (§189)
 
     def wants(self, x: float) -> bool:
         return x < self.THR

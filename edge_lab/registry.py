@@ -114,6 +114,7 @@ CHANGES: list[tuple[str, tuple[str, ...], str]] = [
     ("2026-12-30 12:00", ("market_maker_v16",), "el cerebro apunta también lo que se veía en cada entrada de la v16 (vivo_v16) y lo etiqueta cada noche con su registro; la sombra fijada no lo usa"),
     ("2026-12-30 15:00", ("market_maker_v10_spot", "market_maker_v10_kr"), "archivadas (decisión del usuario, 30-12): paradas por su freno con −20,1 % y −20,1 %; foto final en research/archivo/; en su lugar la v16 en contado y en Kraken, con los mismos escáneres"),
     ("2026-12-30 18:15", ("market_maker_v16_xp_real",), "registro limpiado: se había apuntado los 759 llenados de los ensayos de la cuenta de prueba (ahora solo apunta sus órdenes, prefijo mm) y se paró por no cuadrar; desde aquí empieza de cero con 100 $. Además: saldo en USDC, pausa por mantenimiento de OKX y cierres a mercado partidos por maxMktSz"),
+    ("2026-12-30 21:30", ("ibs_hl_intc", "rev_hl_tsla", "ibs_kr_intc", "rev_kr_tsla"), "filtro de seguro por resultados (§189, decisión del usuario): no compra si la empresa presenta resultados hoy o la sesión siguiente (fecha de Yahoo); las ventas no cambian"),
 ]
 
 # Datos grabados: desde cuándo hay cada cosa (para saber qué periodo puede usar un estudio)

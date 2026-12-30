@@ -123,3 +123,36 @@ def test_baba_trend_filter():
     assert s.filtered(0.1, [100.0] * 199, 110.0) == 0.1   # sobre la media: vale el IBS
     assert s.filtered(0.1, [100.0] * 199, 90.0) == 1.0    # bajo la media: no compra
     assert s.filtered(0.1, [100.0] * 50, 110.0) is None   # sin historia suficiente
+
+
+def test_earnings_guard_skips_entry_but_not_exit(tmp_path):
+    import asyncio
+    led = Ledger(tmp_path / "l.sqlite")
+    s = H.IbsHlIntelStrategy(led, None, None, None, 100.0)
+    now = t("2027-01-28", 15, 58, 30)
+
+    class Y:
+        async def earnings_dates(self, sym):
+            return [t("2027-01-28", 12, 0, 0)]
+    s.yahoo = Y()
+    assert asyncio.run(s.earnings_soon(now)) == "2027-01-28"
+    assert asyncio.run(s.earnings_soon(t("2027-01-27", 15, 58, 30))) == "2027-01-28"  # la sesión siguiente también
+    assert asyncio.run(s.earnings_soon(t("2027-01-20", 15, 58, 30))) is None
+    assert s.apply("2027-01-28", 0.05, 19.9, 20.0, H.FEE_GROWTH, now, earnings="2027-01-28") is None
+    assert s.st["open"] is None and s.st["earnings_skips"]
+    assert s.apply("2027-01-29", 0.05, 19.9, 20.0, H.FEE_GROWTH, t("2027-01-29", 15, 58, 30)) == "buy"
+    assert s.apply("2027-01-30", 0.5, 20.4, 20.5, H.FEE_GROWTH, t("2027-01-30", 15, 58, 30), earnings="2027-01-30") == "sell"
+
+
+def test_earnings_guard_off_for_etfs_and_on_failure(tmp_path):
+    import asyncio
+    led = Ledger(tmp_path / "l.sqlite")
+    q = H.IbsHlStrategy(led, None, None, None, 100.0)
+    assert asyncio.run(q.earnings_soon(t("2027-01-28", 15, 58, 30))) is None  # QQQ no tiene resultados
+
+    class Bad:
+        async def earnings_dates(self, sym):
+            raise RuntimeError("sin red")
+    s = H.IbsHlIntelStrategy(led, None, None, None, 100.0)
+    s.yahoo = Bad()
+    assert asyncio.run(s.earnings_soon(t("2027-01-28", 15, 58, 30))) is None and s.st["earnings_err"] == 1

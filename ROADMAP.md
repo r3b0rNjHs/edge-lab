@@ -94,9 +94,9 @@ deriva nocturna y hora mágica, §96).
 
 ### 0. Decide el usuario
 
-- **¿Filtro de seguro por resultados en Intel y Tesla? (§189, 30-12):** no entrar si la empresa presenta resultados antes de la venta prevista.
+- ~~**¿Filtro de seguro por resultados en Intel y Tesla? (§189, 30-12):** no entrar si la empresa presenta resultados antes de la venta prevista.
   No hay pruebas de que gane (4 y 8 casos), pero quita la cola: la peor operación de Intel (−26 %) fue con resultados, y saltarse esas
-  operaciones afecta al 0,6 % (Intel) y al 3,6 % (Tesla). Necesita un calendario de resultados con fecha previa. Recomendación de Claude: sí, como seguro.
+  operaciones afecta al 0,6 % (Intel) y al 3,6 % (Tesla). Necesita un calendario de resultados con fecha previa. Recomendación de Claude: sí, como seguro.~~ *Decidido por el usuario (30-12): en papel.* Puesto en `ibs_hl_intc`, `rev_hl_tsla`, `ibs_kr_intc` y `rev_kr_tsla`: no compran si hay resultados hoy o la sesión siguiente (fecha de Yahoo; si no se lee, no se salta nada).
 
 - ~~**30-12: cambiar las claves del .env del VPS**~~ *Hecho el 30-12 (usuario):* clave de OKX Europe nueva (leer y operar, sin retiro, atada a la IP del VPS; comprobada con okx_cuenta.py), token del vigilante y clave de FRED nuevos. Telegram no se cambia (decisión del usuario: no aparece en el historial).
 - **Hacia marzo de 2027: la copia de la grabadora en GitHub pasará de ~5 GB** (~2 GB al mes). Decidir antes: guardar solo los últimos
