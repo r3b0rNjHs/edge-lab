@@ -95,6 +95,7 @@ deriva nocturna y hora mágica, §96).
 
 ### 0. Decide el usuario
 
+- **30-12, URGENTE (usuario): cambiar las claves del .env del VPS.** Se pegaron en el chat al comprobar las comisiones. En orden: la clave de OKX Europe (borrarla y crear otra: leer y operar, sin retiro, atada a la IP del VPS), el token de Telegram (BotFather, /revoke), el token del vigilante (EDGE_WATCH_TOKEN, se rehace en la tarea programada) y la clave de FRED. Luego `pm2 restart edge-lab`. Nunca se apuntan aquí.
 - **Hacia marzo de 2027: la copia de la grabadora en GitHub pasará de ~5 GB** (~2 GB al mes). Decidir antes: guardar solo los últimos
   N meses en la copia o mover lo viejo a otro sitio (de A4).
 
