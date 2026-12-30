@@ -33,6 +33,33 @@ Aprobado «de momento» por el usuario (30-12): hay que probarlo e investigarlo 
 de lo de abajo: qué dice la literatura sobre la capacidad de los creadores de mercado pequeños (cómo crece la selección adversa con el
 tamaño) y cómo reparten el capital entre mercados los que ya lo hacen.
 
+## Lo que dice la literatura (búsqueda del 30-12)
+
+1. **La capacidad se mide en el margen** (Basilico y Johnsen, resumido por [Alpha Architect](https://alphaarchitect.com/2018/11/05/fund-capacity-analysis-how-much-capital-will-a-strategy-handle/)):
+   es el capital a partir del cual **un dólar más** gana menos de un mínimo, no el punto en que el total deja de crecer. Depende sobre todo del
+   **número de oportunidades** (para nosotros, monedas y mercados) y del coste de ejecutar. → En `capital-v16-1` hay que mirar lo que añade
+   cada escalón (de 100 a 300 $, de 300 a 1.000 $…), no solo el total. Y confirma el paso 3: más oportunidades = más capacidad.
+2. **Cuanto más fácil se llena una orden «maker», peor sale después** ([«The Market Maker's Dilemma», Albers y otros, 2025](https://arxiv.org/html/2502.18625v2),
+   con órdenes reales en el perpetuo de BTC de Binance): correlación negativa entre la probabilidad de llenarse y lo que da tras llenarse; cotizar
+   a los dos lados sin más perdió casi el 60 % en 3,3 días; los llenados al final de una cola larga salen peor. Usaron siempre el tamaño
+   mínimo y esperan que órdenes más grandes salgan peor. **Es lo mismo que §188.** Su recomendación: mirar las colas del libro antes de poner
+   la orden (no ponerse detrás de una cola grande con el libro en contra).
+3. **Más tamaño, cotizado más lejos** ([Barzykin, Bergault, Guéant y Lemmel, 2025](https://arxiv.org/html/2508.20225v1), teoría): el creador de
+   mercado pone precios distintos por tramos de tamaño, porque lo grande trae más información. La evidencia empírica de que el tamaño por sí
+   solo empeore los llenados es poca ([IEX](https://www.iex.io/article/minimum-quantities-part-i-adverse-selection)).
+4. **El impacto crece más deprisa que el tamaño** (ley de la raíz cuadrada: coste ∝ tamaño^1,5; [Concretum](https://concretumgroup.substack.com/i/200587644),
+   [arXiv 2511.08571](https://arxiv.org/pdf/2511.08571)), y partir las órdenes alarga la capacidad. Para la v16 casi no cuenta porque casi no
+   cierra a mercado (§188), pero sí para los stops con mucho capital: partirlos.
+5. **Varios mercados = el dinero partido** ([Fireblocks](https://www.fireblocks.com/report/buyers-guide-market-makers-liquidity-providers),
+   proveedor con interés comercial): cada exchange necesita su propio saldo, y ese dinero no se puede usar en otro. Repartir en mercados sube la
+   capacidad pero deja capital parado en cada uno; a cambio, reparte el riesgo de que un exchange congele los fondos.
+6. **Comisiones por niveles** ([OKX](https://www.okx.com/en-eu/help/fee-details)): se calculan con el volumen de 30 días y el saldo, y se
+   actualizan cada día. Falta ver la tabla de OKX Europe y desde qué nivel pagan por poner liquidez.
+
+**Ideas que salen** (en `research/ideas.json`, pendientes de probar con más capital en el simulador del VPS):
+`mm-capas-tamano` (con más capital, el lote de siempre en el mejor precio y lo que sobre unos ticks más lejos) y `mm-cola-tamano` (poner el
+lote entero solo si la cola de nuestro lado es corta frente a la del otro lado; si no, el mínimo).
+
 ## Lo que falta
 
 - El resultado de `capital-v16-1` (VPS) para saber la capacidad de la v16 en los tramos en que gana.

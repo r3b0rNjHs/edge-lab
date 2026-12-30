@@ -104,7 +104,7 @@ deriva nocturna y hora mágica, §96).
   seguir creciendo exponencialmente hasta donde podamos». Pasos: (1) medir la capacidad de cada estrategia y mercado: la v16 en la cola del VPS
   (`capital-v16-1`), luego las demás micro y la v14; (2) interés compuesto hasta la capacidad; (3) por encima, repartir en más monedas, más
   mercados y más estrategias; (4) lote ligado a lo que se opera en cada moneda; (5) en vivo, vigilar los llenados en cada escalón de la escalera;
-  (6) niveles de comisión que bajan con el volumen. Falta: el resultado del VPS y el dato «capital frente a capacidad» en el panel. *Usuario (30-12): «bien de momento», pero hay que probarlo e investigarlo más a fondo (literatura sobre capacidad y selección adversa incluida).*
+  (6) niveles de comisión que bajan con el volumen. Falta: el resultado del VPS y el dato «capital frente a capacidad» en el panel. *Usuario (30-12): «bien de momento», pero hay que probarlo e investigarlo más a fondo (literatura sobre capacidad y selección adversa incluida).* *Literatura leída (30-12, en `docs/escalado.md`):* la capacidad se mide en el margen (lo que añade cada dólar); llenarse fácil = salir peor (Binance, 2025); más tamaño, más lejos; cada exchange necesita su saldo. Ideas `mm-capas-tamano` y `mm-cola-tamano`, después de `capital-v16-1`.
 
 - **28-12, simulaciones en el VPS (D, en marcha):** `research/mm_replay/montar.sh` monta un tramo del historial en `~/agente/datos/historia/`
   (comprobado aquí: el día montado es idéntico al de diciembre) y `research/mm_dinamica/sim_tramo.sh` simula sobre él. En la cola: `montar-dic` falló el 28-12 (arrancó con el agente viejo y el python del sistema, sin numpy; las velas ya están bajadas)

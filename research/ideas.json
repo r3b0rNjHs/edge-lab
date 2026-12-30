@@ -2916,6 +2916,30 @@
    "donde": "research/mm_replay/mm_replay.py (impact_y, lot_vol_frac); research/mm_dinamica/fase_b.py (MM_CAPITAL, MM_IMPACT, MM_LOT_VOL)",
    "origen": "petición del usuario (30-12: «Regla del lote»)",
    "siguiente": "Repetir con 100, 300, 1.000 y 3.000 $ en ago-sep, oct-nov y dic en el VPS cuando estén montados: ¿hasta qué capital gana más en dólares?"
+  },
+  {
+   "id": "mm-capas-tamano",
+   "fecha": "2026-12-30",
+   "familia": "microtransacciones",
+   "idea": "Escalar sin empeorar los llenados (docs/escalado.md, Barzykin y otros 2025): con más capital, la v16 pone su lote de siempre en el mejor precio y el resto del capital en una segunda orden unos ticks más lejos, que solo se llena con movimientos grandes y a mejor precio.",
+   "regla": "Por fijar antes de probar, cuando esté el resultado de capital-v16-1 (§188): capital por encima de la capacidad medida; segunda capa a 2 y 4 veces el spread; frente a la v16 con el mismo capital, cuatro tramos y verificador fijo.",
+   "estado": "pendiente",
+   "resultado": "",
+   "donde": "research/mm_replay/ (por montar)",
+   "origen": "literatura sobre capacidad (30-12, petición del usuario)",
+   "siguiente": "Esperar a capital-v16-1."
+  },
+  {
+   "id": "mm-cola-tamano",
+   "fecha": "2026-12-30",
+   "familia": "microtransacciones",
+   "idea": "Con más capital, el lote entero solo cuando la cola de nuestro lado del libro es corta frente a la del otro (Albers y otros 2025: los llenados detrás de una cola larga salen peor); si no, el lote mínimo.",
+   "regla": "Por fijar antes de probar, con capital-v16-1: umbral de desequilibrio (bid_sz frente a ask_sz, ya en el simulador como imb_lo) fijado con jun-jul; frente a la v16 con el mismo capital en los otros tramos; verificador fijo.",
+   "estado": "pendiente",
+   "resultado": "",
+   "donde": "research/mm_replay/mm_replay.py (imb_lo ya existe para no cotizar; falta para el tamaño)",
+   "origen": "literatura sobre capacidad (30-12, petición del usuario)",
+   "siguiente": "Esperar a capital-v16-1."
   }
  ]
 }
