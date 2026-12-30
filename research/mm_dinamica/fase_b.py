@@ -404,6 +404,9 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
         pol = replace(pol, maker_fee=float(os.environ["MM_MAKER_FEE"]))
     if variant in ("B1", "B2", "B3", "B4", "X1"):
         pol = replace(pol, gate_thr=u1)
+    if os.environ.get("MM_TODAS"):  # cerebro del escáner (30-12): todas las monedas a la vez, lote fijo y sin competir por el capital
+        pol = replace(pol, sizing="usd", fixed_usd=float(os.environ.get("MM_FIXED_USD", "10")), capital=1e7, max_instruments=100000,
+                      quoted_hourly=True, cap_frac=1.0)
     if os.environ.get("MM_STOP_COOL_H"):  # mm-tras-stop-40 (A)
         pol = replace(pol, stop_cooldown_secs=float(os.environ["MM_STOP_COOL_H"]) * 3600)
     contra = float(os.environ["MM_CONTRA_PCT"]) if os.environ.get("MM_CONTRA_PCT") else None  # mm-tras-stop-40 (B)
@@ -501,7 +504,7 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
                 if len(wide) == 86400:
                     new_tail[inst] = (ds.t0 + 86400, wide[-se_w:])
             se_tail = new_tail
-        for ph in sa.PHASES:
+        for ph in (sa.PHASES[:1] if os.environ.get("MM_TODAS") else sa.PHASES):  # con todas, las fases son iguales
             p = replace(pol, scan_phase=ph)
             sh = sims.get(sa.PHASES[0]) if ph != sa.PHASES[0] else None
             if ph not in sims:
@@ -534,7 +537,9 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
         ab = {i: (s.inv[i]["side"], round(s.inv[i].get("entry_ts", 0)), s.inv[i]["entry_px"], s.mid_now.get(i), round(q * (s.mid_now.get(i, 0) - s.inv[i]["entry_px"]), 2))
               for i, q in s.pos.items() if q and i in s.inv}
         print("abiertas al final", ph, ab, file=sys.stderr)
-    quoted = {ph: dict(s.res.quoted_secs) for ph, s in sims.items()}  # mm-sim-calibrar: segundos cotizados por moneda
+    quoted = {ph: dict(s.res.quoted_secs) for ph, s in sims.items()}
+    if os.environ.get("MM_TODAS"):
+        quoted = {ph: dict(s.res.quoted_h) for ph, s in sims.items()}  # mm-sim-calibrar: segundos cotizados por moneda
     pickle.dump((variant, out, quoted, {ph: s.res.equity_end for ph, s in sims.items()}), open(out_pkl, "wb"))
 
 

@@ -104,6 +104,7 @@ class Policy:
     # tamaño
     sizing: str = "active"  # "active" (v10) · "fixed" (v4: capital·0,9/3) · "usd" (fixed_usd) · "cap" (v10 con tope 1/3)
     fixed_usd: float = 30.0
+    quoted_hourly: bool = False  # cerebro del escáner: apunta (moneda, hora) → veces cotizada
     gap_double_bp: float = 0.0  # mm-gap-lote-doble (27-12): lote ×2 en el lado con gap de Binance a 10 s ≥ esto (0 = no); necesita sim.bn
     inv_net_frac: float = 0.0  # mm-avellaneda (29-12): con la cartera neta larga (o corta) > fracción del capital, no abre más en ese sentido
     leverage: float = 1.0  # mm-apalancamiento (29-12): el lote se calcula sobre capital × apalancamiento (1 = sin apalancamiento)
@@ -275,6 +276,7 @@ class Result:
     equity_end: float = 0.0
     max_dd: float = 0.0
     quoted_secs: dict = field(default_factory=dict)
+    quoted_h: dict = field(default_factory=dict)
     halted_ts: float | None = None
 
     def summary(self) -> dict:
@@ -578,6 +580,9 @@ class Sim:
                         sides.discard(side)
                         self.gate_blocked[side] += 1
         self.res.quoted_secs[inst] = self.res.quoted_secs.get(inst, 0) + 1
+        if self.p.quoted_hourly:  # cerebro del escáner (30-12): cuánto se cotizó cada moneda cada hora
+            k = (inst, int(now // 3600))
+            self.res.quoted_h[k] = self.res.quoted_h.get(k, 0) + 1
         lot = self.lot_usd(inst) / ((bid + ask) / 2)
         if lot <= 0:
             orders.clear()
