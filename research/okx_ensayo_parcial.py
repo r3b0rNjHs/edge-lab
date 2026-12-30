@@ -124,9 +124,11 @@ async def main(coin: str, usd: float = 250.0) -> None:
         pos0 = (await b.okx_positions()).get(inst, 0.0)
         if pos0:
             print(f"   La cuenta de prueba ya tiene {pos0:+g} {coin}: se cierra antes de empezar.")
+            b.on_order = lambda d: None  # no es de la estrategia del ensayo: sus llenados no se le apuntan
             b.market_close(inst, pos0, "limpieza")
             await b.flush()
-            await asyncio.sleep(3)
+            await asyncio.sleep(5)
+            b.on_order = spy
         try:
             # 1) entrada grande al mejor precio de compra
             bid = await entry_px()
