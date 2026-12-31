@@ -85,6 +85,26 @@ class IbsHlStrategy:
     # filtro de seguro por resultados (§189, decisión del usuario 30-12): no compra si la empresa presenta resultados hoy o la
     # siguiente sesión (las posiciones duran 1-2 días; los resultados salen casi siempre al cierre). Solo en acciones sueltas.
     EARNINGS_GUARD = False
+    # filtro de nervios (§200, decisión del usuario 31-12): solo compra si la volatilidad de 20 días supera su mediana del año
+    # anterior. Lo llevan solo las gemelas «_vol» (VOL_TWINS), en papel junto a las originales.
+    VOL_FILTER = False
+
+    async def calm_today(self, now: float) -> str | None:
+        """Texto con la volatilidad si hoy el mercado está en calma (no compra); None si está nervioso, sin filtro o si falla."""
+        if not self.VOL_FILTER:
+            return None
+        try:
+            minute = await self.yahoo.bars(self.SIGNAL_SYM, interval="1m", rng="1d")
+            daily = await self.yahoo.bars(self.SIGNAL_SYM, interval="1d", rng="2y")
+        except Exception as e:  # noqa: BLE001
+            log.warning("[%s] velas para el filtro de nervios: %s", self.NAME, e)
+            return None
+        day = datetime.fromtimestamp(now, NY).date()
+        closes = [b[4] for b in daily if datetime.fromtimestamp(b[0], NY).date() < day]
+        v = vol_nervous(closes, minute[-1][4]) if minute else None
+        if v is None or v[0]:
+            return None
+        return f"volatilidad de 20 días {v[1]:.2%} ≤ mediana del año {v[2]:.2%}"
 
     async def earnings_soon(self, now: float) -> str | None:
         """Fecha de resultados (AAAA-MM-DD) si cae hoy o en el siguiente día laborable de Nueva York; None si no o si falla."""
@@ -238,14 +258,16 @@ class IbsHlStrategy:
         if self.st["open"] and not self.wants(sig[1]):
             funding = await self.funding_rate_sum(self.st["open"]["ts"])
         earn = await self.earnings_soon(now) if self.st["open"] is None and self.wants(sig[1]) else None
-        act = self.apply(sig[0], sig[1], bk[0], bk[1], fee, now, funding, earnings=earn)
+        calm = await self.calm_today(now) if self.st["open"] is None and self.wants(sig[1]) and not earn else None
+        act = self.apply(sig[0], sig[1], bk[0], bk[1], fee, now, funding, earnings=earn, calm=calm)
         if act and self.executor is not None:
             await self.executor.order(self.NAME, self.COIN, act == "buy", bk[0], bk[1],
                                       paper_px=bk[1] if act == "buy" else bk[0], close=act == "sell")
 
     def apply(self, day: str, x: float, bid: float, ask: float, fee: float, now: float,
-              funding_rate: float | None = None, earnings: str | None = None) -> str | None:
-        """Decisión de papel. Devuelve "buy", "sell" o None. Con `earnings` (fecha de resultados cercana) no compra."""
+              funding_rate: float | None = None, earnings: str | None = None, calm: str | None = None) -> str | None:
+        """Decisión de papel. Devuelve "buy", "sell" o None. Con `earnings` (fecha de resultados cercana) o `calm` (mercado en
+        calma, filtro de nervios) no compra."""
         act = None
         self.st["signals"][day] = x
         self.st["last"] = {"day": day, "ibs": x, "bid": bid, "ask": ask, "fee": fee}
@@ -253,6 +275,9 @@ class IbsHlStrategy:
         if op is None and self.wants(x) and earnings:
             self.st.setdefault("earnings_skips", []).append([day, earnings, x])
             self._event(f"{self.LABEL}: sin comprar hoy ({self.SIG} {x:.2f}): presenta resultados el {earnings} (filtro de seguro, §189)", now)
+        elif op is None and self.wants(x) and calm:
+            self.st.setdefault("calm_skips", []).append([day, x])
+            self._event(f"{self.LABEL}: sin comprar hoy ({self.SIG} {x:.2f}): mercado en calma, {calm} (filtro de nervios, §200)", now)
         elif op is None and self.wants(x):
             qty = self.size(ask, fee)
             paid = self.account.apply_fill("buy", self.INST, qty, ask, fee)
@@ -361,6 +386,25 @@ class IbsHlSemisStrategy(IbsHlStrategy):
     MAX_DD = -0.35
     DD_HIST = "−21 %"
     TRADES_HINT = "~7 meses; unas 52 al año"
+
+
+def vol_nervous(closes: list[float], last: float, window: int = 20, year: int = 252) -> tuple[bool, float, float] | None:
+    """¿Está hoy el valor nervioso? Volatilidad de los últimos `window` rendimientos diarios (hoy incluido, con `last`) frente a la
+    mediana de esa misma volatilidad en los `year` días anteriores (sin hoy), como `nervioso` en research/contra_mantener.py.
+    Devuelve (nervioso, vol de hoy, mediana) o None si faltan datos."""
+    px = list(closes) + [last]
+    if len(px) < window + year + 1:
+        return None
+    r = [px[i] / px[i - 1] - 1 for i in range(1, len(px))]
+
+    def sd(xs: list[float]) -> float:
+        m = sum(xs) / len(xs)
+        return (sum((v - m) ** 2 for v in xs) / (len(xs) - 1)) ** 0.5
+
+    vols = [sd(r[i - window:i]) for i in range(len(r) - year, len(r) + 1)]
+    today, past = vols[-1], sorted(vols[:-1])
+    med = (past[len(past) // 2] + past[(len(past) - 1) // 2]) / 2
+    return today > med, today, med
 
 
 def reversal_z(closes: list[float], last: float, window: int = 20) -> float | None:
@@ -552,3 +596,15 @@ class VixHlLiteStrategy(VixHlStrategy):
     MAX_DD = -0.25
     DD_HIST = "−14 %"
     TRADES_HINT = "~17 meses; unas 7 al año"
+
+
+def vol_twin(base: type) -> type:
+    """Gemela en papel de una de las 7 de acciones con el filtro de nervios (§200, decisión del usuario 31-12-2026)."""
+    return type(base.__name__ + "Vol", (base,), {
+        "__doc__": f"{base.__doc__}\nCon filtro de nervios: solo compra con la volatilidad de 20 días sobre su mediana del año (§200).",
+        "NAME": base.NAME + "_vol", "TITLE": base.TITLE + " (solo con nervios)", "VOL_FILTER": True,
+        "TRADES_HINT": base.TRADES_HINT + "; con el filtro, la mitad"})
+
+
+VOL_TWINS = [vol_twin(c) for c in (IbsHlStrategy, IbsHlKoreaStrategy, IbsHlSemisStrategy, IbsHlIntelStrategy, IbsHlSoxlStrategy,
+                                   IbsHlBabaStrategy, ReversalHlTeslaStrategy)]

@@ -117,6 +117,8 @@ REVIEWS: list[tuple[date, str, str]] = [
     (date(2027, 12, 15), "📉 RSI(2) S&P 500 (10 operaciones)", "python -m edge_lab analizar rsi2"),
     (date(2027, 12, 17), "📣 Listados de Binance (≥ 40 sucesos; regla de ideas.json sin tocar)",
      "python -m edge_lab analizar listing_binance"),
+    (date(2027, 12, 31), "🌪️ Las 7 de acciones con filtro de nervios frente a las originales (§200; un año de papel)",
+     "python -m edge_lab analizar ibs_hl_vol / ibs_hl (y las otras 6 _vol)"),
     (date(2028, 5, 17), "😨 VIX alto → Lumentum en Hyperliquid (10 operaciones)", "python -m edge_lab analizar vix_hl_lite"),
 ]
 

@@ -151,3 +151,5 @@ hallazgos se repiten, así que reutiliza la nota y actualízala.
 - **30-12, cerebro replanteado** (`docs/cerebro_replanteo.md`): dejar de preguntar «¿esta operación sí o no?» y preguntar «¿qué moneda?» (escáner) y «¿qué hora es peligrosa?». Pendiente de que el usuario elija por dónde empezar.
 - **30-12, §182:** el cerebro del escáner no pasa. Por debajo de 12 pb no hay dinero constante y están casi todas las horas desastrosas; el spread ya hace de cerebro. Para ganar más: más mercados con spreads anchos, o información de fuera del libro en vivo.
 - **30-12, más mercados (§183):** solo exchanges legales en España (MiCA + MiFID): OKX Europe, Kraken, Bitstamp, Coinbase, Backpack EU, Nexo; Hyperliquid es descentralizado. Bitget, MEXC, BingX y Binance no. Kraken es el candidato (0,02/0,05 %).
+
+- **31-12-2026, decisión del usuario:** las 7 de acciones tienen gemelas en papel con el filtro de nervios (`*_vol`, §200: solo compran con la volatilidad de 20 días sobre su mediana del año). Empate en la prueba que baja la caída; revisión el 31-12-2027.

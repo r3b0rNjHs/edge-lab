@@ -80,6 +80,13 @@ CREATED: dict[str, tuple[str, str]] = {
     "market_maker_v13_hl": ("2026-12-24 13:00", "la v13 en los perpetuos de Hyperliquid, 0,015/0,045 % (ideas mm-hyperliquid, mm-v13-papel)"),
     "market_maker_v11": ("2026-12-19 00:00", "v10 con spread ≥ 0,10 % (idea mm-v11-spread-10)"),
     "market_maker_v10_spot": ("2026-12-19 00:00", "gemelo de la v10 en el contado de OKX Europe; comisiones prudentes 0,10/0,15 % hasta confirmarlas (idea mm-v10-spot-eea)"),
+    "ibs_hl_vol": ("2026-12-31 18:00", "gemela de ibs_hl con el filtro de nervios: solo compra si la volatilidad de 20 días supera su mediana del año (RESULTS §200; decisión del usuario 31-12)"),
+    "ibs_hl_ewy_vol": ("2026-12-31 18:00", "gemela de ibs_hl_ewy con el filtro de nervios: solo compra si la volatilidad de 20 días supera su mediana del año (RESULTS §200; decisión del usuario 31-12)"),
+    "ibs_hl_smh_vol": ("2026-12-31 18:00", "gemela de ibs_hl_smh con el filtro de nervios: solo compra si la volatilidad de 20 días supera su mediana del año (RESULTS §200; decisión del usuario 31-12)"),
+    "ibs_hl_intc_vol": ("2026-12-31 18:00", "gemela de ibs_hl_intc con el filtro de nervios: solo compra si la volatilidad de 20 días supera su mediana del año (RESULTS §200; decisión del usuario 31-12)"),
+    "ibs_hl_soxl_vol": ("2026-12-31 18:00", "gemela de ibs_hl_soxl con el filtro de nervios: solo compra si la volatilidad de 20 días supera su mediana del año (RESULTS §200; decisión del usuario 31-12)"),
+    "ibs_hl_baba_vol": ("2026-12-31 18:00", "gemela de ibs_hl_baba con el filtro de nervios: solo compra si la volatilidad de 20 días supera su mediana del año (RESULTS §200; decisión del usuario 31-12)"),
+    "rev_hl_tsla_vol": ("2026-12-31 18:00", "gemela de rev_hl_tsla con el filtro de nervios: solo compra si la volatilidad de 20 días supera su mediana del año (RESULTS §200; decisión del usuario 31-12)"),
 }
 
 _MM_RUNNING = ("market_maker_v2", "market_maker_v3", "market_maker_v4", "market_maker_v5", "market_maker_v6",

@@ -3088,14 +3088,14 @@
   {
    "id": "acciones-solo-con-volatilidad",
    "familia": "acciones-diario",
-   "estado": "probada",
+   "estado": "papel",
    "fecha": "2026-12-31",
    "origen": "§199: la ganancia de las 7 crece con la volatilidad previa",
    "regla": "Fijada el 31-12 antes de probar. Cada una de las 7 solo entra si la volatilidad de los 20 días previos (desviación de los rendimientos diarios, sin mirar el futuro) está por encima de su mediana de los 252 días anteriores; si no, queda fuera. Con 1/7 fijo, 2011-2026, 10 pb (y 20 pb). Gana si: el Sharpe de la cartera sube ≥ 0,10 sobre (a) 1/7 fijo, el rendimiento al año no baja más de 2 puntos, la peor caída no empeora, y en las dos mitades el Sharpe es ≥ el de (a). Valor a valor, se cuenta en cuántos de los 7 mejora el Sharpe en las dos mitades (≥ 5 de 7 para darlo por general).",
    "resultado": "§200 (31-12): empate, no pasa la regla. Cartera a 10 pb: Sharpe 1,04 → 1,09, caída −16,5 % → −12,7 %, −1 punto al año; a 20 pb pasa todo lo de la cartera (0,77 → 0,92, caída −21,5 → −15,3 %). Valor a valor solo mejora en las dos mitades en EWY y Tesla (2 de 7).",
    "idea": "Las 7 de acciones solo entran cuando el mercado está nervioso: su ganancia por operación crece con la volatilidad previa (§199).",
    "donde": "research/contra_mantener.py (subcomando nuevo), datos diarios de Yahoo 2011-2026",
-   "siguiente": "Decide el usuario si va a papel (empate que baja la caída). Antes, mirar el coste real por operación de las 7 en Hyperliquid."
+   "siguiente": "En papel desde el 31-12 (decisión del usuario): las 7 gemelas _vol en Hyperliquid; revisión el 31-12-2027 frente a las originales."
   }
  ]
 }

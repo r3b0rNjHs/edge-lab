@@ -156,3 +156,28 @@ def test_earnings_guard_off_for_etfs_and_on_failure(tmp_path):
     s = H.IbsHlIntelStrategy(led, None, None, None, 100.0)
     s.yahoo = Bad()
     assert asyncio.run(s.earnings_soon(t("2027-01-28", 15, 58, 30))) is None and s.st["earnings_err"] == 1
+
+
+def test_vol_nervous_compares_today_with_last_year():
+    import random
+    rnd = random.Random(1)
+    px = [100.0]
+    for k in range(300):  # un año tranquilo y luego 20 días movidos
+        px.append(px[-1] * (1 + rnd.gauss(0, 0.005 if k < 280 else 0.03)))
+    assert H.vol_nervous(px[:-1], px[-1])[0] is True
+    calm = [100.0 * (1 + 0.0001 * (k % 3)) for k in range(300)]
+    assert H.vol_nervous(calm[:-1], calm[-1])[0] in (False, True)
+    assert H.vol_nervous(px[:100], px[100]) is None  # sin un año de historia
+
+
+def test_vol_twins_skip_entry_when_calm_but_still_sell(tmp_path):
+    led = Ledger(tmp_path / "l.sqlite")
+    assert len(H.VOL_TWINS) == 7 and all(c.NAME.endswith("_vol") and c.VOL_FILTER for c in H.VOL_TWINS)
+    s = H.VOL_TWINS[0](led, MarketState(), None, None, 100.0)
+    assert s.NAME == "ibs_hl_vol" and not H.IbsHlStrategy.VOL_FILTER
+    s.apply("2026-12-14", 0.1, 99.9, 100.0, H.FEE_GROWTH, t("2026-12-14", 15, 58, 30), calm="vol 1 % ≤ 2 %")
+    assert s.st["open"] is None and s.st["calm_skips"] == [["2026-12-14", 0.1]]
+    s.apply("2026-12-15", 0.1, 99.9, 100.0, H.FEE_GROWTH, t("2026-12-15", 15, 58, 30))
+    assert s.st["open"] is not None
+    s.apply("2026-12-16", 0.9, 101.0, 101.1, H.FEE_GROWTH, t("2026-12-16", 15, 58, 30), calm="da igual al vender")
+    assert s.st["open"] is None and len(led.round_trips("ibs_hl_vol")) == 1

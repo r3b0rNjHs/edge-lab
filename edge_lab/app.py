@@ -46,7 +46,7 @@ from .strategies.ibs import IbsStrategy
 from .strategies.ibs_okx_spot import IbsSpSoxlStrategy
 from .strategies.ibs_kraken import IbsKrIntelStrategy, IbsKrKoreaStrategy, IbsKrQqqStrategy, IbsKrSoxlStrategy, RevKrTeslaStrategy, VixKrSoxlStrategy
 from .strategies.ibs_xperp import IbsXPerpSoxlStrategy, IbsXPerpStrategy, VixXPerpSoxlStrategy
-from .strategies.ibs_hl import IbsHlBabaStrategy, IbsHlIntelStrategy, IbsHlSemisStrategy, IbsHlSoxlStrategy, VixHlLiteStrategy, VixHlSoxlStrategy, IbsHlKoreaStrategy, IbsHlStrategy, ReversalHlTeslaStrategy
+from .strategies.ibs_hl import VOL_TWINS, IbsHlBabaStrategy, IbsHlIntelStrategy, IbsHlSemisStrategy, IbsHlSoxlStrategy, VixHlLiteStrategy, VixHlSoxlStrategy, IbsHlKoreaStrategy, IbsHlStrategy, ReversalHlTeslaStrategy
 from .execution import HlExecutor
 from .execution_okx import OkxEuExecutor
 from .yahoo import YahooClient
@@ -272,6 +272,9 @@ class App:
         # contado de OKX Europe (MiCA), acciones tokenizadas (idea ibs-contado-okx, RESULTS §59): solo papel
         self.ibs_kr.append(IbsSpSoxlStrategy(self.ledger, self.market, self.yahoo, self.http, settings.paper_capital,
                                              notify=self.notifier, fee=settings.spot_eea_taker_fee))
+        # las 7 de acciones con el filtro de nervios (§200, decisión del usuario 31-12): solo papel, junto a las originales
+        self.ibs_kr += [cls(self.ledger, self.market, self.yahoo, self.http, settings.paper_capital, notify=self.notifier)
+                        for cls in VOL_TWINS]
         self.pool = UniV3PoolReader(settings.lp_rpc_url, settings.lp_pool)
         self.lps = [
             LiquidityStrategy(self.ledger, self.market, settings.paper_capital,
