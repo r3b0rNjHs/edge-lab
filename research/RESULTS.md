@@ -6550,3 +6550,20 @@ ver la tabla de `docs/plan_maestro.md`. Prudente (ventaja a la mitad, micro hast
 micro solo cabe con poco dinero y el que escala gana menos. (3) Micro: 198 días; acciones: 15 años. (4) Escéptico: «la mediana del
 prudente se apoya en las aportaciones; el trading añade unos 45.000 € en 10 años». Cierto, y así se dice en el plan. (5) Siguiente: la
 capacidad de las micro, que es lo que más mueve las cifras.
+
+
+## 203. ¿Cuánto se puede ganar en 2 meses? (31-12-2026, petición del usuario: «busco a corto plazo, 1-2 meses») — ventanas de 42 sesiones
+
+Cartera de las 7 con filtro (20 pb, funding 5 %), todas las ventanas de 2 meses desde 2011, **con la ventaja entera del pasado** (optimista):
+
+| Apal. | Mediana | 1 de cada 10 mejores | Mejor | P(+50 %) | P(× 2) | P(−30 %) | Peor |
+|---|---|---|---|---|---|---|---|
+| 1× | +0,6 % | > +6 % | +37 % | 0 % | 0 % | 0 % | −10 % |
+| 2× | +1,1 % | > +12 % | +84 % | 1,1 % | 0 % | 0 % | −20 % |
+| 5× | +2,6 % | > +29 % | +309 % | 3,6 % | 1,6 % | 1,9 % | −45 % |
+| 10× | +4,0 % | > +60 % | +726 % | 12,3 % | 4,2 % | 7,3 % | −81 % |
+
+Micro v16 (simulador, tramos de ~2 meses sobre 100 $): −5,9 · +17,3 · +21,1 · 0,0 %.
+**Lectura:** en 2 meses, lo más alto con evidencia es la micro con poco capital (0 a +20 %). Duplicar en 2 meses solo pasa 4 de cada 100
+veces incluso a 10× y con la ventaja entera; con media ventaja, menos, y a cambio de 7 de cada 100 veces perder más de un 30 %. Es una
+lotería, no un plan. Lo que más % da a corto plazo son los días de frenesí de las micro (AKE dio el 70 % de un tramo): idea `mm-dias-frenesi`.
