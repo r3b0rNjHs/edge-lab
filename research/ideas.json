@@ -3048,6 +3048,18 @@
    "donde": "research/vix_curva.py",
    "origen": "investigador",
    "siguiente": "Cerrada (§195)."
+  },
+  {
+   "id": "idx-barrido-liquidez",
+   "fecha": "2026-12-31",
+   "familia": "indices-intradia",
+   "idea": "El «barrido de liquidez» de ICT/SMC: el precio pasa el máximo (o mínimo) del día anterior, salta los stops y vuelve a entrar → ir a la contra (vídeo de TikTok n.º 6, keyzecom; el usuario pidió probarlo el 31-12).",
+   "regla": "S&P 500 y Nasdaq 100 al minuto (HistData), sesión de 9:30 a 16:00 de Nueva York, 2011-2026. PDH/PDL = máximo y mínimo de la sesión anterior. Entre 9:30 y 11:30, la primera vez que un minuto marca máximo > PDH (o mínimo < PDL): si en los 15 minutos siguientes un minuto CIERRA de vuelta por debajo de PDH (o por encima de PDL), se entra a la contra al cierre de ese minuto (corto tras barrer el máximo, largo tras barrer el mínimo). Stop en el extremo del barrido (lo más alto o lo más bajo desde la rotura hasta la entrada); salida a las 15:59. Si el stop y otra cosa caen en el mismo minuto, cuenta el stop. Una operación al día como mucho (la primera que salte). Coste ida y vuelta 3 pb (esfuerzo 6 pb). Control: la misma regla en 20 días barajados (las velas de un minuto de cada día en orden al azar, mismo PDH/PDL). PASA si con 3 pb: media neta > 0 con t ≥ 2 en 2011-2026, positiva en 2011-18 y 2019-26 y en los dos índices, y bruto por encima del percentil 95 del control.",
+   "estado": "descartada",
+   "resultado": "§196: pierde. Con 3 pb, −2,2 pb (S&P, t −2,2) y −1,1 pb (Nasdaq); el bruto (+0,8 y +1,9 pb) no supera al de los días barajados (p95 +2,9 y +3,7).",
+   "donde": "research/indices_barrido.py",
+   "origen": "TikTok n.º 6 (keyzecom, panel ICT hecho con Claude); usuario 31-12 («ve haciendo todas»)",
+   "siguiente": "Cinco preguntas y cuatro de descarte en §196."
   }
  ]
 }

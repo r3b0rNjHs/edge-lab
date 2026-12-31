@@ -6212,3 +6212,36 @@ pero son 31 episodios, con rebotes muy fuertes tras caídas bruscas, y el contro
 
 **Límites.** El VIX cierra 15 minutos después que la bolsa, así que el dato del cierre no se tendría del todo a las 15:58: favorece a la idea. El funding es una cifra fija, y en los pánicos podría ser menor.
 Cuatro preguntas: en `ideas.json`.
+
+## 196. Barrido de liquidez del máximo/mínimo de ayer (ICT/SMC) en el S&P 500 y el Nasdaq 100 — descartada (31-12-2026)
+
+**De dónde viene:** vídeo de TikTok n.º 6 (keyzecom, un panel de patrones ICT/«smart money» hecho con Claude); el usuario pidió probarlo («ve haciendo todas»). Regla fijada antes en `ideas.json` (`idx-barrido-liquidez`): entre 9:30 y 11:30 de Nueva York, si el precio pasa el máximo (o mínimo) de la sesión anterior y en ≤ 15 min un minuto cierra de vuelta dentro, ir a la contra; stop en el extremo del barrido; salida a las 15:59. Coste 3 pb (esfuerzo 6). Control: la misma regla en 20 versiones de cada día con sus velas de un minuto barajadas. Código: `research/indices_barrido.py`, datos de minuto de HistData 2011-2026.
+
+```
+
+=== sp500: 4090 sesiones, 1308 operaciones · bruto +0.82 pb ===
+   coste 3 pb  todo    n  1308 · media  -2.18 pb · t -2.15 · gana 14.6 % · peor  -0.74 % · caída  -28.8 % · 100 →    74.5
+   coste 6 pb  todo    n  1308 · media  -5.18 pb · t -5.11 · gana 14.4 % · peor  -0.77 % · caída  -51.7 % · 100 →    50.3
+   coste 3 pb  2011-18 n   592 · media  -1.95 pb · t -1.30 · gana 15.9 % · peor  -0.70 % · caída  -14.7 % · 100 →    88.7
+   coste 3 pb  2019-26 n   716 · media  -2.37 pb · t -1.73 · gana 13.5 % · peor  -0.74 % · caída  -19.0 % · 100 →    84.0
+   por año (pb, 3 pb): 2011:-5.9 2012:-4.6 2013:+1.0 2014:-2.7 2015:+0.4 2016:-2.6 2017:-2.9 2018:+0.1 2019:+0.6 2020:-1.7 2021:-3.2 2022:+5.4 2023:-10.6 2024:-4.1 2025:-3.6 2026:-3.5
+   control barajado (20): bruto medio +1.54 pb · p95 +2.89 · máx +4.75 · operaciones ~1171 · la de verdad no supera del p95
+
+=== nasdaq100: 4090 sesiones, 1736 operaciones · bruto +1.88 pb ===
+   coste 3 pb  todo    n  1736 · media  -1.12 pb · t -0.92 · gana 15.8 % · peor  -1.33 % · caída  -23.3 % · 100 →    80.6
+   coste 6 pb  todo    n  1736 · media  -4.12 pb · t -3.39 · gana 15.5 % · peor  -1.36 % · caída  -53.4 % · 100 →    47.9
+   coste 3 pb  2011-18 n   926 · media  -1.65 pb · t -1.16 · gana 15.6 % · peor  -1.33 % · caída  -20.9 % · 100 →    85.1
+   coste 3 pb  2019-26 n   810 · media  -0.50 pb · t -0.25 · gana 16.0 % · peor  -1.22 % · caída  -16.4 % · 100 →    94.8
+   por año (pb, 3 pb): 2011:-0.3 2012:-0.2 2013:-4.0 2014:-1.8 2015:-2.1 2016:-3.7 2017:-0.0 2018:-0.9 2019:-3.3 2020:+0.3 2021:+4.8 2022:+5.5 2023:-8.2 2024:-7.7 2025:+6.2 2026:-6.8
+   control barajado (20): bruto medio +1.08 pb · p95 +3.65 · máx +3.92 · operaciones ~1361 · la de verdad no supera del p95
+```
+
+**Veredicto: pierde.** Con 3 pb, −2,2 pb por operación en el S&P (t −2,2) y −1,1 en el Nasdaq; negativa en las dos mitades. Lo decisivo es que **el bruto (+0,8 y +1,9 pb) no supera al de los días barajados** (media +1,5 y +1,1, p95 +2,9 y +3,7): el «barrido y vuelta» no ve nada que no salga ya en un precio al azar con las mismas velas. Solo gana el 15 % de las veces (el stop en el extremo del barrido salta casi siempre) y vive de unos pocos días largos.
+
+1. **¿Gana, empata o pierde?** Pierde: neto negativo en los dos índices y en los dos tramos; el bruto está dentro del ruido del control.
+2. **¿Sentido común?** Sí: es la tercera idea de «la vuelta» dentro del día que sale igual (§191, §194). Los niveles de ayer son públicos y los mira todo el mundo.
+3. **¿Cuántos casos?** 1.308 y 1.736 operaciones: de sobra.
+4. **¿Escéptico?** «Con otro stop, otra hora u otro nivel (sesión asiática, máximos iguales) saldría.» Puede ser, pero probar variantes hasta que una salga es pescar; la versión fijada antes no ve nada distinto del azar.
+5. **¿Qué haría falta?** Una variante con razón propia (no la del vídeo) fijada antes, p. ej. solo los días con noticia macro a las 8:30, o barridos de niveles con mucho interés abierto en opciones. Apuntado como revelación, no como tarea.
+
+Cuatro preguntas antes de descartar: (1) ¿otra estrategia? no; (2) ¿dato o señal? el barrido podría ser una variable más del cerebro, pero no lleva señal propia; (3) ¿poco de verdad? sí: el bruto es del orden del coste; (4) ¿cambia con el tiempo? por años no hay tendencia (2021-22 positivos, 2023-26 negativos).
