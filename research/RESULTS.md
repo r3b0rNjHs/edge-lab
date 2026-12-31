@@ -6576,3 +6576,24 @@ Regla fijada antes (ideas.json): señal si las primeras 20 operaciones del día 
 UP 25-12. Diseño (jun-sep): el resto del día con señal gana +0,095 % por operación frente a +0,132 % del resto (al revés). Prueba (oct-dic):
 +0,284 % frente a −0,003 %; esos días dieron 12,38 de los 22,50 $ de oct-nov. LAB el 13-07 dio señal y fue el día del golpe que se aparcó:
 **un frenesí puede ser el principio de un desplome.** Indicio; se repite con dic-ene del historial, sin tocar la regla.
+
+
+## 205. Cazar mechas (`cazar-mechas`, otra manera de operar; 31-12-2026) — `research/cazar_mechas.py`
+
+Compras «solo maker» a −k % del cierre del minuto anterior, renovadas cada minuto; venta a mercado M minutos después. Llenado solo si el
+mínimo del minuto queda por debajo del límite. Costes 0,09 % por operación. Regla fijada antes (ideas.json).
+
+**20 perpetuos grandes de Binance, jul-dic 2026** (diseño jul-sep, prueba oct-dic): **las 24 celdas (k 2/3/5/8 % × M 5/15/60 min, diseño
+y prueba) tienen neto medio positivo.** k 2 %: +0,04 a +0,48 % por llenado (~200 llenados por mitad); k 3 %: +0,20 a +1,80 %; k 5 %: +2,5 a
++4,1 % (20-27 llenados en 4-7 días); k 8 %: +5 % (un solo día). Elegida en diseño (≥ 30 llenados, mejor media): k 3 %, M 60 min. **Prueba:
+80 llenados en 14 días, +0,82 % de media, mediana +1,15 %, ganan el 79 %, t por días 1,85 (pedía 2); mitades +1,55 % (t 3,30) y +0,19 %;
+PEPE da 13 de los 66 puntos.**
+
+**Control, 421 perpetuos de OKX (jun-jul): PIERDE.** k 3 % M 60: −0,87 % (t −2,95); en casi todas las celdas la mediana es positiva y la
+media negativa por desplomes de −90/−95 % que no vuelven.
+
+**Antes de contar el resultado.** (1) No pasa (t 1,85 < 2) pero gana en todas las celdas: indicio fuerte, no prueba. (2) Sentido común: sí;
+en una moneda grande, una caída de minutos suele ser una cascada de liquidaciones que se recupera; en una pequeña, a menudo es la moneda que
+se hunde de verdad. (3) Pocos días: 14 en la prueba y 16 en el diseño; son unas pocas cascadas. (4) Escéptico: «has comprado en 3-4 días
+de pánico que rebotaron; el día que no rebote (un FTX), te comes un −20 %». (5) Siguiente: la misma regla sin tocar en 2023-2026 (3,5 años
+que no se han mirado), y si pasa, un stop y el tamaño por llenado.

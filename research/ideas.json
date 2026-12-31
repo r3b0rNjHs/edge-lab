@@ -3118,8 +3118,8 @@
    "idea": "Dejar compras «solo maker» muy por debajo del precio (−k % del cierre del minuto anterior, renovadas cada minuto) para que solo se llenen en las caídas bruscas de un minuto (cascadas de liquidaciones), y vender a mercado a los M minutos.",
    "donde": "research/cazar_mechas.py, velas de 1 minuto de los perpetuos de Binance (data.binance.vision; solo como datos)",
    "regla": "Fijada el 31-12 antes de mirar. 20 perpetuos con más volumen, jul-dic 2026 (diseño jul-sep, prueba oct-dic). Llenado si el mínimo del minuto ≤ precio límite (límite = cierre anterior × (1 − k)); salida al cierre del minuto +M. Costes 0,02 % entrada + 0,05 % salida (+ 0,02 % de deslizamiento). k ∈ {2, 3, 5, 8 %}, M ∈ {5, 15, 60}; se elige en diseño la mejor por neto medio con ≥ 30 llenados y se aplica sin tocar en prueba. Pasa si en prueba: neto medio > 0 con t ≥ 2 por días, ≥ 30 llenados, positiva en las dos mitades de la prueba y sin que la mejor moneda dé > 50 %.",
-   "resultado": null,
-   "siguiente": "Probarla hoy (Claude)."
+   "resultado": "31-12 (RESULTS §205): NO PASA por la t, buen indicio. 20 perpetuos grandes de Binance, jul-dic 2026: las 24 combinaciones (k × M, diseño y prueba) dan neto medio positivo. Elegida en diseño k 3 %, M 60 min: prueba (oct-dic) 80 llenados en 14 días, +0,82 % por llenado, mediana +1,15 %, ganan el 79 %, t por días 1,85 (pedía 2); mitades +1,55 % y +0,19 %; la mejor moneda (PEPE) da el 20 %. Control en 421 monedas de OKX (jun-jul): PIERDE (k 3 % M 60: −0,87 %, t −2,95; peores −90/−95 %): en monedas pequeñas la caída a menudo es un desplome que no vuelve.",
+   "siguiente": "Confirmar la elegida (k 3 %, M 60, 20 grandes) sin tocarla en 2023-01 → 2026-06 (datos que no se han mirado)."
   }
  ]
 }
