@@ -46,7 +46,7 @@ from .strategies.ibs import IbsStrategy
 from .strategies.ibs_okx_spot import IbsSpSoxlStrategy
 from .strategies.ibs_kraken import IbsKrIntelStrategy, IbsKrKoreaStrategy, IbsKrQqqStrategy, IbsKrSoxlStrategy, RevKrTeslaStrategy, VixKrSoxlStrategy
 from .strategies.ibs_xperp import IbsXPerpSoxlStrategy, IbsXPerpStrategy, VixXPerpSoxlStrategy
-from .strategies.wick_hunter import WickHunter, WickHunterHL, WickHunterXPerp, WickHunterXPerpBrake, WickHunterXPerpHalf
+from .strategies.wick_hunter import WickHunter, WickHunterHL, WickHunterXPerp, WickHunterXPerpBrake, WickHunterXPerpHalf, WickHunterXPerpLadder
 from .strategies.ibs_hl import VOL_TWINS, IbsHlBabaStrategy, IbsHlIntelStrategy, IbsHlSemisStrategy, IbsHlSoxlStrategy, VixHlLiteStrategy, VixHlSoxlStrategy, IbsHlKoreaStrategy, IbsHlStrategy, ReversalHlTeslaStrategy
 from .execution import HlExecutor
 from .execution_okx import OkxEuExecutor
@@ -278,7 +278,7 @@ class App:
                         for cls in VOL_TWINS]
         # cazar mechas (RESULTS §205-206, decisión del usuario 31-12): la misma regla en papel en tres sitios
         self.wicks = [cls(self.ledger, self.http, settings.paper_capital, notify=self.notifier)
-                      for cls in (WickHunter, WickHunterXPerp, WickHunterXPerpHalf, WickHunterXPerpBrake, WickHunterHL)]
+                      for cls in (WickHunter, WickHunterXPerp, WickHunterXPerpHalf, WickHunterXPerpBrake, WickHunterXPerpLadder, WickHunterHL)]
         self.pool = UniV3PoolReader(settings.lp_rpc_url, settings.lp_pool)
         self.lps = [
             LiquidityStrategy(self.ledger, self.market, settings.paper_capital,

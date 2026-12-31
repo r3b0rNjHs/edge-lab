@@ -46,3 +46,17 @@ def test_size_variants_half_and_brake(tmp_path):
         brake.process(f"C{i}", t0, 99.0, 100.0, t0)
     acts = [brake.process(f"C{i}", t0 + 60, 90.0, 95.0, t0 + 63) for i in range(8)]
     assert acts.count("buy") == 5 and brake.st["braked"] == 3
+
+
+def test_ladder_buys_more_in_deeper_wicks_and_sells_each_tier(tmp_path):
+    led = Ledger(tmp_path / "l.sqlite")
+    lad = W.WickHunterXPerpLadder(led, None, 100.0, coins=["A"])
+    t0 = 1_800_000_000 - 1_800_000_000 % 60
+    lad.process("A", t0, 99.0, 100.0, t0)
+    assert lad.process("A", t0 + 60, 96.0, 97.0, t0 + 63) == "buy"  # solo −3 %
+    lad.process("A", t0 + 120, 96.5, 97.0, t0 + 123)
+    assert lad.process("A", t0 + 180, 88.0, 90.0, t0 + 183) == "buy,buy"  # −5 % y −8 % del cierre anterior (97); −3 % ya ocupado
+    ws = sorted(round(o["w"], 2) for o in lad.st["open"].values())
+    assert ws == [0.05, 0.1, 0.2]
+    acts = [lad.process("A", t0 + 60 * m, 95.0, 96.0, t0 + 60 * m + 3) for m in range(4, 70)]
+    assert ",".join(a for a in acts if a).split(",").count("sell") == 3 and not lad.st["open"]

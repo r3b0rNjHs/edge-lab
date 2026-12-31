@@ -37,6 +37,7 @@ class WickHunter:
     VENUE = "okx"
     MAKER, TAKER = 0.0002, 0.0005
     FRACTION = FRACTION  # parte del capital por compra
+    TIERS: tuple = ()  # escalera (§209): ((profundidad, parte del capital), ...); vacío = un solo tramo a −3 % con FRACTION
     BRAKE = 0  # freno de mercado (§208): no abrir si ya hay BRAKE compras en los últimos 60 min (0 = sin freno)
 
     def __init__(self, ledger: Ledger, http: httpx.AsyncClient | None, capital: float, coins: list[str] | None = None,
@@ -62,12 +63,25 @@ class WickHunter:
     def inst(self, coin: str) -> str:
         return f"{self.VENUE}:{coin}"
 
+    def tiers(self) -> tuple[tuple[float, float], ...]:
+        """(profundidad, parte del capital) de cada tramo; la base es uno solo: −3 % con FRACTION."""
+        return self.TIERS or ((K, self.FRACTION),)
+
     def process(self, coin: str, ts: int, low: float, close: float, now: float) -> str | None:
-        """Una vela de 1 min ya cerrada (ts = apertura en s). Devuelve "buy", "sell" o None."""
+        """Una vela de 1 min ya cerrada (ts = apertura en s). Devuelve "buy", "sell" (o varias, separadas por comas) o None."""
         prev = self.st["prev"].get(coin)
         self.st["prev"][coin] = [ts, close]
         self.st["last"][coin] = close
-        op = self.st["open"].get(coin)
+        acts = []
+        for k, frac in self.tiers():
+            key = coin if (k, frac) == self.tiers()[0] else f"{coin}@{k:g}"  # el primer tramo usa la moneda (estado ya guardado)
+            a = self._tier(coin, key, k, frac, prev, ts, low, close, now)
+            if a:
+                acts.append(a)
+        return ",".join(acts) or None
+
+    def _tier(self, coin, key, k, frac, prev, ts, low, close, now) -> str | None:
+        op = self.st["open"].get(key)
         if op:
             if ts >= op["exit_ts"]:
                 px = close * (1 - SLIP)
@@ -79,14 +93,14 @@ class WickHunter:
                     strategy=self.NAME, inst=coin, day=utc_day(op["ts"]), status="closed", entry_ts=op["ts"], exit_ts=now,
                     entry_px=op["px"], exit_px=px, qty=op["qty"], gross_ret=gross, net_ret=net,
                     fees=(self.MAKER + self.TAKER) * op["qty"] * op["px"], ideal_ret=close / op["px"] - 1,
-                    note=f"mecha −{K:.0%} · {self.VENUE}")
-                del self.st["open"][coin]
-                self._event(f"{coin}: venta a {px:.6g} tras 60 min ({net:+.2%})", now)
+                    note=f"mecha −{k:.0%} · {self.VENUE}")
+                del self.st["open"][key]
+                self._event(f"{coin}: venta a {px:.6g} tras 60 min (tramo −{k:.0%}, {net:+.2%})", now)
                 return "sell"
             return None
         if not prev or ts - prev[0] != 60:
             return None  # hace falta el minuto anterior seguido, como en la prueba
-        limit = prev[1] * (1 - K)
+        limit = prev[1] * (1 - k)
         if low >= limit:
             return None
         self.st["recent"] = [x for x in self.st["recent"] if x > ts - 3600]
@@ -95,22 +109,25 @@ class WickHunter:
             self._event(f"{coin}: sin comprar (freno: ya hay {len(self.st['recent'])} compras en la última hora)", now)
             return None
         eq = self.equity()
-        w = min(self.FRACTION, max(0.0, 1.0 - self.FRACTION * len(self.st["open"])))
+        used = sum(o.get("w", self.FRACTION) for o in self.st["open"].values())
+        w = min(frac, max(0.0, 1.0 - used))  # el nocional abierto entre todas no pasa de 1×
         cash = self.account.cash
         notional = min(w * eq, cash / (1 + self.MAKER))
         if notional <= 0:
             return None
         qty = notional / limit
         fee = self.account.apply_fill("buy", self.inst(coin), qty, limit, self.MAKER)
-        self.ledger.record_fill(self.NAME, self.inst(coin), "buy", qty, limit, fee, "maker", now, note=f"mecha −{K:.0%}")
-        self.st["open"][coin] = {"ts": now, "exit_ts": ts + HOLD_MIN * 60, "px": limit, "qty": qty}
+        self.ledger.record_fill(self.NAME, self.inst(coin), "buy", qty, limit, fee, "maker", now, note=f"mecha −{k:.0%}")
+        self.st["open"][key] = {"ts": now, "exit_ts": ts + HOLD_MIN * 60, "px": limit, "qty": qty, "w": w, "coin": coin}
         self.st["fills"] += 1
         self.st["recent"].append(ts)
-        self._event(f"{coin}: compra a {limit:.6g} (mínimo del minuto {low:.6g}, −{K:.0%} del cierre anterior {prev[1]:.6g})", now)
+        self._event(f"{coin}: compra a {limit:.6g} con el {w:.0%} del capital (tramo −{k:.0%}; mínimo del minuto {low:.6g}, "
+                    f"cierre anterior {prev[1]:.6g})", now)
         return "buy"
 
     def prices(self) -> dict[str, float]:
-        return {self.inst(c): self.st["last"][c] for c in self.st["open"] if c in self.st["last"]}
+        coins = {o.get("coin", key) for key, o in self.st["open"].items()}
+        return {self.inst(c): self.st["last"][c] for c in coins if c in self.st["last"]}
 
     def _event(self, msg: str, ts: float) -> None:
         log.info("[%s] %s", self.NAME, msg)
@@ -191,6 +208,15 @@ class WickHunterXPerpBrake(WickHunterXPerp):
     NAME = "cazar_mechas_xp_freno"
     TITLE = "Cazar mechas en X-Perps (con freno)"
     BRAKE = 5
+
+
+class WickHunterXPerpLadder(WickHunterXPerp):
+    """X-Perps con escalera: 5 % a −3 %, 10 % a −5 %, 20 % a −8 % (§209: más aciertos y más ganancia en las mechas hondas;
+    2025-26: +4/+28 %, caída −14 %, peor día −9 %). Cada tramo va por su lado y vende a los 60 min (petición del usuario 31-12)."""
+
+    NAME = "cazar_mechas_xp_escalera"
+    TITLE = "Cazar mechas en X-Perps (escalera)"
+    TIERS = ((0.03, 0.05), (0.05, 0.10), (0.08, 0.20))
 
 
 class WickHunterHL(WickHunter):
