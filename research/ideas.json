@@ -3192,6 +3192,18 @@
    "regla": "Fijada el 31-12, después de ver la primera muestra y antes de bajar esta. Las mismas cuatro condiciones de hl-mejores-carteras, sin tocar nada (26 semanas para elegir, 13 para seguir, el 10 % mejor, ≥ 100 cuentas por fecha), con 10.000 cuentas nuevas (semilla 32). Además, ≥ 6 fechas; con menos, sin decidir. Si pasa, la segunda puerta (copiar sus operaciones con retraso y comisiones) lleva su propia regla.",
    "resultado": null,
    "siguiente": "Claude: ponerla en la cola del VPS (unas 9 h, casi sin CPU; una petición cada 3 s para no quitarle sitio al laboratorio)."
+  },
+  {
+   "id": "mechas-escalera",
+   "familia": "microestructura",
+   "estado": "probando",
+   "fecha": "2026-12-31",
+   "origen": "usuario, 31-12: «riesgo alto y ganancia alta, pero con un índice de victorias alto que compense»",
+   "idea": "Escalera de compras en las mechas: poco a −3 %, más a −5 % y mucho a −8 % del cierre del minuto anterior, cada tramo vendido a los 60 min. Más dinero donde la mecha es más honda, que es donde más gana y más veces (§206: −8 % gana el 89 %).",
+   "donde": "research/cazar_mechas.py escalera, Binance 2020-01 → 2022-12 (nunca mirado: Covid, mayo-2021, LUNA, FTX)",
+   "regla": "Fijada el 31-12 antes de mirar 2020-2022 (los números por profundidad de 2023-2026 ya se habían visto: por eso se prueba en otros años). Monedas: las de la lista de 20 que ya cotizaban (sin SUI, APT, ARB, OP, WIF, PEPE). Base: 10 % del capital a −3 %. Escalera: 5 % a −3 %, 10 % a −5 %, 20 % a −8 %, cada tramo independiente (se llena si el mínimo del minuto queda por debajo de su límite), todos venden al cierre del minuto 60 después; nocional abierto ≤ 1× el capital. Costes 0,09 % por operación. PASA si en 2020-21 y en 2022 por separado la escalera acaba con más capital que la base y su caída máxima no es peor que la de la base en más de 5 puntos. Se informa además del % de victorias de cada tramo y del peor día.",
+   "resultado": null,
+   "siguiente": "Probarla hoy (Claude)."
   }
  ]
 }
