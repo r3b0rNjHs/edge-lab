@@ -109,7 +109,7 @@ deriva nocturna y hora mágica, §96).
 
 ### 1. Ahora, Claude (por este orden)
 - **Otras maneras de operar (31-12, petición del usuario: «amplía horizontes, corto plazo, mucho %»):**
-  (a) *Cazar mechas* (§205-206): **CONFIRMADA en 2023-2026** (+1,06 % por llenado, t 3,85; cuenta +32 %/año con caída −16 %, y escala). **En papel desde el 31-12** (OKX, X-Perps, Hyperliquid; revisión 31-03-2027). Pendiente: el resultado con el historial de OKX 2023-2026.
+  (a) *Cazar mechas* (§205-206): **CONFIRMADA en 2023-2026** (+1,06 % por llenado, t 3,85; cuenta +32 %/año con caída −16 %, y escala). **En papel desde el 31-12** (OKX, X-Perps, Hyperliquid; revisión 31-03-2027). Repetida con el historial de OKX 2023-2026 (§207: +0,99 % por llenado, t 3,74). Pendiente: medir un stop para el peor caso.
   (b) *Días de frenesí* (§204): indicio en oct-dic; repetir con dic-ene del historial.
   (c) *Seguir a las mejores carteras de Hyperliquid* (todo es público): ¿las cuentas que ganaban fuera de muestra siguen ganando, y se llega a tiempo copiándolas? Distinto de los fondos (§118, descartado).
   (d) *Primeras horas de un perpetuo nuevo*: spreads enormes y mucha gente; las micro con poco capital ahí (la capacidad no importa con 100 €).

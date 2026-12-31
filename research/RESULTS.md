@@ -6625,3 +6625,16 @@ retiran) y luego vuelve; en monedas pequeñas, no (§205). (3) 1.398 llenados en
 que la caída sea de verdad (un FTX, un hackeo de un exchange) se llenan las 20 a la vez y no vuelven; y en plena cascada la API del exchange
 puede no responder». (5) Lo que falta: repetirla con los datos del sitio donde se operaría (Hyperliquid u OKX: las mechas no son iguales en
 cada exchange); medir el peor caso con un stop; comprobar que la orden se puede renovar cada minuto (20 órdenes por minuto) y luego a papel.
+
+
+## 207. Cazar mechas con el historial de OKX (31-12-2026) — `research/cazar_mechas.py confirmar_okx`
+
+La misma regla sin tocar (k 3 %, M 60, los 20 grandes como perpetuos USDT de OKX), 2023-01 → 2026-12 (velas de 1 min del archivo público
+de OKX; faltan 798 de 29.200 días de monedas que aún no cotizaban). **1.392 llenados en 309 días, +0,99 % por llenado, mediana +1,42 %, ganan el
+70 %, t por días 3,74.** Por años: 2023 +1,01 % (t 3,72) · 2024 +1,11 % (2,38) · 2025 +0,18 % (0,18) · 2026 +1,44 % (1,89). Mitades +1,12 %
+(t 4,77) y +0,86 % (1,84). Sin el mejor día, +1.255 de +1.378 puntos. Peor llenado −30,6 %, peor día −152 puntos. Las otras celdas, como en
+Binance: todas positivas.
+
+**Lectura.** Se repite en el otro exchange casi igual que en Binance (§206: +1,06 %, t 3,85): no es una rareza de un sitio. 2025 vuelve a ser el
+año flojo en los dos (el peor llenado, −30 %, es del mismo desplome). 2026 S2 ya se había usado para elegir la regla (§205): lo limpio de esta
+prueba es 2023-01 → 2026-06. Siguiente: el papel en los tres sitios (desde el 31-12) y medir un stop para el peor caso.

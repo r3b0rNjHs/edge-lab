@@ -83,10 +83,10 @@ def show(tag, tr):
     return s
 
 
-def confirm(folder: Path, k=0.03, M=60):
-    """La elegida en §205, sin tocarla, en datos no mirados (2023-01 → 2026-06)."""
+def confirm(folder: Path, k=0.03, M=60, okx=False):
+    """La elegida en §205, sin tocarla, en datos no mirados (2023-01 → 2026-06; con okx=True, el historial de OKX 2023-2026)."""
     import datetime as dt
-    by = {s: [r[:3] for r in v] for s, v in read_binance(folder).items()}; print(f"{len(by)} monedas · confirmación k {k:.0%}, M {M} min")
+    by = read_okx(folder) if okx else {s: [r[:3] for r in v] for s, v in read_binance(folder).items()}; print(f"{len(by)} monedas · confirmación k {k:.0%}, M {M} min")
     tr = [(ts, r, s) for s, rows in by.items() for ts, r in trades(rows, k, M)]
     show("todo", tr)
     for y in sorted({dt.datetime.fromtimestamp(x[0], dt.timezone.utc).year for x in tr}):
@@ -133,8 +133,8 @@ if __name__ == "__main__":
     if sys.argv[1] == "cuenta":
         from datetime import datetime, timezone
         account(Path(sys.argv[2])); sys.exit()
-    if sys.argv[1] == "confirmar":
-        confirm(Path(sys.argv[2])); sys.exit()
+    if sys.argv[1] in ("confirmar", "confirmar_okx"):
+        confirm(Path(sys.argv[2]), okx=sys.argv[1] == "confirmar_okx"); sys.exit()
     mode, folder = sys.argv[1], Path(sys.argv[2])
     by = {s: [r[:3] for r in v] for s, v in read_binance(folder).items()} if mode == "binance" else read_okx(folder)
     print(f"{len(by)} monedas")
