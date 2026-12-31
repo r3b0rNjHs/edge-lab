@@ -13,7 +13,8 @@
 #    - un commit con «[manual]» en su mensaje no se despliega solo;
 #    - si cambia deploy/ecosystem.config.cjs, avisa: PM2 necesita recargarse a mano.
 # 2) Cola de investigación (rama `cola`, archivo cola.json, la escribe Claude): cada trabajo es una orden de research/ que corre en
-#    una copia de main, con tope de memoria (MEM_MAX), 2 núcleos, prioridad baja y un plazo. Lo que deja en su carpeta de salida se
+#    una copia de main, con tope de memoria (MEM_MAX), la CPU que pida («cpu», 2 núcleos si no dice), prioridad baja y un plazo.
+#    Hasta 4 a la vez mientras la CPU pedida entre todos no pase de núcleos × 100 % (31-12; antes, 2 trabajos fijos). Lo que deja en su carpeta de salida se
 #    sube a edge-lab-backup (investigacion/<id>/). El bot y los otros servicios del VPS no lo notan.
 # Estado en data/agente.json (lo enseña lectura.json).
 set -uo pipefail
@@ -25,7 +26,7 @@ JOBS="$WORK/jobs"        # una carpeta por trabajo
 STATE="$APP_DIR/data/agente.json"
 MIN_GAP=$((2 * 3600))    # entre despliegues que reinician el bot (la v19 tarda 12 h en calentar su VPIN)
 MEM_MAX="${MEM_MAX:-2500M}"
-MAX_JOBS=2
+MAX_JOBS=4  # y la CPU que piden entre todos ≤ núcleos × 100 % (31-12, decisión del usuario: antes eran 2 trabajos fijos)
 PY="$APP_DIR/.venv/bin/python"
 export XDG_RUNTIME_DIR="/run/user/$(id -u)"
 export EDGE_DATOS="$WORK/datos" PYTHON="$PY"  # datos que duran entre trabajos (historial) y el python del bot para los .sh
@@ -115,7 +116,17 @@ for i in json.load(sys.stdin).get("parar", []): print(i)' 2>/dev/null)"
     [ -n "$tree" ] && kill -TERM $tree 2>/dev/null; sleep 5; [ -n "$tree" ] && kill -KILL $tree 2>/dev/null
     sleep 2; echo "parado $(date -u +%FT%TZ)" > "$JOBS/$id/fin"; log "parado $id"
   done <<< "$stop"
-  for d in "$JOBS"/*/; do [ -e "$d/pid" ] && kill -0 "$(cat "$d/pid")" 2>/dev/null && running=$((running + 1)); done
+  local cpu_used=0 c
+  for d in "$JOBS"/*/; do
+    [ -e "$d/pid" ] && kill -0 "$(cat "$d/pid")" 2>/dev/null || continue
+    running=$((running + 1))
+    c="$(cat "$d/cpu" 2>/dev/null)"
+    [ -n "$c" ] || c="$(echo "$cola" | "$PY" -c 'import json,sys
+print(max(25, next((int(t.get("cpu", 200)) for t in json.load(sys.stdin).get("trabajos", []) if t["id"] == sys.argv[1]), 200)))' "$(basename "$d")" 2>/dev/null)"
+    [[ "$c" =~ ^[0-9]+$ ]] || c=200
+    cpu_used=$((cpu_used + c))
+  done
+  local cpu_budget=$(( $(nproc) * 100 ))  # los trabajos van con nice 19: el bot siempre pasa primero
   # trabajos que han terminado: subir lo que dejaron
   for d in "$JOBS"/*/; do
     [ -e "$d/pid" ] || continue
@@ -143,7 +154,8 @@ for t in json.load(sys.stdin).get("trabajos", []): print(t["id"], t.get("horas",
     local orden
     orden="$(echo "$cola" | "$PY" -c 'import json,sys
 print(next(t["orden"] for t in json.load(sys.stdin)["trabajos"] if t["id"]==sys.argv[1]))' "$id")"
-    [[ "$cpu" =~ ^[0-9]+$ ]] || cpu=200; [ "$cpu" -le "$cpu_max" ] || cpu=$cpu_max; [ "$cpu" -ge 100 ] || cpu=100  # «cpu» en cola.json (29-12), con tope núcleos − 1
+    [[ "$cpu" =~ ^[0-9]+$ ]] || cpu=200; [ "$cpu" -le "$cpu_max" ] || cpu=$cpu_max; [ "$cpu" -ge 25 ] || cpu=25  # «cpu» en cola.json (29-12), con tope núcleos − 1
+    [ $((cpu_used + cpu)) -le "$cpu_budget" ] || continue  # no cabe ahora: se prueba el siguiente (uno más pequeño puede caber)
     [[ "$orden" =~ ^(python|bash)\ research/ ]] || { log "orden rechazada ($id): $orden"; mkdir -p "$JOBS/$id"; echo "rechazada" > "$JOBS/$id/fin"; continue; }
     mkdir -p "$JOBS/$id/out"
     # el código de main más reciente (los scripts de research/ no esperan al despliegue)
@@ -159,7 +171,8 @@ print(next(t["orden"] for t in json.load(sys.stdin)["trabajos"] if t["id"]==sys.
       echo "salida $? $(date -u +%FT%TZ)" > "$JOBS/$id/fin"
     ) < /dev/null 9>&- &  # sin el candado: el agente sigue pasando cada 10 min mientras el trabajo corre
     echo $! > "$JOBS/$id/pid"
-    running=$((running + 1))
+    echo "$cpu" > "$JOBS/$id/cpu"
+    running=$((running + 1)); cpu_used=$((cpu_used + cpu))
     log "lanzado $id ($horas h, CPU $cpu %): $orden"
   done <<< "$ids"
 }

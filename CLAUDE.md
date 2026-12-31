@@ -55,9 +55,9 @@ textos, logs y documentación en español).
   Lo demás (documentación, research/, tests/) se pone al día sin reiniciar. «[manual]» en el mensaje de un commit lo deja para el usuario.
   Una dependencia nueva en pyproject.toml hace fallar la prueba previa: avisar al usuario para que despliegue a mano.
 - **Cola de investigación:** rama `cola`, archivo `cola.json` = `{"trabajos": [{"id": "...", "orden": "python research/... {OUT}", "horas": N, "cpu": 200}], "parar": ["id"]}`
-  («cpu» en %, con tope núcleos − 1; «parar» corta un trabajo en marcha, 29-12).
+  («cpu» en %, de 25 a núcleos − 1; «parar» corta un trabajo en marcha, 29-12).
   Solo órdenes que empiezan por `python research/` o `bash research/`; corren con el código de main, tope de 2,5 GB, 2 núcleos (o lo que diga «cpu») y
-  prioridad baja, como mucho 2 a la vez. Lo que dejan en `{OUT}` (archivos < 90 MB) se sube a edge-lab-backup, en `investigacion/<id>/`.
+  prioridad baja; hasta 4 a la vez mientras la CPU que piden entre todos no pase de núcleos × 100 % (31-12, antes 2 fijos; un trabajo ligero, p. ej. una grabación, pide «cpu»: 50). Lo que dejan en `{OUT}` (archivos < 90 MB) se sube a edge-lab-backup, en `investigacion/<id>/`.
   Un id ya usado no se repite: para relanzar, otro id.
 - Estado en `lectura.json` → `agente`. El usuario lo para con `touch ~/agente.off` (o solo el despliegue: `~/agente.nodeploy`).
 
