@@ -153,3 +153,5 @@ hallazgos se repiten, así que reutiliza la nota y actualízala.
 - **30-12, más mercados (§183):** solo exchanges legales en España (MiCA + MiFID): OKX Europe, Kraken, Bitstamp, Coinbase, Backpack EU, Nexo; Hyperliquid es descentralizado. Bitget, MEXC, BingX y Binance no. Kraken es el candidato (0,02/0,05 %).
 
 - **31-12-2026, decisión del usuario:** las 7 de acciones tienen gemelas en papel con el filtro de nervios (`*_vol`, §200: solo compran con la volatilidad de 20 días sobre su mediana del año). Empate en la prueba que baja la caída; revisión el 31-12-2027.
+
+- **31-12-2026, cazar mechas (§205-206):** compras a −3 % del minuto anterior en 20 perpetuos grandes y venta a 60 min. Confirmada en 2023-2026 sin tocar la regla (+1,06 % por llenado, t 3,85). Primera ventaja con % alto que escala. En monedas pequeñas pierde. Falta: datos del sitio donde se operaría y papel.

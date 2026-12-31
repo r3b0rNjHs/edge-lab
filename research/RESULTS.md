@@ -6597,3 +6597,31 @@ en una moneda grande, una caída de minutos suele ser una cascada de liquidacion
 se hunde de verdad. (3) Pocos días: 14 en la prueba y 16 en el diseño; son unas pocas cascadas. (4) Escéptico: «has comprado en 3-4 días
 de pánico que rebotaron; el día que no rebote (un FTX), te comes un −20 %». (5) Siguiente: la misma regla sin tocar en 2023-2026 (3,5 años
 que no se han mirado), y si pasa, un stop y el tamaño por llenado.
+
+
+## 206. Cazar mechas, confirmación en 3,5 años no mirados (31-12-2026) — `research/cazar_mechas.py confirmar | cuenta`
+
+La elegida de §205 (20 perpetuos grandes, compra a −3 % del cierre del minuto anterior, venta a mercado 60 min después), **sin tocar nada**,
+en 2023-01 → 2026-06 (Binance, solo como datos): **1.398 llenados en 309 días, +1,06 % por llenado, mediana +1,56 %, ganan el 71 %, t por
+días 3,85.** Mitades: +1,05 % (t 4,67) y +1,08 % (t 2,13). Por años: 2023 +1,06 % (t 4,12) · 2024 +1,14 % (2,61) · 2025 +0,34 % (0,34) ·
+2026 S1 +2,38 % (1,48). Total +1.488 puntos; sin el mejor día +1.369. Peor llenado −30 %, peor día −173 puntos (en un desplome se llenan
+muchas monedas a la vez: hasta 19 en la misma hora). Las otras 11 celdas también son positivas (informativo; k 8 % M 60: +5,98 %, t 4,78).
+
+**La cuenta** (cada llenado usa una fracción f del capital y el nocional abierto nunca pasa de 1× el capital; con interés compuesto):
+
+| f por llenado | 3,5 años | al año | caída máx. | 2023 | 2024 | 2025 | 2026 S1 |
+|---|---|---|---|---|---|---|---|
+| 2 % | × 1,35 | +9 % | −5 % | +12 % | +13 % | +2 % | +5 % |
+| 5 % | × 2,10 | +24 % | −11 % | +32 % | +36 % | +4 % | +12 % |
+| **10 %** | **× 2,64** | **+32 %** | **−16 %** | +54 % | +42 % | +4 % | +16 % |
+| 20 % | × 3,51 | +43 % | −17 % | +80 % | +59 % | +4 % | +18 % |
+
+**Capacidad:** el minuto del llenado mueve una mediana de 10 M$ (p10 3 M$): con el 1 % de ese minuto caben ~100.000 $ por orden. **Es la
+primera ventaja nuestra con un % alto que además escala.**
+
+**Antes de contar el resultado.** (1) **Gana**, y en datos que no se habían mirado, con la regla fijada antes. (2) Sentido común: sí; las
+cascadas de liquidaciones en monedas grandes empujan el precio por debajo de su valor unos minutos (vendedores obligados, compradores que se
+retiran) y luego vuelve; en monedas pequeñas, no (§205). (3) 1.398 llenados en 309 días, 4 años. (4) Escéptico: «en 2025 casi no ganó; el día
+que la caída sea de verdad (un FTX, un hackeo de un exchange) se llenan las 20 a la vez y no vuelven; y en plena cascada la API del exchange
+puede no responder». (5) Lo que falta: repetirla con los datos del sitio donde se operaría (Hyperliquid u OKX: las mechas no son iguales en
+cada exchange); medir el peor caso con un stop; comprobar que la orden se puede renovar cada minuto (20 órdenes por minuto) y luego a papel.
