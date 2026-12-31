@@ -110,6 +110,11 @@ deriva nocturna y hora mágica, §96).
 - **¿Sigue funding extremo hasta el 17-02? (vigilante a177, 31-12):** ya no puede aprobar esa revisión: su peor caída llegó al −25,26 % y el límite es −25 %. Lo que más pesa es BTW, comprada a 0,422 y a 0,261 a las 15:54 UTC (−38 % sin contar el funding). Decide el usuario si sigue solo para reunir datos, como dijo el 24-12, o se cierra antes. La regla no cambia.
 
 ### 1. Ahora, Claude (por este orden)
+- **Apalancamiento en cazar mechas (§212, petición del usuario 31-12):** sin filtro, 2× o más acaba en ruina (desplomes de todo el mercado).
+  Con el «filtro de calma» (no apalancar si BTC cayó > 1 % en 15 min o ya se llenaron otras monedas), 3× sin liquidaciones en 2023-26.
+  Pendiente: (a) papel en X-Perps «calma 50 % a 3× + trinquete» (`cazar_mechas_xp_apal`), si el usuario dice sí; (b) filtro de manías
+  (`mechas-filtro-manias`); (c) liquidación con precio de marca (`mechas-precio-marca`); (d) comprobar en la documentación de OKX
+  el margen aislado y el de mantenimiento de cada X-Perp.
 - **Cazar mechas, regla escrita para elegir monedas (`mechas-regla-monedas`, investigador, §209, 31-12):** una versión gemela en papel con una lista que se rehace cada mes: las 20 más negociadas del mes anterior con ≥ 12 meses cotizando. La de ahora no se toca. Antes, sacar del papel cuánto cuesta de verdad la venta a los 60 minutos.
 - **Detalle de `research/cazar_mechas.py` (investigador, §209, 31-12):** ordenar las compras del mismo minuto por nombre y no por resultado; hoy entran primero las peores y la cuenta sale algo pesimista.
 - **Otras maneras de operar (31-12, petición del usuario: «amplía horizontes, corto plazo, mucho %»):**

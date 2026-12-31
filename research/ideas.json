@@ -3220,14 +3220,38 @@
   {
    "id": "mechas-apalancadas",
    "familia": "cazar-mechas",
-   "estado": "probando",
+   "estado": "papel",
    "fecha": "2026-12-31",
    "idea": "Cazar mechas con apalancamiento: cada compra con margen aislado (f del capital) y L veces de nocional, para pasar de usar el 10 % del capital a usar 1-10 veces el capital por compra. La liquidación hace de stop que pierde solo el margen.",
    "donde": "OKX X-Perps (apalancamiento máximo en la cuenta de prueba: BTC/ETH 10×, el resto 20-50×)",
    "origen": "Petición del usuario 31-12-2026: «un plan para usar apalancamiento con multiplicador… gran capital en corto plazo».",
-   "regla": "Compras de cazar mechas tal cual (k 3 %, venta a 60 min, costes 0,09 %), OKX 20 monedas 2023-01 → 2026-12. Cada compra: margen aislado = f × capital (f 5/10/20/33/50/100 %), nocional = L × margen (L 1/2/3/5/10/20); suma de márgenes ≤ capital. Liquidación si el mínimo desde el llenado hasta la venta baja de entrada × (1 − 1/L + 0,5 %): se pierde el margen entero. Medidas: todas las ventanas de 60 días (una por día de inicio): mediana, p10, P(×2), P(×5), P(×10), P(perder ≥ 50 %); periodo entero: capital final, caída máx., t por días. Se elige el (f, L) con más P(×2 en 60 días) que cumpla P(perder ≥ 50 % en 60 días) ≤ 5 % y caída máx. ≤ 50 %; debe aguantar (1) 2025-26 solo, (2) la ventaja a la mitad (a cada compra se le resta la mitad de la media) y (3) la prueba de estrés de 2020-22 (Binance). Variantes medidas con la misma regla: apalancamiento por profundidad (k 5 % y 8 % con más L) y el trinquete (sacar la mitad de lo ganado cada vez que la cuenta se duplica).",
+   "regla": "Compras de cazar mechas tal cual (k 3 %, venta a 60 min, costes 0,09 %), OKX 20 monedas 2023-01 → 2026-12. Cada compra: margen aislado = f × capital (f 5/10/20/33/50/100 %), nocional = L × margen (L 1/2/3/5/10/20); suma de márgenes ≤ capital. Liquidación si el mínimo desde el llenado hasta la venta baja de entrada × (1 − 1/L + 0,5 %): se pierde el margen entero. Medidas: todas las ventanas de 60 días (una por día de inicio): mediana, p10, P(×2), P(×5), P(×10), P(perder ≥ 50 %); periodo entero: capital final, caída máx., t por días. Se elige el (f, L) con más P(×2 en 60 días) que cumpla P(perder ≥ 50 % en 60 días) ≤ 5 % y caída máx. ≤ 50 %; debe aguantar (1) 2025-26 solo, (2) la ventaja a la mitad (a cada compra se le resta la mitad de la media) y (3) la prueba de estrés de 2020-22 (Binance). Variantes medidas con la misma regla: apalancamiento por profundidad (k 5 % y 8 % con más L) y el trinquete (sacar la mitad de lo ganado cada vez que la cuenta se duplica). AÑADIDO antes de medirlo (31-12, tras ver que las liquidaciones caen en ~34 días de caída de todo el mercado, p. ej. 10-10-2025): «filtro de calma»: el apalancamiento alto solo si, con velas ya cerradas, BTC no bajó más de un 1 % en los 15 min anteriores y ninguna otra moneda se llenó en los 30 min anteriores; si no, la compra va a 1×. Umbrales fijos (−1 %, 30 min); −0,5 % y −2 % solo como vecinos para ver si es frágil. AÑADIDO antes de medirlo (31-12): «pirámide tras rebotar»: la compra base va como siempre; si a los 5 min el cierre está por encima del precio de compra (+0 %), se añade una segunda compra a mercado (taker 0,05 % + 0,05 %) de L veces el margen, que se vende con la base a los 60 min; su liquidación se mide desde el minuto 6. Medido igual (ventanas de 60/365 días, 2025-26, ventaja a la mitad, 2020-22). AÑADIDO antes de medirlo (31-12, tras ver que la pirámide da +0,16 % y que casi todo el rebote pasa en 5 min): «venta temprana»: la misma compra vendida a los 5 o a los 15 min (en vez de 60), misma liquidación medida solo en ese tiempo, mismos costes; misma rejilla f × L con y sin calma y las mismas pruebas.",
+   "resultado": "§212. Sin filtro, L ≥ 2 acaba en ruina (desplomes de todo el mercado, p. ej. 10-10-2025). Con el filtro de calma, 3× sin liquidaciones en 2023-26 (OKX y Binance): «calma 50 % a 3× + trinquete» OKX 2025-26 ×4,22 (−24 %) frente a ×1,29 en papel hoy; 365 d mediana ×1,87; ventaja a la mitad ×1,61. En 2020-22, 2 liquidaciones (manías DOGE/XRP). 5× con todo el capital: P(×2 en 60 d) 26-40 % pero ruina en Binance. Pirámide tras rebotar y venta temprana: pierden. Gana a lo de hoy; frente a «todo el capital a 1×», empata con la ventaja a la mitad.",
+   "siguiente": "Papel en X-Perps «calma 50 % a 3× + trinquete» (cazar_mechas_xp_apal) y filtro de manías (no apalancar si la moneda subió mucho en 24 h), con su regla antes de medirlo."
+  },
+  {
+   "id": "mechas-filtro-manias",
+   "familia": "cazar-mechas",
+   "estado": "pendiente",
+   "fecha": "2026-12-31",
+   "idea": "No apalancar una compra de cazar mechas si la moneda subió mucho en las 24 h anteriores (fallos de 2020-22: DOGE ene-2021, XRP feb-2021).",
+   "donde": "OKX / X-Perps",
+   "origen": "§212 (apalancamiento, petición del usuario 31-12)",
+   "regla": "Pendiente de fijar antes de medir: umbral de subida en 24 h (p. ej. +30 %) con vecinos; mismas pruebas que §212.",
    "resultado": "",
-   "siguiente": "Medir con research/mechas_apalancadas.py"
+   "siguiente": "Fijar el umbral en la regla y medirlo con research/mechas_apalancadas.py (Claude, enero 2027)."
+  },
+  {
+   "id": "mechas-precio-marca",
+   "familia": "cazar-mechas",
+   "estado": "pendiente",
+   "fecha": "2026-12-31",
+   "idea": "Medir las liquidaciones con el precio de marca (el que usa OKX) en vez del último precio: debería liquidar menos.",
+   "donde": "OKX / X-Perps",
+   "origen": "§212 (apalancamiento, petición del usuario 31-12)",
+   "regla": "Bajar las velas de precio de marca de OKX de los días de desplome de §212 y repetir el cálculo de liquidación.",
+   "resultado": "",
+   "siguiente": "Bajar velas de precio de marca de OKX de los días de desplome de §212 (Claude, enero 2027)."
   }
  ]
 }

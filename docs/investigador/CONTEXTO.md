@@ -95,6 +95,10 @@ está en `docs/investigador/MAPA.md`.
 - **30-12: la v16 también en Kraken y en contado de OKX Europe** (decisión del usuario), en papel, revisión el 29-01. Archivadas las v10 de
   Kraken y de contado (paradas en −20 %; la de contado pagó 18 $ de comisiones de sus 20 $ de pérdida).
 
+- **Apalancamiento (§212, 31-12):** el usuario lo pidió como vía a «mucho capital en 1-2 meses». Con nuestra ventaja no lo es: sin filtro,
+  2× ya liquida en los desplomes de todo el mercado; con el filtro de calma aguanta ~3× (un año ×1,6-×3, 60 días +9-25 % de mediana).
+  5× con todo el capital dobla en 60 días un 26-40 % de las veces pero se arruina en otros datos. No volver a probar rejillas de L sin filtro.
+
 ## 4. Cómo leer la auditoría (y revisarla, en la tanda de la mañana)
 
 Las revisiones van a `research/auditoria_revisada.json` (INSTRUCCIONES.md §2.1). Mira las de días anteriores: los

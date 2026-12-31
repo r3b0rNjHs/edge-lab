@@ -6791,3 +6791,62 @@ diferencia de medias (0,5 puntos) está dentro del ruido de estos tamaños, pero
 buscaron mechas de X-Perps donde OKX cayó ≥ 2 %: se pierden las que fueran solo de X-Perps» — cierto; por las 2 encontradas, pocas. (5) Para que
 funcionara en real: más monedas o un sitio con mechas más hondas (Hyperliquid, en papel), o más capital. **El dinero real en X-Perps sirve sobre
 todo para comprobar la mecánica, no para ganar.** Capital mínimo para las 11 monedas: ~100 $ (10 % por compra).
+
+## 212. Cazar mechas con apalancamiento (31-12-2026, idea `mechas-apalancadas`)
+
+Petición del usuario: «un plan para usar apalancamiento con multiplicador… gran capital en corto plazo». Script:
+`research/mechas_apalancadas.py` (fabricar → contexto → rejilla / calma / robustez / bote / temprana). Compras de cazar mechas (−3 %,
+venta a 60 min, costes 0,09 %), cada una con margen aislado f × capital y L veces de nocional; liquidación si el mínimo desde el
+llenado hasta la venta baja de entrada × (1 − 1/L + 0,5 %) → se pierde el margen. Ventanas de 60 y 365 días, una por día de inicio.
+OKX 2023-26 (20 monedas, 1.392 compras), Binance 2023-26 (1.398) y Binance 2020-22 como estrés (1.256).
+
+**1. Sin filtro, el apalancamiento rompe la cuenta.** Media +0,99 %, desviación 4,2 % → Kelly ≈ 5,6× de nocional, pero las
+liquidaciones no son al azar: a 10× liquidan 182 compras en solo 34 días; a 5×, 39 en 10 días. El 10-10-2025 (desplome de los
+aranceles) 15 monedas bajaron un 55-80 % en minutos: a 2× ya liquida. Toda configuración con L ≥ 2 sin filtro acaba en ×0,00.
+
+**2. El filtro de calma** (fijado antes de medirlo: con velas cerradas, BTC no bajó > 1 % en los 15 min previos y ninguna otra
+moneda se llenó en los 30 min previos; si no, la compra va a 1×). Las compras sin calma ganan MÁS a 1× (+1,33 % frente a +0,73 %)
+pero tienen las colas: liquidan a 3× el 2,5 % frente al 0,0 % con calma. Vecinos −0,5 % y −2 %: igual (no es frágil).
+
+| Capital final y caída máx. | Hoy en papel (10 % a 1×) | Todo el capital a 1× | Calma 33 % a 3× | Calma 50 % a 3× + trinquete | Calma 100 % a 5× + trinquete |
+|---|---|---|---|---|---|
+| OKX 2023-26 | ×2,91 · −17 % | ×136 · −37 % | ×205 · −41 % | ×111 · −33 % | ×8.926 · −61 % |
+| OKX 2025-26 | ×1,29 · −17 % | ×3,15 · −17 % | ×3,84 · −20 % | ×4,22 · −24 % | ×18,7 · −37 % |
+| OKX, ventaja a la mitad | ×1,64 · −19 % | ×12,6 · −46 % | ×10,2 · −58 % | ×9,6 · −52 % | ×12,1 · −62 % |
+| Binance 2023-26 | ×3,20 · −17 % | ×42,9 · −37 % | ×112 · −46 % | ×72 · −38 % | **×0,72 · −83 %** |
+| Binance 2020-22 (estrés) | ×5,47 · −13 % | ×169 · −72 % | ×101 · −78 % | ×43 · −71 % | **×0,60 · −79 %** |
+
+Ventanas (mediana · P(×2) · P(perder ≥ 50 %)) de «calma 50 % a 3× + trinquete»: 60 días OKX 2023-26 ×1,25 · 10 % · 0 %;
+OKX 2025-26 ×1,09 · 0 % · 0 %; 365 días OKX 2025-26 ×1,87 (p10 ×1,74) · 43 % · 0 %; ventaja a la mitad ×1,61 · 35 % · 0 %;
+Binance 2020-22 ×5,87 · 81 % · 1 %. «Calma 100 % a 5× + trinquete» da en 60 días P(×2) 26-40 %, pero en Binance 2023-26 y 2020-22
+una sola liquidación la hunde (P(perder ≥ 50 % en un año) 21 % y 35 %).
+
+**3. Pirámide tras rebotar (pierde).** La compra que a los 5 min ya va en positivo acaba en +2,00 % (gana el 85 %); la que no,
+en −1,49 %. Pero una 2.ª compra en el minuto 5 solo gana +0,16 % hasta el 60 (+0,07 % con calma): el rebote ya ha pasado.
+
+**4. Venta temprana a 5 o 15 min (pierde).** En 2023-26 se gana +0,26 % / +0,48 % por compra frente a +0,99 %, y en 2025-26
++0,09 % / +0,07 % frente a +0,82 %: el rebote reciente es más lento. No reduce lo bastante las liquidaciones para compensar.
+
+**5. Trinquete** (apartar la mitad de lo ganado cada vez que la cuenta se duplica): baja la caída (OKX 2023-26 −41 % → −33 %) y la
+probabilidad de ruina del bote agresivo; resta en la mediana. Sirve para el bote agresivo, no cambia el veredicto del prudente.
+
+Antes de contarlo (CLAUDE.md):
+1. **¿Gana, empata o pierde?** «Calma 3×» GANA claramente a lo que hay en papel (10 % a 1×) en todos los tramos. Frente a «todo el
+   capital a 1×» (sin liquidación posible) gana en 2025-26 (×4,22 frente a ×3,15) y en Binance 2023-26, pero con la ventaja a la mitad
+   **empata** (×9,6-10,2 frente a ×12,6) con más caída. 5× y más: pierde (ruina en Binance).
+2. **¿Sentido común?** Sí: las liquidaciones llegan en desplomes de todo el mercado (docs/direccion_aparcadas.md: «sigue si es de todo
+   el mercado»), y BTC suele caer antes. No apalancar entonces es lo razonable.
+3. **¿Cuántos casos?** 780 compras con calma; pero «cero liquidaciones a 3×» descansa en ~34 días de desplome en 4 años. En 2020-22
+   hubo 2 liquidaciones con calma (manías de DOGE de enero de 2021 y XRP de febrero de 2021; y ADA 28-02-2020, −51 % en Binance, quizá dato
+   raro): el riesgo no es cero.
+4. **¿Escéptico?** «El filtro se eligió tras ver el 10-10-2025.» Umbrales fijados antes de medir, vecinos iguales y aguanta en
+   Binance; aun así son los mismos años que se miraron: el papel es la prueba de verdad.
+5. **¿Qué haría falta?** (a) Filtro de manías: no apalancar una moneda que subió mucho en 24 h (los fallos de 2020-22); (b) la
+   liquidación real va por precio de marca (media de varios exchanges), que se mueve menos que el último precio: el cálculo es
+   prudente; (c) en X-Perps la ventaja es la mitad (§211): la fila «ventaja a la mitad» es la realista; (d) comprobar margen aislado y
+   el margen de mantenimiento real de cada X-Perp.
+
+**Veredicto: el apalancamiento no es la llave para «mucho capital en 1-2 meses».** Con la ventaja que tenemos, lo que aguanta es ~3×
+y solo en calma: 60 días medianos de +9 % a +25 %, P(doblar en 60 días) 0-10 %; un año ×1,6-×3. Lo que da P(×2 en 60 días) del 30-40 %
+(5× con todo el capital) acaba en ruina en otros datos. **A papel: «calma 50 % a 3× + trinquete» en X-Perps** junto a las cuatro de
+cazar mechas.
