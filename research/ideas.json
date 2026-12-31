@@ -3255,12 +3255,12 @@
   },
   {
    "id": "lighter-coste-cero",
-   "estado": "pendiente",
+   "estado": "probando",
    "idea": "Usar Lighter (DEX de perpetuos, 0 % maker y 0 % taker para cuentas estándar, 256 mercados: cripto, acciones y ETF de EE. UU., índices, oro, petróleo; España no está en su lista de países restringidos) como sitio de ejecución: el coste de una operación pasa de 10-30 pb a ~0,5-3 pb de spread.",
    "donde": "Lighter (lighter.xyz)",
    "regla": "Antes de nada: grabar 7 días de libro de Lighter (spread y profundidad cada minuto, en horas de EE. UU. y fuera) en los mercados de las estrategias; luego repetir con ese coste las ideas que murieron por costes. Ojo: los takers de cuentas estándar tienen 300 ms de retraso; riesgo de exchange descentralizado (contrato, puente).",
-   "resultado": "",
-   "siguiente": "Grabadora de Lighter en la cola del VPS (Claude, enero 2027).",
+   "resultado": "31-12: en papel en Lighter las 7 de acciones (ibs_lt_*) y cazar mechas (cazar_mechas_lt y _lt_apal), con el precio, el índice y el funding reales de Lighter y comisión 0 (§213). La grabadora del libro, en la cola del VPS.",
+   "siguiente": "Revisión del 15-04-2027 (frente a Hyperliquid y OKX); antes, con la grabadora, repetir las ideas que murieron por costes.",
    "familia": "palancas",
    "fecha": "2026-12-31",
    "origen": "Investigación «cómo crecer a tope» (petición del usuario 31-12), RESULTS §213"
@@ -3291,12 +3291,12 @@
   },
   {
    "id": "ibs-lighter",
-   "estado": "pendiente",
+   "estado": "papel",
    "idea": "IBS de las 7 acciones con el coste de Lighter: a 3 pb en vez de 10, con filtro de nervios Sharpe 1,00 → 1,12 y 2× +21,4 % → +24,5 %/año (caída −26,9 % → −23,7 %).",
    "donde": "Lighter",
    "regla": "Comprobar que Lighter tiene las 7 (SOXL, INTC…), su funding de acciones y el precio de marca fuera de horas; luego papel en Lighter junto al de Hyperliquid.",
-   "resultado": "",
-   "siguiente": "Tras la grabadora de Lighter (Claude, enero 2027).",
+   "resultado": "31-12: en papel ibs_lt_qqq, _ewy, _intc, _soxl, _baba, vix_lt_soxl y rev_lt_tsla (Lighter no tiene SMH). Funding de 24 h medido el 31-12: QQQ 0,0096 %, SOXL 0,040 % al día para un largo.",
+   "siguiente": "Revisión del 15-04-2027 con 30 operaciones, frente a su versión de Hyperliquid.",
    "familia": "palancas",
    "fecha": "2026-12-31",
    "origen": "Investigación «cómo crecer a tope» (petición del usuario 31-12), RESULTS §213"

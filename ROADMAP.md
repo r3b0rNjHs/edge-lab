@@ -51,6 +51,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 15-04-2027 | 📊 IBS EE. UU., IBS Nasdaq-100 y Corea en Hyperliquid (30 operaciones; antes si llegan) | `python -m edge_lab analizar ibs / ibs_hl / ibs_hl_ewy` |
 | 15-04-2027 | 🇪🇺 IBS Nasdaq-100 en OKX Europe frente a Hyperliquid (30 operaciones; ideas.json, ibs-xperps) | `python -m edge_lab analizar ibs_xp_qqq / ibs_hl` |
 | 15-04-2027 | 🇪🇺 IBS Nasdaq-100 y Corea en Kraken frente a Hyperliquid (30 operaciones; ideas.json, ibs-kraken) | `python -m edge_lab analizar ibs_kr_qqq / ibs_kr_ewy` |
+| 15-04-2027 | 🆓 Lighter (comisión 0) frente a Hyperliquid y OKX: las de acciones (30 operaciones) y cazar mechas (~70 llenados); ¿se llena y gana igual sin comisiones? (idea lighter-coste-cero, §213) | `python -m edge_lab analizar ibs_lt_qqq / ibs_hl · python -m edge_lab analizar cazar_mechas_lt / cazar_mechas` |
 | 17-05-2027 | 🪙 Acciones tokenizadas el fin de semana: repetir con ~20 fines de semana nuevos (misma regla; RESULTS §62 y §68) | `python research/tokens_finde.py` · `python research/tokens_cripto.py` |
 | 17-06-2027 | 📊 IBS semiconductores en Hyperliquid (30 operaciones) | `python -m edge_lab analizar ibs_hl_smh` |
 | 17-06-2027 | 📣 Listados de Binance: mirada intermedia, sin decidir | `python -m edge_lab analizar listing_binance` |
@@ -112,7 +113,12 @@ deriva nocturna y hora mágica, §96).
 ### 1. Ahora, Claude (por este orden)
 - **Lighter, comisión 0 (§213, 31-12):** (a) grabadora de libro de Lighter 7 días en la cola del VPS (spread y profundidad por minuto en
   los mercados de IBS, cazar mechas y micro); (b) con ese coste, repetir `volatilidad-contra-lighter`, `mm-lighter-cero` e `ibs-lighter`;
-  (c) si algo pasa, papel en Lighter. Bono de OKX Europa: la ronda abierta (8 % a 52 semanas, hasta el 11-01-2027) no admite España.
+  (c) si algo pasa, papel en Lighter.
+  **(d) Hecho el 31-12: en papel en Lighter las 7 de acciones y cazar mechas (normal y calma a 3×), revisión el 15-04-2027.**
+  (e) Dinero real en Lighter (no hecho): cartera nueva con USDC, clave ECDSA limitada a una lista de mercados (no puede retirar),
+  y un módulo de órdenes firmadas; antes, decide el usuario. (f) Micro v16 en Lighter (necesita el libro y las operaciones por
+  WebSocket; con comisión 0, idea mm-lighter-cero).
+ Bono de OKX Europa: la ronda abierta (8 % a 52 semanas, hasta el 11-01-2027) no admite España.
 - **Apalancamiento en cazar mechas (§212, petición del usuario 31-12):** sin filtro, 2× o más acaba en ruina (desplomes de todo el mercado).
   Con el «filtro de calma» (no apalancar si BTC cayó > 1 % en 15 min o ya se llenaron otras monedas), 3× sin liquidaciones en 2023-26.
   (a) **En papel desde el 01-01-2027** (`cazar_mechas_xp_apal`, sí del usuario el 31-12); pendiente: (b) filtro de manías

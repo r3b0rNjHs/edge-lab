@@ -46,7 +46,9 @@ from .strategies.ibs import IbsStrategy
 from .strategies.ibs_okx_spot import IbsSpSoxlStrategy
 from .strategies.ibs_kraken import IbsKrIntelStrategy, IbsKrKoreaStrategy, IbsKrQqqStrategy, IbsKrSoxlStrategy, RevKrTeslaStrategy, VixKrSoxlStrategy
 from .strategies.ibs_xperp import IbsXPerpSoxlStrategy, IbsXPerpStrategy, VixXPerpSoxlStrategy
-from .strategies.wick_hunter import WickHunter, WickHunterHL, WickHunterXPerp, WickHunterXPerpBrake, WickHunterXPerpHalf, WickHunterXPerpLadder, WickHunterXPerpLever
+from .strategies.wick_hunter import WickHunter, WickHunterHL, WickHunterXPerp, WickHunterXPerpBrake, WickHunterXPerpHalf, WickHunterXPerpLadder, WickHunterXPerpLever, WickHunterLighter, WickHunterLighterLever
+from .strategies.ibs_lighter import LIGHTER_IBS, LIGHTER_SYMBOLS, LighterExecution
+from .lighter import LighterFeed
 from .strategies.ibs_hl import VOL_TWINS, IbsHlBabaStrategy, IbsHlIntelStrategy, IbsHlSemisStrategy, IbsHlSoxlStrategy, VixHlLiteStrategy, VixHlSoxlStrategy, IbsHlKoreaStrategy, IbsHlStrategy, ReversalHlTeslaStrategy
 from .execution import HlExecutor
 from .execution_okx import OkxEuExecutor
@@ -276,9 +278,15 @@ class App:
         # las 7 de acciones con el filtro de nervios (§200, decisión del usuario 31-12): solo papel, junto a las originales
         self.ibs_kr += [cls(self.ledger, self.market, self.yahoo, self.http, settings.paper_capital, notify=self.notifier)
                         for cls in VOL_TWINS]
+        # Lighter (DEX, comisión 0; RESULTS §213, petición del usuario 31-12): las de acciones y cazar mechas, solo papel.
+        # Un solo WebSocket con los precios de sus mercados de acciones (el REST de Lighter admite 60 peticiones por minuto).
+        self.lighter_feed = LighterFeed(self.http, LIGHTER_SYMBOLS)
+        LighterExecution.feed = self.lighter_feed
+        self.ibs_kr += [cls(self.ledger, self.market, self.yahoo, self.http, settings.paper_capital, notify=self.notifier)
+                        for cls in LIGHTER_IBS]
         # cazar mechas (RESULTS §205-206, decisión del usuario 31-12): la misma regla en papel en tres sitios
         self.wicks = [cls(self.ledger, self.http, settings.paper_capital, notify=self.notifier)
-                      for cls in (WickHunter, WickHunterXPerp, WickHunterXPerpHalf, WickHunterXPerpBrake, WickHunterXPerpLadder, WickHunterXPerpLever, WickHunterHL)]
+                      for cls in (WickHunter, WickHunterXPerp, WickHunterXPerpHalf, WickHunterXPerpBrake, WickHunterXPerpLadder, WickHunterXPerpLever, WickHunterHL, WickHunterLighter, WickHunterLighterLever)]
         # cazar mechas con órdenes de verdad en X-Perps (31-12, edge_lab/wick_real.py): solo si EDGE_MECHAS_REAL_MODE es demo o real
         self.wick_real, self.wick_bridge = None, None
         wk_mode = settings.mechas_real_mode
@@ -1182,7 +1190,7 @@ class App:
             asyncio.create_task(c())
             for c in (self.loopwatch.run, self.memwatch.run, self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
                       self.breakout_loop, self.scanner_loop, self.xp_scanner_loop, self.xp_feed_loop, self.kr_scanner_loop, self.kr_feed_loop, self.hl_mm_scanner_loop, self.hl_mm_feed_loop, self.overnight_loop, self.funding_extreme_loop, self.listing_binance_loop, self.token_unlocks_loop, self.events_loop, self.pool_loop,
-                      self.venues_loop, self.hl_loop, self.hl_radar_loop, self.oi_loop, self.xperp_loop, self.korea_loop, self.upbit_watch_loop, self.news_loop, self.ibs_hl.run, self.ibs_hl_ewy.run, self.ibs_hl_intc.run, self.ibs_hl_smh.run, self.ibs_hl_soxl.run, self.ibs_xp_qqq.run, self.ibs_xp_soxl.run, self.vix_xp_soxl.run, self.ibs_hl_baba.run, self.vix_hl_soxl.run, self.vix_hl_lite.run, self.rev_hl_tsla.run, *(s.run for s in self.ibs_kr), *(w.run for w in self.wicks), self.executor.run, self.executor_okx.run,
+                      self.venues_loop, self.hl_loop, self.hl_radar_loop, self.oi_loop, self.xperp_loop, self.korea_loop, self.upbit_watch_loop, self.news_loop, self.ibs_hl.run, self.ibs_hl_ewy.run, self.ibs_hl_intc.run, self.ibs_hl_smh.run, self.ibs_hl_soxl.run, self.ibs_xp_qqq.run, self.ibs_xp_soxl.run, self.vix_xp_soxl.run, self.ibs_hl_baba.run, self.vix_hl_soxl.run, self.vix_hl_lite.run, self.rev_hl_tsla.run, *(s.run for s in self.ibs_kr), *(w.run for w in self.wicks), self.lighter_feed.run, self.executor.run, self.executor_okx.run,
                       self.leadlag.run, self.retired_loop, self.dashboard_loop, self.genome_loop, self.watcher_loop, self.maintenance_loop, self.summary_loop, self.notifier.run)
         ]
         if self.mm_bridge:

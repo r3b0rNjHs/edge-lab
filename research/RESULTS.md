@@ -6882,6 +6882,18 @@ ideas con su coste real. Antes de contarlo: (1) empate en IBS (+3 pp/año), lo d
 más a lo que opera mucho; (3) casos: el spread es de una sola foto, por eso la grabadora; (4) escéptico: «0 % hoy no es 0 % siempre, y un
 DEX tiene riesgos que OKX no»: cierto, se apunta; (5) qué haría falta: la grabadora y las pruebas.
 
+**En papel desde el 01-01-2027 (petición del usuario 31-12):** las 7 de acciones en Lighter (`ibs_lt_qqq`, `_ewy`, `_intc`, `_soxl`,
+`_baba`, `vix_lt_soxl`, `rev_lt_tsla`; Lighter no tiene SMH) y cazar mechas en Lighter (`cazar_mechas_lt`, 20 monedas, y
+`cazar_mechas_lt_apal`, la de calma a 3×, con un margen de mantenimiento del 6 %). La regla no cambia; cambian el precio (WebSocket
+`market_stats` de Lighter), el índice, el funding real y la comisión (0). Leído en su documentación: el REST admite **60 peticiones por
+minuto y por IP**, así que las velas de las mechas se piden cada 3 min y se comparten. Funding de 24 h medido el 31-12 para un largo:
+QQQ 0,0096 %, SOXL 0,040 %.
+
+**Lo que haría falta para el dinero real en Lighter (no hecho):** (1) una cartera de Ethereum nueva y USDC ingresados; (2) una clave
+de API ECDSA (las ECgFp5 dejan de valer el 15-01-2027) **limitada a una lista de mercados**: así no puede retirar (error 71003) y
+cumple la regla de «claves sin permiso de retiro»; (3) un módulo de órdenes firmadas que aún no existe; (4) riesgos: sin regulador, un
+«límite de trading de las cuentas estándar» (error 52002) sin cifra publicada y el filtro por IP de su proveedor de cumplimiento.
+
 Fuentes: Chague et al. (FGV), Quantpedia «Retail Day Trading is an Uphill Battle», QuantumFlow y HyperDash (copiar en Hyperliquid),
 Li et al. 2025 (listados), The Block 26-05-2026 (Polymarket en España), términos de OKX Europe (ronda 4), lighter.xyz/terms y
 docs.lighter.xyz, paradex.trade/restricted-persons y docs.paradex.trade.

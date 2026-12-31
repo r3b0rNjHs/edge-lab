@@ -314,3 +314,47 @@ class WickHunterXPerpLever(WickHunterXPerp):
         self._event(f"{coin}: compra a {limit:.6g} a {L}× ({'calma' if calm else 'sin calma'}; margen {margin:.2f}, "
                     f"nocional {margin * L:.2f}; mínimo del minuto {low:.6g})", now)
         return "buy"
+
+
+class LighterCandles:
+    """Velas de Lighter (idea lighter-coste-cero, §213): comisión 0 y las 20 monedas. El REST de Lighter admite 60 peticiones por
+    minuto y por IP, así que se piden las velas cada 3 minutos (las 6 últimas cerradas) y se comparten entre las estrategias del
+    proceso. La regla no cambia: solo usa velas cerradas, en orden; el retraso solo mueve la hora a la que se apunta cada compra."""
+
+    VENUE = "lt"
+    MAKER, TAKER = 0.0, 0.0
+    EVERY_MIN = 3
+    _cache: dict = {}  # (moneda, minuto) -> velas
+
+    def __init__(self, *a, **kw):
+        kw.setdefault("coins", list(COINS))
+        super().__init__(*a, **kw)
+        from ..lighter import LighterRest
+        self.lt = LighterRest(self.http)
+
+    async def candles(self, coin: str, now: float) -> list[tuple[int, float, float]]:
+        key = (coin, int(now // 60))
+        if key not in LighterCandles._cache:
+            LighterCandles._cache = {k: v for k, v in LighterCandles._cache.items() if k[1] >= key[1] - 1}
+            LighterCandles._cache[key] = await self.lt.candles_1m(coin, now, n=6)
+        return LighterCandles._cache[key]
+
+    async def step(self, now: float) -> None:
+        if int(now // 60) % self.EVERY_MIN == 0:
+            await super().step(now)
+
+
+class WickHunterLighter(LighterCandles, WickHunter):
+    """La regla de §206 en Lighter: 20 monedas, compra «solo maker» a −3 %, venta a los 60 min, comisión 0."""
+
+    NAME = "cazar_mechas_lt"
+    TITLE = "Cazar mechas en Lighter"
+
+
+class WickHunterLighterLever(LighterCandles, WickHunterXPerpLever):
+    """La versión de calma a 3× (§212) en Lighter. Margen de mantenimiento del 6 % (el más alto de sus monedas, para no ser
+    optimistas con la liquidación)."""
+
+    NAME = "cazar_mechas_lt_apal"
+    TITLE = "Cazar mechas en Lighter (calma a 3×)"
+    MMR = 0.06

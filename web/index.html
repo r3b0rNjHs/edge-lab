@@ -351,6 +351,15 @@ const META = {
   ibs_hl_intc:     { t: "IBS Intel en Hyperliquid", i: "chart-column", g: "bolsa" },
   ibs_hl_smh:      { t: "IBS semiconductores en Hyperliquid", i: "chart-column", g: "bolsa" },
   ibs_hl_soxl: { t: "IBS SOXL en Hyperliquid", i: "chart-column", g: "bolsa" },
+  ibs_lt_qqq: { t: "IBS Nasdaq-100 en Lighter", i: "chart-column", g: "bolsa" },
+  ibs_lt_ewy: { t: "IBS Corea en Lighter", i: "chart-column", g: "bolsa" },
+  ibs_lt_intc: { t: "IBS Intel en Lighter", i: "chart-column", g: "bolsa" },
+  ibs_lt_soxl: { t: "IBS SOXL en Lighter", i: "chart-column", g: "bolsa" },
+  ibs_lt_baba: { t: "IBS Alibaba en Lighter", i: "chart-column", g: "bolsa" },
+  vix_lt_soxl: { t: "VIX alto → SOXL en Lighter", i: "chart-column", g: "bolsa" },
+  rev_lt_tsla: { t: "Reversión Tesla en Lighter", i: "chart-column", g: "bolsa" },
+  cazar_mechas_lt: { t: "Cazar mechas en Lighter", i: "flame", g: "cripto", s: "La misma regla en Lighter, que no cobra comisión: compra a −3 % del minuto anterior en 20 monedas y venta a 60 min" },
+  cazar_mechas_lt_apal: { t: "Cazar mechas en Lighter (calma a 3×)", i: "flame", g: "cripto", s: "La versión de calma a 3× en Lighter, sin comisiones" },
   ibs_kr_qqq: { t: "IBS Nasdaq-100 en Kraken", i: "chart-column", g: "bolsa" },
   ibs_kr_ewy: { t: "IBS Corea en Kraken", i: "chart-column", g: "bolsa" },
   ibs_kr_intc: { t: "IBS Intel en Kraken", i: "chart-column", g: "bolsa" },
@@ -594,7 +603,7 @@ const BODY = {
       ${criteria(s.criteria)}`;
   },
 };
-BODY.asia_overnight = BODY.world_overnight; BODY.ibs_hl = BODY.ibs; BODY.ibs_hl_ewy = BODY.ibs; BODY.ibs_hl_intc = BODY.ibs; BODY.ibs_hl_smh = BODY.ibs; BODY.ibs_hl_soxl = BODY.ibs; BODY.ibs_xp_qqq = BODY.ibs; BODY.ibs_kr_qqq = BODY.ibs; BODY.ibs_sp_soxl = BODY.ibs; BODY.ibs_kr_ewy = BODY.ibs; BODY.ibs_kr_intc = BODY.ibs; BODY.ibs_kr_soxl = BODY.ibs; BODY.vix_kr_soxl = BODY.ibs; BODY.rev_kr_tsla = BODY.ibs; BODY.ibs_xp_soxl = BODY.ibs; BODY.vix_xp_soxl = BODY.ibs; BODY.ibs_hl_baba = BODY.ibs; BODY.vix_hl_soxl = BODY.ibs; BODY.vix_hl_lite = BODY.ibs; BODY.rev_hl_tsla = BODY.ibs; BODY.ibs_hl_vol = BODY.ibs; BODY.ibs_hl_ewy_vol = BODY.ibs; BODY.ibs_hl_smh_vol = BODY.ibs; BODY.ibs_hl_intc_vol = BODY.ibs; BODY.ibs_hl_soxl_vol = BODY.ibs; BODY.ibs_hl_baba_vol = BODY.ibs; BODY.rev_hl_tsla_vol = BODY.ibs;
+BODY.asia_overnight = BODY.world_overnight; BODY.ibs_hl = BODY.ibs; BODY.ibs_hl_ewy = BODY.ibs; BODY.ibs_hl_intc = BODY.ibs; BODY.ibs_hl_smh = BODY.ibs; BODY.ibs_hl_soxl = BODY.ibs; BODY.ibs_xp_qqq = BODY.ibs; BODY.ibs_kr_qqq = BODY.ibs; BODY.ibs_lt_qqq = BODY.ibs; BODY.ibs_lt_ewy = BODY.ibs; BODY.ibs_lt_intc = BODY.ibs; BODY.ibs_lt_soxl = BODY.ibs; BODY.ibs_lt_baba = BODY.ibs; BODY.vix_lt_soxl = BODY.ibs; BODY.rev_lt_tsla = BODY.ibs; BODY.ibs_sp_soxl = BODY.ibs; BODY.ibs_kr_ewy = BODY.ibs; BODY.ibs_kr_intc = BODY.ibs; BODY.ibs_kr_soxl = BODY.ibs; BODY.vix_kr_soxl = BODY.ibs; BODY.rev_kr_tsla = BODY.ibs; BODY.ibs_xp_soxl = BODY.ibs; BODY.vix_xp_soxl = BODY.ibs; BODY.ibs_hl_baba = BODY.ibs; BODY.vix_hl_soxl = BODY.ibs; BODY.vix_hl_lite = BODY.ibs; BODY.rev_hl_tsla = BODY.ibs; BODY.ibs_hl_vol = BODY.ibs; BODY.ibs_hl_ewy_vol = BODY.ibs; BODY.ibs_hl_smh_vol = BODY.ibs; BODY.ibs_hl_intc_vol = BODY.ibs; BODY.ibs_hl_soxl_vol = BODY.ibs; BODY.ibs_hl_baba_vol = BODY.ibs; BODY.rev_hl_tsla_vol = BODY.ibs;
 BODY.market_maker_v2 = BODY.market_maker; BODY.market_maker_v4 = BODY.market_maker; BODY.market_maker_v12 = BODY.market_maker; BODY.market_maker_v13 = BODY.market_maker; BODY.market_maker_v13_hl = BODY.market_maker; BODY.market_maker_v16_hl = BODY.market_maker; BODY.market_maker_v16_xp = BODY.market_maker; BODY.market_maker_v16_xp_real = BODY.market_maker; BODY.market_maker_v16_kr = BODY.market_maker; BODY.market_maker_v16_spot = BODY.market_maker; BODY.lp_wide = BODY.lp; BODY.lp_hedged = BODY.lp;
 const body = (k, s) => (BODY[k] || (k.startsWith("lp_") ? BODY.lp : x => criteria(x.criteria)))(s);
 

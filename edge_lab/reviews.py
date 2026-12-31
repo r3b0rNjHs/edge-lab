@@ -93,6 +93,9 @@ REVIEWS: list[tuple[date, str, str]] = [
      "python -m edge_lab analizar ibs_xp_qqq / ibs_hl"),
     (date(2027, 4, 15), "🇪🇺 IBS Nasdaq-100 y Corea en Kraken frente a Hyperliquid (30 operaciones; ideas.json, ibs-kraken)",
      "python -m edge_lab analizar ibs_kr_qqq / ibs_kr_ewy"),
+    (date(2027, 4, 15), "🆓 Lighter (comisión 0) frente a Hyperliquid y OKX: las de acciones (30 operaciones) y cazar mechas "
+     "(~70 llenados); ¿se llena y gana igual sin comisiones? (idea lighter-coste-cero, §213)",
+     "python -m edge_lab analizar ibs_lt_qqq / ibs_hl · python -m edge_lab analizar cazar_mechas_lt / cazar_mechas"),
     (date(2027, 5, 17), "🪙 Acciones tokenizadas el fin de semana: repetir con ~20 fines de semana nuevos (misma regla; RESULTS §62 y §68)",
      "python research/tokens_finde.py · python research/tokens_cripto.py"),
     (date(2027, 6, 17), "📊 IBS semiconductores en Hyperliquid (30 operaciones)", "python -m edge_lab analizar ibs_hl_smh"),
