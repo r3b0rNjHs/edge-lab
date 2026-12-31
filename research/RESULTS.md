@@ -6377,3 +6377,74 @@ pero suma solo +2,8 puntos al año (la regla pedía 3): no es una estrategia, es
    duda de las estrategias de acciones en sí, más que de cómo repartir el dinero.
 5. *¿Qué haría falta?* (C) solo exige dejar el efectivo donde cobre: en Hyperliquid el USDC parado no cobra nada; en un bróker
    (fondo monetario o letras) o en un depósito de stablecoin, sí. Apuntado como palanca, no como estrategia.
+
+
+## 199. Las 7 de acciones por mitades: ¿elegidas por los últimos años? (31-12-2026)
+
+Duda del §198: con 1/7 fijo rinden +3,5 % al año en 2011-18 y +23 % en 2019-26. `python research/acciones_mitades.py` (cada una con su
+umbral, marcado con *, y con los vecinos; 10 pb; Sh = Sharpe; mant = Sharpe de mantener ese tramo; n = operaciones) y, al final, el
+rendimiento por operación según la volatilidad de los 20 días antes de entrar (terciles de toda la muestra, solo para describir):
+
+```
+ibs_hl (QQQ) umbral 0.3
+    +0.1  2011-18:  +3.2% Sh  0.44 (mant 0.84) n=163 | 2019-26:  +7.1% Sh  0.76 (mant 0.88) n=181 | años >0: 13/16
+    +0.2  2011-18:  +3.4% Sh  0.41 (mant 0.84) n=275 | 2019-26:  +9.7% Sh  0.81 (mant 0.88) n=300 | años >0: 11/16
+  * +0.3  2011-18:  +4.1% Sh  0.45 (mant 0.84) n=370 | 2019-26: +12.7% Sh  0.92 (mant 0.88) n=407 | años >0: 13/16
+    +0.4  2011-18:  +3.3% Sh  0.35 (mant 0.84) n=423 | 2019-26: +14.2% Sh  0.92 (mant 0.88) n=463 | años >0: 12/16
+
+ibs_hl_ewy (EWY) umbral 0.3
+    +0.1  2011-18:  +1.0% Sh  0.16 (mant 0.08) n=183 | 2019-26: +10.0% Sh  0.83 (mant 0.45) n=208 | años >0: 12/16
+    +0.2  2011-18:  +2.9% Sh  0.32 (mant 0.08) n=319 | 2019-26: +15.1% Sh  0.90 (mant 0.45) n=339 | años >0: 12/16
+  * +0.3  2011-18:  +0.0% Sh  0.07 (mant 0.08) n=410 | 2019-26: +14.7% Sh  0.79 (mant 0.45) n=429 | años >0: 11/16
+    +0.4  2011-18:  -2.8% Sh -0.14 (mant 0.08) n=480 | 2019-26: +13.6% Sh  0.70 (mant 0.45) n=468 | años >0: 8/16
+
+ibs_hl_smh (SMH) umbral 0.3
+    +0.1  2011-18:  +0.1% Sh  0.05 (mant 0.68) n=187 | 2019-26: +20.4% Sh  1.26 (mant 0.96) n=211 | años >0: 11/16
+    +0.2  2011-18:  -0.2% Sh  0.04 (mant 0.68) n=325 | 2019-26: +27.4% Sh  1.30 (mant 0.96) n=329 | años >0: 12/16
+  * +0.3  2011-18:  +1.7% Sh  0.20 (mant 0.68) n=410 | 2019-26: +28.9% Sh  1.23 (mant 0.96) n=419 | años >0: 13/16
+    +0.4  2011-18:  +6.6% Sh  0.53 (mant 0.68) n=453 | 2019-26: +33.6% Sh  1.31 (mant 0.96) n=488 | años >0: 13/16
+
+ibs_hl_intc (INTC) umbral 0.1
+  * +0.1  2011-18:  +5.3% Sh  0.65 (mant 0.54) n=185 | 2019-26: +12.4% Sh  0.67 (mant 0.31) n=229 | años >0: 12/16
+    +0.2  2011-18:  +9.0% Sh  0.78 (mant 0.54) n=314 | 2019-26: +20.2% Sh  0.84 (mant 0.31) n=361 | años >0: 11/16
+    +0.3  2011-18:  +9.0% Sh  0.69 (mant 0.54) n=410 | 2019-26:  +8.9% Sh  0.44 (mant 0.31) n=443 | años >0: 11/16
+    +0.4  2011-18: +10.1% Sh  0.69 (mant 0.54) n=471 | 2019-26: +16.7% Sh  0.63 (mant 0.31) n=500 | años >0: 14/16
+
+ibs_hl_soxl (SOXL) umbral 0.1
+  * +0.1  2011-18:  +2.6% Sh  0.23 (mant 0.69) n=196 | 2019-26: +67.0% Sh  1.31 (mant 0.79) n=205 | años >0: 10/16
+    +0.2  2011-18:  +3.9% Sh  0.28 (mant 0.69) n=321 | 2019-26: +83.4% Sh  1.34 (mant 0.79) n=330 | años >0: 10/16
+    +0.3  2011-18: +12.2% Sh  0.49 (mant 0.69) n=410 | 2019-26: +103.1% Sh  1.38 (mant 0.79) n=418 | años >0: 11/16
+    +0.4  2011-18:  +6.7% Sh  0.37 (mant 0.69) n=459 | 2019-26: +78.4% Sh  1.14 (mant 0.79) n=485 | años >0: 11/16
+
+ibs_hl_baba (BABA) umbral 0.2
+    +0.1  2011-18:  +0.9% Sh  0.19 (mant 0.43) n= 40 | 2019-26:  +3.8% Sh  0.47 (mant 0.09) n= 70 | años >0: 8/13
+  * +0.2  2011-18:  +0.8% Sh  0.14 (mant 0.43) n= 82 | 2019-26:  +6.6% Sh  0.62 (mant 0.09) n=139 | años >0: 7/13
+    +0.3  2011-18:  +1.4% Sh  0.18 (mant 0.43) n=120 | 2019-26:  -1.8% Sh -0.05 (mant 0.09) n=185 | años >0: 6/13
+
+rev_hl_tsla (TSLA) umbral -1.5
+    -1.0  2011-18:  +3.9% Sh  0.29 (mant 0.88) n=204 | 2019-26: +18.8% Sh  0.89 (mant 0.89) n=234 | años >0: 10/16
+  * -1.5  2011-18:  +4.8% Sh  0.36 (mant 0.88) n=109 | 2019-26: +13.7% Sh  0.96 (mant 0.89) n=116 | años >0: 12/16
+    -2.0  2011-18:  +2.0% Sh  0.22 (mant 0.88) n= 48 | 2019-26:  +7.9% Sh  0.79 (mant 0.89) n= 47 | años >0: 9/16
+ibs_hl       por operación (pb) vol baja/media/alta:    +9 /    -2 /   +46 · corr año-rend vs año-vol +0.53 · vol diaria media 2011-18 1.08% vs 2019-26 1.53%
+ibs_hl_ewy   por operación (pb) vol baja/media/alta:   -16 /    +1 /   +58 · corr año-rend vs año-vol +0.89 · vol diaria media 2011-18 1.40% vs 2019-26 2.14%
+ibs_hl_smh   por operación (pb) vol baja/media/alta:    +4 /   +11 /   +71 · corr año-rend vs año-vol +0.57 · vol diaria media 2011-18 1.37% vs 2019-26 2.36%
+ibs_hl_intc  por operación (pb) vol baja/media/alta:    +4 /   +29 /   +76 · corr año-rend vs año-vol +0.62 · vol diaria media 2011-18 1.52% vs 2019-26 3.30%
+ibs_hl_soxl  por operación (pb) vol baja/media/alta:   -19 /  +107 /  +308 · corr año-rend vs año-vol +0.67 · vol diaria media 2011-18 4.34% vs 2019-26 7.28%
+ibs_hl_baba  por operación (pb) vol baja/media/alta:   +22 /    -7 /   +67 · corr año-rend vs año-vol +0.12 · vol diaria media 2011-18 2.04% vs 2019-26 2.93%
+rev_hl_tsla  por operación (pb) vol baja/media/alta:    -4 /   +51 /  +164 · corr año-rend vs año-vol +0.58 · vol diaria media 2011-18 3.16% vs 2019-26 3.94%
+```
+
+**Lo que dice:**
+- **No es un umbral elegido a dedo:** los vecinos dan casi lo mismo en cada valor y en cada mitad (salvo BABA, con pocas operaciones).
+- **Las 7 ganan en las dos mitades** (en 2011-18 poco: +0 a +5 % al año), pero **solo Intel bate a mantener en las dos** (Sharpe 0,65/0,67
+  frente a 0,54/0,31); EWY empata en la primera (0,07 frente a 0,08). QQQ, SMH, SOXL, Tesla y BABA solo baten a mantener en 2019-26.
+- **La diferencia la explica la volatilidad, no la elección:** en las 7 la ganancia por operación crece con la volatilidad previa
+  (QQQ +9 / −2 / +46 pb; SOXL −19 / +107 / +308), el rendimiento de cada año va con la volatilidad de ese año (correlación +0,5 a +0,9,
+  salvo BABA) y 2019-26 fue mucho más nervioso (QQQ 1,08 % → 1,53 % diario). Comprar caídas cortas paga cuando el mercado se mueve mucho.
+
+1. *¿Gana, empata o pierde?* Las 7 se sostienen en las dos mitades (no pierden); frente a mantener, solo Intel gana en las dos.
+2. *¿Sentido común?* Sí: la vuelta a la media de un día para otro es mayor cuando los movimientos son más grandes (más pánico que deshacer).
+3. *¿Cuántos casos?* 40-500 operaciones por valor y mitad: suficiente salvo BABA.
+4. *¿Escéptico?* «Si vuelve la calma de 2011-18, las 7 ganarán poco.» Es cierto: el riesgo no es que estén elegidas a dedo, es
+   que dependen de que siga habiendo volatilidad.
+5. *¿Qué haría falta?* Saber cuándo operar: idea nueva `acciones-solo-con-volatilidad` (regla fijada en ideas.json antes de probar).

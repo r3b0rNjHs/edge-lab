@@ -1084,7 +1084,7 @@
   {
    "id": "ibs-contado-okx",
    "fecha": "2026-12-21",
-   "familia": "acciones",
+   "familia": "acciones-diario",
    "origen": "Lista única del ROADMAP (21-12): acciones tokenizadas en el contado de OKX Europe (245, comisión 0,10/0,20 %) para las IBS.",
    "idea": "Ejecutar las IBS y compañía en las acciones tokenizadas del contado de OKX Europe (MiCA, sin funding) en vez de en perpetuos.",
    "regla": "Sin parámetros nuevos: las 6 reglas en marcha (IBS QQQ < 0,3; EWY < 0,3; INTC < 0,1; SOXL < 0,1; reversión TSLA z < −1,5; VIX/media 10 d > 1,1 → SOXL), velas diarias de Yahoo 2016-2026, comprado de cierre a cierre, sin funding (contado). Coste por lado: 0,01 % (ETF, referencia), 0,05 % (Kraken taker, sin su funding), 0,10 % (maker de contado) y 0,20 % (taker de contado). PASA para cada estrategia si con 0,20 % conserva ≥ 2/3 del rendimiento anual con 0,01 % y Sharpe ≥ 0,7 (y por separado en 2016-2020 y 2021-2026). Informativo: con 0,10 %, operaciones al año y diferencial actual del token. Si pasa alguna: gemelo en papel en el contado de OKX Europe. Si no: se apunta el umbral de comisión con el que pasaría (¿cambia con el tiempo?).",
@@ -1117,7 +1117,7 @@
   {
    "id": "tokens-fin-de-semana",
    "fecha": "2026-12-21",
-   "familia": "acciones",
+   "familia": "acciones-diario",
    "origen": "De §59 (21-12): las acciones tokenizadas del contado de OKX Europe cotizan 24/7; el usuario elige probarlo el 21-12.",
    "idea": "El token se mueve el fin de semana con la bolsa cerrada. Si al abrir el lunes la acción corrige ese movimiento (o lo continúa), se puede operar el token en la apertura.",
    "regla": "Tokens del contado de OKX Europe (instCategory 3, par USDT) con ≥ 0,5 M$ de volumen en 24 h el 21-12-2026 (17), velas de 1 h desde que cotizan (16-07-2026). Por cada fin de semana y token: W = precio del token a las 09:00 de Nueva York del primer día de bolsa tras el fin de semana (apertura de la vela de las 09:00) / precio a las 16:00 del último día de bolsa anterior − 1. Operación: del token a las 09:00 a las 11:00 de Nueva York de ese día (abarca la apertura de las 09:30), solo si |W| ≥ 1 %. Dos sentidos: «seguir» (signo de W) y «corregir» (contra W). Coste del contado: taker 0,20 % por lado (×1: 0,40 % ida y vuelta); informativo con maker (0,20 %). Días sin bolsa de EE. UU. (03-07, 07-09, 26-11, 25-12) se saltan. Mitades por la fecha mediana de los casos; se elige el sentido en una y se prueba en la otra, en los dos órdenes. PASA si en los dos: media neta ×1 > 0, ≥ 30 casos, t ≥ 2 sobre las medias por fin de semana, positiva en ≥ la mitad de los tokens con ≥ 3 casos. Informativo: correlación entre W y el movimiento de 09:00 a 11:00.",
@@ -1155,7 +1155,7 @@
    "regla": "Fines de semana desde el 16-07-2026 (del viernes a las 16:00 al lunes a las 09:30 de Nueva York). Señal de la hora h: rendimiento medio de apertura a apertura de XQQQ y XSPY (contado de OKX Europe, velas de 1 h). Suceso si |señal| ≥ 0,5 %. Operación: BTC (velas de 1 h de BTC-USDT) en la hora h+1, de apertura a apertura, con un coste de 0,12 % (perpetuo: 2 × 0,05 % + deslizamiento). El sentido (seguir o ir en contra) se elige en la primera mitad de los sucesos por orden de fecha y se prueba sin tocar en la segunda. Pasa si en la segunda mitad hay ≥ 30 sucesos, media neta > 0 y t ≥ 2. Informativo: correlación en la misma hora entre la señal y BTC, la contraria (BTC en h → tokens en h+1) y ETH en lugar de BTC. Si pasa: variante en papel (fuente «tokens» en la plantilla de sucesos).",
    "donde": "research/tokens_cripto.py · RESULTS §68",
    "resultado": "NO PASA (§68, 22-12): 16 sucesos (8 en validación, +0,32 %, t 0,85). Tokens y BTC se mueven a la vez (correlación +0,59 en la misma hora), pero ninguno se adelanta (−0,07 y +0,03 con una hora de retraso, 1.496 horas). Repetir con §62 hacia mayo de 2027.",
-   "familia": "acciones",
+   "familia": "acciones-diario",
    "idea": "Con la bolsa cerrada, los tokens de QQQ y SPY cotizan: ¿su movimiento de una hora se adelanta al de BTC en la hora siguiente?"
   },
   {
@@ -3084,6 +3084,18 @@
    "donde": "research/contra_mantener.py",
    "origen": "§197 (31-12)",
    "siguiente": "Fijar la regla antes de probarla; ojo al sesgo de selección de las 7."
+  },
+  {
+   "id": "acciones-solo-con-volatilidad",
+   "familia": "acciones-diario",
+   "estado": "pendiente",
+   "fecha": "2026-12-31",
+   "origen": "§199: la ganancia de las 7 crece con la volatilidad previa",
+   "regla": "Fijada el 31-12 antes de probar. Cada una de las 7 solo entra si la volatilidad de los 20 días previos (desviación de los rendimientos diarios, sin mirar el futuro) está por encima de su mediana de los 252 días anteriores; si no, queda fuera. Con 1/7 fijo, 2011-2026, 10 pb (y 20 pb). Gana si: el Sharpe de la cartera sube ≥ 0,10 sobre (a) 1/7 fijo, el rendimiento al año no baja más de 2 puntos, la peor caída no empeora, y en las dos mitades el Sharpe es ≥ el de (a). Valor a valor, se cuenta en cuántos de los 7 mejora el Sharpe en las dos mitades (≥ 5 de 7 para darlo por general).",
+   "resultado": null,
+   "idea": "Las 7 de acciones solo entran cuando el mercado está nervioso: su ganancia por operación crece con la volatilidad previa (§199).",
+   "donde": "research/contra_mantener.py (subcomando nuevo), datos diarios de Yahoo 2011-2026",
+   "siguiente": "Probarla con la regla fijada (Claude, en cuanto el usuario lo pida); si gana, pasa a papel como variante de las 7."
   }
  ]
 }
