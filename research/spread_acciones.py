@@ -72,6 +72,11 @@ def kraken(names: set[str]) -> dict:
 
 def hyperliquid(names: list[str]) -> dict:
     out = {}
+    try:  # volumen de 24 h en $ de todas las de xyz en una sola petición (31-12: antes salía 0)
+        meta, ctx = hl_post({"type": "metaAndAssetCtxs", "dex": "xyz"})
+        vols = {u["name"].split(":")[-1]: float(c.get("dayNtlVlm") or 0) for u, c in zip(meta["universe"], ctx)}
+    except Exception:  # noqa: BLE001
+        vols = {}
     for s in names:
         try:
             d = hl_post({"type": "l2Book", "coin": f"xyz:{s}"})
@@ -79,7 +84,7 @@ def hyperliquid(names: list[str]) -> dict:
             d = None
         lv = (d or {}).get("levels") if isinstance(d, dict) else None
         if lv and lv[0] and lv[1]:
-            out[s] = {"bid": float(lv[0][0]["px"]), "ask": float(lv[1][0]["px"])}
+            out[s] = {"bid": float(lv[0][0]["px"]), "ask": float(lv[1][0]["px"]), "vol": vols.get(s, 0.0)}
         time.sleep(0.4)
     return out
 
