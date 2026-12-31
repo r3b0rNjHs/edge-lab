@@ -3279,12 +3279,12 @@
   },
   {
    "id": "mm-lighter-cero",
-   "estado": "pendiente",
+   "estado": "papel",
    "idea": "Micro v16 con comisión 0 en las dos direcciones: §114 solo bajó la maker; los cierres por tiempo y los stops pagan taker, y en Lighter es 0.",
    "donde": "Lighter",
    "regla": "fase_b.py con MM_MAKER_FEE=0 y taker 0 (mismas fases); si mejora, buscar en Lighter monedas con el spread ancho que pide la v16.",
-   "resultado": "",
-   "siguiente": "Cola del VPS (Claude, enero 2027).",
+   "resultado": "31-12: en papel market_maker_v16_lt: la v16 sin tocar, con libros y operaciones reales de Lighter por WebSocket, comisión 0, latencia de órdenes 0,41 s (los 300 ms de la cuenta estándar para cancelar y mover), funding estimado de Lighter y repaso del hueco tras un reinicio con sus velas. Prueba en vivo del 31-12 a las 22:55 UTC: 68 perpetuos líquidos seguidos, el escáner eligió DRV (13,8 pb por dentro, 1,2 M$/día) y hubo un llenado de compra a los 2 min.",
+   "siguiente": "Revisión del 15-04-2027 frente a la v16 de OKX (t por días, peor día, caída); el simulador con comisión 0 sigue pendiente.",
    "familia": "palancas",
    "fecha": "2026-12-31",
    "origen": "Investigación «cómo crecer a tope» (petición del usuario 31-12), RESULTS §213"

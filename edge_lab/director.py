@@ -26,6 +26,7 @@ META = {
     "breakout": ("OKX perpetuos", 50, "Backtest 2020-2026"),
     "market_maker_v2": ("OKX perpetuos", 100, "Experimento (la v1 perdió)"),
     "market_maker_v4": ("OKX perpetuos", 100, "Experimento (sin stop ajustado, empate a los 30 min, máx. 4 h)"),
+    "market_maker_v16_lt": ("Lighter: perpetuos (DEX, sin regulador)", 100, "Experimento (la v16 en Lighter con comisión 0; petición del usuario 31-12, idea mm-lighter-cero, RESULTS §213)"),
     "market_maker_v16_kr": ("Kraken: perpetuos (MiFID II)", 100, "Experimento (la v16 en los perpetuos de Kraken, la segunda vía regulada desde España; decisión del usuario 30-12)"),
     "market_maker_v12": ("OKX perpetuos", 100, "Experimento (v10 con freno de volatilidad, idea mm-v12-freno)"),
     "market_maker_v13": ("OKX perpetuos", 100, "Experimento (v10 con spread según la volatilidad, idea mm-sim-historia)"),

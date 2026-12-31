@@ -95,28 +95,86 @@ class LighterRest:
         return tot
 
 
-class LighterFeed:
-    """Un WebSocket para todo el proceso: mejor compra y venta, marca e índice de los mercados pedidos."""
+MM_PREFIX = "LT:"  # nombre de los perpetuos de Lighter en el MarketState de la micro (LT:DOGE)
 
-    def __init__(self, http: httpx.AsyncClient | None, coins: list[str]):
+
+def next_hour(now: float) -> float:
+    return (int(now // 3600) + 1) * 3600.0
+
+
+class LighterFeed:
+    """Un WebSocket para todo el proceso (canales públicos, sin clave):
+    - `market_stats` con `market_ids`: mejor compra y venta, marca, índice, volumen de 24 h y funding estimado de la hora en curso,
+      de los mercados fijos (`coins`, las acciones de las IBS) y, si hay micro, de todos los perpetuos con ≥ `scan_volume` $ al día
+      (los ~70 líquidos son ~10 kB/s);
+    - para la micro (`mm_state` y `wanted`): `ticker/{id}` (mejor precio con tamaños) y `trade/{id}` (cada operación) de lo que pide,
+      que se suscriben y desuscriben sobre la marcha, y el funding de esos mercados para el FundingSettler.
+    """
+
+    def __init__(self, http: httpx.AsyncClient | None, coins: list[str], mm_state=None, wanted=None, scan_volume: float = 0.5e6):
         self.rest = LighterRest(http)
-        self.coins = sorted(set(coins))
-        self.stats: dict[str, dict] = {}  # símbolo nuestro -> {"bid", "ask", "mark", "index", "ts"}
-        self.ids: dict[int, str] = {}
+        self.coins = sorted({SYMBOL.get(c, c) for c in coins})
+        self.mm_state = mm_state
+        self.wanted = wanted or (lambda: set())
+        self.scan_volume = scan_volume
+        self.stats: dict[str, dict] = {}  # símbolo de Lighter -> {"bid", "ask", "mark", "index", "vol", "fr", "ts"}
+        self.ids: dict[int, str] = {}  # market_id -> símbolo, de lo suscrito a market_stats
+        self.sym_ids: dict[str, int] = {}  # símbolo -> market_id, de todos los perpetuos activos
         self.connected = False
         self.reconnects = 0
 
+    # --- lectura ---
     def quote(self, coin: str, max_age: float = 30, now: float | None = None) -> tuple[float, float] | None:
-        s = self.stats.get(coin)
+        s = self.stats.get(SYMBOL.get(coin, coin))
         if not s or not s.get("bid") or not s.get("ask") or (now or time.time()) - s["ts"] > max_age:
             return None
         return s["bid"], s["ask"]
 
     def index(self, coin: str, max_age: float = 120) -> float | None:
-        s = self.stats.get(coin)
+        s = self.stats.get(SYMBOL.get(coin, coin))
         return s.get("index") if s and time.time() - s["ts"] <= max_age else None
 
+    async def perp_specs(self) -> dict[str, dict]:
+        """Para el escáner de la micro: LT:SÍMBOLO -> {"ct": 1, "tick": salto de precio, "sz": decimales de la cantidad}."""
+        return {MM_PREFIX + sym: {"ct": 1.0, "tick": 10.0 ** -int(m["price_decimals"]), "sz": int(m["size_decimals"])}
+                for sym, m in (await self.rest.details()).items()}
+
+    async def perp_tickers(self, now: float | None = None, max_age: float = 30) -> list[dict]:
+        """Para el escáner de la micro: mejor compra y venta (WebSocket) y volumen de 24 h de los perpetuos seguidos."""
+        now = now or time.time()
+        return [{"inst": MM_PREFIX + sym, "bid": s["bid"], "ask": s["ask"], "vol_usd": s.get("vol") or 0.0}
+                for sym, s in self.stats.items()
+                if s.get("bid") and s.get("ask") and now - s["ts"] <= max_age and s.get("vol") is not None]
+
+    async def history_minutes(self, inst: str, since: float, until: float) -> list[tuple[int, float, float, float, float]]:
+        """Velas de 1 min cerradas entre `since` y `until` (s): (inicio, apertura, máximo, mínimo, cierre), de antigua a reciente.
+        Como mucho 24 h hacia atrás, como en OKX (para el reinicio de la micro)."""
+        since = max(since, until - 86400)
+        mid = (await self.rest.market(inst[len(MM_PREFIX):]))["market_id"]
+        out: dict[int, tuple] = {}
+        t0 = int(since // 60) * 60 - 60
+        while t0 < until:
+            t1 = min(until, t0 + 480 * 60)
+            d = await self.rest.get("candles", {"market_id": mid, "resolution": "1m", "start_timestamp": int(t0 * 1000),
+                                                "end_timestamp": int(t1 * 1000), "count_back": 500})
+            for c in d.get("c") or []:
+                t = int(c["t"]) // 1000
+                if since - 60 < t and t + 60 <= until and "c" in c:
+                    cl = float(c["c"])
+                    out[t] = (t, float(c.get("o", cl)), float(c.get("h", cl)), float(c.get("l", cl)), cl)
+            t0 = t1
+        return sorted(out.values())
+
+    # --- mensajes ---
     def apply(self, msg: dict, now: float) -> None:
+        ch = str(msg.get("channel", ""))
+        if ch.startswith("ticker:"):
+            self._ticker(msg, now)
+            return
+        if ch.startswith("trade:"):
+            if msg.get("type", "").startswith("update/"):  # la foto al suscribirse es anterior a cualquier orden nuestra
+                self._trades(msg)
+            return
         ms = msg.get("market_stats")
         if not isinstance(ms, dict):
             return
@@ -124,28 +182,105 @@ class LighterFeed:
         for r in rows:
             if not isinstance(r, dict) or r.get("market_id") not in self.ids:
                 continue
-            s = self.stats.setdefault(self.ids[r["market_id"]], {})
-            for k, f in (("best_bid_price", "bid"), ("best_ask_price", "ask"), ("mark_price", "mark"), ("index_price", "index")):
+            sym = self.ids[r["market_id"]]
+            s = self.stats.setdefault(sym, {})
+            for k, f in (("best_bid_price", "bid"), ("best_ask_price", "ask"), ("mark_price", "mark"), ("index_price", "index"),
+                         ("daily_quote_token_volume", "vol"), ("current_funding_rate", "fr")):
                 if r.get(k) not in (None, ""):
                     s[f] = float(r[k])
             s["ts"] = now
+            if self.mm_state is not None and "fr" in s:
+                from .market import Funding
+                self.mm_state.on_funding(Funding(MM_PREFIX + sym, s["fr"] / 100, next_hour(now), now))
+
+    def _ticker(self, msg: dict, now: float) -> None:
+        t = msg.get("ticker") or {}
+        sym = t.get("s") or self.ids.get(int(str(msg["channel"]).split(":")[1]), "")
+        try:
+            bid, ask = float(t["b"]["price"]), float(t["a"]["price"])
+            bsz, asz = float(t["b"]["size"]), float(t["a"]["size"])
+        except (KeyError, TypeError, ValueError):
+            return
+        if self.mm_state is not None and sym and 0 < bid < ask:
+            from .market import Quote
+            self.mm_state.on_quote(Quote(MM_PREFIX + sym, bid, ask, bsz, asz, now))
+
+    def _trades(self, msg: dict) -> None:
+        if self.mm_state is None:
+            return
+        from .market import Trade
+        for t in msg.get("trades") or []:
+            if t.get("type") not in ("trade", "liquidation"):
+                continue
+            try:
+                # is_maker_ask: el que estaba puesto vendía, así que el agresor compró
+                self.mm_state.on_trade(Trade(MM_PREFIX + t["market_symbol"], float(t["price"]), float(t["size"]),
+                                             "buy" if t.get("is_maker_ask") else "sell", float(t["timestamp"]) / 1000,
+                                             str(t.get("trade_id", ""))))
+            except (KeyError, TypeError, ValueError):
+                continue
+
+    # --- conexión ---
+    async def _stats_ids(self) -> dict[int, str]:
+        det = await self.rest.details()
+        self.sym_ids = {sym: m["market_id"] for sym, m in det.items()}
+        ids = {det[c]["market_id"]: c for c in self.coins if c in det}
+        if self.mm_state is not None:
+            ids.update({m["market_id"]: sym for sym, m in det.items() if (m.get("daily_quote_token_volume") or 0) >= self.scan_volume})
+        return ids
 
     async def run(self) -> None:
         while True:
             try:
-                det = await self.rest.details()
-                self.ids = {det[SYMBOL.get(c, c)]["market_id"]: c for c in self.coins if SYMBOL.get(c, c) in det}
+                self.ids = await self._stats_ids()
                 async with websockets.connect(WS_URL, ping_interval=30, open_timeout=20, close_timeout=2, max_size=2**22) as ws:
                     await ws.send(json.dumps({"type": "subscribe", "channel": "market_stats",
                                               "market_ids": sorted(self.ids), "partial": True}))
                     self.connected = True
-                    async for raw in ws:
+                    if self.mm_state is not None:
+                        self.mm_state.connected = True
+                    subs: set[int] = set()
+                    last_check, last_ids = 0.0, time.time()
+                    while True:
+                        now = time.time()
+                        if now - last_check >= 5:
+                            last_check = now
+                            want = {self.sym_ids[i[len(MM_PREFIX):]] for i in self.wanted()
+                                    if i.startswith(MM_PREFIX) and i[len(MM_PREFIX):] in self.sym_ids}
+                            for mid in sorted(want - subs):
+                                for ch in ("ticker", "trade"):
+                                    await ws.send(json.dumps({"type": "subscribe", "channel": f"{ch}/{mid}"}))
+                            for mid in sorted(subs - want):
+                                for ch in ("ticker", "trade"):
+                                    await ws.send(json.dumps({"type": "unsubscribe", "channel": f"{ch}/{mid}"}))
+                                if self.mm_state is not None:
+                                    self.mm_state.quotes.pop(MM_PREFIX + self.sym_ids_rev(mid), None)
+                            subs = want
+                            if now - last_ids > 3600:  # cada hora, los perpetuos que pasan el volumen
+                                last_ids = now
+                                new = await self._stats_ids()
+                                add = sorted(set(new) - set(self.ids))
+                                self.ids.update(new)
+                                if add:
+                                    await ws.send(json.dumps({"type": "subscribe", "channel": "market_stats",
+                                                              "market_ids": add, "partial": True}))
+                        try:
+                            raw = await asyncio.wait_for(ws.recv(), timeout=5)
+                        except asyncio.TimeoutError:
+                            continue
                         m = json.loads(raw)
                         if m.get("error"):
                             log.warning("[lighter] %s", m["error"])
                         self.apply(m, time.time())
+            except asyncio.CancelledError:
+                raise
             except Exception as e:  # noqa: BLE001
                 log.warning("[lighter] WebSocket: %s", e)
             self.connected = False
+            if self.mm_state is not None:
+                self.mm_state.connected = False
             self.reconnects += 1
             await asyncio.sleep(min(60, 5 * self.reconnects))
+
+    def sym_ids_rev(self, mid: int) -> str:
+        return next((s for s, i in self.sym_ids.items() if i == mid), "")

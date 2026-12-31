@@ -1474,3 +1474,42 @@ class MarketMakerV16Kraken(MarketMakerV16):
     TITLE = "🔁 Microtransacciones v16 en Kraken"
     SUBTITLE = "La v16 en los perpetuos de Kraken (MiFID II, CNMV 4474): aparcar el golpe hasta 7 días, stop al 40 %, tope 1/3"
     DEFAULT_CFG = replace(MarketMakerV16.DEFAULT_CFG, min_volume_usd=XPERP_CFG.min_volume_usd)
+
+
+LIGHTER_CFG = replace(MarketMakerV16.DEFAULT_CFG, min_volume_usd=XPERP_CFG.min_volume_usd)
+
+
+class LighterScanner(SpreadScanner):
+    """La regla de la v16 en los perpetuos de Lighter (≥ 0,5 M$/día, como Kraken y X-Perps). Los precios llegan por el WebSocket
+    de Lighter (`edge_lab/lighter.py`): su REST no tiene un listado de precios de todos los mercados y admite 60 peticiones por minuto."""
+
+    KEY = "market_maker_v16_lt.scanner"
+
+    def __init__(self, ledger: Ledger, cfg: MMv2Config = LIGHTER_CFG):
+        super().__init__(ledger, cfg)
+
+    async def scan(self, feed, now: float) -> list[str]:
+        """`feed` es un lighter.LighterFeed."""
+        if now - self.specs_ts > 3600 or not self.specs:
+            self.specs = await feed.perp_specs()
+            self.specs_ts = now
+        self.last_tickers = await feed.perp_tickers(now)
+        return self.evaluate(self.last_tickers, now)
+
+
+class MarketMakerV16Lighter(MarketMakerV16):
+    """La v16 en papel en Lighter (31-12-2026, petición del usuario; ideas mm-lighter-cero y lighter-coste-cero, RESULTS §213).
+
+    Misma regla que la v16, sin tocar nada; cambia dónde: libros y operaciones reales de Lighter (WebSocket público), su escáner
+    (≥ 0,5 M$/día) y sus comisiones: 0 % maker y 0 % taker en la cuenta estándar. Dos diferencias de Lighter que se simulan:
+    - la cuenta estándar retrasa 300 ms las cancelaciones y los cambios de orden (y las órdenes taker): la latencia de las órdenes
+      pasa de 0,11 s a 0,41 s (una orden retirada puede llenarse 0,41 s más, y una nueva no vale hasta 0,41 s después);
+    - funding de cada hora con la estimación que publica Lighter para la hora en curso (las de Kraken y Hyperliquid no lo llevan).
+    Sin reconciliar el hueco tras un reinicio (otra API de velas), como la de Kraken.
+    """
+
+    name = "market_maker_v16_lt"
+    TITLE = "🔁 Microtransacciones v16 en Lighter"
+    SUBTITLE = "La v16 en los perpetuos de Lighter (DEX, comisión 0): aparcar el golpe hasta 7 días, stop al 40 %, tope 1/3"
+    DEFAULT_CFG = LIGHTER_CFG
+    ORDER_LATENCY = 0.41

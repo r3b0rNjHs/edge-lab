@@ -6889,6 +6889,12 @@ DEX tiene riesgos que OKX no»: cierto, se apunta; (5) qué haría falta: la gra
 minuto y por IP**, así que las velas de las mechas se piden cada 3 min y se comparten. Funding de 24 h medido el 31-12 para un largo:
 QQQ 0,0096 %, SOXL 0,040 %.
 
+**La micro v16 en Lighter, también en papel (petición del usuario 31-12):** `market_maker_v16_lt`, la v16 sin tocar con los libros y las
+operaciones de Lighter (canales `ticker` y `trade` de lo que elige; el escáner mira los ~68 perpetuos con ≥ 0,5 M$/día por
+`market_stats`), comisión 0, **latencia de órdenes 0,41 s** en vez de 0,11 (la cuenta estándar retrasa 300 ms las cancelaciones y los
+cambios), funding de cada hora con la estimación de Lighter y repaso del hueco tras un reinicio con sus velas. En vivo a las 22:55 UTC
+del 31-12: eligió DRV (13,8 pb por dentro) y tuvo un llenado a los 2 min. De noche cumplen pocas monedas.
+
 **Lo que haría falta para el dinero real en Lighter (no hecho):** (1) una cartera de Ethereum nueva y USDC ingresados; (2) una clave
 de API ECDSA (las ECgFp5 dejan de valer el 15-01-2027) **limitada a una lista de mercados**: así no puede retirar (error 71003) y
 cumple la regla de «claves sin permiso de retiro»; (3) un módulo de órdenes firmadas que aún no existe; (4) riesgos: sin regulador, un
