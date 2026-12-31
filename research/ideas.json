@@ -3024,6 +3024,30 @@
    "donde": "research/cerebro_peligro.py (se amplía al revisarlo)",
    "origen": "Usuario, 30-12 (cerebro replanteado); Claude fija la regla",
    "siguiente": "Esperar datos: a 30-12 hay 82 moneda-horas en vivo y 1 mala (BANANA en Hyperliquid, −7,74 $). Revisión el 25-01-2027."
+  },
+  {
+   "id": "vix-curva-invertida",
+   "fecha": "2026-12-31",
+   "familia": "índices y acciones",
+   "idea": "Cuando el miedo a un mes (VIX) cotiza más caro que el miedo a tres meses (VIX3M), hay gente pagando por protegerse ya. ¿Rinde más la bolsa esos días para quien compra? No es VIX alto (ya en papel): mira la forma de la curva, no el nivel.",
+   "regla": "Datos: cierres diarios de Yahoo (SPY y QQQ con dividendos, ^VIX, ^VIX3M desde 07-2006). r = VIX / VIX3M al cierre. Coste por entrada y salida 0,05 % (Hyperliquid cuesta unos 0,03 %) y ×2, más funding de 0,025 % por noche. Mitades: hasta 12-2016 y desde 01-2017. Se mide todo con entrada al cierre del día de la señal (como las IBS, que deciden a las 15:58) y se repite entrando al cierre siguiente como esfuerzo. Largo cada noche-día en que r ≥ 1 al cierre. PASA si SPY y QQQ cumplen todo: (1) media diaria neta > 0 en las dos mitades con costes ×1 y ×2; (2) la media de los días con señal supera a la del resto de días, t ≥ 2,4 (dos ideas probadas; errores agrupados por episodio = días de señal separados por menos de 10 sesiones); (3) supera, en las dos mitades, al control: días sin curva invertida con VIX ≥ la mediana del VIX de los días con señal; (4) sigue > 0 sin el episodio que más aporta; (5) ≥ 30 episodios; (6) > 0 en neto entrando un día tarde.",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/vix_curva.py",
+   "origen": "investigador",
+   "siguiente": "Por hacer en esta tanda."
+  },
+  {
+   "id": "vix-curva-vuelta",
+   "fecha": "2026-12-31",
+   "familia": "índices y acciones",
+   "idea": "El otro momento de la misma curva: cuando la inversión se acaba (VIX vuelve a estar por debajo de VIX3M), el pánico se está yendo. ¿Rinde la bolsa más de lo normal en las dos semanas siguientes?",
+   "regla": "Datos: cierres diarios de Yahoo (SPY y QQQ con dividendos, ^VIX, ^VIX3M desde 07-2006). r = VIX / VIX3M al cierre. Coste por entrada y salida 0,05 % (Hyperliquid cuesta unos 0,03 %) y ×2, más funding de 0,025 % por noche. Mitades: hasta 12-2016 y desde 01-2017. Se mide todo con entrada al cierre del día de la señal (como las IBS, que deciden a las 15:58) y se repite entrando al cierre siguiente como esfuerzo. Suceso: primer cierre con r < 1 tras ≥ 2 cierres seguidos con r ≥ 1; largo 10 sesiones; no se abre otro con uno abierto. PASA si SPY y QQQ cumplen todo: (1) ≥ 30 sucesos; (2) media neta > 0 en las dos mitades con costes ×1 y ×2; (3) la media bruta supera a la de todas las ventanas de 10 sesiones de su misma mitad, en las dos mitades, y t ≥ 2,4 de esa diferencia en el total; (4) sigue > 0 sin el 5 % mejor de sucesos; (5) supera al control: 10 sesiones desde días al azar sin señal con VIX parecido (± 2 puntos), en el total; (6) > 0 en neto entrando un día tarde.",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/vix_curva.py",
+   "origen": "investigador",
+   "siguiente": "Por hacer en esta tanda."
   }
  ]
 }
