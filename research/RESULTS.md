@@ -6903,3 +6903,31 @@ cumple la regla de «claves sin permiso de retiro»; (3) un módulo de órdenes 
 Fuentes: Chague et al. (FGV), Quantpedia «Retail Day Trading is an Uphill Battle», QuantumFlow y HyperDash (copiar en Hyperliquid),
 Li et al. 2025 (listados), The Block 26-05-2026 (Polymarket en España), términos de OKX Europe (ronda 4), lighter.xyz/terms y
 docs.lighter.xyz, paradex.trade/restricted-persons y docs.paradex.trade.
+
+## 214. Repetir con coste casi cero lo que murió por comisiones (31-12-2026, petición del usuario)
+
+**`volatilidad-contra-lighter` (regla fijada antes, commit 30cda4d).** Las 73.242 operaciones de §129 (octubre-noviembre en OKX), ahora
+sin ninguna comisión. La rentabilidad de cada una ya lleva el spread de OKX de ese momento (entra al ask o al bid).
+
+| Mes | operaciones | (a) sin comisión | t por días | sin la moneda que más opera | comisión que se quita |
+|---|---|---|---|---|---|
+| octubre | 32.089 | −0,198 % | −5,35 | −0,190 % (sin IRYS) | 0,083 % |
+| noviembre | 41.153 | −0,184 % | −10,61 | −0,176 % (sin AKE) | 0,082 % |
+
+**No pasa.** Las comisiones solo eran 0,08 de los 0,28 puntos perdidos. (b) y (c), con la mitad del spread o sin él, no se pudieron
+calcular aquí: falta el precio de cada segundo de octubre-noviembre y los avisos del modelo de §111. Cota: para empatar el spread tendría
+que costar ~0,19 % por operación, es decir, un spread de ~0,27 % en cada entrada (paga medio spread al entrar y otro medio en el 42 % que
+sale a mercado). El de esas monedas hoy en OKX (58 de las 60 que más operan, 53.555 operaciones): mediana 5,3 pb, 6,7 pb ponderado por
+operaciones, p90 13,4 pb, ninguna por encima de 27. Aun triplicado en los momentos agitados no llega. Lo que pierde es la dirección: los
+stops salen de media a −1,7 % (más allá del −1,5 % fijado) y las salidas por tiempo a −0,32 %.
+
+**Antes de contarlo:** (1) Pierde, no empata (t de −5 y −10). (2) Sentido común: sí; quitar 0,08 % no arregla −0,28 %. (3) Casos:
+73.242. (4) Escéptico: «el spread de hoy de madrugada no es el de un momento agitado»: cierto, por eso se triplica en la cota y aun así no
+llega; (b) y (c) quedan como estimación, no como cálculo. (5) Qué haría falta: una regla de salida que no deje correr el stop
+(−1,7 % en vez de −1,5 %), y eso ya no tiene que ver con Lighter.
+**Cuatro preguntas:** (1) ¿Otra estrategia? La reversión tras un primer 0,5 % existe (58 % de objetivos), pero la pagan los stops; solo
+sirve a quien no toma (las micro). (2) ¿Dato o señal? Sí, como aviso de agitación (ya está en el freno de §112). (3) ¿Poco en euros? Pérdida
+de verdad. (4) ¿Cambia con el tiempo? No por la comisión: ya se ha probado a cero.
+
+**`mm-sim-comision-cero`** (la v16 en el simulador con comisión 0 y la latencia de Lighter): en la cola del VPS (`comision-cero-1`); se
+apunta aquí cuando acabe.

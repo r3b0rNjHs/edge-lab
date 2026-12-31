@@ -403,6 +403,8 @@ def sim(data, ext_path, ct_path, specs_path, scores, d0, d1, m2, variant, u1, u2
         pol = replace(pol, min_inner_bp=float(os.environ["MM_MIN_INNER_BP"]))
     if os.environ.get("MM_MAKER_FEE"):  # mm-comision-equilibrio: misma v13 con otra comisión maker
         pol = replace(pol, maker_fee=float(os.environ["MM_MAKER_FEE"]))
+    if os.environ.get("MM_TAKER_FEE"):  # mm-sim-comision-cero (31-12): Lighter cobra 0 también al coger la orden
+        pol = replace(pol, taker_fee=float(os.environ["MM_TAKER_FEE"]))
     if variant in ("B1", "B2", "B3", "B4", "X1"):
         pol = replace(pol, gate_thr=u1)
     if os.environ.get("MM_TODAS"):  # cerebro del escáner (30-12): todas las monedas a la vez, lote fijo y sin competir por el capital

@@ -3267,15 +3267,16 @@
   },
   {
    "id": "volatilidad-contra-lighter",
-   "estado": "probando",
+   "estado": "descartada",
    "idea": "Repetir volatilidad-contra (§129) sin comisiones taker: §129 dijo que solo cambiaría «con comisiones taker mucho más bajas», y en Lighter son 0.",
    "donde": "Lighter",
    "regla": "La misma regla de §129 (mismas 73.242 operaciones de octubre-noviembre en OKX), con tres costes: (a) comisión 0 y el spread de OKX en ese momento (lo que ya incluye la rentabilidad); (b) comisión 0 y la mitad de ese spread; (c) comisión 0 y sin spread (precio medio a precio medio, el techo). Pasa si en (a) o (b) cumple las 4 condiciones de §129 con su coste (media > 0 en octubre y en noviembre, t por días ≥ 2,6, ≥ 100 operaciones al mes, sin la moneda que más opera > 0). Si (c) es ≤ 0, la idea muere sea cual sea el coste. Fijada el 31-12 antes de mirar las operaciones por separado (el resumen de §129 ya se conocía).",
-   "resultado": "",
-   "siguiente": "Calcularlo con vol_contra_on.json (operaciones de §129).",
+   "resultado": "§214 (31-12): no pasa. (a) Comisión 0 con el spread de OKX: octubre −0,198 % por operación (32.089, t por días −5,35), noviembre −0,184 % (41.153, t −10,61); sin la moneda que más opera, igual. Las comisiones solo eran 0,08 de los 0,28 puntos perdidos. (b) y (c) no se pudieron calcular (falta el precio de cada segundo y los avisos del modelo de §111), pero para empatar el spread tendría que costar ~0,19 % por operación (un spread de ~0,27 % en cada entrada), y el de esas monedas hoy es de 6,7 pb (p90 13 pb, ninguna > 27): aun triplicado en los momentos agitados no llega. Pierde por la dirección (los stops salen a −1,7 %, más allá del −1,5 %), no por los costes.",
+   "siguiente": "",
    "familia": "palancas",
    "fecha": "2026-12-31",
-   "origen": "Investigación «cómo crecer a tope» (petición del usuario 31-12), RESULTS §213"
+   "origen": "Investigación «cómo crecer a tope» (petición del usuario 31-12), RESULTS §213",
+   "descartada_porque": "Cuatro preguntas en RESULTS §214."
   },
   {
    "id": "mm-lighter-cero",
