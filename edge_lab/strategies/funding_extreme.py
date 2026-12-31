@@ -154,6 +154,14 @@ class FundingExtremeStrategy:
         self._event(f"cierre {inst} a {px:g}: {net:+.2%} (precio {gross:+.2%}, funding {pos['funding'] / notional:+.2%})",
                     now)
 
+    def close_retired(self, inst: str, px: float, now: float, reason: str = "retirado") -> bool:
+        """Contrato retirado: cierra al último precio conocido (31-12-2026, `edge_lab/retired.py`)."""
+        if inst not in self.st["open"]:
+            return False
+        self._close(inst, px, now)
+        self._save()
+        return True
+
     def _save(self) -> None:
         self.ledger.kv_set(f"{NAME}.state", self.st)
         self.ledger.save_account(self.account)

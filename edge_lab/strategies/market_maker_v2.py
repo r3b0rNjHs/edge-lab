@@ -601,6 +601,26 @@ class MarketMakerV2:
             return how
         return None
 
+    def close_retired(self, inst: str, px: float, now: float, reason: str = "retirado") -> bool:
+        """Contrato retirado (o a punto de retirarse): cierra la posición a `px` a mercado (31-12-2026, `edge_lab/retired.py`)."""
+        pos = self.account.positions.get(inst, 0.0)
+        if not pos:
+            return False
+        side = "sell" if pos > 0 else "buy"
+        self.orders.get(inst, {}).clear()
+        fee = self.account.apply_fill(side, inst, abs(pos), px, self.taker_fee)
+        self.ledger.record_fill(self.name, inst, side, abs(pos), px, fee, "taker", now, note=reason)
+        self._close_trip(inst, px, now, fee, f"taker-{reason}")
+        self.last_prices.pop(inst, None)
+        self._count(f"taker.{reason}")
+        self._event(f"{inst}: {reason}, cerrada a {px:g}", now, notify=True, level="warning")
+        self._save()
+        return True
+
+    def block_open(self, inst: str, until: float) -> None:
+        """Sin abrir en esa moneda hasta `until` (su retirada anunciada); lo que ya está abierto se sigue gestionando."""
+        self.cooldown[inst] = max(self.cooldown.get(inst, 0.0), until)
+
     def _taker_close(self, inst: str, q, now: float, reason: str) -> None:
         pos = self.account.positions.get(inst, 0.0)
         side, px = ("sell", q.bid) if pos > 0 else ("buy", q.ask)

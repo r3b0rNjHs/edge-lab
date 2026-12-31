@@ -158,6 +158,9 @@ def open_positions(c, s: str, trips: list[dict], equity_last: float | None) -> d
     if not pos:
         out["open_usd"] = 0.0
         return out
+    from .strategies.liquidity import POOL_LABEL
+    if any(r.get("inst") == POOL_LABEL for r in trips):
+        return out  # liquidez: «qty» son unidades de liquidez, no monedas; lo cerrado no se puede sumar así (auditor-abierto-lp, 31-12)
     closed = sum(r["net_ret"] * (r.get("qty") or 0) * (r.get("entry_px") or 0) for r in trips)
     out["open_usd"] = equity_last - acc[1] - closed
     try:

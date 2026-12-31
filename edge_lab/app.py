@@ -101,7 +101,9 @@ class App:
             self.market, settings.data_dir / "market", settings.live_instruments + external, settings.retention_days,
             extra=self.dynamic_instruments,
         )
-        self.recorder.extra_states.append((self.xp_market, self.eea_wanted))  # X-Perps: mejor precio y 5 niveles (§186)
+        self.recorder.extra_states.append((self.xp_market, self.eea_wanted))
+        from .retired import RetiredWatch
+        self.retired = RetiredWatch(self.ledger, lambda m: self.notifier(m))  # X-Perps: mejor precio y 5 niveles (§186)
         from .brain.engine import BrainEngine
         from .brain.memory import Memory
 
@@ -710,12 +712,62 @@ class App:
             await asyncio.sleep(max(0.0, 1.0 - (time.time() - now)))
 
     def snapshot_equity(self, now: float) -> None:
+        try:  # último precio de cada posición, en disco (contratos retirados, 31-12-2026)
+            self.retired.remember(self.strategies, now)
+            self.retired.stale(self.strategies, now)
+        except Exception:  # noqa: BLE001 — nunca para la foto del capital
+            log.exception("retirados: no se pudo guardar el último precio")
         for name, strat in self.strategies.items():
             prices = strat.prices()
             if any(inst not in prices for inst in strat.account.positions):
                 continue  # falta algún precio: mejor no guardar un punto de equity falso
             equity = strat.total_equity() if hasattr(strat, "total_equity") else strat.account.equity(prices)
             self.ledger.record_equity(name, now, equity, strat.account.cash, strat.account.exposure(prices))
+
+    async def retired_loop(self) -> None:
+        """Cada 10 min: contratos retirados o con retirada anunciada (OKX, X-Perps y Hyperliquid; `edge_lab/retired.py`)."""
+        from . import hyperliquid as hl
+        from . import xperps
+        from .retired import hl_rows, okx_rows
+        await asyncio.sleep(120)
+        while True:
+            live: dict[str, set[str]] = {}
+            exp: dict[str, float] = {}
+            try:
+                lv, ex = okx_rows(await self.rest.get("/api/v5/public/instruments", {"instType": "SWAP"}))
+                if len(lv) > 100:  # una respuesta corta o vacía no quiere decir que se hayan retirado
+                    live["okx_swap"] = lv
+                    exp.update(ex)
+            except Exception as e:  # noqa: BLE001
+                log.warning("retirados: OKX no respondió (%s)", e)
+            try:
+                lv, ex = okx_rows(await xperps._get(self.http, "public/instruments", instType="FUTURES"))
+                if len(lv) > 50:
+                    live["xperp"] = lv
+                    exp.update({k: v for k, v in ex.items() if v - time.time() < 7 * 86400})  # las X-Perps vencen lejos
+            except Exception as e:  # noqa: BLE001
+                log.warning("retirados: OKX Europe no respondió (%s)", e)
+            try:
+                metas = {}
+                for dex in hl.DEXES:
+                    body = {"type": "meta", **({"dex": dex} if dex else {})}
+                    r = await self.http.post(hl.INFO_URL, json=body)
+                    r.raise_for_status()
+                    metas[dex] = r.json()["universe"]
+                lv = hl_rows(metas)
+                if len(lv) > 50:
+                    live["hl"] = lv
+            except Exception as e:  # noqa: BLE001
+                log.warning("retirados: Hyperliquid no respondió (%s)", e)
+
+            def quote(inst: str) -> float | None:
+                q = self.market.quote(inst) or self.xp_market.quote(inst)
+                return q.mid if q else None
+            try:
+                self.retired.check(self.strategies, live, exp, time.time(), quote)
+            except Exception:  # noqa: BLE001
+                log.exception("retirados: fallo al revisar las posiciones")
+            await asyncio.sleep(600)
 
     async def trend_loop(self) -> None:
         if self.ledger.kv_get("trend.last_run") is None:
@@ -1092,7 +1144,7 @@ class App:
             for c in (self.loopwatch.run, self.memwatch.run, self.feed_loop, self.second_loop, self.trend_loop, self.trend_prices_loop,
                       self.breakout_loop, self.scanner_loop, self.xp_scanner_loop, self.xp_feed_loop, self.kr_scanner_loop, self.kr_feed_loop, self.hl_mm_scanner_loop, self.hl_mm_feed_loop, self.overnight_loop, self.funding_extreme_loop, self.listing_binance_loop, self.token_unlocks_loop, self.events_loop, self.pool_loop,
                       self.venues_loop, self.hl_loop, self.hl_radar_loop, self.oi_loop, self.xperp_loop, self.korea_loop, self.upbit_watch_loop, self.news_loop, self.ibs_hl.run, self.ibs_hl_ewy.run, self.ibs_hl_intc.run, self.ibs_hl_smh.run, self.ibs_hl_soxl.run, self.ibs_xp_qqq.run, self.ibs_xp_soxl.run, self.vix_xp_soxl.run, self.ibs_hl_baba.run, self.vix_hl_soxl.run, self.vix_hl_lite.run, self.rev_hl_tsla.run, *(s.run for s in self.ibs_kr), self.executor.run, self.executor_okx.run,
-                      self.leadlag.run, self.dashboard_loop, self.genome_loop, self.watcher_loop, self.maintenance_loop, self.summary_loop, self.notifier.run)
+                      self.leadlag.run, self.retired_loop, self.dashboard_loop, self.genome_loop, self.watcher_loop, self.maintenance_loop, self.summary_loop, self.notifier.run)
         ]
         if self.mm_bridge:
             tasks.append(asyncio.create_task(self.mm_bridge.run()))

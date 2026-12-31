@@ -806,6 +806,23 @@ class EventVariant:
                 self.st["last_px"].pop(i, None)
         self._event(f"cierre {inst} ({why}): {net:+.2%}", now)
 
+    def close_retired(self, inst: str, px: float, now: float, reason: str = "retirado") -> bool:
+        """Contrato retirado: cierra a mercado al último precio conocido (31-12-2026, `edge_lab/retired.py`)."""
+        for key, pos in list(self.st["open"].items()):
+            if self._i(pos["sym"]) != inst:
+                continue
+            pxd = {inst: px, inst + "@bid": px}
+            if pos.get("btc_qty"):
+                b = self.st["last_px"].get(self.btc)
+                if b is None:
+                    return False
+                pxd[self.btc] = b
+            self._close(key, pxd, now, reason)
+            self.ledger.kv_set(f"{self.name}.state", self.st)
+            self.ledger.save_account(self.account)
+            return True
+        return False
+
     def _event(self, msg: str, ts: float) -> None:
         log.info("[%s] %s", self.name, msg)
         self.ledger.event("info", self.name, msg, ts)
