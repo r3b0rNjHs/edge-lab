@@ -321,3 +321,23 @@ def test_order_cap_follows_the_paper_lot(tmp_path):
     assert b.cap_usd(X) == 60.0
     s._lot_usd = lambda inst: 10.0
     assert b.cap_usd(X) == 35.0
+
+
+def test_positions_of_the_other_bot_are_ignored(tmp_path):
+    """31-12, 19:49: la v16 de prueba se paró por la posición del ensayo de cazar mechas en la misma cuenta."""
+    _, _, s, b = setup(tmp_path)
+
+    async def rest(method, path, params=None, body=None):
+        return [{"instId": X, "pos": "210"}]
+    b.rest = rest
+    b.others = lambda: {X}
+    asyncio.run(b.reconcile())
+    asyncio.run(b.reconcile())
+    assert b.stopped is None
+    s.orders[X] = {"buy": MMOrder("buy", 0.0300, 10.0, T0, 0.0)}
+    asyncio.run(b.sync())
+    assert ops(b) == [] and b.counts.get("ocupada")
+    b.others = lambda: set()
+    asyncio.run(b.reconcile())
+    asyncio.run(b.reconcile())
+    assert b.stopped and "no cuadra" in b.stopped

@@ -293,6 +293,8 @@ class App:
                 approved=lambda n: (self.ledger.kv_get("director.status", {}) or {}).get(n) == "aprobada",
                 busy=self._mm_real_ids)
             self.wicks.append(self.wick_real)
+            if self.mm_bridge:
+                self.mm_bridge.others = self._wick_real_ids
         elif wk_mode in ("demo", "real"):
             log.warning("EDGE_MECHAS_REAL_MODE=%s sin su clave: cazar mechas de verdad no arranca", wk_mode)
         self.pool = UniV3PoolReader(settings.lp_rpc_url, settings.lp_pool)
@@ -740,6 +742,13 @@ class App:
             return set()
         used = set(self.mm_bridge.live) | {i for i, q in self.mm16xp_real.account.positions.items() if q}
         return {(self.mm_bridge.inst.get(i) or {}).get("id", i) for i in used}
+
+    def _wick_real_ids(self) -> set[str]:
+        """Contratos de X-Perps que usa cazar mechas de verdad: la v16 de verdad ni los cuadra ni entra en ellos (misma cuenta)."""
+        if not self.wick_bridge:
+            return set()
+        used = set(self.wick_bridge.live) | {i for i, q in self.wick_real.account.positions.items() if q} | set(self.wick_real.closing)
+        return {(self.wick_bridge.inst.get(i) or {}).get("id", i) for i in used}
 
     def snapshot_equity(self, now: float) -> None:
         try:  # último precio de cada posición, en disco (contratos retirados, 31-12-2026)

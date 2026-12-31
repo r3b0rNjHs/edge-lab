@@ -26,7 +26,7 @@ la vela siguiente); en real, sin la aprobación del director para `cazar_mechas_
 Ensayo: `research/okx_ensayo_mechas.py [MONEDA]` (compra a −0,05 % y venta a los 2 min para no esperar una mecha).
 Lo que no hace todavía: la escalera (un solo tramo por moneda) ni el freno.
 
-**(e1) hecho (31-12, 19:52):** 5 de 5 en DOGE (compra post_only de 21 contratos llenada, venta a mercado a los 172 s, cuadre a cero). Arreglado de paso: tras un llenado, el resto por debajo de la orden mínima ya no se sigue pidiendo. **Pendiente:** (e2) encenderla en la cuenta de prueba unos días y compararla con la de papel;
+**(e1) hecho (31-12, 19:52):** 5 de 5 en DOGE (compra post_only de 21 contratos llenada, venta a mercado a los 172 s, cuadre a cero). Arreglado de paso: tras un llenado, el resto por debajo de la orden mínima ya no se sigue pidiendo. **31-12, 19:49:** la v16 de prueba se paró («DOGE no cuadra: OKX +210, estrategia +0»): vio la posición del ensayo en la misma cuenta. Arreglado: cada bot de verdad ignora (ni cuadra ni opera) los contratos que usa el otro. Los ensayos siguen contando: hacerlos en una moneda que no use la v16, o con la v16 parada. **Pendiente:** (e2) encenderla en la cuenta de prueba unos días y compararla con la de papel;
 (e3) el dinero real, solo con un sí del usuario y `cazar_mechas_xp` aprobada.
 
 ### Lo que se pidió al módulo (31-12)

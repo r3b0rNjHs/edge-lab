@@ -218,6 +218,9 @@ class OkxMMBridge:
         self.usdc: dict | None = None          # {"eq": saldo, "avail": libre} en USDC, de account/balance
         self.maint: str | None = None          # mantenimiento de OKX en curso o a punto: no se ponen órdenes  # clOrdId de los cierres a mercado → motivo (para ver sus rechazos)
         self.connected_ts: float | None = None
+        # contratos de X-Perps que usa otro bot de la misma cuenta (cazar mechas de verdad, 31-12): ni se cuadran ni se opera en ellos.
+        # El 31-12 a las 19:49 la v16 de prueba se paró al ver la posición del ensayo de cazar mechas en DOGE («no cuadra»).
+        self.others: Callable[[], set[str]] = lambda: set()
 
     # --- utilidades ---
     @property
@@ -301,9 +304,10 @@ class OkxMMBridge:
     async def okx_positions(self) -> dict[str, float]:
         """Posición de OKX por instrumento, en unidades de la moneda (contratos × valor del contrato)."""
         out = {}
+        others = self.others()
         for p in await self.rest("GET", "account/positions", {"instType": "FUTURES"}):
             n = float(p.get("pos") or 0)
-            if n:
+            if n and p["instId"] not in others:
                 inst = self.back.get(p["instId"], p["instId"])
                 sp = self.inst.get(inst) or await self.spec(inst) or {"ct": 1.0}
                 out[inst] = n * sp["ct"]
@@ -405,7 +409,16 @@ class OkxMMBridge:
     def desired(self) -> dict[str, dict[str, MMOrder]]:
         if self.halted or self.maint:  # parado o con mantenimiento de OKX: se quita todo (los cierres a mercado siguen)
             return {}
-        return {i: dict(o) for i, o in self.s.orders.items() if o}
+        others = self.others()
+        out = {}
+        for i, o in self.s.orders.items():
+            if not o:
+                continue
+            if others and (self.inst.get(i) or {}).get("id", i) in others and not self.s.account.positions.get(i):
+                self._count("ocupada")  # otro bot de la cuenta tiene ahí posición u órdenes: OKX solo lleva una posición por contrato
+                continue
+            out[i] = dict(o)
+        return out
 
     async def sync(self) -> None:
         """Lo que quiere la estrategia frente a lo que hay puesto en OKX: poner, mover o quitar."""
