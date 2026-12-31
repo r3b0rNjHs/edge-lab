@@ -3156,6 +3156,18 @@
    "regla": "Fijada el 31-12 (tarde) antes de bajar los historiales. Muestra al azar (semilla 31) de 1.200 direcciones de la clasificación con volumen total ≥ 10 M$ (incluye las cuentas ya vacías; no se elige por lo ganado). Semanas de perpetuos: ganancia de la semana / valor de la cuenta al empezarla, recortado a ±100 %; solo con valor ≥ 10.000 $. Cada 13 semanas se ordenan las cuentas con ≥ 20 semanas válidas de las 26 anteriores por media/desviación semanal y se sigue al 10 % mejor, a partes iguales, 13 semanas. Cortes con ≥ 100 cuentas. PASA la primera puerta si la cesta de las mejores: (1) gana ≥ 0,5 % por semana de media (margen para los costes de copiar) con t ≥ 2 por semanas; (2) es positiva en las dos mitades; (3) su ventaja sobre el resto de cuentas tiene t ≥ 2; y (4) lo que queda tras quitar el movimiento de BTC tiene t ≥ 2. Si pasa, la segunda puerta (copiar sus operaciones con retraso y comisiones) es otra idea con su regla.",
    "resultado": null,
    "siguiente": "Por hacer en esta tanda."
+  },
+  {
+   "id": "mechas-monedas-maduras",
+   "familia": "microestructura",
+   "estado": "probando",
+   "fecha": "2026-12-31",
+   "origen": "investigador (visto en mechas-lista-de-entonces)",
+   "idea": "Con la lista de cada momento, cazar mechas se queda en cero en 2026 y sus peores monedas son perpetuos recién nacidos y disparados (LAB, POWER, VELVET). ¿Es la edad lo que separa la mecha que vuelve del desplome? Probarlo en monedas que no se han mirado: las de los puestos 21 a 60 por volumen.",
+   "donde": "research/mechas_lista.py maduras, velas de 1 minuto de Binance",
+   "regla": "Fijada el 31-12 (tarde), después de ver los puestos 1-20 y antes de bajar los puestos 21-60. Cada mes, los perpetuos USDT cripto en los puestos 21 a 60 por volumen del mes anterior, 2023-01 → 2026-11; k 3 %, M 60 min, costes de §206. MADURA = al menos 12 meses completos cotizando antes de ese mes; NUEVA = menos. PASA si las maduras: (1) neto medio > 0 con t por días ≥ 2; (2) positivas en las dos mitades y en 2026; (3) la cuenta al 10 % por llenado y nocional ≤ 1× no cae más de un 30 %; y (4) ganan a las nuevas con t de la diferencia ≥ 2 (error por días). Si pasa: propuesta de elegir las monedas por edad además de por volumen. Si no: la lista de papel se queda como está y se apunta que el resultado depende de qué monedas se elijan.",
+   "resultado": null,
+   "siguiente": "Por hacer en esta tanda."
   }
  ]
 }
