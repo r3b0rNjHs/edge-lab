@@ -3132,6 +3132,30 @@
    "regla": "Fijada el 31-12 antes de mirar. Stop: si el mínimo de un minuto queda ≤ entrada × (1 − s), se sale a min(precio del stop, cierre de ese minuto) − 0,02 %, pagando taker; s ∈ {3, 5, 8, 12 %}. Freno: N ∈ {5, 10} compras ya llenadas en los 60 min anteriores. Se mide la cuenta (10 % por llenado, nocional ≤ 1×). Una variante PASA si, en Binance y en OKX y en las dos mitades de cada uno, mejora la caída máxima Y el peor día de la cuenta, sin bajar el capital final más de un 20 % frente a la base. Si pasan varias, la de mayor capital final.",
    "resultado": null,
    "siguiente": "Medirla hoy (Claude)."
+  },
+  {
+   "id": "mechas-lista-de-entonces",
+   "familia": "microestructura",
+   "estado": "probando",
+   "fecha": "2026-12-31",
+   "origen": "investigador",
+   "idea": "Las 20 monedas de cazar-mechas (§205-207) se eligieron por el volumen de 2026 y se probaron en 2023-2026: son las que han sobrevivido y crecido. Repetir la misma regla (−3 %, 60 min) con las 20 más negociadas de CADA momento, retiradas incluidas, y añadir 2020-2022 (COVID, LUNA, FTX), que nadie ha mirado.",
+   "donde": "research/mechas_lista.py, velas de 1 minuto de Binance (archivo público; solo como datos)",
+   "regla": "Fijada el 31-12 (tarde) antes de bajar los datos. Cada mes, los 20 perpetuos USDT cripto con más volumen en dólares del mes anterior completo (fuera: índices, estables y todo lo que no sea cripto), también los retirados después. k 3 %, M 60 min y costes de §206 sin tocar; si la serie se corta antes de los 60 min, se sale al último cierre (no se descarta el llenado). Se cuenta por días. LA VENTAJA AGUANTA si, con la lista de entonces: (1) 2023-01 → 2026-11, neto medio > 0 con t por días ≥ 2 y positivo en las dos mitades; (2) 2020-02 → 2022-12, neto medio > 0; (3) la cuenta con el 10 % por llenado y nocional ≤ 1× no cae más de un 30 % en ninguno de los dos periodos. Informativo: la lista fija en los mismos meses, los llenados de monedas que NO están en la lista fija, por años, y mayo de 2022 y noviembre de 2022 aparte. No cambia lo que está en papel: solo dice cuánto creerse la prueba.",
+   "resultado": null,
+   "siguiente": "Por hacer en esta tanda."
+  },
+  {
+   "id": "hl-mejores-carteras",
+   "familia": "sucesos",
+   "estado": "probando",
+   "fecha": "2026-12-31",
+   "origen": "investigador (ROADMAP, otras maneras de operar, c)",
+   "idea": "Seguir a las mejores carteras de Hyperliquid: ¿las que mejor lo han hecho en 26 semanas lo siguen haciendo en las 13 siguientes? Primera puerta, sin retraso ni costes de copia: si ni así ganan, copiar no puede ganar.",
+   "donde": "research/hl_carteras.py, API pública de Hyperliquid (portfolio) y su clasificación",
+   "regla": "Fijada el 31-12 (tarde) antes de bajar los historiales. Muestra al azar (semilla 31) de 1.200 direcciones de la clasificación con volumen total ≥ 10 M$ (incluye las cuentas ya vacías; no se elige por lo ganado). Semanas de perpetuos: ganancia de la semana / valor de la cuenta al empezarla, recortado a ±100 %; solo con valor ≥ 10.000 $. Cada 13 semanas se ordenan las cuentas con ≥ 20 semanas válidas de las 26 anteriores por media/desviación semanal y se sigue al 10 % mejor, a partes iguales, 13 semanas. Cortes con ≥ 100 cuentas. PASA la primera puerta si la cesta de las mejores: (1) gana ≥ 0,5 % por semana de media (margen para los costes de copiar) con t ≥ 2 por semanas; (2) es positiva en las dos mitades; (3) su ventaja sobre el resto de cuentas tiene t ≥ 2; y (4) lo que queda tras quitar el movimiento de BTC tiene t ≥ 2. Si pasa, la segunda puerta (copiar sus operaciones con retraso y comisiones) es otra idea con su regla.",
+   "resultado": null,
+   "siguiente": "Por hacer en esta tanda."
   }
  ]
 }
