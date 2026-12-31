@@ -1,6 +1,6 @@
 """Monte Carlo del plan maestro: dos motores (micro v16 con capacidad limitada + cartera de 7 acciones con filtro a 1,5×). Vectorizado."""
-import json, numpy as np, pandas as pd
-S="/tmp/claude-0/s/497661298088/scratchpad"
+import sys, json, numpy as np, pandas as pd
+S = sys.argv[1] if len(sys.argv) > 1 else "."  # carpeta con acc15.csv (research/apalancamiento_acciones.py) y v16_daily.json
 acc=pd.read_csv(f"{S}/acc15.csv",index_col=0)['r'].values
 v=json.load(open(f"{S}/v16_daily.json")); tr=[np.array(list(t.values()))/100 for t in v.values()]
 rng=np.random.default_rng(7); N=5000; YEARS=10; D=365*YEARS
