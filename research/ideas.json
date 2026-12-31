@@ -3024,6 +3024,30 @@
    "donde": "research/cerebro_peligro.py (se amplía al revisarlo)",
    "origen": "Usuario, 30-12 (cerebro replanteado); Claude fija la regla",
    "siguiente": "Esperar datos: a 30-12 hay 82 moneda-horas en vivo y 1 mala (BANANA en Hyperliquid, −7,74 $). Revisión el 25-01-2027."
+  },
+  {
+   "id": "vix-curva-invertida",
+   "fecha": "2026-12-31",
+   "familia": "índices y acciones",
+   "idea": "Cuando el miedo a un mes (VIX) cotiza más caro que el miedo a tres meses (VIX3M), hay gente pagando por protegerse ya. ¿Rinde más la bolsa esos días para quien compra? No es VIX alto (ya en papel): mira la forma de la curva, no el nivel.",
+   "regla": "Datos: cierres diarios de Yahoo (SPY y QQQ con dividendos, ^VIX, ^VIX3M desde 07-2006). r = VIX / VIX3M al cierre. Coste por entrada y salida 0,05 % (Hyperliquid cuesta unos 0,03 %) y ×2, más funding de 0,025 % por noche. Mitades: hasta 12-2016 y desde 01-2017. Se mide todo con entrada al cierre del día de la señal (como las IBS, que deciden a las 15:58) y se repite entrando al cierre siguiente como esfuerzo. Largo cada noche-día en que r ≥ 1 al cierre. PASA si SPY y QQQ cumplen todo: (1) media diaria neta > 0 en las dos mitades con costes ×1 y ×2; (2) la media de los días con señal supera a la del resto de días, t ≥ 2,4 (dos ideas probadas; errores agrupados por episodio = días de señal separados por menos de 10 sesiones); (3) supera, en las dos mitades, al control: días sin curva invertida con VIX ≥ la mediana del VIX de los días con señal; (4) sigue > 0 sin el episodio que más aporta; (5) ≥ 30 episodios; (6) > 0 en neto entrando un día tarde.",
+   "estado": "descartada",
+   "resultado": "§195 (31-12): NO PASA. 565 días de curva invertida en 67 episodios (2006-2026). SPY +0,089 % al día en bruto frente a +0,044 % el resto (t 0,7); QQQ +0,118 % frente a +0,064 % (t 0,7), y en QQQ pierde en neto hasta 2016. Los días de VIX alto SIN inversión rinden más (+0,174 % y +0,220 %), así que la curva resta. Cuatro preguntas: (1) ¿otra estrategia? Como nota para VIX alto → SOXL: separar sus operaciones según la curva. (2) ¿Dato o señal? Dato de nervio en marcha: con la curva invertida el peor episodio pierde un 24 % en SPY y un 31 % en QQQ. (3) ¿Poco de verdad? El exceso es de 4-5 pb al día y no se distingue del azar. (4) ¿Cambia con el tiempo? Desde 2017 va mejor (+0,132 % y +0,282 %), con 31 episodios: repetir en 12-2028.",
+   "donde": "research/vix_curva.py",
+   "origen": "investigador",
+   "siguiente": "Cerrada (§195)."
+  },
+  {
+   "id": "vix-curva-vuelta",
+   "fecha": "2026-12-31",
+   "familia": "índices y acciones",
+   "idea": "El otro momento de la misma curva: cuando la inversión se acaba (VIX vuelve a estar por debajo de VIX3M), el pánico se está yendo. ¿Rinde la bolsa más de lo normal en las dos semanas siguientes?",
+   "regla": "Datos: cierres diarios de Yahoo (SPY y QQQ con dividendos, ^VIX, ^VIX3M desde 07-2006). r = VIX / VIX3M al cierre. Coste por entrada y salida 0,05 % (Hyperliquid cuesta unos 0,03 %) y ×2, más funding de 0,025 % por noche. Mitades: hasta 12-2016 y desde 01-2017. Se mide todo con entrada al cierre del día de la señal (como las IBS, que deciden a las 15:58) y se repite entrando al cierre siguiente como esfuerzo. Suceso: primer cierre con r < 1 tras ≥ 2 cierres seguidos con r ≥ 1; largo 10 sesiones; no se abre otro con uno abierto. PASA si SPY y QQQ cumplen todo: (1) ≥ 30 sucesos; (2) media neta > 0 en las dos mitades con costes ×1 y ×2; (3) la media bruta supera a la de todas las ventanas de 10 sesiones de su misma mitad, en las dos mitades, y t ≥ 2,4 de esa diferencia en el total; (4) sigue > 0 sin el 5 % mejor de sucesos; (5) supera al control: 10 sesiones desde días al azar sin señal con VIX parecido (± 2 puntos), en el total; (6) > 0 en neto entrando un día tarde.",
+   "estado": "descartada",
+   "resultado": "§195 (31-12): NO PASA. 58 sucesos. Diez sesiones después: SPY +0,66 % frente a +0,45 % normal (t 0,4) y QQQ +1,03 % frente a +0,65 % (t 0,6). Desde 2017 pierde en neto en los dos (22 sucesos), y comprar con un VIX parecido cualquier otro día rinde más (+0,89 % y +1,20 %). Cuatro preguntas: (1) ¿otra estrategia? No como entrada; la calma que vuelve no avisa. (2) ¿Dato o señal? No se le ve uso. (3) ¿Poco de verdad? Sí: exceso de 0,2-0,4 % por suceso, unos tres al año. (4) ¿Cambia con el tiempo? Ha ido a peor desde 2017.",
+   "donde": "research/vix_curva.py",
+   "origen": "investigador",
+   "siguiente": "Cerrada (§195)."
   }
  ]
 }

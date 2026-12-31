@@ -105,6 +105,14 @@ deriva nocturna y hora mágica, §96).
 
 ### 1. Ahora, Claude (por este orden)
 
+- **`instrumento-retirado` (Claude, urgente; investigador, 31-12):** OKX ha retirado el perpetuo de INIT (última operación nuestra, el 30-12 a las 07:59 UTC; hoy la API dice que no existe). La v13-v21 y la v23
+  tienen ahí un corto de 10 INIT (~2 $). El precio guardado se perdió en el reinicio de las 09:32 y desde entonces `snapshot_equity` no apunta su capital y `_check_kill` (`market_maker_v2.py:637`) sale sin mirar el
+  **freno del −20 %**. Los stops de las demás monedas sí funcionan. Funding extremo, s006 y s014 también tienen compras de INIT: se valoran al último precio y no podrán cerrarse a su hora (31-12 17:02, 01-01 15:01 y 02-01 01:00 UTC).
+  Propuesta: (1) si un contrato ya no está en `public/instruments`, cerrar al último precio conocido, con el motivo «retirado»; (2) guardar en disco el último precio de cada posición; (3) leer `expTime`
+  de `public/instruments` (la hora de retirada, según la documentación de OKX), no abrir en las 24 h anteriores y cerrar antes; (4) avisar si una estrategia activa pasa 1 h sin poder calcular su capital; (5) lo mismo en el
+  módulo real, en Hyperliquid (`isDelisted`) y en Kraken; con tests. Al arreglarlo, apuntar el hueco de capital en `registry.py`: afecta a los días que cuentan en las revisiones del 19 al 29-01.
+- **`auditor-abierto-lp` (Claude, 31-12, investigador):** el auditor dice que la liquidez cubierta tiene −402 $ abiertos y su cuenta está en 98,23 $. En `open_positions` (`edge_lab/audit.py`) lo cerrado se suma como
+  `net_ret · qty · precio`, y en las operaciones de LP `qty` son unidades de liquidez, no monedas. Excluir las estrategias de LP o usar su capital.
 - **Plan de escalado (petición del usuario, 30-12; `docs/escalado.md`):** «contemplar cómo escalaríamos cuando nuestro capital sea mayor, para
   seguir creciendo exponencialmente hasta donde podamos». Pasos: (1) medir la capacidad de cada estrategia y mercado: la v16 en la cola del VPS
   (`capital-v16-1`), luego las demás micro y la v14; (2) interés compuesto hasta la capacidad; (3) por encima, repartir en más monedas, más
@@ -204,6 +212,11 @@ deriva nocturna y hora mágica, §96).
 
 ### 3. Notas para las revisiones con fecha (por fecha; se miran en esa revisión)
 
+- **23-01, v13 y v16 de Hyperliquid tras un alta en Corea (vigilante a169, 31-12):** POPCAT subió de 0,026 a 0,033 con su alta en Upbit (04:28-04:45 UTC). Las dos hicieron varias operaciones ganadoras y se quedaron
+  compradas a 0,02988 después de las 04:56 (−2,80 y −2,45 $ sin cerrar a las 05:32), con la s010 corta en la misma moneda. Medir, con la regla fijada antes y contando lo que se dejaría de ganar, si conviene no abrir largos en las 24 h
+  siguientes a un alta en Upbit o Bithumb (§63, §64). Un solo caso.
+- **17-10-2027, VIX alto → SOXL (investigador, §195, 31-12):** separar las operaciones según la curva del VIX (VIX por encima o por debajo de VIX3M). Solo informativo: con 12 operaciones no decide nada.
+- **Repetir en 12-2028 con la misma regla:** `vix-curva-invertida` (§195).
 - **Calibrar el simulador con la v13 real (`mm-sim-calibrar`, §132), ~06-01, Claude:** bajar el historial de OKX del 24-12 al 05-01 y
   comparar día a día con la v13 en papel. El 24-25-12 el simulador dio +3,72 $ y la real −7,99 $.
 - **¿Llegarán con datos las v14-v21 a sus revisiones del 26 al 28-01? (investigador, 28-12):** (corregido el 28-12: sí operan, 20 cerradas cada una) contar sus operaciones el 07-01; si son pocas,

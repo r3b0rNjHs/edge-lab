@@ -6184,3 +6184,31 @@ falsa; podría servir como suceso para la dirección del día. (3) ¿poco de ver
 lo que lo mata es la selección, no el coste.
 
 **Veredicto: DESCARTADA.** Las ideas dentro del día en índices (§191-194) quedan cerradas, salvo la revisión anual de la gamma en el S&P 500.
+
+## 195. La curva del miedo: ¿avisa el VIX cuando cotiza por encima del VIX a tres meses? (vix-curva-invertida y vix-curva-vuelta, 31-12-2026) — `research/vix_curva.py`
+
+El VIX mide lo que cuesta protegerse un mes; el VIX3M, tres. Lo normal es que el de tres sea más caro. Cuando se invierte (VIX ≥ VIX3M), alguien paga por protegerse ya.
+Reglas fijadas en su commit (31ee090) antes de bajar los datos. Yahoo, 17-07-2006 a 30-12-2026, 5.147 cierres; la curva está invertida el 11 % de los días.
+- **A, invertida:** largo cada sesión que sigue a un cierre con la curva invertida. 565 días en 67 episodios.
+- **B, la vuelta:** largo 10 sesiones desde el primer cierre normal tras dos o más invertidos. 58 sucesos.
+
+Coste 0,05 % ida y vuelta y funding de 0,025 % por noche. El control de A son los días sin inversión con el VIX igual de alto (≥ 28, 285 días); el de B, comprar otro día con un VIX parecido.
+
+| | Bruto | Neto ×1 (×2) | Lo normal | Exceso, t | Control | Neto ≤ 2016 / ≥ 2017 | Veredicto |
+|---|---|---|---|---|---|---|---|
+| A · SPY (por día) | +0,089 % | +0,050 % (+0,036 %) | +0,044 % | 0,7 | **+0,174 %** | +0,028 / +0,091 % | **NO PASA** |
+| A · QQQ (por día) | +0,118 % | +0,079 % (+0,065 %) | +0,064 % | 0,7 | **+0,220 %** | −0,008 / +0,241 % | **NO PASA** |
+| B · SPY (10 sesiones) | +0,66 % | +0,36 % (+0,31 %) | +0,45 % | 0,4 | **+0,89 %** | +0,66 / −0,13 % | **NO PASA** |
+| B · QQQ (10 sesiones) | +1,03 % | +0,73 % (+0,68 %) | +0,65 % | 0,6 | **+1,20 %** | +1,42 / −0,41 % | **NO PASA** |
+
+Entrando un día tarde, el exceso de A sube a t 1,2 y 1,0, y el de B baja a 0,2 y 0,4. El peor episodio de A pierde un 24 % en SPY y un 31 % en QQQ.
+
+**Lo que dice.** Con el mismo miedo, la bolsa rinde más cuando la curva está tranquila que cuando está invertida: invertida quiere decir que la caída sigue en marcha. Tampoco esos días de VIX alto
+y curva tranquila se distinguen del azar frente al resto (t 1,3 en SPY y 1,7 en QQQ, 19 episodios), y es una comparación que era el control, no la idea.
+
+**Antes de contar el resultado.** (1) Empata con estar comprado cualquier día y queda por debajo del control. No va a papel: el «empate» es con tener el índice, no con una estrategia nuestra. (2) Tiene
+sentido: el miedo caro ya se vio que no avisa (§166). (3) 67 y 58 casos; pocos para una diferencia tan pequeña. (4) Escéptico: «desde 2017 A gana bastante más». Cierto (+0,132 % y +0,282 % al día en bruto),
+pero son 31 episodios, con rebotes muy fuertes tras caídas bruscas, y el control gana todavía más. (5) Qué haría falta: más episodios; hay tres o cuatro al año.
+
+**Límites.** El VIX cierra 15 minutos después que la bolsa, así que el dato del cierre no se tendría del todo a las 15:58: favorece a la idea. El funding es una cifra fija, y en los pánicos podría ser menor.
+Cuatro preguntas: en `ideas.json`.
