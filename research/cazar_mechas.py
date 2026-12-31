@@ -83,6 +83,60 @@ def show(tag, tr):
     return s
 
 
+def trades_stop(rows, k, M, stop):
+    """Como trades(), con stop: si un minuto (también el de la entrada, por prudencia) toca entrada × (1 − stop), sale a
+    min(stop, cierre de ese minuto) − 0,02 %. Devuelve (hora de entrada, hora de salida, neto)."""
+    rows = sorted(set(rows)); t = np.array([r[0] for r in rows]); lo = np.array([r[1] for r in rows]); cl = np.array([r[2] for r in rows])
+    out, i = [], 1
+    while i < len(rows) - M:
+        lim = cl[i - 1] * (1 - k)
+        if lo[i] < lim and t[i] - t[i - 1] == 60 and t[i + M] - t[i] == 60 * M:
+            j_out, px = i + M, cl[i + M]
+            if stop:
+                sp = lim * (1 - stop)
+                for j in range(i, i + M + 1):
+                    if lo[j] <= sp:
+                        j_out, px = j, min(sp, cl[j]) * (1 - 0.0002); break
+            r = px / lim - 1 - COST if j_out == i + M else px / lim - 1 - 0.0007
+            out.append((int(t[i]), int(t[j_out]), r)); i = j_out + 1
+        else:
+            i += 1
+    return out
+
+
+def stop_study(folder: Path, okx: bool, k=0.03, M=60, f=0.10):
+    """Idea cazar-mechas-stop (regla del 31-12): la cuenta con stop por compra y con freno de mercado, por mitades."""
+    from datetime import datetime, timezone
+    by = read_okx(folder) if okx else {s: [r[:3] for r in v] for s, v in read_binance(folder).items()}
+    base = {}
+    variants = [("base", 0, 0)] + [(f"stop {x:.0%}", x, 0) for x in (0.03, 0.05, 0.08, 0.12)] + [(f"freno {n}", 0, n) for n in (5, 10)]
+    cache = {}
+    for name, stop, brake in variants:
+        if stop not in cache:
+            cache[stop] = sorted((a, b, r, sym) for sym, rows in by.items() for a, b, r in trades_stop(rows, k, M, stop))
+        tr = cache[stop]
+        mid = np.median([x[0] for x in cache[0]])
+        res = []
+        for part in (tr, [x for x in tr if x[0] < mid], [x for x in tr if x[0] >= mid]):
+            eq, peak, dd, opn, recent, day = 1.0, 1.0, 0.0, [], [], collections.defaultdict(float)
+            for a, b, r, sym in part:
+                opn = [o for o in opn if o > a]; recent = [x for x in recent if x > a - 3600]
+                if brake and len(recent) >= brake:
+                    continue
+                w = min(f, max(0.0, 1.0 - f * len(opn)))
+                if w <= 0:
+                    continue
+                opn.append(b); recent.append(a)
+                day[a // 86400] += w * r; eq *= 1 + w * r; peak = max(peak, eq); dd = min(dd, eq / peak - 1)
+            res.append((eq, dd, min(day.values()) if day else 0.0))
+        base.setdefault("b", res)
+        b = base["b"]
+        ok = all(res[h][1] > b[h][1] and res[h][2] > b[h][2] for h in (1, 2)) and res[0][0] - 1 >= 0.8 * (b[0][0] - 1)
+        print(f"  {name:10}: × {res[0][0]:.2f} · caída {res[0][1]:+.1%} · peor día {res[0][2]:+.1%} || 1.ª mitad × {res[1][0]:.2f} "
+              f"caída {res[1][1]:+.1%} peor día {res[1][2]:+.1%} | 2.ª × {res[2][0]:.2f} caída {res[2][1]:+.1%} peor día {res[2][2]:+.1%}"
+              + ("" if name == "base" else f" → {'cumple' if ok else 'no cumple'}"))
+
+
 def confirm(folder: Path, k=0.03, M=60, okx=False):
     """La elegida en §205, sin tocarla, en datos no mirados (2023-01 → 2026-06; con okx=True, el historial de OKX 2023-2026)."""
     import datetime as dt
@@ -133,6 +187,8 @@ if __name__ == "__main__":
     if sys.argv[1] == "cuenta":
         from datetime import datetime, timezone
         account(Path(sys.argv[2])); sys.exit()
+    if sys.argv[1] in ("stop", "stop_okx"):
+        stop_study(Path(sys.argv[2]), okx=sys.argv[1] == "stop_okx"); sys.exit()
     if sys.argv[1] in ("confirmar", "confirmar_okx"):
         confirm(Path(sys.argv[2]), okx=sys.argv[1] == "confirmar_okx"); sys.exit()
     mode, folder = sys.argv[1], Path(sys.argv[2])

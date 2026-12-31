@@ -6638,3 +6638,30 @@ Binance: todas positivas.
 **Lectura.** Se repite en el otro exchange casi igual que en Binance (§206: +1,06 %, t 3,85): no es una rareza de un sitio. 2025 vuelve a ser el
 año flojo en los dos (el peor llenado, −30 %, es del mismo desplome). 2026 S2 ya se había usado para elegir la regla (§205): lo limpio de esta
 prueba es 2023-01 → 2026-06. Siguiente: el papel en los tres sitios (desde el 31-12) y medir un stop para el peor caso.
+
+
+## 208. Cazar mechas: ¿stop o freno para el peor caso? (`cazar-mechas-stop`, petición del usuario; 31-12-2026) — `research/cazar_mechas.py stop | stop_okx`
+
+Regla fijada antes (ideas.json). Cuenta con el 10 % por compra y nocional ≤ 1×. Capital final (×), caída máxima y peor día:
+
+| Variante | Binance 2023-01 → 2026-06 | OKX 2023-01 → 2026-12 | ¿Cumple? |
+|---|---|---|---|
+| **Base (sin stop)** | **× 2,64 · −15,5 % · −12,9 %** | **× 2,40 · −16,9 % · −9,1 %** | — |
+| Stop 3 % | × 0,53 · −80,3 % · −44,7 % | × 0,36 · −81,7 % · −67,1 % | no |
+| Stop 5 % | × 0,87 · −73,8 % · −38,6 % | × 0,59 · −74,4 % · −67,4 % | no |
+| Stop 8 % | × 1,10 · −68,0 % · −44,9 % | × 0,88 · −70,5 % · −47,0 % | no |
+| Stop 12 % | × 1,74 · −70,5 % · −25,4 % | × 1,21 · −70,4 % · −42,4 % | no |
+| Freno 5 (no abrir si ya hay 5 compras en la última hora) | × 1,89 · −8,7 % · −8,2 % | × 1,87 · −10,5 % · −6,4 % | no (gana un 38-46 % menos; la regla permitía 20 %) |
+| Freno 10 | igual que la base | igual que la base | no (sin efecto: con el 10 % por compra nunca hay más de 10 abiertas) |
+
+**Lo que dice.** (1) **Un stop destroza la estrategia**, en los dos sitios y con cualquier distancia: la mecha ES la operación; el stop vende
+justo en el fondo de la cascada (la del 10-10-2025 llevó a varias monedas grandes a −40/−80 % durante minutos) y se pierde el rebote. Con
+stop, la 2.ª mitad cae un −70/−80 %. (2) **El freno de 5 compras por hora sí reduce el riesgo a la mitad** (caída −15,5 → −8,7 %, peor día
+−12,9 → −8,2 % en Binance; igual en OKX y en las dos mitades), pero a costa de un 40 % de la ganancia; en riesgo y ganancia se parece a
+bajar el tamaño de cada compra (5 % por compra: +24 %/año, caída −11 %, §206). No es gratis: es elegir menos riesgo a cambio de menos ganancia.
+
+**Antes de contar el resultado.** (1) Ninguna variante pasa la regla. El stop **pierde**; el freno **empata** (cambia riesgo por ganancia).
+(2) Sentido común: sí; comprar pánico con stop es comprar y vender el mismo pánico. (3) El peor caso descansa en pocos días de desplome (el
+10-10-2025 sobre todo): pocos casos. (4) Escéptico: «sin stop, el día que no rebote pierdes lo que haya dentro»; la respuesta es el tamaño:
+con el 10 % por compra y ≤ 1× entre todas, el peor día medido fue −9/−13 %. (5) **El peor caso se controla con el tamaño, no con un stop.**
+Para dinero real: empezar con menos del 10 % por compra (5 %) o con el freno 5, a elegir por el usuario.
