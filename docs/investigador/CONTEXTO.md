@@ -158,3 +158,4 @@ hallazgos se repiten, así que reutiliza la nota y actualízala.
 
 - **31-12-2026, cazar mechas en 2020-2022 (§209):** la base (10 % a −3 %) gana +51/+193/+22 % en años nunca mirados (LUNA y FTX incluidos), caída −13 %. Cuanto más honda la mecha, más gana y más veces (−8 %: 80 % de aciertos, +7,6 %). La escalera gana más pero cae más (−23 %): empate.
 - **31-12-2026:** el usuario pone en papel la escalera de mechas (`cazar_mechas_xp_escalera`). Cree que el mercado de 2025-26 (con IA) no es el de 2020-22: la referencia de cazar mechas es lo reciente (+4 a +26 % al año), no 2021.
+- **31-12-2026, cazar mechas en X-Perps (§211, `docs/mechas_real.md`):** en X-Perps hay menos mechas que en OKX global y ganan la mitad (+0,51 % por compra, 46 casos). Capital mínimo para operarla en real: ~100 $. El módulo real no existe todavía.

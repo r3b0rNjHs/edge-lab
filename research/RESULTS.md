@@ -6769,3 +6769,25 @@ cuidado, no para creerse ×5. (5) Siguiente: la escalera en papel como variante 
 +1,54 %). Cuenta: base 2025 +4 %, 2026 +26 %, caída −15,5 %, peor día −12,9 %; escalera 2025 +4 %, 2026 +28 %, caída −14,4 %, peor día −8,6 %.
 En lo reciente la escalera no cae más que la base (ojo: 2026 S2 se usó para elegir la regla, §205). Lo de 2020-21 (+193 %) no es la referencia:
 lo es lo reciente, +4 a +26 % al año.
+
+
+## 211. Cazar mechas: ¿pasan las mismas mechas en las X-Perps? Comprobación de riesgo para el dinero real (31-12-2026) — `research/mechas_riesgo.py`
+
+Petición del usuario: «Prepara la comprobación de riesgo para el dinero real» (lista completa en `docs/mechas_real.md`). Sin historial
+descargable de X-Perps, se tomaron los minutos en que OKX global cayó ≥ 2 % (11 monedas, desde que cada X-Perp cotiza: abril-agosto → diciembre 2026)
+y se pidieron a X-Perps las velas de esa hora. Misma regla (k 3 %, M 60, costes 0,09 %) en las dos series:
+
+| | Compras | Media | Mediana | Ganan | Peor | Suma × 10 % |
+|---|---|---|---|---|---|---|
+| OKX global | 59 | +1,03 % | +1,19 % | 76 % | −7,7 % | +6,1 % |
+| **X-Perps** | **46** | **+0,51 %** | +0,96 % | 72 % | −8,2 % | **+2,3 %** |
+
+44 compras en los dos sitios, 15 solo en OKX global, 2 solo en X-Perps. Por monedas, X-Perps gana menos en 7 de 10 (DOT −0,19 %, ARB −0,77 %;
+libro de DOT hasta −1 %: 3.400 $). Órdenes mínimas en X-Perps: BTC 4,9 $, LINK 7,4 $, AVAX 5,5 $, NEAR 2,5 $ (las demás < 1,6 $).
+
+**Antes de contar el resultado.** (1) X-Perps **pierde** frente a OKX global: menos mechas y la mitad de ganancia; sigue positiva. (2) Sentido
+común: sí; X-Perps es pequeño y lo mueven bots que copian el precio de fuera, así que sus caídas son más suaves. (3) **46 casos: poco**; la
+diferencia de medias (0,5 puntos) está dentro del ruido de estos tamaños, pero el número de mechas (46 frente a 59) no. (4) Escéptico: «solo se
+buscaron mechas de X-Perps donde OKX cayó ≥ 2 %: se pierden las que fueran solo de X-Perps» — cierto; por las 2 encontradas, pocas. (5) Para que
+funcionara en real: más monedas o un sitio con mechas más hondas (Hyperliquid, en papel), o más capital. **El dinero real en X-Perps sirve sobre
+todo para comprobar la mecánica, no para ganar.** Capital mínimo para las 11 monedas: ~100 $ (10 % por compra).

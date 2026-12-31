@@ -1,0 +1,37 @@
+# Cazar mechas con dinero real: comprobación de riesgo (31-12-2026)
+
+Petición del usuario: «Prepara la comprobación de riesgo para el dinero real». Esta es la lista que tiene que estar en verde antes de
+la primera orden real de cazar mechas. **Nada de esto pone dinero:** el dinero real necesita un sí explícito del usuario, la estrategia
+aprobada por el director y el freno `sin_dinero_real.py` en su sitio.
+
+## 1. Lo comprobado con datos (RESULTS §211)
+
+| # | Pregunta | Resultado | Estado |
+|---|---|---|---|
+| 1 | ¿Se puede comprar con poco capital? | Orden mínima en X-Perps: **BTC 4,9 $, LINK 7,4 $, AVAX 5,5 $, NEAR 2,5 $, ETH 1,6 $**; el resto < 1 $. Con un 10 % por compra hacen falta **≥ 75 $** para poder comprar LINK; con la escalera (5 % el primer tramo), **≥ 150 $**. Con 20-50 € no se podría comprar BTC, LINK ni AVAX. | ⚠️ capital mínimo ~100 $ |
+| 2 | ¿Las mechas de OKX global pasan también en X-Perps? | Abril-diciembre 2026, 11 monedas: OKX global 59 compras (+1,03 % de media, ganan el 76 %); **X-Perps 46 (+0,51 %, ganan el 72 %)**. 44 de las 59 también se dan en X-Perps; 15 solo en OKX; 2 solo en X-Perps. Las mechas de X-Perps son **menos hondas** (el libro lo rellenan bots que copian el precio de fuera). | ⚠️ media ganancia |
+| 3 | ¿Cuánto daría en X-Perps? | Con el 10 % por compra, esas 46 compras suman **+2,3 % en 8 meses** (unos +3-4 % al año); OKX global, +6,1 % con las mismas monedas. Pocos casos (46): mucho ruido. | ⚠️ poco |
+| 4 | ¿Hay liquidez para salir? | Libro hasta un 1 % por debajo: de 4,9 M$ (BTC) a **3.400 $ (DOT)** y 44.000 $ (ARB). Para compras de 10 $ sobra en todas; DOT y ARB salen negativas en X-Perps (−0,19 % y −0,77 %, 6 compras cada una). | ✅ con tamaños pequeños |
+| 5 | Peor caso por compra | Peor compra en 6,5 años: −30 %. Con 1× y margen aislado, la liquidación está casi en −100 %: no se liquida. | ✅ |
+| 6 | Peor caso de la cuenta | Medido: peor día −9/−13 %, caída máxima −13/−17 %. Teórico: 10 compras abiertas a la vez que caen otro 30 % → **−30 % del capital**. | ✅ asumible si se decide |
+| 7 | Peor caso de verdad | Que OKX Europe quiebre o la hackeen: se pierde lo que haya en la cuenta. **Depositar solo lo que se acepta perder.** | ℹ️ decisión del usuario |
+
+## 2. Lo que falta construir (no existe todavía)
+
+- **El módulo de órdenes reales de cazar mechas** (`cazar_mechas_xp_real`): la misma clase que el papel, como `mm_real.py` con las micro. Reutiliza el puente de X-Perps
+  (WebSocket privado, cancel-all-after por etiqueta, cuadre de posiciones, mantenimiento, `data/PARAR`). Lo propio de esta estrategia:
+  1. una compra post_only por moneda a −3 % del cierre del minuto anterior, movida (amend) al cerrar cada minuto: 11 movimientos por minuto, muy por debajo del límite de OKX;
+  2. si post_only la rechaza (el precio ya está por debajo al moverla), no se compra: igual que la regla, que exige que el mínimo del minuto *atraviese* el límite;
+  3. llenados a medias: se vende a los 60 min lo que se haya llenado;
+  4. venta a mercado reduceOnly a los 60 min; si no se llena en 15 s, se reintenta;
+  5. 1× y margen aislado en cada moneda antes de su primera orden; saldo en USDC.
+- **Ensayo en la cuenta de prueba** (como §184): poner, mover cada minuto, llenado, venta a los 60 min, corte de conexión.
+- **Comparar la de prueba con la de papel** unos días.
+
+## 3. Lo que decide el usuario
+
+1. **Capital:** mínimo ~100 $ (USDC) para que entren las 11 monedas con un 10 % por compra (~150 $ para la escalera).
+2. **Tamaño:** 10 % por compra, 5 %, con freno o escalera (las cuatro en papel; revisión 31-03-2027).
+3. **¿X-Perps o esperar?** Lo honesto: en X-Perps la ventaja es la mitad que en OKX global (punto 2) y con 100 $ daría unos pocos dólares al año. El dinero real ahí sirve
+   sobre todo para **comprobar la mecánica en una cascada de verdad**, no para ganar. Alternativa: Hyperliquid (las 20 monedas; está en papel): falta saber si sus mechas
+   se parecen más a las de OKX global y si es legal y sensato usarla desde España.
