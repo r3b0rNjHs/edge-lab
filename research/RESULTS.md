@@ -6491,3 +6491,42 @@ no es una mejora general, en QQQ, SMH e Intel apenas cambia y en BABA empeora en
 4. *¿Escéptico?* «Con la mitad de operaciones, lo que mejora es sobre todo el coste.» Cierto: con 20 pb sale mejor que con 10.
 5. *¿Qué haría falta?* Saber el coste real de cada una en Hyperliquid: si está más cerca de 20 pb que de 10, el filtro vale la pena.
    Los empates van a papel (decisión del usuario, 27-12), pero este cambia la fiabilidad (menos caída): decide el usuario.
+
+
+## 201. ¿Y si apalancamos las 7 de acciones? (idea `acciones-apalancamiento`, petición del usuario; 31-12-2026) — `research/apalancamiento_acciones.py`
+
+**Pregunta del usuario.** Si a 1× funcionan con porcentajes pequeños, ¿no funcionarían igual con apalancamiento? Con las micro ya se probó (§176:
+no, porque las ganancias no crecen con el tamaño y las pérdidas sí). Aquí, con las 7 de acciones, donde una orden de más tamaño se llena igual.
+Regla fijada antes (ideas.json). Cartera 1/7 fijo, Yahoo diario 2011-2026, margen aislado por estrategia, liquidación si el mínimo del día cae
+1/L − 0,5 % desde el cierre anterior (se pierde 1/7 del capital).
+
+| Filtro de nervios | L | al año | caída máx. | peor año | mitades 2011-18 / 2019-26 | liquidaciones | regla |
+|---|---|---|---|---|---|---|---|
+| no | 1 | +11,0 % | −19,0 % | −11,8 % | +1,8 / +21,0 % | 0 | vale |
+| no | 1,5 | +16,3 % | −27,6 % | −17,5 % | +2,3 / +32,1 % | 0 | vale |
+| no | 2 | +21,4 % | −35,5 % | −23,0 % | +2,7 / +43,5 % | 0 | no |
+| no | 3 | +29,8 % | −49,4 % | −33,3 % | +2,7 / +63,9 % | 1 (SOXL) | no |
+| **sí** | 1 | +10,8 % | −14,2 % | −4,3 % | +3,2 / +19,0 % | 0 | vale |
+| **sí** | **1,5** | **+16,2 %** | **−20,7 %** | **−6,6 %** | +4,6 / +29,1 % | 0 | **vale** |
+| **sí** | 2 | +21,5 % | −26,9 % | −9,0 % | +5,9 / +39,4 % | 0 | vale |
+| sí | 3 | +30,6 % | −38,2 % | −14,0 % | +8,0 / +58,0 % | 1 (SOXL) | no |
+| sí | 4-5 | +40 / +50 % | −48 / −57 % | −19 / −25 % | | 3-6 | no |
+
+(10 pb ida y vuelta, funding 10 %/año.) **Costes:** el funding real del perpetuo del Nasdaq en Hyperliquid fue de −0,6 % al año en diciembre
+(a nuestro favor); con 0 % de funding, 2× da +23,7 % y −24,4 %. Con 20 pb, 1,5× da +13,1 % y −24,7 %, y 2× +17,2 % y −32,3 %. Con 30 pb,
+1,5× da +10,1 % y −32,8 %, y **2× ya no vale** (−41,8 %). Kelly teórico (sin colas): 9,3×; media Kelly 4,7×. Con las colas de SOXL, a partir
+de 3× aparecen liquidaciones.
+
+**Lo que dice.** Aquí el apalancamiento sí escala, al contrario que en las micro: el Sharpe no cambia (≈ 1,0 con el filtro) y las ganancias
+y las pérdidas crecen juntas. **No crea ventaja: la multiplica, y multiplica las caídas igual.** 1,5× con el filtro pasa la regla con todos
+los costes probados; 2× la pasa con costes bajos (≤ 20 pb).
+
+**Antes de contar el resultado.** (1) Pasa con 1,5× (y 2× con costes bajos), pero solo frente a la propia regla: no hay «ventaja nueva».
+(2) Sentido común: sí; si una estrategia gana poco y seguro, pedir prestado barato para hacer más tamaño es lo de siempre, mientras el
+préstamo cueste menos de lo que gana. (3) 15 años, miles de operaciones, pero **la primera mitad gana poco** (+3 a +6 % al año con 1-2×) y
+2024-26 tira mucho (2026: +67 % a 1×). (4) Escéptico: «las 7 se eligieron mirando el pasado (§199) y en papel llevan 1-3 operaciones cada
+una; apalancar algo que aún no se ha visto en vivo es apalancar la incertidumbre». (5) Siguiente: nada en papel (el papel apalancado es la
+misma cuenta multiplicada). Se decide al pasar a real: **empezar a 1× y subir a 1,5× solo si el papel confirma el coste por operación.**
+
+**Cuentas de sueldo** (1.500 €/mes = 18.000 €/año, retirando solo al llegar): con 100 € y nada más, ni con 2× se llega en menos de 35 años.
+Aportando 200 €/mes: 21 años a 1×, 15 a 1,5×, 11 a 2×. Aportando 500 €/mes: 14, 10 y 8 años. **El cuello de botella es el capital, no el %.**

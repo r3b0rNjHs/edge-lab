@@ -95,6 +95,7 @@ deriva nocturna y hora mágica, §96).
 [`docs/roadmap_archivo.md`](docs/roadmap_archivo.md) (texto completo, apartado del 29-12). Lo que queda, por grupos y en orden.
 
 ### 0. Decide el usuario
+- **Apalancar las 7 de acciones (§201):** 1,5× con filtro de nervios pasa la regla con todos los costes (+16 %/año, caída −21 %); 2× solo con costes bajos. Decide el usuario al pasar a real; propuesta: empezar a 1× y subir a 1,5× si el papel confirma los costes. Cuentas de sueldo: el cuello de botella es el capital (con 200 €/mes, 15 años a 1,5×).
 
 - ~~**¿Filtro de seguro por resultados en Intel y Tesla? (§189, 30-12):** no entrar si la empresa presenta resultados antes de la venta prevista.
   No hay pruebas de que gane (4 y 8 casos), pero quita la cola: la peor operación de Intel (−26 %) fue con resultados, y saltarse esas

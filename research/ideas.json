@@ -3100,14 +3100,14 @@
   {
    "id": "acciones-apalancamiento",
    "familia": "acciones-diario",
-   "estado": "probando",
+   "estado": "probada",
    "fecha": "2026-12-31",
    "origen": "usuario, 31-12: «darle una vuelta de tuerca con el apalancamiento»",
    "idea": "Apalancar la cartera de las 7 de acciones (1/7 fijo por estrategia) en los perpetuos de Hyperliquid: cada una abre 1/7 × L del capital.",
    "donde": "research/apalancamiento_acciones.py, Yahoo diario 2011-2026",
    "regla": "Fijada el 31-12 antes de probar. L = 1, 1,5, 2, 3, 4 y 5, sobre la cartera 1/7 fijo con y sin filtro de nervios. Costes: 10 pb ida y vuelta sobre el nocional, funding del 10 % al año sobre el nocional mientras está dentro; liquidación por posición (margen aislado) si el mínimo del día cae por debajo de la entrada en 1/L − 0,5 %: se pierde su margen entero. Una L «vale» si: peor caída ≥ −35 %, peor año ≥ −25 %, las dos mitades (2011-18 y 2019-26) en positivo y ninguna liquidación en SOXL que se coma > 1/7 del capital. Se informa además de la L de Kelly (la que maximiza el crecimiento) y de media Kelly.",
-   "resultado": null,
-   "siguiente": "Probarla hoy (Claude)."
+   "resultado": "31-12 (RESULTS §201): PASA la regla 1,5× con filtro de nervios con todos los costes (10-30 pb): +16,2 %/año, caída −20,7 %, peor año −6,6 % (10 pb); 2× solo con costes ≤ 20 pb (+21,5 %, −26,9 %). 3× o más: liquidaciones en SOXL y caídas ≥ −38 %. El Sharpe no cambia: no crea ventaja, la multiplica.",
+   "siguiente": "Decide el usuario al pasar a real: empezar a 1× y subir a 1,5× si el papel confirma el coste por operación."
   }
  ]
 }
