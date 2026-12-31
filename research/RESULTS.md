@@ -6712,10 +6712,9 @@ optimista en pleno pánico y en monedas medianas; con +0,47 %, un 0,3 % más de 
 **Lo que cambia.** Nada en marcha. Para el tamaño del dinero real (la decisión de §208): el −16 % de caída sale de una lista elegida sabiendo cuáles
 sobrevivieron; sin saberlo fue el −43 % con las 20 más negociadas y el −26 % con las maduras de los puestos 21-60. El papel sí es una prueba limpia, porque su lista ya está fijada.
 
-**Dos detalles de §206-208 (segundo par de ojos).** (a) `account` y `stop_study` ordenan las compras del mismo minuto de peor a mejor resultado: cuando no caben todas,
-entran las peores. Sale una cuenta algo pesimista; ordenando por nombre, la lista fija pasa de × 2,90 a × 3,66 con la misma caída (−16 %). (b) En §208, tras saltar
-el stop se vuelve a comprar en el minuto siguiente, en plena cascada: lo que se mide es «stop y volver a entrar», no solo el stop. Que el stop empeora es
-creíble, pero el tamaño del destrozo (−70/−80 %) mezcla las dos cosas. Y OKX (§207) no es una confirmación independiente: son las mismas monedas en los mismos días.
+**Detalles de §206-208 (segundo par de ojos).** (a) `account` y `stop_study` ordenan las compras del mismo minuto de peor a mejor resultado: cuando no caben todas,
+entran las peores. Sale una cuenta algo pesimista; ordenando por nombre, la lista fija pasa de × 2,90 a × 3,66 con la misma caída (−16 %). (b) En §208 el stop vuelve
+a comprar en plena cascada; el diagnóstico añadido allí ya comprueba que sin volver a entrar sale aún peor, así que el veredicto se sostiene. (c) Y OKX (§207) no es una confirmación independiente: son las mismas monedas en los mismos días.
 
 
 ## 210. ¿Siguen ganando las mejores carteras de Hyperliquid? Primera puerta (`hl-mejores-carteras`, investigador, 31-12-2026, tarde) — `research/hl_carteras.py`
