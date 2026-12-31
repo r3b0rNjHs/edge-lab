@@ -47,6 +47,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 15-03-2027 | 🇰🇷 Corto 24 h tras un alta en Corea: repetir §64 con las altas grabadas hacia delante (≥ 30 casos; regla sin tocar) y mirar s010 | `python research/bithumb_altas.py` (RESULTS §64) |
 | 15-03-2027 | 🌐 Radar de Hyperliquid: repetir el funding con más meses | `RESULTS §18` |
 | 16-03-2027 | 🔬 Investigador diario: ¿alguna versión propuesta por él gana en papel a la versión de la que salió? Si no, revisar el diseño | `docs/investigador/diario/ · python -m edge_lab ideas · comparar` |
+| 31-03-2027 | 🕯️ Cazar mechas en papel: OKX, X-Perps y Hyperliquid (~100 llenados; §206; ¿el papel da lo de la prueba y se llena igual en los tres sitios?) | `python -m edge_lab analizar cazar_mechas / cazar_mechas_xp / cazar_mechas_hl` |
 | 15-04-2027 | 📊 IBS EE. UU., IBS Nasdaq-100 y Corea en Hyperliquid (30 operaciones; antes si llegan) | `python -m edge_lab analizar ibs / ibs_hl / ibs_hl_ewy` |
 | 15-04-2027 | 🇪🇺 IBS Nasdaq-100 en OKX Europe frente a Hyperliquid (30 operaciones; ideas.json, ibs-xperps) | `python -m edge_lab analizar ibs_xp_qqq / ibs_hl` |
 | 15-04-2027 | 🇪🇺 IBS Nasdaq-100 y Corea en Kraken frente a Hyperliquid (30 operaciones; ideas.json, ibs-kraken) | `python -m edge_lab analizar ibs_kr_qqq / ibs_kr_ewy` |
@@ -108,7 +109,7 @@ deriva nocturna y hora mágica, §96).
 
 ### 1. Ahora, Claude (por este orden)
 - **Otras maneras de operar (31-12, petición del usuario: «amplía horizontes, corto plazo, mucho %»):**
-  (a) *Cazar mechas* (§205-206): **CONFIRMADA en 2023-2026** (+1,06 % por llenado, t 3,85; cuenta +32 %/año con caída −16 %, y escala). Siguiente: repetirla con datos de Hyperliquid/OKX y a papel (decide el usuario).
+  (a) *Cazar mechas* (§205-206): **CONFIRMADA en 2023-2026** (+1,06 % por llenado, t 3,85; cuenta +32 %/año con caída −16 %, y escala). **En papel desde el 31-12** (OKX, X-Perps, Hyperliquid; revisión 31-03-2027). Pendiente: el resultado con el historial de OKX 2023-2026.
   (b) *Días de frenesí* (§204): indicio en oct-dic; repetir con dic-ene del historial.
   (c) *Seguir a las mejores carteras de Hyperliquid* (todo es público): ¿las cuentas que ganaban fuera de muestra siguen ganando, y se llega a tiempo copiándolas? Distinto de los fondos (§118, descartado).
   (d) *Primeras horas de un perpetuo nuevo*: spreads enormes y mucha gente; las micro con poco capital ahí (la capacidad no importa con 100 €).

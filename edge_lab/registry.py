@@ -87,6 +87,9 @@ CREATED: dict[str, tuple[str, str]] = {
     "ibs_hl_soxl_vol": ("2026-12-31 18:00", "gemela de ibs_hl_soxl con el filtro de nervios: solo compra si la volatilidad de 20 días supera su mediana del año (RESULTS §200; decisión del usuario 31-12)"),
     "ibs_hl_baba_vol": ("2026-12-31 18:00", "gemela de ibs_hl_baba con el filtro de nervios: solo compra si la volatilidad de 20 días supera su mediana del año (RESULTS §200; decisión del usuario 31-12)"),
     "rev_hl_tsla_vol": ("2026-12-31 18:00", "gemela de rev_hl_tsla con el filtro de nervios: solo compra si la volatilidad de 20 días supera su mediana del año (RESULTS §200; decisión del usuario 31-12)"),
+    "cazar_mechas": ("2026-12-31 20:00", "cazar mechas: compra a −3 % del minuto anterior en monedas grandes, venta a 60 min (RESULTS §205-206; decisión del usuario 31-12)"),
+    "cazar_mechas_xp": ("2026-12-31 20:00", "cazar mechas: compra a −3 % del minuto anterior en monedas grandes, venta a 60 min (RESULTS §205-206; decisión del usuario 31-12)"),
+    "cazar_mechas_hl": ("2026-12-31 20:00", "cazar mechas: compra a −3 % del minuto anterior en monedas grandes, venta a 60 min (RESULTS §205-206; decisión del usuario 31-12)"),
 }
 
 _MM_RUNNING = ("market_maker_v2", "market_maker_v3", "market_maker_v4", "market_maker_v5", "market_maker_v6",

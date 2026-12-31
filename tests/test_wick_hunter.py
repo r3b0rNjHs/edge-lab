@@ -1,0 +1,34 @@
+from edge_lab.ledger import Ledger
+from edge_lab.strategies import wick_hunter as W
+
+
+def test_buys_only_when_low_goes_below_limit_and_sells_after_60_min(tmp_path):
+    led = Ledger(tmp_path / "l.sqlite")
+    s = W.WickHunter(led, None, 100.0, coins=["BTC"])
+    t0 = 1_800_000_000 - 1_800_000_000 % 60
+    assert s.process("BTC", t0, 99.0, 100.0, t0 + 63) is None  # primer minuto: no hay cierre anterior
+    assert s.process("BTC", t0 + 60, 97.0, 98.0, t0 + 123) is None  # toca −3 % exacto: no se llena
+    assert s.process("BTC", t0 + 120, 95.0, 96.0, t0 + 183) == "buy"  # 98 × 0,97 = 95,06 > 95
+    op = s.st["open"]["BTC"]
+    assert abs(op["px"] - 95.06) < 1e-9 and abs(op["qty"] * op["px"] - 10.0) < 1e-6  # 10 % del capital
+    for m in range(1, 60):
+        assert s.process("BTC", t0 + 120 + 60 * m, 96.0, 97.0, t0 + 183 + 60 * m) is None
+    assert s.process("BTC", t0 + 120 + 3600, 99.0, 100.0, t0 + 3783) == "sell"
+    trip = led.round_trips("cazar_mechas")[0]
+    assert abs(trip["net_ret"] - (100 * (1 - W.SLIP) / 95.06 - 1 - s.MAKER - s.TAKER)) < 1e-12
+    assert "BTC" not in s.st["open"] and s.account.positions == {}
+
+
+def test_notional_never_above_capital_and_gap_blocks_entry(tmp_path):
+    led = Ledger(tmp_path / "l.sqlite")
+    coins = [f"C{i}" for i in range(12)]
+    s = W.WickHunter(led, None, 100.0, coins=coins)
+    t0 = 1_800_000_000 - 1_800_000_000 % 60
+    for c in coins:
+        s.process(c, t0, 99.0, 100.0, t0)
+    s.process("C0", t0 + 180, 50.0, 60.0, t0)  # falta el minuto de en medio: no compra
+    assert "C0" not in s.st["open"]
+    for c in coins[1:]:
+        s.process(c, t0 + 60, 90.0, 95.0, t0 + 63)
+    assert len(s.st["open"]) == 10  # 10 × 10 %: la 11.ª ya no cabe
+    assert s.account.cash >= -1e-9
