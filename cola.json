@@ -79,6 +79,12 @@
    "orden": "bash research/mm_replay/montar.sh jj 2026-06-10 2026-07-31 '' {OUT} 5",
    "horas": 72,
    "cpu": 300
+  },
+  {
+   "id": "lighter-libro-1",
+   "orden": "python research/lighter_grabar.py {OUT} 168",
+   "horas": 170,
+   "cpu": 25
   }
  ],
  "parar": [
