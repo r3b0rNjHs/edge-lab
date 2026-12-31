@@ -1,6 +1,7 @@
 """¿Siguen ganando las mejores carteras de Hyperliquid? Primera puerta de «copiar a los buenos» (idea hl-mejores-carteras, 31-12-2026).
 
   python research/hl_carteras.py bajar <carpeta>     muestra al azar de la clasificación pública y su historial (≈ 60 cuentas por minuto)
+  python research/hl_carteras.py bajar <carpeta> 10000 32 3      otra muestra: cuántas, semilla y segundos entre peticiones (deja fuera la primera)
   python research/hl_carteras.py medir <carpeta>
 
 Regla (ideas.json, fijada antes): 1.200 cuentas al azar con volumen total ≥ 10 M$; cada 13 semanas, el 10 % con mejor media/desviación de
@@ -19,15 +20,18 @@ API, BOARD = "https://api.hyperliquid.xyz/info", "https://stats-data.hyperliquid
 WEEK, N, SEED, MIN_VLM, MIN_VAL = 7 * 86400, 1200, 31, 1e7, 1e4
 
 
-def download(folder: Path):
+def download(folder: Path, n: int = N, seed: int = SEED, pause: float = 1.02):
     folder.mkdir(parents=True, exist_ok=True)
     f = folder / "clasificacion.json"
     if not f.exists():
         f.write_bytes(httpx.get(BOARD, timeout=120).content)
     rows = json.loads(f.read_text())["leaderboardRows"]
     pool = sorted(r["ethAddress"] for r in rows if float(dict(r["windowPerformances"])["allTime"]["vlm"]) >= MIN_VLM)
-    pick = random.Random(SEED).sample(pool, N)
-    print(f"{len(rows)} cuentas · {len(pool)} con ≥ 10 M$ · {N} al azar", flush=True)
+    seen = Path(__file__).parent / "hl_carteras_vistas.txt"  # la muestra del 31-12: no se repite en las siguientes
+    if seed != SEED:
+        pool = sorted(set(pool) - set(seen.read_text().split()))
+    pick = random.Random(seed).sample(pool, min(n, len(pool)))
+    print(f"{len(rows)} cuentas · {len(pool)} con ≥ 10 M$ · {len(pick)} al azar", flush=True)
     out = folder / "historial.jsonl"
     done = {json.loads(x)["a"] for x in out.open()} if out.exists() else set()
     with httpx.Client(timeout=30) as c, out.open("a") as w:
@@ -40,12 +44,13 @@ def download(folder: Path):
                     r = c.post(API, json={"type": "portfolio", "user": a})
                     if r.status_code == 200:
                         p = dict(r.json())["perpAllTime"]
-                        w.write(json.dumps({"a": a, "v": p["accountValueHistory"], "p": p["pnlHistory"], "vlm": p["vlm"]}) + "\n"); w.flush()
+                        w.write(json.dumps({"a": a, "v": [[t, round(float(x), 2)] for t, x in p["accountValueHistory"]], "p": [[t, round(float(x), 2)] for t, x in p["pnlHistory"]],
+                                            "vlm": p["vlm"]}, separators=(",", ":")) + "\n"); w.flush()
                         break
                 except httpx.HTTPError:
                     pass
                 time.sleep(5 * (i + 1))
-            time.sleep(max(0.0, 1.02 - (time.time() - t0)))  # peso 20 de 1.200 por minuto
+            time.sleep(max(0.0, pause - (time.time() - t0)))  # peso 20 de 1.200 por minuto
 
 
 def weekly(folder: Path) -> pd.DataFrame:
@@ -68,8 +73,12 @@ def weekly(folder: Path) -> pd.DataFrame:
 
 
 def btc_weekly(idx) -> pd.Series:
-    r = httpx.post(API, json={"type": "candleSnapshot", "req": {"coin": "BTC", "interval": "1d", "startTime": int(idx[0].timestamp() * 1000) - 86400000,
-                                                               "endTime": int(time.time() * 1000)}}, timeout=60).json()
+    req = {"coin": "BTC", "interval": "1d", "startTime": int(idx[0].timestamp() * 1000) - 86400000, "endTime": int(time.time() * 1000)}
+    r = None
+    while not r:  # tras una descarga larga responde 429 un rato
+        r = httpx.post(API, json={"type": "candleSnapshot", "req": req}, timeout=60).json()
+        if not r:
+            time.sleep(10)
     s = pd.Series({pd.Timestamp(x["t"], unit="ms", tz="UTC"): float(x["o"]) for x in r}).sort_index()
     p = s.reindex(idx.append(pd.DatetimeIndex([idx[-1] + pd.Timedelta(days=7)])), method="ffill")
     return pd.Series(p.values[1:] / p.values[:-1] - 1, index=idx)
@@ -107,4 +116,7 @@ def measure(folder: Path):
 
 
 if __name__ == "__main__":
-    {"bajar": download, "medir": measure}[sys.argv[1]](Path(sys.argv[2]))
+    if sys.argv[1] == "bajar":
+        download(Path(sys.argv[2]), *[c(x) for c, x in zip((int, int, float), sys.argv[3:])])
+    else:
+        measure(Path(sys.argv[2]))

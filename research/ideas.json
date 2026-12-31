@@ -3136,38 +3136,62 @@
   {
    "id": "mechas-lista-de-entonces",
    "familia": "microestructura",
-   "estado": "probando",
+   "estado": "probada",
    "fecha": "2026-12-31",
    "origen": "investigador",
    "idea": "Las 20 monedas de cazar-mechas (§205-207) se eligieron por el volumen de 2026 y se probaron en 2023-2026: son las que han sobrevivido y crecido. Repetir la misma regla (−3 %, 60 min) con las 20 más negociadas de CADA momento, retiradas incluidas, y añadir 2020-2022 (COVID, LUNA, FTX), que nadie ha mirado.",
    "donde": "research/mechas_lista.py, velas de 1 minuto de Binance (archivo público; solo como datos)",
    "regla": "Fijada el 31-12 (tarde) antes de bajar los datos. Cada mes, los 20 perpetuos USDT cripto con más volumen en dólares del mes anterior completo (fuera: índices, estables y todo lo que no sea cripto), también los retirados después. k 3 %, M 60 min y costes de §206 sin tocar; si la serie se corta antes de los 60 min, se sale al último cierre (no se descarta el llenado). Se cuenta por días. LA VENTAJA AGUANTA si, con la lista de entonces: (1) 2023-01 → 2026-11, neto medio > 0 con t por días ≥ 2 y positivo en las dos mitades; (2) 2020-02 → 2022-12, neto medio > 0; (3) la cuenta con el 10 % por llenado y nocional ≤ 1× no cae más de un 30 % en ninguno de los dos periodos. Informativo: la lista fija en los mismos meses, los llenados de monedas que NO están en la lista fija, por años, y mayo de 2022 y noviembre de 2022 aparte. No cambia lo que está en papel: solo dice cuánto creerse la prueba.",
-   "resultado": null,
-   "siguiente": "Por hacer en esta tanda."
+   "resultado": "31-12 (RESULTS §209): NO PASA, por la caída. Con las 20 más negociadas de cada momento, 2023-01 → 2026-11: 4.451 llenados en 842 días, +0,47 % por llenado (la lista fija, +1,06 %), t 3,40, mitades +0,87 y +0,06 %, 2026 +0,11 %; la cuenta al 10 % cae un 43 % (tope: 30 %). 2020-02 → 2022-12, con COVID, LUNA y FTX: 2.101 llenados, +1,25 %, t 4,89, caída −19 %. La ventaja por compra existe sin elegir las monedas a posteriori, pero es la mitad y en la segunda mitad casi cero.",
+   "siguiente": "Nada en marcha cambia. Tenerlo en cuenta al decidir el tamaño (cazar-mechas-stop); la lista escrita, en mechas-regla-monedas."
   },
   {
    "id": "hl-mejores-carteras",
    "familia": "sucesos",
-   "estado": "probando",
+   "estado": "probada",
    "fecha": "2026-12-31",
    "origen": "investigador (ROADMAP, otras maneras de operar, c)",
    "idea": "Seguir a las mejores carteras de Hyperliquid: ¿las que mejor lo han hecho en 26 semanas lo siguen haciendo en las 13 siguientes? Primera puerta, sin retraso ni costes de copia: si ni así ganan, copiar no puede ganar.",
    "donde": "research/hl_carteras.py, API pública de Hyperliquid (portfolio) y su clasificación",
    "regla": "Fijada el 31-12 (tarde) antes de bajar los historiales. Muestra al azar (semilla 31) de 1.200 direcciones de la clasificación con volumen total ≥ 10 M$ (incluye las cuentas ya vacías; no se elige por lo ganado). Semanas de perpetuos: ganancia de la semana / valor de la cuenta al empezarla, recortado a ±100 %; solo con valor ≥ 10.000 $. Cada 13 semanas se ordenan las cuentas con ≥ 20 semanas válidas de las 26 anteriores por media/desviación semanal y se sigue al 10 % mejor, a partes iguales, 13 semanas. Cortes con ≥ 100 cuentas. PASA la primera puerta si la cesta de las mejores: (1) gana ≥ 0,5 % por semana de media (margen para los costes de copiar) con t ≥ 2 por semanas; (2) es positiva en las dos mitades; (3) su ventaja sobre el resto de cuentas tiene t ≥ 2; y (4) lo que queda tras quitar el movimiento de BTC tiene t ≥ 2. Si pasa, la segunda puerta (copiar sus operaciones con retraso y comisiones) es otra idea con su regla.",
-   "resultado": null,
-   "siguiente": "Por hacer en esta tanda."
+   "resultado": "31-12 (RESULTS §210): NO PASA, por falta de casos. Las mejores: +2,34 % por semana después de elegirlas (t 1,16, 26 semanas, 9 y 10 cuentas), +3,12 % sobre el resto (t 1,54), sin BTC +2,76 % (t 1,41). De 1.200 cuentas solo unas 100 eran válidas en dos fechas. No concluye nada en ningún sentido.",
+   "siguiente": "hl-mejores-carteras-grande: diez veces más cuentas, misma regla."
   },
   {
    "id": "mechas-monedas-maduras",
    "familia": "microestructura",
-   "estado": "probando",
+   "estado": "probada",
    "fecha": "2026-12-31",
    "origen": "investigador (visto en mechas-lista-de-entonces)",
    "idea": "Con la lista de cada momento, cazar mechas se queda en cero en 2026 y sus peores monedas son perpetuos recién nacidos y disparados (LAB, POWER, VELVET). ¿Es la edad lo que separa la mecha que vuelve del desplome? Probarlo en monedas que no se han mirado: las de los puestos 21 a 60 por volumen.",
    "donde": "research/mechas_lista.py maduras, velas de 1 minuto de Binance",
    "regla": "Fijada el 31-12 (tarde), después de ver los puestos 1-20 y antes de bajar los puestos 21-60. Cada mes, los perpetuos USDT cripto en los puestos 21 a 60 por volumen del mes anterior, 2023-01 → 2026-11; k 3 %, M 60 min, costes de §206. MADURA = al menos 12 meses completos cotizando antes de ese mes; NUEVA = menos. PASA si las maduras: (1) neto medio > 0 con t por días ≥ 2; (2) positivas en las dos mitades y en 2026; (3) la cuenta al 10 % por llenado y nocional ≤ 1× no cae más de un 30 %; y (4) ganan a las nuevas con t de la diferencia ≥ 2 (error por días). Si pasa: propuesta de elegir las monedas por edad además de por volumen. Si no: la lista de papel se queda como está y se apunta que el resultado depende de qué monedas se elijan.",
+   "resultado": "31-12 (RESULTS §209): NO PASA por la cuarta condición. Puestos 21-60 por volumen, 2023-01 → 2026-11: maduras (≥ 12 meses) +0,47 % por llenado, t 2,36, mitades +0,68 y +0,25 %, 2026 +0,24 %, caída −26 % (3.781 llenados); nuevas +0,20 %, t 1,75, caída −31 % (5.463). Diferencia +0,26 %, t 1,50 (pedía 2). Indicio: la edad ayuda, sin demostrar.",
+   "siguiente": "mechas-regla-monedas: hacia delante, en papel."
+  },
+  {
+   "id": "mechas-regla-monedas",
+   "familia": "microestructura",
+   "estado": "pendiente",
+   "fecha": "2026-12-31",
+   "origen": "investigador, §209",
+   "idea": "Cazar mechas con las monedas elegidas por una regla escrita, no a mano: el día 1 de cada mes, las 20 más negociadas del mes anterior con al menos 12 meses completos cotizando.",
+   "donde": "gemela en papel de edge_lab/strategies/wick_hunter.py (por programar)",
+   "regla": "Fijada el 31-12. Solo hacia delante, en papel, junto a la de lista fija y en el mismo sitio. Con ≥ 100 llenados en las dos: se queda la que tenga t por días más alta, si además su caída máxima no es peor; si no coinciden las dos cosas, empate y sigue la fija. La gemela se retira si su cuenta cae un 30 %. En el historial (ya visto, no cuenta como prueba): +0,66 % por llenado y caída −22 %.",
    "resultado": null,
-   "siguiente": "Por hacer en esta tanda."
+   "siguiente": "Decidir si se programa la gemela (Claude, con el sí del usuario); antes, mirar en el papel actual cuánto cuesta la venta a los 60 minutos."
+  },
+  {
+   "id": "hl-mejores-carteras-grande",
+   "familia": "sucesos",
+   "estado": "pendiente",
+   "fecha": "2026-12-31",
+   "origen": "investigador, §210",
+   "idea": "Repetir hl-mejores-carteras con diez veces más cuentas, todas distintas de las ya vistas, porque la primera muestra solo dejó dos fechas con cuentas suficientes.",
+   "donde": "research/hl_carteras.py en la cola del VPS: python research/hl_carteras.py bajar {OUT} 10000 32 3",
+   "regla": "Fijada el 31-12, después de ver la primera muestra y antes de bajar esta. Las mismas cuatro condiciones de hl-mejores-carteras, sin tocar nada (26 semanas para elegir, 13 para seguir, el 10 % mejor, ≥ 100 cuentas por fecha), con 10.000 cuentas nuevas (semilla 32). Además, ≥ 6 fechas; con menos, sin decidir. Si pasa, la segunda puerta (copiar sus operaciones con retraso y comisiones) lleva su propia regla.",
+   "resultado": null,
+   "siguiente": "Claude: ponerla en la cola del VPS (unas 9 h, casi sin CPU; una petición cada 3 s para no quitarle sitio al laboratorio)."
   }
  ]
 }
