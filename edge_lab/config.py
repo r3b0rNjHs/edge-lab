@@ -77,6 +77,9 @@ class Settings:
     okx_demo_secret: str | None = None
     okx_demo_passphrase: str | None = None
     mm_real_capital: float | None = None  # capital de la v16 en X-Perps (prueba); sin poner, el mismo que el papel (decisión del usuario, 30-12)
+    mechas_real_mode: str = "off"  # off | demo | real: cazar mechas con órdenes de verdad en X-Perps (edge_lab/wick_real.py, 31-12)
+    mechas_real_capital: float | None = None  # sin poner, el mismo que el papel
+    mechas_real_max_usd: float = 30.0  # tope mínimo por orden (contra un fallo); crece hasta 1,2 × el 10 % del capital
     mm_real_max_usd: float = 35.0  # tope mínimo por orden (contra un fallo); crece hasta 1,2 × el lote del papel, que crece con lo ganado
     watch_url: str | None = None  # URL para despertar a la tarea «Vigilante» de Claude Code (docs/autonomia.md §6)
     watch_token: str | None = None  # su token: solo puede lanzar esa tarea
@@ -145,6 +148,9 @@ class Settings:
             okx_demo_passphrase=env("EDGE_OKX_DEMO_PASSPHRASE") or None,
             mm_real_capital=float(env("EDGE_MM_REAL_CAPITAL")) if env("EDGE_MM_REAL_CAPITAL") else None,
             mm_real_max_usd=float(env("EDGE_MM_REAL_MAX_USD", "35")),
+            mechas_real_mode=env("EDGE_MECHAS_REAL_MODE", "off").strip().lower(),
+            mechas_real_capital=float(env("EDGE_MECHAS_REAL_CAPITAL")) if env("EDGE_MECHAS_REAL_CAPITAL") else None,
+            mechas_real_max_usd=float(env("EDGE_MECHAS_REAL_MAX_USD", "30")),
             watch_url=env("EDGE_WATCH_URL") or None,
             watch_token=env("EDGE_WATCH_TOKEN") or None,
         )

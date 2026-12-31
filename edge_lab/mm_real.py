@@ -185,6 +185,9 @@ def ws_sign(secret: str, ts: str) -> str:
 class OkxMMBridge:
     """Pone en OKX las órdenes que quiere la estrategia y le pasa los llenados de verdad (ver el docstring del módulo)."""
 
+    LABEL = "Microtransacciones de verdad"   # en los avisos
+    APPROVAL = "market_maker_v16_xp"          # en real, solo con esta estrategia aprobada por el director
+
     def __init__(self, strategy: MarketMakerV16XPerpReal, mode: str, key: str, secret: str, passphrase: str,
                  data_dir: Path, max_usd: float = 50.0, notify: Callable[[str], None] | None = None,
                  approved: Callable[[str], bool] | None = None, http: httpx.AsyncClient | None = None):
@@ -227,7 +230,7 @@ class OkxMMBridge:
     def _stop(self, why: str) -> None:
         if self.stopped is None:
             self.stopped = why
-            msg = f"Microtransacciones de verdad ({self.mode}) PARADAS: {why}"
+            msg = f"{self.LABEL} ({self.mode}) PARADAS: {why}"
             log.warning(msg)
             self.s.ledger.event("warning", self.s.name, msg, time.time())
             self.notify(msg)
@@ -283,8 +286,8 @@ class OkxMMBridge:
     # --- arranque y cuadre ---
     async def start_checks(self) -> None:
         """Quita las órdenes que hubiera y comprueba que OKX no tenga posiciones que la estrategia no conoce."""
-        if self.mode == "real" and not self.approved("market_maker_v16_xp"):
-            self._stop("modo real sin la aprobación del director para la v16_xp")
+        if self.mode == "real" and not self.approved(self.APPROVAL):
+            self._stop(f"modo real sin la aprobación del director para {self.APPROVAL}")
             return
         for o in await self.rest("GET", "trade/orders-pending", {"instType": "FUTURES"}):
             if not (o.get("clOrdId") or "").startswith(self.prefix):

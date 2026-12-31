@@ -3215,7 +3215,7 @@
    "donde": "research/mechas_riesgo.py; docs/mechas_real.md",
    "regla": "Informativa, sin umbral: misma regla (k 3 %, M 60) en OKX global y en X-Perps en las horas en que OKX global cayó ≥ 2 %, desde que cotiza cada X-Perp.",
    "resultado": "31-12 (§211): X-Perps 46 compras +0,51 % (ganan 72 %) frente a OKX global 59, +1,03 % (76 %). Mínimos de orden: BTC 4,9 $, LINK 7,4 $: capital mínimo ~100 $.",
-   "siguiente": "Decide el usuario (docs/mechas_real.md §3): capital, tamaño, X-Perps o esperar. Si sí: escribir cazar_mechas_xp_real y ensayarla en la cuenta de prueba."
+   "siguiente": "Módulo real escrito (edge_lab/wick_real.py, apagado). Falta: ensayo en la cuenta de prueba (research/okx_ensayo_mechas.py), días en prueba, y el sí del usuario."
   }
  ]
 }

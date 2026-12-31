@@ -279,6 +279,22 @@ class App:
         # cazar mechas (RESULTS §205-206, decisión del usuario 31-12): la misma regla en papel en tres sitios
         self.wicks = [cls(self.ledger, self.http, settings.paper_capital, notify=self.notifier)
                       for cls in (WickHunter, WickHunterXPerp, WickHunterXPerpHalf, WickHunterXPerpBrake, WickHunterXPerpLadder, WickHunterHL)]
+        # cazar mechas con órdenes de verdad en X-Perps (31-12, edge_lab/wick_real.py): solo si EDGE_MECHAS_REAL_MODE es demo o real
+        self.wick_real, self.wick_bridge = None, None
+        wk_mode = settings.mechas_real_mode
+        wk_creds = ((settings.okx_demo_key, settings.okx_demo_secret, settings.okx_demo_passphrase) if wk_mode == "demo" else
+                    (settings.okx_api_key, settings.okx_api_secret, settings.okx_api_passphrase) if wk_mode == "real" else None)
+        if wk_creds and all(wk_creds):
+            from .wick_real import OkxWickBridge, WickHunterXPerpReal
+            self.wick_real = WickHunterXPerpReal(self.ledger, self.http, settings.mechas_real_capital or settings.paper_capital,
+                                                 notify=self.notifier)
+            self.wick_bridge = OkxWickBridge(
+                self.wick_real, wk_mode, *wk_creds, settings.data_dir, max_usd=settings.mechas_real_max_usd, notify=self.notifier,
+                approved=lambda n: (self.ledger.kv_get("director.status", {}) or {}).get(n) == "aprobada",
+                busy=self._mm_real_ids)
+            self.wicks.append(self.wick_real)
+        elif wk_mode in ("demo", "real"):
+            log.warning("EDGE_MECHAS_REAL_MODE=%s sin su clave: cazar mechas de verdad no arranca", wk_mode)
         self.pool = UniV3PoolReader(settings.lp_rpc_url, settings.lp_pool)
         self.lps = [
             LiquidityStrategy(self.ledger, self.market, settings.paper_capital,
@@ -718,6 +734,13 @@ class App:
             n += 1
             await asyncio.sleep(max(0.0, 1.0 - (time.time() - now)))
 
+    def _mm_real_ids(self) -> set[str]:
+        """Contratos de X-Perps que usa la v16 de verdad (órdenes puestas o posición): cazar mechas de verdad no entra en ellos."""
+        if not self.mm_bridge:
+            return set()
+        used = set(self.mm_bridge.live) | {i for i, q in self.mm16xp_real.account.positions.items() if q}
+        return {(self.mm_bridge.inst.get(i) or {}).get("id", i) for i in used}
+
     def snapshot_equity(self, now: float) -> None:
         try:  # último precio de cada posición, en disco (contratos retirados, 31-12-2026)
             self.retired.remember(self.strategies, now)
@@ -1155,6 +1178,8 @@ class App:
         ]
         if self.mm_bridge:
             tasks.append(asyncio.create_task(self.mm_bridge.run()))
+        if self.wick_bridge:
+            tasks.append(asyncio.create_task(self.wick_bridge.run()))
         stop = asyncio.Event()
         loop = asyncio.get_running_loop()
         for sig in (signal.SIGTERM, signal.SIGINT):

@@ -16,7 +16,20 @@ aprobada por el director y el freno `sin_dinero_real.py` en su sitio.
 | 6 | Peor caso de la cuenta | Medido: peor día −9/−13 %, caída máxima −13/−17 %. Teórico: 10 compras abiertas a la vez que caen otro 30 % → **−30 % del capital**. | ✅ asumible si se decide |
 | 7 | Peor caso de verdad | Que OKX Europe quiebre o la hackeen: se pierde lo que haya en la cuenta. **Depositar solo lo que se acepta perder.** | ℹ️ decisión del usuario |
 
-## 2. Lo que falta construir (no existe todavía)
+## 2. El módulo real (escrito el 31-12, apagado)
+
+**Hecho:** `edge_lab/wick_real.py` (`cazar_mechas_xp_real` + `OkxWickBridge`, sobre el puente de las micro), 6 tests
+(`tests/test_wick_real.py`): compra post_only a −3 %, llenado, venta a mercado reduceOnly a los 60 min y su viaje; llenado a medias; orden
+por debajo del mínimo de OKX; compra con precio viejo o en una moneda que usa la v16 de verdad; rechazo de post_only (no se reintenta hasta
+la vela siguiente); en real, sin la aprobación del director para `cazar_mechas_xp` no arranca. Se enciende con `EDGE_MECHAS_REAL_MODE=demo`
+(cuenta de prueba: 10 de las 11 monedas, falta SOL) o real; por defecto off. Capital: `EDGE_MECHAS_REAL_CAPITAL` (sin poner, el del papel).
+Ensayo: `research/okx_ensayo_mechas.py [MONEDA]` (compra a −0,05 % y venta a los 2 min para no esperar una mecha).
+Lo que no hace todavía: la escalera (un solo tramo por moneda) ni el freno.
+
+**Pendiente:** (e1) el usuario lanza el ensayo en el VPS; (e2) encenderla en la cuenta de prueba unos días y compararla con la de papel;
+(e3) el dinero real, solo con un sí del usuario y `cazar_mechas_xp` aprobada.
+
+### Lo que se pidió al módulo (31-12)
 
 - **El módulo de órdenes reales de cazar mechas** (`cazar_mechas_xp_real`): la misma clase que el papel, como `mm_real.py` con las micro. Reutiliza el puente de X-Perps
   (WebSocket privado, cancel-all-after por etiqueta, cuadre de posiciones, mantenimiento, `data/PARAR`). Lo propio de esta estrategia:
