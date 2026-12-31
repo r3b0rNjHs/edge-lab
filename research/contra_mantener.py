@@ -3,6 +3,7 @@
 Uso: python research/contra_mantener.py [desde=2011-01-01]
      python research/contra_mantener.py cartera [desde]   (cartera-acciones-compartida)
      python research/contra_mantener.py parado [desde]    (acciones-capital-parado)
+     python research/contra_mantener.py volatilidad [desde]   (acciones-solo-con-volatilidad)
 
 Reglas de papel tal cual (edge_lab/strategies/ibs_hl.py), con datos diarios de Yahoo: IBS < umbral al cierre → comprar al cierre (Alibaba, solo con el cierre sobre su media de 200),
 vender en el primer cierre con IBS ≥ umbral; Tesla: compra si hoy cae > 1,5 σ de las últimas 20 sesiones, vende al cierre siguiente
@@ -170,7 +171,67 @@ def parado(start: str) -> None:
                   f"{'GANA' if all(ok) else 'no pasa'}")
 
 
+def nervioso(df: pd.DataFrame) -> pd.Series:
+    """True si la volatilidad de 20 días (hasta hoy) supera su mediana de los 252 días anteriores (sin hoy)."""
+    v = df["close"].pct_change().rolling(20).std()
+    return v > v.rolling(252).median().shift(1)
+
+
+def volatilidad(start: str) -> None:
+    """acciones-solo-con-volatilidad (ideas.json, regla fijada el 31-12 antes de probar). La entrada se descarta si el mercado está
+    en calma ese día; la salida sigue igual. Se calcula con historia desde 2009 para tener la mediana lista en 2011."""
+    pos = {"base": {}, "filtro": {}}
+    ret = {}
+    per = []
+    for name, sym, kind, thr in PAPER:
+        full = yahoo(sym)
+        ok = nervioso(full)
+        df = full[full.index >= start]
+        tr = {"ibs": lambda: trades_ibs(df, thr), "ibs200": lambda: trades_ibs_sma(df, thr), "rev": lambda: trades_rev(df, z=thr)}[kind]()
+        trf = [(a, b) for a, b in tr if bool(ok.get(a, False))]
+        ret[name] = df["close"].pct_change().fillna(0.0)
+        for lab, t in (("base", tr), ("filtro", trf)):
+            pos[lab][name] = daily(df, t, 0.0)[1]
+        row = [name, len(tr), len(trf)]
+        for lo, hi in ((2011, 2018), (2019, 2026)):
+            for t in (tr, trf):
+                r = daily(df, t, COSTS[0])[0]
+                row.append(summary(r[(r.index.year >= lo) & (r.index.year <= hi)])["sharpe"])
+        per.append(row)
+    print("Valor a valor (10 pb), Sharpe base → con filtro:")
+    better = 0
+    for name, n0, n1, a0, a1, b0, b1 in per:
+        both = a1 > a0 and b1 > b0
+        better += both
+        print(f"  {name:12} operaciones {n0:4d} → {n1:4d} · 2011-18 {a0:5.2f} → {a1:5.2f} · 2019-26 {b0:5.2f} → {b1:5.2f} · mejora en las dos: {both}")
+    print(f"  mejora en las dos mitades en {better} de {len(per)} (la regla pide ≥ 5)")
+    idx = pd.DataFrame(pos["base"]).sort_index().index
+    R = pd.DataFrame(ret).reindex(idx).fillna(0.0)
+    for cost in COSTS:
+        side = cost / 2
+        res = {}
+        for lab in ("base", "filtro"):
+            W = pd.DataFrame(pos[lab]).reindex(idx).fillna(0.0) / len(PAPER)
+            res[lab] = (W * R).sum(axis=1) - W.diff().abs().sum(axis=1).fillna(0) * side
+        print(f"\n=== cartera 1/7 fijo · {idx[0].date()} → {idx[-1].date()} · {cost * 1e4:.0f} pb ===")
+        print("  " + line("(a) 1/7 fijo", summary(res["base"])))
+        print("  " + line("con filtro de nervios", summary(res["filtro"])))
+        halves = []
+        for lo, hi in ((2011, 2018), (2019, 2026)):
+            m = (idx.year >= lo) & (idx.year <= hi)
+            a, f = summary(res["base"][m]), summary(res["filtro"][m])
+            halves.append(f["sharpe"] >= a["sharpe"])
+            print(f"  {lo}-{hi}: (a) {a['anual']:+.1%} / Sh {a['sharpe']:.2f} · filtro {f['anual']:+.1%} / Sh {f['sharpe']:.2f}")
+        a, f = summary(res["base"]), summary(res["filtro"])
+        ok = [f["sharpe"] - a["sharpe"] >= 0.10, f["anual"] - a["anual"] >= -0.02, f["caida"] >= a["caida"], all(halves)]
+        print(f"  regla: Sharpe +0,10 {ok[0]} · rinde ≥ −2 puntos {ok[1]} · caída no peor {ok[2]} · mitades {ok[3]} · valores {better >= 5}"
+              f" → {'GANA' if all(ok) and better >= 5 else 'no pasa'}")
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "volatilidad":
+        volatilidad(sys.argv[2] if len(sys.argv) > 2 else "2011-01-01")
+        sys.exit()
     if len(sys.argv) > 1 and sys.argv[1] == "parado":
         parado(sys.argv[2] if len(sys.argv) > 2 else "2011-01-01")
         sys.exit()

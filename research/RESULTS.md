@@ -6448,3 +6448,46 @@ rev_hl_tsla  por operación (pb) vol baja/media/alta:    -4 /   +51 /  +164 · c
 4. *¿Escéptico?* «Si vuelve la calma de 2011-18, las 7 ganarán poco.» Es cierto: el riesgo no es que estén elegidas a dedo, es
    que dependen de que siga habiendo volatilidad.
 5. *¿Qué haría falta?* Saber cuándo operar: idea nueva `acciones-solo-con-volatilidad` (regla fijada en ideas.json antes de probar).
+
+
+## 200. Las 7 de acciones solo con el mercado nervioso (acciones-solo-con-volatilidad, 31-12-2026)
+
+Regla fijada antes de probar (ideas.json). Cada estrategia descarta la entrada si la volatilidad de 20 días no supera su mediana del año
+anterior (sin mirar el futuro; la salida no cambia). `python research/contra_mantener.py volatilidad`:
+
+```
+Valor a valor (10 pb), Sharpe base → con filtro:
+  ibs_hl       operaciones  777 →  422 · 2011-18  0.45 →  0.45 · 2019-26  0.92 →  0.89 · mejora en las dos: False
+  ibs_hl_ewy   operaciones  839 →  443 · 2011-18  0.07 →  0.38 · 2019-26  0.79 →  0.96 · mejora en las dos: True
+  ibs_hl_smh   operaciones  829 →  443 · 2011-18  0.20 →  0.13 · 2019-26  1.23 →  1.19 · mejora en las dos: False
+  ibs_hl_intc  operaciones  414 →  245 · 2011-18  0.65 →  0.72 · 2019-26  0.67 →  0.59 · mejora en las dos: False
+  ibs_hl_soxl  operaciones  401 →  243 · 2011-18  0.23 →  0.48 · 2019-26  1.31 →  1.26 · mejora en las dos: False
+  ibs_hl_baba  operaciones  221 →  114 · 2011-18  0.14 → -0.22 · 2019-26  0.62 →  0.65 · mejora en las dos: False
+  rev_hl_tsla  operaciones  225 →   97 · 2011-18  0.36 →  0.37 · 2019-26  0.96 →  1.02 · mejora en las dos: True
+  mejora en las dos mitades en 2 de 7 (la regla pide ≥ 5)
+
+=== cartera 1/7 fijo · 2011-01-03 → 2026-12-30 · 10 pb ===
+  (a) 1/7 fijo            +12.9% al año · Sharpe  1.04 · caída  -16.5% · 2022   +7.5% · 100 →       690
+  con filtro de nervios   +11.9% al año · Sharpe  1.09 · caída  -12.7% · 2022   +2.4% · 100 →       598
+  2011-2018: (a) +3.5% / Sh 0.41 · filtro +4.1% / Sh 0.55
+  2019-2026: (a) +23.1% / Sh 1.47 · filtro +20.1% / Sh 1.46
+  regla: Sharpe +0,10 False · rinde ≥ −2 puntos True · caída no peor True · mitades False · valores False → no pasa
+
+=== cartera 1/7 fijo · 2011-01-03 → 2026-12-30 · 20 pb ===
+  (a) 1/7 fijo             +9.2% al año · Sharpe  0.77 · caída  -21.5% · 2022   +3.5% · 100 →       407
+  con filtro de nervios    +9.9% al año · Sharpe  0.92 · caída  -15.3% · 2022   -0.5% · 100 →       449
+  2011-2018: (a) +0.3% / Sh 0.07 · filtro +2.4% / Sh 0.34
+  2019-2026: (a) +18.9% / Sh 1.24 · filtro +17.9% / Sh 1.32
+  regla: Sharpe +0,10 True · rinde ≥ −2 puntos True · caída no peor True · mitades True · valores False → no pasa
+```
+
+**Veredicto: no pasa la regla; es un empate que mejora la fiabilidad.** Con 10 pb la cartera sube el Sharpe solo +0,05 (pedía +0,10),
+rinde 1 punto menos al año y cae menos (−16,5 % → −12,7 %). Con 20 pb pasa todo lo de la cartera (Sharpe 0,77 → 0,92, caída −21,5 % → −15,3 %,
+más rendimiento) porque opera la mitad de veces. Pero valor a valor solo mejora en las dos mitades en EWY y Tesla (2 de 7; pedía 5):
+no es una mejora general, en QQQ, SMH e Intel apenas cambia y en BABA empeora en 2011-18.
+1. *¿Gana, empata o pierde?* Empata: las diferencias de Sharpe por valor (±0,05) son menores que lo que varía entre mitades.
+2. *¿Sentido común?* Sí: quitar las entradas tranquilas, que ganan poco, baja la caída y las comisiones sin perder mucho.
+3. *¿Cuántos casos?* 100-450 operaciones por valor con filtro: suficiente.
+4. *¿Escéptico?* «Con la mitad de operaciones, lo que mejora es sobre todo el coste.» Cierto: con 20 pb sale mejor que con 10.
+5. *¿Qué haría falta?* Saber el coste real de cada una en Hyperliquid: si está más cerca de 20 pb que de 10, el filtro vale la pena.
+   Los empates van a papel (decisión del usuario, 27-12), pero este cambia la fiabilidad (menos caída): decide el usuario.
