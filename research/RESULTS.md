@@ -6763,3 +6763,9 @@ años. (2) Sentido común: sí; en 2021 hubo cascadas casi cada semana. (3) 1.25
 varias cascadas (mayo de 2021): parte de esas compras quizá no se habrían podido hacer» — cierto; es una razón para medir el papel y el real con
 cuidado, no para creerse ×5. (5) Siguiente: la escalera en papel como variante (los empates van a papel) y, aparte, una escalera más suave
 (menos peso a −8 %) solo si el usuario la quiere.
+
+**Solo lo reciente (2025-2026, Binance; petición del usuario: «el juego ha cambiado con la IA»).** Por profundidad: −3 % gana el 72 % (+0,90 %),
+−5 % el 75 % (+1,58 %), −8 % el 80 % (+4,44 %): la escalera de aciertos sigue, pero cada compra gana menos que en 2020-22 (−3 %: +0,90 frente a
++1,54 %). Cuenta: base 2025 +4 %, 2026 +26 %, caída −15,5 %, peor día −12,9 %; escalera 2025 +4 %, 2026 +28 %, caída −14,4 %, peor día −8,6 %.
+En lo reciente la escalera no cae más que la base (ojo: 2026 S2 se usó para elegir la regla, §205). Lo de 2020-21 (+193 %) no es la referencia:
+lo es lo reciente, +4 a +26 % al año.

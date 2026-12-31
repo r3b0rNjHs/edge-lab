@@ -171,7 +171,7 @@ def ladder(folder: Path, M=60):
                     continue
                 opn.append((b, w)); g = 1 + w * r; eq *= g; yr[y(a)] *= g; day[a // 86400] += w * r
                 peak = max(peak, eq); dd = min(dd, eq / peak - 1)
-            out.append(f"{lab}: × {eq:.2f} · caída {dd:+.1%} · peor día {min(day.values()):+.1%}")
+            out.append(f"{lab}: × {eq:.2f} · caída {dd:+.1%} · peor día {min(day.values(), default=0.0):+.1%}")
             if lab == "todo":
                 out.append(" · ".join(f"{a} {v - 1:+.0%}" for a, v in sorted(yr.items())))
         print(f"{name:9}: " + " || ".join(out))
