@@ -1437,6 +1437,13 @@
       "accion": "apuntar",
       "objetivo": "market_maker_v13_hl",
       "motivo": "FALLO DE CÓDIGO: una pérdida borra la pausa de moneda del vigilante. En _close_trip (market_maker_v2.py:633), «self.cooldown[inst] = ts + cooldown» pisa la pausa larga con los 5 min normales. Caso INIT, v13 de Hyperliquid, 30-12: pausa a162 a las 04:04, stop a las 04:06:15, reabre a las 04:11:16. Arreglo: max(self.cooldown.get(inst, 0), ts + cooldown) y un test. Afecta a toda pausa puesta con posición abierta: revisar si pasó en las anteriores. Entre medias hizo 36 operaciones con 3,54 $ antes de este stop de -1,99 $."
+    },
+    {
+      "id": "a169",
+      "ts": "2026-12-31T05:33:42Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v16_hl",
+      "motivo": "POPCAT en Hyperliquid, 31-12: tras el alta en Upbit subió de 0,026 a 0,033 (hacia las 04:28-04:45 UTC) y a las 05:32 iba por 0,0275. La v13 y la v16 de Hyperliquid siguen largas desde 0,02988, un precio posterior a la subida (-2,80 $ y -2,45 $ sin cerrar), mientras la s010 está corta en la misma moneda. Comprobar en el registro la hora de esas compras y medir, con la regla fijada antes de mirar y contando lo que se dejaría de ganar, si conviene que las micro no abran largos en las 24 h siguientes a un alta en Upbit o Bithumb (§63 y §64 ya lo sugerían: la subida del alta suele deshacerse). Es un solo caso, no una prueba."
     }
   ]
 }
