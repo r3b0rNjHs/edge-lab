@@ -167,6 +167,7 @@ class App:
             self.mm_bridge = OkxMMBridge(
                 self.mm16xp_real, mm_mode, *creds, settings.data_dir, max_usd=settings.mm_real_max_usd, notify=self.notifier,
                 approved=lambda n: (self.ledger.kv_get("director.status", {}) or {}).get(n) == "aprobada")
+            self.xp_scanner.excluded = self.mm_bridge.restricted  # el mismo dict: lo que se restrinja deja de elegirse (1-1-2027)
         elif mm_mode in ("demo", "real"):
             log.warning("EDGE_MM_REAL_MODE=%s sin su clave: la gemela de verdad no arranca", mm_mode)
         from .kraken import FEE_MAKER as KR_MAKER, FEE_TAKER as KR_TAKER, KrakenRest

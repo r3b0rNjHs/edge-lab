@@ -55,6 +55,35 @@ SYNC_EVERY = 0.25
 CLOSE_RETRY = 15
 LEVER_RETRY = 15.0     # s: tras un fallo al poner 1x, no se reintenta esa moneda antes
 BLOCK_CODES = {"51155"}  # «restringido por la normativa local»: no se vuelve a pedir en ese contrato
+_RESTRICTED: dict[str, dict[str, str]] = {}  # ruta del archivo → {moneda: motivo}: un solo dict por cuenta, compartido por los dos bots
+
+
+def coin_of(inst_id: str) -> str:
+    return inst_id.split("-")[0]
+
+
+def restricted_coins(data_dir: Path, mode: str) -> dict[str, str]:
+    """Monedas de X-Perps que OKX no deja operar a esta cuenta (51155, «normativa local»), guardadas en disco (1-1-2027).
+
+    Antes se olvidaban en cada reinicio: tras cada despliegue se volvía a chocar con ellas, y el escáner de la v16 seguía eligiéndolas
+    (el 31-12 dos de sus tres monedas, TRIA y XPL, estaban restringidas). Un archivo por modo: la cuenta de prueba y la real pueden
+    tener restricciones distintas. Es por moneda, no por contrato, para que valga también tras un cambio de contrato."""
+    f = Path(data_dir) / f"okx_restringidas_{mode}.json"
+    key = str(f)
+    if key not in _RESTRICTED:
+        try:
+            _RESTRICTED[key] = {str(k): str(v) for k, v in json.loads(f.read_text()).items()}
+        except (OSError, ValueError, AttributeError):
+            _RESTRICTED[key] = {}
+    return _RESTRICTED[key]
+
+
+def save_restricted(data_dir: Path, mode: str) -> None:
+    f = Path(data_dir) / f"okx_restringidas_{mode}.json"
+    try:
+        f.write_text(json.dumps(restricted_coins(data_dir, mode), ensure_ascii=False, indent=1))
+    except OSError as e:
+        log.warning("no se pudo guardar %s: %s", f, e)
 BALANCE_EVERY = 60     # saldo en USDC (el margen de las X-Perps), cada minuto
 MAINT_EVERY = 300      # avisos de mantenimiento de OKX (system/status), cada 5 min
 MAINT_BEFORE = 600     # se quitan las órdenes 10 min antes de un mantenimiento y no se ponen hasta 1 min después
@@ -224,6 +253,7 @@ class OkxMMBridge:
         # El 31-12 a las 19:49 la v16 de prueba se paró al ver la posición del ensayo de cazar mechas en DOGE («no cuadra»).
         self.others: Callable[[], set[str]] = lambda: set()
         self.blocked: dict[str, str] = {}      # instId → motivo: contratos que OKX no deja operar (51155, normativa local); no se piden más
+        self.restricted = restricted_coins(self.data_dir, mode)  # moneda → motivo, guardado en disco y compartido con el otro bot
         self.lever_wait: dict[str, float] = {}  # moneda → hasta cuándo no se reintenta el 1x (31-12: «Too Many Requests» con 10 a la vez)
         self.rejects: dict[str, str] = {}      # instId → último rechazo (para el panel)
 
@@ -422,7 +452,8 @@ class OkxMMBridge:
         for i, o in self.s.orders.items():
             if not o:
                 continue
-            if (self.inst.get(i) or {}).get("id") in self.blocked and not self.s.account.positions.get(i):
+            cid = (self.inst.get(i) or {}).get("id") or i
+            if (cid in self.blocked or coin_of(cid) in self.restricted) and not self.s.account.positions.get(i):
                 continue
             if others and (self.inst.get(i) or {}).get("id", i) in others and not self.s.account.positions.get(i):
                 self._count("ocupada")  # otro bot de la cuenta tiene ahí posición u órdenes: OKX solo lleva una posición por contrato
@@ -518,6 +549,8 @@ class OkxMMBridge:
                         if code in BLOCK_CODES and cur["id"] not in self.blocked:
                             # 31-12: en la cuenta de prueba la v16 pidió 916 veces en 3 min una orden en un contrato restringido
                             self.blocked[cur["id"]] = f"{code} {row.get('sMsg', '')}"[:120]
+                            self.restricted[coin_of(cur["id"])] = self.blocked[cur["id"]]
+                            save_restricted(self.data_dir, self.mode)
                             msg = f"{self.LABEL} ({self.mode}): OKX no deja operar {cur['id']} ({self.blocked[cur['id']]}); no se pide más"
                             log.warning(msg)
                             self.s.ledger.event("warning", self.s.name, msg, time.time())
@@ -663,4 +696,4 @@ class OkxMMBridge:
         return {"modo": self.mode, "conectado": self.ready, "conectado_desde": self.connected_ts, "parado": self.stopped,
                 "puestas": sum(len(v) for v in self.live.values()), "ultimo_error": self.last_error,
                 "usdc": self.usdc, "mantenimiento": self.maint, "contadores": dict(self.counts),
-                "bloqueadas": dict(self.blocked), "rechazos": dict(self.rejects)}
+                "bloqueadas": dict(self.blocked), "monedas_restringidas": sorted(self.restricted), "rechazos": dict(self.rejects)}

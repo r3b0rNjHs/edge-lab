@@ -48,3 +48,10 @@ Lo que no hace todavía: la escalera (un solo tramo por moneda) ni el freno.
 3. **¿X-Perps o esperar?** Lo honesto: en X-Perps la ventaja es la mitad que en OKX global (punto 2) y con 100 $ daría unos pocos dólares al año. El dinero real ahí sirve
    sobre todo para **comprobar la mecánica en una cascada de verdad**, no para ganar. Alternativa: Hyperliquid (las 20 monedas; está en papel): falta saber si sus mechas
    se parecen más a las de OKX global y si es legal y sensato usarla desde España.
+
+**1-1-2027: monedas restringidas por OKX en la cuenta de prueba (error 51155, «normativa local»).** Cazar mechas: SUI, LINK, DOT y ARB
+(de las 11 de X-Perps quedan 7). La v16: TRIA y XPL. El puente ya no repetía la orden (876e524), pero lo olvidaba en cada reinicio y
+el escáner de la v16 seguía eligiéndolas (2 de sus 3 monedas). Ahora se guardan por moneda en `data/okx_restringidas_<modo>.json` y el
+escáner de X-Perps no las elige (ni el papel ni la de verdad). La documentación de OKX no trae ninguna forma de saberlo antes de pedir
+(`/account/instruments` no dice que las quite). **Pendiente:** saber si la cuenta real tiene las mismas restricciones (el usuario puede
+probar a abrir DOT o SUI en X-Perps desde la app); el archivo es aparte para el modo real.

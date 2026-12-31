@@ -353,6 +353,29 @@ def test_restricted_contract_is_not_asked_again(tmp_path):
     for _ in range(3):
         asyncio.run(b.sync())
     assert ops(b) == [] and X in b.blocked and X in b.summary()["bloqueadas"]
+    # 1-1-2027: se guarda por moneda y sobrevive a un reinicio
+    from edge_lab.mm_real import _RESTRICTED, coin_of, restricted_coins
+    coin = coin_of(b.inst[X]["id"]) if X in b.inst else coin_of(X)
+    assert coin in b.summary()["monedas_restringidas"]
+    _RESTRICTED.clear()
+    assert coin in restricted_coins(b.data_dir, b.mode)
+
+
+def test_xperp_scanner_skips_restricted_coins(tmp_path):
+    from edge_lab.ledger import Ledger
+    from edge_lab.strategies.market_maker_v2 import XPerpScanner
+    sc = XPerpScanner(Ledger(tmp_path / "l.sqlite"))
+    sc.specs = {f"{c}-USD_UM_XPERP-310829": {"ct": 1.0, "tick": 0.001} for c in ("TRIA", "MINA")}
+    sc.specs_ts = 1e12
+    sc.excluded = {"TRIA": "51155"}
+    seen = []
+    sc.evaluate = lambda rows, now: seen.extend(r["inst"] for r in rows) or []
+
+    class R:
+        async def get(self, path, params):
+            return [{"instId": i, "bidPx": "1", "askPx": "1.01", "volCcy24h": "1e7", "last": "1"} for i in sc.specs]
+    asyncio.run(sc.scan(R(), 1e12))
+    assert seen == ["MINA-USD_UM_XPERP-310829"]
 
 
 def test_leverage_failure_waits_before_retrying(tmp_path):

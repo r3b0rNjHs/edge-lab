@@ -753,6 +753,9 @@ class XPerpScanner(SpreadScanner):
 
     def __init__(self, ledger: Ledger, cfg: MMv2Config = XPERP_CFG):
         super().__init__(ledger, cfg)
+        # monedas que OKX no deja operar a la cuenta de la versión de verdad (51155; edge_lab/mm_real.py, 1-1-2027): ni el papel ni la
+        # de verdad las eligen, para que las dos sigan siendo comparables. Vacío si no hay versión de verdad.
+        self.excluded: dict | set = set()
 
     async def scan(self, rest, now: float) -> list[str]:
         """`rest` es un OkxRest apuntando a eea.okx.com."""
@@ -764,7 +767,7 @@ class XPerpScanner(SpreadScanner):
             self.specs_ts = now
         out = []
         for d in await rest.get("/api/v5/market/tickers", {"instType": "FUTURES"}):
-            if d.get("instId") not in self.specs:
+            if d.get("instId") not in self.specs or d["instId"].split("-")[0] in self.excluded:
                 continue
             try:
                 out.append({"inst": d["instId"], "bid": float(d["bidPx"]), "ask": float(d["askPx"]),
