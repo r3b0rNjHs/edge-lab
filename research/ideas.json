@@ -3216,6 +3216,18 @@
    "regla": "Informativa, sin umbral: misma regla (k 3 %, M 60) en OKX global y en X-Perps en las horas en que OKX global cayó ≥ 2 %, desde que cotiza cada X-Perp.",
    "resultado": "31-12 (§211): X-Perps 46 compras +0,51 % (ganan 72 %) frente a OKX global 59, +1,03 % (76 %). Mínimos de orden: BTC 4,9 $, LINK 7,4 $: capital mínimo ~100 $.",
    "siguiente": "Módulo real escrito (edge_lab/wick_real.py, apagado). Falta: ensayo en la cuenta de prueba (research/okx_ensayo_mechas.py), días en prueba, y el sí del usuario."
+  },
+  {
+   "id": "mechas-apalancadas",
+   "familia": "cazar-mechas",
+   "estado": "probando",
+   "fecha": "2026-12-31",
+   "idea": "Cazar mechas con apalancamiento: cada compra con margen aislado (f del capital) y L veces de nocional, para pasar de usar el 10 % del capital a usar 1-10 veces el capital por compra. La liquidación hace de stop que pierde solo el margen.",
+   "donde": "OKX X-Perps (apalancamiento máximo en la cuenta de prueba: BTC/ETH 10×, el resto 20-50×)",
+   "origen": "Petición del usuario 31-12-2026: «un plan para usar apalancamiento con multiplicador… gran capital en corto plazo».",
+   "regla": "Compras de cazar mechas tal cual (k 3 %, venta a 60 min, costes 0,09 %), OKX 20 monedas 2023-01 → 2026-12. Cada compra: margen aislado = f × capital (f 5/10/20/33/50/100 %), nocional = L × margen (L 1/2/3/5/10/20); suma de márgenes ≤ capital. Liquidación si el mínimo desde el llenado hasta la venta baja de entrada × (1 − 1/L + 0,5 %): se pierde el margen entero. Medidas: todas las ventanas de 60 días (una por día de inicio): mediana, p10, P(×2), P(×5), P(×10), P(perder ≥ 50 %); periodo entero: capital final, caída máx., t por días. Se elige el (f, L) con más P(×2 en 60 días) que cumpla P(perder ≥ 50 % en 60 días) ≤ 5 % y caída máx. ≤ 50 %; debe aguantar (1) 2025-26 solo, (2) la ventaja a la mitad (a cada compra se le resta la mitad de la media) y (3) la prueba de estrés de 2020-22 (Binance). Variantes medidas con la misma regla: apalancamiento por profundidad (k 5 % y 8 % con más L) y el trinquete (sacar la mitad de lo ganado cada vez que la cuenta se duplica).",
+   "resultado": "",
+   "siguiente": "Medir con research/mechas_apalancadas.py"
   }
  ]
 }
