@@ -137,6 +137,46 @@ def stop_study(folder: Path, okx: bool, k=0.03, M=60, f=0.10):
               + ("" if name == "base" else f" → {'cumple' if ok else 'no cumple'}"))
 
 
+def ladder(folder: Path, M=60):
+    """Idea mechas-escalera (regla del 31-12): base 10 % a −3 % frente a escalera 5 % a −3 %, 10 % a −5 %, 20 % a −8 %; 2020-21 y 2022 por separado."""
+    from datetime import datetime, timezone
+    plans = {"base": ((0.03, 0.10),), "escalera": ((0.03, 0.05), (0.05, 0.10), (0.08, 0.20))}
+    ks = sorted({k for p in plans.values() for k, _ in p})
+    per_k = {k: [] for k in ks}
+    syms = sorted({f.name.split("-1m-")[0] for f in folder.glob("*.zip")})
+    for sym in syms:
+        rows = []
+        for f in sorted(folder.glob(f"{sym}-1m-*.zip")):
+            z = zipfile.ZipFile(f); txt = z.read(z.namelist()[0]).decode().strip().splitlines()
+            if not txt[0][0].isdigit():
+                txt = txt[1:]
+            for r in txt:
+                c = r.split(","); rows.append((int(c[0]) // 1000, float(c[3]), float(c[4])))
+        for k in ks:
+            per_k[k] += [(ts, ts + M * 60, r, sym) for ts, r in trades(rows, k, M)]
+        print(f"   {sym}: {len(rows)} minutos", flush=True)
+    for k in ks:
+        x = np.array([t[2] for t in per_k[k]])
+        print(f"tramo −{k:.0%}: {len(x)} compras · ganan {np.mean(x > 0):.0%} · media {x.mean()*100:+.2f} % · peor {x.min()*100:+.1f} %")
+    y = lambda ts: datetime.fromtimestamp(ts, timezone.utc).year
+    for name, plan in plans.items():
+        tr = sorted((a, b, r, sym, frac) for k, frac in plan for a, b, r, sym in per_k[k])
+        out = []
+        for lab, part in (("2020-21", [t for t in tr if y(t[0]) <= 2021]), ("2022", [t for t in tr if y(t[0]) == 2022]), ("todo", tr)):
+            eq, peak, dd, opn, day, yr = 1.0, 1.0, 0.0, [], collections.defaultdict(float), collections.defaultdict(lambda: 1.0)
+            for a, b, r, sym, frac in part:
+                opn = [(e, w) for e, w in opn if e > a]
+                w = min(frac, max(0.0, 1.0 - sum(w for _, w in opn)))
+                if w <= 0:
+                    continue
+                opn.append((b, w)); g = 1 + w * r; eq *= g; yr[y(a)] *= g; day[a // 86400] += w * r
+                peak = max(peak, eq); dd = min(dd, eq / peak - 1)
+            out.append(f"{lab}: × {eq:.2f} · caída {dd:+.1%} · peor día {min(day.values()):+.1%}")
+            if lab == "todo":
+                out.append(" · ".join(f"{a} {v - 1:+.0%}" for a, v in sorted(yr.items())))
+        print(f"{name:9}: " + " || ".join(out))
+
+
 def confirm(folder: Path, k=0.03, M=60, okx=False):
     """La elegida en §205, sin tocarla, en datos no mirados (2023-01 → 2026-06; con okx=True, el historial de OKX 2023-2026)."""
     import datetime as dt
@@ -187,6 +227,8 @@ if __name__ == "__main__":
     if sys.argv[1] == "cuenta":
         from datetime import datetime, timezone
         account(Path(sys.argv[2])); sys.exit()
+    if sys.argv[1] == "escalera":
+        ladder(Path(sys.argv[2])); sys.exit()
     if sys.argv[1] in ("stop", "stop_okx"):
         stop_study(Path(sys.argv[2]), okx=sys.argv[1] == "stop_okx"); sys.exit()
     if sys.argv[1] in ("confirmar", "confirmar_okx"):

@@ -6737,3 +6737,29 @@ así que solo dos fechas llegaron al mínimo de 100. Descansa en 19 elecciones d
 lo normal cuando buena parte era suerte. (3) Casos: 9 y 10 cuentas; muy pocos. (4) Escéptico: «con diez cuentas, una sola buena racha hace la media», y un ingreso a mitad
 de semana infla el porcentaje de esa semana. (5) Qué haría falta: unas diez veces más cuentas. **No se baja el mínimo de 100 a la vista del resultado:** idea nueva
 `hl-mejores-carteras-grande`, con 10.000 cuentas distintas y la misma regla.
+
+
+## 209. La escalera de mechas y la base en 2020-2022, años nunca mirados (`mechas-escalera`, petición del usuario; 31-12-2026) — `research/cazar_mechas.py escalera`
+
+Binance 2020-01 → 2022-12 (Covid de marzo-2020, mayo-2021, LUNA, FTX), las 14 de la lista que ya cotizaban. Regla fijada antes (ideas.json).
+
+**Por profundidad** (cada compra vendida a los 60 min): −3 %: 1.256 compras, ganan el 67 %, +1,54 % de media · −5 %: 353, ganan el 76 %,
++4,17 % · −8 %: 97, ganan el 80 %, +7,59 %. Peor compra de cada tramo −31/−34 %. **Lo visto en 2023-2026 se repite: cuanto más honda la mecha,
+más veces gana y más gana.**
+
+**La cuenta** (nocional ≤ 1×):
+
+| | 2020-21 | 2022 | 2020 · 2021 · 2022 | caída máx. | peor día |
+|---|---|---|---|---|---|
+| **Base** (10 % a −3 %) | × 4,42 | × 1,22 | +51 % · +193 % · +22 % | −13,0 % | −12,7 % |
+| **Escalera** (5 % a −3 %, 10 % a −5 %, 20 % a −8 %) | × 4,64 | × 1,41 | +76 % · +163 % · +41 % | −23,4 % (2020-21) / −4,2 % (2022) | −10,4 % |
+
+**Veredicto de la regla: la escalera NO PASA** por la caída de 2020-21 (−23,4 % frente a −13,0 %: 10 puntos peor, la regla permitía 5). Gana más
+capital en los dos periodos (× 6,54 frente a × 5,41 en total) y mejora 2022 y el peor día.
+
+**Antes de contar el resultado.** (1) La escalera **empata en contra de la fiabilidad**: más ganancia y más caída. **La base gana de calle en años
+nunca vistos**, y en los peores años de cripto: +51 %, +193 % y +22 % (LUNA y FTX incluidos), con caída máxima −13 %. Con §206-207 son ya 6,5
+años. (2) Sentido común: sí; en 2021 hubo cascadas casi cada semana. (3) 1.256 compras en la base. (4) Escéptico: «en 2020-21 Binance se colgó en
+varias cascadas (mayo de 2021): parte de esas compras quizá no se habrían podido hacer» — cierto; es una razón para medir el papel y el real con
+cuidado, no para creerse ×5. (5) Siguiente: la escalera en papel como variante (los empates van a papel) y, aparte, una escalera más suave
+(menos peso a −8 %) solo si el usuario la quiere.

@@ -155,3 +155,5 @@ hallazgos se repiten, así que reutiliza la nota y actualízala.
 - **31-12-2026, decisión del usuario:** las 7 de acciones tienen gemelas en papel con el filtro de nervios (`*_vol`, §200: solo compran con la volatilidad de 20 días sobre su mediana del año). Empate en la prueba que baja la caída; revisión el 31-12-2027.
 
 - **31-12-2026, cazar mechas (§205-206):** compras a −3 % del minuto anterior en 20 perpetuos grandes y venta a 60 min. Confirmada en 2023-2026 sin tocar la regla (+1,06 % por llenado, t 3,85). Primera ventaja con % alto que escala. En monedas pequeñas pierde. Falta: datos del sitio donde se operaría y papel.
+
+- **31-12-2026, cazar mechas en 2020-2022 (§209):** la base (10 % a −3 %) gana +51/+193/+22 % en años nunca mirados (LUNA y FTX incluidos), caída −13 %. Cuanto más honda la mecha, más gana y más veces (−8 %: 80 % de aciertos, +7,6 %). La escalera gana más pero cae más (−23 %): empate.
