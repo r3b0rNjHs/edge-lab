@@ -1485,6 +1485,22 @@
       "accion": "apuntar",
       "objetivo": "funding_extreme",
       "motivo": "Compra abierta en una moneda con euforia coreana (sigue a a118): funding_extreme compró MINA a 0,04716 el 31-12 a las 08:04 UTC, en plena subida, y a las 10:24 MINA tenía una prima del +46 % en Bithumb. Poco después cotizaba a 0,04396 en OKX, un -6,8 % sin contar el funding. BTW (+19 %) también sigue comprada en funding_extreme, s006 y s014. §73 dice que a 72 h el precio mundial suele bajar. Para la revisión de funding extremo: añadir MINA a los casos de a118 y comprobar en lo grabado qué prima tenía a la hora de comprar, que no consta aquí. Son dos monedas, no una prueba, y no cambia ninguna regla."
+    },
+    {
+      "id": "a175",
+      "ts": "2026-12-31T15:08:20Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v4",
+      "moneda": "CYPH-USDT-SWAP",
+      "horas": 24,
+      "motivo": "CYPH está cayendo ahora mismo en OKX (de 22,77 a 19,95, un -12 %, desde las 14:31 UTC) y el stop de una compra se ejecutó a -10,4 % (3,11 $), cuando los aciertos dejan un +0,1 %. La v4 pierde en ella 3,86 € en 7 días (156 operaciones): 24 h sin abrir en ella. No se pausa en la v12 (+3,15 €) ni en las v13 a v24, que ganan con ella en lo cerrado."
+    },
+    {
+      "id": "a176",
+      "ts": "2026-12-31T15:08:20Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v4",
+      "motivo": "Segundo caso de una acción en la apertura de EE. UU. (sigue a a155 y a la idea mm-apertura-eeuu, que dejó fuera las versiones con stop, v4 y v12): el 31-12 CYPH, perpetuo de una acción en OKX, saltó de 21,37 a 22,77 en los dos primeros minutos (14:30-14:31 UTC) y luego cayó hasta 19,92. Por el precio, la v4 compró hacia las 14:35, cerca de 22,3, y el stop saltó a las 15:06 (-10,4 %, 3,11 $); comprobar la hora en el registro. Antes, entre las 14:32 y las 14:35, cerró en CYPH nueve operaciones ganadoras de +0,1 a +0,2 %. Para la revisión de la v4 del 14-01: contar cuánto gana y pierde en acciones en la primera media hora de la bolsa, con la regla fijada antes de mirar. Son dos casos, no una prueba."
     }
   ]
 }
