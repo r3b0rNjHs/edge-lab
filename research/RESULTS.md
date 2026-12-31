@@ -6567,3 +6567,12 @@ Micro v16 (simulador, tramos de ~2 meses sobre 100 $): −5,9 · +17,3 · +21,1 
 **Lectura:** en 2 meses, lo más alto con evidencia es la micro con poco capital (0 a +20 %). Duplicar en 2 meses solo pasa 4 de cada 100
 veces incluso a 10× y con la ventaja entera; con media ventaja, menos, y a cambio de 7 de cada 100 veces perder más de un 30 %. Es una
 lotería, no un plan. Lo que más % da a corto plazo son los días de frenesí de las micro (AKE dio el 70 % de un tramo): idea `mm-dias-frenesi`.
+
+
+## 204. Días de frenesí de las micro (`mm-dias-frenesi`, exploratorio; 31-12-2026) — `research/mm_frenesi.py`
+
+Regla fijada antes (ideas.json): señal si las primeras 20 operaciones del día de una moneda tienen espera mediana ≤ 15 s y neto ≥ +0,15 %.
+4 tramos de la v16 en el simulador. **NO PASA:** 6 moneda-días con señal (pedía 10): LAB 13-07, UP 23-08, APR 19-10, AKE 05-11, CP 23-11,
+UP 25-12. Diseño (jun-sep): el resto del día con señal gana +0,095 % por operación frente a +0,132 % del resto (al revés). Prueba (oct-dic):
++0,284 % frente a −0,003 %; esos días dieron 12,38 de los 22,50 $ de oct-nov. LAB el 13-07 dio señal y fue el día del golpe que se aparcó:
+**un frenesí puede ser el principio de un desplome.** Indicio; se repite con dic-ene del historial, sin tocar la regla.

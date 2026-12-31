@@ -1944,8 +1944,8 @@
    "idea": "Reconocer en el momento los días de frenesí de una moneda (spread muy ancho y órdenes que se llenan en segundos por los dos lados, como AKE el día que dio el 70 % de lo ganado en octubre-noviembre) y operarlos más; el resto, menos.",
    "estado": "probando",
    "regla": "Fijada el 31-12 antes de mirar (versión exploratoria con los 4 tramos del simulador de la v16): señal de frenesí en una moneda-día = sus primeras 20 operaciones cerradas del día tienen espera mediana ≤ 15 s y neto medio ≥ +0,15 %. Diseño jun-jul + ago-sep, prueba oct-nov + dic. Pasa si en la prueba las operaciones del resto de ese día (después de la 20.ª) ganan de media ≥ 2 veces lo que ganan las del resto de días, con media positiva en diseño y en prueba, y hay ≥ 10 días con señal en total. Si pasa: concentrar capital ahí (probar el lote en el simulador).",
-   "siguiente": "Medirla hoy (Claude) con los 4 tramos; después confirmar con dic-ene del historial.",
-   "resultado": ""
+   "siguiente": "Esperar dic-ene del historial (mediados de febrero) para tener ≥ 10 días; repetir la misma regla sin tocarla.",
+   "resultado": "31-12 (exploratorio, 4 tramos de la v16): NO PASA la regla. 6 moneda-días con señal (pedía ≥ 10): LAB 13-07, UP 23-08, APR 19-10, AKE 05-11, CP 23-11, UP 25-12. Diseño: resto del día con señal +0,095 % por operación frente a +0,132 % (cociente 0,7). Prueba: +0,284 % frente a −0,003 % (12,38 de los 22,50 $ de oct-nov y 1,63 de 9,55 $ en dic). LAB 13-07 dio señal y fue el día del golpe que aparcó la v16. Indicio en la prueba, no prueba."
   },
   {
    "id": "mm-v14-diciembre",
@@ -3108,6 +3108,18 @@
    "regla": "Fijada el 31-12 antes de probar. L = 1, 1,5, 2, 3, 4 y 5, sobre la cartera 1/7 fijo con y sin filtro de nervios. Costes: 10 pb ida y vuelta sobre el nocional, funding del 10 % al año sobre el nocional mientras está dentro; liquidación por posición (margen aislado) si el mínimo del día cae por debajo de la entrada en 1/L − 0,5 %: se pierde su margen entero. Una L «vale» si: peor caída ≥ −35 %, peor año ≥ −25 %, las dos mitades (2011-18 y 2019-26) en positivo y ninguna liquidación en SOXL que se coma > 1/7 del capital. Se informa además de la L de Kelly (la que maximiza el crecimiento) y de media Kelly.",
    "resultado": "31-12 (RESULTS §201): PASA la regla 1,5× con filtro de nervios con todos los costes (10-30 pb): +16,2 %/año, caída −20,7 %, peor año −6,6 % (10 pb); 2× solo con costes ≤ 20 pb (+21,5 %, −26,9 %). 3× o más: liquidaciones en SOXL y caídas ≥ −38 %. El Sharpe no cambia: no crea ventaja, la multiplica.",
    "siguiente": "Decide el usuario al pasar a real: empezar a 1× y subir a 1,5× si el papel confirma el coste por operación."
+  },
+  {
+   "id": "cazar-mechas",
+   "familia": "microestructura",
+   "estado": "probando",
+   "fecha": "2026-12-31",
+   "origen": "Claude, 31-12 (petición del usuario: «amplía horizontes, otra manera de operar»)",
+   "idea": "Dejar compras «solo maker» muy por debajo del precio (−k % del cierre del minuto anterior, renovadas cada minuto) para que solo se llenen en las caídas bruscas de un minuto (cascadas de liquidaciones), y vender a mercado a los M minutos.",
+   "donde": "research/cazar_mechas.py, velas de 1 minuto de los perpetuos de Binance (data.binance.vision; solo como datos)",
+   "regla": "Fijada el 31-12 antes de mirar. 20 perpetuos con más volumen, jul-dic 2026 (diseño jul-sep, prueba oct-dic). Llenado si el mínimo del minuto ≤ precio límite (límite = cierre anterior × (1 − k)); salida al cierre del minuto +M. Costes 0,02 % entrada + 0,05 % salida (+ 0,02 % de deslizamiento). k ∈ {2, 3, 5, 8 %}, M ∈ {5, 15, 60}; se elige en diseño la mejor por neto medio con ≥ 30 llenados y se aplica sin tocar en prueba. Pasa si en prueba: neto medio > 0 con t ≥ 2 por días, ≥ 30 llenados, positiva en las dos mitades de la prueba y sin que la mejor moneda dé > 50 %.",
+   "resultado": null,
+   "siguiente": "Probarla hoy (Claude)."
   }
  ]
 }
