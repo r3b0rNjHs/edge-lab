@@ -3131,7 +3131,7 @@
    "donde": "research/cazar_mechas.py stop, Binance 2023-01 → 2026-06 y OKX 2023-01 → 2026-12",
    "regla": "Fijada el 31-12 antes de mirar. Stop: si el mínimo de un minuto queda ≤ entrada × (1 − s), se sale a min(precio del stop, cierre de ese minuto) − 0,02 %, pagando taker; s ∈ {3, 5, 8, 12 %}. Freno: N ∈ {5, 10} compras ya llenadas en los 60 min anteriores. Se mide la cuenta (10 % por llenado, nocional ≤ 1×). Una variante PASA si, en Binance y en OKX y en las dos mitades de cada uno, mejora la caída máxima Y el peor día de la cuenta, sin bajar el capital final más de un 20 % frente a la base. Si pasan varias, la de mayor capital final.",
    "resultado": "31-12 (§208): NO PASA ninguna. El stop destroza la estrategia en Binance y OKX (stop 3-12 %: capital × 0,36-1,74 frente a × 2,40-2,64; caídas −68/−82 %): vende en el fondo de la cascada. El freno de 5 compras por hora empata: caída −15,5 → −8,7 % y peor día −12,9 → −8,2 % (Binance; igual en OKX y en las dos mitades) pero gana un 38-46 % menos. El peor caso se controla con el tamaño por compra.",
-   "siguiente": "Decide el usuario para el dinero real: 10 % por compra, 5 % por compra o 10 % con freno 5."
+   "siguiente": "Los tres tamaños en papel en X-Perps (cazar_mechas_xp, _xp_5, _xp_freno) desde el 31-12; el usuario elige en la revisión del 31-03-2027."
   },
   {
    "id": "mechas-lista-de-entonces",
