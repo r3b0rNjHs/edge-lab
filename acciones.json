@@ -1444,6 +1444,31 @@
       "accion": "apuntar",
       "objetivo": "market_maker_v16_hl",
       "motivo": "POPCAT en Hyperliquid, 31-12: tras el alta en Upbit subió de 0,026 a 0,033 (hacia las 04:28-04:45 UTC) y a las 05:32 iba por 0,0275. La v13 y la v16 de Hyperliquid siguen largas desde 0,02988, un precio posterior a la subida (-2,80 $ y -2,45 $ sin cerrar), mientras la s010 está corta en la misma moneda. Comprobar en el registro la hora de esas compras y medir, con la regla fijada antes de mirar y contando lo que se dejaría de ganar, si conviene que las micro no abran largos en las 24 h siguientes a un alta en Upbit o Bithumb (§63 y §64 ya lo sugerían: la subida del alta suele deshacerse). Es un solo caso, no una prueba."
+    },
+    {
+      "id": "a170",
+      "ts": "2026-12-31T06:50:03Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v13_hl",
+      "moneda": "HL:POPCAT",
+      "horas": 24,
+      "motivo": "POPCAT sigue deshaciendo la subida de su alta en Upbit en Hyperliquid (de 0,033 a 0,027, un -18 %, en dos horas) y casi no se negocia ya (de 7.100 operaciones entre las 04:00 y las 05:00 UTC a unas 600 en la última hora). El stop de una compra se ejecutó a -10,2 % (3,36 $): 24 h sin abrir en ella. No se pausa en la v16 de Hyperliquid, que gana 0,69 € en lo cerrado, pero ojo: sigue comprada y pierde 2,75 $ sin cerrar."
+    },
+    {
+      "id": "a171",
+      "ts": "2026-12-31T06:50:03Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v13_hl",
+      "moneda": "HL:INIT",
+      "horas": 24,
+      "motivo": "La pausa a167 de INIT venció hacia las 04:28 UTC y la estrategia ya ha vuelto a operarla. Ahora mismo INIT está tranquila, pero le resta 14,51 € en 7 días, casi todo lo que pierde la cuenta, sigue «en vigilancia» en Upbit y con «precaución» en Bithumb, y a la cuenta le queda poco para su freno (caída del 17,9 %; salta al 20 %). No se pausa en la v16 de Hyperliquid porque allí INIT gana 6,69 € en lo cerrado y pierde solo 0,67 $ en lo abierto."
+    },
+    {
+      "id": "a172",
+      "ts": "2026-12-31T06:50:03Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v13_hl",
+      "motivo": "POPCAT tras su alta en Upbit, revisión del 23-01 (sigue a a169): la compra de la v13 de Hyperliquid acabó en stop, -10,2 % (3,36 $), el 31-12 a las 06:48 UTC. Nuevo: por el precio, la compra fue probablemente entre las 04:56 y las 04:58, y en la media hora anterior hubo velas de 1 minuto de Hyperliquid con rango ≥ 3 % (04:35-04:41, 04:45 y 04:55): con esas velas, el freno de la v12 la habría evitado, al contrario que en los casos de INIT y BANANA (a159, a161). Comprobar la hora en el registro y, al medir la idea de a169, comparar con ese freno, contando las operaciones ganadoras que también habría quitado (hubo varias de +0,4 a +0,5 % entre las 04:51 y las 04:56). Es un solo caso, no una prueba."
     }
   ]
 }
