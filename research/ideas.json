@@ -3096,6 +3096,18 @@
    "idea": "Las 7 de acciones solo entran cuando el mercado está nervioso: su ganancia por operación crece con la volatilidad previa (§199).",
    "donde": "research/contra_mantener.py (subcomando nuevo), datos diarios de Yahoo 2011-2026",
    "siguiente": "En papel desde el 31-12 (decisión del usuario): las 7 gemelas _vol en Hyperliquid; revisión el 31-12-2027 frente a las originales."
+  },
+  {
+   "id": "acciones-apalancamiento",
+   "familia": "acciones-diario",
+   "estado": "probando",
+   "fecha": "2026-12-31",
+   "origen": "usuario, 31-12: «darle una vuelta de tuerca con el apalancamiento»",
+   "idea": "Apalancar la cartera de las 7 de acciones (1/7 fijo por estrategia) en los perpetuos de Hyperliquid: cada una abre 1/7 × L del capital.",
+   "donde": "research/apalancamiento_acciones.py, Yahoo diario 2011-2026",
+   "regla": "Fijada el 31-12 antes de probar. L = 1, 1,5, 2, 3, 4 y 5, sobre la cartera 1/7 fijo con y sin filtro de nervios. Costes: 10 pb ida y vuelta sobre el nocional, funding del 10 % al año sobre el nocional mientras está dentro; liquidación por posición (margen aislado) si el mínimo del día cae por debajo de la entrada en 1/L − 0,5 %: se pierde su margen entero. Una L «vale» si: peor caída ≥ −35 %, peor año ≥ −25 %, las dos mitades (2011-18 y 2019-26) en positivo y ninguna liquidación en SOXL que se coma > 1/7 del capital. Se informa además de la L de Kelly (la que maximiza el crecimiento) y de media Kelly.",
+   "resultado": null,
+   "siguiente": "Probarla hoy (Claude)."
   }
  ]
 }
