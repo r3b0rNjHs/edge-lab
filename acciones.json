@@ -1501,6 +1501,13 @@
       "accion": "apuntar",
       "objetivo": "market_maker_v4",
       "motivo": "Segundo caso de una acción en la apertura de EE. UU. (sigue a a155 y a la idea mm-apertura-eeuu, que dejó fuera las versiones con stop, v4 y v12): el 31-12 CYPH, perpetuo de una acción en OKX, saltó de 21,37 a 22,77 en los dos primeros minutos (14:30-14:31 UTC) y luego cayó hasta 19,92. Por el precio, la v4 compró hacia las 14:35, cerca de 22,3, y el stop saltó a las 15:06 (-10,4 %, 3,11 $); comprobar la hora en el registro. Antes, entre las 14:32 y las 14:35, cerró en CYPH nueve operaciones ganadoras de +0,1 a +0,2 %. Para la revisión de la v4 del 14-01: contar cuánto gana y pierde en acciones en la primera media hora de la bolsa, con la regla fijada antes de mirar. Son dos casos, no una prueba."
+    },
+    {
+      "id": "a177",
+      "ts": "2026-12-31T15:54:44Z",
+      "accion": "apuntar",
+      "objetivo": "funding_extreme",
+      "motivo": "funding_extreme ya no puede aprobar su revisión del 17-02 con la regla fijada: el 31-12 su peor caída llegó al -25,26 % (límite -25 %) y se mide sobre toda la curva de capital, así que no se recupera aunque luego gane. En la copia de esta noche llevaba 40 de los 100 sucesos y -2,5 % de media. Lo que más pesa ahora es BTW: comprada a 0,422, a las 15:54 UTC cotizaba a 0,261 (-38 % sin contar el funding). Preguntar al usuario si sigue hasta el 17-02 solo para reunir datos, como decidió el 24-12, o se cierra antes. No cambiar la regla."
     }
   ]
 }
