@@ -108,7 +108,8 @@ class WickHunterXPerpReal(WickHunterXPerp):
             o = self.orders.get(inst, {}).get("buy")
             if o is not None:
                 o.qty -= qty  # lo que falta sigue puesto hasta el cierre del minuto
-                if o.qty * px < 0.01:
+                sp = (self.bridge.inst.get(inst) if self.bridge else None) or {}
+                if o.qty * px < 0.01 or o.qty < sp.get("ct", 0.0) * sp.get("min", 0.0):  # menos de la orden mínima: fuera
                     self.orders.pop(inst, None)
             if op:
                 tot = op["qty"] + qty

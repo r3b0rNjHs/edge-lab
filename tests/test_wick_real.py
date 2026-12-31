@@ -48,6 +48,7 @@ def test_buy_post_only_fill_then_sell_at_market_after_60_min(tmp_path, monkeypat
     b.on_order({"instId": X, "side": "buy", "clOrdId": a["clOrdId"], "fillSz": "1", "fillPx": "97", "fillFee": "-0.00194",
                 "fillTime": str((T0 + 90) * 1000), "state": "filled", "execType": "M"})
     assert abs(s.account.positions[I] - 0.1) < 1e-12 and "A" in s.st["open"]
+    assert I not in s.orders  # lo que falta (0,003 A) no llega a la orden mínima: no se sigue pidiendo
     # las velas de los 60 min siguientes: no se compra más ni se vende antes de tiempo
     for m in range(2, 61):
         assert s.process("A", T0 + 60 * m, 95.0, 96.0, T0 + 60 * m + 3) is None
