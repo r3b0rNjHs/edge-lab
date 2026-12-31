@@ -107,11 +107,15 @@ deriva nocturna y hora mágica, §96).
 - **Hacia marzo de 2027: la copia de la grabadora en GitHub pasará de ~5 GB** (~2 GB al mes). Decidir antes: guardar solo los últimos
   N meses en la copia o mover lo viejo a otro sitio (de A4).
 
+- **¿Sigue funding extremo hasta el 17-02? (vigilante a177, 31-12):** ya no puede aprobar esa revisión: su peor caída llegó al −25,26 % y el límite es −25 %. Lo que más pesa es BTW, comprada a 0,422 y a 0,261 a las 15:54 UTC (−38 % sin contar el funding). Decide el usuario si sigue solo para reunir datos, como dijo el 24-12, o se cierra antes. La regla no cambia.
+
 ### 1. Ahora, Claude (por este orden)
+- **Cazar mechas, regla escrita para elegir monedas (`mechas-regla-monedas`, investigador, §209, 31-12):** una versión gemela en papel con una lista que se rehace cada mes: las 20 más negociadas del mes anterior con ≥ 12 meses cotizando. La de ahora no se toca. Antes, sacar del papel cuánto cuesta de verdad la venta a los 60 minutos.
+- **Detalle de `research/cazar_mechas.py` (investigador, §209, 31-12):** ordenar las compras del mismo minuto por nombre y no por resultado; hoy entran primero las peores y la cuenta sale algo pesimista.
 - **Otras maneras de operar (31-12, petición del usuario: «amplía horizontes, corto plazo, mucho %»):**
-  (a) *Cazar mechas* (§205-206): **CONFIRMADA en 2023-2026** (+1,06 % por llenado, t 3,85; cuenta +32 %/año con caída −16 %, y escala). **En papel desde el 31-12** (OKX, X-Perps, Hyperliquid; revisión 31-03-2027). Repetida con el historial de OKX 2023-2026 (§207: +0,99 % por llenado, t 3,74). Stop medido (§208): un stop la destroza; el freno de 5 compras por hora reduce el riesgo a la mitad a cambio del 40 % de la ganancia. **Decide el usuario** el tamaño para el dinero real (10 %, 5 % o 10 % con freno).
+  (a) *Cazar mechas* (§205-206): **CONFIRMADA en 2023-2026** (+1,06 % por llenado, t 3,85; cuenta +32 %/año con caída −16 %, y escala). **En papel desde el 31-12** (OKX, X-Perps, Hyperliquid; revisión 31-03-2027). Repetida con el historial de OKX 2023-2026 (§207: +0,99 % por llenado, t 3,74). Stop medido (§208): un stop la destroza; el freno de 5 compras por hora reduce el riesgo a la mitad a cambio del 40 % de la ganancia. **Decide el usuario** el tamaño para el dinero real (10 %, 5 % o 10 % con freno). **Ojo (§209, investigador, 31-12):** con las 20 monedas más negociadas de cada momento gana la mitad por compra (+0,47 %), casi nada en la segunda mitad (desde finales de 2025), y la cuenta cae un 43 %; el −16 % es de una lista elegida en 2026. Tenerlo en cuenta al decidir el tamaño.
   (b) *Días de frenesí* (§204): indicio en oct-dic; repetir con dic-ene del historial.
-  (c) *Seguir a las mejores carteras de Hyperliquid* (todo es público): ¿las cuentas que ganaban fuera de muestra siguen ganando, y se llega a tiempo copiándolas? Distinto de los fondos (§118, descartado).
+  (c) *Seguir a las mejores carteras de Hyperliquid* (todo es público): ¿las cuentas que ganaban fuera de muestra siguen ganando, y se llega a tiempo copiándolas? Distinto de los fondos (§118, descartado). *31-12, investigador (§210): primera prueba con 1.200 cuentas, sin decidir por pocas válidas (+2,3 % por semana, t 1,2). Claude: poner en la cola `hl-carteras-1`: `python research/hl_carteras.py bajar {OUT} 10000 32 3`, 10 h, cpu 25; luego `medir` (`hl-mejores-carteras-grande`).*
   (d) *Primeras horas de un perpetuo nuevo*: spreads enormes y mucha gente; las micro con poco capital ahí (la capacidad no importa con 100 €).
   (e) *Liquidaciones en vivo como aviso* para (a) y para las micro (la grabadora ya las guarda; revisión 15-01).
   (f) *Mercados de predicción*: antes, comprobar si son legales desde España.
@@ -230,6 +234,10 @@ deriva nocturna y hora mágica, §96).
   aparcados). El tope entre estrategias (punto b) no se hace: corrección del usuario del 29-12 (son experimentos en papel).
 
 ### 3. Notas para las revisiones con fecha (por fecha; se miran en esa revisión)
+
+- **14-01, v4 en acciones a la apertura de EE. UU. (vigilante a176, 31-12):** segundo caso (sigue a a155 y a `mm-apertura-eeuu`, que dejó fuera la v4 y la v12). CYPH saltó de 21,37 a 22,77 en dos minutos y cayó a 19,92; stop de la v4 a −10,4 % (3,11 $) tras nueve ganadoras de +0,1 a +0,2 %. Contar lo que gana y pierde la v4 en acciones en la primera media hora, con la regla fijada antes. Dos casos.
+- **23-01, POPCAT en la v13 de Hyperliquid (vigilante a172, 31-12, sigue a a169):** la compra acabó en stop, −10,2 % (3,36 $), a las 06:48 UTC. El freno de la v12 (velas de 1 min con rango ≥ 3 % en la media hora anterior) la habría evitado, al contrario que en INIT y BANANA. Al medir la idea de a169, comparar con ese freno y contar también las ganadoras que habría quitado. Un caso.
+- **17-02, compras con euforia coreana en funding extremo (vigilante a174, 31-12, sigue a a118):** MINA, comprada a 0,04716 en plena subida; a las 10:24 tenía una prima del +46 % en Bithumb y el precio había caído un 6,8 %. Añadirla a los casos de a118 y mirar en lo grabado qué prima tenía al comprar.
 
 - **23-01, v13 y v16 de Hyperliquid tras un alta en Corea (vigilante a169, 31-12):** POPCAT subió de 0,026 a 0,033 con su alta en Upbit (04:28-04:45 UTC). Las dos hicieron varias operaciones ganadoras y se quedaron
   compradas a 0,02988 después de las 04:56 (−2,80 y −2,45 $ sin cerrar a las 05:32), con la s010 corta en la misma moneda. Medir, con la regla fijada antes y contando lo que se dejaría de ganar, si conviene no abrir largos en las 24 h

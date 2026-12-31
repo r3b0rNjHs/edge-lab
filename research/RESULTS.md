@@ -6669,3 +6669,71 @@ hasta que habría acabado la hora, sale peor. Stop 8 %: +0,56 % por compra volvi
 10-10-2025 sobre todo): pocos casos. (4) Escéptico: «sin stop, el día que no rebote pierdes lo que haya dentro»; la respuesta es el tamaño:
 con el 10 % por compra y ≤ 1× entre todas, el peor día medido fue −9/−13 %. (5) **El peor caso se controla con el tamaño, no con un stop.**
 Para dinero real: empezar con menos del 10 % por compra (5 %) o con el freno 5, a elegir por el usuario.
+
+
+## 209. Cazar mechas con las monedas grandes de cada momento (`mechas-lista-de-entonces` y `mechas-monedas-maduras`, investigador, 31-12-2026, tarde) — `research/mechas_lista.py`
+
+**Por qué.** §205 a §208 usan una lista fija de 20 monedas elegida en 2026 y la prueban desde 2023: son las que han sobrevivido. Además, no son
+«las 20 con más volumen»: WIF, OP, APT, AAVE, DOT y TRX no han estado entre las 20 primeras en ninguno de los últimos 13 meses. Aquí la lista se rehace
+cada mes con el volumen del mes anterior (Binance, retiradas incluidas), sin tocar la regla (−3 %, 60 min) ni los costes. Las dos reglas se
+fijaron antes de bajar los datos de cada una.
+
+| Prueba | Llenados · días | Neto por llenado | t por días | Mitades | Peor llenado | Cuenta al 10 % |
+|---|---|---|---|---|---|---|
+| **Lista de entonces, 2023-01 → 2026-11** | 4.451 · 842 | **+0,47 %** | 3,40 | +0,87 / **+0,06 %** | −79 % | +50 %/año, **caída −43 %** |
+| Lista fija, mismos meses | 1.503 · 337 | +1,06 % | 4,09 | +1,14 / +0,97 % | −30 % | +39 %/año, caída −16 % |
+| **Lista de entonces, 2020-02 → 2022-12** | 2.101 · 474 | **+1,25 %** | 4,89 | +1,39 / +1,10 % | −47 % | +103 %/año, caída −19 % |
+| Lista fija, mismos meses | 1.322 · 334 | +1,45 % | 5,13 | +1,80 / +1,11 % | −32 % | +82 %/año, caída −13 % |
+
+Lista de entonces por años (neto por llenado): 2020 +0,93 · 2021 +1,66 · 2022 +0,87 · 2023 +0,87 · 2024 +0,93 · 2025 +0,52 · 2026 +0,11 % (t 0,51).
+Los desplomes que preocupaban: marzo de 2020 −0,31 % (122 llenados), mayo de 2022 +2,59 % (68), noviembre de 2022 (FTX) +0,58 % (111).
+
+**`mechas-lista-de-entonces`: NO PASA, por la caída.** Cumple (1) neto y mitades positivas y (2) 2020-2022 positivo; falla (3): la cuenta cae un
+43 % y el tope era el 30 %. La ventaja por compra existe también sin elegir las monedas a posteriori, pero **mide la mitad (+0,47 % en vez de
++1,06 %) y en la segunda mitad es casi cero (+0,06 %, t 0,33)**.
+
+**`mechas-monedas-maduras`: ¿es la edad?** Las peores monedas eran perpetuos recién nacidos y disparados (LAB −189 puntos, POWER −187). Prueba en monedas
+no miradas, puestos 21 a 60 de cada mes, 2023-01 → 2026-11:
+
+| Grupo | Llenados · días | Neto por llenado | t por días | Mitades | 2026 | Cuenta al 10 % |
+|---|---|---|---|---|---|---|
+| Maduras (≥ 12 meses cotizando) | 3.781 · 656 | +0,47 % | 2,36 | +0,68 / +0,25 % | +0,24 % | +30 %/año, caída −26 % |
+| Nuevas (< 12 meses) | 5.463 · 901 | +0,20 % | 1,75 | +0,35 / +0,06 % | +0,08 % | +23 %/año, caída −31 % |
+
+**NO PASA:** las maduras cumplen lo suyo (1, 2 y 3), pero su ventaja sobre las nuevas es de +0,26 % con t 1,50 (pedía 2). Indicio. En los puestos
+1-20, que ya estaban vistos y no son prueba, se ve lo mismo: maduras +0,66 % (caída −22 %), nuevas +0,31 % (caída −46 %).
+
+**Antes de contar el resultado.** (1) La ventaja **gana** por compra, pero menos de lo que decían §206-207, y no pasa el límite de caída. (2) Sentido común: sí.
+En una moneda asentada una mecha suele ser gente liquidada; en una recién disparada puede ser el final de la subida. (3) Casos: miles de llenados,
+pero se agrupan en días de pánico; solo el 10-10-2025 quita 308 puntos a las maduras de los puestos 21-60. (4) Escéptico: «el deslizamiento del 0,02 % es
+optimista en pleno pánico y en monedas medianas; con +0,47 %, un 0,3 % más de coste se come la mayor parte». Es verdad y no está medido.
+(5) Qué haría falta: el coste real de vender a los 60 minutos, que lo dará el papel, y elegir las monedas con una regla escrita.
+
+**Lo que cambia.** Nada en marcha. Para el tamaño del dinero real (la decisión de §208): el −16 % de caída sale de una lista elegida sabiendo cuáles
+sobrevivieron; sin saberlo fue el −43 % con las 20 más negociadas y el −26 % con las maduras de los puestos 21-60. El papel sí es una prueba limpia, porque su lista ya está fijada.
+
+**Detalles de §206-208 (segundo par de ojos).** (a) `account` y `stop_study` ordenan las compras del mismo minuto de peor a mejor resultado: cuando no caben todas,
+entran las peores. Sale una cuenta algo pesimista; ordenando por nombre, la lista fija pasa de × 2,90 a × 3,66 con la misma caída (−16 %). (b) En §208 el stop vuelve
+a comprar en plena cascada; el diagnóstico añadido allí ya comprueba que sin volver a entrar sale aún peor, así que el veredicto se sostiene. (c) Y OKX (§207) no es una confirmación independiente: son las mismas monedas en los mismos días.
+
+
+## 210. ¿Siguen ganando las mejores carteras de Hyperliquid? Primera puerta (`hl-mejores-carteras`, investigador, 31-12-2026, tarde) — `research/hl_carteras.py`
+
+Copiar a los buenos solo tiene sentido si los buenos lo siguen siendo. 1.200 cuentas al azar de la clasificación pública (49.124 cuentas, incluidas las que ya están vacías;
+41.935 con ≥ 10 M$ movidos en total). Cada 13 semanas, el 10 % con mejor media/desviación semanal de las 26 anteriores, a partes iguales. **Sin retraso ni costes de copia:
+es el techo.** Regla fijada antes.
+
+| Corte | Cuentas válidas | Mejores | Antes | Después, las mejores | Después, el resto | Orden que se mantiene (Spearman) |
+|---|---|---|---|---|---|---|
+| 01-12-2025 | 99 | 9 | +10,56 %/semana | +2,51 %/semana | −0,77 % | +0,24 |
+| 01-06-2026 | 101 | 10 | +4,96 %/semana | +2,18 %/semana | −0,77 % | −0,03 |
+
+Las mejores: **+2,34 % por semana, t 1,16** (26 semanas, la peor −12,1 %). Ventaja sobre el resto +3,12 %, t 1,54. Quitando a BTC, +2,76 %, t 1,41.
+
+**NO PASA** (pedía t ≥ 2 en las tres), **pero tampoco dice que no: la muestra se quedó corta.** De 1.200 cuentas, solo unas 100 tenían a la vez ≥ 10.000 $ y 20 semanas de actividad,
+así que solo dos fechas llegaron al mínimo de 100. Descansa en 19 elecciones de cartera.
+
+**Antes de contar el resultado.** (1) Empate por falta de datos, con las cifras a favor. (2) Sentido común: lo que ganaban antes se queda en la cuarta parte o la mitad, que es
+lo normal cuando buena parte era suerte. (3) Casos: 9 y 10 cuentas; muy pocos. (4) Escéptico: «con diez cuentas, una sola buena racha hace la media», y un ingreso a mitad
+de semana infla el porcentaje de esa semana. (5) Qué haría falta: unas diez veces más cuentas. **No se baja el mínimo de 100 a la vista del resultado:** idea nueva
+`hl-mejores-carteras-grande`, con 10.000 cuentas distintas y la misma regla.
