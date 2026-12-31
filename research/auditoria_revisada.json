@@ -756,6 +756,168 @@
    "contiene": "Cerebro a la sombra",
    "estado": "conocido",
    "nota": "Evita 117 de 170 pérdidas grandes, pero se lleva por delante el 65 % de las ganadoras, y la v4 seguiría en negativo. Revisión del cerebro el 06-01."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "viene de motivo de cierre = taker-stop",
+   "estado": "conocido",
+   "nota": "Es la cola de siempre: el ~3 % de operaciones que acaban en stop se come la ganancia (§97, §103, §104). Lo atacan en papel de la v14 a la v24."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "viene de duración = 30 min-4 h",
+   "estado": "conocido",
+   "nota": "Las derivas lentas de §112, cerradas por stop antes de las 4 h."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "BIGTIME-USDT-SWAP -17.02%",
+   "estado": "conocido",
+   "nota": "La misma racha de BIGTIME que cerró ayer en s006 y s014, ahora en funding extremo (−1,70 $). Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "CRML-USDT-SWAP -10.28%",
+   "estado": "conocido",
+   "nota": "Un stop normal en la v12 y la v4, la misma operación: 0,44 $ en cada una, cinco minutos después de abrir la bolsa de EE. UU., como el 29-12 (a155 y a156)."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "CRML-USDT-SWAP -6.26%",
+   "estado": "conocido",
+   "nota": "La v4 agotó sus 4 horas con un corto que se fue en contra: 0,23 $. La deriva lenta de §112."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "CYPH-USDT-SWAP -10.26%",
+   "estado": "conocido",
+   "nota": "Stop de un corto de la v12 abierto nada más abrir la bolsa de EE. UU. (−1,78 $). La cola de §97."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "CYPH-USDT-SWAP -10.16%",
+   "estado": "conocido",
+   "nota": "La misma subida de CYPH, en la v4 (−3,05 $): la pérdida más grande del día en las micro de OKX. La cola de §97."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "HL:BANANA -40.49%",
+   "estado": "a medir",
+   "nota": "El segundo corto de BANANA (−4,11 $), ya contado ayer. Medido en parte en §180: no ir contra lo que sube mucho solo quita ganancias. Revisión el 23-01 (vigilante a164 y a166)."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "HL:INIT -10.19%",
+   "estado": "a medir",
+   "nota": "Stop de un corto de la v13 de Hyperliquid (−1,99 $) que abrió porque un fallo borró la pausa del vigilante; el fallo ya está arreglado (a168). Lo de INIT va a la medida de Corea del 13-01."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "MOVE-USDT-SWAP -10.86%",
+   "estado": "conocido",
+   "nota": "La misma racha de MOVE que tumbó a s006 y s014 el 29-12, en funding extremo (−1,09 $). Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "SAHARA-USDT-SWAP -11.44%",
+   "estado": "conocido",
+   "nota": "Compra de funding extremo: cobró un 5,9 % de funding y el precio cayó más (−1,14 $). Es el «precio justo» de §84. Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "STRN-USDT-SWAP -6.82%",
+   "estado": "conocido",
+   "nota": "La misma compra en funding extremo y s014 (−0,68 $ en cada una): cuenta como una. Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "v16 en contado: 2 posición(es)",
+   "estado": "conocido",
+   "nota": "Es la v16 aparcando, su diseño: aguanta hasta 7 días con stop al 40 %. En contado solo puede comprar. Revisión el 29-01."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "v16 en X-Perps: 3 posición(es)",
+   "estado": "conocido",
+   "nota": "Aparcadas por diseño; la mayor es un corto de LIT (unos 15 $). Revisión el 30-01."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "v22: 1 posición(es)",
+   "estado": "conocido",
+   "nota": "Un corto de CRML aparcado, el mismo que tienen la v14-v18, la v21, la v23 y la v24. Cuenta como una sola posición. Revisión el 28-01."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "v24: 1 posición(es)",
+   "estado": "conocido",
+   "nota": "El mismo corto de CRML que la v22. Revisión el 29-01."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "reinicios del laboratorio",
+   "estado": "conocido",
+   "nota": "Siete de los 16 son del 30-12 entre las 12:21 y las 13:33, cuando se encendió y se ensayó la cuenta de prueba de OKX. El resto van separados como los despliegues del agente. No hay errores del programa."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "no apunta su capital desde hace 19 h",
+   "estado": "a medir",
+   "nota": "Nuevo. OKX ha retirado el perpetuo de INIT y diez versiones tienen ahí un corto de unos 2 $. Sin precio no se calcula la cuenta, y el freno del −20 % tampoco se mira. Siguen operando. Arreglo propuesto: `instrumento-retirado` en el ROADMAP."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "suceso_s005: pierde",
+   "estado": "conocido",
+   "nota": "s005 está parada por su freno desde el 22-12, así que no abre nada. Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "v10 en Kraken: lo perdido se concentra",
+   "estado": "conocido",
+   "nota": "Posiciones que se cierran al agotar el tiempo máximo: la deriva lenta de §112. Archivada el 30-12 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "contado (OKX Europe): lo perdido se concentra",
+   "estado": "conocido",
+   "nota": "Lo mismo en el contado: cierres por tiempo tras una deriva lenta (§112). Archivada el 30-12 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "v16 en Hyperliquid: lo perdido se concentra",
+   "estado": "a medir",
+   "nota": "Son los dos cortos de BANANA (−7,74 y −4,11 $). Van a la revisión del 23-01 (vigilante a166)."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "v7: lo perdido se concentra",
+   "estado": "sin acción",
+   "nota": "La v7 está parada desde el 19-12 y archivada desde el 28-12. JELLYJELLY fue el desplome de esos días."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "Rejilla: en los últimos 7 días",
+   "estado": "sin acción",
+   "nota": "De +1,68 % a +1,64 % por operación con 10 casos: es ruido."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "pierde en total pero gana con",
+   "estado": "sin acción",
+   "nota": "Grupos de una moneda, una hora o un lado: mirando tantas combinaciones siempre sale alguno bueno por casualidad. No se usa sin una regla fijada antes de mirar."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "Liquidez cubierta: 1 posición(es)",
+   "estado": "a medir",
+   "nota": "La cifra es falsa: la cuenta está en 98,23 $. El auditor toma las unidades de liquidez como si fueran monedas al sumar lo cerrado. Apuntado en el ROADMAP (`auditor-abierto-lp`)."
+  },
+  {
+   "auditoria": "2026-12-31",
+   "contiene": "Cerebro a la sombra",
+   "estado": "conocido",
+   "nota": "Evita 99 de 140 pérdidas grandes, pero se lleva por delante el 66 % de las ganadoras, y la v4 seguiría en negativo. Revisión del cerebro el 06-01."
   }
  ]
 }
