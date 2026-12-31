@@ -32,3 +32,17 @@ def test_notional_never_above_capital_and_gap_blocks_entry(tmp_path):
         s.process(c, t0 + 60, 90.0, 95.0, t0 + 63)
     assert len(s.st["open"]) == 10  # 10 × 10 %: la 11.ª ya no cabe
     assert s.account.cash >= -1e-9
+
+
+def test_size_variants_half_and_brake(tmp_path):
+    led = Ledger(tmp_path / "l.sqlite")
+    half = W.WickHunterXPerpHalf(led, None, 100.0, coins=["A"])
+    brake = W.WickHunterXPerpBrake(led, None, 100.0, coins=[f"C{i}" for i in range(8)])
+    t0 = 1_800_000_000 - 1_800_000_000 % 60
+    half.process("A", t0, 99.0, 100.0, t0)
+    assert half.process("A", t0 + 60, 90.0, 95.0, t0 + 63) == "buy"
+    assert abs(half.st["open"]["A"]["qty"] * half.st["open"]["A"]["px"] - 5.0) < 1e-6
+    for i in range(8):
+        brake.process(f"C{i}", t0, 99.0, 100.0, t0)
+    acts = [brake.process(f"C{i}", t0 + 60, 90.0, 95.0, t0 + 63) for i in range(8)]
+    assert acts.count("buy") == 5 and brake.st["braked"] == 3

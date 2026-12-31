@@ -90,6 +90,8 @@ CREATED: dict[str, tuple[str, str]] = {
     "cazar_mechas": ("2026-12-31 20:00", "cazar mechas: compra a −3 % del minuto anterior en monedas grandes, venta a 60 min (RESULTS §205-206; decisión del usuario 31-12)"),
     "cazar_mechas_xp": ("2026-12-31 20:00", "cazar mechas: compra a −3 % del minuto anterior en monedas grandes, venta a 60 min (RESULTS §205-206; decisión del usuario 31-12)"),
     "cazar_mechas_hl": ("2026-12-31 20:00", "cazar mechas: compra a −3 % del minuto anterior en monedas grandes, venta a 60 min (RESULTS §205-206; decisión del usuario 31-12)"),
+    "cazar_mechas_xp_5": ("2026-12-31 21:30", "variante de tamaño de cazar_mechas_xp para elegir el del dinero real (RESULTS §206 y §208; petición del usuario 31-12)"),
+    "cazar_mechas_xp_freno": ("2026-12-31 21:30", "variante de tamaño de cazar_mechas_xp para elegir el del dinero real (RESULTS §206 y §208; petición del usuario 31-12)"),
 }
 
 _MM_RUNNING = ("market_maker_v2", "market_maker_v3", "market_maker_v4", "market_maker_v5", "market_maker_v6",

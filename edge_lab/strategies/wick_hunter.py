@@ -36,6 +36,8 @@ class WickHunter:
     TITLE = "Cazar mechas"
     VENUE = "okx"
     MAKER, TAKER = 0.0002, 0.0005
+    FRACTION = FRACTION  # parte del capital por compra
+    BRAKE = 0  # freno de mercado (§208): no abrir si ya hay BRAKE compras en los últimos 60 min (0 = sin freno)
 
     def __init__(self, ledger: Ledger, http: httpx.AsyncClient | None, capital: float, coins: list[str] | None = None,
                  notify=None):
@@ -49,6 +51,8 @@ class WickHunter:
         self.st.setdefault("open", {})  # moneda -> {"ts", "exit_ts", "px", "qty"}
         self.st.setdefault("last", {})  # moneda -> último cierre visto (para valorar)
         self.st.setdefault("fills", 0)
+        self.st.setdefault("recent", [])  # horas de las últimas compras (para el freno)
+        self.st.setdefault("braked", 0)
         self.inst_ids: dict[str, str] = {}
 
     # --- regla pura ---
@@ -85,8 +89,13 @@ class WickHunter:
         limit = prev[1] * (1 - K)
         if low >= limit:
             return None
+        self.st["recent"] = [x for x in self.st["recent"] if x > ts - 3600]
+        if self.BRAKE and len(self.st["recent"]) >= self.BRAKE:
+            self.st["braked"] += 1
+            self._event(f"{coin}: sin comprar (freno: ya hay {len(self.st['recent'])} compras en la última hora)", now)
+            return None
         eq = self.equity()
-        w = min(FRACTION, max(0.0, 1.0 - FRACTION * len(self.st["open"])))
+        w = min(self.FRACTION, max(0.0, 1.0 - self.FRACTION * len(self.st["open"])))
         cash = self.account.cash
         notional = min(w * eq, cash / (1 + self.MAKER))
         if notional <= 0:
@@ -96,6 +105,7 @@ class WickHunter:
         self.ledger.record_fill(self.NAME, self.inst(coin), "buy", qty, limit, fee, "maker", now, note=f"mecha −{K:.0%}")
         self.st["open"][coin] = {"ts": now, "exit_ts": ts + HOLD_MIN * 60, "px": limit, "qty": qty}
         self.st["fills"] += 1
+        self.st["recent"].append(ts)
         self._event(f"{coin}: compra a {limit:.6g} (mínimo del minuto {low:.6g}, −{K:.0%} del cierre anterior {prev[1]:.6g})", now)
         return "buy"
 
@@ -165,6 +175,22 @@ class WickHunterXPerp(WickHunter):
         r = await self.http.get(f"{EEA}/market/candles", params={"instId": self.inst_ids[coin], "bar": "1m", "limit": "5"}, timeout=15)
         r.raise_for_status()
         return sorted((int(c[0]) // 1000, float(c[3]), float(c[4])) for c in r.json()["data"] if c[8] == "1")
+
+
+class WickHunterXPerpHalf(WickHunterXPerp):
+    """X-Perps con el 5 % por compra (§206: +24 %/año, caída −11 %), para elegir el tamaño del dinero real (petición del usuario 31-12)."""
+
+    NAME = "cazar_mechas_xp_5"
+    TITLE = "Cazar mechas en X-Perps (5 % por compra)"
+    FRACTION = 0.05
+
+
+class WickHunterXPerpBrake(WickHunterXPerp):
+    """X-Perps con el 10 % por compra y el freno de 5 compras por hora (§208: riesgo a la mitad, ~40 % menos de ganancia)."""
+
+    NAME = "cazar_mechas_xp_freno"
+    TITLE = "Cazar mechas en X-Perps (con freno)"
+    BRAKE = 5
 
 
 class WickHunterHL(WickHunter):

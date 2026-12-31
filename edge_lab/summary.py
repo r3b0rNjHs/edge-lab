@@ -83,6 +83,8 @@ LABELS = {
     "cazar_mechas": "🕯️ Cazar mechas en OKX",
     "cazar_mechas_xp": "🕯️ Cazar mechas en X-Perps",
     "cazar_mechas_hl": "🕯️ Cazar mechas en Hyperliquid",
+    "cazar_mechas_xp_5": "🕯️ Cazar mechas en X-Perps (5 % por compra)",
+    "cazar_mechas_xp_freno": "🕯️ Cazar mechas en X-Perps (con freno)",
     "lp_wide": "💧 Liquidez ±20 %",
     "lp_hedged": "💧 Liquidez cubierta",
     "grid": "📊 Rejilla",
@@ -92,7 +94,7 @@ MAX_LEN = 4000  # Telegram admite 4096 caracteres por mensaje
 
 
 # la misma estrategia en la cuenta regulada del usuario (OKX Europe) y donde nació: ¿se mantiene la ventaja?
-TWINS = {"cazar_mechas_xp": "cazar_mechas", "cazar_mechas_hl": "cazar_mechas", "ibs_hl_vol": "ibs_hl", "ibs_hl_ewy_vol": "ibs_hl_ewy", "ibs_hl_smh_vol": "ibs_hl_smh", "ibs_hl_intc_vol": "ibs_hl_intc", "ibs_hl_soxl_vol": "ibs_hl_soxl", "ibs_hl_baba_vol": "ibs_hl_baba", "rev_hl_tsla_vol": "rev_hl_tsla", "ibs_sp_soxl": "ibs_hl_soxl", "ibs_kr_qqq": "ibs_hl", "ibs_kr_ewy": "ibs_hl_ewy", "ibs_kr_intc": "ibs_hl_intc", "ibs_kr_soxl": "ibs_hl_soxl", "vix_kr_soxl": "vix_hl_soxl", "rev_kr_tsla": "rev_hl_tsla", "market_maker_v10_xp": "market_maker_v10", "market_maker_v16_xp": "market_maker_v16", "market_maker_v16_xp_real": "market_maker_v16_xp", "market_maker_v16_spot": "market_maker_v16_xp", "market_maker_v16_kr": "market_maker_v16_xp", "ibs_xp_soxl": "ibs_hl_soxl", "vix_xp_soxl": "vix_hl_soxl"}
+TWINS = {"cazar_mechas_xp_5": "cazar_mechas_xp", "cazar_mechas_xp_freno": "cazar_mechas_xp", "cazar_mechas_xp": "cazar_mechas", "cazar_mechas_hl": "cazar_mechas", "ibs_hl_vol": "ibs_hl", "ibs_hl_ewy_vol": "ibs_hl_ewy", "ibs_hl_smh_vol": "ibs_hl_smh", "ibs_hl_intc_vol": "ibs_hl_intc", "ibs_hl_soxl_vol": "ibs_hl_soxl", "ibs_hl_baba_vol": "ibs_hl_baba", "rev_hl_tsla_vol": "rev_hl_tsla", "ibs_sp_soxl": "ibs_hl_soxl", "ibs_kr_qqq": "ibs_hl", "ibs_kr_ewy": "ibs_hl_ewy", "ibs_kr_intc": "ibs_hl_intc", "ibs_kr_soxl": "ibs_hl_soxl", "vix_kr_soxl": "vix_hl_soxl", "rev_kr_tsla": "rev_hl_tsla", "market_maker_v10_xp": "market_maker_v10", "market_maker_v16_xp": "market_maker_v16", "market_maker_v16_xp_real": "market_maker_v16_xp", "market_maker_v16_spot": "market_maker_v16_xp", "market_maker_v16_kr": "market_maker_v16_xp", "ibs_xp_soxl": "ibs_hl_soxl", "vix_xp_soxl": "vix_hl_soxl"}
 
 
 def twin_lines(state: dict, ledger: Ledger, since: float) -> list[str]:
