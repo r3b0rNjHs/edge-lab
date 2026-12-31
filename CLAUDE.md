@@ -65,6 +65,12 @@ textos, logs y documentación en español).
 
 Que algo ya funcione no quiere decir que sea la mejor forma. Antes de construir o dar por bueno algo que hable con un exchange (datos, órdenes, cuenta), leer su documentación oficial buscando una forma mejor (canales, tipos de orden, descuentos, límites). Si algo solo se ve con la cuenta del usuario, pedirle que lo enseñe.
 
+## Freno del dinero real (31-12-2026)
+
+`.claude/hooks/sin_dinero_real.py` (hook PreToolUse en `.claude/settings.json`) para a Claude si una orden o un cambio pone un
+`EDGE_*_MODE=real`, quita la cabecera de cuenta de prueba de OKX o entra al VPS por ssh. No se quita ni se sortea: si frena algo
+legítimo, se le dice al usuario. Los tests y la documentación (.md) quedan fuera.
+
 ## Antes de descartar algo (regla del usuario, 18-12-2026)
 
 Descartar mirando solo la estrategia de ese momento deja pasar oportunidades. Antes de dar algo por descartado (un exchange,
