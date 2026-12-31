@@ -6530,3 +6530,23 @@ misma cuenta multiplicada). Se decide al pasar a real: **empezar a 1× y subir a
 
 **Cuentas de sueldo** (1.500 €/mes = 18.000 €/año, retirando solo al llegar): con 100 € y nada más, ni con 2× se llega en menos de 35 años.
 Aportando 200 €/mes: 21 años a 1×, 15 a 1,5×, 11 a 2×. Aportando 500 €/mes: 14, 10 y 8 años. **El cuello de botella es el capital, no el %.**
+
+
+## 202. Plan maestro: por qué no 10× y cuánto falta para un sueldo (31-12-2026, petición del usuario) — `docs/plan_maestro.md`
+
+**Apalancamiento de 1× a 10×** (cartera de las 7 con filtro, 20 pb, funding 5 %): capital final de 100 € en 15 años 418 (1×), 1.462 (2×),
+9.666 (4×), 71.920 (8×), 56.205 (10×), con caídas de −16 % a −95 % y 0 a 48 liquidaciones. **Con la ventaja a la mitad:** 195, 320, 462,
+164 y **28**; a un cuarto: 134, 149, 101, 8 y 1. Días de golpe desde 2011 (mínimo ≤ −10 % frente al cierre anterior): SOXL 309, TSLA 62,
+INTC 26, BABA 15, EWY 9, SMH 7, QQQ 2. Apalancar mucho solo vale si la ventaja real es la que dice el pasado; si es menor, arruina.
+
+**Micro v16 en días** (simulador, 4 tramos, cargando las aparcadas al final de cada tramo): 198 días, +0,164 %/día, sd 1,25 %, peor día
+−7,5 %. Correlación diaria con la cartera de acciones a 1,5×: −0,13 (137 días comunes; semanal −0,13).
+
+**Monte Carlo** (5.000 futuros, bloques de 20 días en acciones y 10 en micro; mitad en micro hasta su capacidad, resto en acciones a 1,5×):
+ver la tabla de `docs/plan_maestro.md`. Prudente (ventaja a la mitad, micro hasta 1.000 €), 100 € + 500 €/mes: mediana 106.177 € a los
+10 años (p10 75.448, p90 159.852; aportado 60.600 €), P(≥ 100.000 €) 59 %, P(caída ≥ 30 %) 10 %. Sin aportar, ningún escenario llega.
+
+**Lectura.** (1) No es una estrategia nueva: es la suma de las que ya tienen evidencia, con frenos. (2) Sentido común: sí; el % alto de las
+micro solo cabe con poco dinero y el que escala gana menos. (3) Micro: 198 días; acciones: 15 años. (4) Escéptico: «la mediana del
+prudente se apoya en las aportaciones; el trading añade unos 45.000 € en 10 años». Cierto, y así se dice en el plan. (5) Siguiente: la
+capacidad de las micro, que es lo que más mueve las cifras.

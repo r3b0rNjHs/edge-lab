@@ -95,6 +95,7 @@ deriva nocturna y hora mágica, §96).
 [`docs/roadmap_archivo.md`](docs/roadmap_archivo.md) (texto completo, apartado del 29-12). Lo que queda, por grupos y en orden.
 
 ### 0. Decide el usuario
+- **Plan maestro (31-12, `docs/plan_maestro.md`, §202):** fases 0-3 con puertas en números para pasar a real, aportar y apalancar. Decide el usuario si lo adopta y cuánto aportaría al mes (el Monte Carlo usa 0, 200 y 500 €).
 - **Apalancar las 7 de acciones (§201):** 1,5× con filtro de nervios pasa la regla con todos los costes (+16 %/año, caída −21 %); 2× solo con costes bajos. Decide el usuario al pasar a real; propuesta: empezar a 1× y subir a 1,5× si el papel confirma los costes. Cuentas de sueldo: el cuello de botella es el capital (con 200 €/mes, 15 años a 1,5×).
 
 - ~~**¿Filtro de seguro por resultados en Intel y Tesla? (§189, 30-12):** no entrar si la empresa presenta resultados antes de la venta prevista.
