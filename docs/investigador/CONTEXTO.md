@@ -99,6 +99,11 @@ está en `docs/investigador/MAPA.md`.
   2× ya liquida en los desplomes de todo el mercado; con el filtro de calma aguanta ~3× (un año ×1,6-×3, 60 días +9-25 % de mediana).
   5× con todo el capital dobla en 60 días un 26-40 % de las veces pero se arruina en otros datos. No volver a probar rejillas de L sin filtro.
 
+- **«Crecer a tope» (§213, 31-12):** el usuario pregunta si el problema son las micro o el mercado. Lo investigado: la bolsa no es más
+  rápida (IBS da +10-25 %/año, Sharpe ~1); casi ningún particular vive del trading diario (Brasil: <1 %; Taiwán: ~20 % gana algo).
+  Lo nuevo es **Lighter**: 0 % de comisión y acciones, índices y cripto en un sitio, sin restringir España. Las ideas muertas por
+  costes se repiten con su spread. Copiar carteras de Hyperliquid y Polymarket siguen fuera (persistencia débil; bloqueado en España).
+
 ## 4. Cómo leer la auditoría (y revisarla, en la tanda de la mañana)
 
 Las revisiones van a `research/auditoria_revisada.json` (INSTRUCCIONES.md §2.1). Mira las de días anteriores: los

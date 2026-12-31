@@ -121,6 +121,17 @@ debe parecerse a donde se puede cobrar: **Hyperliquid** (y OKX Europe cuando se 
   microtransacciones en papel sobre ellas: sería la única vía regulada desde España para la estrategia que más se mueve.
 - **1c. Medir cada estrategia en el exchange donde le sale más barata o tiene más liquidez**, no solo en OKX.
 
+### Lighter: 0 % de comisión (31-12-2026, RESULTS §213)
+
+DEX de perpetuos en su propio zk-rollup. Cuentas estándar: **0 % maker y 0 % taker** en perpetuos y contado (los takers estándar
+llevan 300 ms de retraso; las cuentas «Advanced» pagan 0,004 %/0,028 %). 256 perpetuos, entre ellos acciones y ETF de EE. UU. (SPY,
+QQQ, NVDA, SOXL, TSLA, AAPL, MU…), índices (US500, US100), oro, plata y petróleo; margen inicial 5-10 % (hasta 10-20×). Términos
+(21-12-2026): restringidos EE. UU., Canadá, Reino Unido, China, Rusia, Ucrania y sancionados; **España no**. Spread medido el 31-12 a
+las 22:24 UTC (bolsa cerrada): SPY 0,28 pb, QQQ 0,30, NVDA 0,67, SOXL 2,97, BTC 0,02, ETH 0,31, XRP 1,30, AVAX 3,78; libro a ±0,1 %
+de 20 k$ (AVAX) a 1 M$ (US100). API pública sin clave (`mainnet.zklighter.elliot.ai/api/v1/...`).
+Paradex (Starknet): 0/0 en la web, pero **por API 0 % maker y 0,02 % taker**; tampoco restringe España.
+Riesgos: contrato y puente, sin regulador MiCA, el retraso de 300 ms del taker. Pendiente: grabar 7 días de libro antes de usarlo.
+
 ## 2. Comisiones
 
 Nivel base de perpetuos (a comprobar en la web de cada exchange antes de usarlas, cambian a menudo):

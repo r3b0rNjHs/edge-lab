@@ -3252,6 +3252,66 @@
    "regla": "Bajar las velas de precio de marca de OKX de los días de desplome de §212 y repetir el cálculo de liquidación.",
    "resultado": "",
    "siguiente": "Bajar velas de precio de marca de OKX de los días de desplome de §212 (Claude, enero 2027)."
+  },
+  {
+   "id": "lighter-coste-cero",
+   "estado": "pendiente",
+   "idea": "Usar Lighter (DEX de perpetuos, 0 % maker y 0 % taker para cuentas estándar, 256 mercados: cripto, acciones y ETF de EE. UU., índices, oro, petróleo; España no está en su lista de países restringidos) como sitio de ejecución: el coste de una operación pasa de 10-30 pb a ~0,5-3 pb de spread.",
+   "donde": "Lighter (lighter.xyz)",
+   "regla": "Antes de nada: grabar 7 días de libro de Lighter (spread y profundidad cada minuto, en horas de EE. UU. y fuera) en los mercados de las estrategias; luego repetir con ese coste las ideas que murieron por costes. Ojo: los takers de cuentas estándar tienen 300 ms de retraso; riesgo de exchange descentralizado (contrato, puente).",
+   "resultado": "",
+   "siguiente": "Grabadora de Lighter en la cola del VPS (Claude, enero 2027).",
+   "familia": "palancas",
+   "fecha": "2026-12-31",
+   "origen": "Investigación «cómo crecer a tope» (petición del usuario 31-12), RESULTS §213"
+  },
+  {
+   "id": "volatilidad-contra-lighter",
+   "estado": "pendiente",
+   "idea": "Repetir volatilidad-contra (§129) sin comisiones taker: §129 dijo que solo cambiaría «con comisiones taker mucho más bajas», y en Lighter son 0.",
+   "donde": "Lighter",
+   "regla": "La misma regla de §129, con coste = spread grabado en Lighter en esos momentos (no el de calma) y 0 de comisión; mismas pruebas.",
+   "resultado": "",
+   "siguiente": "Tras la grabadora de Lighter (Claude, enero 2027).",
+   "familia": "palancas",
+   "fecha": "2026-12-31",
+   "origen": "Investigación «cómo crecer a tope» (petición del usuario 31-12), RESULTS §213"
+  },
+  {
+   "id": "mm-lighter-cero",
+   "estado": "pendiente",
+   "idea": "Micro v16 con comisión 0 en las dos direcciones: §114 solo bajó la maker; los cierres por tiempo y los stops pagan taker, y en Lighter es 0.",
+   "donde": "Lighter",
+   "regla": "fase_b.py con MM_MAKER_FEE=0 y taker 0 (mismas fases); si mejora, buscar en Lighter monedas con el spread ancho que pide la v16.",
+   "resultado": "",
+   "siguiente": "Cola del VPS (Claude, enero 2027).",
+   "familia": "palancas",
+   "fecha": "2026-12-31",
+   "origen": "Investigación «cómo crecer a tope» (petición del usuario 31-12), RESULTS §213"
+  },
+  {
+   "id": "ibs-lighter",
+   "estado": "pendiente",
+   "idea": "IBS de las 7 acciones con el coste de Lighter: a 3 pb en vez de 10, con filtro de nervios Sharpe 1,00 → 1,12 y 2× +21,4 % → +24,5 %/año (caída −26,9 % → −23,7 %).",
+   "donde": "Lighter",
+   "regla": "Comprobar que Lighter tiene las 7 (SOXL, INTC…), su funding de acciones y el precio de marca fuera de horas; luego papel en Lighter junto al de Hyperliquid.",
+   "resultado": "",
+   "siguiente": "Tras la grabadora de Lighter (Claude, enero 2027).",
+   "familia": "palancas",
+   "fecha": "2026-12-31",
+   "origen": "Investigación «cómo crecer a tope» (petición del usuario 31-12), RESULTS §213"
+  },
+  {
+   "id": "puntos-dex",
+   "estado": "pendiente",
+   "idea": "Programas de puntos de DEX sin comisiones (Lighter repartió el 25 % de LIT a sus temporadas 1-2; Paradex XP temporada 3): el volumen de un bot que ya gana algo podría sumar un premio. Hoy Lighter Core no tiene puntos abiertos (los de Robinhood Chain cerraron el 25-12-2026).",
+   "donde": "Lighter / Paradex",
+   "regla": "No es una estrategia: solo un extra si ya operamos ahí. No contar con él.",
+   "resultado": "",
+   "siguiente": "Revisar si abren temporada nueva cuando haya algo en papel en Lighter.",
+   "familia": "palancas",
+   "fecha": "2026-12-31",
+   "origen": "Investigación «cómo crecer a tope» (petición del usuario 31-12), RESULTS §213"
   }
  ]
 }

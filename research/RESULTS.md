@@ -6850,3 +6850,38 @@ Antes de contarlo (CLAUDE.md):
 y solo en calma: 60 días medianos de +9 % a +25 %, P(doblar en 60 días) 0-10 %; un año ×1,6-×3. Lo que da P(×2 en 60 días) del 30-40 %
 (5× con todo el capital) acaba en ruina en otros datos. **A papel: «calma 50 % a 3× + trinquete» en X-Perps** junto a las cuatro de
 cazar mechas.
+
+## 213. ¿Dónde crecer «a tope»? Bolsa, otros mercados y otras herramientas (31-12-2026)
+
+Pregunta del usuario: «a lo mejor estoy equivocado con las micro y con las estrategias… a lo mejor es en la bolsa donde hay que mirar,
+o en otros mercados u otras herramientas». Búsqueda en la web y comprobaciones con datos; ideas nuevas en `ideas.json`.
+
+**Lo que dice la evidencia de fuera:**
+- Trading diario de particulares: en Brasil, de 19.646 principiantes, ~0,5 % ganó más que un cajero de banco en 300 sesiones (Chague,
+  De-Losso y Giovannetti); en Taiwán ~20 % gana algo tras comisiones (Barber, Lee, Liu y Odean). Vivir de esto es rarísimo.
+- Huecos de apertura en acciones pequeñas: no hay un estudio serio que muestre ventaja; la literatura apunta a que se devuelven.
+- Copiar las mejores carteras de Hyperliquid: varios análisis independientes (2025-26) ven poca persistencia; copiar las 100 mejores del
+  mes perdió −13,6 % en 14 meses. Coincide con lo nuestro (`hl-mejores-carteras`).
+- Listados: el anuncio de Coinbase/Binance da +22-33 % el primer día (Li, Luo, Wang y Wei, 2025), pero es una carrera de milisegundos.
+  Ya probado por nosotros en varias formas (`listado-*`).
+- Polymarket y Kalshi: bloqueados en España desde el 26-05-2026.
+- Bono de OKX Europa: la ronda abierta (8 % sobre lo ingresado, pagado en 52 semanas, hasta el 11-01-2027) **no admite España**.
+
+**La bolsa con nuestros datos:** IBS en las 7 acciones (§201) da +10,8 %/año a 1× y +21,4 % a 2× con filtro de nervios (Sharpe 1,00).
+Con el coste de Lighter (3 pb en vez de 10): +12,2 % a 1× y +24,5 % a 2× (Sharpe 1,12; caída −23,7 %). Mejor, pero el mismo nivel:
+la bolsa no da crecimiento rápido.
+
+**Lo nuevo: Lighter, 0 % de comisión** (detalles en `docs/palancas.md` §1). Spreads el 31-12 (22:24 UTC, bolsa cerrada): SPY 0,28 pb,
+QQQ 0,30, NVDA 0,67, SOXL 2,97, ETH 0,31, XRP 1,30, AVAX 3,78. De las ideas que mueren por costes, las que podrían cambiar:
+`volatilidad-contra` (§129 dijo que solo cambiaría «con comisiones taker mucho más bajas»), las micro con taker 0 (§114 solo bajó la
+maker) e IBS. Las de ETF apalancados al cierre no (su empujón se apaga: +0,07 % en 2026).
+
+**Veredicto:** ni la bolsa ni otro mercado esconden un atajo; el atajo que sí existe es **pagar casi nada por operar**, porque más
+de 40 de nuestras ideas murieron o se quedaron cortas por los costes. Siguiente paso: grabar el libro de Lighter 7 días y repetir esas
+ideas con su coste real. Antes de contarlo: (1) empate en IBS (+3 pp/año), lo demás sin medir; (2) sentido común: sí, comisión 0 ayuda
+más a lo que opera mucho; (3) casos: el spread es de una sola foto, por eso la grabadora; (4) escéptico: «0 % hoy no es 0 % siempre, y un
+DEX tiene riesgos que OKX no»: cierto, se apunta; (5) qué haría falta: la grabadora y las pruebas.
+
+Fuentes: Chague et al. (FGV), Quantpedia «Retail Day Trading is an Uphill Battle», QuantumFlow y HyperDash (copiar en Hyperliquid),
+Li et al. 2025 (listados), The Block 26-05-2026 (Polymarket en España), términos de OKX Europe (ronda 4), lighter.xyz/terms y
+docs.lighter.xyz, paradex.trade/restricted-persons y docs.paradex.trade.

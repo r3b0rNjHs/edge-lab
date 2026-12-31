@@ -110,6 +110,9 @@ deriva nocturna y hora mágica, §96).
 - **¿Sigue funding extremo hasta el 17-02? (vigilante a177, 31-12):** ya no puede aprobar esa revisión: su peor caída llegó al −25,26 % y el límite es −25 %. Lo que más pesa es BTW, comprada a 0,422 y a 0,261 a las 15:54 UTC (−38 % sin contar el funding). Decide el usuario si sigue solo para reunir datos, como dijo el 24-12, o se cierra antes. La regla no cambia.
 
 ### 1. Ahora, Claude (por este orden)
+- **Lighter, comisión 0 (§213, 31-12):** (a) grabadora de libro de Lighter 7 días en la cola del VPS (spread y profundidad por minuto en
+  los mercados de IBS, cazar mechas y micro); (b) con ese coste, repetir `volatilidad-contra-lighter`, `mm-lighter-cero` e `ibs-lighter`;
+  (c) si algo pasa, papel en Lighter. Bono de OKX Europa: la ronda abierta (8 % a 52 semanas, hasta el 11-01-2027) no admite España.
 - **Apalancamiento en cazar mechas (§212, petición del usuario 31-12):** sin filtro, 2× o más acaba en ruina (desplomes de todo el mercado).
   Con el «filtro de calma» (no apalancar si BTC cayó > 1 % en 15 min o ya se llenaron otras monedas), 3× sin liquidaciones en 2023-26.
   (a) **En papel desde el 01-01-2027** (`cazar_mechas_xp_apal`, sí del usuario el 31-12); pendiente: (b) filtro de manías
