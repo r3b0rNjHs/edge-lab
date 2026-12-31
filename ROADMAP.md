@@ -47,7 +47,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 15-03-2027 | 🇰🇷 Corto 24 h tras un alta en Corea: repetir §64 con las altas grabadas hacia delante (≥ 30 casos; regla sin tocar) y mirar s010 | `python research/bithumb_altas.py` (RESULTS §64) |
 | 15-03-2027 | 🌐 Radar de Hyperliquid: repetir el funding con más meses | `RESULTS §18` |
 | 16-03-2027 | 🔬 Investigador diario: ¿alguna versión propuesta por él gana en papel a la versión de la que salió? Si no, revisar el diseño | `docs/investigador/diario/ · python -m edge_lab ideas · comparar` |
-| 31-03-2027 | 🕯️ Cazar mechas en papel: OKX, X-Perps y Hyperliquid (~100 llenados; §206; ¿el papel da lo de la prueba y se llena igual en los tres sitios?) | `python -m edge_lab analizar cazar_mechas / cazar_mechas_xp / cazar_mechas_hl` |
+| 31-03-2027 | 🕯️ Cazar mechas en papel (también la de calma a 3×, §212): OKX, X-Perps y Hyperliquid (~100 llenados; §206; ¿el papel da lo de la prueba y se llena igual en los tres sitios?) | `python -m edge_lab analizar cazar_mechas / cazar_mechas_xp / cazar_mechas_hl` |
 | 15-04-2027 | 📊 IBS EE. UU., IBS Nasdaq-100 y Corea en Hyperliquid (30 operaciones; antes si llegan) | `python -m edge_lab analizar ibs / ibs_hl / ibs_hl_ewy` |
 | 15-04-2027 | 🇪🇺 IBS Nasdaq-100 en OKX Europe frente a Hyperliquid (30 operaciones; ideas.json, ibs-xperps) | `python -m edge_lab analizar ibs_xp_qqq / ibs_hl` |
 | 15-04-2027 | 🇪🇺 IBS Nasdaq-100 y Corea en Kraken frente a Hyperliquid (30 operaciones; ideas.json, ibs-kraken) | `python -m edge_lab analizar ibs_kr_qqq / ibs_kr_ewy` |
@@ -112,7 +112,7 @@ deriva nocturna y hora mágica, §96).
 ### 1. Ahora, Claude (por este orden)
 - **Apalancamiento en cazar mechas (§212, petición del usuario 31-12):** sin filtro, 2× o más acaba en ruina (desplomes de todo el mercado).
   Con el «filtro de calma» (no apalancar si BTC cayó > 1 % en 15 min o ya se llenaron otras monedas), 3× sin liquidaciones en 2023-26.
-  Pendiente: (a) papel en X-Perps «calma 50 % a 3× + trinquete» (`cazar_mechas_xp_apal`), si el usuario dice sí; (b) filtro de manías
+  (a) **En papel desde el 01-01-2027** (`cazar_mechas_xp_apal`, sí del usuario el 31-12); pendiente: (b) filtro de manías
   (`mechas-filtro-manias`); (c) liquidación con precio de marca (`mechas-precio-marca`); (d) comprobar en la documentación de OKX
   el margen aislado y el de mantenimiento de cada X-Perp.
 - **Cazar mechas, regla escrita para elegir monedas (`mechas-regla-monedas`, investigador, §209, 31-12):** una versión gemela en papel con una lista que se rehace cada mes: las 20 más negociadas del mes anterior con ≥ 12 meses cotizando. La de ahora no se toca. Antes, sacar del papel cuánto cuesta de verdad la venta a los 60 minutos.

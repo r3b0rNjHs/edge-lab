@@ -60,3 +60,50 @@ def test_ladder_buys_more_in_deeper_wicks_and_sells_each_tier(tmp_path):
     assert ws == [0.05, 0.1, 0.2]
     acts = [lad.process("A", t0 + 60 * m, 95.0, 96.0, t0 + 60 * m + 3) for m in range(4, 70)]
     assert ",".join(a for a in acts if a).split(",").count("sell") == 3 and not lad.st["open"]
+
+
+def _lever(tmp_path):
+    led = Ledger(tmp_path / "l.sqlite")
+    return W.WickHunterXPerpLever(led, None, 100.0, coins=["BTC", "A", "B"])
+
+
+def test_lever_buys_3x_in_calm_and_1x_when_btc_falls(tmp_path):
+    lv = _lever(tmp_path)
+    t0 = 1_800_000_000 - 1_800_000_000 % 60
+    for m in range(20):  # BTC tranquilo
+        lv.process("BTC", t0 + 60 * m, 100.0, 100.0, t0 + 60 * m)
+        lv.process("A", t0 + 60 * m, 100.0, 100.0, t0 + 60 * m)
+    t = t0 + 60 * 20
+    lv.process("BTC", t, 100.0, 100.0, t)
+    assert lv.process("A", t, 90.0, 95.0, t + 3) == "buy"
+    op = lv.st["open"]["A"]
+    assert op["L"] == 3 and abs(op["margin"] - 50.0) < 1e-6 and abs(op["qty"] * op["px"] - 150.0) < 1e-6
+    # B: otra moneda tuvo mecha hace < 30 min → sin calma → 1×, con el margen que queda
+    lv.process("B", t, 100.0, 100.0, t)
+    assert lv.process("B", t + 60, 90.0, 95.0, t + 63) == "buy"
+    assert lv.st["open"]["B"]["L"] == 1 and 45.0 < lv.st["open"]["B"]["margin"] <= 50.0  # el que queda, valorado a precio de ahora
+
+
+def test_lever_liquidation_loses_the_margin(tmp_path):
+    lv = _lever(tmp_path)
+    t0 = 1_800_000_000 - 1_800_000_000 % 60
+    for m in range(20):
+        lv.process("BTC", t0 + 60 * m, 100.0, 100.0, t0 + 60 * m)
+        lv.process("A", t0 + 60 * m, 100.0, 100.0, t0 + 60 * m)
+    t = t0 + 60 * 20
+    lv.process("BTC", t, 100.0, 100.0, t)
+    lv.process("A", t, 96.0, 97.0, t + 3)  # compra a 97 con 3×
+    px = lv.st["open"]["A"]["px"]
+    assert lv.process("A", t + 60, px * 0.66, px * 0.7, t + 63) == "sell"
+    assert lv.st["liqs"] == 1 and not lv.st["open"]
+    assert 48.0 < lv.equity() < 51.0  # se pierde el margen (50) y poco más en comisiones
+
+
+def test_lever_ratchet_sets_aside_half_of_the_gain(tmp_path):
+    lv = _lever(tmp_path)
+    lv.account.cash = 250.0  # el capital que se opera ya pasó de 2 × 100
+    t0 = 1_800_000_000 - 1_800_000_000 % 60
+    lv.process("A", t0, 100.0, 100.0, t0)
+    lv.process("A", t0 + 60, 90.0, 95.0, t0 + 63)
+    assert abs(lv.st["safe"] - 75.0) < 1e-6 and abs(lv.st["base"] - 175.0) < 1e-6
+    assert lv.st["open"]["A"]["L"] == 1  # sin datos de BTC, sin calma

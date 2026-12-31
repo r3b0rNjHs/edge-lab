@@ -234,3 +234,83 @@ class WickHunterHL(WickHunter):
         r = await self.http.post(HL, json=body, timeout=15)
         r.raise_for_status()
         return sorted((int(c["t"]) // 1000, float(c["l"]), float(c["c"])) for c in r.json() if c["T"] < now * 1000)
+
+
+class WickHunterXPerpLever(WickHunterXPerp):
+    """X-Perps con apalancamiento solo en calma (RESULTS §212; petición del usuario 31-12-2026).
+
+    Cada compra lleva un margen aislado del 50 % del capital que se opera. Si hay calma, el nocional es 3 veces el margen; si no, 1 vez.
+    Calma, con velas ya cerradas: BTC no bajó más de un 1 % en los 15 min anteriores y ninguna otra moneda tuvo una mecha en los
+    30 min anteriores. Liquidación (solo con 3×): si un mínimo antes de la venta baja de compra × (1 − 1/3 + 0,5 %), se vende a
+    compra × (1 − 1/3) y se pierde el margen entero, como en la prueba. Trinquete: cada vez que el capital que se opera se duplica,
+    la mitad de lo ganado se aparta y ya no se arriesga. La suma de márgenes nunca pasa del capital que se opera.
+    """
+
+    NAME = "cazar_mechas_xp_apal"
+    TITLE = "Cazar mechas en X-Perps (calma a 3×)"
+    FRACTION, LEVER, MMR = 0.50, 3, 0.005
+    CALM_BTC, CALM_SEC = -0.01, 1800
+
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        self.st.setdefault("btc", {})  # apertura del minuto (texto) -> cierre de BTC, últimos 20 min
+        self.st.setdefault("wicks", [])  # [apertura del minuto, moneda] de cada mecha vista (para la calma)
+        self.st.setdefault("safe", 0.0)
+        self.st.setdefault("base", self.account.cash)
+        self.st.setdefault("liqs", 0)
+
+    def process(self, coin: str, ts: int, low: float, close: float, now: float) -> str | None:
+        if coin == "BTC":
+            self.st["btc"][str(ts)] = close
+            self.st["btc"] = {t: c for t, c in self.st["btc"].items() if int(t) > ts - 1200}
+        return super().process(coin, ts, low, close, now)
+
+    def calm(self, coin: str, ts: int) -> bool:
+        a, b = self.st["btc"].get(str(ts - 60)), self.st["btc"].get(str(ts - 960))
+        if not a or not b or a / b - 1 <= self.CALM_BTC:
+            return False  # sin datos de BTC se toma como «sin calma» (va a 1×)
+        return not any(c != coin and ts - self.CALM_SEC <= t < ts for t, c in self.st["wicks"])
+
+    def _tier(self, coin, key, k, frac, prev, ts, low, close, now) -> str | None:
+        op = self.st["open"].get(key)
+        if op and op.get("liq") and ts < op["exit_ts"] and low <= op["liq"]:
+            px = op["px"] * (1 - 1 / op["L"])
+            fee = self.account.apply_fill("sell", self.inst(coin), op["qty"], px, self.TAKER)
+            self.ledger.record_fill(self.NAME, self.inst(coin), "sell", op["qty"], px, fee, "taker", now, note="liquidación")
+            gross = px / op["px"] - 1
+            self.ledger.record_round_trip(
+                strategy=self.NAME, inst=coin, day=utc_day(op["ts"]), status="closed", entry_ts=op["ts"], exit_ts=now,
+                entry_px=op["px"], exit_px=px, qty=op["qty"], gross_ret=gross, net_ret=gross - self.MAKER - self.TAKER,
+                fees=(self.MAKER + self.TAKER) * op["qty"] * op["px"], ideal_ret=gross, note=f"liquidada a {op['L']}× · {self.VENUE}")
+            del self.st["open"][key]
+            self.st["liqs"] += 1
+            self._event(f"{coin}: LIQUIDADA a {px:.6g} (mínimo {low:.6g}); se pierde el margen de {op['margin']:.2f}", now)
+            return "sell"
+        if op:
+            return super()._tier(coin, key, k, frac, prev, ts, low, close, now)
+        if not prev or ts - prev[0] != 60:
+            return None
+        limit = prev[1] * (1 - k)
+        if low >= limit:
+            return None
+        calm = self.calm(coin, ts)
+        self.st["wicks"] = [w for w in self.st["wicks"] if w[0] > ts - self.CALM_SEC] + [[ts, coin]]
+        eq = self.equity() - self.st["safe"]
+        if eq >= 2 * self.st["base"]:
+            take = (eq - self.st["base"]) / 2
+            self.st["safe"] += take; eq -= take; self.st["base"] = eq
+            self._event(f"trinquete: se apartan {take:.2f} (apartado {self.st['safe']:.2f}; se opera con {eq:.2f})", now)
+        used = sum(o.get("margin", 0.0) for o in self.st["open"].values())
+        margin = min(frac * eq, eq - used)
+        if margin <= 0:
+            return None
+        L = self.LEVER if calm else 1
+        qty = margin * L / limit
+        fee = self.account.apply_fill("buy", self.inst(coin), qty, limit, self.MAKER)
+        self.ledger.record_fill(self.NAME, self.inst(coin), "buy", qty, limit, fee, "maker", now, note=f"mecha −{k:.0%} a {L}×")
+        self.st["open"][key] = {"ts": now, "exit_ts": ts + HOLD_MIN * 60, "px": limit, "qty": qty, "w": margin * L / eq, "coin": coin,
+                                "margin": margin, "L": L, "liq": limit * (1 - 1 / L + self.MMR) if L > 1 else None}
+        self.st["fills"] += 1
+        self._event(f"{coin}: compra a {limit:.6g} a {L}× ({'calma' if calm else 'sin calma'}; margen {margin:.2f}, "
+                    f"nocional {margin * L:.2f}; mínimo del minuto {low:.6g})", now)
+        return "buy"

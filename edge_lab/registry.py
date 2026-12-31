@@ -92,6 +92,7 @@ CREATED: dict[str, tuple[str, str]] = {
     "cazar_mechas_hl": ("2026-12-31 20:00", "cazar mechas: compra a −3 % del minuto anterior en monedas grandes, venta a 60 min (RESULTS §205-206; decisión del usuario 31-12)"),
     "cazar_mechas_xp_5": ("2026-12-31 21:30", "variante de tamaño de cazar_mechas_xp para elegir el del dinero real (RESULTS §206 y §208; petición del usuario 31-12)"),
     "cazar_mechas_xp_freno": ("2026-12-31 21:30", "variante de tamaño de cazar_mechas_xp para elegir el del dinero real (RESULTS §206 y §208; petición del usuario 31-12)"),
+    "cazar_mechas_xp_apal": ("2027-01-01 00:00", "cazar_mechas_xp con margen del 50 %, 3× solo en calma y trinquete (RESULTS §212; petición del usuario 31-12)"),
     "cazar_mechas_xp_escalera": ("2026-12-31 23:30", "escalera de cazar_mechas_xp: 5 % a −3 %, 10 % a −5 %, 20 % a −8 % (RESULTS §209; petición del usuario 31-12)"),
     "cazar_mechas_xp_real": ("2026-12-31 23:59", "cazar_mechas_xp con órdenes de verdad en X-Perps (edge_lab/wick_real.py; apagada salvo EDGE_MECHAS_REAL_MODE=demo|real; petición del usuario 31-12)"),
 }
