@@ -1478,6 +1478,13 @@
       "moneda": "MINA-USDT-SWAP",
       "horas": 24,
       "motivo": "MINA está desbocada ahora mismo en OKX (de 0,038 a 0,050, un +30 %, en hora y tres cuartos) y el stop de un corto se ejecutó a -10,4 % (1,04 $), cuando los aciertos dejan un +0,1 %: 24 h sin abrir en ella. Es la única estrategia de OKX que la ha operado en 24 h y pierde en ella (-0,92 € en 6 operaciones). No se pausa en las v13 y v16 de Hyperliquid, que no tienen pérdidas cerradas en ella, pero ojo: las dos siguen en corto, a -3,2 % sin cerrar."
+    },
+    {
+      "id": "a174",
+      "ts": "2026-12-31T10:25:31Z",
+      "accion": "apuntar",
+      "objetivo": "funding_extreme",
+      "motivo": "Compra abierta en una moneda con euforia coreana (sigue a a118): funding_extreme compró MINA a 0,04716 el 31-12 a las 08:04 UTC, en plena subida, y a las 10:24 MINA tenía una prima del +46 % en Bithumb. Poco después cotizaba a 0,04396 en OKX, un -6,8 % sin contar el funding. BTW (+19 %) también sigue comprada en funding_extreme, s006 y s014. §73 dice que a 72 h el precio mundial suele bajar. Para la revisión de funding extremo: añadir MINA a los casos de a118 y comprobar en lo grabado qué prima tenía a la hora de comprar, que no consta aquí. Son dos monedas, no una prueba, y no cambia ninguna regla."
     }
   ]
 }
