@@ -1942,9 +1942,9 @@
    "donde": "research/mm_dinamica/concentracion.py",
    "origen": "Claude (diagnóstico §131)",
    "idea": "Reconocer en el momento los días de frenesí de una moneda (spread muy ancho y órdenes que se llenan en segundos por los dos lados, como AKE el día que dio el 70 % de lo ganado en octubre-noviembre) y operarlos más; el resto, menos.",
-   "estado": "pendiente",
-   "regla": "Por fijar antes de mirar, cuando haya más casos: con 3-5 días así en cuatro meses (§131) es un indicio.",
-   "siguiente": "Esperando datos: bajar diciembre y enero del historial de OKX (mediados de febrero) para tener ≥ 10 días de frenesí; entonces fijar la regla con agosto-noviembre y probar con diciembre-enero.",
+   "estado": "probando",
+   "regla": "Fijada el 31-12 antes de mirar (versión exploratoria con los 4 tramos del simulador de la v16): señal de frenesí en una moneda-día = sus primeras 20 operaciones cerradas del día tienen espera mediana ≤ 15 s y neto medio ≥ +0,15 %. Diseño jun-jul + ago-sep, prueba oct-nov + dic. Pasa si en la prueba las operaciones del resto de ese día (después de la 20.ª) ganan de media ≥ 2 veces lo que ganan las del resto de días, con media positiva en diseño y en prueba, y hay ≥ 10 días con señal en total. Si pasa: concentrar capital ahí (probar el lote en el simulador).",
+   "siguiente": "Medirla hoy (Claude) con los 4 tramos; después confirmar con dic-ene del historial.",
    "resultado": ""
   },
   {
