@@ -6331,3 +6331,49 @@ Cuatro preguntas antes de descartar: (1) ¿otra estrategia? no; (2) ¿dato o se�
 5. **¿Qué haría falta?** Para ganar a mantener también en dinero, usar el capital parado: (a) con apalancamiento moderado (con 2× daría ~+25 % al año con una caída de ~−33 %, frente a +24,5 % y −52 % de mantener; cuenta de servilleta, no probada) o mantener un índice y usar la señal para añadir encima. Apuntado como idea pendiente.
 
 **Conclusión para la lista:** las de acciones no son «más dinero que mantener», son **«casi lo mismo con la mitad de caída y sin el 2022»**. Hay que medirlas así, y no meterlas en un sitio con más de ~10 pb de coste.
+
+
+## 198. ¿Qué hacer con el dinero parado de las 7 de acciones? (acciones-capital-parado, 31-12-2026)
+
+Regla fijada antes de probar (ideas.json). Las estrategias están fuera del mercado el 71-94 % de los días; con 1/7 fijo cada una
+gana en seguridad pero deja casi todo el dinero quieto. Tres formas de usarlo, frente a (a) 1/7 fijo y (b) mantener las 7:
+(A) media parte siempre comprada y la otra media con la señal; (B) el doble de tamaño al entrar, pagando un 8 % al año por lo que pase
+del 100 %; (C) 1/7 fijo con el efectivo parado al 3 % al año. `python research/contra_mantener.py parado`:
+
+```
+=== capital parado · 2011-01-03 → 2026-12-30 · coste 10 pb ida y vuelta ===
+  (a) 1/7 fijo            +12.9% al año · Sharpe  1.04 · caída  -16.5% · 2022   +7.5% · 100 →       690
+  (A) base + señal        +19.5% al año · Sharpe  0.93 · caída  -33.1% · 2022  -22.4% · 100 →      1706
+  (B) 2/7 al entrar       +25.1% al año · Sharpe  1.02 · caída  -31.7% · 2022  +11.8% · 100 →      3574
+  (C) 1/7 + parado 3 %    +15.7% al año · Sharpe  1.24 · caída  -14.5% · 2022  +10.0% · 100 →      1027
+  (b) mantener las 7      +24.5% al año · Sharpe  0.80 · caída  -52.2% · 2022  -46.5% · 100 →      3324
+  2011-18: (a) +3.5%/0.41 · (A) +11.5%/0.78 · (B) +5.8%/0.40 · (C) +6.1%/0.68 · (b) +20.7%/0.83
+  2019-26: (a) +23.1%/1.47 · (A) +27.9%/1.07 · (B) +48.0%/1.46 · (C) +26.2%/1.64 · (b) +28.6%/0.81
+  regla (A) base + señal: +3 puntos True · Sharpe False · caída ≤ 30 % False · mitades ≥ mantener False → no pasa
+  regla (B) 2/7 al entrar: +3 puntos True · Sharpe True · caída ≤ 30 % False · mitades ≥ mantener False → no pasa
+  regla (C) 1/7 + parado 3 %: +3 puntos False · Sharpe True · caída ≤ 30 % True · mitades ≥ mantener False → no pasa
+
+=== capital parado · 2011-01-03 → 2026-12-30 · coste 20 pb ida y vuelta ===
+  (a) 1/7 fijo             +9.2% al año · Sharpe  0.77 · caída  -21.5% · 2022   +3.5% · 100 →       407
+  (A) base + señal        +17.5% al año · Sharpe  0.86 · caída  -34.1% · 2022  -23.9% · 100 →      1310
+  (B) 2/7 al entrar       +17.1% al año · Sharpe  0.76 · caída  -40.6% · 2022   +3.5% · 100 →      1242
+  (C) 1/7 + parado 3 %    +11.9% al año · Sharpe  0.97 · caída  -17.5% · 2022   +5.9% · 100 →       605
+  (b) mantener las 7      +24.5% al año · Sharpe  0.80 · caída  -52.2% · 2022  -46.5% · 100 →      3324
+  2011-18: (a) +0.3%/0.07 · (A) +9.8%/0.68 · (B) -0.6%/0.06 · (C) +2.8%/0.34 · (b) +20.7%/0.83
+  2019-26: (a) +18.9%/1.24 · (A) +25.7%/1.01 · (B) +38.0%/1.23 · (C) +21.9%/1.41 · (b) +28.6%/0.81
+  regla (A) base + señal: +3 puntos True · Sharpe True · caída ≤ 30 % False · mitades ≥ mantener False → no pasa
+  regla (B) 2/7 al entrar: +3 puntos True · Sharpe True · caída ≤ 30 % False · mitades ≥ mantener False → no pasa
+  regla (C) 1/7 + parado 3 %: +3 puntos False · Sharpe True · caída ≤ 30 % True · mitades ≥ mantener False → no pasa
+```
+
+**Veredicto: ninguna pasa la regla.** (A) y (B) rinden más, pero sus peores caídas (−32/−33 %) pasan del tope de −30 %, y (A) cae
+−22 % en 2022: lo que gana viene de mantener, y con ello vuelven las caídas. (C) mejora en todo (Sharpe 1,04 → 1,24, caída −16,5 % → −14,5 %),
+pero suma solo +2,8 puntos al año (la regla pedía 3): no es una estrategia, es cobrar interés por el efectivo.
+1. *¿Gana, empata o pierde?* (A) y (B) pierden en caída; (C) empata por poco con la regla y gana a (a) en todo.
+2. *¿Sentido común?* Sí: más tiempo dentro → más rendimiento y más caída; cobrar por el efectivo no tiene contra.
+3. *¿Cuántos casos?* 16 años diarios, cientos de operaciones por valor: suficiente.
+4. *¿Escéptico?* «Las 7 se eligieron mirando los últimos años»: en 2011-18 el 1/7 fijo apenas gana (+3,5 % al año, Sharpe 0,41)
+   y en 2019-26 vuela (+23 %, 1,47). Ninguna variante bate a mantener en las dos mitades. Esa diferencia entre mitades es la mayor
+   duda de las estrategias de acciones en sí, más que de cómo repartir el dinero.
+5. *¿Qué haría falta?* (C) solo exige dejar el efectivo donde cobre: en Hyperliquid el USDC parado no cobra nada; en un bróker
+   (fondo monetario o letras) o en un depósito de stablecoin, sí. Apuntado como palanca, no como estrategia.

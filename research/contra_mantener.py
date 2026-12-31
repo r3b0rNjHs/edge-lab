@@ -2,6 +2,7 @@
 
 Uso: python research/contra_mantener.py [desde=2011-01-01]
      python research/contra_mantener.py cartera [desde]   (cartera-acciones-compartida)
+     python research/contra_mantener.py parado [desde]    (acciones-capital-parado)
 
 Reglas de papel tal cual (edge_lab/strategies/ibs_hl.py), con datos diarios de Yahoo: IBS < umbral al cierre → comprar al cierre (Alibaba, solo con el cierre sobre su media de 200),
 vender en el primer cierre con IBS ≥ umbral; Tesla: compra si hoy cae > 1,5 σ de las últimas 20 sesiones, vende al cierre siguiente
@@ -121,7 +122,58 @@ def cartera(start: str) -> None:
             print(f"  {lab}: bote {summary(rc[m])['sharpe']:.2f} · 1/7 fijo {summary(ra[m])['sharpe']:.2f} · mantener {summary(rb[m])['sharpe']:.2f} (Sharpe)")
 
 
+def parado(start: str) -> None:
+    """acciones-capital-parado (ideas.json, regla fijada el 31-12 antes de probar)."""
+    pos, ret = {}, {}
+    for name, sym, kind, thr in PAPER:
+        df = yahoo(sym)
+        df = df[df.index >= start]
+        tr = {"ibs": lambda: trades_ibs(df, thr), "ibs200": lambda: trades_ibs_sma(df, thr), "rev": lambda: trades_rev(df, z=thr)}[kind]()
+        _, p = daily(df, tr, 0.0)
+        pos[name], ret[name] = p, df["close"].pct_change().fillna(0.0)
+    P = pd.DataFrame(pos).sort_index().fillna(0.0)
+    R = pd.DataFrame(ret).reindex(P.index).fillna(0.0)
+    have = pd.DataFrame(ret).reindex(P.index).notna()
+    n7 = len(PAPER)
+    day = 1 / 252
+    for cost in COSTS:
+        side = cost / 2
+
+        def run(W, idle_rate=0.0, lev_rate=0.0):
+            gross = W.sum(axis=1)
+            r = (W * R).sum(axis=1) - W.diff().abs().sum(axis=1).fillna(0) * side
+            r += (1 - gross).clip(lower=0) * idle_rate * day - (gross - 1).clip(lower=0) * lev_rate * day
+            return r
+
+        Wa = P / n7
+        base = have.astype(float) / n7  # la mitad siempre (desde que hay datos del valor)
+        res = {
+            "(a) 1/7 fijo": run(Wa),
+            "(A) base + señal": run(0.5 * base + 0.5 * Wa * have),
+            "(B) 2/7 al entrar": run(2 * Wa, lev_rate=0.08),
+            "(C) 1/7 + parado 3 %": run(Wa, idle_rate=0.03),
+            "(b) mantener las 7": (R * have).sum(axis=1) / have.sum(axis=1),
+        }
+        print(f"\n=== capital parado · {P.index[0].date()} → {P.index[-1].date()} · coste {cost * 1e4:.0f} pb ida y vuelta ===")
+        for lab, r in res.items():
+            print("  " + line(lab, summary(r)))
+        for lab, lo, hi in (("2011-18", 2011, 2018), ("2019-26", 2019, 2026)):
+            m = (P.index.year >= lo) & (P.index.year <= hi)
+            print(f"  {lab}: " + " · ".join(f"{k.split(' ')[0]} {summary(r[m])['anual']:+.1%}/{summary(r[m])['sharpe']:.2f}" for k, r in res.items()))
+        a = summary(res["(a) 1/7 fijo"])
+        for k in ("(A) base + señal", "(B) 2/7 al entrar", "(C) 1/7 + parado 3 %"):
+            s = summary(res[k])
+            halves = all(summary(res[k][(P.index.year >= lo) & (P.index.year <= hi)])["sharpe"] >=
+                         summary(res["(b) mantener las 7"][(P.index.year >= lo) & (P.index.year <= hi)])["sharpe"] for lo, hi in ((2011, 2018), (2019, 2026)))
+            ok = [s["anual"] - a["anual"] >= 0.03, s["sharpe"] >= a["sharpe"] - 0.05, s["caida"] >= -0.30, halves]
+            print(f"  regla {k}: +3 puntos {ok[0]} · Sharpe {ok[1]} · caída ≤ 30 % {ok[2]} · mitades ≥ mantener {ok[3]} → "
+                  f"{'GANA' if all(ok) else 'no pasa'}")
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "parado":
+        parado(sys.argv[2] if len(sys.argv) > 2 else "2011-01-01")
+        sys.exit()
     if len(sys.argv) > 1 and sys.argv[1] == "cartera":
         cartera(sys.argv[2] if len(sys.argv) > 2 else "2011-01-01")
     else:
