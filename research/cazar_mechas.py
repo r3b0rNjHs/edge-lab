@@ -83,7 +83,29 @@ def show(tag, tr):
     return s
 
 
+def confirm(folder: Path, k=0.03, M=60):
+    """La elegida en §205, sin tocarla, en datos no mirados (2023-01 → 2026-06)."""
+    import datetime as dt
+    by = read_binance(folder); print(f"{len(by)} monedas · confirmación k {k:.0%}, M {M} min")
+    tr = [(ts, r, s) for s, rows in by.items() for ts, r in trades(rows, k, M)]
+    show("todo", tr)
+    for y in sorted({dt.datetime.utcfromtimestamp(x[0]).year for x in tr}):
+        show(str(y), [x for x in tr if dt.datetime.utcfromtimestamp(x[0]).year == y])
+    mid = np.median([x[0] for x in tr]); show("1.ª mitad", [x for x in tr if x[0] < mid]); show("2.ª mitad", [x for x in tr if x[0] >= mid])
+    c = collections.Counter(); dd = collections.Counter()
+    for ts, r, s in tr:
+        c[s] += r; dd[ts // 86400] += r
+    tot = sum(c.values()); print(f"   total {tot*100:+.0f} puntos · mejor moneda {c.most_common(1)[0]} · mejor día {dd.most_common(1)[0][1]*100:+.0f} puntos · "
+          f"sin el mejor día {(tot - dd.most_common(1)[0][1])*100:+.0f} · peor día {min(dd.values())*100:+.0f}")
+    print("Otras celdas (informativo):")
+    for kk in KS:
+        for MM in MS:
+            show(f"k {kk:.0%} M {MM}", [(ts, r, s) for s, rows in by.items() for ts, r in trades(rows, kk, MM)])
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "confirmar":
+        confirm(Path(sys.argv[2])); sys.exit()
     mode, folder = sys.argv[1], Path(sys.argv[2])
     by = read_binance(folder) if mode == "binance" else read_okx(folder)
     print(f"{len(by)} monedas")
