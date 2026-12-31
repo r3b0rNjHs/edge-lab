@@ -3060,6 +3060,30 @@
    "donde": "research/indices_barrido.py",
    "origen": "TikTok n.º 6 (keyzecom, panel ICT hecho con Claude); usuario 31-12 («ve haciendo todas»)",
    "siguiente": "Cinco preguntas y cuatro de descarte en §196."
+  },
+  {
+   "id": "cartera-acciones-compartida",
+   "fecha": "2026-12-31",
+   "familia": "acciones-diario",
+   "idea": "Las 7 estrategias de acciones en papel solo están dentro el 6-29 % de los días: con un solo bote que reparta el capital entre las que tienen señal ese día, el dinero trabajaría más (salió al compararlas con comprar y mantener, TikTok n.º 3).",
+   "regla": "Las 7 reglas de papel tal cual (ibs_hl QQQ 0,3; ibs_hl_ewy 0,3; ibs_hl_smh 0,3; ibs_hl_intc 0,1; ibs_hl_soxl 0,1; ibs_hl_baba 0,2 con media de 200; rev_hl_tsla −1,5 σ), datos diarios de Yahoo 2011-2026 (BABA desde 2014). Cada día, el capital se reparte a partes iguales entre las que estén dentro al cierre anterior (como mucho 1× en total; sin ninguna, en efectivo). Coste 10 pb por ida y vuelta de cada operación, sobre su parte (esfuerzo 20). Se compara con (a) cada estrategia con 1/7 fijo del capital y (b) comprar y mantener los 7 a partes iguales. PASA si con 10 pb: Sharpe mayor que (a) y que (b), crecimiento al año mayor que (a), 2022 ≥ 0, y Sharpe mayor que (a) en 2011-18 y en 2019-26. Aviso de partida: las 7 se eligieron mirando estos mismos datos (sesgo de selección); el resultado mide el reparto, no la ventaja de cada una.",
+   "estado": "descartada",
+   "resultado": "§197: pierde contra darles 1/7 fijo: +18,4 % frente a +12,9 % al año, pero Sharpe 0,79 frente a 1,04 y caída −38 % frente a −17 %; peor en los dos tramos.",
+   "donde": "research/contra_mantener.py",
+   "origen": "Comparación contra comprar y mantener (31-12), TikTok n.º 3",
+   "siguiente": "Variante con razón propia, pendiente: 1/7 fijo con apalancamiento moderado, o mantener el índice y añadir con la señal (§197, punto 5)."
+  },
+  {
+   "id": "acciones-capital-parado",
+   "fecha": "2026-12-31",
+   "familia": "acciones-diario",
+   "idea": "Las estrategias de acciones están dentro solo el 6-29 % de los días: usar el capital parado (1/7 fijo con 1,5-2× en Hyperliquid, o mantener QQQ y añadir con la señal IBS) para ganar a mantener también en dinero, conservando menos caída (§197).",
+   "regla": "",
+   "estado": "pendiente",
+   "resultado": "",
+   "donde": "research/contra_mantener.py",
+   "origen": "§197 (31-12)",
+   "siguiente": "Fijar la regla antes de probarla; ojo al sesgo de selección de las 7."
   }
  ]
 }

@@ -6245,3 +6245,89 @@ Cuatro preguntas: en `ideas.json`.
 5. **¿Qué haría falta?** Una variante con razón propia (no la del vídeo) fijada antes, p. ej. solo los días con noticia macro a las 8:30, o barridos de niveles con mucho interés abierto en opciones. Apuntado como revelación, no como tarea.
 
 Cuatro preguntas antes de descartar: (1) ¿otra estrategia? no; (2) ¿dato o señal? el barrido podría ser una variable más del cerebro, pero no lleva señal propia; (3) ¿poco de verdad? sí: el bruto es del orden del coste; (4) ¿cambia con el tiempo? por años no hay tendencia (2021-22 positivos, 2023-26 negativos).
+
+## 197. Las estrategias de acciones contra comprar y mantener, y un bote compartido — el bote, descartado (31-12-2026)
+
+**De dónde viene:** el prompt del «AI hedge fund» del TikTok n.º 3 exige ganar a comprar y mantener con costes y con 2022 dentro. Lo aplico a las 7 estrategias de acciones en papel (las microtransacciones no llevan dirección y no aplica). Reglas tal cual las de `edge_lab/strategies/ibs_hl.py` (BABA con su filtro de la media de 200), datos diarios de Yahoo 2011-2026, coste 10 pb ida y vuelta (esfuerzo 20; en Hyperliquid se paga ~4 pb). Código: `research/contra_mantener.py`.
+
+```
+
+=== ibs_hl (QQQ, ibs 0.3) · 2011-01-03 → 2026-12-30 · 777 operaciones ===
+  comprar y mantener      +16.9% al año · Sharpe  0.85 · caída  -35.6% · 2022  -33.1% · 100 →      1211
+  estrategia 10 pb         +8.3% al año · Sharpe  0.71 · caída  -20.1% · 2022   -0.9% · 100 →       358
+  estrategia 20 pb         +3.2% al año · Sharpe  0.32 · caída  -32.7% · 2022   -7.0% · 100 →       165
+  dentro el 26% de los días · por día dentro +13.4 pb frente a +7.1 pb de un día cualquiera · años en que gana a mantener: 6 de 16
+
+=== ibs_hl_ewy (EWY, ibs 0.3) · 2011-01-03 → 2026-12-30 · 839 operaciones ===
+  comprar y mantener       +4.4% al año · Sharpe  0.30 · caída  -50.8% · 2022  -27.5% · 100 →       200
+  estrategia 10 pb         +7.1% al año · Sharpe  0.50 · caída  -31.3% · 2022   -2.9% · 100 →       299
+  estrategia 20 pb         +1.6% al año · Sharpe  0.18 · caída  -58.8% · 2022   -8.2% · 100 →       130
+  dentro el 28% de los días · por día dentro +11.5 pb frente a +3.4 pb de un día cualquiera · años en que gana a mantener: 7 de 16
+
+=== ibs_hl_smh (SMH, ibs 0.3) · 2011-01-03 → 2026-12-30 · 829 operaciones ===
+  comprar y mantener      +22.9% al año · Sharpe  0.83 · caída  -45.3% · 2022  -34.3% · 100 →      2674
+  estrategia 10 pb        +14.5% al año · Sharpe  0.83 · caída  -26.9% · 2022   +8.2% · 100 →       866
+  estrategia 20 pb         +8.7% al año · Sharpe  0.55 · caída  -41.0% · 2022   +2.1% · 100 →       380
+  dentro el 29% de los días · por día dentro +21.1 pb frente a +10.0 pb de un día cualquiera · años en que gana a mantener: 4 de 16
+
+=== ibs_hl_intc (INTC, ibs 0.1) · 2011-01-03 → 2026-12-30 · 414 operaciones ===
+  comprar y mantener       +6.5% al año · Sharpe  0.36 · caída  -73.5% · 2022  -48.7% · 100 →       271
+  estrategia 10 pb         +8.8% al año · Sharpe  0.62 · caída  -37.3% · 2022  +13.8% · 100 →       384
+  estrategia 20 pb         +6.0% al año · Sharpe  0.45 · caída  -41.4% · 2022   +9.9% · 100 →       254
+  dentro el 12% de los días · por día dentro +33.1 pb frente a +5.8 pb de un día cualquiera · años en que gana a mantener: 8 de 16
+
+=== ibs_hl_soxl (SOXL, ibs 0.1) · 2011-01-03 → 2026-12-30 · 401 operaciones ===
+  comprar y mantener      +26.3% al año · Sharpe  0.73 · caída  -90.5% · 2022  -85.8% · 100 →      4158
+  estrategia 10 pb        +30.9% al año · Sharpe  0.88 · caída  -52.6% · 2022   -1.2% · 100 →      7348
+  estrategia 20 pb        +27.7% al año · Sharpe  0.82 · caída  -56.3% · 2022   -4.5% · 100 →      4951
+  dentro el 11% de los días · por día dentro +122.8 pb frente a +27.5 pb de un día cualquiera · años en que gana a mantener: 7 de 16
+
+=== ibs_hl_baba (BABA, ibs200 0.2) · 2014-09-19 → 2026-12-30 · 221 operaciones ===
+  comprar y mantener       -1.1% al año · Sharpe  0.18 · caída  -80.1% · 2022  -25.8% · 100 →        87
+  estrategia 10 pb         +4.5% al año · Sharpe  0.47 · caída  -21.7% · 2022   +0.0% · 100 →       172
+  estrategia 20 pb         +2.7% al año · Sharpe  0.30 · caída  -22.9% · 2022   +0.0% · 100 →       138
+  dentro el 8% de los días · por día dentro +23.4 pb frente a +3.0 pb de un día cualquiera · años en que gana a mantener: 6 de 13
+
+=== rev_hl_tsla (TSLA, rev -1.5) · 2011-01-03 → 2026-12-30 · 225 operaciones ===
+  comprar y mantener      +40.1% al año · Sharpe  0.88 · caída  -73.6% · 2022  -65.0% · 100 →     21837
+  estrategia 10 pb         +9.2% al año · Sharpe  0.64 · caída  -33.7% · 2022  +23.4% · 100 →       405
+  estrategia 20 pb         +7.7% al año · Sharpe  0.55 · caída  -36.7% · 2022  +20.8% · 100 →       324
+  dentro el 6% de los días · por día dentro +65.8 pb frente a +19.7 pb de un día cualquiera · años en que gana a mantener: 4 de 16
+```
+
+**Lo que dice:**
+- **En dinero total, mantener gana en QQQ, SMH y Tesla** (+17, +23 y +40 % al año frente a +8, +15 y +9). La estrategia gana en EWY, Intel, SOXL y BABA.
+- **En riesgo, gana la estrategia casi siempre:** caída máxima de la mitad o menos (QQQ −20 % frente a −36; SOXL −53 frente a −91; Intel −37 frente a −74) y **2022 plano o positivo en todas** (de −1 a +23 %) cuando mantener perdía entre −26 y −86 %. Sharpe mejor o igual en 5 de 7; peor en QQQ (0,71 frente a 0,85) y Tesla (0,64 frente a 0,88).
+- **Están dentro poco tiempo** (6-29 % de los días) y **cada día dentro rinde 2-6 veces lo que un día cualquiera**: la ventaja es de cuándo entrar, no de estar.
+- **El coste importa mucho:** con 20 pb, QQQ y EWY se quedan casi a cero. Con los ~4 pb de Hyperliquid van holgadas; en un sitio caro, no.
+
+**Idea `cartera-acciones-compartida` (regla fijada antes):** un solo bote repartido entre las que tienen señal cada día, para que el dinero no esté parado.
+
+```
+
+=== cartera de las 7 · 2011-01-03 → 2026-12-30 · coste 10 pb ida y vuelta ===
+  bote compartido         +18.4% al año · Sharpe  0.79 · caída  -37.6% · 2022   +3.4% · 100 →      1476
+  (a) 1/7 fijo cada una   +12.9% al año · Sharpe  1.04 · caída  -16.5% · 2022   +7.5% · 100 →       690
+  (b) mantener las 7      +24.5% al año · Sharpe  0.80 · caída  -52.2% · 2022  -46.5% · 100 →      3324
+  bote: invertido el 48% de los días · media de estrategias dentro cuando hay alguna 2.48 · vueltas de capital al año 101
+  2011-18: bote 0.23 · 1/7 fijo 0.41 · mantener 0.83 (Sharpe)
+  2019-26: bote 1.21 · 1/7 fijo 1.47 · mantener 0.81 (Sharpe)
+
+=== cartera de las 7 · 2011-01-03 → 2026-12-30 · coste 20 pb ida y vuelta ===
+  bote compartido          +7.0% al año · Sharpe  0.39 · caída  -59.6% · 2022   -6.1% · 100 →       296
+  (a) 1/7 fijo cada una    +9.2% al año · Sharpe  0.77 · caída  -21.5% · 2022   +3.5% · 100 →       407
+  (b) mantener las 7      +24.5% al año · Sharpe  0.80 · caída  -52.2% · 2022  -46.5% · 100 →      3324
+  bote: invertido el 48% de los días · media de estrategias dentro cuando hay alguna 2.48 · vueltas de capital al año 101
+  2011-18: bote -0.27 · 1/7 fijo 0.07 · mantener 0.83 (Sharpe)
+  2019-26: bote 0.87 · 1/7 fijo 1.24 · mantener 0.81 (Sharpe)
+```
+
+**Veredicto del bote: pierde.** Rinde más que darles 1/7 fijo (+18,4 % frente a +12,9 % al año), pero con Sharpe 0,79 frente a 1,04 y caída −38 % frente a −17 %. Concentra el capital en una o dos (a menudo SOXL) justo en los días malos, y el ir y venir del reparto (101 vueltas de capital al año) se come el coste. No pasa: Sharpe peor que (a) en los dos tramos.
+
+1. **¿Gana, empata o pierde?** El bote pierde contra (a). Las estrategias sueltas: pierden en dinero contra mantener en 3 de 7 y ganan en riesgo en casi todas.
+2. **¿Sentido común?** Sí: comprar caídas fuertes rinde por día dentro, pero estar fuera el 75 % del tiempo deja pasar los años de subida (2013, 2019-21, 2023-24).
+3. **¿Cuántos casos?** 225-839 operaciones por estrategia, 16 años: suficiente.
+4. **¿Escéptico?** «Las 7 se eligieron mirando estos mismos datos.» Cierto: es sesgo de selección y el resultado de (a) está inflado. Por eso el papel en vivo es lo que manda.
+5. **¿Qué haría falta?** Para ganar a mantener también en dinero, usar el capital parado: (a) con apalancamiento moderado (con 2× daría ~+25 % al año con una caída de ~−33 %, frente a +24,5 % y −52 % de mantener; cuenta de servilleta, no probada) o mantener un índice y usar la señal para añadir encima. Apuntado como idea pendiente.
+
+**Conclusión para la lista:** las de acciones no son «más dinero que mantener», son **«casi lo mismo con la mitad de caída y sin el 2022»**. Hay que medirlas así, y no meterlas en un sitio con más de ~10 pb de coste.
