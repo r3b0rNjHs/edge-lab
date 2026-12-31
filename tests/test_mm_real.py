@@ -341,3 +341,30 @@ def test_positions_of_the_other_bot_are_ignored(tmp_path):
     asyncio.run(b.reconcile())
     asyncio.run(b.reconcile())
     assert b.stopped and "no cuadra" in b.stopped
+
+
+def test_restricted_contract_is_not_asked_again(tmp_path):
+    """31-12: 916 órdenes rechazadas en 3 min con 51155 («normativa local») en la cuenta de prueba."""
+    _, _, s, b = setup(tmp_path)
+    s.orders[X] = {"buy": MMOrder("buy", 0.0300, 10.0, T0, 0.0)}
+    asyncio.run(b.sync())
+    (_, a), = ops(b)
+    b.on_message({"op": "order", "data": [{"clOrdId": a["clOrdId"], "sCode": "51155", "sMsg": "local compliance"}]})
+    for _ in range(3):
+        asyncio.run(b.sync())
+    assert ops(b) == [] and X in b.blocked and X in b.summary()["bloqueadas"]
+
+
+def test_leverage_failure_waits_before_retrying(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    b.lever_ok.clear()
+    calls = []
+
+    async def rest(method, path, params=None, body=None):
+        calls.append(path)
+        raise RuntimeError("Too Many Requests")
+    b.rest = rest
+    sp = b.inst[X]
+    for _ in range(5):
+        assert asyncio.run(b.ensure_lever_1(X, sp)) is False
+    assert calls == ["account/set-leverage"]

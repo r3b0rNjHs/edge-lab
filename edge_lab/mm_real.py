@@ -53,6 +53,8 @@ CAA_EVERY = 10.0
 RECONCILE_EVERY = 30.0
 SYNC_EVERY = 0.25
 CLOSE_RETRY = 15
+LEVER_RETRY = 15.0     # s: tras un fallo al poner 1x, no se reintenta esa moneda antes
+BLOCK_CODES = {"51155"}  # «restringido por la normativa local»: no se vuelve a pedir en ese contrato
 BALANCE_EVERY = 60     # saldo en USDC (el margen de las X-Perps), cada minuto
 MAINT_EVERY = 300      # avisos de mantenimiento de OKX (system/status), cada 5 min
 MAINT_BEFORE = 600     # se quitan las órdenes 10 min antes de un mantenimiento y no se ponen hasta 1 min después
@@ -221,6 +223,9 @@ class OkxMMBridge:
         # contratos de X-Perps que usa otro bot de la misma cuenta (cazar mechas de verdad, 31-12): ni se cuadran ni se opera en ellos.
         # El 31-12 a las 19:49 la v16 de prueba se paró al ver la posición del ensayo de cazar mechas en DOGE («no cuadra»).
         self.others: Callable[[], set[str]] = lambda: set()
+        self.blocked: dict[str, str] = {}      # instId → motivo: contratos que OKX no deja operar (51155, normativa local); no se piden más
+        self.lever_wait: dict[str, float] = {}  # moneda → hasta cuándo no se reintenta el 1x (31-12: «Too Many Requests» con 10 a la vez)
+        self.rejects: dict[str, str] = {}      # instId → último rechazo (para el panel)
 
     # --- utilidades ---
     @property
@@ -335,12 +340,15 @@ class OkxMMBridge:
         liquida con un −33 %, antes que el stop del 40 %). Si no se puede poner, no se pone la orden."""
         if inst in self.lever_ok:
             return True
+        if time.time() < self.lever_wait.get(inst, 0.0):
+            return False
         try:
             await self.rest("POST", "account/set-leverage", body={"instId": sp["id"], "lever": "1", "mgnMode": "isolated"})
             self.lever_ok.add(inst)
             return True
         except Exception as e:  # noqa: BLE001
             self._count("sin_apalancamiento_1x")
+            self.lever_wait[inst] = time.time() + LEVER_RETRY
             self.last_error = (time.time(), f"apalancamiento 1x en {sp['id']}: {e}"[:200])
             return False
 
@@ -413,6 +421,8 @@ class OkxMMBridge:
         out = {}
         for i, o in self.s.orders.items():
             if not o:
+                continue
+            if (self.inst.get(i) or {}).get("id") in self.blocked and not self.s.account.positions.get(i):
                 continue
             if others and (self.inst.get(i) or {}).get("id", i) in others and not self.s.account.positions.get(i):
                 self._count("ocupada")  # otro bot de la cuenta tiene ahí posición u órdenes: OKX solo lleva una posición por contrato
@@ -502,7 +512,15 @@ class OkxMMBridge:
                     if ok:
                         cur["ordId"], cur["pending"] = row.get("ordId"), None
                     else:  # rechazada (p. ej. post_only que cruzaría): fuera; la estrategia la volverá a pedir
-                        self._count(f"rechazo.{row.get('sCode')}")
+                        code = row.get("sCode")
+                        self._count(f"rechazo.{code}")
+                        self.rejects[cur["id"]] = f"{code} {row.get('sMsg', '')}"[:120]
+                        if code in BLOCK_CODES and cur["id"] not in self.blocked:
+                            # 31-12: en la cuenta de prueba la v16 pidió 916 veces en 3 min una orden en un contrato restringido
+                            self.blocked[cur["id"]] = f"{code} {row.get('sMsg', '')}"[:120]
+                            msg = f"{self.LABEL} ({self.mode}): OKX no deja operar {cur['id']} ({self.blocked[cur['id']]}); no se pide más"
+                            log.warning(msg)
+                            self.s.ledger.event("warning", self.s.name, msg, time.time())
                         self._drop(key)
                 elif m["op"] == "amend-order":
                     if ok:
@@ -644,4 +662,5 @@ class OkxMMBridge:
     def summary(self) -> dict:
         return {"modo": self.mode, "conectado": self.ready, "conectado_desde": self.connected_ts, "parado": self.stopped,
                 "puestas": sum(len(v) for v in self.live.values()), "ultimo_error": self.last_error,
-                "usdc": self.usdc, "mantenimiento": self.maint, "contadores": dict(self.counts)}
+                "usdc": self.usdc, "mantenimiento": self.maint, "contadores": dict(self.counts),
+                "bloqueadas": dict(self.blocked), "rechazos": dict(self.rejects)}
