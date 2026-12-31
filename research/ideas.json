@@ -3267,12 +3267,12 @@
   },
   {
    "id": "volatilidad-contra-lighter",
-   "estado": "pendiente",
+   "estado": "probando",
    "idea": "Repetir volatilidad-contra (§129) sin comisiones taker: §129 dijo que solo cambiaría «con comisiones taker mucho más bajas», y en Lighter son 0.",
    "donde": "Lighter",
-   "regla": "La misma regla de §129, con coste = spread grabado en Lighter en esos momentos (no el de calma) y 0 de comisión; mismas pruebas.",
+   "regla": "La misma regla de §129 (mismas 73.242 operaciones de octubre-noviembre en OKX), con tres costes: (a) comisión 0 y el spread de OKX en ese momento (lo que ya incluye la rentabilidad); (b) comisión 0 y la mitad de ese spread; (c) comisión 0 y sin spread (precio medio a precio medio, el techo). Pasa si en (a) o (b) cumple las 4 condiciones de §129 con su coste (media > 0 en octubre y en noviembre, t por días ≥ 2,6, ≥ 100 operaciones al mes, sin la moneda que más opera > 0). Si (c) es ≤ 0, la idea muere sea cual sea el coste. Fijada el 31-12 antes de mirar las operaciones por separado (el resumen de §129 ya se conocía).",
    "resultado": "",
-   "siguiente": "Tras la grabadora de Lighter (Claude, enero 2027).",
+   "siguiente": "Calcularlo con vol_contra_on.json (operaciones de §129).",
    "familia": "palancas",
    "fecha": "2026-12-31",
    "origen": "Investigación «cómo crecer a tope» (petición del usuario 31-12), RESULTS §213"
@@ -3312,6 +3312,18 @@
    "familia": "palancas",
    "fecha": "2026-12-31",
    "origen": "Investigación «cómo crecer a tope» (petición del usuario 31-12), RESULTS §213"
+  },
+  {
+   "id": "mm-sim-comision-cero",
+   "familia": "microtransacciones",
+   "estado": "probando",
+   "fecha": "2026-12-31",
+   "origen": "Usuario 31-12 («dale al 1»): medir en el simulador lo que ganaría la v16 en Lighter, sin esperar al papel",
+   "idea": "La v16 en el simulador (historial de OKX) con comisión 0 maker y taker, y con la latencia de Lighter, para saber ya cuánto pesaban las comisiones.",
+   "donde": "research/mm_dinamica/comision_cero.sh (cola del VPS)",
+   "regla": "Cuatro configuraciones de la v16 (MM_LATENCY, MM_MAX_HOLD=604800, MM_STOP_BP=4000, MM_SIZING=cap) en los tramos montados: BASE (0,02/0,05 %, 0,3 s), CERO (0/0, 0,3 s), LIGHTER (0/0, 0,6 s = 0,3 + los 300 ms de Lighter) y LIGHTER8 (como LIGHTER con spread mínimo de 8 pb en vez de 12: sin comisiones, el hueco pedido puede ser menor). Comparaciones con research/verificar.py: CERO y LIGHTER contra BASE, y LIGHTER8 contra LIGHTER. Se cuenta su veredicto tal cual. Ojo: son libros de OKX, no de Lighter: mide el efecto de la comisión y la latencia, no lo que pasará en los libros de Lighter.",
+   "resultado": "",
+   "siguiente": "Esperar al trabajo comision-cero-1 de la cola del VPS."
   }
  ]
 }
