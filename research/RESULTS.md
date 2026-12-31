@@ -6660,6 +6660,10 @@ stop, la 2.ª mitad cae un −70/−80 %. (2) **El freno de 5 compras por hora s
 −12,9 → −8,2 % en Binance; igual en OKX y en las dos mitades), pero a costa de un 40 % de la ganancia; en riesgo y ganancia se parece a
 bajar el tamaño de cada compra (5 % por compra: +24 %/año, caída −11 %, §206). No es gratis: es elegir menos riesgo a cambio de menos ganancia.
 
+**Diagnóstico (informativo, Binance):** ¿el daño viene de volver a comprar justo después de saltar el stop? No: sin volver a entrar en esa moneda
+hasta que habría acabado la hora, sale peor. Stop 8 %: +0,56 % por compra volviendo a entrar, +0,23 % sin volver; stop 12 %: +0,89 % y
++0,46 %; sin stop, +1,06 %. Salta el stop en el 9-20 % de las compras, y esas son justo las que más rebotan después.
+
 **Antes de contar el resultado.** (1) Ninguna variante pasa la regla. El stop **pierde**; el freno **empata** (cambia riesgo por ganancia).
 (2) Sentido común: sí; comprar pánico con stop es comprar y vender el mismo pánico. (3) El peor caso descansa en pocos días de desplome (el
 10-10-2025 sobre todo): pocos casos. (4) Escéptico: «sin stop, el día que no rebote pierdes lo que haya dentro»; la respuesta es el tamaño:
