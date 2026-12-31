@@ -118,7 +118,7 @@ deriva nocturna y hora mágica, §96).
   (e) Dinero real en Lighter (no hecho): cartera nueva con USDC, clave ECDSA limitada a una lista de mercados (no puede retirar),
   y un módulo de órdenes firmadas; antes, decide el usuario. (f) Micro v16 en Lighter (necesita el libro y las operaciones por
   WebSocket; con comisión 0, idea mm-lighter-cero).
- Bono de OKX Europa: la ronda abierta (8 % a 52 semanas, hasta el 11-01-2027) no admite España.
+  Bono de OKX Europa: la ronda abierta (8 % a 52 semanas, hasta el 11-01-2027) no admite España.
 - **Apalancamiento en cazar mechas (§212, petición del usuario 31-12):** sin filtro, 2× o más acaba en ruina (desplomes de todo el mercado).
   Con el «filtro de calma» (no apalancar si BTC cayó > 1 % en 15 min o ya se llenaron otras monedas), 3× sin liquidaciones en 2023-26.
   (a) **En papel desde el 01-01-2027** (`cazar_mechas_xp_apal`, sí del usuario el 31-12); pendiente: (b) filtro de manías

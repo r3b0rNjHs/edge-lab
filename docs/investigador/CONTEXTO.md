@@ -102,7 +102,8 @@ está en `docs/investigador/MAPA.md`.
 - **«Crecer a tope» (§213, 31-12):** el usuario pregunta si el problema son las micro o el mercado. Lo investigado: la bolsa no es más
   rápida (IBS da +10-25 %/año, Sharpe ~1); casi ningún particular vive del trading diario (Brasil: <1 %; Taiwán: ~20 % gana algo).
   Lo nuevo es **Lighter**: 0 % de comisión y acciones, índices y cripto en un sitio, sin restringir España. Las ideas muertas por
-  costes se repiten con su spread. Copiar carteras de Hyperliquid y Polymarket siguen fuera (persistencia débil; bloqueado en España).
+  costes se repiten con su spread. Desde el 01-01-2027 en papel en Lighter: `ibs_lt_*` (6 acciones y el VIX) y `cazar_mechas_lt` /
+  `cazar_mechas_lt_apal`; revisión el 15-04-2027. El dinero real allí aún no tiene módulo ni la decisión del usuario. Copiar carteras de Hyperliquid y Polymarket siguen fuera (persistencia débil; bloqueado en España).
 
 ## 4. Cómo leer la auditoría (y revisarla, en la tanda de la mañana)
 
