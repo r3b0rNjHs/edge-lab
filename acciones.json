@@ -1469,6 +1469,15 @@
       "accion": "apuntar",
       "objetivo": "market_maker_v13_hl",
       "motivo": "POPCAT tras su alta en Upbit, revisión del 23-01 (sigue a a169): la compra de la v13 de Hyperliquid acabó en stop, -10,2 % (3,36 $), el 31-12 a las 06:48 UTC. Nuevo: por el precio, la compra fue probablemente entre las 04:56 y las 04:58, y en la media hora anterior hubo velas de 1 minuto de Hyperliquid con rango ≥ 3 % (04:35-04:41, 04:45 y 04:55): con esas velas, el freno de la v12 la habría evitado, al contrario que en los casos de INIT y BANANA (a159, a161). Comprobar la hora en el registro y, al medir la idea de a169, comparar con ese freno, contando las operaciones ganadoras que también habría quitado (hubo varias de +0,4 a +0,5 % entre las 04:51 y las 04:56). Es un solo caso, no una prueba."
+    },
+    {
+      "id": "a173",
+      "ts": "2026-12-31T07:59:50Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v4",
+      "moneda": "MINA-USDT-SWAP",
+      "horas": 24,
+      "motivo": "MINA está desbocada ahora mismo en OKX (de 0,038 a 0,050, un +30 %, en hora y tres cuartos) y el stop de un corto se ejecutó a -10,4 % (1,04 $), cuando los aciertos dejan un +0,1 %: 24 h sin abrir en ella. Es la única estrategia de OKX que la ha operado en 24 h y pierde en ella (-0,92 € en 6 operaciones). No se pausa en las v13 y v16 de Hyperliquid, que no tienen pérdidas cerradas en ella, pero ojo: las dos siguen en corto, a -3,2 % sin cerrar."
     }
   ]
 }
