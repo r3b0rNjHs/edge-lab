@@ -391,7 +391,10 @@ def test_equalize_mirror_copies_the_real_and_keeps_what_paper_did(tmp_path):
     assert r.ok, r.msg
     assert m.account.positions == {A: 12.0} and m.account.cash == s.account.cash and m.inv == s.inv and m.inv is not s.inv
     assert m.account.start_capital == s.account.start_capital
-    fills = led.conn.execute("SELECT strategy FROM fills").fetchall()
-    assert ("market_maker_v16_xp_espejo",) not in fills and any(x[0].startswith("market_maker_v16_xp_espejo__apartado_") for x in fills)
+    rows = [tuple(x) for x in led.conn.execute("SELECT strategy, inst FROM fills").fetchall()]
+    assert (m.name, B) not in rows and (m.name, A) in rows  # lo del papel, aparte; lo del real, copiado
+    assert any(x[0].startswith("market_maker_v16_xp_espejo__apartado_") and x[1] == B for x in rows)
+    assert led.open_cost(m.name, A) == led.open_cost(s.name, A)  # la web ve la misma entrada
+    assert mando.run({"orden": "igualar", "bot": "micro"}, "web").ok and m.account.positions == {A: 12.0}  # se puede repetir
     base = mando.state(mando.bots["micro"])["base_espejo"]
     assert abs(Mando._fees(m) - base["comisiones"] - Mando._fees(s)) < 1e-12  # la comparación arranca igual

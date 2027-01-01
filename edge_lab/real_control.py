@@ -349,6 +349,12 @@ class Mando:
             c.execute("UPDATE equity SET strategy=? WHERE strategy=? AND ts>=?", (tag, mn, desde))
             c.execute("INSERT INTO equity (ts, strategy, equity, cash, exposure) SELECT ts, ?, equity, cash, exposure FROM equity "
                       "WHERE strategy=? AND ts>=?", (mn, sn, desde))  # la curva del papel, la del real hasta ahora
+            # y sus llenados y operaciones: el papel «hizo» lo mismo que el real (la web saca de ahí el precio de entrada de lo abierto)
+            c.execute("INSERT INTO fills (ts, strategy, inst, side, qty, px, notional, fee, liquidity, note) SELECT ts, ?, inst, side, "
+                      "qty, px, notional, fee, liquidity, 'igualado al real' FROM fills WHERE strategy=? AND ts>=?", (mn, sn, desde))
+            c.execute("INSERT INTO round_trips (strategy, inst, day, status, entry_ts, exit_ts, entry_px, exit_px, qty, gross_ret, "
+                      "net_ret, fees, ideal_ret, note) SELECT ?, inst, day, status, entry_ts, exit_ts, entry_px, exit_px, qty, gross_ret, "
+                      "net_ret, fees, ideal_ret, 'igualado al real' FROM round_trips WHERE strategy=? AND exit_ts>=?", (mn, sn, desde))
         set_capital(self.ledger, m.account, s.account.cash, s.account.start_capital)
         m.account.positions = {i: q for i, q in s.account.positions.items() if abs(q) > 1e-12}
         self.ledger.save_account(m.account)
