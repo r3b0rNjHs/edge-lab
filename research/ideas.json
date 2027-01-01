@@ -3421,6 +3421,19 @@
    "resultado": "01-01 (RESULTS §220): NO PASA. Gana el 83-94 % de las semanas pero la media es ~0 con costes (t 0,53 / −0,06): las pocas semanas de pérdida máxima se comen lo cobrado. La prima existe antes de costes (implícita 58 % frente a 48 % realizada; t 3,27 sin costes) y la horquilla se lleva el 85 %. Informativo con órdenes maker al precio justo: gana en 2021-24 pero va a menos (2026 negativo). Cuatro preguntas: (1) otra estrategia: la micro en opciones (poner compra y venta y cobrar la horquilla) es lo que sí se quedaría la prima; (2) dato: la volatilidad implícita de OKX/Deribit como aviso para cazar mechas y la micro; (3) a escala: con más capital se venden spreads más anchos con menos coste relativo; (4) con el tiempo: la prima sube en épocas de miedo.",
    "donde": "research/opciones_put_spread.py",
    "siguiente": "Grabando los libros de opciones de OKX 14 días (cola opciones-libro-1, desde 01-01-2027). La cuenta real ve las opciones pero no las tiene activadas (opAuth 0)."
+  },
+  {
+   "id": "hermanas-sector",
+   "estado": "pendiente",
+   "fecha": "2027-01-01",
+   "origen": "usuario («¿podemos dar probabilidades por cómo se mueven las hermanas o las de su alrededor?»)",
+   "idea": "Separar el movimiento de una moneda en la parte de su grupo (hermanas del mismo sector: IA, memes, capa 1, DeFi…) y la parte solo suya. La literatura (Baldi-Lanfranchi, Collin-Dufresne y Daniel 2026) dice que la parte propia revierte y la del grupo sigue. Hasta ahora solo se comparó con todo el mercado (mkt5, mkt24 en §158), nunca con el sector.",
+   "regla": "Fijada antes de mirar: en los 4.607 sacudones de §158 (rebote.py), añadir «mov_sector» (media del movimiento de sus hermanas en los mismos 60 s) y «propio» = movimiento − mov_sector. PASA si, entrenando en 3 tramos y probando en el cuarto, el 20 % con más «propio» gana al aguantar 72 h al menos 2 puntos más que el 20 % con menos en los 4 tramos, y si añadir estas dos variables al modelo de §158 B sube la diferencia entre el 20 % más alto y el más bajo en al menos 3 de 4 tramos. Después, solo si pasa: probarlo con las aparcadas de la micro (cerebro-v16-aparcadas).",
+   "necesita": "Una lista de sectores por moneda (fija, escrita antes de mirar) y el historial de sacudones de rebote.py.",
+   "familia": "microtransacciones",
+   "resultado": "",
+   "donde": "research/mm_golpes/rebote.py (por hacer: variables de sector)",
+   "siguiente": "Escribir la lista de sectores por moneda antes de mirar y añadir mov_sector y propio a rebote.py; probar con los sacudones de §158 cuando vuelvan a estar los tramos (jj, sep y on se borraron del contenedor)."
   }
  ]
 }

@@ -98,6 +98,7 @@ deriva nocturna y hora mágica, §96).
 [`docs/roadmap_archivo.md`](docs/roadmap_archivo.md) (texto completo, apartado del 29-12). Lo que queda, por grupos y en orden.
 
 ### 0. Decide el usuario
+- **Hermanas del mismo sector (idea del usuario, 1-1-2027, `hermanas-sector`):** ¿revierte más la parte del movimiento que es solo de la moneda, comparada con sus hermanas (IA, memes, capa 1…)? Regla fijada en ideas.json; se prueba con los sacudones de §158.
 - ~~**Cazar mechas real: LINK y AVAX no caben con 50 $**~~ Decidido (usuario, 1-1-2027): **saldo compartido**, los dos bots con todo
   el saldo y cupo 100 %; operan si hay saldo libre en OKX. Topes: 26 $ cazar mechas y 17 $ la micro (usuario, 1-1-2027).
 - ~~**¿Freno de 5 compras por hora en cazar mechas real?**~~ **Decidido (usuario, 1-1-2027): sin freno** (el real y su espejo, BRAKE = 0). Hoy el bot real NO lo lleva (solo la
