@@ -1133,7 +1133,105 @@ function viewReal(st) {
       ${msg}
       <p class="note"><b>Pausar:</b> no abre nada nuevo y sigue cerrando lo que tiene. <b>Parar:</b> quita sus órdenes y no hace nada más (lo abierto sigue abierto).
         <b>Parar y vender todo:</b> además vende a mercado lo abierto. <b>Reanudar:</b> vuelve a operar un bot pausado o parado (uno apagado se enciende en su tarjeta). Desde el móvil: <b>/parar_real</b> en Telegram.</p></div>
-    <div class="grid2" style="margin-top:14px">${REAL_PAIRS.map(p => realCard(p[0], p[1], p[2], p[3], st)).join("")}</div>`;
+    <div class="grid2" style="margin-top:14px">${REAL_PAIRS.map(p => realCard(p[0], p[1], p[2], p[3], st)).join("")}</div>
+    ${planPanel(st)}`;
+}
+/* El plan con el dinero real (petición del usuario, 1-1-2027): en qué punto del plan maestro estamos y qué se puede esperar con el
+   saldo de ahora. Los datos fijos salen de research/plan_web.py (web/plan.json); lo demás, del state de cada minuto. */
+const C_PLAN = "#8b949e";
+function planNow(st) {
+  const S = st.strategies || {}, M = st.mando || {}, P = ui.PLAN;
+  const on = Object.values(M.bots || {}).filter(b => b.estado !== "apagado" && b.desde);
+  if (!P || !on.length) return null;
+  const t0 = Math.min(...on.map(b => b.desde)), days = (Date.now() / 1000 - t0) / 86400;
+  const pairs = REAL_PAIRS.map(p => [S[p[0]], S[p[1]]]).filter(x => x[0]);
+  const res = pairs.reduce((a, [r]) => a + (result(r) || 0), 0), pres = pairs.reduce((a, [, m]) => a + (result(m) || 0), 0);
+  const u = ((pairs.map(x => x[0]).find(r => r.okx && r.okx.usdc) || {}).okx || {}).usdc || {};
+  if (!isNum(u.eq)) return null;
+  const start = u.eq - res;
+  // la cuenta entera en el tiempo: cada bot con su último valor conocido (cazar mechas casi no se mueve cuando está en pausa)
+  const ser = pairs.map(([r]) => fromStart(r, t0).map(([t, v]) => [t, v - r.start_capital]));
+  const ts = [...new Set(ser.flat().map(x => x[0]))].sort((a, b) => a - b), idx = ser.map(() => 0), last = ser.map(() => 0);
+  const curve = ts.map(t => { ser.forEach((s, i) => { while (idx[i] < s.length && s[idx[i]][0] <= t) last[i] = s[idx[i]++][1]; }); return [t, start + last.reduce((a, b) => a + b, 0)]; });
+  const errs = pairs.filter(([r]) => (r.okx || {}).ultimo_error).length;
+  return { P, t0, days, res, pres, start, eq: u.eq, rent: res / start, dd: ddOf(curve), curve, errs,
+           sep: Math.abs(pres) >= 1 ? Math.abs(res - pres) / Math.abs(pres) : null };
+}
+function planPanel(st) {
+  if (!ui.PLAN) return "";
+  const x = planNow(st);
+  if (!x) return `<div class="panel" style="margin-top:14px"><h4>${icon("compass")}El plan con el dinero real</h4><p class="note">Aparecerá cuando haya un bot de dinero real encendido.</p></div>`;
+  const { P } = x, g = P.puertas, B = P.bandas, k = Math.min(364, Math.max(0, Math.floor(x.days) - 1));
+  const chk = (ok, wait) => ok ? `<span class="pill ok">${icon("circle-check")}cumple</span>` : wait ? `<span class="pill">${icon("clock")}en curso</span>` : `<span class="pill bad">${icon("octagon-x")}no cumple</span>`;
+  const gates = [
+    ["Días con dinero real", `${nf(x.days, 1)} de ${g.dias}`, `${g.dias} días`, chk(x.days >= g.dias, true)],
+    ["Rentabilidad", `<span class="${cls(x.rent)}">${fmtPct(x.rent)}</span>`, "más de 0 %", chk(x.rent > g.rent_min, false)],
+    ["Peor caída", fmtPct(x.dd), `como mucho −${nf(g.caida_max * 100, 0)} %`, chk(x.dd >= -g.caida_max, false)],
+    ["Real frente a papel", isNum(x.sep) ? `se separan un ${nf(x.sep * 100, 0)} %` : "aún poco para medir", `menos del ${nf(g.separacion_max * 100, 0)} %`, isNum(x.sep) ? chk(x.sep < g.separacion_max, false) : chk(false, true)],
+    ["Fallos de órdenes sin explicar", x.errs ? `${x.errs} bot con error` : "ninguno", "ninguno", chk(!x.errs, false)],
+  ].map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n muted">${r[2]}</td><td>${r[3]}</td></tr>`).join("");
+  const H = [[29, "1 mes"], [90, "3 meses"], [181, "6 meses"], [364, "1 año"]];
+  const fc = H.map(([d, l]) => `<tr><td>${l}</td><td class="n">${fmtUsd(x.eq * B.prudente.p50[d])}</td><td class="n muted">${fmtUsd(x.eq * B.prudente.p10[d])} – ${fmtUsd(x.eq * B.prudente.p90[d])}</td>
+      <td class="n">${fmtUsd(x.eq * B.optimista.p50[d])}</td><td class="n muted">${fmtUsd(x.eq)}</td></tr>`).join("");
+  const exp = x.days >= 1 ? `Para ${nf(x.days, 0)} días, lo normal en el escenario prudente es entre ${fmtPct(B.prudente.p10[k] - 1)} y ${fmtPct(B.prudente.p90[k] - 1)}
+      (mediana ${fmtPct(B.prudente.p50[k] - 1)}). <b>Vas en ${fmtPct(x.rent)}</b>: ${x.rent > B.prudente.p90[k] - 1 ? "por encima de lo normal" : x.rent < B.prudente.p10[k] - 1 ? "por debajo de lo normal" : "dentro de lo normal"}.`
+    : "Con menos de un día aún no se puede comparar con lo previsto: un solo día bueno o malo lo mueve todo.";
+  const pr = P.casos.filter(c => c.escenario === "prudente").map(c => `<tr><td>${esc(c.caso)}</td>${["1 mes", "6 meses", "1 año", "10 años"].map(h => `<td class="n">${nf(c[h][1], 0)} $</td>`).join("")}
+      <td class="n">${nf(c.p_caida30 * 100, 1)} %</td></tr>`).join("");
+  return `<div class="panel" style="margin-top:14px"><h4>${icon("compass")}El plan con el dinero real</h4>
+    <p class="note">Dónde estamos en el plan maestro (docs/plan_maestro.md) con la cuenta de verdad, y qué se puede esperar con el saldo de ahora.
+      Fase 1 («real pequeño»): para pasar a la 2 (aportar) hacen falta las cinco cosas de la tabla.</p>
+    <div class="kpis">${kpi(fmtUsd(x.start), "había al encender")}${kpi(fmtUsd(x.eq), "hay ahora")}${kpi(sUsd(x.res), "resultado real", cls(x.res))}${kpi(nf(x.days, 1), "días en real")}</div>
+    ${table(["Puerta para la fase 2", "ahora#", "hace falta#", ""], gates)}
+    <p class="note">${exp}</p>
+    <div class="legend"><span><i style="background:${C_REAL}"></i>la cuenta real</span><span><i style="background:${C_PLAN}"></i>lo previsto (prudente: mediana y, punteado, lo normal)</span></div>
+    <div class="p-chart" data-t0="${x.t0}" style="height:220px"></div>
+    <h4 style="margin-top:14px">Si sigue como hasta ahora (la micro sola, sin aportar), con los ${fmtUsd(x.eq)} de ahora</h4>
+    ${table(["", "prudente#", "lo normal (prudente)#", "optimista#", "pesimista#"], fc)}
+    <p class="note">Prudente: la ventaja real es la mitad de la del simulador. Optimista: la entera. Pesimista: la micro no gana nada. Cazar mechas no entra (en pausa).
+      Simulación de ${nf(P.dias_simulados, 0)} días del simulador, 5.000 futuros (research/plan_web.py, ${esc(P.generado)}).</p>
+    ${fold("plan-casos", "Lo que prevé el plan si se añaden acciones y aportes (escenario prudente)", table(["Caso", "1 mes#", "6 meses#", "1 año#", "10 años#", "caída ≥ 30 %#"], pr)
+      + `<p class="note">Empezando con 105 $ en la micro (research/plan_real.py). Los aportes van a las acciones.</p>`)}</div>`;
+}
+function mountPlanChart(st) {
+  const host = document.querySelector(".p-chart"), x = host && planNow(st);
+  let c = charts.get("plan");
+  if (!host || !x || !HAS_CHARTS) { if (c) { c.chart.remove(); charts.delete("plan"); } return; }
+  const B = x.P.bandas.prudente, day = d => Math.round(x.t0 + (d + 1) * 86400);
+  const band = q => [{ time: Math.round(x.t0), value: x.start }, ...B[q].map((v, d) => ({ time: day(d), value: x.start * v }))];
+  const real = seriesData(x.curve);
+  if (!c || c.el !== host) {
+    if (c) c.chart.remove();
+    host.innerHTML = "";
+    const chart = LightweightCharts.createChart(host, {
+      autoSize: true,
+      layout: { background: { type: "solid", color: "transparent" }, textColor: "#8b949e", fontFamily: "JetBrains Mono, monospace", fontSize: 10, attributionLogo: false },
+      grid: { vertLines: { visible: false }, horzLines: { color: "rgba(45,53,64,.55)" } },
+      rightPriceScale: { borderVisible: false, scaleMargins: { top: .12, bottom: .1 }, minimumWidth: 62 },
+      timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false },
+      crosshair: { vertLine: { color: "#3b4654", labelVisible: false }, horzLine: { color: "#3b4654", labelBackgroundColor: "#2d3540" } },
+      handleScroll: false, handleScale: false,
+      localization: { locale: "es-ES", priceFormatter: v => nf(v, 2) + " $" },
+    });
+    const thin = { lineWidth: 1, priceLineVisible: false, lastValueVisible: false, color: C_PLAN, lineStyle: LightweightCharts.LineStyle.Dotted, crosshairMarkerVisible: false };
+    const lo = chart.addSeries(LightweightCharts.LineSeries, thin), hi = chart.addSeries(LightweightCharts.LineSeries, thin);
+    const md = chart.addSeries(LightweightCharts.LineSeries, { lineWidth: 2, priceLineVisible: false, lastValueVisible: false, color: C_PLAN, crosshairMarkerRadius: 3 });
+    const sr = chart.addSeries(LightweightCharts.LineSeries, { lineWidth: 2, priceLineVisible: false, lastValueVisible: true, color: C_REAL, crosshairMarkerRadius: 4 });
+    const tip = document.createElement("div"); tip.className = "tip"; host.appendChild(tip);
+    chart.subscribeCrosshairMove(p => {
+      const a = p.point && p.time && p.seriesData.get(sr), b = p.point && p.time && p.seriesData.get(md);
+      if (!a && !b) { tip.style.display = "none"; return; }
+      const when = new Date(p.time * 1000).toLocaleString("es-ES", { timeZone: "UTC", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      tip.innerHTML = `${when}${a ? ` · real <b>${nf(a.value, 2)} $</b>` : ""}${b ? ` · previsto ${nf(b.value, 2)} $` : ""}`;
+      tip.style.display = "block";
+    });
+    c = { chart, el: host, s: [lo, hi, md, sr] };
+    charts.set("plan", c);
+  }
+  const [lo, hi, md, sr] = c.s;
+  lo.setData(band("p10")); hi.setData(band("p90")); md.setData(band("p50")); sr.setData(real);
+  const to = x.t0 + Math.max(14, Math.ceil(x.days * 3)) * 86400;
+  try { c.chart.timeScale().setVisibleRange({ from: Math.round(x.t0), to: Math.round(to) }); } catch (e) {}
 }
 /* Curva de los dos en % desde el inicio, en el mismo eje (una sola escala) */
 function mountRealCharts(st) {
@@ -1484,7 +1582,7 @@ function render() {
       for (const [id, v] of Object.entries(ui.keep)) { const el = document.getElementById(id); if (el) el.value = v; }
       if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); try { el.setSelectionRange(sel, sel); } catch (e) {} } }
     }
-    if (cur === "dinero") mountRealCharts(st);
+    if (cur === "dinero") { mountRealCharts(st); mountPlanChart(st); }
   }
   pruneCharts();
 }
@@ -1519,6 +1617,7 @@ document.addEventListener("keydown", e => { const g = e.target.closest && e.targ
 addEventListener("popstate", () => render());
 
 async function load() {
+  if (!ui.PLAN) fetch("plan.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (j) { ui.PLAN = j; render(); } }).catch(() => {});
   if (!ui.ROB) fetch("robustez.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (j) { ui.ROB = j; render(); } }).catch(() => {});
   try {
     const r = await fetch("state.json?t=" + Date.now(), { cache: "no-store" });
