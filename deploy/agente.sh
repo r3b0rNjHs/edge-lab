@@ -144,11 +144,15 @@ print(next((int(t.get("mem", 0)) for t in json.load(sys.stdin).get("trabajos", [
     [ -n "$c" ] || c="$(echo "$cola" | "$PY" -c 'import json,sys
 print(max(25, next((int(t.get("cpu", 200)) for t in json.load(sys.stdin).get("trabajos", []) if t["id"] == sys.argv[1]), 200)))' "$(basename "$d")" 2>/dev/null)"
     [[ "$c" =~ ^[0-9]+$ ]] || c=200
+    [ -e "$d/cpu" ] || echo "$c" > "$d/cpu"  # los de antes del 31-12 no lo guardaban (lectura.json enseñaba 0)
     cpu_used=$((cpu_used + c))
   done
   local cpu_budget=$(( $(nproc) * 100 ))  # los trabajos van con nice 19: el bot siempre pasa primero
   # memoria (1-1-2027): cada trabajo con su tope; entre todos, nunca más que la del VPS menos MEM_RESERVE para el bot
   local mem_budget=$(( $(awk '/^MemTotal:/ {print int($2 / 1024)}' /proc/meminfo) - MEM_RESERVE ))
+  # y nunca más de lo que hay libre de verdad (1-1-2027): el VPS tiene 7,6 GB y lo comparte con otros servicios, así que lo que
+  # queda para trabajos nuevos es lo disponible ahora menos 1 GB de margen (lo que ya usan los trabajos en marcha está descontado)
+  local mem_free=$(( $(awk '/^MemAvailable:/ {print int($2 / 1024)}' /proc/meminfo) - 1024 ))
   # trabajos que han terminado: subir lo que dejaron
   for d in "$JOBS"/*/; do
     [ -e "$d/pid" ] || continue
@@ -180,6 +184,7 @@ print(next(t["orden"] for t in json.load(sys.stdin)["trabajos"] if t["id"]==sys.
     [ $((cpu_used + cpu)) -le "$cpu_budget" ] || continue  # no cabe ahora: se prueba el siguiente (uno más pequeño puede caber)
     [[ "$mem" =~ ^[0-9]+$ ]] && [ "$mem" -gt 0 ] || mem=${MEM_MAX%M}; [ "$mem" -le "$MEM_JOB_MAX" ] || mem=$MEM_JOB_MAX
     [ $((mem_used + mem)) -le "$mem_budget" ] || continue  # tampoco si no cabe su memoria: el bot se queda siempre con su parte
+    [ "$mem" -le "$mem_free" ] || continue  # ni si no está libre de verdad ahora mismo
     [[ "$orden" =~ ^(python|bash)\ research/ ]] || { log "orden rechazada ($id): $orden"; mkdir -p "$JOBS/$id"; echo "rechazada" > "$JOBS/$id/fin"; continue; }
     mkdir -p "$JOBS/$id/out"
     # el código de main más reciente (los scripts de research/ no esperan al despliegue)
@@ -197,7 +202,7 @@ print(next(t["orden"] for t in json.load(sys.stdin)["trabajos"] if t["id"]==sys.
     ) < /dev/null 9>&- &  # sin el candado: el agente sigue pasando cada 10 min mientras el trabajo corre
     echo $! > "$JOBS/$id/pid"
     echo "$cpu" > "$JOBS/$id/cpu"; echo "$mem" > "$JOBS/$id/mem"; echo "$mem" > "$JOBS/$id/mem_reservada"
-    running=$((running + 1)); cpu_used=$((cpu_used + cpu)); mem_used=$((mem_used + mem))
+    running=$((running + 1)); cpu_used=$((cpu_used + cpu)); mem_used=$((mem_used + mem)); mem_free=$((mem_free - mem))
     log "lanzado $id ($horas h, CPU $cpu %): $orden"
   done <<< "$ids"
 }
