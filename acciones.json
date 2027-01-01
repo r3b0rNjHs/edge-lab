@@ -1508,6 +1508,22 @@
       "accion": "apuntar",
       "objetivo": "funding_extreme",
       "motivo": "funding_extreme ya no puede aprobar su revisión del 17-02 con la regla fijada: el 31-12 su peor caída llegó al -25,26 % (límite -25 %) y se mide sobre toda la curva de capital, así que no se recupera aunque luego gane. En la copia de esta noche llevaba 40 de los 100 sucesos y -2,5 % de media. Lo que más pesa ahora es BTW: comprada a 0,422, a las 15:54 UTC cotizaba a 0,261 (-38 % sin contar el funding). Preguntar al usuario si sigue hasta el 17-02 solo para reunir datos, como decidió el 24-12, o se cierra antes. No cambiar la regla."
+    },
+    {
+      "id": "a178",
+      "ts": "2027-01-01T18:59:39Z",
+      "accion": "pausar_moneda",
+      "objetivo": "market_maker_v4",
+      "moneda": "CNPY-USDT-SWAP",
+      "horas": 24,
+      "motivo": "CNPY está desbocada en OKX (de 0,062 a 0,070 en tres minutos a las 17:46 UTC, y de 0,0657 a 0,0604, un -8 %, en un solo minuto a las 18:57) y el stop de una compra se ejecutó a -11,4 % (3,41 $), cuando los aciertos dejan un +0,1 %. La v4 pierde en ella 2,42 € en 7 días (237 operaciones): 24 h sin abrir en ella. No se pausa en la v12 (+3,93 €) ni en las v13 a v24, que ganan con ella en lo cerrado."
+    },
+    {
+      "id": "a179",
+      "ts": "2027-01-01T18:59:39Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v4",
+      "motivo": "Revisiones del 14-01 (v4) y 19-01 (v12), con a138 y a172: CNPY, 01-01, stop de la v4 a -11,4 % (3,41 $) a las 18:57 UTC. Por el precio, la compra fue a ≥ 0,068, entre las 17:47 y las 18:09 (comprobar en el registro), con velas de 1 min de rango ≥ 3 % en la media hora anterior (17:46): el freno de la v12 la habría evitado. Contar también las ganadoras que quitaría. Además, el stop del 10 % salió a -11,4 %: medir cuánto se pasa en caídas de un minuto. Un caso."
     }
   ]
 }
