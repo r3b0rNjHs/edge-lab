@@ -183,3 +183,7 @@ hallazgos se repiten, así que reutiliza la nota y actualízala.
 - **1-1-2027: la cuenta REAL de OKX Europe deja operar las 14 X-Perps probadas** (incluidas SUI, LINK, DOT, ARB, TRIA y XPL, que la de
   prueba rechaza con 51155 «normativa local»). Comprobado con órdenes que no podían llenarse (`research/okx_comprobar_real.py`). Los
   rechazos 51155 de la cuenta de prueba no dicen nada de la real: el papel sigue valiendo con todas sus monedas.
+
+**Órdenes para el usuario en el VPS (01-01-2027):** el bot está en `/home/deploy/edge-lab` y el usuario entra como `ubuntu`. Toda orden
+para el bot se le da así: `sudo -u deploy bash -lc 'cd ~/edge-lab && …'` (con `2>&1` si se espera un error). Un `cd ~/edge-lab` a secas
+falla («No such file or directory»).

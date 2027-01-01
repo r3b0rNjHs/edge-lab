@@ -306,7 +306,8 @@ def run(data_dir: Path, now: float, labels: dict | None = None) -> dict:
         findings.append(_f("selección adversa", "alta", None,
                            f"Microtransacciones: {ADVERSE_SECS} s después de cada ejecución el precio va en contra "
                            f"{-adv['mean_bp']:.1f} pb de media ({adv['share_against']:.0%} de las veces en contra)",
-                           adv["n"], _level(adv["n"], adv["t"]), **adv))
+                           adv["n"], _level(adv["n"], adv["t"]),
+                           **{k: v for k, v in adv.items() if k not in ("n", "level")}))  # «n» ya va arriba (01-01-2027: fallaba)
 
     # 6. salud
     ev = [dict(r) for r in c.execute("SELECT ts, level, strategy, message FROM events WHERE ts>=? ORDER BY ts",
