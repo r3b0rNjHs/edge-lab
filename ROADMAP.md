@@ -104,9 +104,9 @@ deriva nocturna y hora mágica, §96).
   −8,2 %, pero gana un ~40 % menos (× 2,64 → × 1,89 en 3,5 años). Empate: decide el usuario antes de encender.
 - **Vigilar si cazar mechas se queda sin saldo en las caídas** (saldo compartido, 1-1-2027): mirar su contador «sin_saldo» en los días
   de caída de las primeras semanas. Si sube, darle prioridad (la micro deja libre lo de un par de compras de cazar mechas).
-- **Encender la prueba con dinero real** (cazar mechas + micro v16 en X-Perps, 50 + 50 USDC, cupo del 50 % de la cuenta cada una,
+- ~~**Encender la prueba con dinero real** (cazar mechas + micro v16 en X-Perps, 50 + 50 USDC, cupo del 50 % de la cuenta cada una,
   topes de 12,5 $ y 8 $; espejos en papel). Todo listo en el código (1-1-2027): el usuario pone el permiso y la clave del mando en el
-  `.env`, lanza `deploy/setup_mando.sh`, despliega y enciende cada bot desde el panel de la web, según `docs/dinero_real_prueba.md`. Revisión a los 30 llenados de cada una y final el 31-03-2027.
+  `.env`, lanza `deploy/setup_mando.sh`, despliega y enciende cada bot desde el panel de la web, según `docs/dinero_real_prueba.md`. Revisión a los 30 llenados de cada una y final el 31-03-2027.~~ **Hecho el 1-1-2027 a las 12:30** (105 $ cada uno sobre el saldo compartido, cupo 100 %, topes 26 y 17 $). Cazar mechas en pausa desde las 12:48 para dejar saldo a la micro (usuario).
 - ~~**Mando del dinero real por órdenes**~~ **Hecho el 1-1-2027** (con panel en la web, petición del usuario), `docs/dinero_real_prueba.md`: `python -m edge_lab.real <orden>`
   en el VPS (estado, encender con capital/cupo/tope, pausar, parar con o sin cerrar, reanudar, aportar, retirar, rearmar, diario), que
   el bot lee en segundos sin reiniciar, apuntado en el diario, y las básicas también por Telegram. El permiso de dinero real se queda
