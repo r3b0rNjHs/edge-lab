@@ -1066,6 +1066,8 @@ function realCard(real, mirror, label, ic, st) {
       <p class="note">Si el real no pudo operar un rato (p. ej. sin saldo) y el papel sí, esto pone el papel igual que el real ahora, para comparar desde aquí.${b.base_espejo && b.base_espejo.igualado ? ` Igualado el ${esc(time(b.base_espejo.igualado))}.` : ""}</p>` : ""))}
     ${fold("rk-pos-" + real, `Posiciones (${(r.open_positions || []).length}) y últimas operaciones en OKX`,
       `<h5>Posiciones abiertas</h5>${pos ? table(["moneda", "lado", "cantidad#", "entrada#", "ahora#", "resultado#"], pos) : "<p class='note'>Ninguna.</p>"}
+       ${Object.keys(o.stops_respaldo || {}).length ? `<p class="note"><b>Stop de respaldo en OKX</b> (solo salta si el bot no cierra antes, p. ej. con el VPS caído):
+         ${Object.entries(o.stops_respaldo).map(([i, v]) => `${esc(coinOf(i))} ${v.lado === "sell" ? "se vende si baja de" : "se recompra si sube de"} ${nf(v.px, 6)}`).join(" · ")}</p>` : ""}
        <h5>Últimos llenados</h5>${fills ? table(["hora", "moneda", "lado", "precio#", "cantidad#", "valor#", "comisión#", "tipo"], fills) : "<p class='note'>Todavía ninguno.</p>"}
        ${meter("Usa de su parte de la cuenta", o.usado_usd, cupo)}`)}
     ${fold("rk-chg-" + real, "Aportar, retirar, cambiar tope o cupo", botChanges(k, b, dis))}

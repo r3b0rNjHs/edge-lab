@@ -62,6 +62,7 @@ real frente a espejo sirve para medir.
 | Latencia | simula 0,11 s | la de verdad |
 | Cierres a mercado (stop, tiempo, freno de volatilidad) | al precio del libro en ese momento | orden a mercado de OKX |
 | Monedas restringidas por OKX (error 51155) | cotiza | no cotiza. En la cuenta real, 0 de 14 restringidas (comprobado el 1-1-2027) |
+| Stop de respaldo en OKX (1-1-2027) | no lo tiene | una orden condicional de OKX que cierra la posición entera a mercado si el precio de marca pasa el stop del bot más 5 puntos (45 % con el stop del 40 %). Con el bot vivo no actúa, porque el bot cierra antes. Solo salta con el bot caído, y entonces el real cierra y el papel no (el papel tampoco vería nada, porque también está caído). Si salta, el bot lo apunta como un cierre a mercado más (motivo `stop_respaldo`) y avisa por Telegram |
 | Parado por no cuadrar con OKX | — (el espejo se para: no abre) | quita todas sus órdenes, también las de salida; solo cierra a mercado por stop o tiempo. El espejo sigue con sus salidas normales |
 
 ## 3b. Las órdenes puestas apartan saldo en OKX, y en papel no (visto en real el 1-1-2027, 12:30)

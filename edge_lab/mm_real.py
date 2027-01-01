@@ -54,6 +54,13 @@ RECONCILE_EVERY = 30.0
 SYNC_EVERY = 0.25
 CLOSE_RETRY = 15
 LEVER_RETRY = 15.0     # s: tras un fallo al poner 1x, no se reintenta esa moneda antes
+# Stop de respaldo en OKX (usuario, 1-1-2027): una orden condicional de OKX que cierra la posición entera (closeFraction=1, a
+# mercado) si el precio de marca pasa el stop del bot más 5 puntos. Vive en OKX: si el VPS se cae, las órdenes puestas las quita
+# cancel-all-after, pero las posiciones se quedaban sin freno. Con el bot vivo no actúa (el bot cierra antes, al 40 %). No aparta
+# saldo («will not freeze your free margin», documentación de OKX) y cancel-all-after no la toca (solo quita órdenes del libro).
+BACKUP_EXTRA_BP = 500.0
+BACKUP_MOVE = 0.01      # se mueve (amend) si el precio de entrada cambió más de un 1 % del precio del stop
+BACKUP_RETRY = 300.0    # tras un rechazo de OKX, no se vuelve a pedir en esa moneda antes de 5 min
 BLOCK_CODES = {"51155"}  # «restringido por la normativa local»: no se vuelve a pedir en ese contrato
 _RESTRICTED: dict[str, dict[str, str]] = {}  # ruta del archivo → {moneda: motivo}: un solo dict por cuenta, compartido por los dos bots
 
@@ -292,6 +299,9 @@ class OkxMMBridge:
         self.pos_usd: dict[str, float] = {}    # moneda de la estrategia → valor de su posición en OKX (notionalUsd)
         self.marks: dict[str, float] = {}      # moneda de la estrategia → precio de marca de OKX (para la pérdida)
         self.journal_dir = self.data_dir / "real_diario" / strategy.name
+        self.backup: dict[str, dict] = {}       # moneda de la estrategia → {algoId, algoClOrdId, side, px}: el stop de respaldo en OKX
+        self.backup_wait: dict[str, float] = {}  # moneda → hasta cuándo no se vuelve a pedir tras un rechazo
+        self.backup_on = True                   # cazar mechas (sin stop) lo apaga
 
     # --- utilidades ---
     @property
@@ -431,7 +441,11 @@ class OkxMMBridge:
         if tope and self.max_loss_usd is not None:  # llegó al tope antes de reiniciar: sigue sin abrir (lo rearma el usuario)
             self.winding = f"{tope.get('motivo')} (desde antes de reiniciar)"
         await self.cancel_own("al arrancar")
+        if self.backup_on:
+            await self.backup_recover()
         await self.reconcile(first=True)
+        if self.backup_on and self.stopped is None:
+            await self.backup_sync()
 
     async def cancel_own(self, when: str) -> int:
         """Quita por REST todas las órdenes puestas de este bot (las de su etiqueta). Al arrancar y al apagarse (un despliegue):
@@ -719,6 +733,13 @@ class OkxMMBridge:
     def on_order(self, d: dict) -> None:
         inst, side = self.back.get(d["instId"], d["instId"]), d["side"]
         fsz = float(d.get("fillSz") or 0)
+        algo = d.get("algoClOrdId") or ""
+        if algo.startswith(self.prefix + "sl"):
+            # la orden a mercado que lanza nuestro stop de respaldo: es nuestra (un cierre a mercado más), con su motivo
+            if not (d.get("clOrdId") or "").startswith(self.prefix):
+                d = {**d, "clOrdId": self.prefix + "-" + algo}
+            if fsz > 0:
+                self._backup_fired(inst, d)
         if (d.get("clOrdId") or "").startswith(self.prefix):
             if fsz and d.get("fillPx"):
                 self.marks[inst] = float(d["fillPx"])  # hasta el siguiente cuadre, el precio del llenado (para el cupo)
@@ -748,6 +769,120 @@ class OkxMMBridge:
         elif cur is not None and fsz > 0:
             cur["sz"] = max(0.0, cur["sz"] - fsz)
             cur["filled"] = cur.get("filled", 0.0) + fsz
+
+    # --- stop de respaldo en OKX ---
+    def backup_px(self, inst: str) -> tuple[str, float] | None:
+        """Lado y precio de disparo del stop de respaldo de la posición de inst (None si no hay posición o regla de stop)."""
+        pos = self.s.account.positions.get(inst, 0.0)
+        inv = self.s.inv.get(inst)
+        sp = self.inst.get(inst)
+        if not pos or not inv or not sp or not inv.get("entry_px"):
+            return None
+        stop_bp = getattr(self.s._exit_cfg(inst), "stop_bp", None)
+        if not stop_bp:
+            return None
+        f = (stop_bp + BACKUP_EXTRA_BP) / 1e4
+        if pos > 0:
+            return "sell", floor_to(inv["entry_px"] * (1 - f), sp["tick"])
+        return "buy", round_to(math.ceil(inv["entry_px"] * (1 + f) / sp["tick"]) * sp["tick"], sp["tick"])
+
+    async def backup_sync(self) -> None:
+        """Pone, mueve o quita el stop de respaldo de cada posición para que siga a la estrategia. Cada 30 s, tras el cuadre."""
+        now = time.time()
+        for inst in set(self.backup) | {i for i, q in self.s.account.positions.items() if q}:
+            want = self.backup_px(inst)
+            have = self.backup.get(inst)
+            sp = self.inst.get(inst)
+            if have and (want is None or want[0] != have["side"]):
+                await self._backup_cancel(inst, have, "sin posición" if want is None else "cambió de lado")
+                have = None
+            if want is None or not sp:
+                continue
+            side, px = want
+            if have:
+                if abs(px - have["px"]) > BACKUP_MOVE * have["px"]:
+                    try:
+                        await self.rest("POST", "trade/amend-algos", body={"instId": sp["id"], "algoId": have["algoId"],
+                                                                            "newSlTriggerPx": f"{px:.10g}", "newSlOrdPx": "-1"})
+                        self._j("stop_respaldo", que="mover", inst=inst, de=have["px"], a=px)
+                        have["px"] = px
+                    except Exception as e:  # noqa: BLE001
+                        self._count("stop_respaldo.rechazo_mover")
+                        self.last_error = (now, f"stop de respaldo de {sp['id']}, mover: {e}"[:200])
+                        await self._backup_cancel(inst, have, "no se pudo mover")
+                continue
+            if now < self.backup_wait.get(inst, 0.0):
+                continue
+            self._seq += 1
+            cl = f"{self.prefix}sl{int(now * 1000) % 10**10}{self._seq % 1000:03d}"
+            body = {"instId": sp["id"], "tdMode": "isolated", "side": side, "ordType": "conditional", "closeFraction": "1",
+                    "reduceOnly": True, "cxlOnClosePos": True, "slTriggerPx": f"{px:.10g}", "slOrdPx": "-1",
+                    "slTriggerPxType": "mark", "algoClOrdId": cl, "tag": self.prefix}
+            try:
+                r = await self.rest("POST", "trade/order-algo", body=body)
+                self.backup[inst] = {"algoId": (r or [{}])[0].get("algoId"), "algoClOrdId": cl, "side": side, "px": px}
+                self._count("stop_respaldo.puestos")
+                self._j("stop_respaldo", que="poner", inst=inst, lado=side, px=px, algoClOrdId=cl)
+            except Exception as e:  # noqa: BLE001
+                self._count("stop_respaldo.rechazo")
+                self.backup_wait[inst] = now + BACKUP_RETRY
+                self.last_error = (now, f"stop de respaldo de {sp['id']}: {e}"[:200])
+                self._j("stop_respaldo", que="rechazo", inst=inst, error=str(e)[:200])
+
+    async def _backup_cancel(self, inst: str, have: dict, why: str) -> None:
+        sp = self.inst.get(inst)
+        self.backup.pop(inst, None)
+        if not sp or not have.get("algoId"):
+            return
+        try:
+            await self.rest("POST", "trade/cancel-algos", body=[{"instId": sp["id"], "algoId": have["algoId"]}])
+        except Exception as e:  # noqa: BLE001  (con cxlOnClosePos, OKX ya lo quita al cerrarse la posición)
+            log.info("quitar stop de respaldo de %s: %s", sp["id"], e)
+        self._j("stop_respaldo", que="quitar", inst=inst, motivo=why)
+
+    def _backup_fired(self, inst: str, d: dict) -> None:
+        """Ha saltado el stop de respaldo (el bot no cerró a tiempo): el llenado se apunta como un cierre a mercado más."""
+        if inst not in self.s.closing:
+            self.s.closing[inst] = (time.time(), "stop_respaldo")
+        self.backup.pop(inst, None)
+        done = list(self.s.ledger.kv_get(f"{self.s.name}.stop_respaldo_hechos", []) or [])
+        if d["algoClOrdId"] in done:  # otro trozo del mismo cierre: ya avisado
+            return
+        self.s.ledger.kv_set(f"{self.s.name}.stop_respaldo_hechos", (done + [d["algoClOrdId"]])[-50:])
+        self._count("stop_respaldo.saltados")
+        msg = (f"{self.LABEL} ({self.mode}): ha saltado el stop de respaldo de OKX en {d.get('instId')} "
+               f"({d.get('fillSz')} a {d.get('fillPx')}): el bot no cerró antes")
+        log.warning(msg)
+        self.s.ledger.event("warning", self.s.name, msg, time.time())
+        self.notify(msg)
+        self._j("stop_respaldo", que="saltado", inst=inst, px=d.get("fillPx"), sz=d.get("fillSz"))
+
+    async def backup_recover(self) -> None:
+        """Al arrancar: (1) recoge los stops de respaldo que ya hay en OKX (no se duplican); (2) si alguno saltó con el bot apagado,
+        apunta sus llenados a la estrategia antes del cuadre (si no, el cuadre pararía el bot por no cuadrar)."""
+        for a in await self.rest("GET", "trade/orders-algo-pending", {"ordType": "conditional", "instType": "FUTURES"}):
+            if not (a.get("algoClOrdId") or "").startswith(self.prefix + "sl"):
+                continue
+            inst = self.back.get(a["instId"], a["instId"])
+            self.backup[inst] = {"algoId": a.get("algoId"), "algoClOrdId": a["algoClOrdId"], "side": a.get("side"),
+                                 "px": float(a.get("slTriggerPx") or 0)}
+        done = set(self.s.ledger.kv_get(f"{self.s.name}.stop_respaldo_hechos", []) or [])
+        hist = await self.rest("GET", "trade/orders-algo-history", {"ordType": "conditional", "state": "effective",
+                                                                    "instType": "FUTURES"})
+        for a in sorted(hist, key=lambda x: float(x.get("uTime") or 0)):
+            t = float(a.get("triggerTime") or a.get("uTime") or 0) / 1000
+            cl = a.get("algoClOrdId") or ""
+            if not cl.startswith(self.prefix + "sl") or cl in done:
+                continue
+            inst = self.back.get(a["instId"], a["instId"])
+            inv = self.s.inv.get(inst) or {}
+            if not self.s.account.positions.get(inst) or t < float(inv.get("entry_ts") or 0):
+                continue  # de una posición anterior, ya cerrada
+            for oid in a.get("ordIdList") or ([a["ordId"]] if a.get("ordId") else []):
+                for f in await self.rest("GET", "trade/fills", {"instType": "FUTURES", "ordId": oid}):
+                    self.on_order({"instId": f["instId"], "side": f["side"], "fillSz": f.get("fillSz"), "fillPx": f.get("fillPx"),
+                                   "fillFee": f.get("fee"), "execType": f.get("execType") or "T",
+                                   "fillTime": f.get("ts"), "algoClOrdId": cl, "state": "filled"})
 
     # --- bucle ---
     async def run(self) -> None:
@@ -822,6 +957,12 @@ class OkxMMBridge:
                 except Exception as e:  # noqa: BLE001
                     log.warning("cuadre con OKX: %s", e)
                     self.last_error = (time.time(), f"cuadre con OKX: {e}"[:200])
+                if self.backup_on and self.stopped is None:
+                    try:
+                        await self.backup_sync()
+                    except Exception as e:  # noqa: BLE001
+                        log.warning("stop de respaldo: %s", e)
+                        self.last_error = (time.time(), f"stop de respaldo: {e}"[:200])
                 last_rec = now
             await self.sync()
             try:
@@ -845,7 +986,8 @@ class OkxMMBridge:
                 "usdc": self.usdc, "mantenimiento": self.maint, "contadores": dict(self.counts),
                 "bloqueadas": dict(self.blocked), "monedas_restringidas": sorted(self.restricted), "rechazos": dict(self.rejects),
                 "cupo": self.share, "usado_usd": round(self.used_usd(), 2), "tope_perdida_usd": self.max_loss_usd,
-                "perdida_usd": round(self.loss_usd(), 2), "cerrando": self.winding, "mando": self.manual}
+                "perdida_usd": round(self.loss_usd(), 2), "cerrando": self.winding, "mando": self.manual,
+                "stops_respaldo": {i: {"lado": v["side"], "px": v["px"]} for i, v in self.backup.items()}}
 
 
 def rearmar(name: str) -> str:

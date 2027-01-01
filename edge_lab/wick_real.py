@@ -194,6 +194,7 @@ class OkxWickBridge(OkxMMBridge):
     def __init__(self, strategy: WickHunterXPerpReal, *a, busy: Callable[[], set[str]] | None = None, **kw):
         super().__init__(strategy, *a, **kw)
         self.prefix = "mh"  # clOrdId y etiqueta del cancel-all-after: distintas de las micro («mm»)
+        self.backup_on = False  # cazar mechas no tiene stop (a 1×): sin stop de respaldo en OKX
         self.busy = busy or (lambda: set())
         self._rows: list[dict] | None = None
         self.rejected: dict[str, float] = {}  # inst → cuándo rechazó OKX su compra (post_only que cruzaría)

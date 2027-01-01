@@ -65,8 +65,11 @@ de la prueba (los ensayos de órdenes de las IBS, el director y la cartera de ve
   venta de los 60 min de cazar mechas sale al volver si ya tocaba.
 - **El bot se cuelga o se cae el VPS.** OKX quita solo todas sus órdenes a los 30 s («cancel-all-after»: el bot renueva ese aviso cada
   10 s y, si deja de hacerlo, OKX cancela). PM2 lo vuelve a arrancar a los 5 s, y también si pasa de 600 MB de memoria. Las posiciones
-  abiertas siguen en OKX sin que nadie las vigile hasta que el bot vuelva. A 1× no hay liquidación, pero pueden moverse en contra. Si
-  el VPS entero se cae mucho rato, el usuario las puede cerrar a mano en la app de OKX.
+  abiertas siguen en OKX hasta que el bot vuelva. A 1× no hay liquidación. **Stop de respaldo (micro, 1-1-2027):** cada posición de la micro
+  tiene además en OKX un stop que la cierra entera a mercado si el precio de marca se aleja un 45 % de la entrada (el bot cierra al 40 %),
+  así que aunque el bot no esté, la pérdida de una posición tiene techo. Se ve en OKX, en la columna «TP | SL», y en la web. No aparta saldo.
+  No tocarlo a mano: si se quita, el bot lo vuelve a poner a los 30 s. Cazar mechas no lo tiene (no tiene stop). Si el VPS entero se cae
+  mucho rato, el usuario puede cerrar a mano en la app de OKX.
 - **Algo no cuadra (OKX dice una posición y el bot otra, dos veces seguidas).** El bot se para, quita sus órdenes y avisa por
   Telegram. No cierra posiciones por su cuenta: hay que mirar qué pasó.
 - **OKX anuncia un mantenimiento.** Quita las órdenes 10 min antes y no pone nada hasta 1 min después.

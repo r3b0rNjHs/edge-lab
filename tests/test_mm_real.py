@@ -528,3 +528,130 @@ def test_no_balance_rejection_stops_asking_until_balance_is_read(tmp_path):
     b.usdc = {"eq": 105.0, "avail": 60.0}  # saldo leído otra vez
     asyncio.run(b.sync())
     assert [o for o, _ in ops(b)] == ["order"]
+
+
+# --- stop de respaldo en OKX (usuario, 1-1-2027) ---------------------------------------------------------------------------
+def _long_10(b):
+    b.on_order({"clOrdId": "mm1", "instId": X, "side": "buy", "fillSz": "10", "fillPx": "0.03", "fillFee": "-0.00006",
+                "execType": "M", "fillTime": str(int(T0 * 1000)), "state": "filled"})
+
+
+def _fake_rest(b, pending=(), history=(), fills=()):
+    calls = []
+
+    async def rest(method, path, params=None, body=None):
+        calls.append((path, params, body))
+        if path == "trade/order-algo":
+            return [{"algoId": "A1", "sCode": "0"}]
+        if path == "trade/orders-algo-pending":
+            return list(pending)
+        if path == "trade/orders-algo-history":
+            return list(history)
+        if path == "trade/fills":
+            return [f for f in fills if f["ordId"] == params["ordId"]]
+        return [{}]
+    b.rest = rest
+    return calls
+
+
+def test_backup_stop_is_placed_moved_and_removed(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    calls = _fake_rest(b)
+    _long_10(b)
+    asyncio.run(b.backup_sync())
+    (path, _, body), = calls
+    # largo a 0,03 con el stop del bot al 40 %: el de respaldo al 45 %, a mercado, por precio de marca, toda la posición
+    assert path == "trade/order-algo"
+    assert body["side"] == "sell" and body["ordType"] == "conditional" and body["closeFraction"] == "1"
+    assert body["reduceOnly"] is True and body["cxlOnClosePos"] is True and body["tdMode"] == "isolated"
+    assert body["slTriggerPx"] == "0.0165" and body["slOrdPx"] == "-1" and body["slTriggerPxType"] == "mark"
+    assert body["algoClOrdId"].startswith("mmsl") and len(body["algoClOrdId"]) <= 32 and "sz" not in body
+    calls.clear()
+    asyncio.run(b.backup_sync())  # nada cambia: no se pide nada
+    assert calls == []
+    s.inv[X]["entry_px"] = 0.032  # la entrada se movió (se sumó a la posición)
+    asyncio.run(b.backup_sync())
+    (path, _, body), = calls
+    assert path == "trade/amend-algos" and body["algoId"] == "A1" and body["newSlTriggerPx"] == "0.0176"
+    calls.clear()
+    s.account.positions[X] = 0.0
+    s.inv.pop(X)
+    asyncio.run(b.backup_sync())
+    (path, _, body), = calls
+    assert path == "trade/cancel-algos" and body == [{"instId": X, "algoId": "A1"}] and not b.backup
+
+
+def test_backup_stop_for_short_is_above(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    calls = _fake_rest(b)
+    b.on_order({"clOrdId": "mm1", "instId": X, "side": "sell", "fillSz": "10", "fillPx": "0.03", "fillFee": "-0.00006",
+                "execType": "M", "fillTime": str(int(T0 * 1000)), "state": "filled"})
+    asyncio.run(b.backup_sync())
+    (_, _, body), = calls
+    assert body["side"] == "buy" and body["slTriggerPx"] == "0.0435"
+
+
+def test_backup_stop_fill_closes_like_a_market_close(tmp_path):
+    ledger, _, s, b = setup(tmp_path)
+    _fake_rest(b)
+    sent = []
+    b.notify = sent.append
+    _long_10(b)
+    asyncio.run(b.backup_sync())
+    cl = b.backup[X]["algoClOrdId"]
+    # OKX dispara el stop: la orden a mercado llega por el canal de órdenes con el algoClOrdId nuestro y sin clOrdId
+    for part in ("4", "6"):
+        b.on_order({"clOrdId": "", "algoClOrdId": cl, "algoId": "A1", "instId": X, "side": "sell", "fillSz": part,
+                    "fillPx": "0.0164", "fillFee": "-0.00005", "execType": "T", "fillTime": str(int((T0 + 60) * 1000)),
+                    "state": "partially_filled" if part == "4" else "filled", "ordType": "market"})
+    assert s.account.positions.get(X, 0.0) == 0.0 and X not in s.closing and not b.backup
+    assert len(sent) == 1 and "stop de respaldo" in sent[0]  # un solo aviso por los dos trozos
+    assert b.counts.get("llenados_ajenos") is None and b.counts["stop_respaldo.saltados"] == 1
+    fills = ledger.conn.execute("SELECT note FROM fills WHERE strategy=?", (s.name,)).fetchall()
+    assert [f["note"] for f in fills][-2:] == ["stop_respaldo", "stop_respaldo"]
+
+
+def test_backup_recover_adopts_pending_and_applies_fills_once(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    _long_10(b)
+    t = int((T0 + 120) * 1000)
+    _fake_rest(b, pending=[{"instId": X, "algoId": "A9", "algoClOrdId": "mmslviejo", "side": "sell", "slTriggerPx": "0.0165"},
+                           {"instId": X, "algoId": "Z", "algoClOrdId": "", "side": "sell", "slTriggerPx": "0.02"}])  # uno a mano
+    asyncio.run(b.backup_recover())  # el bot se reinicia con su stop puesto: lo recoge, no pone otro
+    assert b.backup[X] == {"algoId": "A9", "algoClOrdId": "mmslviejo", "side": "sell", "px": pytest.approx(0.0165)}
+    b.backup.clear()
+    calls = _fake_rest(
+        b, history=[{"instId": X, "algoClOrdId": "mmslsalto", "ordIdList": ["o7"], "triggerTime": str(t), "uTime": str(t)}],
+        fills=[{"instId": X, "ordId": "o7", "side": "sell", "fillSz": "10", "fillPx": "0.0164", "fee": "-0.0001",
+                "execType": "T", "ts": str(t)}])
+    asyncio.run(b.backup_recover())
+    assert s.account.positions.get(X, 0.0) == 0.0  # el cierre con el bot apagado, apuntado antes del cuadre
+    _long_10(b)  # una posición nueva después
+    asyncio.run(b.backup_recover())
+    assert s.account.positions[X] == pytest.approx(10.0)  # el mismo cierre no se apunta dos veces
+    assert ("trade/orders-algo-history", {"ordType": "conditional", "state": "effective", "instType": "FUTURES"}, None) in calls
+
+
+def test_backup_recover_ignores_stop_from_a_previous_position(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    _long_10(b)
+    t = int((T0 - 3600) * 1000)  # saltó antes de que se abriera la posición de ahora
+    _fake_rest(b, history=[{"instId": X, "algoClOrdId": "mmslantiguo", "ordIdList": ["o1"], "triggerTime": str(t)}],
+               fills=[{"instId": X, "ordId": "o1", "side": "sell", "fillSz": "10", "fillPx": "0.02", "fee": "0",
+                       "execType": "T", "ts": str(t)}])
+    asyncio.run(b.backup_recover())
+    assert s.account.positions[X] == pytest.approx(10.0)
+
+
+def test_backup_stop_rejection_waits(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    n = []
+
+    async def rest(method, path, params=None, body=None):
+        n.append(path)
+        raise RuntimeError("OKX trade/order-algo: 51277 ya hay un TP/SL de toda la posición")
+    b.rest = rest
+    _long_10(b)
+    asyncio.run(b.backup_sync())
+    asyncio.run(b.backup_sync())
+    assert n == ["trade/order-algo"] and b.counts["stop_respaldo.rechazo"] == 1 and "stop de respaldo" in b.last_error[1]

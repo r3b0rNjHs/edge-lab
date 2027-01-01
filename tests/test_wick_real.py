@@ -129,3 +129,9 @@ def test_rejected_buy_waits_for_next_candle(tmp_path, monkeypatch):
     s.process("A", T0 + 60, 99.0, 100.0, T0 + 123)
     asyncio.run(b.sync())
     assert [o for o, _ in ops(b)] == ["order"]
+
+
+def test_wick_bridge_has_no_backup_stop(tmp_path):
+    """Cazar mechas no tiene stop (a 1×): sin stop de respaldo en OKX (1-1-2027)."""
+    b = setup(tmp_path)[-1]
+    assert b.backup_on is False
