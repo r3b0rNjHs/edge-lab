@@ -3420,7 +3420,7 @@
    "estado": "probada",
    "resultado": "01-01 (RESULTS §220): NO PASA. Gana el 83-94 % de las semanas pero la media es ~0 con costes (t 0,53 / −0,06): las pocas semanas de pérdida máxima se comen lo cobrado. La prima existe antes de costes (implícita 58 % frente a 48 % realizada; t 3,27 sin costes) y la horquilla se lleva el 85 %. Informativo con órdenes maker al precio justo: gana en 2021-24 pero va a menos (2026 negativo). Cuatro preguntas: (1) otra estrategia: la micro en opciones (poner compra y venta y cobrar la horquilla) es lo que sí se quedaría la prima; (2) dato: la volatilidad implícita de OKX/Deribit como aviso para cazar mechas y la micro; (3) a escala: con más capital se venden spreads más anchos con menos coste relativo; (4) con el tiempo: la prima sube en épocas de miedo.",
    "donde": "research/opciones_put_spread.py",
-   "siguiente": "Grabar los libros de opciones de OKX unas semanas (horquilla real, sesgo y llenados maker) antes de nada"
+   "siguiente": "Grabando los libros de opciones de OKX 14 días (cola opciones-libro-1, desde 01-01-2027). La cuenta real ve las opciones pero no las tiene activadas (opAuth 0)."
   }
  ]
 }
