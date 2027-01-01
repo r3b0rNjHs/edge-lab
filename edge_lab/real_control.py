@@ -147,6 +147,14 @@ class Mando:
             b.mirror.hold = self.state(b)["estado"] != "operando" or blocked
 
     # --- lo que se enseña ---
+    def wins(self, name: str | None, since) -> list[int] | None:
+        """[cerradas, ganadas] de una estrategia desde `since` (el encendido): el % de operaciones ganadas (petición del usuario, 1-1-2027)."""
+        if not name or not since:
+            return None
+        row = self.ledger.conn.execute("SELECT COUNT(*), COALESCE(SUM(net_ret > 0), 0) FROM round_trips WHERE strategy=? AND status='closed' "
+                                       "AND exit_ts>=?", (name, float(since))).fetchone()
+        return [int(row[0]), int(row[1])]
+
     def status(self) -> dict:
         out = {}
         for k, b in self.bots.items():
@@ -157,7 +165,9 @@ class Mando:
                       "estado": st["estado"], "capital": acc.start_capital, "cupo": round(b.bridge.share * 100, 2),
                       "tope": b.bridge.max_loss_usd, "cerrando": b.bridge.winding, "parado_por": b.bridge.stopped,
                       "parada_general": (Path(b.bridge.data_dir) / "PARAR").exists(),
-                      "desde": st.get("desde"), "base_espejo": st.get("base_espejo"), "historial": (st.get("historial") or [])[-12:][::-1]}
+                      "desde": st.get("desde"), "base_espejo": st.get("base_espejo"), "historial": (st.get("historial") or [])[-12:][::-1],
+                      "ganadas": {"real": self.wins(name_of(b.real), st.get("desde")),
+                                  "papel": self.wins(name_of(b.mirror) if b.mirror is not None else None, st.get("desde"))}}
         return out
 
     def line(self, k: str) -> str:

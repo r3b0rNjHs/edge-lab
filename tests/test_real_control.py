@@ -4,7 +4,7 @@ import json
 from edge_lab.ledger import Ledger
 from edge_lab.mando_web import Gate, handle
 from edge_lab.real import parse
-from edge_lab.real_control import Bot, Mando, saved_capital, send
+from edge_lab.real_control import Bot, Mando, name_of, saved_capital, send
 from edge_lab.strategies.wick_hunter import WickHunterXPerpEspejo
 from edge_lab.wick_real import OkxWickBridge, WickHunterXPerpReal
 
@@ -398,3 +398,16 @@ def test_equalize_mirror_copies_the_real_and_keeps_what_paper_did(tmp_path):
     assert mando.run({"orden": "igualar", "bot": "micro"}, "web").ok and m.account.positions == {A: 12.0}  # se puede repetir
     base = mando.state(mando.bots["micro"])["base_espejo"]
     assert abs(Mando._fees(m) - base["comisiones"] - Mando._fees(s)) < 1e-12  # la comparación arranca igual
+
+
+
+def test_status_counts_won_trades_since_start(tmp_path):
+    led, s, b, m, mando, _ = setup(tmp_path)
+    assert mando.status()["mechas"]["ganadas"] == {"real": None, "papel": None}  # apagado: sin encendido no cuenta
+    assert mando.run({"orden": "encender", "bot": "mechas", "capital": "100", "cupo": "100", "tope": "26"}, "vps").ok
+    t = mando.state(mando.bots["mechas"])["desde"]
+    rn, mn = name_of(s), name_of(m)
+    for name, ts, net in ((rn, t - 10, 0.01), (rn, t + 1, 0.01), (rn, t + 2, -0.02), (rn, t + 3, 0.005), (mn, t + 1, 0.01)):
+        led.record_round_trip(strategy=name, inst="A", day="2027-01-01", status="closed", entry_ts=ts - 1, exit_ts=ts,
+                              entry_px=1.0, exit_px=1.0, qty=1.0, gross_ret=net, net_ret=net)
+    assert mando.status()["mechas"]["ganadas"] == {"real": [3, 2], "papel": [1, 1]}  # la de antes del encendido no cuenta

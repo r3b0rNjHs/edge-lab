@@ -984,6 +984,7 @@ const coinOf = i => short(i).split("-")[0];   // DOGE-USD_UM_XPERP-310516 → DO
 const nFills = (k, s) => k.startsWith("cazar") ? s.compras : (s.trades || {}).n;   // compras (mechas) u operaciones cerradas (micro)
 const result = s => s && isNum(s.equity) && isNum(s.start_capital) ? s.equity - s.start_capital : null;
 /* Desde que se encendió (1-1-2027): lo de antes (la cuenta de prueba, el espejo con otro capital) no cuenta en la comparación */
+const winTxt = g => g && g[0] ? `${g[1]} de ${g[0]} (${nf(g[1] / g[0] * 100, 0)} %)` : "—";
 const fromStart = (s, t0) => (s.equity_series || []).filter(p => !t0 || p[0] >= t0);
 const ddOf = pts => { let peak = -Infinity, dd = 0; for (const [, v] of pts) { if (!isNum(v)) continue; peak = Math.max(peak, v); dd = Math.min(dd, v / peak - 1); } return dd; };
 const fold = (key, title, body) => body ? `<details data-key="${key}"${ui.open.has(key) ? " open" : ""}><summary>${title}</summary>${body}</details>` : "";
@@ -1019,6 +1020,7 @@ function realCard(real, mirror, label, ic, st) {
   const ddR = t0 ? ddOf(fromStart(r, t0)) : -Math.abs(r.max_drawdown || 0), ddM = m ? (t0 ? ddOf(fromStart(m, t0)) : -Math.abs(m.max_drawdown || 0)) : null;
   const cupo = isNum(eq) && isNum(o.cupo) ? o.cupo * eq : null;
   const cnt = o.contadores || {};
+  const G = (on && b.ganadas) || {}, gR = G.real, gM = G.papel;
   const pos = (r.open_positions || []).map(p => `<tr><td>${esc(coinOf(p.inst))}</td><td>${p.side === "short" ? "vendido" : "comprado"}</td><td class="n">${nf(Math.abs(p.qty), 2)}</td>
     <td class="n">${fmtPx(p.entry)}</td><td class="n">${fmtPx(p.price)}</td><td class="n ${cls(p.pnl)}">${sUsd(p.pnl)}</td></tr>`).join("");
   const fills = (r.fills || []).slice(0, 12).map(f => `<tr><td class="mono">${time(f.ts)}</td><td>${esc(coinOf(f.inst))}</td><td>${f.side === "buy" ? "compra" : "venta"}</td>
@@ -1028,6 +1030,7 @@ function realCard(real, mirror, label, ic, st) {
       ["Resultado", `<b class="${cls(res)}">${sUsd(res)}</b>`, `<b class="${cls(mres)}">${sUsd(mres)}</b>`, isNum(res) && isNum(mres) ? `<span class="${cls(res - mres)}">${sUsd(res - mres)}</span>` : "—"],
       ["Rentabilidad", `<span class="${cls(rr)}">${fmtPct(rr)}</span>`, `<span class="${cls(mr)}">${fmtPct(mr)}</span>`, isNum(rr) && isNum(mr) ? `<span class="${cls(rr - mr)}">${nf((rr - mr) * 100, 2)} pt</span>` : "—"],
       [real.startsWith("cazar") ? "Compras" : "Operaciones cerradas", nf(nR ?? 0, 0), nf(nM ?? 0, 0), isNum(nR) && isNum(nM) ? nf(nR - nM, 0) : "—"],
+      ["Operaciones ganadas", winTxt(gR), winTxt(gM), gR && gM && gR[0] && gM[0] ? `${nf((gR[1] / gR[0] - gM[1] / gM[0]) * 100, 1)} pt` : "—"],
       ["Comisiones", fmtUsd(r.fees_paid), fmtUsd(mFees), isNum(r.fees_paid) && isNum(mFees) ? sUsd(r.fees_paid - mFees) : "—"],
       ["Caída máxima", fmtPct(ddR), fmtPct(ddM), ""],
       ["Posiciones abiertas", nf((r.open_positions || []).length, 0), nf((m.open_positions || []).length, 0), ""],
@@ -1046,7 +1049,8 @@ function realCard(real, mirror, label, ic, st) {
   return `<div class="panel mando"><h4>${icon(ic)}${esc(label)}</h4>
     <div style="margin:8px 0 10px"><span class="pill ${c}">${icon(i)}${esc(txt)}</span></div>
     <div class="kpis">${kpi(fmtUsd(r.start_capital), "capital")}${kpi(fmtUsd(r.equity), "vale ahora")}
-      ${kpi(sUsd(res), o.modo === "real" ? "resultado real" : "resultado (prueba)", cls(res))}${m ? kpi(sUsd(mres), "lo que hizo el papel", cls(mres)) : ""}</div>
+      ${kpi(sUsd(res), o.modo === "real" ? "resultado real" : "resultado (prueba)", cls(res))}${m ? kpi(sUsd(mres), "lo que hizo el papel", cls(mres)) : ""}
+      ${gR && gR[0] ? kpi(nf(gR[1] / gR[0] * 100, 0) + " %", `operaciones ganadas (${gR[1]} de ${gR[0]})`) : ""}</div>
     ${m && !on ? `<p class="note">Apagado, el papel también está en pausa: no abre nada nuevo${(m.open_positions || []).length ? `, pero aún tiene ${(m.open_positions || []).length} posiciones de la cuenta de prueba que se mueven con el precio` : ""}.
         Al encenderlo, el papel cierra lo que tenga y empieza de cero con el mismo capital que el bot; la comparación y la curva cuentan desde ese momento.</p>`
       : m && !sameCap ? `<p class="note">El papel tiene ${fmtUsd(m.start_capital)} y el bot ${fmtUsd(r.start_capital)}: compara mejor la rentabilidad que los dólares.</p>` : ""}
