@@ -19,6 +19,7 @@ no tenga techo.** Lo que buscamos son formas de operar en las que la pérdida te
 | Cazar mechas apalancado | Sin filtro, ruina desde 2×; con calma y lista de hoy aguanta 3×, pero con la lista de cada momento no | §212, §216 |
 | «Jugar con lo ganado» (trinquete: apartar lo ganado y apalancar solo la parte que opera) | Ayuda, pero la parte que opera se queda a cero en los desplomes | §212, §216 |
 | Empresas de fondeo (pérdida = la tasa) con cazar mechas | **No es viable:** aprueba ≤ 1 de cada 5 pruebas | §218 |
+| Vender put spreads semanales de BTC (línea 3, opciones) | **Gana 8-9 de cada 10 semanas pero no gana dinero** con costes: la horquilla se lleva la prima. Con órdenes maker al precio justo saldría bien en 2021-24, pero va a menos en 2025-26 | §220 |
 | Techo de pérdida: margen aislado, N compras a la vez y tope diario (línea 1) | **Quita la ruina** (0 % de perder la mitad en 60 días) y en 2023-26 gana más que la base con menos caída, pero no en 2020-22 y **no da velocidad** (×1,02-1,07 en 60 días) | §219 |
 
 ## Líneas por investigar (por orden de lo que pueden aportar)
@@ -30,9 +31,10 @@ no tenga techo.** Lo que buscamos son formas de operar en las que la pérdida te
 2. **Barrido de beneficios (cuenta de riesgo + cuenta segura).** Cada semana lo ganado por encima de la base se pasa a una cuenta que no
    opera. La pérdida máxima es la base de riesgo, no lo ganado. Se mide en la micro (simulador) y en cazar mechas: cuánto cuesta en
    crecimiento frente a cuánto baja la caída.
-3. **Convexidad: comprar opciones.** Con una opción comprada la pérdida máxima es lo que cuesta. La API pública de OKX Europe lista
-   764 opciones de BTC, pero no está claro que la cuenta europea pueda operarlas (las opciones no salen en lo autorizado por MiCA y
-   X-Perps son el único derivado confirmado). **Hace falta que el usuario mire si en su app de OKX aparece «Opciones».** Dos usos:
+3. **Opciones.** La cuenta real de OKX Europe enseña opciones en USDC (captura del usuario, 01-01-2027): BTC y ETH hasta junio, SOL y HYPE
+   semanales; un contrato de BTC es 0,01 BTC. Falta confirmar con `research/okx_opciones.py` que la cuenta puede operarlas. Vender put
+   spreads no pasa con costes (§220). Lo que sí se quedaría la prima es **ser quien pone los precios** (la micro en opciones), y para eso
+   hay que grabar antes los libros reales de OKX. Dos usos:
    (a) un «bote» pequeño, pagado con lo que gane la micro, que compre opciones baratas antes de sucesos (listados, desbloqueos);
    (b) un seguro: opciones de venta de BTC baratas que paguen justo en los desplomes que hoy liquidan cazar mechas apalancado.
 4. **Ganar sin depender del precio: puntos y recompensas de exchanges nuevos.** Algunos exchanges descentralizados de perpetuos pagan

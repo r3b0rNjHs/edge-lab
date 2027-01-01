@@ -7139,3 +7139,53 @@ se arriesga a la vez baja la caída y también se salta ganancias. (3) 1.256-1.3
 lista de 2023-26 son las 20 monedas de hoy (supervivientes, §216)»: con la lista de cada momento las liquidaciones suben. (5) Qué haría falta: repetirlo
 con la lista de cada momento (§216) y, para la velocidad, más ventaja por día (más sucesos o mercados) o más capital: el límite no es el riesgo, es la
 ventaja por día.
+
+
+## 220. Put spread a crédito semanal en BTC (idea `opciones-put-spread-btc`, línea 3 de `docs/riesgo_ruina.md`; 01-01-2027) — `research/opciones_put_spread.py` — NO PASA
+
+**Por qué.** La cuenta real de OKX Europe enseña opciones en USDC (captura del usuario, 01-01): BTC y ETH con vencimientos hasta junio, SOL y HYPE
+semanales. Un contrato de BTC es de 0,01 BTC (~490 $) y una opción de venta a 2 semanas cuesta ~9,5 $. El usuario busca «acertar mucho con el riesgo
+acotado»: vender cada semana una opción de venta un a % por debajo y comprar otra un 5 % más abajo hace justo eso. Regla fijada antes (ideas.json).
+Datos: DVOL y precio horario de BTC de Deribit, 04-2021 a 01-2027 (300 semanas).
+
+```
+a 5% por debajo, anchura 5%: 300 semanas · gana 83% · por 1 de riesgo: media +0.010 (2021-23 +0.012 · 2024-26 +0.009) · t 0.53 · peor semana -1.00 · semanas con pérdida máx. 7% · cobro medio 0.147 por 1 de riesgo
+   f 5%: ×1.12 en 5.8 años (+2% al año) · caída máx. -20%
+   f 10%: ×1.14 en 5.8 años (+2% al año) · caída máx. -38%
+   f 20%: ×0.87 en 5.8 años (-2% al año) · caída máx. -65%
+
+a 10% por debajo, anchura 5%: 300 semanas · gana 94% · por 1 de riesgo: media -0.001 (2021-23 +0.014 · 2024-26 -0.014) · t -0.06 · peor semana -1.00 · semanas con pérdida máx. 3% · cobro medio 0.046 por 1 de riesgo
+   f 5%: ×0.97 en 5.8 años (-0% al año) · caída máx. -20%
+   f 10%: ×0.91 en 5.8 años (-2% al año) · caída máx. -37%
+   f 20%: ×0.71 en 5.8 años (-6% al año) · caída máx. -63%
+
+Volatilidad implícita media 58% · la realizada (de los movimientos semanales) 48%
+```
+
+Informativo (no es la regla), para saber si falla la ventaja o los costes:
+
+```
+Informativo (no es la regla): órdenes «solo maker» llenadas al precio teórico, comisión maker 0,02 %
+ a 5%: media +0.059 por 1 de riesgo · t 2.84 · gana 84% · por año {2021: 0.076, 2022: 0.111, 2023: 0.056, 2024: 0.103, 2025: 0.031, 2026: -0.019}
+    f 5%: ×2.31 en 5.8 años (+16% al año) · caída máx. -16%
+    f 10%: ×4.79 en 5.8 años (+31% al año) · caída máx. -30%
+    f 20%: ×14.62 en 5.8 años (+59% al año) · caída máx. -56%
+ a 10%: media +0.014 por 1 de riesgo · t 1.16 · gana 95% · por año {2021: 0.055, 2022: 0.039, 2023: 0.025, 2024: 0.042, 2025: -0.029, 2026: -0.037}
+    f 5%: ×1.22 en 5.8 años (+3% al año) · caída máx. -19%
+    f 10%: ×1.43 en 5.8 años (+6% al año) · caída máx. -36%
+    f 20%: ×1.73 en 5.8 años (+10% al año) · caída máx. -61%
+```
+
+**Lo que dice.**
+- **Gana 8-9 de cada 10 semanas, pero no gana dinero:** con los costes de la regla la media es ~0 (t 0,53 y −0,06). Las pocas semanas de pérdida
+  máxima (7 % y 3 %) se comen todo lo cobrado. Es la trampa de «acertar mucho»: el acierto alto se paga con pérdidas raras y grandes.
+- **La ventaja existe antes de costes:** la volatilidad que se paga (58 %) es mayor que la que luego hay (48 %); sin costes, a 5 % da +6,9 % por
+  unidad de riesgo y semana (t 3,27). **Lo que la mata es pagar la horquilla:** comprar caro y vender barato se lleva el 85 % de la ventaja.
+- **Con órdenes «solo maker» al precio justo (informativo) saldría bien en 2021-24,** pero **va a menos:** 2025 +0,031 y 2026 −0,019 por unidad de
+  riesgo. Cuadra con lo que decía el usuario: el juego ha cambiado (más vendedores de opciones, menos prima).
+
+**Antes de contar el resultado.** (1) Pierde frente a la regla; la versión maker gana en 2021-24 y pierde en 2026: como mucho un empate. (2) Sentido
+común: sí; vender seguros cobra una prima que se queda quien no paga la horquilla. (3) 300 semanas, pero las semanas de pérdida máxima son ~9-21:
+menos de 30, no se distingue bien del azar. (4) Escéptico: «la DVOL es la volatilidad a 30 días en el dinero, sin sesgo; las opciones de venta
+lejanas cuestan más, y llenarse al precio justo es optimista». (5) Qué haría falta: **ver los precios reales de OKX**: grabar sus libros de
+opciones (datos públicos) unas semanas para medir la horquilla de verdad y si una orden maker en el medio se llenaría. Si se llena, a papel.

@@ -3409,6 +3409,18 @@
    "resultado": "01-01 (RESULTS §219): NO PASA por 2020-22 (×5,03 frente a ×5,48 de la base), pero quita la ruina: 0 % de perder la mitad en 60 días en los tres datos y caída −4/−15 % en 2023-26; L 5, f 5 %, N 3 gana más que la base en OKX y Binance 2023-26 (×5,14 y ×4,45 frente a ×2,92 y ×3,20). Mediana a 60 días ×1,02-1,07: no da velocidad.",
    "donde": "research/mechas_techo.py",
    "siguiente": "Repetir L 5 · f 5 % · N 2-3 con la lista de cada momento (§216) antes de decidir nada"
+  },
+  {
+   "id": "opciones-put-spread-btc",
+   "fecha": "2027-01-01",
+   "familia": "opciones",
+   "origen": "usuario, 1-1-2027 (la cuenta real de OKX Europe enseña opciones en USDC; línea 3 de docs/riesgo_ruina.md y «acertar mucho con el riesgo acotado»)",
+   "idea": "Cada semana vender una opción de venta de BTC un a % por debajo y comprar otra un 5 % más abajo (put spread a crédito): se cobra casi siempre y la pérdida máxima se sabe de antemano. Vive de que las opciones suelen estar más caras que lo que luego se mueve el precio (prima de varianza).",
+   "regla": "Fijada el 01-01-2027 antes de mirar. Vencimiento semanal (viernes 08:00 UTC, 7 días). Precio de cada pata con Black-Scholes y la volatilidad implícita DVOL de Deribit de ese momento (plana, sin sesgo), tipos 0. Costes conservadores: se vende al 90 % del precio teórico y se compra al 110 %, y comisión de OKX 0,03 % del subyacente por pata con tope del 12,5 % del precio. a ∈ {5, 10} %, anchura 5 %. Se arriesga f de la cuenta por semana (f = pérdida máxima / cuenta), f ∈ {5, 10, 20} %. Datos: DVOL y precio de BTC de Deribit desde 2021-04. VIABLE si el resultado medio por semana es positivo en las dos mitades (2021-23 y 2024-26), la t por semanas > 2 y con f 10 % la caída máx. ≤ 35 %. Si es viable va a papel con precios reales de OKX antes de nada (la DVOL es un atajo).",
+   "estado": "probada",
+   "resultado": "01-01 (RESULTS §220): NO PASA. Gana el 83-94 % de las semanas pero la media es ~0 con costes (t 0,53 / −0,06): las pocas semanas de pérdida máxima se comen lo cobrado. La prima existe antes de costes (implícita 58 % frente a 48 % realizada; t 3,27 sin costes) y la horquilla se lleva el 85 %. Informativo con órdenes maker al precio justo: gana en 2021-24 pero va a menos (2026 negativo). Cuatro preguntas: (1) otra estrategia: la micro en opciones (poner compra y venta y cobrar la horquilla) es lo que sí se quedaría la prima; (2) dato: la volatilidad implícita de OKX/Deribit como aviso para cazar mechas y la micro; (3) a escala: con más capital se venden spreads más anchos con menos coste relativo; (4) con el tiempo: la prima sube en épocas de miedo.",
+   "donde": "research/opciones_put_spread.py",
+   "siguiente": "Grabar los libros de opciones de OKX unas semanas (horquilla real, sesgo y llenados maker) antes de nada"
   }
  ]
 }
