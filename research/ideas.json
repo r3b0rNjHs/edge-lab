@@ -3434,6 +3434,30 @@
    "resultado": "",
    "donde": "research/mm_golpes/rebote.py (por hacer: variables de sector)",
    "siguiente": "Escribir la lista de sectores por moneda antes de mirar y añadir mov_sector y propio a rebote.py; probar con los sacudones de §158 cuando vuelvan a estar los tramos (jj, sep y on se borraron del contenedor)."
+  },
+  {
+   "id": "mechas-a-mercado",
+   "fecha": "2027-01-01",
+   "familia": "cazar-mechas",
+   "origen": "investigador",
+   "idea": "Cazar mechas sin órdenes puestas: esperar a que la caída del 3 % en un minuto haya ocurrido y comprar entonces a mercado, al cierre de ese minuto. Así no aparta ~72-104 $ de saldo en OKX para compras que casi nunca se llenan (decisión abierta: cómo repartir el saldo entre cazar mechas y la micro en real).",
+   "regla": "Fijada el 01-01-2027 (tarde) antes de medir. Monedas: las 60 con más volumen del mes anterior en Binance con ≥ 12 meses completos cotizando (retiradas incluidas, sin acciones ni metales), 2023-01 → 2026-11; y aparte las 11 de X-Perps que usa el bot (BTC ETH SOL XRP DOGE SUI LINK AVAX DOT NEAR ARB). Señal de siempre: el mínimo de un minuto baja más de un 3 % del cierre anterior; salida al cierre de 60 min después. Compra al cierre del minuto de la mecha, con 0,14 % de coste (taker 0,05 % + 0,02 % de deslizamiento en cada lado), frente a la orden puesta a −3 % (0,09 %), en las MISMAS señales. PASA si, en las 60 maduras: (1) el neto medio por compra es ≥ 70 % del de la orden puesta; (2) es positivo en las dos mitades; (3) t por días ≥ 2; (4) sigue positivo con costes ×2; y en las 11 del bot cumple (1) y (2). Límite conocido: con velas de 1 min la compra llega hasta 60 s tarde; un bot que vigila el precio compraría antes, para bien o para mal.",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/mechas_mercado.py",
+   "siguiente": "Por hacer en esta tanda (01-01-2027, tarde)."
+  },
+  {
+   "id": "mechas-descuento-indice",
+   "fecha": "2027-01-01",
+   "familia": "cazar-mechas",
+   "origen": "investigador",
+   "idea": "Territorio nuevo: distinguir el vendedor obligado de la mala noticia mirando el índice. Si en la mecha el perpetuo cae más que su índice (el contado de varios exchanges), son liquidaciones y debería volver; si el contado cae igual, la caída es de verdad. Se usa al decidir la compra a mercado de mechas-a-mercado.",
+   "regla": "Fijada el 01-01-2027 (tarde) antes de medir. Monedas: las 60 con más volumen del mes anterior en Binance con ≥ 12 meses completos cotizando (retiradas incluidas, sin acciones ni metales), 2023-01 → 2026-11; y aparte las 11 de X-Perps que usa el bot (BTC ETH SOL XRP DOGE SUI LINK AVAX DOT NEAR ARB). Señal de siempre: el mínimo de un minuto baja más de un 3 % del cierre anterior; salida al cierre de 60 min después. D = prima del perpetuo sobre el índice al cierre del minuto de la mecha (premiumIndexKlines de 1 min de Binance) menos la mediana de los 30 minutos anteriores. Compra al cierre de ese minuto, coste 0,14 %. Corte: la mediana de D en 2023-2024 (diseño); prueba en 2025-01 → 2026-11. PASA si: (1) el grupo con más descuento gana más que el otro en diseño y en prueba; (2) la diferencia en la prueba tiene t ≥ 2 con el error agrupado por días; (3) ese grupo es positivo en los dos periodos también con costes ×2; (4) control: en una regresión del resultado con D y con la caída del propio minuto (cierre frente a cierre anterior), D conserva el signo (más descuento, más rebote) con t ≥ 2 por días en todo el periodo. Sin (4) sería «cuanto más honda, más vuelve», que ya se sabe (§209b).",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/mechas_mercado.py",
+   "siguiente": "Por hacer en esta tanda (01-01-2027, tarde)."
   }
  ]
 }
