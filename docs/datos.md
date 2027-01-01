@@ -50,7 +50,7 @@ la cartera de las 7 acciones día a día, la micro v16 día a día por tramo y l
 | `~/edge-lab/data/ledger.sqlite`, `news.sqlite`, `brain/memory.sqlite` | Lo mismo que `ledger/`, `news/` y `brain/` de la copia, pero al segundo | La copia es de cada noche |
 | `~/edge-lab/data/market/AAAA-MM-DD.sqlite` (5,3 GB) | La grabadora de hoy y de los últimos días | Guarda 120 días; los días cerrados ya están en la copia |
 | `~/edge-lab/data/leadlag/` | Binance-OKX de hoy | Igual |
-| `~/agente/datos/historia/<tramo>/` (23,6 GB) | **Historial del simulador de la micro** (`research/mm_replay/montar.sh`): operaciones y libro de OKX por moneda-día con ≥ 1 M$, velas de 1 min (`candles_ext.pkl`), tamaños de contrato | Tramos montados: `jj` (10-06 a 31-07), `sep` (agosto-septiembre, 16.079 moneda-días, 7,2 GB), `on` (octubre-noviembre) y `dic` (diciembre 2026); los cuatro los usó `capital-v16-2` el 01-01. `montar-jj-c` sigue en la cola, pero jj ya está |
+| `~/agente/datos/historia/<tramo>/` (23,6 GB) | **Historial del simulador de la micro** (`research/mm_replay/montar.sh`): operaciones y libro de OKX por moneda-día con ≥ 1 M$, velas de 1 min (`candles_ext.pkl`), tamaños de contrato | Tramos montados: `sep` (agosto-septiembre, 16.079 moneda-días, 7,2 GB), `on` (octubre-noviembre) y `dic` (diciembre 2026). **`jj` (10-06 a 31-07) está a medias: 448 de 13.300 moneda-días** (`montar-jj-b` se paró el 30-12; lo completa `montar-jj-c`, en la cola). Ojo: una simulación con jj en el VPS usa solo ese 3 %. El jj completo solo estuvo en el contenedor de Claude (`agente_c/`) |
 | `~/agente/trabajos/<id>/` (1,3 GB) | Trabajos de la cola: su salida completa | Lo < 90 MB se sube a `investigacion/<id>/` |
 
 ## 3. Grabándose ahora en la cola (se sube al acabar a `investigacion/<id>/`)
@@ -83,6 +83,8 @@ Todo es público y se vuelve a bajar con el script de la última columna; lo mar
 | Dos días de la grabadora (`grab/`), operaciones sueltas de OKX y Binance (`dl_okx/`, `dl_bn/`, `okxeur/`), milisegundos de Binance (`bn/`, `adelanto_ms/`), interés abierto de Binance (`bnoi/`), desbloqueos de tokens (`unlocks/`, `unl/`) | diciembre 2026 | los scripts de §145, §176 y §95 |
 
 ## 5. Lo que NO tenemos (por si hace falta)
+
+- El tramo `jj` completo en el VPS (hasta que acabe `montar-jj-c`).
 
 - Precios reales de opciones de OKX del pasado: solo desde que corra `opciones-libro-1`. Del pasado solo la DVOL de Deribit (arriba).
 - La grabadora del bot no se guardaba antes del 14-12-2026.
