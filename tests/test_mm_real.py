@@ -456,3 +456,58 @@ def test_start_mode_sets_aside_demo_records_when_going_real(tmp_path):
     assert ledger.kv_get(f"{name}.algo") is None
     fresh = ledger.account(name, 50.0)
     assert fresh.start_capital == 50.0 and not fresh.positions
+
+
+def test_share_cap_counts_a_fresh_fill_before_reconcile(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    b.share, b.max_usd = 0.5, 1000.0
+    b.usdc = {"eq": 100.0, "avail": 100.0}
+    s.account.positions["otra"] = 1500.0  # recién llenada a 0,03: 45 $, y el cuadre aún no ha traído su valor
+    b.marks["otra"] = 0.03
+    s.orders[X] = {"buy": MMOrder("buy", 0.0300, 300.0, T0, 0.0)}  # 9 $ más: 54 > 50
+    asyncio.run(b.sync())
+    assert ops(b) == [] and b.counts.get("sin_cupo") == 1
+
+
+def test_amend_that_grows_an_entry_beyond_the_cap_cancels_it(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    b.share, b.max_usd = 0.5, 1000.0
+    b.usdc = {"eq": 100.0, "avail": 100.0}
+    s.orders[X] = {"buy": MMOrder("buy", 0.0300, 1000.0, T0, 0.0)}  # 30 $
+    asyncio.run(b.sync())
+    (_, a), = ops(b)
+    b.on_message({"op": "order", "data": [{"clOrdId": a["clOrdId"], "ordId": "1", "sCode": "0"}]})
+    s.orders[X] = {"buy": MMOrder("buy", 0.0300, 2000.0, T0, 0.0)}  # crece a 60 $: no cabe en 50
+    asyncio.run(b.sync())
+    assert [op for op, _ in ops(b)] == ["cancel-order"] and b.counts.get("sin_cupo") == 1
+
+
+def test_loss_stop_survives_a_restart(tmp_path):
+    ledger, _, s, b = setup(tmp_path)
+    b.max_loss_usd = 2.0
+    s.account.positions[X] = 100.0
+    s.account.cash = s.account.start_capital - 3.0
+    b.marks[X] = 0.0005
+    b.check_loss()
+    assert b.winding
+    b2 = OkxMMBridge(s, "demo", "k", "s", "p", tmp_path, max_loss_usd=2.0)
+
+    async def no_rest(*a, **kw):
+        return []
+    b2.rest = no_rest
+    asyncio.run(b2.start_checks())
+    assert b2.winding and "antes de reiniciar" in b2.winding
+
+
+def test_cancel_own_only_cancels_its_tagged_orders(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    calls = []
+
+    async def rest(method, path, params=None, body=None):
+        calls.append((method, path, body))
+        if path == "trade/orders-pending":
+            return [{"instId": "A", "ordId": "1", "clOrdId": b.prefix + "x1"}, {"instId": "B", "ordId": "2", "clOrdId": "otro"}]
+        return []
+    b.rest = rest
+    assert asyncio.run(b.cancel_own("al apagarse")) == 1
+    assert [c[2] for c in calls if c[1] == "trade/cancel-order"] == [{"instId": "A", "ordId": "1"}]

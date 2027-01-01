@@ -1387,6 +1387,15 @@ SPOT_CFG = XPERP_CFG
 SPOT_QUOTES = ("USDT", "USDC")
 
 
+
+class MarketMakerV16XPerpEspejo(MarketMakerV16XPerp):
+    """El espejo en papel de la v16 con dinero real (petición del usuario 1-1-2027): mismo capital (50 $), mismo escáner y
+    misma regla, para comparar papel y real día a día."""
+
+    name = "market_maker_v16_xp_espejo"
+    TITLE = "🔁 Microtransacciones v16 en X-Perps (espejo en papel del dinero real)"
+    SUBTITLE = "La v16_xp en papel con el mismo capital que la de dinero real: lo que debería pasar, para compararlo con lo que pasa"
+
 class SpotScanner(SpreadScanner):
     """La regla del gemelo de X-Perps aplicada al contado de OKX Europe (pares en USDT/USDC, ≥ 0,5 M$/día)."""
 

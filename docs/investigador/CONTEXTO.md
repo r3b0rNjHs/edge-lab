@@ -42,6 +42,12 @@ cada decisión del usuario. Si ves algo desfasado, dilo en tu diario o en tu men
 - Revisiones con fecha: `python -m edge_lab calendario` (y la tabla del ROADMAP). Las próximas que importan: 23-01 la v13 y la
   v13 en Hyperliquid; 17-02 funding extremo, s005, s006 y s014 (el usuario decidió **seguir hasta el 17-02**).
 
+**Dinero real (1-1-2027):** el usuario decidió una prueba de ejecución con 100 USDC en OKX Europe: cazar mechas y la micro v16
+en X-Perps, 50 $ cada una, sin haber pasado las reglas de éxito (lo autoriza él con `EDGE_REAL_PRUEBA`). Cada bot usa como mucho el
+50 % de la cuenta y tiene un tope de pérdida (12,5 $ y 8 $) que le hace dejar de abrir. Sus espejos en papel (`*_espejo`) tienen la
+misma regla y capital: **comparar real y espejo es la pregunta de la prueba** (¿papel = real?). Diario de órdenes en
+`externos/real_diario/` de edge-lab-backup. Todo en `docs/dinero_real_prueba.md`.
+
 ## 3. Lo que ya sabemos (no lo vuelvas a descubrir)
 
 **Microtransacciones (la prioridad del usuario).**

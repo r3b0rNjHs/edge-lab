@@ -46,7 +46,7 @@ from .strategies.ibs import IbsStrategy
 from .strategies.ibs_okx_spot import IbsSpSoxlStrategy
 from .strategies.ibs_kraken import IbsKrIntelStrategy, IbsKrKoreaStrategy, IbsKrQqqStrategy, IbsKrSoxlStrategy, RevKrTeslaStrategy, VixKrSoxlStrategy
 from .strategies.ibs_xperp import IbsXPerpSoxlStrategy, IbsXPerpStrategy, VixXPerpSoxlStrategy
-from .strategies.wick_hunter import WickHunter, WickHunterHL, WickHunterXPerp, WickHunterXPerpBrake, WickHunterXPerpHalf, WickHunterXPerpLadder, WickHunterXPerpLever, WickHunterLighter, WickHunterLighterLever
+from .strategies.wick_hunter import WickHunter, WickHunterHL, WickHunterXPerp, WickHunterXPerpBrake, WickHunterXPerpEspejo, WickHunterXPerpHalf, WickHunterXPerpLadder, WickHunterXPerpLever, WickHunterLighter, WickHunterLighterLever
 from .strategies.ibs_lighter import LIGHTER_IBS, LIGHTER_SYMBOLS, LighterExecution
 from .lighter import LighterFeed
 from .strategies.ibs_hl import VOL_TWINS, IbsHlBabaStrategy, IbsHlIntelStrategy, IbsHlSemisStrategy, IbsHlSoxlStrategy, VixHlLiteStrategy, VixHlSoxlStrategy, IbsHlKoreaStrategy, IbsHlStrategy, ReversalHlTeslaStrategy
@@ -155,6 +155,9 @@ class App:
         from .xperps import FEE_MAKER as XP_MAKER, FEE_TAKER as XP_TAKER
         self.mm16xp = MarketMakerV16XPerp(self.ledger, self.xp_market, self.xp_scanner, settings.paper_capital,
                                           XP_MAKER, XP_TAKER, notify=self.notifier)  # la v16 en X-Perps (29-12)
+        from .strategies.market_maker_v2 import MarketMakerV16XPerpEspejo
+        self.mm16xp_espejo = MarketMakerV16XPerpEspejo(self.ledger, self.xp_market, self.xp_scanner, settings.mm_real_capital or 50.0,
+                                                       XP_MAKER, XP_TAKER, notify=self.notifier)  # espejo del dinero real (1-1-2027)
         # la misma v16_xp con órdenes de verdad (30-12, edge_lab/mm_real.py): solo si EDGE_MM_REAL_MODE es demo o real
         self.mm16xp_real, self.mm_bridge = None, None
         mm_mode = settings.mm_real_mode
@@ -297,6 +300,7 @@ class App:
         # cazar mechas (RESULTS §205-206, decisión del usuario 31-12): la misma regla en papel en tres sitios
         self.wicks = [cls(self.ledger, self.http, settings.paper_capital, notify=self.notifier)
                       for cls in (WickHunter, WickHunterXPerp, WickHunterXPerpHalf, WickHunterXPerpBrake, WickHunterXPerpLadder, WickHunterXPerpLever, WickHunterHL, WickHunterLighter, WickHunterLighterLever)]
+        self.wicks.append(WickHunterXPerpEspejo(self.ledger, self.http, settings.mechas_real_capital or 50.0, notify=self.notifier))  # espejo del real
         # cazar mechas con órdenes de verdad en X-Perps (31-12, edge_lab/wick_real.py): solo si EDGE_MECHAS_REAL_MODE es demo o real
         self.wick_real, self.wick_bridge = None, None
         wk_mode = settings.mechas_real_mode
@@ -335,7 +339,7 @@ class App:
             settings.paper_capital, notify=self.notifier,
         )
         self.strategies = {"night_hour": self.night, "trend": self.trend, "breakout": self.breakout,
-                           "market_maker_v2": self.mm2, "market_maker_v4": self.mm4, "market_maker_v12": self.mm12, "market_maker_v13": self.mm13, "market_maker_v14": self.mm14, "market_maker_v15": self.mm15, "market_maker_v16": self.mm16, "market_maker_v17": self.mm17, "market_maker_v18": self.mm18, "market_maker_v19": self.mm19, "market_maker_v20": self.mm20, "market_maker_v21": self.mm21, "market_maker_v22": self.mm22, "market_maker_v23": self.mm23, "market_maker_v24": self.mm24, "market_maker_v13_hl": self.mm13hl, "market_maker_v16_hl": self.mm16hl, "market_maker_v16_xp": self.mm16xp, **({"market_maker_v16_xp_real": self.mm16xp_real} if self.mm16xp_real else {}), "market_maker_v16_spot": self.mm16spot, "market_maker_v16_kr": self.mm16kr, "market_maker_v16_lt": self.mm16lt, **{lp.name: lp for lp in self.lps}, "grid": self.grid,
+                           "market_maker_v2": self.mm2, "market_maker_v4": self.mm4, "market_maker_v12": self.mm12, "market_maker_v13": self.mm13, "market_maker_v14": self.mm14, "market_maker_v15": self.mm15, "market_maker_v16": self.mm16, "market_maker_v17": self.mm17, "market_maker_v18": self.mm18, "market_maker_v19": self.mm19, "market_maker_v20": self.mm20, "market_maker_v21": self.mm21, "market_maker_v22": self.mm22, "market_maker_v23": self.mm23, "market_maker_v24": self.mm24, "market_maker_v13_hl": self.mm13hl, "market_maker_v16_hl": self.mm16hl, "market_maker_v16_xp": self.mm16xp, "market_maker_v16_xp_espejo": self.mm16xp_espejo, **({"market_maker_v16_xp_real": self.mm16xp_real} if self.mm16xp_real else {}), "market_maker_v16_spot": self.mm16spot, "market_maker_v16_kr": self.mm16kr, "market_maker_v16_lt": self.mm16lt, **{lp.name: lp for lp in self.lps}, "grid": self.grid,
                            "arbitrage": self.arb, "overnight": self.overnight,
                            "world_overnight": self.world, "rsi2": self.rsi2,
                            "asia_overnight": self.asia, "ibs": self.ibs, "ibs_hl": self.ibs_hl,
@@ -343,7 +347,7 @@ class App:
                            "ibs_hl_intc": self.ibs_hl_intc, "ibs_hl_smh": self.ibs_hl_smh, "ibs_hl_soxl": self.ibs_hl_soxl, "ibs_xp_qqq": self.ibs_xp_qqq, "ibs_xp_soxl": self.ibs_xp_soxl, "vix_xp_soxl": self.vix_xp_soxl, "ibs_hl_baba": self.ibs_hl_baba, "vix_hl_soxl": self.vix_hl_soxl, "vix_hl_lite": self.vix_hl_lite, "rev_hl_tsla": self.rev_hl_tsla, **{s.NAME: s for s in self.ibs_kr}, **{w.NAME: w for w in self.wicks},
                            "funding_extreme": self.fext, "listing_binance": self.listing,
                            "token_unlocks": self.unlocks}
-        self.ticking = [self.night, self.breakout, self.mm2, self.mm4, self.mm12, self.mm13, self.mm14, self.mm15, self.mm16, self.mm17, self.mm18, self.mm19, self.mm20, self.mm21, self.mm22, self.mm23, self.mm24, self.mm13hl, self.mm16hl, self.mm16xp, self.mm16spot, self.mm16kr, self.mm16lt, self.grid, self.arb]
+        self.ticking = [self.night, self.breakout, self.mm2, self.mm4, self.mm12, self.mm13, self.mm14, self.mm15, self.mm16, self.mm17, self.mm18, self.mm19, self.mm20, self.mm21, self.mm22, self.mm23, self.mm24, self.mm13hl, self.mm16hl, self.mm16xp, self.mm16xp_espejo, self.mm16spot, self.mm16kr, self.mm16lt, self.grid, self.arb]
         if self.mm16xp_real:
             self.ticking.append(self.mm16xp_real)
         # genoma (docs/autonomia.md §4): variantes en papel que entran solas; el torneo las juzga cada noche
@@ -540,7 +544,7 @@ class App:
     def eea_wanted(self) -> set[str]:
         """Lo que se pide al WebSocket de OKX Europe: X-Perps del gemelo y pares de contado del gemelo de contado."""
         real = self.mm16xp_real.wanted() if self.mm16xp_real else set()
-        return set(self.xp_scanner.selected) | self.mm16xp.wanted() | self.mm16spot.wanted() | real
+        return set(self.xp_scanner.selected) | self.mm16xp.wanted() | self.mm16xp_espejo.wanted() | self.mm16spot.wanted() | real
 
     async def hl_mm_feed_loop(self) -> None:
         """Mejor precio y operaciones de los perpetuos de Hyperliquid que quiere la v13 de Hyperliquid."""
@@ -1189,7 +1193,7 @@ class App:
         posición abierta mientras el laboratorio estaba caído (velas de 1 min). Kraken no: otra API de velas."""
         now = time.time()
         pairs = [(s, self.rest) for s in (self.mm2, self.mm4, self.mm12, self.mm13, self.mm14, self.mm15, self.mm16, self.mm17, self.mm18, self.mm19, self.mm20, self.mm21, self.mm22, self.mm23, self.mm24)]
-        pairs += [(self.mm16xp, self.xp_rest), (self.mm16spot, self.xp_rest), (self.mm16lt, self.lighter_feed)]
+        pairs += [(self.mm16xp, self.xp_rest), (self.mm16xp_espejo, self.xp_rest), (self.mm16spot, self.xp_rest), (self.mm16lt, self.lighter_feed)]
         for s, rest in pairs:
             for inst in list(s.inv):
                 try:
@@ -1247,6 +1251,12 @@ class App:
         if duration:
             loop.call_later(duration, stop.set)
         await stop.wait()
+        for b in (self.mm_bridge, self.wick_bridge):  # antes de apagarse (un despliegue): quitar las órdenes de verdad puestas
+            if b:
+                try:
+                    await asyncio.wait_for(b.cancel_own("al apagarse"), timeout=4)
+                except Exception as e:  # noqa: BLE001  (si no da tiempo, OKX las quita a los 30 s: cancel-all-after)
+                    log.warning("no se pudieron quitar las órdenes de %s al apagarse: %s", b.s.name, e)
         for t in tasks:
             t.cancel()
         _, pending = await asyncio.wait(tasks, timeout=5)  # una tarea atascada no impide guardar el estado

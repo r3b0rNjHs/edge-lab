@@ -202,6 +202,17 @@ class WickHunterXPerpHalf(WickHunterXPerp):
     FRACTION = 0.05
 
 
+class WickHunterXPerpEspejo(WickHunterXPerp):
+    """El espejo en papel de cazar mechas con dinero real (petición del usuario 1-1-2027): mismo capital (50 $) y misma regla,
+    para ver si papel y real hacen lo mismo y cuánto se separan (llenados, comisiones, deslizamiento)."""
+
+    NAME = "cazar_mechas_xp_espejo"
+    TITLE = "Cazar mechas en X-Perps (espejo en papel del dinero real)"
+
+    def summary(self, now: float) -> dict:
+        return {"abiertas": len(self.st["open"]), "compras": self.st["fills"]}  # como la de dinero real, para compararlas
+
+
 class WickHunterXPerpBrake(WickHunterXPerp):
     """X-Perps con el 10 % por compra y el freno de 5 compras por hora (§208: riesgo a la mitad, ~40 % menos de ganancia)."""
 

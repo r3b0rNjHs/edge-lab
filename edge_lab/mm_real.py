@@ -320,7 +320,21 @@ class OkxMMBridge:
         """Lo que usa este bot del saldo: posiciones (valor en OKX) y entradas puestas (a 1x el margen es su valor entero)."""
         orders = sum(o["px"] * o["sz"] * ((self.inst.get(i) or {}).get("ct") or 1.0)
                      for i, sides in self.live.items() for o in sides.values() if not o.get("reduce"))
-        return sum(self.pos_usd.values()) + orders
+        # una posición cuenta desde su llenado (con el precio del llenado), sin esperar al cuadre de 30 s que trae el valor de OKX
+        pos = {i: abs(q) * self.marks.get(i, 0.0) for i, q in self.s.account.positions.items() if q}
+        for i, v in self.pos_usd.items():
+            pos[i] = max(pos.get(i, 0.0), v)
+        return sum(pos.values()) + orders
+
+    def fits(self, extra_usd: float) -> str | None:
+        """¿Cabe una entrada de extra_usd más? None si cabe; si no, el motivo (se cuenta)."""
+        if self.usdc is None:
+            return None
+        if extra_usd > self.usdc["avail"] * 0.98:
+            return "sin_saldo"  # el margen de una entrada a 1x es su valor entero: sin USDC libre, no se pide
+        if self.share < 1.0 and self.used_usd() + extra_usd > self.share * self.usdc["eq"]:
+            return "sin_cupo"  # ya usa su parte del saldo de la cuenta: lo demás es del otro bot
+        return None
 
     def loss_usd(self) -> float:
         """Pérdida de la estrategia desde su capital inicial, con las posiciones al precio de marca de OKX."""
@@ -337,6 +351,7 @@ class OkxMMBridge:
             lost = self.loss_usd()
             if lost >= self.max_loss_usd:
                 self.winding = f"pérdida de {lost:.2f} $ (tope {self.max_loss_usd:g} $)"
+                self.s.ledger.kv_set(f"{self.s.name}.tope", {"motivo": self.winding, "ts": time.time()})  # sigue tras reiniciar
                 msg = f"{self.LABEL} ({self.mode}): {self.winding}: deja de abrir y solo cierra lo que tiene"
                 log.warning(msg)
                 self.s.ledger.event("warning", self.s.name, msg, time.time())
@@ -408,14 +423,26 @@ class OkxMMBridge:
         if self.mode == "real" and not self.approved(self.APPROVAL):
             self._stop(f"modo real sin la aprobación del director para {self.APPROVAL}")
             return
+        tope = self.s.ledger.kv_get(f"{self.s.name}.tope")
+        if tope and self.max_loss_usd is not None:  # llegó al tope antes de reiniciar: sigue sin abrir (lo rearma el usuario)
+            self.winding = f"{tope.get('motivo')} (desde antes de reiniciar)"
+        await self.cancel_own("al arrancar")
+        await self.reconcile(first=True)
+
+    async def cancel_own(self, when: str) -> int:
+        """Quita por REST todas las órdenes puestas de este bot (las de su etiqueta). Al arrancar y al apagarse (un despliegue):
+        así no se llena nada mientras el bot no escucha, que al volver pararía el bot por no cuadrar."""
+        n = 0
         for o in await self.rest("GET", "trade/orders-pending", {"instType": "FUTURES"}):
             if not (o.get("clOrdId") or "").startswith(self.prefix):
                 continue
             try:
                 await self.rest("POST", "trade/cancel-order", body={"instId": o["instId"], "ordId": o["ordId"]})
+                n += 1
             except Exception as e:  # noqa: BLE001
-                log.warning("cancelar al arrancar: %s", e)
-        await self.reconcile(first=True)
+                log.warning("cancelar %s: %s", when, e)
+        self._j("quitar_ordenes", cuando=when, n=n)
+        return n
 
     async def okx_positions(self) -> dict[str, float]:
         """Posición de OKX por instrumento, en unidades de la moneda (contratos × valor del contrato)."""
@@ -584,12 +611,9 @@ class OkxMMBridge:
                         cur["pending"] = "cancel"
                     continue
                 if cur is None:
-                    if not reduce and self.usdc is not None and sz * sp["ct"] * px > self.usdc["avail"] * 0.98:
-                        self._count("sin_saldo")  # el margen de una entrada a 1x es su valor entero: sin USDC libre, no se pide
-                        continue
-                    if (not reduce and self.share < 1.0 and self.usdc is not None
-                            and self.used_usd() + sz * sp["ct"] * px > self.share * self.usdc["eq"]):
-                        self._count("sin_cupo")  # ya usa su parte del saldo de la cuenta: lo demás es del otro bot
+                    why = None if reduce else self.fits(sz * sp["ct"] * px)
+                    if why:
+                        self._count(why)
                         continue
                     if not await self.ensure_lever_1(inst, sp):
                         continue
@@ -602,6 +626,13 @@ class OkxMMBridge:
                                           "reduceOnly": reduce, "clOrdId": cl, "tag": self.prefix})
                 elif abs(cur["px"] - px) > sp["tick"] * 0.5 or abs(cur["sz"] - sz) > sp["lot"] * 0.5:
                     if cur["reduce"] != reduce:  # de entrada a cierre: otra orden
+                        self._queue("cancel-order", {"instId": cur["id"], "instIdCode": cur["code"], "clOrdId": cur["clOrdId"]})
+                        cur["pending"] = "cancel"
+                        continue
+                    extra = (px * sz - cur["px"] * cur["sz"]) * sp["ct"]
+                    why = None if reduce or extra <= 0 else self.fits(extra)
+                    if why:  # una entrada que crece y ya no cabe en el saldo o en el cupo: fuera (se vuelve a pedir si cabe)
+                        self._count(why)
                         self._queue("cancel-order", {"instId": cur["id"], "instIdCode": cur["code"], "clOrdId": cur["clOrdId"]})
                         cur["pending"] = "cancel"
                         continue
@@ -680,6 +711,9 @@ class OkxMMBridge:
         inst, side = self.back.get(d["instId"], d["instId"]), d["side"]
         fsz = float(d.get("fillSz") or 0)
         if (d.get("clOrdId") or "").startswith(self.prefix):
+            if fsz and d.get("fillPx"):
+                self.marks[inst] = float(d["fillPx"])  # hasta el siguiente cuadre, el precio del llenado (para el cupo)
+                self._count("llenados")
             self._j("orden", **{k: d.get(k) for k in ("instId", "clOrdId", "ordId", "side", "ordType", "state", "px", "sz", "fillPx",
                                                        "fillSz", "accFillSz", "fillFee", "execType", "fillTime", "uTime", "cTime",
                                                        "cancelSource", "reduceOnly", "fillMarkPx", "fillIdxPx")})
@@ -802,3 +836,24 @@ class OkxMMBridge:
                 "bloqueadas": dict(self.blocked), "monedas_restringidas": sorted(self.restricted), "rechazos": dict(self.rejects),
                 "cupo": self.share, "usado_usd": round(self.used_usd(), 2), "tope_perdida_usd": self.max_loss_usd,
                 "perdida_usd": round(self.loss_usd(), 2), "cerrando": self.winding}
+
+
+def rearmar(name: str) -> str:
+    """El usuario vuelve a dejar abrir a un bot que llegó a su tope de pérdida:
+    .venv/bin/python -m edge_lab.mm_real rearmar <estrategia>  (y reiniciar el bot)."""
+    from .config import Settings
+    from .ledger import Ledger
+    ledger = Ledger(Settings.from_env().data_dir / "ledger.sqlite")
+    old = ledger.kv_get(f"{name}.tope")
+    with ledger.conn:
+        ledger.conn.execute("DELETE FROM kv WHERE key=?", (f"{name}.tope",))
+    ledger.event("warning", name, f"tope de pérdida rearmado a mano por el usuario (era: {old})", time.time())
+    return f"{name}: {'rearmado (era ' + str(old.get('motivo')) + ')' if old else 'no tenía el tope activado'}. Reinicia el bot para que vuelva a abrir."
+
+
+if __name__ == "__main__":
+    import sys
+    if len(sys.argv) == 3 and sys.argv[1] == "rearmar":
+        print(rearmar(sys.argv[2]))
+    else:
+        print("uso: python -m edge_lab.mm_real rearmar <estrategia>")

@@ -97,6 +97,9 @@ deriva nocturna y hora mágica, §96).
 [`docs/roadmap_archivo.md`](docs/roadmap_archivo.md) (texto completo, apartado del 29-12). Lo que queda, por grupos y en orden.
 
 ### 0. Decide el usuario
+- **Encender la prueba con dinero real** (cazar mechas + micro v16 en X-Perps, 50 + 50 USDC, cupo del 50 % de la cuenta cada una,
+  topes de 12,5 $ y 8 $; espejos en papel ya en marcha). Todo listo en el código (1-1-2027): solo falta que el usuario ponga las
+  líneas del `.env` y despliegue, según `docs/dinero_real_prueba.md`. Revisión a los 30 llenados de cada una y final el 31-03-2027.
 - ~~**¿La cuenta real de OKX tiene las mismas monedas restringidas que la de prueba?**~~ **No** (1-1-2027, 00:24): la real deja las 14 probadas; solo restringe la de prueba (`docs/mechas_real.md`).
 - **Plan maestro (31-12, `docs/plan_maestro.md`, §202):** fases 0-3 con puertas en números para pasar a real, aportar y apalancar. Decide el usuario si lo adopta y cuánto aportaría al mes (el Monte Carlo usa 0, 200 y 500 €).
 - **Apalancar las 7 de acciones (§201):** 1,5× con filtro de nervios pasa la regla con todos los costes (+16 %/año, caída −21 %); 2× solo con costes bajos. Decide el usuario al pasar a real; propuesta: empezar a 1× y subir a 1,5× si el papel confirma los costes. Cuentas de sueldo: el cuello de botella es el capital (con 200 €/mes, 15 años a 1,5×).

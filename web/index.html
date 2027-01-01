@@ -283,6 +283,17 @@
   .bars .b span { display: block; height: 8px; border-radius: 0 4px 4px 0; min-width: 2px; }
   .bars .b.say span { background: var(--accent); } .bars .b.got span { background: #8b949e; }
   .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin: 4px 0 2px; }
+  /* prueba con dinero real (1-1-2027) */
+  .meter { margin: 8px 0; } .meter .ml { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+  .meter .ml b { font: 600 12px var(--mono); color: var(--text, #e6edf3); }
+  .meter .mbar { height: 8px; border-radius: 4px; background: rgba(139,148,158,.18); overflow: hidden; }
+  .meter .mbar i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+  .meter.warn .mbar i { background: var(--warn); } .meter.bad .mbar i { background: var(--down); }
+  .r-chart { height: 190px; position: relative; margin: 6px 0 0; }
+  .r-chart .empty { position: absolute; inset: 12px 16px; display: grid; place-items: center; color: var(--faint); font-size: 12px; }
+  .legend .dash { width: 14px; height: 0; border-top: 2px dashed; border-radius: 0; background: none !important; vertical-align: 3px; }
+  table.cmp td.n b { font-family: var(--mono); }
+  @media (max-width: 640px) { table.cmp th, table.cmp td { padding-left: 4px; padding-right: 4px; font-size: 12px; } }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
   pre.out { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: 11.5px/1.45 var(--mono);
             color: var(--muted); overflow-x: auto; margin: 6px 0 0; white-space: pre; }
@@ -391,7 +402,8 @@ const META = {
   cazar_mechas_xp_freno: { t: "Cazar mechas en X-Perps (con freno)", i: "flame", g: "cripto", s: "La misma regla en X-Perps con otro tamaño, para elegir el del dinero real" },
   cazar_mechas_xp_escalera: { t: "Cazar mechas en X-Perps (escalera)", i: "flame", g: "cripto", s: "Poco a −3 %, más a −5 % y mucho a −8 %: más dinero en las caídas más hondas, que aciertan más" },
   cazar_mechas_xp_apal: { t: "Cazar mechas en X-Perps (calma a 3×)", i: "flame", g: "cripto", s: "La misma regla con la mitad del capital por compra y 3× solo si BTC está tranquilo y no caen otras monedas; aparta la mitad de lo ganado cada vez que dobla" },
-  cazar_mechas_xp_real: { t: "Cazar mechas en X-Perps (prueba)", i: "flame", g: "cripto", s: "La misma regla de X-Perps mandando las órdenes a OKX: compras «solo maker» a −3 % y venta a mercado a los 60 min" },
+  cazar_mechas_xp_espejo: { t: "Cazar mechas en X-Perps (espejo del dinero real)", i: "flame", g: "cripto", s: "La misma regla en papel con el mismo capital que la de dinero real, para comparar lo que debería pasar con lo que pasa" },
+  cazar_mechas_xp_real: { t: "Cazar mechas en X-Perps (órdenes en OKX)", i: "flame", g: "cripto", s: "La misma regla de X-Perps mandando las órdenes a OKX: compras «solo maker» a −3 % y venta a mercado a los 60 min" },
   cazar_mechas_hl: { t: "Cazar mechas en Hyperliquid", i: "flame", g: "cripto", s: "Compra a −3 % del minuto anterior en monedas grandes (cascadas de liquidaciones); venta a 60 min" },
   token_unlocks: { t: "Desbloqueos de tokens", i: "lock", g: "cripto", s: "Corto moneda + largo BTC de 7 días antes de un desbloqueo ≥ 1 % a 2 días después" },
   listing_binance: { t: "Listados de Binance", i: "bell", g: "cripto", s: "Tras un listado en Binance, corto 4 h en OKX (a la sombra: largo y corto a 15 min, 1 h y 4 h)" },
@@ -413,7 +425,8 @@ const META = {
   market_maker_v13_hl: { t: "Microtransacciones v13 en Hyperliquid", i: "repeat", g: "micro" },
   market_maker_v16_hl: { t: "Microtransacciones v16 en Hyperliquid", i: "repeat", g: "micro" },
   market_maker_v16_xp: { t: "Microtransacciones v16 en X-Perps", i: "repeat", g: "micro" },
-  market_maker_v16_xp_real: { t: "Microtransacciones v16 en X-Perps (prueba)", i: "repeat", g: "micro" },
+  market_maker_v16_xp_real: { t: "Microtransacciones v16 en X-Perps (órdenes en OKX)", i: "repeat", g: "micro" },
+  market_maker_v16_xp_espejo: { t: "Microtransacciones v16 en X-Perps (espejo del dinero real)", i: "repeat", g: "micro" },
   market_maker_v16_kr: { t: "Microtransacciones v16 en Kraken", i: "repeat", g: "micro" },
   market_maker_v16_lt: { t: "Microtransacciones v16 en Lighter", i: "repeat", g: "micro" },
   market_maker_v16_spot: { t: "Microtransacciones v16 en contado", i: "repeat", g: "micro" },
@@ -605,7 +618,7 @@ const BODY = {
   },
 };
 BODY.asia_overnight = BODY.world_overnight; BODY.ibs_hl = BODY.ibs; BODY.ibs_hl_ewy = BODY.ibs; BODY.ibs_hl_intc = BODY.ibs; BODY.ibs_hl_smh = BODY.ibs; BODY.ibs_hl_soxl = BODY.ibs; BODY.ibs_xp_qqq = BODY.ibs; BODY.ibs_kr_qqq = BODY.ibs; BODY.ibs_lt_qqq = BODY.ibs; BODY.ibs_lt_ewy = BODY.ibs; BODY.ibs_lt_intc = BODY.ibs; BODY.ibs_lt_soxl = BODY.ibs; BODY.ibs_lt_baba = BODY.ibs; BODY.vix_lt_soxl = BODY.ibs; BODY.rev_lt_tsla = BODY.ibs; BODY.ibs_sp_soxl = BODY.ibs; BODY.ibs_kr_ewy = BODY.ibs; BODY.ibs_kr_intc = BODY.ibs; BODY.ibs_kr_soxl = BODY.ibs; BODY.vix_kr_soxl = BODY.ibs; BODY.rev_kr_tsla = BODY.ibs; BODY.ibs_xp_soxl = BODY.ibs; BODY.vix_xp_soxl = BODY.ibs; BODY.ibs_hl_baba = BODY.ibs; BODY.vix_hl_soxl = BODY.ibs; BODY.vix_hl_lite = BODY.ibs; BODY.rev_hl_tsla = BODY.ibs; BODY.ibs_hl_vol = BODY.ibs; BODY.ibs_hl_ewy_vol = BODY.ibs; BODY.ibs_hl_smh_vol = BODY.ibs; BODY.ibs_hl_intc_vol = BODY.ibs; BODY.ibs_hl_soxl_vol = BODY.ibs; BODY.ibs_hl_baba_vol = BODY.ibs; BODY.rev_hl_tsla_vol = BODY.ibs;
-BODY.market_maker_v2 = BODY.market_maker; BODY.market_maker_v16_lt = BODY.market_maker; BODY.market_maker_v4 = BODY.market_maker; BODY.market_maker_v12 = BODY.market_maker; BODY.market_maker_v13 = BODY.market_maker; BODY.market_maker_v13_hl = BODY.market_maker; BODY.market_maker_v16_hl = BODY.market_maker; BODY.market_maker_v16_xp = BODY.market_maker; BODY.market_maker_v16_xp_real = BODY.market_maker; BODY.market_maker_v16_kr = BODY.market_maker; BODY.market_maker_v16_spot = BODY.market_maker; BODY.lp_wide = BODY.lp; BODY.lp_hedged = BODY.lp;
+BODY.market_maker_v2 = BODY.market_maker; BODY.market_maker_v16_lt = BODY.market_maker; BODY.market_maker_v4 = BODY.market_maker; BODY.market_maker_v12 = BODY.market_maker; BODY.market_maker_v13 = BODY.market_maker; BODY.market_maker_v13_hl = BODY.market_maker; BODY.market_maker_v16_hl = BODY.market_maker; BODY.market_maker_v16_xp = BODY.market_maker; BODY.market_maker_v16_xp_real = BODY.market_maker; BODY.market_maker_v16_xp_espejo = BODY.market_maker; BODY.market_maker_v16_kr = BODY.market_maker; BODY.market_maker_v16_spot = BODY.market_maker; BODY.lp_wide = BODY.lp; BODY.lp_hedged = BODY.lp;
 const body = (k, s) => (BODY[k] || (k.startsWith("lp_") ? BODY.lp : x => criteria(x.criteria)))(s);
 
 /* ---------- gráficos (TradingView Lightweight Charts) ---------- */
@@ -909,9 +922,136 @@ function execPanel(e, venue) {
         ${rows ? table(["hora", "estrategia", "orden", "límite#", "papel#", "estado"], rows) : `<p class="note">Sin órdenes todavía.</p>`}</div>`;
 }
 
+/* ---------- la prueba con dinero real en OKX (petición del usuario 1-1-2027): cada bot con su cupo, su tope, su resultado
+   y su espejo en papel (misma regla y capital) para ver si papel = real ---------- */
+const REAL_PAIRS = [["cazar_mechas_xp_real", "cazar_mechas_xp_espejo", "Cazar mechas", "zap"],
+                    ["market_maker_v16_xp_real", "market_maker_v16_xp_espejo", "Microtransacciones v16", "repeat"]];
+const C_REAL = "#c98a12", C_PAPEL = "#3d8fe8";   // validados en oscuro (dataviz): ámbar el dinero real, azul discontinuo el papel
+const meter = (label, used, max, warnAt = .6, badAt = .9) => {
+  if (!isNum(max) || max <= 0) return "";
+  const f = Math.max(0, Math.min(1, (used || 0) / max)), tone = f >= badAt ? "bad" : f >= warnAt ? "warn" : "";
+  return `<div class="meter ${tone}" title="${esc(label)}: ${fmtUsd(used)} de ${fmtUsd(max)}"><div class="ml"><span>${esc(label)}</span><b>${fmtUsd(used)} de ${fmtUsd(max)}</b></div>
+    <div class="mbar" role="meter" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${used || 0}"><i style="width:${(f * 100).toFixed(1)}%"></i></div></div>`;
+};
+function realState(o) {
+  if (!o) return ["", "circle-pause", "sin arrancar (falta su clave o su modo en el .env)"];
+  if (o.parado) return ["bad", "octagon-x", "parado: " + o.parado];
+  if (o.cerrando) return ["warn", "triangle-alert", "llegó al tope de pérdida: ya no abre, solo cierra lo que tiene (" + o.cerrando + ")"];
+  if (!o.conectado) return ["warn", "triangle-alert", "sin conexión con OKX ahora mismo (reintenta solo)"];
+  if (o.mantenimiento) return ["info", "clock", "OKX en mantenimiento: órdenes quitadas hasta que acabe"];
+  return ["good", "radio", "operando"];
+}
+const coinOf = i => short(i).split("-")[0];   // DOGE-USD_UM_XPERP-310516 → DOGE
+const nFills = (k, s) => k.startsWith("cazar") ? s.compras : (s.trades || {}).n;   // compras (mechas) u operaciones cerradas (micro)
+function realCard(real, mirror, label, ic, st) {
+  const S = st.strategies || {}, r = S[real], m = S[mirror];
+  if (!r) return `<div class="panel"><h4>${icon(ic)}${esc(label)}</h4><p class="note">No está encendida: en el .env del VPS falta su modo o su clave.</p></div>`;
+  const o = r.okx || {}, [c, i, txt] = realState(o), eq = (o.usdc || {}).eq;
+  const res = isNum(r.equity) && isNum(r.start_capital) ? r.equity - r.start_capital : null;
+  const mres = m && isNum(m.equity) ? m.equity - m.start_capital : null;
+  const rr = isNum(res) ? res / r.start_capital : null, mr = isNum(mres) ? mres / m.start_capital : null;
+  const cupo = isNum(eq) && isNum(o.cupo) ? o.cupo * eq : null;
+  const cnt = o.contadores || {};
+  const pos = (r.open_positions || []).map(p => `<tr><td>${esc(coinOf(p.inst))}</td><td>${p.side === "short" ? "vendido" : "comprado"}</td><td class="n">${nf(Math.abs(p.qty), 2)}</td>
+    <td class="n">${fmtPx(p.entry)}</td><td class="n">${fmtPx(p.price)}</td><td class="n ${cls(p.pnl)}">${sUsd(p.pnl)}</td></tr>`).join("");
+  const fills = (r.fills || []).slice(0, 12).map(f => `<tr><td class="mono">${time(f.ts)}</td><td>${esc(coinOf(f.inst))}</td><td>${f.side === "buy" ? "compra" : "venta"}</td>
+    <td class="n">${fmtPx(f.px)}</td><td class="n">${nf(f.qty, 2)}</td><td class="n">${fmtUsd(f.notional)}</td><td class="n">${isNum(f.fee) ? nf(f.fee, 4) + " $" : "—"}</td>
+    <td>${esc(f.liquidity === "maker" ? "solo maker" : f.liquidity === "taker" ? "a mercado" : f.liquidity || "")}</td></tr>`).join("");
+  const cmp = m ? `<h5>Dinero real frente a su espejo en papel</h5>${table(["", "real#", "papel#", "diferencia#"], [
+      ["Resultado", `<b class="${cls(res)}">${sUsd(res)}</b>`, `<b class="${cls(mres)}">${sUsd(mres)}</b>`, isNum(res) && isNum(mres) ? `<span class="${cls(res - mres)}">${sUsd(res - mres)}</span>` : "—"],
+      ["Rentabilidad", `<span class="${cls(rr)}">${fmtPct(rr)}</span>`, `<span class="${cls(mr)}">${fmtPct(mr)}</span>`, isNum(rr) && isNum(mr) ? `<span class="${cls(rr - mr)}">${nf((rr - mr) * 100, 2)} pt</span>` : "—"],
+      [real.startsWith("cazar") ? "Compras llenadas" : "Operaciones cerradas", nf(nFills(real, r) ?? 0, 0), nf(nFills(mirror, m) ?? 0, 0), isNum(nFills(real, r)) && isNum(nFills(mirror, m)) ? nf(nFills(real, r) - nFills(mirror, m), 0) : "—"],
+      ["Comisiones pagadas", fmtUsd(r.fees_paid), fmtUsd(m.fees_paid), isNum(r.fees_paid) && isNum(m.fees_paid) ? sUsd(r.fees_paid - m.fees_paid) : "—"],
+      ["Caída máxima", fmtPct(-Math.abs(r.max_drawdown || 0)), fmtPct(-Math.abs(m.max_drawdown || 0)), ""],
+      ["Posiciones abiertas", nf((r.open_positions || []).length, 0), nf((m.open_positions || []).length, 0), ""],
+    ].map(x => `<tr><td>${x[0]}</td><td class="n">${x[1]}</td><td class="n">${x[2]}</td><td class="n">${x[3]}</td></tr>`).join("")).replace("<table>", '<table class="cmp">')}
+    <p class="note">El espejo hace lo mismo en papel con el mismo capital: si la diferencia crece, es lo que cuesta de verdad (órdenes que no llegan a llenarse, deslizamiento, comisiones o mínimos de OKX).</p>`
+    : `<p class="note">Su espejo en papel arranca con el próximo despliegue.</p>`;
+  return `<div class="panel"><h4>${icon(ic)}${esc(label)} <span class="pill ${o.modo === "real" ? "bad" : "info"}" style="margin-left:6px">${icon(o.modo === "real" ? "wallet" : "flask-conical")}${o.modo === "real" ? "dinero real" : "cuenta de prueba"}</span></h4>
+    <div style="margin:8px 0 10px"><span class="pill ${c}">${icon(i)}${esc(txt)}</span></div>
+    <div class="kpis">${kpi(fmtUsd(r.start_capital), "capital al empezar")}${kpi(fmtUsd(r.equity), "vale ahora")}
+      ${kpi(sUsd(res), "resultado", cls(res))}${kpi(fmtPct(rr), "rentabilidad", cls(rr))}${kpi(fmtUsd(r.fees_paid), "comisiones")}${kpi(nf(cnt.llenados || 0, 0), "llenados en OKX")}</div>
+    ${meter("Usa de su parte de la cuenta", o.usado_usd, cupo)}
+    ${meter("Pérdida hasta su tope", Math.max(0, o.perdida_usd || 0), o.tope_perdida_usd, .5, .8)}
+    <div class="legend"><span><i style="background:${C_REAL}"></i>dinero real</span><span><i class="dash" style="color:${C_PAPEL}"></i>espejo en papel</span></div>
+    <div class="r-chart" id="rc-${real}" data-real="${real}" data-mirror="${mirror}"></div>
+    ${cmp}
+    <h5>Posiciones abiertas en OKX</h5>${pos ? table(["moneda", "lado", "cantidad#", "entrada#", "ahora#", "resultado#"], pos) : "<p class='note'>Ninguna.</p>"}
+    <h5>Últimos llenados de OKX</h5>${fills ? table(["hora", "moneda", "lado", "precio#", "cantidad#", "valor#", "comisión#", "tipo"], fills) : "<p class='note'>Todavía ninguno.</p>"}
+    <details data-key="rk-${real}"${ui.open.has("rk-" + real) ? " open" : ""}><summary>Detalle técnico (órdenes puestas, contadores, último error)</summary>
+      <dl class="kv"><dt>Órdenes puestas ahora</dt><dd>${o.puestas ?? 0}</dd>
+        <dt>Conectado desde</dt><dd>${o.conectado_desde ? time(o.conectado_desde) : "—"}</dd>
+        <dt>Último error</dt><dd class="wrap">${o.ultimo_error ? time(o.ultimo_error[0]) + " · " + esc(o.ultimo_error[1]) : "ninguno"}</dd>
+        <dt>Monedas que OKX no deja</dt><dd>${esc((o.monedas_restringidas || []).join(", ") || "ninguna")}</dd></dl>
+      <p class="note mono" style="word-break:break-all">${esc(Object.entries(cnt).map(([k, v]) => k + " " + v).join(" · ") || "—")}</p></details></div>`;
+}
+function viewReal(st) {
+  const S = st.strategies || {}, bots = REAL_PAIRS.map(p => S[p[0]]).filter(Boolean);
+  const o = (bots.find(b => b.okx && b.okx.usdc) || {}).okx || {}, u = o.usdc || {};
+  const mode = bots.some(b => (b.okx || {}).modo === "real") ? "real" : bots.length ? "demo" : null;
+  const tot = bots.reduce((a, b) => a + (isNum(b.equity) ? b.equity - b.start_capital : 0), 0);
+  const stopped = bots.filter(b => (b.okx || {}).parado || (b.okx || {}).cerrando);
+  return `<h3 class="sec">Prueba con dinero real en OKX Europe</h3>
+    <p class="lead">Dos bots en la misma cuenta de OKX (X-Perps, margen aislado a 1×, sin apalancamiento): cada uno usa como mucho su parte del saldo,
+      deja de abrir si pierde su tope y todo lo que pasa se apunta (cada orden, respuesta, llenado y saldo) para analizarlo. A su lado, su espejo en papel.</p>
+    ${stopped.length ? `<div class="banner bad">${icon("octagon-x")}<span><b>${stopped.length === 1 ? "Un bot está" : "Los dos bots están"} parado o cerrando.</b> Mira su tarjeta abajo.</span></div>` : ""}
+    <div class="panel"><h4>${icon("wallet")}Cuenta de OKX</h4>
+      <div style="margin:8px 0 10px"><span class="pill ${mode === "real" ? "bad" : "info"}">${icon(mode === "real" ? "wallet" : "flask-conical")}${mode === "real" ? "dinero real" : mode ? "cuenta de prueba (dinero de juguete)" : "apagada"}</span></div>
+      <div class="kpis">${kpi(fmtUsd(u.eq), "USDC en la cuenta")}${kpi(fmtUsd(u.avail), "USDC libres")}${kpi(sUsd(tot), "resultado de los dos", cls(tot))}
+        ${kpi(bots.length ? bots.filter(b => (b.okx || {}).conectado).length + " de " + bots.length : "—", "bots conectados")}</div>
+      <p class="note">Parada de emergencia: <b>/parar</b> a tu bot de Telegram. Cada bot se para solo si OKX y él no cuadran dos veces seguidas.</p></div>
+    <div class="grid2" style="margin-top:14px">${REAL_PAIRS.map(p => realCard(p[0], p[1], p[2], p[3], st)).join("")}</div>`;
+}
+/* Curva de los dos en % desde el inicio, en el mismo eje (una sola escala) */
+function mountRealCharts(st) {
+  for (const host of document.querySelectorAll(".r-chart")) {
+    const S = st.strategies || {}, r = S[host.dataset.real], m = S[host.dataset.mirror], key = "rc-" + host.dataset.real;
+    const pct = s => s ? seriesData(s.equity_series).map(p => ({ time: p.time, value: (p.value / (s.start_capital || 100) - 1) * 100 })) : [];
+    const dr = pct(r), dm = pct(m);
+    let c = charts.get(key);
+    if ((dr.length < 2 && dm.length < 2) || !HAS_CHARTS) {
+      if (c) { c.chart.remove(); charts.delete(key); }
+      if (!host.querySelector(".empty")) host.innerHTML = `<div class="empty">La curva aparecerá con los primeros datos</div>`;
+      continue;
+    }
+    if (!c || c.el !== host) {
+      if (c) c.chart.remove();
+      host.innerHTML = "";
+      const chart = LightweightCharts.createChart(host, {
+        autoSize: true,
+        layout: { background: { type: "solid", color: "transparent" }, textColor: "#8b949e", fontFamily: "JetBrains Mono, monospace", fontSize: 10, attributionLogo: false },
+        grid: { vertLines: { visible: false }, horzLines: { color: "rgba(45,53,64,.55)" } },
+        rightPriceScale: { borderVisible: false, scaleMargins: { top: .15, bottom: .12 }, minimumWidth: 62 },
+        timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false, fixLeftEdge: true, fixRightEdge: true },
+        crosshair: { vertLine: { color: "#3b4654", labelVisible: false }, horzLine: { color: "#3b4654", labelBackgroundColor: "#2d3540" } },
+        handleScroll: false, handleScale: false,
+        localization: { locale: "es-ES", priceFormatter: v => nf(v, 2) + " %" },
+      });
+      const opt = { lineWidth: 2, priceLineVisible: false, lastValueVisible: true, crosshairMarkerRadius: 4 };
+      const sm = chart.addSeries(LightweightCharts.LineSeries, { ...opt, color: C_PAPEL, lineStyle: LightweightCharts.LineStyle.Dashed });
+      const sr = chart.addSeries(LightweightCharts.LineSeries, { ...opt, color: C_REAL });
+      sr.createPriceLine({ price: 0, color: "#5c6670", lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dotted, axisLabelVisible: false, title: "" });
+      const tip = document.createElement("div"); tip.className = "tip"; host.appendChild(tip);
+      chart.subscribeCrosshairMove(p => {
+        const a = p.point && p.time && p.seriesData.get(sr), b = p.point && p.time && p.seriesData.get(sm);
+        if (!a && !b) { tip.style.display = "none"; return; }
+        const when = new Date(p.time * 1000).toLocaleString("es-ES", { timeZone: "UTC", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+        const f = v => v ? `<span class="${cls(v.value)}">${v.value > 0 ? "+" : ""}${nf(v.value, 2)} %</span>` : "—";
+        tip.innerHTML = `${when} · real ${f(a)} · papel ${f(b)}`;
+        tip.style.display = "block";
+        tip.style.left = Math.min(Math.max(p.point.x - tip.offsetWidth / 2, 4), host.clientWidth - tip.offsetWidth - 60) + "px";
+        tip.style.top = "0px";
+      });
+      c = { chart, series: sr, mirror: sm, el: host }; charts.set(key, c);
+    }
+    c.series.setData(dr); c.mirror.setData(dm);
+    c.chart.timeScale().fitContent();
+  }
+}
+
 function viewDinero(st) {
   const e = st.execution, d = st.director;
-  let out = `<h2 class="view">Dinero real</h2><p class="lead">El módulo que enviaría órdenes al exchange. Solo tú puedes activar el modo real
+  let out = `<h2 class="view">Dinero real</h2>` + viewReal(st) + `<h3 class="sec">Otros módulos de ejecución</h3><p class="lead">El módulo que enviaría órdenes al exchange. Solo tú puedes activar el modo real
     (EDGE_EXEC_MODE=real con una clave sin permiso de retiro), y aun así solo opera las estrategias que el director haya aprobado.</p>`;
   if (e && e.mode !== "papel") out += `<h3 class="sec">Hyperliquid</h3>` + execPanel(e, "Hyperliquid");
   const eo = st.execution_okx;
@@ -1184,7 +1324,8 @@ function renderChrome(st) {
   if (!st) return;
   const f = st.feed || {}, age = Date.now() / 1000 - st.generated_ts;
   const live = f.connected && f.last_message_age != null && f.last_message_age < 30 && age < 60;
-  const mode = (st.execution || {}).mode;
+  const okxReal = Object.values(st.strategies || {}).some(s => s && s.okx && s.okx.modo === "real");
+  const mode = okxReal ? "real" : (st.execution || {}).mode;
   document.getElementById("status").innerHTML =
     `<span class="pill ${live ? "good" : "bad"}">${live ? '<span class="live-dot"></span>en vivo' : icon("triangle-alert") + "sin conexión"}</span>
      <span class="pill opt">${icon("clock")}hace ${ago(age)}</span>
@@ -1201,6 +1342,7 @@ function render() {
     const html = { resumen: viewResumen, cerebro: viewCerebro, investigacion: viewInvestigacion, dinero: viewDinero,
                    sistema: x => viewMercados(x) + viewRegistro(x) }[cur](st);
     if (view._html !== html) { view.innerHTML = html; view._html = html; }
+    if (cur === "dinero") mountRealCharts(st);
   }
   pruneCharts();
 }
