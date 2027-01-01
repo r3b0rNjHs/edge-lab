@@ -32,7 +32,10 @@ no tenga techo.** Lo que buscamos son formas de operar en las que la pérdida te
    opera. La pérdida máxima es la base de riesgo, no lo ganado. Se mide en la micro (simulador) y en cazar mechas: cuánto cuesta en
    crecimiento frente a cuánto baja la caída.
 3. **Opciones.** La cuenta real de OKX Europe enseña opciones en USDC (captura del usuario, 01-01-2027): BTC y ETH hasta junio, SOL y HYPE
-   semanales; un contrato de BTC es 0,01 BTC. Falta confirmar con `research/okx_opciones.py` que la cuenta puede operarlas. Vender put
+   semanales; un contrato de BTC es 0,01 BTC. **Comprobado el 1-1 con `research/okx_opciones.py` (lo lanzó el usuario):** la cuenta ve
+   664 opciones de BTC, 510 de ETH, 130 de SOL y 144 de HYPE, pero **no las tiene activadas (opAuth 0)**: si se decide operarlas, el
+   usuario las activa en la app. **Grabándose** los libros y las operaciones de opciones (`research/grabar_opciones.py`, trabajo
+   `opciones-libro-1` de la cola, del 1-1 al 15-01). Vender put
    spreads no pasa con costes (§220). Lo que sí se quedaría la prima es **ser quien pone los precios** (la micro en opciones), y para eso
    hay que grabar antes los libros reales de OKX. Dos usos:
    (a) un «bote» pequeño, pagado con lo que gane la micro, que compre opciones baratas antes de sucesos (listados, desbloqueos);
@@ -42,11 +45,33 @@ no tenga techo.** Lo que buscamos son formas de operar en las que la pérdida te
    comisión 0 hace mucho volumen con poco riesgo de precio. Riesgos: el contrato del exchange y el valor de la moneda. Hay que ver qué
    programas hay en 2027 y si se pueden usar legalmente desde España.
 5. **Que la micro admita más dinero (capacidad).** Es lo que más mueve el plan: si la micro rinde igual con 3.000 $ que con 100 $, no hace
-   falta apalancar nada. `capital-v16-2` (cola del VPS) y la micro en Kraken, Lighter y contado lo miden.
+   falta apalancar nada. **Avance del 1-1 (diciembre, `capital-dic-1`):** más capital en las mismas 3 monedas no escala (30× capital →
+   3,6× lo ganado en cerradas), como ya decía §188. Idea del usuario, en la cola (`mm-capital-monedas`, `capital-monedas-1`): **más
+   monedas a la vez, proporcionales al capital, y el lote de cada moneda según su volumen.** Falta octubre-noviembre (`capital-on-1`).
+   En vivo: la micro con 6 monedas (xp6, papel desde el 31-12), la micro en Lighter (v16_lt) y comisión cero (`comision-*-1`; diciembre:
+   sin comisión gana, con la latencia de Lighter empata).
 6. **Cartera de motores que no se mueven juntos.** Micro, acciones, cazar mechas y sucesos: si los días malos de cada uno no coinciden, la
    cuenta entera aguanta más. Medir la correlación en los días en común y qué caída tendría la cuenta con cada reparto.
 7. **La cuenta del objetivo.** Para cada forma de operar: probabilidad de llegar a ×2, ×5 y ×10 antes de perder la mitad, en 60 días y en un
    año. Así se compara todo con la misma vara y se ve qué forma da la mejor relación entre llegar y no perder.
+
+8. **Más ventaja por día con ideas nuevas de dirección (1-1-2027).** Tras un sacudón, las subidas se deshacen y las bajadas siguen (§158,
+   4 de 4 tramos): ya es la v23 en papel (seguro de los largos, revisión 29-01; si aguanta, proponer pasarlo al real). Idea del usuario,
+   sin probar: **`hermanas-sector`**, separar el movimiento de la moneda del de su grupo (IA, memes…) y ver si la parte propia revierte
+   (regla en ideas.json).
+
+## Estado de cada línea (1-1-2027, 19:30 UTC)
+
+| Línea | Estado |
+|---|---|
+| 1. Techo de pérdida | Probada (§219): quita la ruina, no da velocidad. Falta repetir con la lista de monedas de cada momento (§216) |
+| 2. Barrido de beneficios | Sin empezar |
+| 3. Opciones | Put spreads no pasan (§220). Grabando libros reales hasta el 15-01. La cuenta no las tiene activadas |
+| 4. Puntos de exchanges nuevos | Sin empezar (Lighter ya está en papel y grabándose) |
+| 5. Capacidad de la micro | En marcha en la cola: capital (dic hecho, on corriendo), comisión cero y más monedas |
+| 6. Cartera de motores | Sin empezar (§202 ya midió micro frente a acciones: correlación −0,13) |
+| 7. La cuenta del objetivo | Sin empezar |
+| 8. Ventaja por día (dirección) | v23 en papel; `hermanas-sector` por probar |
 
 ## La revelación de §218-§219
 
