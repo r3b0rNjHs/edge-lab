@@ -277,3 +277,15 @@ afiliados). No aparece (todavía) en las advertencias de la CNMV que salieron en
 **Cuatro preguntas:** (1) ¿Otra estrategia? No: el problema no es la estrategia, es la contraparte (sin regulador, el bróker puede ser quien
 gana cuando pierdes, y nada garantiza poder retirar). (2) ¿Dato o señal? No. (3) ¿Poco en euros? El riesgo es perder el depósito entero.
 (4) ¿Cambia con el tiempo? Solo si obtiene una licencia de la UE (MiCA o MiFID II) y publica resultados auditados.
+
+## ¿Operar en OKX global desde España? (1-1-2027, pregunta del usuario): no por una vía legal
+
+Los perpetuos de OKX global no se ofrecen a minoristas del EEE: bajo MiFID II un perpetuo se trata como CFD (ESMA lo recordó en marzo de 2026),
+por eso OKX Europe creó las X-Perps (futuros a 5 años). La única forma sería aparentar otra residencia (VPN, otra entidad): va contra las
+condiciones de OKX (cuenta congelada) y contra la regla del proyecto de no sortear bloqueos geográficos. Descartado.
+Las monedas de las que vive la v14 (AXIS, CRML, CYPH, CNPY): no están en Hyperliquid ni en Lighter. En X-Perps están AXIS, CNPY y MINA, pero
+casi sin volumen (AXIS: spread de 198 pb y 0,05 M$/día, frente a 12,6 pb y 2,4 M$/día en OKX global; CNPY: 0,47 frente a 33 M$/día). El
+spread ancho sin nadie que lo cruce no da llenados: la ventaja de la v14 está en el volumen de OKX global, no en el spread.
+**Cuatro preguntas:** (1) ¿Otra estrategia? Las micro en X-Perps siguen en papel (v16_xp) y el escáner elegirá esas monedas si llega volumen.
+(2) ¿Dato o señal? Sí: los precios de OKX global ya se usan de referencia. (3) ¿Poco en euros? No aplica. (4) ¿Cambia con el tiempo? Sí: el
+volumen de X-Perps crece (OKX dice ×22 en 2026); revisar el volumen de AXIS y CNPY en X-Perps cada mes.

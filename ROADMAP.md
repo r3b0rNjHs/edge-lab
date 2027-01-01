@@ -112,6 +112,7 @@ deriva nocturna y hora mágica, §96).
 - **¿Sigue funding extremo hasta el 17-02? (vigilante a177, 31-12):** ya no puede aprobar esa revisión: su peor caída llegó al −25,26 % y el límite es −25 %. Lo que más pesa es BTW, comprada a 0,422 y a 0,261 a las 15:54 UTC (−38 % sin contar el funding). Decide el usuario si sigue solo para reunir datos, como dijo el 24-12, o se cierra antes. La regla no cambia.
 
 ### 1. Ahora, Claude (por este orden)
+- **Volumen de las monedas de la v14 en X-Perps, cada mes** (1-1-2027): AXIS, CNPY y MINA existen en X-Perps pero casi sin volumen (AXIS 0,05 M$/día). Si pasan de 0,5 M$/día, el escáner de la v16_xp las elegirá solo; mirar si pasa (`docs/palancas.md`).
 - **Lighter, comisión 0 (§213, 31-12):** (a) grabadora de libro de Lighter 7 días en la cola del VPS (spread y profundidad por minuto en
   los mercados de IBS, cazar mechas y micro); (b) con ese coste, repetir `volatilidad-contra-lighter`, `mm-lighter-cero` e `ibs-lighter`;
   (c) si algo pasa, papel en Lighter.
