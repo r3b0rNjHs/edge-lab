@@ -117,7 +117,7 @@ deriva nocturna y hora mágica, §96).
   los bots no los usan (solo crece su cupo). Hace falta un comando «aportar <estrategia> <$>» que sume al capital y al punto de partida
   del tope, y que quede apuntado en el diario. Se hace cuando el usuario quiera meter más.
 - ~~**¿La cuenta real de OKX tiene las mismas monedas restringidas que la de prueba?**~~ **No** (1-1-2027, 00:24): la real deja las 14 probadas; solo restringe la de prueba (`docs/mechas_real.md`).
-- **Plan maestro (31-12, `docs/plan_maestro.md`, §202):** fases 0-3 con puertas en números para pasar a real, aportar y apalancar. Decide el usuario si lo adopta y cuánto aportaría al mes (el Monte Carlo usa 0, 200 y 500 €).
+- **Plan maestro (31-12, `docs/plan_maestro.md`, §202):** fases 0-3 con puertas en números para pasar a real, aportar y apalancar. Decide el usuario si lo adopta y cuánto aportaría al mes (el Monte Carlo usa 0, 200 y 500 €). *Recalculado el 01-01-2027 con el dinero real (§7 del plan, `research/plan_real.py`), y cuánto haría falta para las acciones en real (≥ 200 $, cómodo 500 $, 5 de las 7 están en X-Perps). El usuario quiere ir viendo el cálculo con lo que hay en real.*
 - **Apalancar las 7 de acciones (§201):** 1,5× con filtro de nervios pasa la regla con todos los costes (+16 %/año, caída −21 %); 2× solo con costes bajos. Decide el usuario al pasar a real; propuesta: empezar a 1× y subir a 1,5× si el papel confirma los costes. Cuentas de sueldo: el cuello de botella es el capital (con 200 €/mes, 15 años a 1,5×).
 
 - ~~**¿Filtro de seguro por resultados en Intel y Tesla? (§189, 30-12):** no entrar si la empresa presenta resultados antes de la venta prevista.

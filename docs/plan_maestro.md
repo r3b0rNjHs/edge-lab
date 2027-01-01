@@ -97,3 +97,45 @@ Nunca más de 2× en acciones ni más de 1× en micro. Nunca apalancar algo que 
 - Los números salen de 15 años de acciones y de **solo 198 días simulados de micro**. El escenario prudente existe por eso.
 - Las 7 de acciones se eligieron mirando el pasado (§199); el papel en vivo lleva 1-3 operaciones cada una.
 - Un año malo del mercado puede tocar a la vez a las 7 (son casi todas tecnológicas): por eso el freno del −20 %.
+
+## 7. Recalculado con el dinero real (1-1-2027, petición del usuario)
+
+`research/plan_real.py` (la misma simulación, empezando con el dinero real de cada motor; mediana, y entre paréntesis p10-p90, en $).
+La micro nunca pasa de su capacidad (3.000 $ optimista, 1.000 $ prudente): lo que gana por encima va a acciones si las hay, o se queda
+parado. Cazar mechas no entra (en pausa en real y sin serie diaria de su cuenta). Los aportes van a acciones.
+
+| Caso | Escenario | 1 mes | 3 meses | 6 meses | 1 año | 3 años | 10 años | P(caída ≥ 30 %) |
+|---|---|---|---|---|---|---|---|---|
+| **Hoy: 105 $ en la micro, sin aportar** | optimista | 112 | 131 | 165 | 263 (207-347) | 1.712 | 21.266 | 0 % |
+| | prudente | 108 | 117 | 132 | 167 (147-192) | 431 | 3.488 | 0 % |
+| | pesimista | 105 | 105 | 105 | 105 | 105 | 105 | 0 % |
+| **Fase 1: micro 105 $ + acciones 300 $ a 1×** | prudente | 409 | 421 | 440 | 487 (447-540) | 800 | 4.529 | 0 % |
+| | pesimista | 405 | 407 | 410 | 418 | 453 | 612 | 0,5 % |
+| **Fase 1 + 200 $/mes** (24.605 $ aportados en 10 años) | prudente | 409 | 1.023 | 1.652 | 2.948 | 8.678 | 38.520 (31.018-49.822) | 0,3 % |
+| | pesimista | 405 | 1.008 | 1.619 | 2.866 | 8.188 | 32.536 | 3,4 % |
+| **Fase 1 + 500 $/mes** (60.905 $ aportados) | optimista | 414 | 1.945 | 3.524 | 6.815 | 22.631 | 125.147 | 0 % |
+| | prudente | 409 | 1.926 | 3.470 | 6.637 | 20.483 | 89.493 (71.566-116.406) | 0,7 % |
+| | pesimista | 405 | 1.910 | 3.433 | 6.537 | 19.780 | 80.410 | 3,5 % |
+| Fase 1 + 500 $/mes, acciones a 1,5× | prudente | 409 | 1.929 | 3.487 | 6.716 | 21.328 | 104.821 | **12 %** |
+| | pesimista | 405 | 1.912 | 3.445 | 6.596 | 20.425 | 91.343 | **24 %** |
+
+Lo que dice:
+- **A corto plazo (1-6 meses) lo que sube la cuenta son los aportes, no los motores.** Con 105 $ en la micro, la mediana prudente es
+  +8 $ en un mes y +27 $ en seis. La micro rinde mucho en % pero sobre poco dinero.
+- **La micro sola, sin aportar, puede multiplicar mucho en %** (prudente: ×1,6 en un año, ×4 en tres), y se frena al llegar a su capacidad.
+- **El 1,5× en acciones añade poco en la mediana y multiplica las caídas fuertes** (del 0,7 % al 12 % en el prudente). Se queda como
+  dice el plan: 1× hasta que el papel confirme los costes.
+- Con la ventaja de las acciones a un cuarto (pesimista), aportar 500 $/mes sigue dejando más de lo aportado en la mediana (80.410 $
+  frente a 60.905 $), pero 1 de cada 30 caminos pasa por una caída ≥ 30 %.
+
+### Cuánto dinero haría falta para las acciones en real (1-1-2027)
+
+- **Dónde:** de las 7, en las X-Perps de OKX Europe hay 5: QQQ, SOXL, TSLA, INTC y EWY. SMH y BABA no. Volumen en 24 h (1-1, festivo
+  en EE. UU.): SOXL 0,79 M$, QQQ 0,2, TSLA 0,19, INTC 0,03, EWY 0. Las 7 están en Hyperliquid, pero el dinero real va por OKX Europe.
+- **Orden mínima:** 0,34 $ (SOXL) a 6,62 $ (QQQ): entrar se puede con muy poco. El problema es el **redondeo a contratos**:
+  con 1/5 del capital por acción, lo que más se queda sin invertir es 17 % con 100 $, 3 % con 200 $, 8 % con 300 $ y 1,5 % con 500 $
+  (a 1×). **Con 200 $ ya opera casi como en la simulación; 500 $ es lo cómodo.**
+- **En la misma cuenta que la micro** pasaría lo mismo que con cazar mechas: el margen de las acciones abiertas quita saldo a la
+  micro. Mejor una subcuenta o saldo aparte (pendiente del reparto del saldo).
+- **Lo que daría:** +11 %/año (1×) o +16 % (1,5×) si la ventaja es la del pasado, la mitad si es la mitad. Con 300 $, unos 17-48 $
+  al año. Para 1.500 €/mes habría que tener entre 110.000 y 165.000 € en acciones (la ventaja entera).
