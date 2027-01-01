@@ -3520,6 +3520,18 @@
    "resultado": "",
    "donde": "research/mm_replay (por hacer)",
    "siguiente": "Junto con escaner-llenables."
+  },
+  {
+   "id": "mm-v23-xp",
+   "estado": "papel",
+   "fecha": "2027-01-01",
+   "origen": "usuario («Poner v23 en XPerps»), al ver que la micro de OKX global apenas operaba",
+   "idea": "La v23 (la v16 con seguro: si está comprada y la moneda cae un 5 % en un minuto, cierra a los 5 minutos) en las X-Perps de OKX Europe, donde opera el dinero real. En OKX global, la v13-v23 llevaban desde las 10:29 del 01-01 sin monedas que cumplan la regla, así que la v23 apenas juntaba datos para su revisión.",
+   "regla": "La misma de mm-cortar-largos-sacudon, aplicada en X-Perps frente a market_maker_v16_xp en los mismos días: en la revisión del 29-01, si no pierde frente a la v16_xp (t por días, peor día, caída, capital) y el seguro saltó al menos una vez, se propone como seguro del real. Con menos de ~30 días o sin ningún salto del seguro, se dice y no se concluye.",
+   "familia": "microtransacciones",
+   "resultado": "En papel como market_maker_v23_xp desde el 01-01-2027 (22:00 UTC, con el siguiente despliegue).",
+   "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV23XPerp)",
+   "siguiente": "Revisión el 29-01-2027 junto con la v23."
   }
  ]
 }

@@ -1414,6 +1414,18 @@ class MarketMakerV16XPerp6(MarketMakerV16XPerp):
     DEFAULT_CFG = replace(MarketMakerV16XPerp.DEFAULT_CFG, max_instruments=6)
 
 
+class MarketMakerV23XPerp(MarketMakerV23):
+    """La v23 (la v16 con seguro contra desplomes) en las X-Perps de OKX Europe (1-1-2027, idea mm-v23-xp, petición del usuario).
+    En OKX global la v13-v23 llevaban desde las 10:29 sin ninguna moneda que cumpliera la regla (≥ 12 pb y ≥ 5 M$/día), así que la
+    v23 casi no juntaba datos para su revisión del 29-01. Aquí opera donde opera el dinero real: mismo escáner de X-Perps
+    (≥ 0,5 M$/día), mismas comisiones y la misma regla que la v16_xp; lo único distinto es el seguro de la v23."""
+
+    name = "market_maker_v23_xp"
+    TITLE = "🔁 Microtransacciones v23 en X-Perps"
+    SUBTITLE = "La v16_xp con el seguro de la v23: si está comprada y la moneda cae un 5 % en un minuto, cierra a los 5 minutos"
+    DEFAULT_CFG = MarketMakerV16XPerp.DEFAULT_CFG
+
+
 SPOT_CFG = XPERP_CFG
 SPOT_QUOTES = ("USDT", "USDC")
 

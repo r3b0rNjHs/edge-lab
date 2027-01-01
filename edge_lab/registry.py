@@ -76,6 +76,7 @@ CREATED: dict[str, tuple[str, str]] = {
     "market_maker_v16_kr": ("2026-12-30 15:00", "la v16 en los perpetuos de Kraken, 0,02/0,05 %, escáner ≥ 0,5 M$/día (decisión del usuario; sustituye a la v10 de Kraken)"),
     "market_maker_v16_spot": ("2026-12-30 15:00", "la v16 en el contado de OKX Europe, solo compra para abrir, 0,08/0,10 % (decisión del usuario; sustituye a la v10 de contado)"),
     "market_maker_v16_xp_real": ("2026-12-30 14:00", "la v16_xp con órdenes de verdad en OKX Europe (edge_lab/mm_real.py): modo de prueba (demo) desde el 30-12 12:15; del mismo tamaño que la de papel (100 $) desde el despliegue siguiente (decisión del usuario)"),
+    "market_maker_v23_xp": ("2027-01-01 22:00", "la v23 (v16 con seguro contra desplomes) en las X-Perps, donde opera el real; idea mm-v23-xp, petición del usuario: en OKX global la v23 casi no opera (sin monedas que cumplan la regla)"),
     "market_maker_v16_xp6": ("2027-01-01 16:00", "la v16_xp con hasta 6 monedas a la vez (lote = capital entre las activas, tope 1/3); idea mm-xp-6-monedas, petición del usuario"),
     "market_maker_v16_xp": ("2026-12-29 23:30", "la v16 en las X-Perps de OKX Europe, 0,02/0,05 %, escáner ≥ 0,5 M$/día (idea mm-v16-xperps, decisión del usuario)"),
     "market_maker_v16_hl": ("2026-12-28 16:00", "la v16 en los perpetuos de Hyperliquid, 0,015/0,045 % (idea mm-v16-hl, decisión del usuario)"),

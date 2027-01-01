@@ -41,6 +41,7 @@ LABELS = {
     "market_maker_v16_hl": "🔁 Microtransacciones v16 en Hyperliquid",
     "market_maker_v16_xp": "🔁 Microtransacciones v16 en X-Perps",
     "market_maker_v16_xp6": "🔁 Microtransacciones v16 en X-Perps con 6 monedas",
+    "market_maker_v23_xp": "🔁 Microtransacciones v23 en X-Perps",
     "market_maker_v16_xp_real": "🔁 Microtransacciones v16 en X-Perps (prueba)",
     "market_maker_v16_kr": "🔁 Microtransacciones v16 en Kraken",
     "market_maker_v16_lt": "🔁 Microtransacciones v16 en Lighter",

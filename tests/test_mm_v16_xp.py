@@ -26,3 +26,11 @@ def test_v16_xp6_takes_up_to_six_coins_from_the_same_scan():
     assert MarketMakerV16XPerp6.name == "market_maker_v16_xp6" and c.max_instruments == 6
     assert (c.stop_bp, c.max_hold_secs, c.lot_cap_frac, c.min_volume_usd, c.size_by_active) == \
            (xp.stop_bp, xp.max_hold_secs, xp.lot_cap_frac, xp.min_volume_usd, xp.size_by_active)
+
+
+def test_v23_xp_is_v23_insurance_with_v16_xp_rule():
+    from edge_lab.strategies.market_maker_v2 import MarketMakerV16XPerp, MarketMakerV23, MarketMakerV23XPerp
+    assert MarketMakerV23XPerp.name == "market_maker_v23_xp"
+    assert MarketMakerV23XPerp.DEFAULT_CFG == MarketMakerV16XPerp.DEFAULT_CFG  # mismo escáner y regla que la v16_xp
+    assert (MarketMakerV23XPerp.SHOCK_PCT, MarketMakerV23XPerp.SHOCK_WAIT) == (MarketMakerV23.SHOCK_PCT, MarketMakerV23.SHOCK_WAIT)
+    assert MarketMakerV23XPerp._manage_inventory is MarketMakerV23._manage_inventory  # el seguro, sin tocar
