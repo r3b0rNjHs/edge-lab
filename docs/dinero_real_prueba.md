@@ -11,7 +11,7 @@ sigue sin aprobarlas.
 |---|---|---|
 | Capital | todo el saldo (~105 $) | todo el saldo (~105 $) |
 | Parte de la cuenta que puede usar | 100 % (cupo 100) | 100 % (cupo 100) |
-| Tope de pérdida: deja de abrir y solo cierra | 26 $ (−25 %), pendiente de confirmar | 17 $ (−16 %), pendiente de confirmar |
+| Tope de pérdida: deja de abrir y solo cierra | 26 $ (−25 %; usuario, 1-1-2027) | 17 $ (−16 %; usuario, 1-1-2027) |
 | Primera revisión | a los 30 llenados | a los 30 llenados |
 | Revisión final | 31-03-2027 | 31-03-2027 |
 
@@ -29,6 +29,8 @@ sigue sin aprobarlas.
     mechas sube en los días de caída, se le da prioridad (la micro deja libre lo de un par de compras de cazar mechas).
   - Los espejos en papel tienen cada uno su propio saldo: no reproducen esa competencia. Lo que se separe por eso no es coste de operar.
   - El resultado de cada bot es el suyo; el de la cuenta es la suma de los dos sobre el saldo (~105 $).
+  - Topes: el mismo % que en el reparto 50/50 (decisión del usuario, 1-1-2027). Entre los dos pueden perder hasta 43 $ (~41 % de la
+    cuenta) antes de pararse.
 - Margen aislado a 1×, sin apalancamiento. Lo más que se puede perder es lo que hay metido en cada posición, y el tope corta antes.
 - Cuando un bot llega a su tope, cierra lo que tenga y se para. **No vuelve a abrir solo**, aunque se reinicie; lo rearma el usuario
   (ver abajo).

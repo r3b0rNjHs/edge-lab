@@ -98,7 +98,7 @@ deriva nocturna y hora mágica, §96).
 
 ### 0. Decide el usuario
 - ~~**Cazar mechas real: LINK y AVAX no caben con 50 $**~~ Decidido (usuario, 1-1-2027): **saldo compartido**, los dos bots con todo
-  el saldo y cupo 100 %; operan si hay saldo libre en OKX. Falta que el usuario confirme los topes (propuestos 26 $ y 17 $).
+  el saldo y cupo 100 %; operan si hay saldo libre en OKX. Topes: 26 $ cazar mechas y 17 $ la micro (usuario, 1-1-2027).
 - **Vigilar si cazar mechas se queda sin saldo en las caídas** (saldo compartido, 1-1-2027): mirar su contador «sin_saldo» en los días
   de caída de las primeras semanas. Si sube, darle prioridad (la micro deja libre lo de un par de compras de cazar mechas).
 - **Encender la prueba con dinero real** (cazar mechas + micro v16 en X-Perps, 50 + 50 USDC, cupo del 50 % de la cuenta cada una,
