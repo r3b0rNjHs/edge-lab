@@ -3434,6 +3434,54 @@
    "resultado": "",
    "donde": "research/mm_golpes/rebote.py (por hacer: variables de sector)",
    "siguiente": "Escribir la lista de sectores por moneda antes de mirar y añadir mov_sector y propio a rebote.py; probar con los sacudones de §158 cuando vuelvan a estar los tramos (jj, sep y on se borraron del contenedor)."
+  },
+  {
+   "id": "mechas-a-mercado",
+   "fecha": "2027-01-01",
+   "familia": "cazar-mechas",
+   "origen": "investigador",
+   "idea": "Cazar mechas sin órdenes puestas: esperar a que la caída del 3 % en un minuto haya ocurrido y comprar entonces a mercado, al cierre de ese minuto. Así no aparta ~72-104 $ de saldo en OKX para compras que casi nunca se llenan (decisión abierta: cómo repartir el saldo entre cazar mechas y la micro en real).",
+   "regla": "Fijada el 01-01-2027 (tarde) antes de medir. Monedas: las 60 con más volumen del mes anterior en Binance con ≥ 12 meses completos cotizando (retiradas incluidas, sin acciones ni metales), 2023-01 → 2026-11; y aparte las 11 de X-Perps que usa el bot (BTC ETH SOL XRP DOGE SUI LINK AVAX DOT NEAR ARB). Señal de siempre: el mínimo de un minuto baja más de un 3 % del cierre anterior; salida al cierre de 60 min después. Compra al cierre del minuto de la mecha, con 0,14 % de coste (taker 0,05 % + 0,02 % de deslizamiento en cada lado), frente a la orden puesta a −3 % (0,09 %), en las MISMAS señales. PASA si, en las 60 maduras: (1) el neto medio por compra es ≥ 70 % del de la orden puesta; (2) es positivo en las dos mitades; (3) t por días ≥ 2; (4) sigue positivo con costes ×2; y en las 11 del bot cumple (1) y (2). Límite conocido: con velas de 1 min la compra llega hasta 60 s tarde; un bot que vigila el precio compraría antes, para bien o para mal.",
+   "estado": "probando",
+   "resultado": "01-01-2027 (RESULTS §221): PASA su regla, con una objeción seria. 60 maduras: +0,41 % por compra (5.777 compras, 813 días, t 2,39), el 77 % de la orden puesta; mitades +0,68 y +0,14 %; con costes ×2, +0,27 %. 11 del bot: +0,98 % (726 compras, t 3,47), el 83 %; mitades +1,18 y +0,79 %. Objeción (informativo): en la cuenta al 10 % por compra, las 11 del bot bajan de +25 a +20 % al año con la misma caída, pero con las maduras la cuenta pasa de +44 % al año a cero y la caída de −25 a −40 %. Solo sirve para las 11 del bot.",
+   "donde": "research/mechas_mercado.py",
+   "siguiente": "Decide el usuario: versión nueva en papel cazar_mechas_xp_cierre (las 11 del bot, compra a mercado al cerrar el minuto). Claude la programa si dice que sí."
+  },
+  {
+   "id": "mechas-descuento-indice",
+   "fecha": "2027-01-01",
+   "familia": "cazar-mechas",
+   "origen": "investigador",
+   "idea": "Territorio nuevo: distinguir el vendedor obligado de la mala noticia mirando el índice. Si en la mecha el perpetuo cae más que su índice (el contado de varios exchanges), son liquidaciones y debería volver; si el contado cae igual, la caída es de verdad. Se usa al decidir la compra a mercado de mechas-a-mercado.",
+   "regla": "Fijada el 01-01-2027 (tarde) antes de medir. Monedas: las 60 con más volumen del mes anterior en Binance con ≥ 12 meses completos cotizando (retiradas incluidas, sin acciones ni metales), 2023-01 → 2026-11; y aparte las 11 de X-Perps que usa el bot (BTC ETH SOL XRP DOGE SUI LINK AVAX DOT NEAR ARB). Señal de siempre: el mínimo de un minuto baja más de un 3 % del cierre anterior; salida al cierre de 60 min después. D = prima del perpetuo sobre el índice al cierre del minuto de la mecha (premiumIndexKlines de 1 min de Binance) menos la mediana de los 30 minutos anteriores. Compra al cierre de ese minuto, coste 0,14 %. Corte: la mediana de D en 2023-2024 (diseño); prueba en 2025-01 → 2026-11. PASA si: (1) el grupo con más descuento gana más que el otro en diseño y en prueba; (2) la diferencia en la prueba tiene t ≥ 2 con el error agrupado por días; (3) ese grupo es positivo en los dos periodos también con costes ×2; (4) control: en una regresión del resultado con D y con la caída del propio minuto (cierre frente a cierre anterior), D conserva el signo (más descuento, más rebote) con t ≥ 2 por días en todo el periodo. Sin (4) sería «cuanto más honda, más vuelve», que ya se sabe (§209b).",
+   "estado": "descartada",
+   "resultado": "01-01-2027 (RESULTS §222): NO PASA. Las mechas en que el perpetuo cae más que su índice rebotan más en los dos periodos (+1,02 frente a +0,36 % en 2023-24; +0,56 frente a −0,28 % en 2025-26), pero la diferencia no se distingue del azar (t 1,75 y 1,52; pedía 2) y el control falla: al descontar lo hondo que cierra el minuto, el descuento no añade nada (t +0,81, con el signo contrario). Cuatro preguntas: (1) otra estrategia: el descuento podría servir a las micro para no vender en el fondo, sin probar; (2) dato: sí, está gratis desde 2020 y OKX da el índice en vivo; (3) poco o nada: la diferencia es grande (+0,7-0,8 %), lo que falta es certeza; (4) con el tiempo: repetir en diciembre de 2027 con 2.000 compras más.",
+   "donde": "research/mechas_mercado.py",
+   "siguiente": ""
+  },
+  {
+   "id": "mechas-disparador",
+   "fecha": "2027-01-01",
+   "familia": "cazar-mechas",
+   "origen": "investigador",
+   "idea": "Cazar mechas con órdenes con disparador de OKX (opción c del reparto de saldo): la documentación oficial dice «Trigger orders do not freeze assets when placed». La orden espera en OKX sin apartar saldo y, al bajar un 3 %, lanza una compra a mercado. ¿Cuánto peor se compra que con la orden límite puesta?",
+   "regla": "Fijada el 01-01-2027 (tarde) antes de medir y antes de ver mechas-a-mercado. 200 señales al azar (semilla 7) de las 11 monedas del bot, 2023-01 → 2026-11, con las operaciones una a una de Binance (aggTrades). Disparo: la primera operación por debajo del cierre anterior − 3 %. Compra: el precio más alto que se negoció entre 0,3 y 0,8 s después (o la primera operación posterior si no hay), coste 0,14 % como en mechas-a-mercado. Salida igual: cierre de 60 min después. PASA (la orden con disparador vale para el bot) si el neto medio por compra es ≥ 70 % del de la orden puesta en las mismas señales y positivo en las dos mitades. Informativo: lo mismo con 1 y 3 s.",
+   "estado": "descartada",
+   "resultado": "01-01-2027 (RESULTS §223): NO PASA. 200 señales del bot: la orden puesta gana +0,90 % por compra y la de disparador +0,26 % (29 %; pedía 70 %); mitades +0,43 y +0,09 %. A los 0,3 s el precio ya ha subido un 0,59 % sobre el límite. Con el primer precio en vez del más alto del medio segundo, +0,48 % (53 %): tampoco. Informativo: disparador + límite a −3 %, +0,62 % por señal (69 %). Cuatro preguntas: (1) otra estrategia: sí, las órdenes con disparador no apartan saldo y sirven para stops y salidas; (2) dato: el rebote en décimas de segundo; (3) poco o nada: pierde más de la mitad; (4) con el tiempo: si OKX deja poner la orden sin apartar todo el saldo, o con más saldo, sobra el problema.",
+   "donde": "research/mechas_disparador.py",
+   "siguiente": ""
+  },
+  {
+   "id": "mechas-cierre-hondo",
+   "fecha": "2027-01-01",
+   "origen": "investigador",
+   "resultado": "",
+   "familia": "cazar-mechas",
+   "idea": "De §221-222, visto después del resultado: comprando a mercado al cierre, casi todo lo ganado viene de las mechas que siguen hundidas al acabar el minuto. Comprar solo si el minuto CIERRA un 3 % o más por debajo del anterior, y dejar pasar las que ya han rebotado.",
+   "regla": "Fijada el 01-01-2027. En 2023-2026 ya está visto: no cuenta. Prueba en 2020-02 → 2022-12, que no se ha mirado para esta pregunta, con research/mechas_mercado.py (las 60 con más volumen del mes anterior y ≥ 12 meses cotizando; antes de 2021 no habrá casi ninguna). Compra al cierre del minuto, salida a 60 min, coste 0,14 %. PASA si las que cierran a −3 % o menos: (1) dan media ≥ +0,50 % y t por días ≥ 2; (2) son positivas en las dos mitades y con costes ×2; (3) ganan más que las que cierran por encima de −3 %, con t ≥ 2; (4) la cuenta al 10 % por compra cae menos del 30 %.",
+   "estado": "pendiente",
+   "donde": "research/mechas_mercado.py",
+   "siguiente": "Investigador, próxima tanda (02-01-2027): ampliar los meses del script a 2020-2022 y medir."
   }
  ]
 }
