@@ -201,3 +201,5 @@ memoria, se corta antes un trabajo que el bot). Condición del usuario: que no a
 pasa de 2,5 GB: capital-v16-1 y comision-cero-1 se cortaron por eso (salida 143).
 
 - **01-01-2027, bajar el riesgo de perderlo todo (petición del usuario, `docs/riesgo_ruina.md`):** la ruina viene de que la pérdida no tenga techo. Empresas de fondeo con cazar mechas: no viable (§218). Siete líneas abiertas en ese documento, en orden.
+
+- **01-01-2027, inventario de datos (petición del usuario):** `docs/datos.md` dice qué datos hay y dónde; mirarlo antes de descargar nada y apuntar ahí lo nuevo.
