@@ -105,6 +105,13 @@
    "orden": "bash research/mm_dinamica/comision_cero.sh {OUT} 30",
    "horas": 70,
    "cpu": 100
+  },
+  {
+   "id": "opciones-libro-1",
+   "orden": "python research/grabar_opciones.py {OUT} 336",
+   "horas": 338,
+   "cpu": 25,
+   "mem": 300
   }
  ],
  "parar": [
