@@ -3341,14 +3341,14 @@
   {
    "id": "funding-hl-lighter",
    "familia": "funding",
-   "estado": "probando",
+   "estado": "descartada",
    "fecha": "2027-01-01",
    "origen": "investigador",
    "idea": "Cobrar la diferencia de funding de una misma moneda o acción entre Hyperliquid y Lighter: corto donde más se paga y largo en el otro, sin apostar a la dirección. Lo nuevo frente a §1 y §179 es que una de las dos patas ya no cuesta comisión.",
    "regla": "Mercados que están en los dos sitios. Cada lunes a las 00:00 UTC, con los 7 días anteriores: solo los que negociaron de media ≥ 1 M$ al día en los dos; se ordenan por |funding de Hyperliquid − funding de Lighter| sumado en esos 7 días y se cogen los 10 mayores (a partes iguales; con menos de 10 disponibles, la semana no cuenta). Corto donde el funding es mayor, largo en el otro, una semana; el que sigue en la lista con el mismo signo no paga costes. Neto = funding cobrado de verdad esa semana − separación de precio entre los dos sitios (cierres diarios) − costes. Coste de entrar y salir de un par: 0,20 % de una pata (comisión de Hyperliquid 0,09 % y 0,11 % de spreads). Desde la primera semana con 10 mercados hasta el 28-12-2026. PASA si: (1) neto medio semanal > 0 en las dos mitades; (2) t ≥ 2; (3) positivo con costes ×2; (4) sobre el dinero de las DOS patas sin apalancar rinde al año más que prestar USDC (4 %) también en la 2.ª mitad; (5) ninguna semana peor que −3 %. Con menos de 30 semanas, indicio. Informativo: sin los 2 mercados que más aportan; solo acciones y solo cripto.",
-   "resultado": "",
+   "resultado": "§217 (01-01-2027): NO PASA. 92 semanas: funding +0,158 %, precio −0,013 %, coste 0,143 % → neto +0,002 % por semana (t 0,07); mitades +0,044 y −0,039 %; costes ×2 −0,140 %. Ni a coste cero gana a prestar USDC en la 2.ª mitad (2,7 % al año frente a 4 %). Cuatro preguntas: (1) sí, para elegir en qué sitio abrir una posición que ya se quiera tener; (2) el funding «1d» de Lighter es de una hora suelta, no usarlo; (3) es poco también en porcentaje; (4) va a menos; solo acciones, +0,107 % (t 1,29, 46 semanas), indicio. Repetir en 12-2027.",
    "donde": "research/funding_hl_lighter.py",
-   "siguiente": "Por hacer en esta tanda (01-01-2027, mañana)."
+   "siguiente": ""
   },
   {
    "id": "mechas-calma-lista-entonces",

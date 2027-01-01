@@ -6981,3 +6981,27 @@ año, 21 de 1.998 (1,1 %). La edad parece proteger, como en §209.
 **Antes de contar el resultado.** (1) La conclusión de §212 **pierde** fuerza; la versión en papel no se toca. (2) Sentido común: sí; una moneda puede caerse sola. (3) 24 liquidaciones
 en 8 monedas: pocos casos, pero basta uno por cuenta. (4) Escéptico: «la lista en papel son 11 monedas grandes, no AKE ni SIREN»: cierto, por eso el papel sigue siendo una
 prueba limpia; lo que no vale es extender el 3× a una lista que se renueve sola. (5) Qué haría falta: un año de vida mínimo y, además, menos del 50 % del capital por compra.
+
+
+## 217. Cobrar la diferencia de funding entre Hyperliquid y Lighter (`funding-hl-lighter`, investigador, 01-01-2027, mañana) — `research/funding_hl_lighter.py`
+
+**Por qué.** §1 y §179 murieron por los costes, y en Lighter una de las dos patas no paga comisión. Cada lunes, los 10 mercados con más diferencia de funding en los 7 días
+previos (≥ 1 M$ al día en los dos sitios): corto donde más se paga, largo en el otro, una semana. Funding horario real de los dos. Regla fijada antes de bajar los datos.
+
+| % por semana, sobre una pata | Semanas | Funding | Precio | Coste | **Neto** | t | Al año, sobre las dos patas |
+|---|---|---|---|---|---|---|---|
+| Todo (03-2025 → 12-2026) | 92 | +0,158 | −0,013 | 0,143 | **+0,002** | 0,07 | +0,1 % |
+| 1.ª mitad | 46 | +0,209 | −0,021 | 0,144 | +0,044 | 0,78 | +1,1 % |
+| 2.ª mitad | 46 | +0,107 | −0,005 | 0,141 | **−0,039** | −1,54 | −1,0 % |
+| Costes ×2 | 92 | +0,158 | −0,013 | 0,285 | −0,140 | −4,44 | −3,6 % |
+| Solo cripto (informativo) | 93 | +0,126 | −0,018 | 0,134 | −0,025 | −1,73 | −0,6 % |
+| Solo acciones (informativo) | 46 | +0,194 | +0,020 | 0,108 | +0,107 | 1,29 | +2,8 % |
+
+**NO PASA:** solo cumple la condición de la peor semana (−1,37 %, por COIN, TSLA, NVDA y PLTR). La cobertura funciona (el precio casi no quita nada), pero la diferencia se reparte entre los muchos que ya la cobran:
+de +0,209 a +0,107 % por semana. **Ni con costes cero llegaría:** en la 2.ª mitad, +0,102 % por semana es un 2,7 % al año sobre las dos patas, menos que prestar USDC (4 %).
+
+**Antes de contar el resultado.** (1) **Empate con cero y pierde frente a prestar.** (2) Sentido común: sí; es un dinero a la vista que se arbitra. (3) 92 semanas, 920 parejas-semana.
+(4) Escéptico: «0,20 % por pareja es caro; en acciones de Hyperliquid la comisión es menor». Cierto, y por eso se da la cuenta a coste cero. Los mercados son los que siguen activos hoy y
+faltan los retirados. (5) Qué haría falta: rotar mucho menos (se cambia el 71 % de la cartera cada semana) o apalancar las dos patas, que añade riesgo de liquidación por separado.
+**Cuatro preguntas.** (1) ¿Otra estrategia? Sí: quien ya vaya a estar largo o corto puede elegir el sitio con mejor funding. (2) ¿Dato o señal? El funding «1d» de Lighter es el de una hora suelta, no la suma del día:
+no usarlo. (3) ¿Poco en euros? Poco de verdad, también en porcentaje. (4) ¿Cambia con el tiempo? Va a menos; las acciones, con 46 semanas, son solo un indicio. Repetir en 12-2027.

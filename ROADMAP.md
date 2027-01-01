@@ -235,6 +235,9 @@ deriva nocturna y hora mágica, §96).
 - ~~**`calendario-resultados` (investigador, §106):** ¿pierden más las IBS de acciones sueltas (Intel) con resultados en la ventana? Regla antes.~~ *Hecho el 30-12 (§189): NO CONCLUYENTE (4 casos en Intel, 8 en Tesla); la peor operación de Intel (−26 %) fue con resultados.* Pasa al grupo 0: ¿filtro de seguro?
 
 ### 2. Esperando datos (sin fecha fija)
+- **`mechas-calma-maduras` (investigador, §216, 01-01-2027), diciembre de 2027:** el 3× en calma solo en monedas con un año o más, con meses nuevos. Regla fijada.
+- **Repetir en diciembre de 2027 sin tocar la regla (investigador, 01-01-2027):** `mechas-arriba` (§215) y `funding-hl-lighter` (§217, mirando aparte las acciones).
+- **Elegir sitio por el funding (Claude, §217, 01-01-2027):** si algún día una estrategia de varios días puede operar en Hyperliquid o en Lighter, abrir donde el funding le favorezca. Mirarlo en la revisión de Lighter del 15-04.
 
 - **`mm-v16-spread-16` (Claude, ~27-01, §185):** la v16 con spread mínimo de 16 pb, una sola vez, con el historial del 26-12 al 25-01. Regla fijada.
 - **`funding-soxl-soxs` (investigador, §154, 28-12):** SOXL y SOXS a la vez, cobrando funding; ≥ 60 sesiones desde el 29-12 (finales de marzo de 2027). Regla fijada.
