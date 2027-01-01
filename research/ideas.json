@@ -3373,6 +3373,18 @@
    "resultado": "",
    "donde": "research/mechas_calma_lista.py",
    "siguiente": "Esperando datos: a unas 330 compras con calma al año en monedas maduras, mirar en diciembre de 2027."
+  },
+  {
+   "id": "mm-xp-6-monedas",
+   "fecha": "2027-01-01",
+   "familia": "microtransacciones",
+   "origen": "usuario, 1-1-2027 («probar si operar con más monedas a la vez con micro se puede»)",
+   "idea": "La v16_xp con hasta 6 monedas a la vez en vez de 3. En las X-Perps pasan el filtro 4,1 monedas de media por pasada (en el mercado del simulador 0,31, por eso §168 E6 no cambiaba nada); con más monedas el lote baja a 1/6 cada una. §140 (tope 1/6 en OKX global) ganó un 40 % menos y no fue más fiable, pero allí casi nunca había más de 3 monedas.",
+   "regla": "Fijada el 01-01-2027 antes de mirar: gemela en papel market_maker_v16_xp6 (mismo filtro, mismo orden por volumen, lote = capital entre las activas, tope 1/3, 100 $) frente a market_maker_v16_xp en los mismos días, revisión el 31-01-2027 (30 días). GANA si el capital final es mayor y la t por días, el peor día y la caída no son peores; EMPATA si la diferencia de capital es menor que lo que varía semana a semana → sigue en papel; PIERDE si gana menos o empeora la fiabilidad → se archiva. Se apunta también cuántas monedas tuvo activas de media y cuánto apartaría en OKX con todas sus órdenes puestas (no cambia el total: 90 % del capital por lado). No se lleva a real sin otra decisión del usuario.",
+   "estado": "papel",
+   "resultado": "",
+   "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV16XPerp6, ScannerTopN)",
+   "siguiente": "Revisión el 31-01-2027"
   }
  ]
 }

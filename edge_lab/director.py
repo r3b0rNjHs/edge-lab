@@ -43,6 +43,7 @@ META = {
     "market_maker_v16": ("OKX perpetuos", 100, "Experimento (la v15 aparcando el golpe hasta 7 días con stop al 40 %, idea mm-aparcar)"),
     "market_maker_v13_hl": ("Hyperliquid perpetuos", 100, "Experimento (la v13 en Hyperliquid, ideas mm-hyperliquid y mm-v13-papel)"),
     "market_maker_v16_xp": ("OKX Europe: X-Perps (MiFID II)", 100, "Experimento (la v16 en las X-Perps de OKX Europe, la vía regulada desde España; idea mm-v16-xperps)"),
+    "market_maker_v16_xp6": ("OKX Europe: X-Perps (MiFID II)", 100, "Experimento (la v16_xp con hasta 6 monedas a la vez; idea mm-xp-6-monedas, petición del usuario 1-1-2027)"),
     "market_maker_v16_hl": ("Hyperliquid perpetuos", 100, "Experimento (la v16 en Hyperliquid, idea mm-v16-hl)"),
     "market_maker_v16_spot": ("OKX Europe: contado (MiCA)", 100, "Experimento (la v16 en el contado de OKX Europe, solo compra para abrir; decisión del usuario 30-12)"),
     "lp_wide": ("Uniswap (Base)", 100, "Experimento"),

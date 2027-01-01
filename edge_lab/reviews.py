@@ -66,6 +66,8 @@ REVIEWS: list[tuple[date, str, str]] = [
      "python -m edge_lab analizar market_maker_v16_kr / market_maker_v16_spot · comparar con la v16 en X-Perps y con la de OKX en los mismos días (t por días, peor día, caída, capital, operaciones por día) · en contado, cuánto se va en comisiones (la v10 de contado pagó 18 $ de sus 20 $ de pérdida)"),
     (date(2027, 1, 30), "🔁 Microtransacciones v16 en X-Perps (30 días desde el despliegue; regla mm-v16-xperps)",
      "python -m edge_lab analizar market_maker_v16_xp · y comparar con la v16 de OKX en los mismos días (t por días, peor día, caída, capital, operaciones por día) · diferencia de precio con el perpetuo global (mm-precio-separado)"),
+    (date(2027, 1, 31), "🔁 Microtransacciones v16 en X-Perps con 6 monedas (30 días; regla mm-xp-6-monedas, petición del usuario 1-1-2027)",
+     "python -m edge_lab analizar market_maker_v16_xp6 · comparar con market_maker_v16_xp en los mismos días (t por días, peor día, caída, capital, operaciones por día) · cuántas monedas tuvo activas de media y cuánto apartaría en OKX con sus órdenes puestas"),
     (date(2027, 2, 12), "⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días)",
      "python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid"),
     (date(2027, 2, 15), "⏱️ Latencia de los avisos de Upbit: ¿≥ 30 avisos medidos? ¿Mediana ≤ 60 s y 70 % ≤ 90 s con "

@@ -1384,6 +1384,36 @@ class MarketMakerV16XPerp(MarketMakerV16):
     DEFAULT_CFG = replace(MarketMakerV16.DEFAULT_CFG, min_volume_usd=XPERP_CFG.min_volume_usd)
 
 
+class ScannerTopN:
+    """El mismo escáner con hasta `n` monedas a la vez (1-1-2027, idea mm-xp-6-monedas, petición del usuario): mismo filtro y mismo
+    orden por volumen que `base`, sin pedir nada al exchange (usa su última pasada, con las monedas excluidas ya fuera)."""
+
+    def __init__(self, base, n: int):
+        self.base, self.n = base, n
+
+    @property
+    def selected(self) -> list[str]:
+        return [r["inst"] for r in self.base.last[: self.n]]
+
+    def summary(self) -> dict:
+        return {**self.base.summary(), "selected": self.selected}
+
+    def __getattr__(self, k):  # specs, last_tickers, candidates… los del escáner de base
+        return getattr(self.base, k)
+
+
+class MarketMakerV16XPerp6(MarketMakerV16XPerp):
+    """La v16_xp con hasta 6 monedas a la vez en vez de 3 (1-1-2027, idea mm-xp-6-monedas, petición del usuario: «probar si operar
+    con más monedas a la vez con micro se puede»). En las X-Perps pasan el filtro 4,1 monedas de media por pasada (en el mercado del
+    simulador, 0,31: por eso allí 6 monedas no cambiaba nada, §168). Todo lo demás igual: el lote sigue siendo el capital entre las
+    monedas activas (con 6, 1/6 cada una) y el tope de 1/3 por moneda. Se le pasa un ScannerTopN(escáner de X-Perps, 6)."""
+
+    name = "market_maker_v16_xp6"
+    TITLE = "🔁 Microtransacciones v16 en X-Perps con 6 monedas"
+    SUBTITLE = "La v16_xp con hasta 6 monedas a la vez (lote = capital entre las activas, tope 1/3): ¿más monedas, más ganancia?"
+    DEFAULT_CFG = replace(MarketMakerV16XPerp.DEFAULT_CFG, max_instruments=6)
+
+
 SPOT_CFG = XPERP_CFG
 SPOT_QUOTES = ("USDT", "USDC")
 
