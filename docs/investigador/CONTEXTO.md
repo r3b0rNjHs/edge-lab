@@ -187,3 +187,6 @@ hallazgos se repiten, así que reutiliza la nota y actualízala.
 **Órdenes para el usuario en el VPS (01-01-2027):** el bot está en `/home/deploy/edge-lab` y el usuario entra como `ubuntu`. Toda orden
 para el bot se le da así: `sudo -u deploy bash -lc 'cd ~/edge-lab && …'` (con `2>&1` si se espera un error). Un `cd ~/edge-lab` a secas
 falla («No such file or directory»).
+
+**Telegram (usuario, 1-1-2027):** los ensayos de órdenes de las IBS (💶/🇪🇺 «ensayo…», «BLOQUEADA» en ensayo) y funding extremo (🔥) ya no avisan
+por Telegram; siguen en los eventos y en la web. La parada de emergencia y todo lo del dinero real sí avisan.

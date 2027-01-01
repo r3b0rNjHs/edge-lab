@@ -168,8 +168,7 @@ class FundingExtremeStrategy:
 
     def _event(self, msg: str, ts: float) -> None:
         log.info("[%s] %s", NAME, msg)
-        self.ledger.event("info", NAME, msg, ts)
-        self.notify(f"🔥 {msg}")
+        self.ledger.event("info", NAME, msg, ts)  # sin Telegram (usuario, 1-1-2027): queda en los eventos y en la web
 
     def prices(self) -> dict[str, float]:
         return {i: self.st["last_px"][i] for i in self.account.positions if i in self.st["last_px"]}

@@ -141,10 +141,11 @@ class HlExecutor:
             self.stop_file.unlink()
         self._event("▶️ órdenes reanudadas")
 
-    def _event(self, msg: str) -> None:
+    def _event(self, msg: str, telegram: bool = True) -> None:
         log.info("[ejecución] %s", msg)
         self.ledger.event("info", "ejecucion", msg, time.time())
-        self.notify(f"💶 {msg}")
+        if telegram:
+            self.notify(f"💶 {msg}")
 
     async def _info(self, body: dict):
         r = await self.http.post(INFO, json=body, timeout=20)
@@ -202,7 +203,8 @@ class HlExecutor:
         self.st["blocked"] += 1
         self._record({"ts": time.time(), "mode": self.mode, "strategy": strategy, "coin": coin, "status": "bloqueada",
                       "why": why})
-        self._event(f"orden de {strategy} en {coin} BLOQUEADA: {why}")
+        # en ensayo no va a Telegram (usuario, 1-1-2027: no lo quiere); con dinero real, sí
+        self._event(f"orden de {strategy} en {coin} BLOQUEADA: {why}", telegram=self.mode == "real")
 
     def _record(self, row: dict) -> None:
         self.st["orders"] = ([row] + self.st["orders"])[:30]
@@ -349,7 +351,7 @@ class HlExecutor:
                 self.st["sim_pos"][coin] = round(pos, szd) if abs(pos) > 1e-12 else 0.0
                 self._record(row)
                 self._event(f"ensayo: {row['side']} {sz} {coin} (~{row['usd']:,.0f} $) límite {px:,.2f} "
-                            f"(papel {paper_px:,.2f}){' · ' + note if note else ''}; orden firmada, NO enviada")
+                            f"(papel {paper_px:,.2f}){' · ' + note if note else ''}; orden firmada, NO enviada", telegram=False)  # usuario, 1-1-2027
                 return row
             # --- real ---
             r = await self.http.post(EXCHANGE, json={"action": action, "nonce": nonce, "signature": sig,

@@ -120,3 +120,22 @@ def test_shared_allocation_with_50pct_cap(tmp_path):
     asyncio.run(day(buys=["ibs_hl"]))  # entran 3: objetivo 33 $; las dos de 50 $ se reducen
     assert abs(pos["xyz:XYZ100"] * 100 - 33.3) < 0.5 and abs(pos["xyz:INTC"] * 100 - 33.3) < 0.5
     assert ex.summary()["holding"] == {"ibs_hl_intc": "xyz:INTC", "rev_hl_tsla": "xyz:TSLA", "ibs_hl": "xyz:XYZ100"}
+
+
+def test_rehearsal_is_quiet_on_telegram_but_emergencies_are_not(tmp_path):
+    """Usuario, 1-1-2027: los ensayos no avisan por Telegram; la parada de emergencia sí."""
+    sent = []
+    ex = make(tmp_path, FakeHttp(), max_usd=100, notify=sent.append)
+    assert asyncio.run(ex.order("ibs_hl", "xyz:XYZ100", True, 26105.0, 26106.0, paper_px=26106.0))
+    assert asyncio.run(ex.order("ibs_hl_otra", "xyz:AAPL", True, 1.0, 1.0, paper_px=1.0)) is None  # no autorizado: bloqueada
+    assert sent == [] and ex.st["blocked"] == 1
+    ex.halt("prueba")
+    assert len(sent) == 1 and "PARADA" in sent[0]
+
+
+def test_funding_extreme_is_quiet_on_telegram(tmp_path):
+    from edge_lab.strategies.funding_extreme import FundingExtremeStrategy
+    sent = []
+    s = FundingExtremeStrategy(Ledger(tmp_path / "l.sqlite"), None, 100.0, 0.0005, notify=sent.append)
+    s._event("largo X a 1 · funding −1 % por 8 h", 1.0)
+    assert sent == []

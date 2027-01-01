@@ -119,10 +119,11 @@ class OkxEuExecutor(HlExecutor):
     def _save(self) -> None:
         self.ledger.kv_set("exec_okx.state", self.st)
 
-    def _event(self, msg: str) -> None:
+    def _event(self, msg: str, telegram: bool = True) -> None:
         log.info("[ejecución OKX] %s", msg)
         self.ledger.event("info", "ejecucion_okx", msg, time.time())
-        self.notify(f"🇪🇺 {msg}")
+        if telegram:
+            self.notify(f"🇪🇺 {msg}")
 
     def _headers(self, method: str, path: str, body: str = "") -> dict:
         ts = iso_ts()
@@ -294,7 +295,7 @@ class OkxEuExecutor(HlExecutor):
                 self.st["sim_pos"][coin] = round(pos, 10) if abs(pos) > 1e-12 else 0.0
                 self._record(row)
                 self._event(f"ensayo: {row['side']} {sz} contratos de {i['id']} (~{row['usd']:,.0f} $) límite "
-                            f"{px:,.2f} (papel {paper_px:,.2f}){' · ' + note if note else ''}; orden firmada, NO enviada")
+                            f"{px:,.2f} (papel {paper_px:,.2f}){' · ' + note if note else ''}; orden firmada, NO enviada", telegram=False)  # usuario, 1-1-2027
                 return row
             # --- real ---
             await self._ensure_lever_1(i["id"])
