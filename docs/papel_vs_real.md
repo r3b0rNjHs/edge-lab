@@ -78,6 +78,16 @@ real frente a espejo sirve para medir.
 - Mientras los dos compartan el saldo, la micro real operará menos que su papel: la diferencia se verá en «Frente al papel» y no es un
   fallo de la estrategia. Cómo repartirlo lo decide el usuario (ROADMAP).
 
+## 3c. Dentro de la micro: el papel tiene puestas más órdenes de las que caben en OKX (visto en real el 1-1-2027, 13:25-13:35)
+
+- Con TRIA y LIT abiertas (~61 $), el real no pudo poner las compras y ventas de ~31 $ en otras monedas: 26 rechazos 51008 («Insufficient
+  USDC balance») en XPL, TRIA y BICO. El papel, que no aparta saldo por sus órdenes puestas, siguió operando BICO y HOME.
+- Del otro lado, en BICO a las 13:20 OKX llenó la venta entera (3.156, «suma») y el papel solo 32 (simula la cola con las operaciones
+  públicas): ahí el real ganó más. Es lo esperado de un papel conservador.
+- **Decisión del usuario (1-1-2027): no se cambia el espejo.** La diferencia sirve de dato para decidir si hace falta más saldo en
+  real u otros ajustes. Se mide con «sin_saldo» y «rechazo.51008» del real y con el «Frente al papel» de la web.
+- Sin confirmar en la documentación de OKX: si la compra y la venta de una misma moneda apartan saldo las dos o solo la mayor.
+
 ## 4. En la cuenta de prueba (demo) la comparación no vale (visto el 1-1-2027)
 
 La demo de OKX tiene su propio libro de órdenes, distinto del mercado de verdad, y muchos menos contratos. El espejo usa los precios
