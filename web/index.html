@@ -1016,11 +1016,15 @@ function realCard(real, mirror, label, ic, st) {
   const rr = isNum(res) ? res / r.start_capital : null, mr = isNum(mres) && m.start_capital ? mres / m.start_capital : null;
   const on = b && b.estado !== "apagado", t0 = on ? b.desde : null, base = (on && b.base_espejo) || {};
   const mFees = m && isNum(m.fees_paid) ? m.fees_paid - (base.comisiones || 0) : null;
-  const nR = nFills(real, r), nM = m && isNum(nFills(mirror, m)) ? nFills(mirror, m) - (base.compras || 0) : null;
+  const G = (on && b.ganadas) || {}, gR = G.real, gM = G.papel;
+  // micro: cerradas desde el encendido contadas en la base de datos, lo mismo que «ganadas» (1-1-2027: restar la base del igualado
+  // fallaba tras un reinicio, que deja fuera lo apartado: salían 62 cerradas y 65 ganadas en el papel)
+  const micro = !real.startsWith("cazar");
+  const nR = micro && gR ? gR[0] : nFills(real, r);
+  const nM = micro && gM ? gM[0] : m && isNum(nFills(mirror, m)) ? nFills(mirror, m) - (base.compras || 0) : null;
   const ddR = t0 ? ddOf(fromStart(r, t0)) : -Math.abs(r.max_drawdown || 0), ddM = m ? (t0 ? ddOf(fromStart(m, t0)) : -Math.abs(m.max_drawdown || 0)) : null;
   const cupo = isNum(eq) && isNum(o.cupo) ? o.cupo * eq : null;
   const cnt = o.contadores || {};
-  const G = (on && b.ganadas) || {}, gR = G.real, gM = G.papel;
   const pos = (r.open_positions || []).map(p => `<tr><td>${esc(coinOf(p.inst))}</td><td>${p.side === "short" ? "vendido" : "comprado"}</td><td class="n">${nf(Math.abs(p.qty), 2)}</td>
     <td class="n">${fmtPx(p.entry)}</td><td class="n">${fmtPx(p.price)}</td><td class="n ${cls(p.pnl)}">${sUsd(p.pnl)}</td></tr>`).join("");
   const fills = (r.fills || []).slice(0, 12).map(f => `<tr><td class="mono">${time(f.ts)}</td><td>${esc(coinOf(f.inst))}</td><td>${f.side === "buy" ? "compra" : "venta"}</td>
