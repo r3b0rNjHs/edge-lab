@@ -7,11 +7,12 @@ descargar datos que ya tenemos».
 (sección que toque) con qué es, fechas, dónde está y qué script lo rehace. Las fechas de inicio de cada grabadora del bot van también en
 `edge_lab/registry.py` (`DATA`).
 
-Hay cuatro sitios, de más duradero a menos:
+Hay cinco sitios, de más duradero a menos:
 
 | Sitio | Dura | Tamaño (1-1-2027) |
 |---|---|---|
 | **edge-lab-backup** (repositorio privado en GitHub) | siempre | 2,9 GB |
+| **`research/datos/`** (en el repositorio del bot, llega también al VPS) | siempre | ~1,3 MB |
 | **VPS** (`/home/deploy/...`) | mientras no se borre; la grabadora guarda 120 días (`EDGE_RETENTION_DAYS`) | 76,9 GB de disco, 16,9 libres |
 | **Cola de trabajos en marcha** (VPS → `edge-lab-backup/investigacion/<id>/` al acabar) | al acabar se sube | — |
 | **Contenedor de Claude** (`/tmp/...`) | **se pierde** cuando se cierra la sesión | ~23 GB |
@@ -37,6 +38,11 @@ Clon en el contenedor: `/home/user/edge-lab-backup` (`git pull` antes de usarlo)
 | `externos/bls_fechas.csv` | Fechas de los datos de empleo e inflación de EE. UU. | 2015 → | — |
 | `investigacion/<id>/` | Lo que deja cada trabajo de la cola (resúmenes, no los datos grandes). Con datos: `rpi-grabar-1` y `-2` (órdenes RPI ocultas de las X-Perps, 30-12-2026, `rpi_*.jsonl.gz`) | — | el script de cada trabajo |
 
+## 1b. research/datos/ (duradero)
+
+Datos pequeños que tardan en rehacerse, con su lista en `research/datos/LEEME.md`: compras de cazar mechas con contexto (2020-26),
+la cartera de las 7 acciones día a día, la micro v16 día a día por tramo y la DVOL horaria de BTC. Se usan pasando `research/datos` como carpeta.
+
 ## 2. VPS (duradero mientras no se borre)
 
 | Dónde | Qué es | Notas |
@@ -59,8 +65,7 @@ Clon en el contenedor: `/home/user/edge-lab-backup` (`git pull` antes de usarlo)
 ## 4. Contenedor de Claude (SE PIERDE al cerrar la sesión)
 
 Carpeta de trabajo de esta sesión: `/tmp/claude-0/s/497661298088/scratchpad` y la caché `/tmp/externos`. **Nada de esto es duradero.**
-Todo es público y se vuelve a bajar con el script de la última columna; lo derivado pequeño (marcado con ★) conviene guardarlo en
-un sitio duradero si se va a reutilizar (pendiente en el ROADMAP).
+Todo es público y se vuelve a bajar con el script de la última columna; lo marcado con ★ ya está guardado en `research/datos/` (1-1-2027).
 
 | Datos | Fechas | Rehacer con |
 |---|---|---|

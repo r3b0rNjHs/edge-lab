@@ -65,7 +65,11 @@ def cost(price: float, S: float) -> float:
 
 def weeks(path: Path, a: float):
     """Por semana: (inicio, lo cobrado neto, pérdida máx., resultado) por 1 BTC de tamaño."""
-    d = json.loads(path.read_text())
+    if not path.exists() and path.with_suffix(".json.gz").exists():  # research/datos/ la guarda comprimida
+        import gzip
+        path = path.with_suffix(".json.gz"); d = json.loads(gzip.decompress(path.read_bytes()))
+    else:
+        d = json.loads(path.read_text())
     dvol = {int(k): v for k, v in d["dvol"].items()}; px = {int(k): v for k, v in d["px"].items()}
     t = T0 + ((4 - time.gmtime(T0).tm_wday) % 7) * 86400 + 8 * 3600  # primer viernes 08:00
     out = []
