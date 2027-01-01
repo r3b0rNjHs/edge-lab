@@ -7254,3 +7254,52 @@ el «disparador + límite» deja escapar son las mejores (+1,80 %).
 **Antes de contar el resultado.** (1) Pierde; también con el supuesto más favorable. (2) Parece raro que comprar antes (0,3 s) salga peor que esperar al cierre, pero se explica: el rebote inmediato se deshace en parte en los segundos siguientes, y
 además aquí se toma el precio más alto del medio segundo. (3) 200 señales en 100 días: bastan para el precio de compra, no para la ganancia. (4) Escéptico: «es Binance; en X-Perps hay menos gente y el rebote puede
 ser más lento»: sin medir. (5) Qué haría falta: que el papel de X-Perps apunte el precio a los 0,3, 1 y 3 s de cada mecha.
+
+## 224. Capital de la micro v16 en diciembre y octubre-noviembre (ideas `mm-regla-lote` y `mm-capital-monedas`, 01-01-2027, noche) — cola del VPS, `research/mm_dinamica/capital.sh`
+
+**Por qué.** §188 (solo jun-jul, el tramo malo) dijo que lo ganado deja de crecer con el capital y lo perdido crece más. El escéptico pedía los
+tramos donde la v16 gana. Simulador fijo (fase_b A0, v16 con impacto en los cierres a mercado, `MM_IMPACT=1`), capital 100, 300, 1.000 y
+3.000 $, **siempre con 3 monedas a la vez** (lo que hace hoy la v16). Resultados en edge-lab-backup/investigacion/capital-dic-1 y capital-on-1.
+
+```
+tramo  capital  ganado $  perdido $   final $  final %  caída %  t días
+on         100     23.77      -1.27     21.12    21.12    -0.90    1.73
+on         300     45.55      -1.27     40.35    13.45    -0.24    1.70
+on        1000     66.16      -1.27     58.22     5.82    -0.06    1.71
+on        3000     92.35      -1.27     84.41     2.81    -0.02    1.64
+dic        100     13.34      -3.79      0.04     0.04    -2.56    2.36
+dic        300     23.77      -3.79     -2.63    -0.88    -0.57    3.29
+dic       1000     30.32      -3.79     -5.40    -0.54    -0.11    3.96
+dic       3000     34.26      -3.79     -1.46    -0.05    -0.04    3.91
+```
+
+Lo cerrado, por moneda (media de las 4 fases):
+
+```
+on  100: 22.50 $ · AKE 12.81 (un solo día, 05-11) · sin AKE  9.69 $
+on  300: 44.28 $ · AKE 25.58                       · sin AKE 18.70 $
+on 1000: 64.89 $ · AKE 36.91                       · sin AKE 27.97 $
+on 3000: 91.08 $ · AKE 54.11                       · sin AKE 36.97 $
+dic 100:  9.55 $ · AXIS 4.03 · sin AXIS  5.52 $
+dic 300: 19.98 $ · sin AXIS 14.50 $ · dic 1000: 26.54 $ · sin AXIS 19.91 $ · dic 3000: 30.48 $ · sin AXIS 22.93 $
+```
+
+**El verificador fijo no sirve para esta pregunta:** compara el capital final en dólares, y cuenta como «ganancia» el capital de más con que
+empieza la variante (con 3.000 $, +2.900 $). Sale «GANA» en las tres comparaciones por eso. Lo que sí vale de su salida: quitando la moneda o el
+día que más aportan, la diferencia en cerradas sigue a favor del capital mayor (+19 $, +35 $ y +48 $).
+
+**Lo que dice.**
+- **Más capital da más dólares en cerradas, pero cada vez menos por dólar.** Por cada 100 $ de más, en octubre-noviembre: de 100 a 300 $,
+  +10,9 $; de 300 a 1.000 $, +2,9 $; de 1.000 a 3.000 $, +1,3 $. En diciembre: +5,2 $, +0,9 $ y +0,2 $. En % del capital: de +21 % a +2,8 %
+  en octubre-noviembre.
+- **Lo perdido en cerradas no crece con el capital** en estos dos tramos (−1,27 y −3,79 $ con cualquier capital). En jun-jul (§188) sí crecía.
+- **Diciembre acaba en ~0 con cualquier capital** contando lo que queda abierto al final: las posiciones aparcadas se comen lo cerrado.
+- Octubre-noviembre depende mucho de **un día de una moneda** (AKE, 05-11: 57 % de lo cerrado con 100 $). Sin ella, el dibujo es el mismo.
+- La causa es la de §188: las órdenes solo se llenan con lo que pasa por su precio en **3 monedas**, y eso no crece con el capital.
+
+**Antes de contar el resultado.** (1) Gana en dólares y pierde en % al subir el capital, en los dos tramos: **no escala con 3 monedas**; con
+300 $ ya se recoge la mitad de lo que daría 3.000 $. (2) Sentido común: sí, un creador de mercado pequeño en monedas con poco volumen llena
+poco. (3) Unas 750 operaciones por fase y tramo, pero lo de octubre-noviembre descansa en un día; diciembre y el día quitado dicen lo mismo.
+(4) Escéptico: «son 2 de 4 tramos y en jun-jul lo perdido crecía con el capital; y lo abierto al final (diciembre) se come todo». Cierto: falta
+jj (montar-jj-c) y sep (no cabe en el VPS). (5) Salida: **más monedas a la vez con más capital** (`mm-capital-monedas`, capital-monedas-1 en la
+cola, detrás de comision-on-1): si el límite son los llenados por moneda, repartir el capital en más monedas es lo que debería escalar.
