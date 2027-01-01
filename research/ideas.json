@@ -3458,6 +3458,18 @@
    "resultado": "",
    "donde": "research/mechas_mercado.py",
    "siguiente": "Por hacer en esta tanda (01-01-2027, tarde)."
+  },
+  {
+   "id": "mechas-disparador",
+   "fecha": "2027-01-01",
+   "familia": "cazar-mechas",
+   "origen": "investigador",
+   "idea": "Cazar mechas con órdenes con disparador de OKX (opción c del reparto de saldo): la documentación oficial dice «Trigger orders do not freeze assets when placed». La orden espera en OKX sin apartar saldo y, al bajar un 3 %, lanza una compra a mercado. ¿Cuánto peor se compra que con la orden límite puesta?",
+   "regla": "Fijada el 01-01-2027 (tarde) antes de medir y antes de ver mechas-a-mercado. 200 señales al azar (semilla 7) de las 11 monedas del bot, 2023-01 → 2026-11, con las operaciones una a una de Binance (aggTrades). Disparo: la primera operación por debajo del cierre anterior − 3 %. Compra: el precio más alto que se negoció entre 0,3 y 0,8 s después (o la primera operación posterior si no hay), coste 0,14 % como en mechas-a-mercado. Salida igual: cierre de 60 min después. PASA (la orden con disparador vale para el bot) si el neto medio por compra es ≥ 70 % del de la orden puesta en las mismas señales y positivo en las dos mitades. Informativo: lo mismo con 1 y 3 s.",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/mechas_disparador.py",
+   "siguiente": "Por hacer en esta tanda (01-01-2027, tarde)."
   }
  ]
 }
