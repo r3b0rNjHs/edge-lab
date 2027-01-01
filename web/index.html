@@ -1054,7 +1054,8 @@ function realCard(real, mirror, label, ic, st) {
     ${botControls(k, b, dis)}
     <div class="legend"><span><i style="background:${C_REAL}"></i>${o.modo === "real" ? "dinero real" : "cuenta de prueba"}</span><span><i class="dash" style="color:${C_PAPEL}"></i>papel</span></div>
     <div class="r-chart" id="rc-${real}" data-real="${real}" data-mirror="${mirror}" data-t0="${t0 || ""}"></div>
-    ${fold("rk-cmp-" + real, "Frente al papel, punto por punto", cmp)}
+    ${fold("rk-cmp-" + real, "Frente al papel, punto por punto", cmp + (k === "micro" && b && b.estado !== "apagado" ? `<div class="row">${mbtn("igualar", k, "Igualar el papel al real", "", "", dis)}</div>
+      <p class="note">Si el real no pudo operar un rato (p. ej. sin saldo) y el papel sí, esto pone el papel igual que el real ahora, para comparar desde aquí.${b.base_espejo && b.base_espejo.igualado ? ` Igualado el ${esc(time(b.base_espejo.igualado))}.` : ""}</p>` : ""))}
     ${fold("rk-pos-" + real, `Posiciones (${(r.open_positions || []).length}) y últimas operaciones en OKX`,
       `<h5>Posiciones abiertas</h5>${pos ? table(["moneda", "lado", "cantidad#", "entrada#", "ahora#", "resultado#"], pos) : "<p class='note'>Ninguna.</p>"}
        <h5>Últimos llenados</h5>${fills ? table(["hora", "moneda", "lado", "precio#", "cantidad#", "valor#", "comisión#", "tipo"], fills) : "<p class='note'>Todavía ninguno.</p>"}
@@ -1072,6 +1073,7 @@ const MANDO_ASK = {
   encender: c => `¿Encender con dinero ${c.modo === "real" ? "REAL" : "de prueba"}?\n\nCapital ${c.capital} $ · cupo ${c.cupo} % de la cuenta · tope de pérdida ${c.tope} $`,
   parar: c => c.cerrar ? `¿Parar y VENDER A MERCADO todo lo abierto de ${c.bot}? No tiene vuelta atrás.` : null,
   aportar: c => `¿Aportar ${c.cantidad} $ a ${c.bot}?`, retirar: c => `¿Retirar ${c.cantidad} $ de ${c.bot}? (no saca dinero de OKX: solo lo deja de usar)`,
+  igualar: c => `¿Poner el papel de ${c.bot} igual que el real ahora?\n\nLo que hizo el papel desde que lo encendiste queda aparte (no se borra) y la comparación sigue desde ahí como si el papel hubiera hecho lo mismo que el real.`,
   tope: c => `¿Cambiar el tope de pérdida de ${c.bot} a ${c.cantidad} $?`, cupo: c => `¿Cambiar el cupo de ${c.bot} a ${c.cantidad} % de la cuenta?`,
 };
 async function mandoSend(btn) {

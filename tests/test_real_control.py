@@ -361,3 +361,37 @@ def test_mirror_stops_when_the_real_cannot_trade(tmp_path):
     b.maint = None
     mando.follow()
     assert m.hold is False
+
+
+def test_equalize_mirror_copies_the_real_and_keeps_what_paper_did(tmp_path):
+    """Usuario, 1-1-2027: el real no pudo operar un rato (sin saldo) y el papel sí; «igualar» pone el papel como el real."""
+    from edge_lab.market import MarketState
+    from edge_lab.mm_real import MarketMakerV16XPerpReal, OkxMMBridge
+    from edge_lab.strategies.market_maker_v2 import MarketMakerV16XPerpEspejo, SpreadScanner
+
+    A, B = "LIT-USD_UM_XPERP-310704", "BICO-USD_UM_XPERP-310704"
+    led, market = Ledger(tmp_path / "l.sqlite"), MarketState()
+    s = MarketMakerV16XPerpReal(led, market, SpreadScanner(led), 100.0, 0.0002, 0.0005)
+    b = OkxMMBridge(s, "real", "k", "s", "p", tmp_path, approved=lambda n: True)
+    b.usdc = {"eq": 105.0, "avail": 105.0}
+    s.bridge = b
+    m = MarketMakerV16XPerpEspejo(led, market, SpreadScanner(led), 100.0, 0.0002, 0.0005)
+    mando = Mando(led, {"micro": Bot("micro", s, b, m, "Micro", market=market)})
+    assert mando.run({"orden": "igualar", "bot": "micro"}, "web").ok is False  # apagado
+    assert mando.run({"orden": "encender", "bot": "micro", "capital": "100", "cupo": "100", "tope": "17"}, "web").ok
+    t = mando.state(mando.bots["micro"])["desde"] + 1
+    # el real: compra LIT; el papel: opera BICO (el real no tenía saldo)
+    f = s.account.apply_fill("buy", A, 12.0, 2.4661, 0.0002)
+    led.record_fill(s.name, A, "buy", 12.0, 2.4661, f, "maker", t)
+    s.inv[A] = {"side": "long", "qty": 12.0, "entry_px": 2.4661, "entry_ts": t, "fee": 0.006}
+    f = m.account.apply_fill("sell", B, 17.0, 0.01, 0.0002)
+    led.record_fill(m.name, B, "sell", 17.0, 0.01, f, "maker", t)
+    m.inv[B] = {"side": "short", "qty": 17.0, "entry_px": 0.01, "entry_ts": t, "fee": 0.00003}
+    r = mando.run({"orden": "igualar", "bot": "micro"}, "web")
+    assert r.ok, r.msg
+    assert m.account.positions == {A: 12.0} and m.account.cash == s.account.cash and m.inv == s.inv and m.inv is not s.inv
+    assert m.account.start_capital == s.account.start_capital
+    fills = led.conn.execute("SELECT strategy FROM fills").fetchall()
+    assert ("market_maker_v16_xp_espejo",) not in fills and any(x[0].startswith("market_maker_v16_xp_espejo__apartado_") for x in fills)
+    base = mando.state(mando.bots["micro"])["base_espejo"]
+    assert abs(Mando._fees(m) - base["comisiones"] - Mando._fees(s)) < 1e-12  # la comparación arranca igual

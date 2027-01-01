@@ -72,6 +72,9 @@ real frente a espejo sirve para medir.
 - La micro pidió **937 órdenes en un minuto** que OKX rechazó por falta de saldo (51008): leía el saldo cada 60 s y no sabía lo que el otro
   bot había apartado. Arreglado: tras un «sin saldo» deja de pedir y vuelve a leer el saldo a los 5 s (`NO_BALANCE_CODES`, prueba
   `test_no_balance_rejection_stops_asking_until_balance_is_read`).
+- Para volver a comparar sobre lo mismo: orden del mando **«igualar micro»** (botón «Igualar el papel al real» en la tarjeta). El papel
+  se pone igual que el real (caja, posiciones e inventario) y lo que hizo desde que se encendió queda aparte como
+  `market_maker_v16_xp_espejo__apartado_<fecha>` (no se borra). Pedido por el usuario el 1-1-2027 tras los 18 min sin saldo.
 - Mientras los dos compartan el saldo, la micro real operará menos que su papel: la diferencia se verá en «Frente al papel» y no es un
   fallo de la estrategia. Cómo repartirlo lo decide el usuario (ROADMAP).
 

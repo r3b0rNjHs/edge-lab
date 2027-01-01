@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import logging
+import copy
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -42,6 +43,8 @@ AYUDA = """Órdenes del mando (bot: mechas, micro o todo):
   aportar <bot> <$>  /  retirar <bot> <$>   le suma o le quita capital (no mueve dinero de OKX)
   tope <bot> <$>  /  cupo <bot> <%>         cambia una regla (queda apuntado cuándo y a cuánto)
   rearmar <bot>                             deja volver a abrir a un bot que tocó su tope
+  igualar micro                             pone el papel igual que el real ahora (lo que hizo el papel desde que se
+                                            encendió queda aparte, no se borra) para compararlos desde aquí
   diario <bot> [n]                          lo último que ha pasado"""
 
 
@@ -325,6 +328,38 @@ class Mando:
 
     def _o_retirar(self, b: Bot, cmd: dict) -> Result:
         return self._o_aportar(b, cmd, sign=-1)
+
+    def _o_igualar(self, b: Bot, cmd: dict) -> Result:
+        """Usuario, 1-1-2027: entre las 12:30 y las 12:48 la micro real no tenía saldo (cazar mechas lo apartaba) y su papel sí operó.
+        El papel se pone igual que el real (saldo, posiciones e inventario) y lo que hizo desde que se encendió se aparta con otro
+        nombre (no se borra), como si hubiera hecho lo mismo que el real; la comparación sigue contando desde que se encendió."""
+        st = self.state(b)
+        m, s = b.mirror, b.real
+        if st["estado"] == "apagado":
+            return Result(False, "está apagado: no hay nada que igualar")
+        if m is None or not hasattr(m, "inv") or not hasattr(s, "inv"):
+            return Result(False, "solo se puede con la micro")
+        now, desde = time.time(), float(st.get("desde") or time.time())
+        mn, sn = name_of(m), name_of(s)
+        tag = f"{mn}__apartado_{time.strftime('%Y%m%d_%H%M', time.gmtime(now))}"
+        c = self.ledger.conn
+        with c:
+            n = c.execute("UPDATE fills SET strategy=? WHERE strategy=? AND ts>=?", (tag, mn, desde)).rowcount
+            c.execute("UPDATE round_trips SET strategy=? WHERE strategy=? AND exit_ts>=?", (tag, mn, desde))
+            c.execute("UPDATE equity SET strategy=? WHERE strategy=? AND ts>=?", (tag, mn, desde))
+            c.execute("INSERT INTO equity (ts, strategy, equity, cash, exposure) SELECT ts, ?, equity, cash, exposure FROM equity "
+                      "WHERE strategy=? AND ts>=?", (mn, sn, desde))  # la curva del papel, la del real hasta ahora
+        set_capital(self.ledger, m.account, s.account.cash, s.account.start_capital)
+        m.account.positions = {i: q for i, q in s.account.positions.items() if abs(q) > 1e-12}
+        self.ledger.save_account(m.account)
+        m.inv = copy.deepcopy(s.inv)
+        m.orders = {}
+        self.ledger.kv_set(f"{mn}.inv", m.inv)
+        st["base_espejo"] = {"ts": desde, "comisiones": self._fees(m) - self._fees(s), "compras": self._count(m) - self._count(s),
+                             "igualado": now}
+        self.save(b, st)
+        pos = ", ".join(f"{i.split('-')[0]} {q:g}" for i, q in m.account.positions.items()) or "sin posiciones"
+        return Result(True, f"papel igualado al real ({s.account.cash:.2f} $ en caja, {pos}); {n} llenados del papel apartados como {tag}")
 
     def _o_tope(self, b: Bot, cmd: dict) -> Result:
         t = _num(cmd.get("cantidad", cmd.get("tope")), "tope")

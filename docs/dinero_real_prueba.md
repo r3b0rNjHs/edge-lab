@@ -159,3 +159,7 @@ En el panel (botón «Rearmar») o `… -m edge_lab.real rearmar mechas`; despu�
 ## Para apagarlo
 
 «Parar todo» (o «Parar y vender todo») en el panel. Para quitar el permiso, volver a poner `…_MODE=demo` en el `.env` y desplegar.
+
+**Igualar el papel al real (1-1-2027).** Si el real no pudo operar un rato y su papel sí (p. ej. sin saldo), la orden «igualar micro»
+(web: «Frente al papel» → «Igualar el papel al real»; VPS: `python -m edge_lab.real igualar micro`) pone el papel igual que el real en
+ese momento. Lo que hizo el papel desde que se encendió queda aparte con otro nombre, no se borra.
