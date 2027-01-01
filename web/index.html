@@ -990,8 +990,8 @@ const fold = (key, title, body) => body ? `<details data-key="${key}"${ui.open.h
 /* Los botones del mando de un bot, dentro de su tarjeta */
 function botControls(k, b, dis) {
   if (!b) return "";
-  if (b.estado === "apagado") return `<div class="row">${minput(`f-${k}-capital`, "Capital ($)", "", "105")}${minput(`f-${k}-cupo`, "Cupo (% de la cuenta)", b.cupo ?? 100, "100")}
-      ${minput(`f-${k}-tope`, "Tope de pérdida ($)", b.tope, "")}${mbtn("encender", k, icon("shield-check") + "Encender", "go", "", dis)}</div>`;
+  if (b.estado === "apagado") return `<div class="row">${minput(`f-${k}-capital`, "Capital ($)", "", "escríbelo")}${minput(`f-${k}-cupo`, "Cupo (% de la cuenta)", b.cupo ?? 100, "100")}
+      ${minput(`f-${k}-tope`, "Tope de pérdida ($)", b.tope, "escríbelo")}${mbtn("encender", k, icon("shield-check") + "Encender", "go", "", dis)}</div>`;
   return `<div class="row">${mbtn("reanudar", k, icon("radio") + "Reanudar", "go", "", dis || b.estado === "operando")}
       ${mbtn("pausar", k, icon("circle-pause") + "Pausar", "warn", "", dis || b.estado !== "operando")}
       ${mbtn("parar", k, icon("octagon-x") + "Parar", "bad", "", dis || b.estado === "parado")}
@@ -1106,6 +1106,7 @@ function viewReal(st) {
   const mode = bots.some(b => (b.okx || {}).modo === "real") ? "real" : bots.length ? "demo" : null;
   const sum = f => REAL_PAIRS.reduce((a, p) => a + (isNum(result(S[p[f]])) ? result(S[p[f]]) : 0), 0);
   const tot = sum(0), ptot = sum(1), dis = !M.web;
+  const est = Object.values(M.bots || {}).map(b => b.estado), allOff = est.length && est.every(e => e === "apagado");
   const stopped = bots.filter(b => (b.okx || {}).parado || (b.okx || {}).cerrando);
   const msg = ui.mandoMsg ? `<div class="msg ${ui.mandoMsg.ok ? "ok" : "no"}">${esc(time(ui.mandoMsg.ts))} · ${esc(ui.mandoMsg.msg)}</div>` : "";
   const head = mode === "real"
@@ -1122,10 +1123,10 @@ function viewReal(st) {
           <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="mk-save" style="width:auto"${localStorage.getItem("mandoClave") ? " checked" : ""}>recordar en este navegador</label></div>`
         : `<p class="note">${icon("lock")} Los botones están apagados hasta que pongas la clave del mando (EDGE_MANDO_CLAVE) en el .env del VPS y hagas el paso de Caddy (deploy/setup_mando.sh).</p>`}
       <div class="row">${mbtn("pausar", "todo", icon("circle-pause") + "Pausar los dos", "warn", "", dis)}${mbtn("parar", "todo", icon("octagon-x") + "Parar los dos", "bad", "", dis)}
-        ${mbtn("parar", "todo", icon("octagon-x") + "Parar y vender todo", "bad", 'data-cerrar="1"', dis)}${mbtn("reanudar", "todo", icon("radio") + "Reanudar los dos", "go", "", dis)}</div>
+        ${mbtn("parar", "todo", icon("octagon-x") + "Parar y vender todo", "bad", 'data-cerrar="1"', dis)}${mbtn("reanudar", "todo", icon("radio") + "Reanudar los dos", "go", "", dis || allOff)}</div>
       ${msg}
       <p class="note"><b>Pausar:</b> no abre nada nuevo y sigue cerrando lo que tiene. <b>Parar:</b> quita sus órdenes y no hace nada más (lo abierto sigue abierto).
-        <b>Parar y vender todo:</b> además vende a mercado lo abierto. Desde el móvil: <b>/parar_real</b> en Telegram.</p></div>
+        <b>Parar y vender todo:</b> además vende a mercado lo abierto. <b>Reanudar:</b> vuelve a operar un bot pausado o parado (uno apagado se enciende en su tarjeta). Desde el móvil: <b>/parar_real</b> en Telegram.</p></div>
     <div class="grid2" style="margin-top:14px">${REAL_PAIRS.map(p => realCard(p[0], p[1], p[2], p[3], st)).join("")}</div>`;
 }
 /* Curva de los dos en % desde el inicio, en el mismo eje (una sola escala) */
