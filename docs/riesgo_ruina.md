@@ -19,6 +19,7 @@ no tenga techo.** Lo que buscamos son formas de operar en las que la pérdida te
 | Cazar mechas apalancado | Sin filtro, ruina desde 2×; con calma y lista de hoy aguanta 3×, pero con la lista de cada momento no | §212, §216 |
 | «Jugar con lo ganado» (trinquete: apartar lo ganado y apalancar solo la parte que opera) | Ayuda, pero la parte que opera se queda a cero en los desplomes | §212, §216 |
 | Empresas de fondeo (pérdida = la tasa) con cazar mechas | **No es viable:** aprueba ≤ 1 de cada 5 pruebas | §218 |
+| Techo de pérdida: margen aislado, N compras a la vez y tope diario (línea 1) | **Quita la ruina** (0 % de perder la mitad en 60 días) y en 2023-26 gana más que la base con menos caída, pero no en 2020-22 y **no da velocidad** (×1,02-1,07 en 60 días) | §219 |
 
 ## Líneas por investigar (por orden de lo que pueden aportar)
 
@@ -44,6 +45,12 @@ no tenga techo.** Lo que buscamos son formas de operar en las que la pérdida te
    cuenta entera aguanta más. Medir la correlación en los días en común y qué caída tendría la cuenta con cada reparto.
 7. **La cuenta del objetivo.** Para cada forma de operar: probabilidad de llegar a ×2, ×5 y ×10 antes de perder la mitad, en 60 días y en un
    año. Así se compara todo con la misma vara y se ve qué forma da la mejor relación entre llegar y no perder.
+
+## La revelación de §218-§219
+
+**El límite para crecer rápido no es el riesgo, es la ventaja por día.** Con el techo, el apalancamiento deja de arruinar, pero tampoco
+acelera: la mediana a 60 días no pasa de ×1,07. Para ir más rápido sin más riesgo hace falta **más ventaja por día** (más sucesos,
+más mercados, más monedas operadas a la vez) o **más capital** sobre el que aplicarla. Las líneas 4 a 7 van a eso.
 
 ## Descartado y por qué (con su salida)
 

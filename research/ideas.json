@@ -3397,6 +3397,18 @@
    "resultado": "01-01 (RESULTS §218): NO ES VIABLE. Aprueba como mucho el 5-18 % de las pruebas (con calma, informativo, hasta el 23 %): con compras pequeñas no llega al +10 % en 90 días y con grandes los desplomes rompen la pérdida diaria del 5 %. Cuatro preguntas: (1) otra estrategia: una que gane cada día sin días malos; la micro lo haría pero estas empresas prohíben el HFT y simulan los llenados; (2) dato: no; (3) a escala: no cambia; (4) con el tiempo: empresas sin límite de tiempo o con otras reglas, revisar si aparece alguna con API real en un exchange (no simulada) y maker permitido.",
    "donde": "research/prop_mechas.py",
    "siguiente": "docs/riesgo_ruina.md"
+  },
+  {
+   "id": "mechas-techo-diario",
+   "fecha": "2027-01-01",
+   "familia": "riesgo",
+   "origen": "Claude, 1-1-2027, línea 1 de docs/riesgo_ruina.md (petición del usuario)",
+   "idea": "Cazar mechas apalancado con la pérdida con techo: margen aislado f por compra (la liquidación solo se lleva f), como mucho N compras apalancadas abiertas a la vez, y un tope diario: si lo perdido en el día (cerrado + peor momento de lo abierto) llega a T, no compra más ese día.",
+   "regla": "Fijada el 01-01-2027 antes de mirar. Rejilla pequeña y nada más: L ∈ {3, 5}, f ∈ {3, 5} %, N ∈ {1, 2, 3}, T = N·f (lo que pueden perder a la vez). Las compras que no caben (más de N abiertas) se saltan. Datos de §212 (OKX 2023-26 lista de hoy, Binance 2023-26, Binance 2020-22), costes y liquidación de mechas_apalancadas.py. Frente a la base (10 % a 1×). MEJORA si alguna combinación, en los tres datos: capital final mayor que la base, caída máx. no peor que −35 % y P(perder la mitad en 60 días) ≤ 2 %. Si mejora, se repite con la lista de cada momento (§216) antes de nada; no va a papel sin eso.",
+   "estado": "probada",
+   "resultado": "01-01 (RESULTS §219): NO PASA por 2020-22 (×5,03 frente a ×5,48 de la base), pero quita la ruina: 0 % de perder la mitad en 60 días en los tres datos y caída −4/−15 % en 2023-26; L 5, f 5 %, N 3 gana más que la base en OKX y Binance 2023-26 (×5,14 y ×4,45 frente a ×2,92 y ×3,20). Mediana a 60 días ×1,02-1,07: no da velocidad.",
+   "donde": "research/mechas_techo.py",
+   "siguiente": "Repetir L 5 · f 5 % · N 2-3 con la lista de cada momento (§216) antes de decidir nada"
   }
  ]
 }

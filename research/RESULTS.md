@@ -7070,3 +7070,72 @@ días que rompen son pocos (~10 desplomes en 4 años): el % de roturas depende d
 de tiempo o con el 10 % total móvil)»: sin límite de tiempo las de f 2 % acabarían aprobando (~1 año), pero cobrarían poco. (5) Qué haría
 falta: una estrategia que gane cada día sin días malos (como la micro), pero estas empresas prohíben el HFT y el «tick scalping», y sus
 cuentas suelen ser simuladas: las órdenes «solo maker» de la micro no se llenarían como en OKX. Apuntado en `docs/riesgo_ruina.md`.
+
+
+## 219. Cazar mechas apalancado con la pérdida con techo (idea `mechas-techo-diario`, línea 1 de `docs/riesgo_ruina.md`; 01-01-2027) — `research/mechas_techo.py` — NO PASA, pero quita la ruina
+
+**Por qué.** En §212 las liquidaciones llegan todas el mismo día. Aquí cada compra lleva margen aislado f (la liquidación solo se lleva f), como
+mucho N compras apalancadas abiertas a la vez, y un tope diario T = N·f: si lo perdido en el día llega a T, no compra más. Regla fijada antes.
+
+```
+=== lev_okx_ctx (1392 compras)
+  base 10 % a 1×          final ×2.92 · caída -17% · liq   0 | 60 d: mediana ×1.03 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 3 · f 3% · N 1 · T 3%  final ×1.56 · caída -4% · liq   1 | 60 d: mediana ×1.02 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 3 · f 3% · N 2 · T 6%  final ×1.70 · caída -6% · liq   2 | 60 d: mediana ×1.02 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 3 · f 3% · N 3 · T 9%  final ×1.83 · caída -9% · liq   3 | 60 d: mediana ×1.03 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 3 · f 5% · N 1 · T 5%  final ×2.08 · caída -7% · liq   1 | 60 d: mediana ×1.03 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 3 · f 5% · N 2 · T 10%  final ×2.39 · caída -10% · liq   2 | 60 d: mediana ×1.04 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 3 · f 5% · N 3 · T 15%  final ×2.70 · caída -15% · liq   3 | 60 d: mediana ×1.04 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 5 · f 3% · N 1 · T 3%  final ×2.17 · caída -4% · liq   1 | 60 d: mediana ×1.03 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 5 · f 3% · N 2 · T 6%  final ×2.40 · caída -6% · liq   4 | 60 d: mediana ×1.04 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 5 · f 3% · N 3 · T 9%  final ×2.64 · caída -9% · liq   7 | 60 d: mediana ×1.04 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 5 · f 5% · N 1 · T 5%  final ×3.59 · caída -7% · liq   1 | 60 d: mediana ×1.05 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 5 · f 5% · N 2 · T 10%  final ×4.22 · caída -10% · liq   4 | 60 d: mediana ×1.06 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 5 · f 5% · N 3 · T 15%  final ×5.14 · caída -15% · liq   7 | 60 d: mediana ×1.07 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+
+=== lev_bnhist_ctx (1398 compras)
+  base 10 % a 1×          final ×3.20 · caída -17% · liq   0 | 60 d: mediana ×1.04 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 3 · f 3% · N 1 · T 3%  final ×1.43 · caída -4% · liq   1 | 60 d: mediana ×1.01 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 3 · f 3% · N 2 · T 6%  final ×1.65 · caída -6% · liq   2 | 60 d: mediana ×1.02 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 3 · f 3% · N 3 · T 9%  final ×1.82 · caída -9% · liq   3 | 60 d: mediana ×1.02 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 3 · f 5% · N 1 · T 5%  final ×1.81 · caída -6% · liq   1 | 60 d: mediana ×1.02 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 3 · f 5% · N 2 · T 10%  final ×2.29 · caída -10% · liq   2 | 60 d: mediana ×1.03 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 3 · f 5% · N 3 · T 15%  final ×2.68 · caída -15% · liq   3 | 60 d: mediana ×1.04 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 5 · f 3% · N 1 · T 3%  final ×1.61 · caída -7% · liq   5 | 60 d: mediana ×1.02 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 5 · f 3% · N 2 · T 6%  final ×2.10 · caída -7% · liq   7 | 60 d: mediana ×1.03 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 5 · f 3% · N 3 · T 9%  final ×2.50 · caída -9% · liq   9 | 60 d: mediana ×1.04 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 5 · f 5% · N 1 · T 5%  final ×2.17 · caída -12% · liq   5 | 60 d: mediana ×1.03 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 5 · f 5% · N 2 · T 10%  final ×3.54 · caída -12% · liq   7 | 60 d: mediana ×1.05 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 5 · f 5% · N 3 · T 15%  final ×4.45 · caída -15% · liq   9 | 60 d: mediana ×1.06 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+
+=== lev_bn2020_ctx (1256 compras)
+  base 10 % a 1×          final ×5.48 · caída -13% · liq   0 | 60 d: mediana ×1.04 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 3 · f 3% · N 1 · T 3%  final ×1.67 · caída -11% · liq   3 | 60 d: mediana ×1.02 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 3 · f 3% · N 2 · T 6%  final ×2.00 · caída -8% · liq   6 | 60 d: mediana ×1.02 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 3 · f 3% · N 3 · T 9%  final ×2.37 · caída -9% · liq   7 | 60 d: mediana ×1.02 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 3 · f 5% · N 1 · T 5%  final ×2.31 · caída -18% · liq   3 | 60 d: mediana ×1.03 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 3 · f 5% · N 2 · T 10%  final ×3.11 · caída -14% · liq   6 | 60 d: mediana ×1.03 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 3 · f 5% · N 3 · T 15%  final ×4.12 · caída -14% · liq   7 | 60 d: mediana ×1.04 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 5 · f 3% · N 1 · T 3%  final ×1.53 · caída -20% · liq  19 | 60 d: mediana ×1.01 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 5 · f 3% · N 2 · T 6%  final ×2.36 · caída -13% · liq  29 | 60 d: mediana ×1.02 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 5 · f 3% · N 3 · T 9%  final ×2.76 · caída -19% · liq  34 | 60 d: mediana ×1.02 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 5 · f 5% · N 1 · T 5%  final ×1.98 · caída -32% · liq  19 | 60 d: mediana ×1.02 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 5 · f 5% · N 2 · T 10%  final ×3.27 · caída -22% · liq  29 | 60 d: mediana ×1.04 · P(×2) 0% · P(×5) 0% · P(perder la mitad) 0.0%
+  L 5 · f 5% · N 3 · T 15%  final ×5.03 · caída -31% · liq  34 | 60 d: mediana ×1.04 · P(×2) 3% · P(×5) 0% · P(perder la mitad) 0.0%
+```
+
+**Lo que dice.**
+- **El techo quita la ruina.** En ninguna combinación se pierde la mitad en 60 días (0 % en los tres datos) y la caída máxima baja a −4/−15 %
+  en 2023-26, frente a −17 % de la base, aunque haya liquidaciones (cada una cuesta solo f).
+- **En 2023-26 gana más que la base con menos caída:** L 5, f 5 %, N 3 da ×5,14 en OKX (base ×2,92) y ×4,45 en Binance (×3,20), con caída
+  −15 % (base −17 %).
+- **Pero en 2020-2022 gana menos** (×5,03 frente a ×5,48, caída −31 %): al limitar a N compras a la vez se salta las rachas buenas, y a 5× liquida
+  34 compras. Por eso **no pasa la regla** (pedía ganar más en los tres).
+- **Y no da velocidad:** la mediana a 60 días es ×1,02-1,07 en todas; P(×2 en 60 días) es 0 % salvo un 3 %. El techo arregla el «perderlo todo»,
+  no el «ganar mucho rápido».
+
+**Antes de contar el resultado.** (1) Pierde frente a la regla por 2020-22; en 2023-26 gana con menos caída. (2) Sentido común: sí; limitar lo que
+se arriesga a la vez baja la caída y también se salta ganancias. (3) 1.256-1.398 compras por datos; las liquidaciones son 1-34. (4) Escéptico: «la
+lista de 2023-26 son las 20 monedas de hoy (supervivientes, §216)»: con la lista de cada momento las liquidaciones suben. (5) Qué haría falta: repetirlo
+con la lista de cada momento (§216) y, para la velocidad, más ventaja por día (más sucesos o mercados) o más capital: el límite no es el riesgo, es la
+ventaja por día.
