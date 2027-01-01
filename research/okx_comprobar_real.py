@@ -76,6 +76,9 @@ async def main(do_it: bool) -> None:
         sz = float(i.get("minSz") or i["lotSz"])
         px = floor_to(bid * BELOW, tick)
         usd = sz * float(i["ctVal"]) * px
+        if usd > 0.9 * avail:  # no cabe en el saldo (p. ej. LINK: 1 contrato ≈ 6 $): más abajo, como mucho a la mitad del precio
+            px = floor_to(max(0.9 * avail / (sz * float(i["ctVal"])), bid * 0.5), tick)
+            usd = sz * float(i["ctVal"]) * px
         if not do_it:
             print(f"  · {c:5s} {inst}: compra solo maker de {sz:g} contratos a {px:g} (mejor compra {bid:g}) ≈ {usd:.2f} $ de margen")
             continue
