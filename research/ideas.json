@@ -3494,6 +3494,32 @@
    "resultado": "",
    "donde": "research/mm_dinamica/capital_monedas.sh (cola: capital-monedas-1)",
    "siguiente": "Esperar capital-monedas-1 (detrás de comision-on-1, ~22:30 UTC del 01-01; unas 14 h). Base ya lista: capital-dic-1 y capital-on-1 (§224)."
+  },
+  {
+   "id": "escaner-llenables",
+   "estado": "pendiente",
+   "fecha": "2027-01-01",
+   "origen": "usuario («¿cómo se podría mejorar ese escáner?»)",
+   "idea": "El escáner ordena por volumen de 24 h, pero lo que gana la micro depende del volumen que se negocia justo en los mejores precios (el que llenaría nuestras órdenes), y una moneda con mucho volumen en pocos bandazos puede llenar poco. Ordenar por «volumen llenable»: lo negociado en la última hora a los mejores precios de compra o venta (o a un tick), en vez del de 24 h.",
+   "regla": "Por fijar antes de mirar (en el simulador fijo, fase_b A0, v16): escáner igual salvo el orden (volumen llenable de la última hora frente a volumen de 24 h), mismas 3 monedas, 4 tramos; GANA o EMPATA con research/verificar.py → a papel como gemela.",
+   "necesita": "Saber si el simulador puede recalcular el orden del escáner con las operaciones grabadas de cada minuto (scanner_1m + trades); si no, añadirlo sin tocar la lógica del simulador (solo el orden de la lista).",
+   "familia": "microtransacciones",
+   "resultado": "",
+   "donde": "research/mm_replay (por hacer)",
+   "siguiente": "Mirar cómo elige monedas el simulador en la repetición y fijar la regla; después de capital-monedas-1 en la cola (la misma pregunta de fondo: cuánto se llena por moneda)."
+  },
+  {
+   "id": "escaner-volumen-reciente",
+   "estado": "pendiente",
+   "fecha": "2027-01-01",
+   "origen": "usuario («¿cómo se podría mejorar ese escáner?»)",
+   "idea": "El volumen de 24 h llega tarde: una moneda que tuvo un día loco ayer sigue arriba de la lista hoy aunque ya no se negocie, y una que despierta ahora tarda horas en subir. Ordenar por el volumen de la última hora (o 4 h), con el mismo mínimo de 0,5 M$/día.",
+   "regla": "Por fijar antes de mirar, igual que escaner-llenables (mismo simulador, mismos tramos, verificador fijo). Ojo con §182: el cerebro del escáner perdió frente al filtro simple; si esta pierde, se apunta y no se insiste.",
+   "necesita": "Lo mismo que escaner-llenables (se prueban juntas, la misma repetición con dos órdenes distintos).",
+   "familia": "microtransacciones",
+   "resultado": "",
+   "donde": "research/mm_replay (por hacer)",
+   "siguiente": "Junto con escaner-llenables."
   }
  ]
 }
