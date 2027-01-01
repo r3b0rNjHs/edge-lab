@@ -37,6 +37,14 @@ exec 9>"$WORK/.lock"
 flock -n 9 || exit 0
 [ -e "$HOME/agente.off" ] && { echo '{"estado": "apagado por el usuario (~/agente.off)", "ts": '"$(date +%s)"'}' > "$STATE"; exit 0; }
 
+job_rss_mb() {  # memoria que usa de verdad un trabajo (el proceso y sus descendientes, RSS en MB; 1-1-2027)
+  local t=0 p k
+  for p in $(killtree_list "${1:-}"); do
+    k="$(awk '/^VmRSS:/ {print $2}' "/proc/$p/status" 2>/dev/null)"; [[ "$k" =~ ^[0-9]+$ ]] && t=$((t + k))
+  done
+  echo $((t / 1024))
+}
+
 killtree_list() {  # el proceso y todos sus descendientes
   [ -n "${1:-}" ] || return
   local c; for c in $(pgrep -P "$1" 2>/dev/null); do killtree_list "$c"; done
@@ -122,7 +130,15 @@ for i in json.load(sys.stdin).get("parar", []): print(i)' 2>/dev/null)"
   for d in "$JOBS"/*/; do
     [ -e "$d/pid" ] && kill -0 "$(cat "$d/pid")" 2>/dev/null || continue
     running=$((running + 1))
-    c="$(cat "$d/mem" 2>/dev/null)"; [[ "$c" =~ ^[0-9]+$ ]] || c=${MEM_MAX%M}  # los de antes del 1-1 llevan el tope por defecto
+    # memoria reservada (1-1-2027, decisión del usuario): la que pida su «mem» en cola.json (se puede bajar con el trabajo en marcha),
+    # si no la de su arranque (los de antes del 1-1, el tope por defecto); nunca menos de 1,5 × lo que usa de verdad, por si crece
+    c="$(echo "$cola" | "$PY" -c 'import json,sys
+print(next((int(t.get("mem", 0)) for t in json.load(sys.stdin).get("trabajos", []) if t["id"] == sys.argv[1]), 0))' "$(basename "$d")" 2>/dev/null)"
+    [[ "$c" =~ ^[0-9]+$ ]] && [ "$c" -gt 0 ] || c="$(cat "$d/mem" 2>/dev/null)"
+    [[ "$c" =~ ^[0-9]+$ ]] || c=${MEM_MAX%M}
+    local real; real="$(job_rss_mb "$(cat "$d/pid")")"; echo "$real" > "$d/mem_real"
+    [ $((real * 3 / 2)) -le "$c" ] || c=$((real * 3 / 2))
+    echo "$c" > "$d/mem_reservada"
     mem_used=$((mem_used + c))
     c="$(cat "$d/cpu" 2>/dev/null)"
     [ -n "$c" ] || c="$(echo "$cola" | "$PY" -c 'import json,sys
@@ -180,7 +196,7 @@ print(next(t["orden"] for t in json.load(sys.stdin)["trabajos"] if t["id"]==sys.
       echo "salida $? $(date -u +%FT%TZ)" > "$JOBS/$id/fin"
     ) < /dev/null 9>&- &  # sin el candado: el agente sigue pasando cada 10 min mientras el trabajo corre
     echo $! > "$JOBS/$id/pid"
-    echo "$cpu" > "$JOBS/$id/cpu"; echo "$mem" > "$JOBS/$id/mem"
+    echo "$cpu" > "$JOBS/$id/cpu"; echo "$mem" > "$JOBS/$id/mem"; echo "$mem" > "$JOBS/$id/mem_reservada"
     running=$((running + 1)); cpu_used=$((cpu_used + cpu)); mem_used=$((mem_used + mem))
     log "lanzado $id ($horas h, CPU $cpu %): $orden"
   done <<< "$ids"
@@ -305,6 +321,10 @@ def du(p):
     return round(t / 1e9, 1)
 st = os.statvfs(work)
 home = os.path.dirname(work)
+mi = {}
+for line in open("/proc/meminfo"):
+    k, v = line.split(":", 1); mi[k] = int(v.split()[0]) // 1024
+out["memoria_mb"] = {"total": mi.get("MemTotal"), "disponible": mi.get("MemAvailable"), "para_el_bot": 2048}
 out["disco_gb"] = {"libre": round(st.f_bavail * st.f_frsize / 1e9, 1), "total": round(st.f_blocks * st.f_frsize / 1e9, 1),
                    "grabadora": du(f"{home}/edge-lab/data/market"), "historial": du(f"{work}/datos"), "trabajos": du(jobs)}
 for j in sorted(os.listdir(jobs))[-20:]:
@@ -313,6 +333,9 @@ for j in sorted(os.listdir(jobs))[-20:]:
     log = r(f"{d}/log").splitlines()
     out["trabajos"][j] = {"inicio": r(f"{d}/inicio"), "fin": r(f"{d}/fin"), "en_marcha": alive, "subido": os.path.exists(f"{d}/subido"),
                           "ultimas_lineas": log[-3:]}
+    if alive:  # 1-1-2027: lo que reserva y lo que usa de verdad (MB), y la CPU que tiene permitida (%)
+        out["trabajos"][j].update({"mem_reservada": int(r(f"{d}/mem_reservada", r(f"{d}/mem", "0")) or 0),
+                                   "mem_real": int(r(f"{d}/mem_real", "0") or 0), "cpu": int(r(f"{d}/cpu", "0") or 0)})
 tmp = state + ".tmp"; json.dump(out, open(tmp, "w"), ensure_ascii=False); os.replace(tmp, state)
 EOF
 }
