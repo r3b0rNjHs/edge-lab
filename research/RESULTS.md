@@ -7189,3 +7189,68 @@ común: sí; vender seguros cobra una prima que se queda quien no paga la horqui
 menos de 30, no se distingue bien del azar. (4) Escéptico: «la DVOL es la volatilidad a 30 días en el dinero, sin sesgo; las opciones de venta
 lejanas cuestan más, y llenarse al precio justo es optimista». (5) Qué haría falta: **ver los precios reales de OKX**: grabar sus libros de
 opciones (datos públicos) unas semanas para medir la horquilla de verdad y si una orden maker en el medio se llenaría. Si se llena, a papel.
+
+
+## 221. Cazar mechas comprando a mercado al cerrar el minuto (`mechas-a-mercado`, investigador, 01-01-2027, tarde) — `research/mechas_mercado.py`
+
+**Por qué.** Las compras puestas a −3 % apartan en OKX unos 72-104 $ todo el día y dejan a la micro real sin saldo. ¿Y si no se pone nada, y se compra a mercado cuando el minuto de la caída ya ha
+cerrado? Mismas señales y misma salida (60 min). Coste 0,14 % en vez de 0,09 %. Binance, 2023-01 → 2026-11. Regla fijada antes.
+
+| | Compras · días | Puesta a −3 % | A mercado al cierre | Mitades (a mercado) | Costes ×2 |
+|---|---|---|---|---|---|
+| 60 maduras de cada momento | 5.777 · 813 | +0,53 % (t 3,12) | **+0,41 % (t 2,39)** | +0,68 / +0,14 % | +0,27 % |
+| Las 11 del bot | 726 · 197 | +1,19 % (t 4,26) | **+0,98 % (t 3,47)** | +1,18 / +0,79 % | +0,84 % |
+
+**PASA su regla** (77 % y 83 % de la orden puesta; pedía 70 %). **Pero por compra no es lo mismo que en la cuenta** (informativo, 10 % por compra): con las 11 del bot, de +25 a +20 % al año y la misma
+caída (−11 y −10 %); con las maduras, de +44 % al año a cero, y la caída de −25 a −40 %. No llevarlo a una lista ampliada.
+
+**Antes de contar el resultado.** (1) Gana por poco, y solo es útil con las 11 del bot. (2) Sentido común: sí; se compra algo más caro (+0,17 % frente al límite) y se paga más comisión. (3) 197 días en las del
+bot; 2025 apenas gana (+0,30 %, 29 días). (4) Escéptico: «las 11 del bot son supervivientes (§209), y en la muestra de 200 de §223 la proporción es del 67 %, no del 83 %»: cierto, está cerca del límite. (5) Qué haría
+falta: papel. Y con dinero real, que quede saldo libre al llegar la mecha: si la micro lo tiene todo ocupado, no hay compra.
+
+## 222. ¿Vuelven más las mechas en que el perpetuo cae más que su índice? (`mechas-descuento-indice`, investigador, 01-01-2027, tarde) — `research/mechas_mercado.py`
+
+**Por qué.** Si el perpetuo cae y el contado no, son liquidaciones; si caen los dos, puede ser una mala noticia. D = prima sobre el índice al cierre del minuto menos la mediana de los 30 anteriores. Corte en −0,063 %, la
+mediana de 2023-2024. Compra al cierre, 60 maduras.
+
+| | Más descuento | Menos descuento | Diferencia |
+|---|---|---|---|
+| 2023-2024 | +1,02 % (1.405) | +0,36 % (1.404) | +0,67 % (t 1,75) |
+| 2025-2026 | +0,56 % (1.493) | −0,28 % (1.464) | +0,84 % (t 1,52) |
+
+**NO PASA.** La diferencia va en la dirección esperada las dos veces, pero la prueba pedía t ≥ 2. Y falla el control: con la caída del propio minuto en la misma regresión, el descuento no añade nada (t +0,81, signo contrario)
+y la caída sí (t −4,54).
+
+**Lo que sí se ve (después del resultado: no es prueba).** Comprando al cierre, lo que cuenta es dónde cierra el minuto:
+
+| 60 maduras | Compras | Media | Solo 2025-2026 |
+|---|---|---|---|
+| Cierra por encima de −3 % (ya ha rebotado) | 3.580 | +0,03 % | −0,23 % |
+| Cierra entre −3 y −5 % | 1.695 | +0,48 % | +0,11 % |
+| Cierra a −5 % o más | 502 | +2,86 % | +3,08 % |
+
+Idea nueva con regla fijada en años no mirados para esto: `mechas-cierre-hondo`.
+
+**Antes de contar el resultado.** (1) Empate: a favor, sin certeza. (2) Sentido común: sí; descuento y caída honda van algo juntos. (3) Miles de compras en unos 800 días. (4) Escéptico: «una regresión lineal la mueven unas pocas
+compras extremas»: posible, por eso no se dice que el descuento no sirva, sino que no está demostrado. (5) Qué haría falta: más días; repetir en diciembre de 2027.
+
+## 223. Cazar mechas con órdenes con disparador de OKX (`mechas-disparador`, investigador, 01-01-2027, tarde) — `research/mechas_disparador.py`
+
+**Por qué.** La documentación de OKX lo dice claro: «Trigger orders do not freeze assets when placed», y si al saltar falta saldo, compra con lo que haya. Sería la opción (c) del reparto de saldo. 200 señales al azar de las 11
+del bot, con las operaciones una a una de Binance. Compra al precio más alto entre 0,3 y 0,8 s después de cruzar −3 %. Regla fijada antes.
+
+| 200 señales, 100 días | Neto por compra | Frente a la puesta |
+|---|---|---|
+| Orden puesta a −3 % | +0,90 % (t 1,99) | — |
+| **Disparador, 0,3 s** | **+0,26 % (t 0,57)**, mitades +0,43 / +0,09 % | **29 %** |
+| Disparador, 1 s · 3 s | +0,39 % · +0,50 % | 43 % · 56 % |
+| Informativo: 0,3 s con el primer precio, no el más alto | +0,48 % | 53 % |
+| Informativo: disparador + límite a −3 % (llena 174) | +0,62 % por señal | 69 % |
+| Informativo: a mercado al cierre del minuto (§221) | +0,60 % | 67 % |
+
+**NO PASA.** El fondo dura décimas de segundo: a los 0,3 s el precio ya está un 0,59 % por encima del límite (0,55 % de mediana). Quien tiene la orden puesta se queda ese rebote; quien llega después lo paga. Las 26 que
+el «disparador + límite» deja escapar son las mejores (+1,80 %).
+
+**Antes de contar el resultado.** (1) Pierde; también con el supuesto más favorable. (2) Parece raro que comprar antes (0,3 s) salga peor que esperar al cierre, pero se explica: el rebote inmediato se deshace en parte en los segundos siguientes, y
+además aquí se toma el precio más alto del medio segundo. (3) 200 señales en 100 días: bastan para el precio de compra, no para la ganancia. (4) Escéptico: «es Binance; en X-Perps hay menos gente y el rebote puede
+ser más lento»: sin medir. (5) Qué haría falta: que el papel de X-Perps apunte el precio a los 0,3, 1 y 3 s de cada mecha.
