@@ -753,8 +753,8 @@ class XPerpScanner(SpreadScanner):
 
     def __init__(self, ledger: Ledger, cfg: MMv2Config = XPERP_CFG):
         super().__init__(ledger, cfg)
-        # monedas que OKX no deja operar a la cuenta de la versión de verdad (51155; edge_lab/mm_real.py, 1-1-2027): ni el papel ni la
-        # de verdad las eligen, para que las dos sigan siendo comparables. Vacío si no hay versión de verdad.
+        # monedas que OKX no deja operar a la cuenta REAL (51155; edge_lab/mm_real.py, 1-1-2027): ni el papel ni la de verdad las
+        # eligen. Vacío en el modo de prueba: esa cuenta restringe SUI, LINK, DOT, ARB, TRIA y XPL y la real no (research/okx_comprobar_real.py).
         self.excluded: dict | set = set()
 
     async def scan(self, rest, now: float) -> list[str]:

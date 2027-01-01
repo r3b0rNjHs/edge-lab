@@ -52,6 +52,12 @@ Lo que no hace todavía: la escalera (un solo tramo por moneda) ni el freno.
 **1-1-2027: monedas restringidas por OKX en la cuenta de prueba (error 51155, «normativa local»).** Cazar mechas: SUI, LINK, DOT y ARB
 (de las 11 de X-Perps quedan 7). La v16: TRIA y XPL. El puente ya no repetía la orden (876e524), pero lo olvidaba en cada reinicio y
 el escáner de la v16 seguía eligiéndolas (2 de sus 3 monedas). Ahora se guardan por moneda en `data/okx_restringidas_<modo>.json` y el
-escáner de X-Perps no las elige (ni el papel ni la de verdad). La documentación de OKX no trae ninguna forma de saberlo antes de pedir
+escáner de X-Perps no las elige, pero solo con la cuenta real. La documentación de OKX no trae ninguna forma de saberlo antes de pedir
 (`/account/instruments` no dice que las quite). **Pendiente:** saber si la cuenta real tiene las mismas restricciones (el usuario puede
 probar a abrir DOT o SUI en X-Perps desde la app); el archivo es aparte para el modo real.
+
+**1-1-2027, 00:24 UTC: la cuenta REAL deja operar las 14** (BTC ETH SOL XRP DOGE SUI LINK AVAX DOT NEAR ARB TRIA XPL MINA), comprobado
+con `research/okx_comprobar_real.py --si`: una compra «solo maker» por moneda un 20 % por debajo del precio, aceptada y quitada al
+instante; 0 rechazos 51155, nada puesto ni ninguna posición al final (la app lo confirma: todas 0 completadas). La restricción es solo
+de la cuenta de prueba. Consecuencias: el papel de cazar mechas con 11 monedas y el de la v16 con las que elija su escáner sí valen para
+el dinero real; la de verdad en prueba no puede operar esas 6 monedas y, al compararla con el papel, solo cuentan las demás.
