@@ -100,6 +100,10 @@ deriva nocturna y hora mágica, §96).
 - **Encender la prueba con dinero real** (cazar mechas + micro v16 en X-Perps, 50 + 50 USDC, cupo del 50 % de la cuenta cada una,
   topes de 12,5 $ y 8 $; espejos en papel ya en marcha). Todo listo en el código (1-1-2027): solo falta que el usuario ponga las
   líneas del `.env` y despliegue, según `docs/dinero_real_prueba.md`. Revisión a los 30 llenados de cada una y final el 31-03-2027.
+- **Mando del dinero real por órdenes** (petición del usuario 1-1-2027, pendiente de su sí al diseño): `python -m edge_lab.real <orden>`
+  en el VPS (estado, encender con capital/cupo/tope, pausar, parar con o sin cerrar, reanudar, aportar, retirar, rearmar, diario), que
+  el bot lee en segundos sin reiniciar, apuntado en el diario, y las básicas también por Telegram. El permiso de dinero real se queda
+  una sola vez en el `.env` (lo protege el freno). Sustituye a la tarea de abajo.
 - **Meter más dinero a un bot de verdad a mitad de prueba** (pregunta del usuario 1-1-2027). `EDGE_*_REAL_CAPITAL` solo fija el capital
   del primer día; después el bot crece o baja con lo que gana o pierde, y cambiar ese número ya no hace nada. Si se ingresan más USDC,
   los bots no los usan (solo crece su cupo). Hace falta un comando «aportar <estrategia> <$>» que sume al capital y al punto de partida
