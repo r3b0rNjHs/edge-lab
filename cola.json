@@ -136,6 +136,13 @@
    "horas": 24,
    "cpu": 100,
    "mem": 4000
+  },
+  {
+   "id": "capital-monedas-1",
+   "orden": "bash research/mm_dinamica/capital_monedas.sh {OUT} 'dic on' '300 1000 3000'",
+   "horas": 30,
+   "cpu": 100,
+   "mem": 4000
   }
  ],
  "parar": [
