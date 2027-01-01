@@ -64,7 +64,21 @@ real frente a espejo sirve para medir.
 | Monedas restringidas por OKX (error 51155) | cotiza | no cotiza. En la cuenta real, 0 de 14 restringidas (comprobado el 1-1-2027) |
 | Parado por no cuadrar con OKX | — (el espejo se para: no abre) | quita todas sus órdenes, también las de salida; solo cierra a mercado por stop o tiempo. El espejo sigue con sus salidas normales |
 
-## 4. Cómo se comprueba en marcha
+## 4. En la cuenta de prueba (demo) la comparación no vale (visto el 1-1-2027)
+
+La demo de OKX tiene su propio libro de órdenes, distinto del mercado de verdad, y muchos menos contratos. El espejo usa los precios
+de verdad, así que en demo el real y el espejo no se pueden comparar:
+- **Precios rotos:** a las 10:00 del 1-1-2027, DOGE tuvo en la demo un mínimo de 0,00004 y un máximo de 11,50 en el mismo minuto.
+  Cazar mechas real (demo) compró a 0,045 y ganó 0,35 $ a la hora. En el mercado de verdad, DOGE no bajó de 0,0464: el espejo y el
+  papel acertaron al no comprar.
+- **Contratos:** la demo tiene 69 X-Perps y el mercado de verdad 275. De las 8 monedas en las que operó el espejo de la micro esa mañana,
+  en la demo solo existían TRIA y XPL, y las dos estaban restringidas allí (51155). Por eso la micro real (demo) no hizo ninguna operación
+  y su espejo hizo 20.
+- Al pasar a real, lo de la demo se aparta (`mm_real.start_mode`) y el bot empieza de cero: no se mezcla con el dinero de verdad.
+
+Con dinero real, el libro es el mismo que ve el espejo, así que la comparación sí vale desde el primer minuto.
+
+## 5. Cómo se comprueba en marcha
 
 - La pestaña Dinero real enseña, para cada bot, el real y su espejo lado a lado, con la diferencia.
 - El diario (`data/real_diario/<bot>/<día>.jsonl`) apunta cada orden, respuesta, llenado, saldo, cuadre y orden del mando.
