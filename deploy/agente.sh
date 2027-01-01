@@ -28,7 +28,7 @@ MIN_GAP=$((2 * 3600))    # entre despliegues que reinician el bot (la v19 tarda 
 MEM_MAX="${MEM_MAX:-2500M}"  # tope de memoria de un trabajo que no dice «mem»
 MEM_JOB_MAX=8000             # MB: lo más que puede pedir un trabajo con «mem» en cola.json (1-1-2027)
 MEM_RESERVE=2048             # MB que nunca se reparten entre los trabajos: el bot (el dinero real) y el sistema (1-1-2027)
-MAX_JOBS=4  # y la CPU que piden entre todos ≤ núcleos × 100 % (31-12, decisión del usuario: antes eran 2 trabajos fijos)
+MAX_JOBS=8  # y la CPU que piden entre todos ≤ núcleos × 100 % y la memoria (31-12: antes 2 fijos; 1-1-2027: 8, porque 4 grabaciones de ~40 MB llenaban los 4 sitios y no dejaban entrar las simulaciones)
 PY="$APP_DIR/.venv/bin/python"
 export XDG_RUNTIME_DIR="/run/user/$(id -u)"
 export EDGE_DATOS="$WORK/datos" PYTHON="$PY"  # datos que duran entre trabajos (historial) y el python del bot para los .sh
