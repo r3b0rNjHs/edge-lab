@@ -97,8 +97,10 @@ deriva nocturna y hora mágica, §96).
 [`docs/roadmap_archivo.md`](docs/roadmap_archivo.md) (texto completo, apartado del 29-12). Lo que queda, por grupos y en orden.
 
 ### 0. Decide el usuario
-- ~~**Cazar mechas real: LINK y AVAX no caben con 50 $**~~ Decidido (usuario, 1-1-2027): cazar mechas con 75 $. Falta cuadrar la
-  micro con la cuenta (105,27 USDC): A) micro 28 $ sin ingresar más, o B) ingresar ≥ 20 USDC y micro 50 $ (`docs/dinero_real_prueba.md`).
+- ~~**Cazar mechas real: LINK y AVAX no caben con 50 $**~~ Decidido (usuario, 1-1-2027): **saldo compartido**, los dos bots con todo
+  el saldo y cupo 100 %; operan si hay saldo libre en OKX. Falta que el usuario confirme los topes (propuestos 26 $ y 17 $).
+- **Vigilar si cazar mechas se queda sin saldo en las caídas** (saldo compartido, 1-1-2027): mirar su contador «sin_saldo» en los días
+  de caída de las primeras semanas. Si sube, darle prioridad (la micro deja libre lo de un par de compras de cazar mechas).
 - **Encender la prueba con dinero real** (cazar mechas + micro v16 en X-Perps, 50 + 50 USDC, cupo del 50 % de la cuenta cada una,
   topes de 12,5 $ y 8 $; espejos en papel). Todo listo en el código (1-1-2027): el usuario pone el permiso y la clave del mando en el
   `.env`, lanza `deploy/setup_mando.sh`, despliega y enciende cada bot desde el panel de la web, según `docs/dinero_real_prueba.md`. Revisión a los 30 llenados de cada una y final el 31-03-2027.

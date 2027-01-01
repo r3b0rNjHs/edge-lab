@@ -9,16 +9,22 @@ sigue sin aprobarlas.
 
 | | Cazar mechas (X-Perps) | Microtransacciones v16 (X-Perps) |
 |---|---|---|
-| Capital | 75 $ (1-1-2027, decisión del usuario: con 50 $ no cabían LINK ni AVAX) | 50 $ o 28 $ (ver abajo) |
-| Parte de la cuenta que puede usar | 60 % o 72 % del USDC total | 40 % o 28 % del USDC total |
-| Tope de pérdida: deja de abrir y solo cierra | 18,75 $ (−25 %) | 8 $ o 4,5 $ (−16 %) |
+| Capital | todo el saldo (~105 $) | todo el saldo (~105 $) |
+| Parte de la cuenta que puede usar | 100 % (cupo 100) | 100 % (cupo 100) |
+| Tope de pérdida: deja de abrir y solo cierra | 26 $ (−25 %), pendiente de confirmar | 17 $ (−16 %), pendiente de confirmar |
 | Primera revisión | a los 30 llenados | a los 30 llenados |
 | Revisión final | 31-03-2027 | 31-03-2027 |
 
-- **Cómo cuadra con la cuenta** (105,27 USDC el 1-1-2027; 75 + 50 no caben). Decide el usuario:
-  - **A, sin ingresar más:** cazar mechas 75 $ con cupo 72 %; la micro 28 $ con cupo 28 % y tope 4,5 $.
-  - **B, ingresando ≥ 20 USDC (cuenta ≥ 125):** cazar mechas 75 $ con cupo 60 %; la micro 50 $ con cupo 40 % y tope 8 $.
-  Los cupos juntos no pasan del 100 %: así los dos bots nunca usan más de lo que hay.
+- **Saldo compartido** (decisión del usuario, 1-1-2027: «ambas usan el 100 % del capital y operan si tienen capital disponible, si no,
+  no pueden y ya está; así tenemos el máximo rendimiento posible del dinero»). Sustituye al reparto 50/50 y al de 75 $ + el resto.
+  - Cada bot cree tener toda la cuenta: cazar mechas compra por el 10 % (~10,5 $; entran las 11 monedas) y la micro pone lotes de hasta
+    ~31 $ (0,9 × capital entre 3 monedas).
+  - Antes de cada orden, el puente mira el saldo libre de OKX: si no llega, no la pone (contador «sin_saldo»).
+  - **Lo que hay que vigilar:** la micro tiene órdenes puestas todo el día y OKX aparta saldo para ellas. En una caída, cuando cazar mechas
+    quiere comprar, puede no quedar saldo libre: gana quien llega primero. Si en las primeras semanas el contador «sin_saldo» de cazar
+    mechas sube en los días de caída, se le da prioridad (la micro deja libre lo de un par de compras de cazar mechas).
+  - Los espejos en papel tienen cada uno su propio saldo: no reproducen esa competencia. Lo que se separe por eso no es coste de operar.
+  - El resultado de cada bot es el suyo; el de la cuenta es la suma de los dos sobre el saldo (~105 $).
 - Margen aislado a 1×, sin apalancamiento. Lo más que se puede perder es lo que hay metido en cada posición, y el tope corta antes.
 - Cuando un bot llega a su tope, cierra lo que tenga y se para. **No vuelve a abrir solo**, aunque se reinicie; lo rearma el usuario
   (ver abajo).
@@ -104,7 +110,7 @@ Todo lo que no es el permiso se maneja con el mando (`edge_lab/real_control.py`)
 - **Si un bot no pudo arrancar** (p. ej. la clave mal), «reanudar» no lo reanuda: se arregla la causa y se reinicia el bot
   (`sudo -u deploy pm2 restart edge-lab`), para que pase sus comprobaciones de arranque.
 - **Cazar mechas con 50 $ compraba de 5 $ en 5 $** (el 10 %): un contrato de LINK (≈ 7,2 $) o de AVAX (≈ 5,3 $) no cabía. **Decidido
-  (usuario, 1-1-2027): 75 $**, compras de 7,5 $; entran las 11 monedas (LINK justo).
+  (usuario, 1-1-2027): saldo compartido**, compras de ~10,5 $; entran las 11 monedas.
 - **Si el panel de la web no arranca** (clave de menos de 12 caracteres o puerto ocupado), llega un aviso por Telegram; el comando del
   VPS y Telegram siguen funcionando.
 
@@ -126,8 +132,9 @@ Todo lo que no es el permiso se maneja con el mando (`edge_lab/real_control.py`)
 3. Que la web llegue al mando (como ubuntu): `bash /home/deploy/edge-lab/deploy/setup_mando.sh`.
 4. Desplegar: `sudo -u deploy bash -lc 'cd ~/edge-lab && bash deploy/deploy.sh'`.
 5. En la web, pestaña Dinero real, panel Mando: los dos bots salen «apagado». Escribe la clave y enciende cada uno con su capital,
-   cupo y tope según la opción A o B de arriba (cazar mechas: 75 $, tope 18,75 $). También con el comando:
-   `… -m edge_lab.real encender mechas --capital 75 --cupo 72 --tope 18.75` (opción A; en la B, `--cupo 60`).
+   cupo y tope: los dos con todo el saldo y cupo 100 (cazar mechas: tope 26 $; la micro: 17 $). También con el comando:
+   `… -m edge_lab.real encender mechas --capital 105 --cupo 100 --tope 26` y `… encender micro --capital 105 --cupo 100 --tope 17`.
+   (El capital no puede pasar del saldo total: si OKX marca 104,9, pon 104.)
 
 Al pasar de prueba a real, el registro de la cuenta de prueba queda aparte (`<estrategia>__demo`).
 
