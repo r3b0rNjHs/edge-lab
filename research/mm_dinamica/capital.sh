@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # ¿Hasta qué capital escala la v16? (idea mm-regla-lote, RESULTS §188; 30-12-2026, para la cola del agente del VPS)
 #
-#   bash research/mm_dinamica/capital.sh OUT [HORAS_ESPERA=20] [CAPITALES="100 300 1000 3000"] [A_LA_VEZ=2]
+#   bash research/mm_dinamica/capital.sh OUT [HORAS_ESPERA=20] [CAPITALES="100 300 1000 3000"] [A_LA_VEZ=2] [TRAMOS="jj sep on dic"]
+# (TRAMOS, 1-1-2027: para simular solo los que caben en la memoria del VPS; jj está a medias en el VPS)
 # (1-1-2027: capital-v16-1 se cortó a los 9 s con dos simulaciones a la vez y 2,5 GB; una sola de sep ya pasa de 2,5 GB)
 # Espera hasta HORAS_ESPERA a que estén montados sep y on (los tramos en que gana la v16), y simula la v16 con impacto en los cierres a
 # mercado (MM_IMPACT=1) para cada capital en todos los tramos montados. Deja OUT/c<capital>/<tramo>_A0.pkl y OUT/resumen.txt.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-OUT="$1"; WAIT_H="${2:-20}"; CAPS="${3:-100 300 1000 3000}"; PAR="${4:-2}"
+OUT="$1"; WAIT_H="${2:-20}"; CAPS="${3:-100 300 1000 3000}"; PAR="${4:-2}"; TRAMOS="${5:-jj sep on dic}"
 DATOS="${EDGE_DATOS:-$HOME/agente/datos}"
 PY="${PYTHON:-python3}"
 mkdir -p "$OUT"
@@ -17,7 +18,7 @@ until [ -s "$DATOS/historia/sep/candles_ext.pkl" ] && [ -s "$DATOS/historia/on/c
   echo "$(date -u +%FT%TZ) esperando a que se monten sep y on…"; sleep 900
 done
 T=()
-for t in jj sep on dic; do [ -s "$DATOS/historia/$t/candles_ext.pkl" ] && T+=("$t"); done
+for t in $TRAMOS; do [ -s "$DATOS/historia/$t/candles_ext.pkl" ] && T+=("$t"); done
 [ ${#T[@]} -gt 0 ] || { echo "no hay ningún tramo montado" >&2; exit 3; }
 echo "$(date -u +%FT%TZ) tramos: ${T[*]} · capitales: $CAPS"
 pids=()

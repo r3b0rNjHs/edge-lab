@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # La v16 con comisión 0 y la latencia de Lighter (idea mm-sim-comision-cero, regla en ideas.json; 31-12-2026, para la cola del VPS).
 #
-#   bash research/mm_dinamica/comision_cero.sh OUT [HORAS_ESPERA=30]
+#   bash research/mm_dinamica/comision_cero.sh OUT [HORAS_ESPERA=30] [TRAMOS="jj sep on dic"]
 # Espera hasta HORAS_ESPERA a que estén montados sep y on, y simula cuatro configuraciones de la v16 en los tramos montados:
 #   BASE     0,02 % maker · 0,05 % taker · latencia 0,3 s (la v16 de siempre)
 #   CERO     0 · 0 · 0,3 s                 (solo quitar la comisión)
@@ -10,7 +10,7 @@
 # Una simulación cada vez (pide «cpu»: 100). Deja OUT/<config>/<tramo>_A0.pkl y OUT/resumen.txt con research/verificar.py.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-OUT="$1"; WAIT_H="${2:-30}"
+OUT="$1"; WAIT_H="${2:-30}"; TRAMOS="${3:-jj sep on dic}"
 DATOS="${EDGE_DATOS:-$HOME/agente/datos}"
 PY="${PYTHON:-python3}"
 mkdir -p "$OUT"
@@ -20,7 +20,7 @@ until [ -s "$DATOS/historia/sep/candles_ext.pkl" ] && [ -s "$DATOS/historia/on/c
   echo "$(date -u +%FT%TZ) esperando a que se monten sep y on…"; sleep 900
 done
 T=()
-for t in jj sep on dic; do [ -s "$DATOS/historia/$t/candles_ext.pkl" ] && T+=("$t"); done
+for t in $TRAMOS; do [ -s "$DATOS/historia/$t/candles_ext.pkl" ] && T+=("$t"); done
 [ ${#T[@]} -gt 0 ] || { echo "no hay ningún tramo montado" >&2; exit 3; }
 echo "$(date -u +%FT%TZ) tramos: ${T[*]}"
 V16="MM_MAX_HOLD=604800 MM_STOP_BP=4000 MM_SIZING=cap"
