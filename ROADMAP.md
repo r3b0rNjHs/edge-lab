@@ -99,7 +99,7 @@ deriva nocturna y hora mágica, §96).
 ### 0. Decide el usuario
 - ~~**Cazar mechas real: LINK y AVAX no caben con 50 $**~~ Decidido (usuario, 1-1-2027): **saldo compartido**, los dos bots con todo
   el saldo y cupo 100 %; operan si hay saldo libre en OKX. Topes: 26 $ cazar mechas y 17 $ la micro (usuario, 1-1-2027).
-- **¿Freno de 5 compras por hora en cazar mechas real?** (pregunta del usuario, 1-1-2027). Hoy el bot real NO lo lleva (solo la
+- ~~**¿Freno de 5 compras por hora en cazar mechas real?**~~ **Decidido (usuario, 1-1-2027): sin freno** (el real y su espejo, BRAKE = 0). Hoy el bot real NO lo lleva (solo la
   variante de papel `cazar_mechas_xp_freno`). §208: con freno, la caída máxima pasa de −15,5 % a −8,7 % y el peor día de −12,9 % a
   −8,2 %, pero gana un ~40 % menos (× 2,64 → × 1,89 en 3,5 años). Empate: decide el usuario antes de encender.
 - **Vigilar si cazar mechas se queda sin saldo en las caídas** (saldo compartido, 1-1-2027): mirar su contador «sin_saldo» en los días

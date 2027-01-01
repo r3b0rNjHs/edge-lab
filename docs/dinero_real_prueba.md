@@ -12,6 +12,7 @@ sigue sin aprobarlas.
 | Capital | todo el saldo (~105 $) | todo el saldo (~105 $) |
 | Parte de la cuenta que puede usar | 100 % (cupo 100) | 100 % (cupo 100) |
 | Tope de pérdida: deja de abrir y solo cierra | 26 $ (−25 %; usuario, 1-1-2027) | 17 $ (−16 %; usuario, 1-1-2027) |
+| Freno de 5 compras por hora | no (usuario, 1-1-2027; §208: gana ~40 % más, con el doble de caída) | — |
 | Primera revisión | a los 30 llenados | a los 30 llenados |
 | Revisión final | 31-03-2027 | 31-03-2027 |
 
