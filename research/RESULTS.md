@@ -6931,3 +6931,53 @@ de verdad. (4) ¿Cambia con el tiempo? No por la comisión: ya se ha probado a c
 
 **`mm-sim-comision-cero`** (la v16 en el simulador con comisión 0 y la latencia de Lighter): en la cola del VPS (`comision-cero-1`); se
 apunta aquí cuando acabe.
+
+## 215. Cazar mechas al revés: vender el pico de un minuto (`mechas-arriba`, investigador, 01-01-2027, mañana) — `research/mechas_arriba.py`
+
+**Por qué.** Cazar mechas compra a quien liquidan en una caída. Si la ventaja fuera «todo movimiento brusco vuelve», vender una subida del 3 % en un
+minuto y recomprar a la hora debería ganar igual. Espejo exacto, sin elegir parámetros, con la lista de cada momento (§209). Regla fijada antes.
+
+| Corto en el pico (+3 %, 60 min, costes 0,09 %) | Llenados · días | Neto por llenado | Mediana | t por días | Cuenta al 10 % |
+|---|---|---|---|---|---|
+| 2020-02 → 2022-12 | 1.673 · 430 | **−1,74 %** | −0,77 % | −4,39 | × 0,17 |
+| 2023-01 → 2026-11 | 3.523 · 843 | **−0,39 %** | +0,34 % | −1,69 | × 0,49, caída −67 % |
+| · mitades | 1.761 / 1.762 | −0,89 / +0,11 % | +0,13 / +0,67 % | −2,21 / +0,49 | |
+| · 2025-2026 | 2.477 · 497 | −0,25 % | +0,62 % | −0,84 | |
+
+**NO PASA, falla las cuatro condiciones.** A 5 y 15 minutos también pierde en los dos periodos. En 2023-2026, 7 cortos se encontraron con una moneda que
+casi se doblaba en la hora. Con monedas de un año o más, −0,61 %. El peor día es el 10-10-2025 (−587 puntos): el rebote del desplome, justo lo que
+cobra cazar mechas por el otro lado. Quien **compra** en el pico gana +1,51 % en 2020-2022 (t 4,1), pero +0,20 % en 2023-2026 (t 0,8): no es una táctica.
+
+**Antes de contar el resultado.** (1) **Pierde**; la segunda mitad sola es un empate. (2) Sentido común: sí; un corto liquidado compra, pero la subida trae además
+compradores nuevos, y tras un desplome la subida es el rebote. (3) 5.196 llenados en 1.273 días. (4) Escéptico: «sin funding y con el pico del propio minuto
+contado en contra»: el funding de una hora es casi nada, y solo 8 de 5.196 cuentan como liquidados. (5) Qué haría falta: una forma de separar la subida que se
+desinfla (mediana positiva desde 2025) de la que sigue; van varias pruebas de eso sin éxito (§85, §100, §105).
+**Cuatro preguntas.** (1) ¿Otra estrategia? No como corto. (2) ¿Dato o señal? Sí: la ventaja de cazar mechas es del lado de las caídas, no de cualquier golpe.
+(3) ¿Poco en euros? Es pérdida de verdad. (4) ¿Cambia con el tiempo? Algo: de −1,74 a −0,39 % y +0,11 % en la última mitad. Repetir en 12-2027 sin tocar la regla.
+
+
+## 216. El 3× en calma de cazar mechas, con las monedas de cada momento (`mechas-calma-lista-entonces`, investigador, 01-01-2027, mañana) — `research/mechas_calma_lista.py`
+
+**Por qué.** §212 dice que el apalancamiento 3× aguanta si solo se usa en calma, con 0 liquidaciones en 2023-2026. Lo midió con las 20 monedas elegidas en 2026, el
+mismo problema que §209 ya encontró en la base. Mismo código, mismos parámetros, lista rehecha cada mes. Regla fijada antes.
+
+| 2023-01 → 2026-11, lista de entonces | Capital final | Caída máx. | 60 días: mediana · perder la mitad |
+|---|---|---|---|
+| 10 % a 1× (la base de papel) | × 4,59 | −44 % | × 1,07 · 0 % |
+| Todo el capital a 1× | × 0,02 | −100 % | × 1,13 · 14 % |
+| Calma 33 % a 3× | × 0,21 | **−100 %** | × 1,28 · 12 % |
+| **Calma 50 % a 3× + trinquete** (la de papel) | × 120,61 (solo lo apartado) | **−54 %** | × 1,34 · **16 %** |
+
+Con calma se liquidan **24 de 3.298 compras a 3× (0,7 %)**, no cero: LAB, SIREN, AKE, VELVET, AIA, LIGHT, BTW, TRB. Son perpetuos disparados que se hunden solos, con
+BTC tranquilo, y el filtro solo mira el resto del mercado. En la cuenta con trinquete, la parte que opera se queda a cero el 08-07-2026; los × 120 son lo que se
+había apartado antes. En 2020-2022 hay una sola liquidación (DASH, 14-04-2020, −100 %: parece un precio roto) y la caída es del −72 %.
+
+**NO SE SOSTIENE con esta lista: fallan las tres condiciones** (0,7 % frente a ≤ 0,5 %; −54 % frente a −50 %; 16 % frente a ≤ 5 %). **El veredicto de §212 se rebaja:**
+«aguanta 3×» solo vale para monedas grandes y asentadas, y aun ahí se midió con supervivientes.
+
+**Informativo (visto después, no es prueba).** Partiendo las compras con calma: monedas con un año o más cotizando, 3 liquidadas de 1.300 (0,2 %); con menos de un
+año, 21 de 1.998 (1,1 %). La edad parece proteger, como en §209.
+
+**Antes de contar el resultado.** (1) La conclusión de §212 **pierde** fuerza; la versión en papel no se toca. (2) Sentido común: sí; una moneda puede caerse sola. (3) 24 liquidaciones
+en 8 monedas: pocos casos, pero basta uno por cuenta. (4) Escéptico: «la lista en papel son 11 monedas grandes, no AKE ni SIREN»: cierto, por eso el papel sigue siendo una
+prueba limpia; lo que no vale es extender el 3× a una lista que se renueve sola. (5) Qué haría falta: un año de vida mínimo y, además, menos del 50 % del capital por compra.

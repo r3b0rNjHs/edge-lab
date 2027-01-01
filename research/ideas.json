@@ -3329,14 +3329,14 @@
   {
    "id": "mechas-arriba",
    "familia": "corto plazo",
-   "estado": "probando",
+   "estado": "descartada",
    "fecha": "2027-01-01",
    "origen": "investigador",
    "idea": "La otra cara de cazar mechas: cuando una moneda grande sube de golpe un 3 % en un minuto, suele haber vendedores en corto liquidados que compran a la fuerza. Orden límite de venta a +3 % del cierre del minuto anterior, renovada cada minuto, y recompra a mercado 60 minutos después.",
    "regla": "Espejo exacto de cazar mechas, sin elegir parámetros: k 3 %, 60 min, costes 0,09 % por operación. Monedas: las 20 más negociadas del mes anterior en Binance, retiradas incluidas (la lista de §209). Llenado solo si el máximo del minuto supera el límite. Corto sin apalancar: si en la hora la moneda se dobla (+90 % desde la entrada), se cuenta −100 %. PASA si: (1) neto por llenado > 0 en 2020-02→2022-12 y en las dos mitades de 2023-01→2026-11; (2) t por días ≥ 2 en 2023-2026; (3) positivo con costes ×2 y en 2025-2026 por separado; (4) la cuenta al 10 % por llenado (nocional ≤ 1×) no cae más del 30 % en 2023-2026. Informativo, no decide: monedas con ≥ 12 meses frente a nuevas, otros plazos (5 y 15 min) y lo que ganaría quien compra en ese mismo momento. El funding no se cuenta (a 60 min es casi nada).",
-   "resultado": "",
+   "resultado": "§215 (01-01-2027): NO PASA ninguna condición. Corto en el pico: −1,74 % por llenado en 2020-2022 (1.673, t por días −4,39) y −0,39 % en 2023-2026 (3.523, t −1,69; mitades −0,89 y +0,11 %); 2025-2026 −0,25 %. Cuenta × 0,49 con caída del 67 %. Cuatro preguntas: (1) no como corto; quien compra en el pico ganaba hasta 2022 y ya no se distingue de cero. (2) Sí: la ventaja de cazar mechas es solo del lado de las caídas. (3) Es pérdida de verdad. (4) Va a menos (última mitad, empate): repetir en 12-2027 sin tocar la regla.",
    "donde": "research/mechas_arriba.py",
-   "siguiente": "Por hacer en esta tanda (01-01-2027, mañana)."
+   "siguiente": ""
   },
   {
    "id": "funding-hl-lighter",
@@ -3353,14 +3353,26 @@
   {
    "id": "mechas-calma-lista-entonces",
    "familia": "corto plazo",
-   "estado": "probando",
+   "estado": "probada",
    "fecha": "2027-01-01",
    "origen": "investigador",
    "idea": "§212 concluyó que cazar mechas aguanta 3× de apalancamiento si solo se apalanca en calma (0 liquidaciones en 2023-2026), pero con las 20 monedas elegidas en 2026. Repetir el filtro y las cuentas sin tocarlos con las 20 más negociadas de cada momento, retiradas incluidas (la lista de §209).",
    "regla": "Mismo código y parámetros de research/mechas_apalancadas.py (calma: BTC no bajó más del 1 % en los 15 min previos y ninguna otra moneda de la lista se llenó en los 30 min previos; con calma a 3×, sin calma a 1×; 50 % de margen por compra y trinquete, que es la que está en papel). Periodo de control 2023-01→2026-11 y estrés 2020-02→2022-12. SE SOSTIENE si en 2023-2026: (1) se liquida ≤ 0,5 % de las compras con calma a 3×; (2) el capital final supera al de «todo el capital a 1×» con una caída máxima no peor que −50 %; (3) en las ventanas de 60 días, perder la mitad pasa ≤ 5 % de las veces. Si falla alguna, el veredicto de §212 se rebaja. La versión en papel no se toca: su lista está fijada de antemano y es una prueba limpia.",
+   "resultado": "§216 (01-01-2027): NO SE SOSTIENE con la lista de cada momento. 24 de 3.298 compras con calma liquidadas a 3× (0,7 %; pedía ≤ 0,5 %), caída del 54 % (pedía 50 %) y pierde la mitad en el 16 % de las ventanas de 60 días (pedía ≤ 5 %); la parte que opera se queda a cero el 08-07-2026. Son perpetuos recién disparados (LAB, SIREN, AKE…). El veredicto de §212 se rebaja a monedas grandes y asentadas. La versión en papel (11 monedas fijas) no se toca.",
+   "donde": "research/mechas_calma_lista.py",
+   "siguiente": ""
+  },
+  {
+   "id": "mechas-calma-maduras",
+   "familia": "corto plazo",
+   "estado": "pendiente",
+   "fecha": "2027-01-01",
+   "origen": "investigador",
+   "idea": "De §216: apalancar cazar mechas a 3× en calma solo en monedas con un año o más cotizando. En 2023-2026 se liquidaron 3 de 1.300 compras, frente a 21 de 1.998 en las más nuevas, pero eso se vio después del resultado: solo vale con meses nuevos.",
+   "regla": "Solo compras desde el 01-01-2027, con la lista de las 20 más negociadas del mes anterior y ≥ 12 meses completos cotizando (Binance), código de research/mechas_calma_lista.py sin tocar. PASA con ≥ 300 compras con calma si: (1) se liquida a 3× ≤ 0,3 % de ellas; (2) neto por compra con calma > 0 con costes ×2; (3) la cuenta «calma 33 % a 3×» acaba por encima de la de «10 % a 1×» y no cae más del 35 %.",
    "resultado": "",
    "donde": "research/mechas_calma_lista.py",
-   "siguiente": "Por hacer en esta tanda (01-01-2027, mañana)."
+   "siguiente": "Esperando datos: a unas 330 compras con calma al año en monedas maduras, mirar en diciembre de 2027."
   }
  ]
 }
