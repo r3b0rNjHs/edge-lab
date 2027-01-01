@@ -4,7 +4,8 @@
    "id": "rpi-grabar-3",
    "orden": "python research/rpi_grabar.py {OUT} 120",
    "horas": 121,
-   "cpu": 50
+   "cpu": 50,
+   "mem": 400
   },
   {
    "id": "rpi-grabar-2",
@@ -16,7 +17,8 @@
    "id": "mercados-1",
    "orden": "python research/mercados_spread.py {OUT} 48",
    "horas": 49,
-   "cpu": 50
+   "cpu": 50,
+   "mem": 400
   },
   {
    "id": "prueba-1",
@@ -98,7 +100,8 @@
    "id": "lighter-libro-1",
    "orden": "python research/lighter_grabar.py {OUT} 168",
    "horas": 170,
-   "cpu": 25
+   "cpu": 25,
+   "mem": 400
   },
   {
    "id": "comision-cero-1",
