@@ -144,6 +144,7 @@ class Mando:
                       "modo": b.bridge.mode, "usdc": b.bridge.usdc,
                       "estado": st["estado"], "capital": acc.start_capital, "cupo": round(b.bridge.share * 100, 2),
                       "tope": b.bridge.max_loss_usd, "cerrando": b.bridge.winding, "parado_por": b.bridge.stopped,
+                      "parada_general": (Path(b.bridge.data_dir) / "PARAR").exists(),
                       "desde": st.get("desde"), "base_espejo": st.get("base_espejo"), "historial": (st.get("historial") or [])[-12:][::-1]}
         return out
 
@@ -153,6 +154,8 @@ class Mando:
         eq = equity_of(b.real)
         extra = f" · vale {eq:.2f} $" if eq is not None else ""
         why = f" ({s['cerrando'] or s['parado_por']})" if (s["cerrando"] or s["parado_por"]) else ""
+        if s["parada_general"]:
+            why += " · PARADA GENERAL activa: no pone órdenes hasta /reanudar en Telegram"
         return (f"{s['nombre']} [{s['modo']}]: {s['estado'].upper()}{why} · capital {acc.start_capital:g} ${extra} · cupo {s['cupo']:g} % · "
                 f"tope {s['tope'] if s['tope'] is not None else '—'} $ · usa {o.get('usado_usd', 0):.2f} $ · pérdida {o.get('perdida_usd', 0):.2f} $")
 
@@ -278,10 +281,15 @@ class Mando:
         if b.bridge.winding:
             return Result(False, f"tocó su tope ({b.bridge.winding}): primero «rearmar» si quieres que siga")
         was = b.bridge.stopped
+        if was and was.startswith("no se pudo arrancar"):
+            return Result(False, f"{was}. Sin sus comprobaciones de arranque no se reanuda: arregla la causa (p. ej. la clave) y reinicia "
+                                 "el bot (sudo -u deploy pm2 restart edge-lab)")
         b.bridge.stopped = None
         b.bridge.mismatch.clear()
         self._set(b, "operando")
-        return Result(True, "operando otra vez" + (f" (estaba parado por: {was}; si sigue sin cuadrar con OKX, se vuelve a parar)" if was else ""))
+        general = " Ojo: hay una PARADA GENERAL activa (/parar o el vigilante): no pondrá órdenes hasta /reanudar en Telegram." \
+            if (Path(b.bridge.data_dir) / "PARAR").exists() else ""
+        return Result(True, "operando otra vez" + (f" (estaba parado por: {was}; si sigue sin cuadrar con OKX, se vuelve a parar)" if was else "") + general)
 
     def _o_aportar(self, b: Bot, cmd: dict, sign: int = 1) -> Result:
         x = _num(cmd.get("cantidad"), "cantidad")

@@ -97,6 +97,9 @@ deriva nocturna y hora mágica, §96).
 [`docs/roadmap_archivo.md`](docs/roadmap_archivo.md) (texto completo, apartado del 29-12). Lo que queda, por grupos y en orden.
 
 ### 0. Decide el usuario
+- **Cazar mechas real: LINK y AVAX no caben con 50 $** (revisión del 1-1-2027): cada compra es el 10 % (5 $) y un contrato de LINK
+  vale ≈ 7,2 $ y uno de AVAX ≈ 5,3 $. El real no las compra y el espejo sí. Opciones: dejarlo (se compara sin esas dos), darle ~75 $,
+  o que el espejo también se las salte. Decide el usuario antes o después de encender.
 - **Encender la prueba con dinero real** (cazar mechas + micro v16 en X-Perps, 50 + 50 USDC, cupo del 50 % de la cuenta cada una,
   topes de 12,5 $ y 8 $; espejos en papel). Todo listo en el código (1-1-2027): el usuario pone el permiso y la clave del mando en el
   `.env`, lanza `deploy/setup_mando.sh`, despliega y enciende cada bot desde el panel de la web, según `docs/dinero_real_prueba.md`. Revisión a los 30 llenados de cada una y final el 31-03-2027.

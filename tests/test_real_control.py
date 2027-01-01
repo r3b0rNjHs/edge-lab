@@ -229,3 +229,110 @@ def test_micro_stop_and_close_sells_real_and_mirror(tmp_path, monkeypatch):
 def test_switch_on_needs_all_three(tmp_path):
     *_, mando, _ = setup(tmp_path)
     assert "las tres cosas" in mando.run({"orden": "encender", "bot": "mechas", "capital": "50", "tope": "5"}, "vps").msg
+
+
+def test_resume_refuses_a_bot_that_never_started(tmp_path):
+    led, s, b, m, mando, _ = setup(tmp_path)
+    on(mando)
+    b.stopped = "no se pudo arrancar: Invalid OK-ACCESS-KEY"
+    r = mando.run({"orden": "reanudar", "bot": "mechas"}, "web")
+    assert not r.ok and "reinicia" in r.msg and b.stopped
+
+
+def test_state_survives_a_restart_in_real(tmp_path):
+    led, s, b, m, mando, _ = setup(tmp_path)
+    on(mando)
+    mando.run({"orden": "aportar", "bot": "mechas", "cantidad": "10"}, "vps")
+    # reinicio: estrategias, puente y mando nuevos sobre el mismo registro
+    s2 = WickHunterXPerpReal(led, None, 100.0, coins=["A"])
+    b2 = OkxWickBridge(s2, "real", "k", "s", "p", tmp_path, approved=lambda n: True)
+    m2 = WickHunterXPerpEspejo(led, None, 100.0, coins=["A"])
+    mando2 = Mando(led, {"mechas": Bot("mechas", s2, b2, m2, "Cazar mechas")})
+    st = mando2.status()["mechas"]
+    assert st["estado"] == "operando" and st["capital"] == 60 and st["cupo"] == 50 and st["tope"] == 12.5
+    assert s2.account.start_capital == 60 and m2.account.start_capital == 60 and not s2.hold and not b2.halted
+    assert saved_capital(led, "mechas", "real") == 60
+
+
+def test_general_stop_is_shown(tmp_path):
+    led, s, b, m, mando, _ = setup(tmp_path)
+    on(mando)
+    (tmp_path / "PARAR").write_text("x")
+    assert mando.status()["mechas"]["parada_general"] and "PARADA GENERAL" in mando.run({"orden": "estado"}, "vps").msg
+    mando.run({"orden": "pausar", "bot": "mechas"}, "vps")
+    assert "PARADA GENERAL" in mando.run({"orden": "reanudar", "bot": "mechas"}, "vps").msg
+
+
+def test_telegram_real_commands_do_not_fall_into_the_general_stop(tmp_path):
+    """/parar_real empieza como /parar: tiene que ir al mando, no a la parada general."""
+    from edge_lab.execution import HlExecutor
+
+    class R:
+        def __init__(self, items):
+            self.items = items
+
+        def json(self):
+            return {"result": self.items}
+
+    class Http:
+        def __init__(self):
+            self.calls = 0
+
+        async def get(self, url, params=None, timeout=None):
+            self.calls += 1
+            if self.calls == 1:
+                return R([{"update_id": 1, "message": {"chat": {"id": 7}, "text": "/parar_real mechas"}},
+                          {"update_id": 2, "message": {"chat": {"id": 7}, "text": "/reanudar_real"}}])
+            raise asyncio.CancelledError
+
+    led = Ledger(tmp_path / "l.sqlite")
+    ex = HlExecutor(led, Http(), tmp_path, telegram=("t", "7"))
+    seen = []
+    ex.on_command = lambda text: seen.append(text) or True
+    try:
+        asyncio.run(ex._telegram_commands())
+    except asyncio.CancelledError:
+        pass
+    assert seen == ["/parar_real mechas", "/reanudar_real"] and not ex.halted
+
+
+def test_web_server_warns_on_short_key_or_busy_port(tmp_path):
+    import socket
+
+    from edge_lab.mando_web import serve
+
+    *_, mando, _ = setup(tmp_path)
+    notes = []
+    asyncio.run(serve(mando, "corta", 0, notes.append))
+    assert "12 caracteres" in notes[-1]
+    sk = socket.socket()
+    sk.bind(("127.0.0.1", 0))
+    sk.listen()
+    port = sk.getsockname()[1]
+    asyncio.run(serve(mando, "una-clave-larga-de-verdad", port, notes.append))
+    sk.close()
+    assert "ocupado" in notes[-1]
+
+
+def test_stop_and_close_really_sends_a_market_sell_while_stopped(tmp_path, monkeypatch):
+    led, s, b, m, mando, _ = setup(tmp_path)
+    on(mando)
+    b.inst[I]["ct"] = 0.01  # con 50 $, el 10 % (5 $) son 5 contratos de 0,01 A
+    monkeypatch.setattr("edge_lab.wick_real.time.time", lambda: T0 + 63)
+    s.process("A", T0, 99.0, 100.0, T0 + 63)
+    asyncio.run(b.sync())
+    (op, a), = [(x["op"], x["args"][0]) for x in b.ws.sent]
+    b.ws.sent.clear()
+    assert a["sz"] == "5"
+    # OKX la llena: 5 contratos de 0,01 A a 97
+    b.on_message({"arg": {"channel": "orders"}, "data": [{"clOrdId": a["clOrdId"], "ordId": "1", "instId": X, "state": "filled",
+                  "side": "buy", "fillSz": "5", "fillPx": "97", "accFillSz": "5", "sz": "5", "fillFee": "0", "fillFeeCcy": "USDC",
+                  "tradeId": "t1", "fillTime": str((T0 + 70) * 1000), "px": "97", "ordType": "post_only"}]})
+    assert abs(s.account.positions.get(I, 0) - 0.05) < 1e-9
+    assert mando.run({"orden": "parar", "bot": "mechas", "cerrar": True, "si": True}, "web").ok
+    assert b.halted
+    asyncio.run(b.sync())
+    asyncio.run(b.flush())
+    sent = [x["args"][0] for x in b.ws.sent if x["op"] == "order"]
+    assert sent and sent[-1]["ordType"] == "market" and sent[-1]["side"] == "sell" and sent[-1]["reduceOnly"] is True
+    assert not [x for x in b.ws.sent if x["op"] == "order" and x["args"][0]["ordType"] == "post_only"]  # y ninguna compra

@@ -427,7 +427,10 @@ class HlExecutor:
                     if str(m.get("chat", {}).get("id")) != str(self.tg_chat):
                         continue
                     text = (m.get("text") or "").strip().lower()
-                    if text.startswith("/parar"):
+                    first = text.split()[0] if text else ""
+                    if first.endswith("_real") and self.on_command is not None and self.on_command(text):
+                        pass  # el mando del dinero real (/parar_real, /pausar_real…): antes que /parar, que empieza igual
+                    elif text.startswith("/parar"):
                         self.halt("pedida por Telegram")
                     elif text.startswith("/reanudar"):
                         self.resume()

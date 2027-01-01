@@ -93,6 +93,18 @@ Todo lo que no es el permiso se maneja con el mando (`edge_lab/real_control.py`)
 - **El permiso de dinero real no lo da el mando.** Se queda en el `.env`, y el freno de `.claude/hooks/sin_dinero_real.py` impide que
   Claude lo ponga.
 
+### Lo que salió en la revisión de punta a punta (1-1-2027)
+
+- **Parada general.** `/parar` en Telegram, o el vigilante, para los dos bots aunque el mando diga «operando». El panel y `estado`
+  lo enseñan («parada general»). Solo se quita con `/reanudar` en Telegram: «reanudar» del mando no la quita.
+- **Si un bot no pudo arrancar** (p. ej. la clave mal), «reanudar» no lo reanuda: se arregla la causa y se reinicia el bot
+  (`sudo -u deploy pm2 restart edge-lab`), para que pase sus comprobaciones de arranque.
+- **Cazar mechas con 50 $ compra de 5 $ en 5 $** (el 10 %). Un contrato de LINK (≈ 7,2 $) o de AVAX (≈ 5,3 $) no cabe: el bot real
+  no las compra y su espejo en papel sí, así que en esas dos monedas no se parecerán. BTC cabe justo (1 contrato ≈ 4,8 $).
+  Con ~75 $ entrarían las dos. Decisión del usuario.
+- **Si el panel de la web no arranca** (clave de menos de 12 caracteres o puerto ocupado), llega un aviso por Telegram; el comando del
+  VPS y Telegram siguen funcionando.
+
 ## Para encenderlo (lo hace el usuario en el VPS, una sola vez)
 
 1. Saldo en la cuenta de futuros de OKX Europe: ~105 USDC (hecho el 1-1-2027: 105,27).

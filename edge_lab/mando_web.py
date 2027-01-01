@@ -97,7 +97,16 @@ async def _client(reader: asyncio.StreamReader, writer: asyncio.StreamWriter, ma
 
 async def serve(mando, clave: str, port: int, notify: Callable[[str], None] | None = None) -> None:
     gate = Gate(clave, notify)
-    server = await asyncio.start_server(lambda r, w: _client(r, w, mando, gate), "127.0.0.1", port)
+    if len(clave) < 12:
+        (notify or log.warning)("🎛️ El panel del mando de la web no arranca: EDGE_MANDO_CLAVE tiene que tener 12 caracteres o más. "
+                                "El comando del VPS y Telegram siguen funcionando.")
+        return
+    try:
+        server = await asyncio.start_server(lambda r, w: _client(r, w, mando, gate), "127.0.0.1", port)
+    except OSError as e:
+        (notify or log.warning)(f"🎛️ El panel del mando de la web no arranca ({e}): ¿el puerto {port} está ocupado? Cambia "
+                                "EDGE_MANDO_PUERTO y lanza otra vez deploy/setup_mando.sh con ese puerto. El comando del VPS y Telegram siguen.")
+        return
     log.info("mando web en 127.0.0.1:%s", port)
     async with server:
         await server.serve_forever()

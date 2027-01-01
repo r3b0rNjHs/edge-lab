@@ -1020,7 +1020,7 @@ function mandoPanel(st) {
       <td class="wrap ${h.ok ? "" : "down"}">${esc(h.msg)}</td></tr>`).join("");
     const off = b.estado === "apagado";
     return `<div class="bot"><h5 style="margin-top:0">${esc(b.nombre)} · <span class="pill ${c}">${icon(i)}${esc(t)}</span>
-        ${b.cerrando ? `<span class="pill warn">${icon("triangle-alert")}tocó su tope</span>` : ""}${b.parado_por ? `<span class="pill bad">${icon("octagon-x")}${esc(b.parado_por)}</span>` : ""}</h5>
+        ${b.cerrando ? `<span class="pill warn">${icon("triangle-alert")}tocó su tope</span>` : ""}${b.parado_por ? `<span class="pill bad">${icon("octagon-x")}${esc(b.parado_por)}</span>` : ""}${b.parada_general ? `<span class="pill bad">${icon("octagon-x")}parada general: /reanudar en Telegram</span>` : ""}</h5>
       ${off ? `<div class="row">${minput(`f-${k}-capital`, "Capital ($)", "", "50")}${minput(`f-${k}-cupo`, "Cupo (% de la cuenta)", b.cupo < 100 ? b.cupo : "", "50")}
           ${minput(`f-${k}-tope`, "Tope de pérdida ($)", b.tope, "12.5")}${mbtn("encender", k, icon("shield-check") + "Encender", "go", "", dis)}</div>`
         : `<div class="row">${mbtn("reanudar", k, icon("radio") + "Reanudar", "go", "", dis || b.estado === "operando")}
@@ -1085,7 +1085,7 @@ function viewReal(st) {
   return `<h3 class="sec">Prueba con dinero real en OKX Europe</h3>
     <p class="lead">Dos bots en la misma cuenta de OKX (X-Perps, margen aislado a 1×, sin apalancamiento): cada uno usa como mucho su parte del saldo,
       deja de abrir si pierde su tope y todo lo que pasa se apunta (cada orden, respuesta, llenado y saldo) para analizarlo. A su lado, su espejo en papel.</p>
-    ${stopped.length ? `<div class="banner bad">${icon("octagon-x")}<span><b>${stopped.length === 1 ? "Un bot está" : "Los dos bots están"} parado o cerrando.</b> Mira su tarjeta abajo.</span></div>` : ""}
+    ${stopped.length ? `<div class="banner bad">${icon("octagon-x")}<span><b>${stopped.length === 1 ? "Un bot está parado o cerrando" : "Los dos bots están parados o cerrando"}.</b> Mira su tarjeta abajo.</span></div>` : ""}
     <div class="panel"><h4>${icon("wallet")}Cuenta de OKX</h4>
       <div style="margin:8px 0 10px"><span class="pill ${mode === "real" ? "bad" : "info"}">${icon(mode === "real" ? "wallet" : "flask-conical")}${mode === "real" ? "dinero real" : mode ? "cuenta de prueba (dinero de juguete)" : "apagada"}</span></div>
       <div class="kpis">${kpi(fmtUsd(u.eq), "USDC en la cuenta")}${kpi(fmtUsd(u.avail), "USDC libres")}${kpi(sUsd(tot), "resultado de los dos", cls(tot))}
