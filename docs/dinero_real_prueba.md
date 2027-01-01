@@ -40,6 +40,11 @@ sigue sin aprobarlas.
 
 **Papel frente a real:** qué es idéntico, qué se arregló y qué es distinto a propósito, con sus pruebas, en `docs/papel_vs_real.md`.
 
+**La pestaña Dinero real de la web (ordenada el 1-1-2027 a petición del usuario):** arriba, si es dinero real o de prueba, la cuenta,
+el resultado real frente al papel y los botones de emergencia. Después, una tarjeta por bot con todo lo suyo: estado (uno solo, juntando el
+mando y la conexión con OKX), números, sus botones y la curva real frente al papel; el detalle va plegado. Al final, plegado, lo que no es
+de la prueba (los ensayos de órdenes de las IBS, el director y la cartera de ventajas).
+
 ## Quién opera y cómo
 
 - Opera **el bot del VPS** (el proceso `edge-lab` de PM2), no una persona ni Claude. Manda las órdenes a OKX Europe con la clave real

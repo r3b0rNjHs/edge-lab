@@ -949,24 +949,50 @@ const meter = (label, used, max, warnAt = .6, badAt = .9) => {
   return `<div class="meter ${tone}" title="${esc(label)}: ${fmtUsd(used)} de ${fmtUsd(max)}"><div class="ml"><span>${esc(label)}</span><b>${fmtUsd(used)} de ${fmtUsd(max)}</b></div>
     <div class="mbar" role="meter" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${used || 0}"><i style="width:${(f * 100).toFixed(1)}%"></i></div></div>`;
 };
-function realState(o) {
-  if (!o) return ["", "circle-pause", "sin arrancar (falta su clave o su modo en el .env)"];
-  if (o.parado) return ["bad", "octagon-x", "parado: " + o.parado];
-  if (o.cerrando) return ["warn", "triangle-alert", "llegó al tope de pérdida: ya no abre, solo cierra lo que tiene (" + o.cerrando + ")"];
-  if (o.mando) return ["", "circle-pause", o.mando + ": no pone órdenes (se enciende o reanuda en el Mando)"];
+/* Un solo estado por bot, juntando el mando y la conexión con OKX (1-1-2027: antes salían por separado y no se entendía) */
+function botState(o, b) {
+  b = b || {};
+  if (!o) return ["", "circle-pause", "sin arrancar: falta su modo o su clave en el .env del VPS"];
+  if (b.parada_general) return ["bad", "octagon-x", "parada general: /reanudar en Telegram"];
+  if (o.parado || b.parado_por) return ["bad", "octagon-x", "parado: " + (o.parado || b.parado_por)];
+  if (o.cerrando || b.cerrando) return ["warn", "triangle-alert", "tocó su tope de pérdida: ya no abre, solo cierra lo que tiene"];
+  if (b.estado === "apagado") return ["", "circle-pause", "apagado: enciéndelo con los botones de abajo"];
+  if (b.estado === "pausado") return ["warn", "circle-pause", "en pausa: no abre nada nuevo, cierra lo que tiene"];
+  if (b.estado === "parado") return ["bad", "octagon-x", "parado desde el mando"];
   if (!o.conectado) return ["warn", "triangle-alert", "sin conexión con OKX ahora mismo (reintenta solo)"];
   if (o.mantenimiento) return ["info", "clock", "OKX en mantenimiento: órdenes quitadas hasta que acabe"];
   return ["good", "radio", "operando"];
 }
 const coinOf = i => short(i).split("-")[0];   // DOGE-USD_UM_XPERP-310516 → DOGE
 const nFills = (k, s) => k.startsWith("cazar") ? s.compras : (s.trades || {}).n;   // compras (mechas) u operaciones cerradas (micro)
+const result = s => s && isNum(s.equity) && isNum(s.start_capital) ? s.equity - s.start_capital : null;
+const fold = (key, title, body) => body ? `<details data-key="${key}"${ui.open.has(key) ? " open" : ""}><summary>${title}</summary>${body}</details>` : "";
+/* Los botones del mando de un bot, dentro de su tarjeta */
+function botControls(k, b, dis) {
+  if (!b) return "";
+  if (b.estado === "apagado") return `<div class="row">${minput(`f-${k}-capital`, "Capital ($)", "", "105")}${minput(`f-${k}-cupo`, "Cupo (% de la cuenta)", b.cupo ?? 100, "100")}
+      ${minput(`f-${k}-tope`, "Tope de pérdida ($)", b.tope, "")}${mbtn("encender", k, icon("shield-check") + "Encender", "go", "", dis)}</div>`;
+  return `<div class="row">${mbtn("reanudar", k, icon("radio") + "Reanudar", "go", "", dis || b.estado === "operando")}
+      ${mbtn("pausar", k, icon("circle-pause") + "Pausar", "warn", "", dis || b.estado !== "operando")}
+      ${mbtn("parar", k, icon("octagon-x") + "Parar", "bad", "", dis || b.estado === "parado")}
+      ${mbtn("parar", k, icon("octagon-x") + "Parar y vender todo", "bad", 'data-cerrar="1"', dis)}
+      ${b.cerrando ? mbtn("rearmar", k, icon("history") + "Rearmar", "warn", "", dis) : ""}</div>`;
+}
+function botChanges(k, b, dis) {
+  if (!b || b.estado === "apagado") return "";
+  return `<div class="row">${minput(`f-${k}-cantidad`, "Cantidad ($)", "", "20")}${mbtn("aportar", k, "Aportar", "", "", dis)}${mbtn("retirar", k, "Retirar", "", "", dis)}</div>
+    <div class="row">${minput(`f-${k}-tope2`, "Tope de pérdida ($)", b.tope)}${mbtn("tope", k, "Cambiar tope", "", "", dis)}
+      ${minput(`f-${k}-cupo2`, "Cupo (% de la cuenta)", b.cupo)}${mbtn("cupo", k, "Cambiar cupo", "", "", dis)}</div>
+    <p class="note">Aportar o retirar cambia el dinero con el que cuenta el bot, no mueve dinero dentro ni fuera de OKX.</p>`;
+}
 function realCard(real, mirror, label, ic, st) {
-  const S = st.strategies || {}, r = S[real], m = S[mirror];
-  if (!r) return `<div class="panel"><h4>${icon(ic)}${esc(label)}</h4><p class="note">No está encendida: en el .env del VPS falta su modo o su clave.</p></div>`;
-  const o = r.okx || {}, [c, i, txt] = realState(o), eq = (o.usdc || {}).eq;
-  const res = isNum(r.equity) && isNum(r.start_capital) ? r.equity - r.start_capital : null;
-  const mres = m && isNum(m.equity) ? m.equity - m.start_capital : null;
-  const rr = isNum(res) ? res / r.start_capital : null, mr = isNum(mres) ? mres / m.start_capital : null;
+  const S = st.strategies || {}, r = S[real], m = S[mirror], M = st.mando || {};
+  const [k, b] = Object.entries(M.bots || {}).find(([, x]) => x.real === real) || [null, null];
+  const dis = !M.web;
+  if (!r) return `<div class="panel"><h4>${icon(ic)}${esc(label)}</h4><p class="note">No está encendido: en el .env del VPS falta su modo o su clave.</p></div>`;
+  const o = r.okx || {}, [c, i, txt] = botState(r.okx, b), eq = (o.usdc || {}).eq;
+  const res = result(r), mres = result(m);
+  const rr = isNum(res) ? res / r.start_capital : null, mr = isNum(mres) && m.start_capital ? mres / m.start_capital : null;
   const cupo = isNum(eq) && isNum(o.cupo) ? o.cupo * eq : null;
   const cnt = o.contadores || {};
   const pos = (r.open_positions || []).map(p => `<tr><td>${esc(coinOf(p.inst))}</td><td>${p.side === "short" ? "vendido" : "comprado"}</td><td class="n">${nf(Math.abs(p.qty), 2)}</td>
@@ -974,76 +1000,48 @@ function realCard(real, mirror, label, ic, st) {
   const fills = (r.fills || []).slice(0, 12).map(f => `<tr><td class="mono">${time(f.ts)}</td><td>${esc(coinOf(f.inst))}</td><td>${f.side === "buy" ? "compra" : "venta"}</td>
     <td class="n">${fmtPx(f.px)}</td><td class="n">${nf(f.qty, 2)}</td><td class="n">${fmtUsd(f.notional)}</td><td class="n">${isNum(f.fee) ? nf(f.fee, 4) + " $" : "—"}</td>
     <td>${esc(f.liquidity === "maker" ? "solo maker" : f.liquidity === "taker" ? "a mercado" : f.liquidity || "")}</td></tr>`).join("");
-  const cmp = m ? `<h5>Dinero real frente a su espejo en papel</h5>${table(["", "real#", "papel#", "diferencia#"], [
+  const cmp = m ? table(["", "real#", "papel#", "diferencia#"], [
       ["Resultado", `<b class="${cls(res)}">${sUsd(res)}</b>`, `<b class="${cls(mres)}">${sUsd(mres)}</b>`, isNum(res) && isNum(mres) ? `<span class="${cls(res - mres)}">${sUsd(res - mres)}</span>` : "—"],
       ["Rentabilidad", `<span class="${cls(rr)}">${fmtPct(rr)}</span>`, `<span class="${cls(mr)}">${fmtPct(mr)}</span>`, isNum(rr) && isNum(mr) ? `<span class="${cls(rr - mr)}">${nf((rr - mr) * 100, 2)} pt</span>` : "—"],
-      [real.startsWith("cazar") ? "Compras llenadas" : "Operaciones cerradas", nf(nFills(real, r) ?? 0, 0), nf(nFills(mirror, m) ?? 0, 0), isNum(nFills(real, r)) && isNum(nFills(mirror, m)) ? nf(nFills(real, r) - nFills(mirror, m), 0) : "—"],
-      ["Comisiones pagadas", fmtUsd(r.fees_paid), fmtUsd(m.fees_paid), isNum(r.fees_paid) && isNum(m.fees_paid) ? sUsd(r.fees_paid - m.fees_paid) : "—"],
+      [real.startsWith("cazar") ? "Compras" : "Operaciones cerradas", nf(nFills(real, r) ?? 0, 0), nf(nFills(mirror, m) ?? 0, 0), isNum(nFills(real, r)) && isNum(nFills(mirror, m)) ? nf(nFills(real, r) - nFills(mirror, m), 0) : "—"],
+      ["Comisiones", fmtUsd(r.fees_paid), fmtUsd(m.fees_paid), isNum(r.fees_paid) && isNum(m.fees_paid) ? sUsd(r.fees_paid - m.fees_paid) : "—"],
       ["Caída máxima", fmtPct(-Math.abs(r.max_drawdown || 0)), fmtPct(-Math.abs(m.max_drawdown || 0)), ""],
       ["Posiciones abiertas", nf((r.open_positions || []).length, 0), nf((m.open_positions || []).length, 0), ""],
-    ].map(x => `<tr><td>${x[0]}</td><td class="n">${x[1]}</td><td class="n">${x[2]}</td><td class="n">${x[3]}</td></tr>`).join("")).replace("<table>", '<table class="cmp">')}
-    <p class="note">El espejo hace lo mismo en papel con el mismo capital: si la diferencia crece, es lo que cuesta de verdad (órdenes que no llegan a llenarse, deslizamiento, comisiones o mínimos de OKX).</p>`
-    : `<p class="note">Su espejo en papel arranca con el próximo despliegue.</p>`;
-  return `<div class="panel"><h4>${icon(ic)}${esc(label)} <span class="pill ${o.modo === "real" ? "bad" : "info"}" style="margin-left:6px">${icon(o.modo === "real" ? "wallet" : "flask-conical")}${o.modo === "real" ? "dinero real" : "cuenta de prueba"}</span></h4>
+    ].map(x => `<tr><td>${x[0]}</td><td class="n">${x[1]}</td><td class="n">${x[2]}</td><td class="n">${x[3]}</td></tr>`).join("")).replace("<table>", '<table class="cmp">')
+    + `<p class="note">El papel hace lo mismo con el mismo capital y los precios de verdad. Si la diferencia crece, es lo que cuesta operar de verdad:
+      órdenes que no se llenan, comisiones o mínimos de OKX.${o.modo === "real" ? "" : " <b>En la cuenta de prueba no vale comparar:</b> su libro de órdenes es otro (con precios rotos) y tiene muchos menos contratos."}</p>` : "";
+  const sameCap = m && isNum(m.start_capital) && Math.abs(m.start_capital - r.start_capital) < 0.01;
+  const hist = b ? (b.historial || []).slice(0, 8).map(h => `<tr><td class="mono">${time(h.ts)}</td><td>${esc(h.origen)}</td><td>${esc(h.orden)}</td>
+      <td class="wrap ${h.ok ? "" : "down"}">${esc(h.msg)}</td></tr>`).join("") : "";
+  const tech = `<dl class="kv"><dt>Órdenes puestas en OKX ahora</dt><dd>${o.puestas ?? 0}</dd>
+      <dt>Conectado desde</dt><dd>${o.conectado_desde ? time(o.conectado_desde) : "—"}</dd>
+      <dt>Último error</dt><dd class="wrap">${o.ultimo_error ? time(o.ultimo_error[0]) + " · " + esc(o.ultimo_error[1]) : "ninguno"}</dd>
+      <dt>Monedas que OKX no deja operar</dt><dd>${esc((o.monedas_restringidas || []).join(", ") || "ninguna")}</dd>
+      <dt>Cupo y tope</dt><dd>cupo ${b ? nf(b.cupo, 0) + " % de la cuenta" : "—"} · tope ${b && b.tope != null ? fmtUsd(b.tope) : "—"}${b && b.desde ? " · encendido el " + esc(time(b.desde)) : ""}</dd></dl>
+    <p class="note mono" style="word-break:break-all">${esc(Object.entries(cnt).map(([x, v]) => x + " " + v).join(" · ") || "—")}</p>`;
+  return `<div class="panel mando"><h4>${icon(ic)}${esc(label)}</h4>
     <div style="margin:8px 0 10px"><span class="pill ${c}">${icon(i)}${esc(txt)}</span></div>
-    <div class="kpis">${kpi(fmtUsd(r.start_capital), "capital al empezar")}${kpi(fmtUsd(r.equity), "vale ahora")}
-      ${kpi(sUsd(res), "resultado", cls(res))}${kpi(fmtPct(rr), "rentabilidad", cls(rr))}${kpi(fmtUsd(r.fees_paid), "comisiones")}${kpi(nf(cnt.llenados || 0, 0), "llenados en OKX")}</div>
-    ${meter("Usa de su parte de la cuenta", o.usado_usd, cupo)}
+    <div class="kpis">${kpi(fmtUsd(r.start_capital), "capital")}${kpi(fmtUsd(r.equity), "vale ahora")}
+      ${kpi(sUsd(res), o.modo === "real" ? "resultado real" : "resultado (prueba)", cls(res))}${m ? kpi(sUsd(mres), "lo que hizo el papel", cls(mres)) : ""}</div>
+    ${m && !sameCap ? `<p class="note">El papel tiene ahora ${fmtUsd(m.start_capital)} y el bot ${fmtUsd(r.start_capital)}: al encenderlo, el papel empieza de cero con el mismo capital.</p>` : ""}
     ${meter("Pérdida hasta su tope", Math.max(0, o.perdida_usd || 0), o.tope_perdida_usd, .5, .8)}
-    <div class="legend"><span><i style="background:${C_REAL}"></i>dinero real</span><span><i class="dash" style="color:${C_PAPEL}"></i>espejo en papel</span></div>
+    ${botControls(k, b, dis)}
+    <div class="legend"><span><i style="background:${C_REAL}"></i>${o.modo === "real" ? "dinero real" : "cuenta de prueba"}</span><span><i class="dash" style="color:${C_PAPEL}"></i>papel</span></div>
     <div class="r-chart" id="rc-${real}" data-real="${real}" data-mirror="${mirror}"></div>
-    ${cmp}
-    <h5>Posiciones abiertas en OKX</h5>${pos ? table(["moneda", "lado", "cantidad#", "entrada#", "ahora#", "resultado#"], pos) : "<p class='note'>Ninguna.</p>"}
-    <h5>Últimos llenados de OKX</h5>${fills ? table(["hora", "moneda", "lado", "precio#", "cantidad#", "valor#", "comisión#", "tipo"], fills) : "<p class='note'>Todavía ninguno.</p>"}
-    <details data-key="rk-${real}"${ui.open.has("rk-" + real) ? " open" : ""}><summary>Detalle técnico (órdenes puestas, contadores, último error)</summary>
-      <dl class="kv"><dt>Órdenes puestas ahora</dt><dd>${o.puestas ?? 0}</dd>
-        <dt>Conectado desde</dt><dd>${o.conectado_desde ? time(o.conectado_desde) : "—"}</dd>
-        <dt>Último error</dt><dd class="wrap">${o.ultimo_error ? time(o.ultimo_error[0]) + " · " + esc(o.ultimo_error[1]) : "ninguno"}</dd>
-        <dt>Monedas que OKX no deja</dt><dd>${esc((o.monedas_restringidas || []).join(", ") || "ninguna")}</dd></dl>
-      <p class="note mono" style="word-break:break-all">${esc(Object.entries(cnt).map(([k, v]) => k + " " + v).join(" · ") || "—")}</p></details></div>`;
+    ${fold("rk-cmp-" + real, "Frente al papel, punto por punto", cmp)}
+    ${fold("rk-pos-" + real, `Posiciones (${(r.open_positions || []).length}) y últimas operaciones en OKX`,
+      `<h5>Posiciones abiertas</h5>${pos ? table(["moneda", "lado", "cantidad#", "entrada#", "ahora#", "resultado#"], pos) : "<p class='note'>Ninguna.</p>"}
+       <h5>Últimos llenados</h5>${fills ? table(["hora", "moneda", "lado", "precio#", "cantidad#", "valor#", "comisión#", "tipo"], fills) : "<p class='note'>Todavía ninguno.</p>"}
+       ${meter("Usa de su parte de la cuenta", o.usado_usd, cupo)}`)}
+    ${fold("rk-chg-" + real, "Aportar, retirar, cambiar tope o cupo", botChanges(k, b, dis))}
+    ${fold("rk-his-" + real, "Últimas órdenes del mando", hist ? table(["hora", "desde", "orden", "resultado"], hist) : "")}
+    ${fold("rk-" + real, "Detalle técnico", tech)}</div>`;
 }
 /* El mando (edge_lab/real_control.py): las mismas órdenes que el comando del VPS, con la clave del mando */
-const MANDO_EST = { apagado: ["", "circle-pause", "apagado"], operando: ["good", "radio", "operando"], pausado: ["warn", "circle-pause", "en pausa"],
-                    parado: ["bad", "octagon-x", "parado"] };
 const mkey = () => (document.getElementById("mk") || {}).value || localStorage.getItem("mandoClave") || "";
 const mbtn = (orden, bot, txt, tone = "", extra = "", dis = false) =>
   `<button class="act ${tone}" data-mando="${orden}" data-bot="${bot}" ${extra}${dis ? " disabled" : ""}>${txt}</button>`;
 const minput = (id, label, val, ph = "") => `<label>${esc(label)}<input data-keep id="${id}" inputmode="decimal" value="${esc(val ?? "")}" placeholder="${esc(ph)}"></label>`;
-function mandoPanel(st) {
-  const M = st.mando;
-  if (!M) return "";
-  const web = M.web, dis = !web;
-  const msg = ui.mandoMsg ? `<div class="msg ${ui.mandoMsg.ok ? "ok" : "no"}">${esc(time(ui.mandoMsg.ts))} · ${esc(ui.mandoMsg.msg)}</div>` : "";
-  const bots = Object.entries(M.bots || {}).map(([k, b]) => {
-    const [c, i, t] = MANDO_EST[b.estado] || ["", "clock", b.estado];
-    const hist = (b.historial || []).slice(0, 6).map(h => `<tr><td class="mono">${time(h.ts)}</td><td>${esc(h.origen)}</td><td>${esc(h.orden)}</td>
-      <td class="wrap ${h.ok ? "" : "down"}">${esc(h.msg)}</td></tr>`).join("");
-    const off = b.estado === "apagado";
-    return `<div class="bot"><h5 style="margin-top:0">${esc(b.nombre)} · <span class="pill ${c}">${icon(i)}${esc(t)}</span>
-        ${b.cerrando ? `<span class="pill warn">${icon("triangle-alert")}tocó su tope</span>` : ""}${b.parado_por ? `<span class="pill bad">${icon("octagon-x")}${esc(b.parado_por)}</span>` : ""}${b.parada_general ? `<span class="pill bad">${icon("octagon-x")}parada general: /reanudar en Telegram</span>` : ""}</h5>
-      ${off ? `<div class="row">${minput(`f-${k}-capital`, "Capital ($)", "", "50")}${minput(`f-${k}-cupo`, "Cupo (% de la cuenta)", b.cupo < 100 ? b.cupo : "", "50")}
-          ${minput(`f-${k}-tope`, "Tope de pérdida ($)", b.tope, "12.5")}${mbtn("encender", k, icon("shield-check") + "Encender", "go", "", dis)}</div>`
-        : `<div class="row">${mbtn("reanudar", k, icon("radio") + "Reanudar", "go", "", dis || b.estado === "operando")}
-          ${mbtn("pausar", k, icon("circle-pause") + "Pausar", "warn", "", dis || b.estado !== "operando")}
-          ${mbtn("parar", k, icon("octagon-x") + "Parar", "bad", "", dis || b.estado === "parado")}
-          ${mbtn("parar", k, icon("octagon-x") + "Parar y vender todo", "bad", 'data-cerrar="1"', dis)}
-          ${b.cerrando ? mbtn("rearmar", k, icon("history") + "Rearmar", "warn", "", dis) : ""}</div>
-        <div class="row">${minput(`f-${k}-cantidad`, "Cantidad ($)", "", "20")}${mbtn("aportar", k, "Aportar", "", "", dis)}${mbtn("retirar", k, "Retirar", "", "", dis)}
-          ${minput(`f-${k}-tope2`, "Tope ($)", b.tope)}${mbtn("tope", k, "Cambiar tope", "", "", dis)}
-          ${minput(`f-${k}-cupo2`, "Cupo (%)", b.cupo)}${mbtn("cupo", k, "Cambiar cupo", "", "", dis)}</div>`}
-      <p class="note">Capital ${fmtUsd(b.capital)} · cupo ${nf(b.cupo, 0)} % de la cuenta · tope ${b.tope != null ? fmtUsd(b.tope) : "—"}${b.desde ? " · encendido el " + esc(time(b.desde)) : ""} · ${esc(b.modo === "real" ? "dinero real" : "cuenta de prueba")}</p>
-      ${hist ? `<details data-key="mh-${k}"${ui.open.has("mh-" + k) ? " open" : ""}><summary>Últimas órdenes del mando</summary>${table(["hora", "desde", "orden", "resultado"], hist)}</details>` : ""}</div>`;
-  }).join("");
-  return `<div class="panel mando" style="margin-top:14px"><h4>${icon("gauge")}Mando</h4>
-    <div class="sub">Las mismas órdenes que el comando del VPS. Cada una queda apuntada (aquí, en el diario del bot y en Telegram).
-      Pausar: no abre nada nuevo y sigue cerrando lo abierto. Parar: quita sus órdenes y no hace nada más; las posiciones siguen abiertas.</div>
-    ${web ? `<div class="row"><label>Clave del mando<input class="key" type="password" id="mk" autocomplete="current-password" value="${esc(localStorage.getItem("mandoClave") || "")}"></label>
-        <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="mk-save" style="width:auto"${localStorage.getItem("mandoClave") ? " checked" : ""}>recordar en este navegador</label></div>`
-      : `<p class="note warn">${icon("lock")} El mando de la web está apagado: falta la clave (EDGE_MANDO_CLAVE) en el .env del VPS y el paso de Caddy (deploy/setup_mando.sh). Mientras, usa el comando del VPS o Telegram.</p>`}
-    <div class="row">${mbtn("pausar", "todo", icon("circle-pause") + "Pausar todo", "warn", "", dis)}${mbtn("parar", "todo", icon("octagon-x") + "Parar todo", "bad", "", dis)}
-      ${mbtn("reanudar", "todo", icon("radio") + "Reanudar todo", "go", "", dis)}${mbtn("parar", "todo", icon("octagon-x") + "Parar y vender todo", "bad", 'data-cerrar="1"', dis)}</div>
-    ${msg}${bots}</div>`;
-}
 const MANDO_ASK = {
   encender: c => `¿Encender con dinero ${c.modo === "real" ? "REAL" : "de prueba"}?\n\nCapital ${c.capital} $ · cupo ${c.cupo} % de la cuenta · tope de pérdida ${c.tope} $`,
   parar: c => c.cerrar ? `¿Parar y VENDER A MERCADO todo lo abierto de ${c.bot}? No tiene vuelta atrás.` : null,
@@ -1077,21 +1075,31 @@ async function mandoSend(btn) {
 }
 
 function viewReal(st) {
-  const S = st.strategies || {}, bots = REAL_PAIRS.map(p => S[p[0]]).filter(Boolean);
+  const S = st.strategies || {}, M = st.mando || {}, bots = REAL_PAIRS.map(p => S[p[0]]).filter(Boolean);
   const o = (bots.find(b => b.okx && b.okx.usdc) || {}).okx || {}, u = o.usdc || {};
   const mode = bots.some(b => (b.okx || {}).modo === "real") ? "real" : bots.length ? "demo" : null;
-  const tot = bots.reduce((a, b) => a + (isNum(b.equity) ? b.equity - b.start_capital : 0), 0);
+  const sum = f => REAL_PAIRS.reduce((a, p) => a + (isNum(result(S[p[f]])) ? result(S[p[f]]) : 0), 0);
+  const tot = sum(0), ptot = sum(1), dis = !M.web;
   const stopped = bots.filter(b => (b.okx || {}).parado || (b.okx || {}).cerrando);
-  return `<h3 class="sec">Prueba con dinero real en OKX Europe</h3>
-    <p class="lead">Dos bots en la misma cuenta de OKX (X-Perps, margen aislado a 1×, sin apalancamiento): cada uno usa como mucho su parte del saldo,
-      deja de abrir si pierde su tope y todo lo que pasa se apunta (cada orden, respuesta, llenado y saldo) para analizarlo. A su lado, su espejo en papel.</p>
+  const msg = ui.mandoMsg ? `<div class="msg ${ui.mandoMsg.ok ? "ok" : "no"}">${esc(time(ui.mandoMsg.ts))} · ${esc(ui.mandoMsg.msg)}</div>` : "";
+  const head = mode === "real"
+    ? `<div class="banner bad">${icon("wallet")}<span><b>Dinero real.</b> Los dos bots operan con dinero de verdad en tu cuenta de OKX Europe (X-Perps, sin apalancamiento).</span></div>`
+    : mode ? `<div class="banner warn">${icon("flask-conical")}<span><b>Cuenta de prueba de OKX: el dinero es de juguete y los resultados no cuentan.</b>
+        Para pasar a dinero real, sigue la guía docs/dinero_real_prueba.md (el .env del VPS, un paso de Caddy y encender aquí).</span></div>`
+    : `<div class="banner warn">${icon("circle-pause")}<span><b>Los bots de dinero real no están arrancados</b> (falta su modo o su clave en el .env del VPS).</span></div>`;
+  return `${head}
     ${stopped.length ? `<div class="banner bad">${icon("octagon-x")}<span><b>${stopped.length === 1 ? "Un bot está parado o cerrando" : "Los dos bots están parados o cerrando"}.</b> Mira su tarjeta abajo.</span></div>` : ""}
-    <div class="panel"><h4>${icon("wallet")}Cuenta de OKX</h4>
-      <div style="margin:8px 0 10px"><span class="pill ${mode === "real" ? "bad" : "info"}">${icon(mode === "real" ? "wallet" : "flask-conical")}${mode === "real" ? "dinero real" : mode ? "cuenta de prueba (dinero de juguete)" : "apagada"}</span></div>
-      <div class="kpis">${kpi(fmtUsd(u.eq), "USDC en la cuenta")}${kpi(fmtUsd(u.avail), "USDC libres")}${kpi(sUsd(tot), "resultado de los dos", cls(tot))}
-        ${kpi(bots.length ? bots.filter(b => (b.okx || {}).conectado).length + " de " + bots.length : "—", "bots conectados")}</div>
-      <p class="note">Parada de emergencia: <b>/parar</b> a tu bot de Telegram. Cada bot se para solo si OKX y él no cuadran dos veces seguidas.</p></div>
-    ${mandoPanel(st)}
+    <div class="panel mando"><h4>${icon("wallet")}La cuenta y los botones de emergencia</h4>
+      <div class="kpis">${kpi(fmtUsd(u.eq), mode === "real" ? "USDC en la cuenta" : "USDC (de juguete)")}${kpi(fmtUsd(u.avail), "USDC libres")}
+        ${kpi(sUsd(tot), mode === "real" ? "resultado real (los dos)" : "resultado de prueba (los dos)", cls(tot))}${kpi(sUsd(ptot), "lo que hizo el papel (los dos)", cls(ptot))}</div>
+      ${M.web ? `<div class="row"><label>Clave del mando<input class="key" type="password" id="mk" autocomplete="current-password" value="${esc(localStorage.getItem("mandoClave") || "")}"></label>
+          <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="mk-save" style="width:auto"${localStorage.getItem("mandoClave") ? " checked" : ""}>recordar en este navegador</label></div>`
+        : `<p class="note">${icon("lock")} Los botones están apagados hasta que pongas la clave del mando (EDGE_MANDO_CLAVE) en el .env del VPS y hagas el paso de Caddy (deploy/setup_mando.sh).</p>`}
+      <div class="row">${mbtn("pausar", "todo", icon("circle-pause") + "Pausar los dos", "warn", "", dis)}${mbtn("parar", "todo", icon("octagon-x") + "Parar los dos", "bad", "", dis)}
+        ${mbtn("parar", "todo", icon("octagon-x") + "Parar y vender todo", "bad", 'data-cerrar="1"', dis)}${mbtn("reanudar", "todo", icon("radio") + "Reanudar los dos", "go", "", dis)}</div>
+      ${msg}
+      <p class="note"><b>Pausar:</b> no abre nada nuevo y sigue cerrando lo que tiene. <b>Parar:</b> quita sus órdenes y no hace nada más (lo abierto sigue abierto).
+        <b>Parar y vender todo:</b> además vende a mercado lo abierto. Desde el móvil: <b>/parar_real</b> en Telegram.</p></div>
     <div class="grid2" style="margin-top:14px">${REAL_PAIRS.map(p => realCard(p[0], p[1], p[2], p[3], st)).join("")}</div>`;
 }
 /* Curva de los dos en % desde el inicio, en el mismo eje (una sola escala) */
@@ -1142,22 +1150,24 @@ function mountRealCharts(st) {
 }
 
 function viewDinero(st) {
-  const e = st.execution, d = st.director;
-  let out = `<h2 class="view">Dinero real</h2>` + viewReal(st) + `<h3 class="sec">Otros módulos de ejecución</h3><p class="lead">El módulo que enviaría órdenes al exchange. Solo tú puedes activar el modo real
-    (EDGE_EXEC_MODE=real con una clave sin permiso de retiro), y aun así solo opera las estrategias que el director haya aprobado.</p>`;
-  if (e && e.mode !== "papel") out += `<h3 class="sec">Hyperliquid</h3>` + execPanel(e, "Hyperliquid");
-  const eo = st.execution_okx;
-  if (eo && eo.mode !== "papel") out += `<h3 class="sec">OKX Europe (X-Perps, MiFID II · CNMV 5024)</h3>` + execPanel(eo, "OKX Europe");
+  const e = st.execution, eo = st.execution_okx, d = st.director;
+  let out = `<h2 class="view">Dinero real</h2>` + viewReal(st);
+  const extra = [];
+  if (e && e.mode !== "papel") extra.push(fold("dx-hl", `${icon("flask-conical")}Ensayo de órdenes de las IBS en Hyperliquid`,
+    `<p class="note">Firma las órdenes de las estrategias IBS como si fueran de verdad, pero no las envía: sirve para comprobar que el camino funciona. No mueve dinero.</p>` + execPanel(e, "Hyperliquid")));
+  if (eo && eo.mode !== "papel") extra.push(fold("dx-okx", `${icon("flask-conical")}Ensayo de órdenes de las IBS en OKX Europe`,
+    `<p class="note">Lo mismo para las IBS en las X-Perps de OKX: firma y no envía. No mueve dinero y no tiene que ver con los dos bots de arriba.</p>` + execPanel(eo, "OKX Europe")));
   if (d && d.rows) {
     const rows = d.rows.map(r => `<div class="drow"><span class="nm"><span class="badge sm">${icon(meta(r.name).icon)}</span><span>${esc(meta(r.name).title)}</span></span>
       <span class="st">${pill(r.status)}</span><span class="cap mono">${r.allocation ? nf(r.allocation, 0) + " €" : "—"}</span>
-      <span class="why">${esc(r.venue)} · mínimo ${r.min_capital} € · ${r.executor ? "módulo real: " + esc(r.executor) : "sin módulo de dinero real todavía"} · ${esc(r.why)}</span></div>`).join("");
-    out += `<h3 class="sec">Director</h3><div class="panel"><h4>${icon("compass")}Reparto que propondría con ${d.capital} € reales</h4>
-      <div class="sub">Invertido ${d.invested} € · efectivo ${d.cash} €. ${esc(d.note || "")} Peso inverso a la volatilidad, máximo 50 % por estrategia.
-        No opera: propone y avisa por Telegram cuando algo cambia de estado.</div>
-      <div class="dlist">${rows}</div></div>`;
+      <span class="why">${esc(r.venue)} · mínimo ${r.min_capital} € · ${esc(r.why)}</span></div>`).join("");
+    extra.push(fold("dx-dir", `${icon("compass")}Director: a qué estrategias daría dinero`,
+      `<p class="note">Con ${d.capital} € reales, repartiría ${d.invested} € y dejaría ${d.cash} € en efectivo. Solo propone (y avisa por Telegram si algo cambia):
+        no opera. ${esc(d.note || "")}</p><div class="dlist">${rows}</div>`));
   }
-  if (st.portfolio) out += `<h3 class="sec">Cartera de ventajas</h3>` + portfolioPanel(st, true);
+  if (st.portfolio) extra.push(fold("dx-cart", `${icon("layers")}Cartera de ventajas (en papel)`, portfolioPanel(st, true)));
+  if (extra.length) out += `<h3 class="sec">Fuera de la prueba</h3><p class="lead">Nada de esto mueve dinero ahora. Está plegado por si quieres consultarlo.</p>
+    <div class="panel">${extra.join("")}</div>`;
   return out;
 }
 
