@@ -9,12 +9,16 @@ sigue sin aprobarlas.
 
 | | Cazar mechas (X-Perps) | Microtransacciones v16 (X-Perps) |
 |---|---|---|
-| Capital | 50 $ | 50 $ |
-| Parte de la cuenta que puede usar | 50 % del USDC total | 50 % del USDC total |
-| Tope de pérdida: deja de abrir y solo cierra | 12,5 $ (−25 %) | 8 $ (−16 %) |
+| Capital | 75 $ (1-1-2027, decisión del usuario: con 50 $ no cabían LINK ni AVAX) | 50 $ o 28 $ (ver abajo) |
+| Parte de la cuenta que puede usar | 60 % o 72 % del USDC total | 40 % o 28 % del USDC total |
+| Tope de pérdida: deja de abrir y solo cierra | 18,75 $ (−25 %) | 8 $ o 4,5 $ (−16 %) |
 | Primera revisión | a los 30 llenados | a los 30 llenados |
 | Revisión final | 31-03-2027 | 31-03-2027 |
 
+- **Cómo cuadra con la cuenta** (105,27 USDC el 1-1-2027; 75 + 50 no caben). Decide el usuario:
+  - **A, sin ingresar más:** cazar mechas 75 $ con cupo 72 %; la micro 28 $ con cupo 28 % y tope 4,5 $.
+  - **B, ingresando ≥ 20 USDC (cuenta ≥ 125):** cazar mechas 75 $ con cupo 60 %; la micro 50 $ con cupo 40 % y tope 8 $.
+  Los cupos juntos no pasan del 100 %: así los dos bots nunca usan más de lo que hay.
 - Margen aislado a 1×, sin apalancamiento. Lo más que se puede perder es lo que hay metido en cada posición, y el tope corta antes.
 - Cuando un bot llega a su tope, cierra lo que tenga y se para. **No vuelve a abrir solo**, aunque se reinicie; lo rearma el usuario
   (ver abajo).
@@ -99,9 +103,8 @@ Todo lo que no es el permiso se maneja con el mando (`edge_lab/real_control.py`)
   lo enseñan («parada general»). Solo se quita con `/reanudar` en Telegram: «reanudar» del mando no la quita.
 - **Si un bot no pudo arrancar** (p. ej. la clave mal), «reanudar» no lo reanuda: se arregla la causa y se reinicia el bot
   (`sudo -u deploy pm2 restart edge-lab`), para que pase sus comprobaciones de arranque.
-- **Cazar mechas con 50 $ compra de 5 $ en 5 $** (el 10 %). Un contrato de LINK (≈ 7,2 $) o de AVAX (≈ 5,3 $) no cabe: el bot real
-  no las compra y su espejo en papel sí, así que en esas dos monedas no se parecerán. BTC cabe justo (1 contrato ≈ 4,8 $).
-  Con ~75 $ entrarían las dos. Decisión del usuario.
+- **Cazar mechas con 50 $ compraba de 5 $ en 5 $** (el 10 %): un contrato de LINK (≈ 7,2 $) o de AVAX (≈ 5,3 $) no cabía. **Decidido
+  (usuario, 1-1-2027): 75 $**, compras de 7,5 $; entran las 11 monedas (LINK justo).
 - **Si el panel de la web no arranca** (clave de menos de 12 caracteres o puerto ocupado), llega un aviso por Telegram; el comando del
   VPS y Telegram siguen funcionando.
 
@@ -123,8 +126,8 @@ Todo lo que no es el permiso se maneja con el mando (`edge_lab/real_control.py`)
 3. Que la web llegue al mando (como ubuntu): `bash /home/deploy/edge-lab/deploy/setup_mando.sh`.
 4. Desplegar: `sudo -u deploy bash -lc 'cd ~/edge-lab && bash deploy/deploy.sh'`.
 5. En la web, pestaña Dinero real, panel Mando: los dos bots salen «apagado». Escribe la clave y enciende cada uno con su capital,
-   cupo y tope (50 $, 50 %, 12,5 $ cazar mechas; 50 $, 50 %, 8 $ la micro). También con el comando:
-   `… -m edge_lab.real encender mechas --capital 50 --cupo 50 --tope 12.5`.
+   cupo y tope según la opción A o B de arriba (cazar mechas: 75 $, tope 18,75 $). También con el comando:
+   `… -m edge_lab.real encender mechas --capital 75 --cupo 72 --tope 18.75` (opción A; en la B, `--cupo 60`).
 
 Al pasar de prueba a real, el registro de la cuenta de prueba queda aparte (`<estrategia>__demo`).
 
