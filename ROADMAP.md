@@ -98,6 +98,7 @@ deriva nocturna y hora mágica, §96).
 [`docs/roadmap_archivo.md`](docs/roadmap_archivo.md) (texto completo, apartado del 29-12). Lo que queda, por grupos y en orden.
 
 ### 0. Decide el usuario
+- **Más capital en más monedas (`mm-capital-monedas`, petición del usuario, 1-1-2027):** la prueba de capital metía todo en las mismas 3 monedas; ahora monedas proporcionales al capital y lote según el volumen de cada moneda. En la cola (capital-monedas-1), regla en ideas.json.
 - **¿Cazar mechas sin órdenes puestas, en papel? (investigador, §221-§223, 01-01-2027):** respuesta a la opción (c) del reparto de saldo. Las órdenes con disparador de OKX no apartan saldo (lo dice su documentación), pero llegan tarde:
   ganan el 29 % de lo que gana la orden puesta. Comprar a mercado al cerrar el minuto conserva el 83 % en las 11 monedas del bot (de +25 a +20 % al año en la prueba) y deja libres los ~72-104 $. Propuesta: versión nueva en papel
   `cazar_mechas_xp_cierre`; la real no se toca. Si el usuario dice que sí, la programa Claude. Ojo: en real solo compraría si la micro deja saldo libre en ese momento.
