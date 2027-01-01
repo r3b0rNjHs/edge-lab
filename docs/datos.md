@@ -79,7 +79,9 @@ Todo es público y se vuelve a bajar con el script de la última columna; lo mar
 | ★ Rentabilidad diaria de las 7 acciones (`acc15.csv`) | 2011 → 30-12-2026 | `research/contra_mantener.py` |
 | ★ Resultado diario de la v16 por tramo (`v16_daily.json`) | jj, sep, on, dic de 2026 | el simulador (`research/mm_dinamica/`) |
 | ★ DVOL y precio horario de BTC de Deribit (`deribit_dl/btc_dvol_1h.json`) | 04-2021 → 01-2027 | `research/opciones_put_spread.py bajar` |
-| Copia de un tramo del simulador (`agente_c/`, 9,9 GB) | jj de 2026 | `research/mm_replay/montar.sh` (ahora en el VPS) |
+| **Tramo jj completo del simulador** (`agente_c/hist7/`, 6,8 GB; enlazado en `datos_sim/historia/jj`) | 10-06 a 31-07-2026 | `research/mm_replay/montar.sh jj …` |
+| Tramos dic, on y sep del simulador (`datos_sim/historia/<tramo>`), montándose desde el 01-01-2027 para las pruebas de capital y comisión cero (decisión del usuario); tras simular cada uno se borran sus datos en bruto | 2026 | `sims_locales/todo.sh` |
+| Resultados de esas pruebas (`sims_locales/cap/`, `sims_locales/com/`: operaciones simuladas) | 2026 | los mismos |
 | Dos días de la grabadora (`grab/`), operaciones sueltas de OKX y Binance (`dl_okx/`, `dl_bn/`, `okxeur/`), milisegundos de Binance (`bn/`, `adelanto_ms/`), interés abierto de Binance (`bnoi/`), desbloqueos de tokens (`unlocks/`, `unl/`) | diciembre 2026 | los scripts de §145, §176 y §95 |
 
 ## 5. Lo que NO tenemos (por si hace falta)
