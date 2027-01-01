@@ -7303,3 +7303,40 @@ poco. (3) Unas 750 operaciones por fase y tramo, pero lo de octubre-noviembre de
 (4) Escéptico: «son 2 de 4 tramos y en jun-jul lo perdido crecía con el capital; y lo abierto al final (diciembre) se come todo». Cierto: falta
 jj (montar-jj-c) y sep (no cabe en el VPS). (5) Salida: **más monedas a la vez con más capital** (`mm-capital-monedas`, capital-monedas-1 en la
 cola, detrás de comision-on-1): si el límite son los llenados por moneda, repartir el capital en más monedas es lo que debería escalar.
+
+## 225. Comisión cero y latencia de Lighter en la v16, con diciembre y octubre-noviembre (idea `mm-sim-comision-cero`, 01-01-2027, noche) — cola del VPS, `research/mm_dinamica/comision_cero.sh`
+
+Regla fijada en ideas.json (§214): BASE (0,02/0,05 %, 0,3 s), CERO (sin comisiones, 0,3 s), LIGHTER (sin comisiones, 0,6 s) y LIGHTER8 (como
+LIGHTER, con spread mínimo de 8 pb en vez de 12). Juez: `research/verificar.py` con los dos tramos juntos (comision-dic-1 y comision-on-1 en
+edge-lab-backup/investigacion). **Son libros de OKX, no de Lighter.**
+
+```
+=== base frente a cero (dic + on)
+  tramo 1: base +0.04 · cero +2.39 · diferencia +2.35 (fases: +2.9 +2.6 +2.8 +1.1)
+  tramo 2: base +21.12 · cero +25.68 · diferencia +4.56 (fases: +4.3 +4.9 +4.3 +4.8)
+  t de la diferencia por tramos +3.13 · 54 operaciones solo en base (0 con pérdida) y 60 solo en cero (0 con pérdida) · día a día t +3.93
+VEREDICTO: GANA · Escéptico: ninguna objeción de las pruebas fijas.
+
+=== base frente a lighter (dic + on)
+  tramo 1: base +0.04 · lighter -0.01 · diferencia -0.05 (fases: +3.1 -2.1 +1.1 -2.4)
+  tramo 2: base +21.12 · lighter +23.56 · diferencia +2.44 (fases: +2.1 +2.7 +2.4 +2.5)
+  t por tramos +0.96 · 726 solo en base (0 con pérdida) y 606 solo en lighter (5 con pérdida) · día a día t +3.43
+VEREDICTO: GANA · Escéptico: la diferencia viene de 5 operaciones con pérdida (los golpes): muy pocas para fiarse.
+
+=== lighter frente a lighter8 (dic + on)
+  tramo 1: lighter -0.01 · lighter8 -15.12 · diferencia -15.10 (fases: -22.9 -17.6 -7.2 -12.8)
+  tramo 2: lighter +23.56 · lighter8 +36.52 · diferencia +12.96 (fases: +15.5 +14.5 +6.8 +15.0)
+  sin la moneda que más aporta (JELLYJELLY, -8.67 $) queda +9.63 $ · peor día -2.66 → -8.40 · caída -2.66 → -10.12
+VEREDICTO: EMPATA (en contra de la fiabilidad) · A papel: no por sí solo.
+```
+
+**Lo que dice.** Quitar la comisión (0,02 % maker) da ~+3,5 $ al mes con 100 $ y es lo único limpio (8 de 8 fases). Con la latencia de
+Lighter (0,6 s) se pierde la mitad y en diciembre no gana. Bajar el spread pedido a 8 pb multiplica las operaciones (×3) pero trae los golpes:
+octubre-noviembre +13 $, diciembre −15 $ (JELLYJELLY), y la caída pasa de −2,7 a −10 $.
+
+**Antes de contar el resultado.** (1) CERO gana; LIGHTER gana por poco y con objeción; LIGHTER8 empata en contra. (2) Sentido común: sí; sin
+comisión se gana más, más lento se gana menos, y con menos hueco se cuela la selección adversa (§182: por debajo de 12 pb están casi todas las
+horas desastrosas). (3) CERO cambia 114 operaciones; la ventaja de LIGHTER descansa en 5 operaciones con pérdida. (4) Escéptico: «son los libros
+de OKX; en Lighter el hueco y lo que se negocia son otros, y la v16_lt lleva quieta desde las 10:31 del 01-01 por falta de monedas». Cierto:
+lo que decide es la grabación de libros de Lighter (`lighter-libro-1`, hasta el 08-01). (5) Salida: con esa grabación, contar cuántas monedas
+de Lighter cumplen 12 pb y volumen; la comisión cero vale ~3 $ al mes por cada 100 $, menos que encontrar monedas (§224). Faltan jj y sep.
