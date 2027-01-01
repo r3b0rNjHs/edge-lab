@@ -7007,3 +7007,66 @@ de +0,209 a +0,107 % por semana. **Ni con costes cero llegaría:** en la 2.ª mi
 faltan los retirados. (5) Qué haría falta: rotar mucho menos (se cambia el 71 % de la cartera cada semana) o apalancar las dos patas, que añade riesgo de liquidación por separado.
 **Cuatro preguntas.** (1) ¿Otra estrategia? Sí: quien ya vaya a estar largo o corto puede elegir el sitio con mejor funding. (2) ¿Dato o señal? El funding «1d» de Lighter es el de una hora suelta, no la suma del día:
 no usarlo. (3) ¿Poco en euros? Poco de verdad, también en porcentaje. (4) ¿Cambia con el tiempo? Va a menos; las acciones, con 46 semanas, son solo un indicio. Repetir en 12-2027.
+
+
+## 218. ¿Aprobaría cazar mechas la prueba de una empresa de fondeo? (idea `prop-cazar-mechas`, petición del usuario; 01-01-2027) — `research/prop_mechas.py` — NO ES VIABLE
+
+**Por qué.** El usuario pide bajar la probabilidad de perderlo todo al buscar mucho capital en poco tiempo. Una empresa de fondeo da una cuenta
+grande a cambio de una tasa: si se rompen sus reglas, solo se pierde la tasa. Regla fijada antes (ideas.json): prueba de 1 fase, objetivo +10 %,
+pérdida diaria máx. 5 %, pérdida total máx. 10 %, 90 días como mucho; cazar mechas a −3 % con f por compra a 1×; el peor momento del día
+cuenta lo ya cerrado más el peor momento de las compras abiertas a la vez.
+
+```
+lev_okx_ctx     ventaja×1.0 f 2%: aprueba 0% (mediana nan días) · rompe diaria 20% · total 0% · tiempo 80% || fondeada: dura 6.0 meses, cobra 2.7% de la cuenta (mediana, total)
+lev_okx_ctx     ventaja×1.0 f 3%: aprueba 0% (mediana nan días) · rompe diaria 44% · total 0% · tiempo 56% || fondeada: dura 3.0 meses, cobra 2.0% de la cuenta (mediana, total)
+lev_okx_ctx     ventaja×1.0 f 5%: aprueba 6% (mediana 48 días) · rompe diaria 63% · total 0% · tiempo 31% || fondeada: dura 1.0 meses, cobra 1.0% de la cuenta (mediana, total)
+lev_okx_ctx     ventaja×0.5 f 2%: aprueba 0% (mediana nan días) · rompe diaria 27% · total 0% · tiempo 73% || fondeada: dura 5.0 meses, cobra 1.6% de la cuenta (mediana, total)
+lev_okx_ctx     ventaja×0.5 f 3%: aprueba 0% (mediana nan días) · rompe diaria 44% · total 0% · tiempo 56% || fondeada: dura 3.0 meses, cobra 1.1% de la cuenta (mediana, total)
+lev_okx_ctx     ventaja×0.5 f 5%: aprueba 2% (mediana 78 días) · rompe diaria 63% · total 0% · tiempo 35% || fondeada: dura 1.0 meses, cobra 0.3% de la cuenta (mediana, total)
+lev_bnhist_ctx  ventaja×1.0 f 2%: aprueba 0% (mediana nan días) · rompe diaria 24% · total 0% · tiempo 76% || fondeada: dura 6.0 meses, cobra 3.8% de la cuenta (mediana, total)
+lev_bnhist_ctx  ventaja×1.0 f 3%: aprueba 0% (mediana nan días) · rompe diaria 51% · total 0% · tiempo 49% || fondeada: dura 2.0 meses, cobra 1.5% de la cuenta (mediana, total)
+lev_bnhist_ctx  ventaja×1.0 f 5%: aprueba 7% (mediana 48 días) · rompe diaria 65% · total 0% · tiempo 27% || fondeada: dura 1.0 meses, cobra 1.7% de la cuenta (mediana, total)
+lev_bnhist_ctx  ventaja×0.5 f 2%: aprueba 0% (mediana nan días) · rompe diaria 24% · total 0% · tiempo 76% || fondeada: dura 6.0 meses, cobra 2.5% de la cuenta (mediana, total)
+lev_bnhist_ctx  ventaja×0.5 f 3%: aprueba 0% (mediana nan días) · rompe diaria 51% · total 0% · tiempo 49% || fondeada: dura 2.0 meses, cobra 1.0% de la cuenta (mediana, total)
+lev_bnhist_ctx  ventaja×0.5 f 5%: aprueba 1% (mediana 12 días) · rompe diaria 65% · total 0% · tiempo 34% || fondeada: dura 1.0 meses, cobra 0.9% de la cuenta (mediana, total)
+lev_bn2020_ctx  ventaja×1.0 f 2%: aprueba 12% (mediana 58 días) · rompe diaria 28% · total 0% · tiempo 60% || fondeada: dura 6.5 meses, cobra 2.9% de la cuenta (mediana, total)
+lev_bn2020_ctx  ventaja×1.0 f 3%: aprueba 14% (mediana 48 días) · rompe diaria 33% · total 0% · tiempo 53% || fondeada: dura 5.0 meses, cobra 4.0% de la cuenta (mediana, total)
+lev_bn2020_ctx  ventaja×1.0 f 5%: aprueba 18% (mediana 34 días) · rompe diaria 52% · total 0% · tiempo 30% || fondeada: dura 2.0 meses, cobra 1.2% de la cuenta (mediana, total)
+lev_bn2020_ctx  ventaja×0.5 f 2%: aprueba 4% (mediana 70 días) · rompe diaria 28% · total 0% · tiempo 67% || fondeada: dura 6.5 meses, cobra 1.3% de la cuenta (mediana, total)
+lev_bn2020_ctx  ventaja×0.5 f 3%: aprueba 10% (mediana 48 días) · rompe diaria 36% · total 0% · tiempo 55% || fondeada: dura 5.0 meses, cobra 1.8% de la cuenta (mediana, total)
+lev_bn2020_ctx  ventaja×0.5 f 5%: aprueba 14% (mediana 39 días) · rompe diaria 52% · total 0% · tiempo 34% || fondeada: dura 2.0 meses, cobra 0.4% de la cuenta (mediana, total)
+```
+
+Informativo (no es la regla): con el filtro de calma de §212 y compras más grandes:
+
+```
+lev_okx_ctx     ventaja×1.0 f 5%: aprueba 5% (mediana 76 días) · rompe diaria 19% · total 0% · tiempo 76% || fondeada: dura 10.7 meses, cobra 5.2% de la cuenta (mediana, total)
+lev_okx_ctx     ventaja×1.0 f 10%: aprueba 8% (mediana 54 días) · rompe diaria 30% · total 0% · tiempo 61% || fondeada: dura 5.0 meses, cobra 5.3% de la cuenta (mediana, total)
+lev_okx_ctx     ventaja×1.0 f 15%: aprueba 12% (mediana 47 días) · rompe diaria 42% · total 0% · tiempo 46% || fondeada: dura 3.0 meses, cobra 6.0% de la cuenta (mediana, total)
+lev_okx_ctx     ventaja×0.5 f 5%: aprueba 0% (mediana nan días) · rompe diaria 19% · total 0% · tiempo 81% || fondeada: dura 10.7 meses, cobra 3.1% de la cuenta (mediana, total)
+lev_okx_ctx     ventaja×0.5 f 10%: aprueba 8% (mediana 51 días) · rompe diaria 38% · total 0% · tiempo 54% || fondeada: dura 4.0 meses, cobra 3.3% de la cuenta (mediana, total)
+lev_okx_ctx     ventaja×0.5 f 15%: aprueba 9% (mediana 47 días) · rompe diaria 43% · total 0% · tiempo 48% || fondeada: dura 3.0 meses, cobra 4.5% de la cuenta (mediana, total)
+lev_bnhist_ctx  ventaja×1.0 f 5%: aprueba 6% (mediana 61 días) · rompe diaria 22% · total 0% · tiempo 72% || fondeada: dura 7.6 meses, cobra 4.6% de la cuenta (mediana, total)
+lev_bnhist_ctx  ventaja×1.0 f 10%: aprueba 12% (mediana 54 días) · rompe diaria 42% · total 0% · tiempo 46% || fondeada: dura 3.0 meses, cobra 1.4% de la cuenta (mediana, total)
+lev_bnhist_ctx  ventaja×1.0 f 15%: aprueba 20% (mediana 52 días) · rompe diaria 52% · total 0% · tiempo 29% || fondeada: dura 2.0 meses, cobra 1.4% de la cuenta (mediana, total)
+lev_bnhist_ctx  ventaja×0.5 f 5%: aprueba 3% (mediana 82 días) · rompe diaria 22% · total 0% · tiempo 75% || fondeada: dura 7.6 meses, cobra 3.3% de la cuenta (mediana, total)
+lev_bnhist_ctx  ventaja×0.5 f 10%: aprueba 10% (mediana 52 días) · rompe diaria 51% · total 0% · tiempo 39% || fondeada: dura 2.0 meses, cobra 0.7% de la cuenta (mediana, total)
+lev_bnhist_ctx  ventaja×0.5 f 15%: aprueba 16% (mediana 57 días) · rompe diaria 52% · total 0% · tiempo 32% || fondeada: dura 2.0 meses, cobra 0.8% de la cuenta (mediana, total)
+lev_bn2020_ctx  ventaja×1.0 f 5%: aprueba 8% (mediana 50 días) · rompe diaria 10% · total 0% · tiempo 82% || fondeada: dura 13.3 meses, cobra 1.4% de la cuenta (mediana, total)
+lev_bn2020_ctx  ventaja×1.0 f 10%: aprueba 11% (mediana 40 días) · rompe diaria 32% · total 0% · tiempo 57% || fondeada: dura 3.0 meses, cobra 0.8% de la cuenta (mediana, total)
+lev_bn2020_ctx  ventaja×1.0 f 15%: aprueba 23% (mediana 44 días) · rompe diaria 32% · total 0% · tiempo 45% || fondeada: dura 3.0 meses, cobra 1.2% de la cuenta (mediana, total)
+lev_bn2020_ctx  ventaja×0.5 f 5%: aprueba 7% (mediana 54 días) · rompe diaria 10% · total 0% · tiempo 83% || fondeada: dura 13.3 meses, cobra 0.5% de la cuenta (mediana, total)
+lev_bn2020_ctx  ventaja×0.5 f 10%: aprueba 11% (mediana 43 días) · rompe diaria 32% · total 0% · tiempo 57% || fondeada: dura 3.0 meses, cobra 0.5% de la cuenta (mediana, total)
+lev_bn2020_ctx  ventaja×0.5 f 15%: aprueba 14% (mediana 45 días) · rompe diaria 32% · total 1% · tiempo 53% || fondeada: dura 3.0 meses, cobra 0.7% de la cuenta (mediana, total)
+```
+
+**Lo que dice.** Con compras pequeñas (2-3 %) no llega al +10 % en 90 días (crece ~0,03 % al día); con compras grandes, los días de desplome
+(varias monedas −50 % o más a la vez) rompen la pérdida diaria del 5 %. Aprueba como mucho 1 de cada 5-8 pruebas, y la cuenta fondeada dura
+de mediana 1-6 meses y cobra un 1-5 % de la cuenta en total. Con la calma mejora algo (hasta 20-23 %), pero nunca llega al 50 %.
+
+**Antes de contar el resultado.** (1) Pierde frente a la regla en los tres datos. (2) Sentido común: sí; una estrategia que gana poco por día y tiene
+días de desplome es lo contrario de lo que piden estas pruebas (ganar rápido sin ningún día malo). (3) Cientos de pruebas por datos, pero los
+días que rompen son pocos (~10 desplomes en 4 años): el % de roturas depende de ellos. (4) Escéptico: «las reglas varían (algunas sin límite
+de tiempo o con el 10 % total móvil)»: sin límite de tiempo las de f 2 % acabarían aprobando (~1 año), pero cobrarían poco. (5) Qué haría
+falta: una estrategia que gane cada día sin días malos (como la micro), pero estas empresas prohíben el HFT y el «tick scalping», y sus
+cuentas suelen ser simuladas: las órdenes «solo maker» de la micro no se llenarían como en OKX. Apuntado en `docs/riesgo_ruina.md`.

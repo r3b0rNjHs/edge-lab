@@ -199,3 +199,5 @@ por Telegram; siguen en los eventos y en la web. La parada de emergencia y todo 
 nunca pasan de la memoria del VPS menos 2 GB para el bot y el sistema (`MEM_RESERVE`), y corren con oom_score_adj 1000 (si faltara
 memoria, se corta antes un trabajo que el bot). Condición del usuario: que no afecte al dinero real. Una simulación de un tramo (sep)
 pasa de 2,5 GB: capital-v16-1 y comision-cero-1 se cortaron por eso (salida 143).
+
+- **01-01-2027, bajar el riesgo de perderlo todo (petición del usuario, `docs/riesgo_ruina.md`):** la ruina viene de que la pérdida no tenga techo. Empresas de fondeo con cazar mechas: no viable (§218). Siete líneas abiertas en ese documento, en orden.

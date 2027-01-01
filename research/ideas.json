@@ -3385,6 +3385,18 @@
    "resultado": "",
    "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV16XPerp6, ScannerTopN)",
    "siguiente": "Revisión el 31-01-2027"
+  },
+  {
+   "id": "prop-cazar-mechas",
+   "fecha": "2027-01-01",
+   "familia": "riesgo",
+   "origen": "usuario, 1-1-2027 («buscar la manera de bajar esa probabilidad alta de perderlo todo… sé imaginativa»)",
+   "idea": "Una empresa de fondeo (prop firm) da una cuenta grande a cambio de una tasa; si se rompen sus reglas se pierde solo la tasa. ¿Aprobaría cazar mechas su prueba y cuánto duraría la cuenta fondeada?",
+   "regla": "Fijada el 01-01-2027 antes de mirar. Prueba de 1 fase tipo: objetivo +10 %, pérdida diaria máx. 5 % (desde el inicio del día UTC), pérdida total máx. 10 % fija desde el inicio; se corta a los 90 días (no aprobada). Compras de cazar mechas a −3 % (k = 0,03), venta a 60 min, costes ya restados, f ∈ {2, 3, 5} % por compra a 1×, tope 100 % a la vez. Peor caso dentro del día: cada compra del día cuenta con su peor momento (mae) a la vez que las demás. Una prueba por día de inicio. Datos: OKX 2023-26 (20 monedas, lista de hoy: supervivientes), Binance 2023-26 y Binance 2020-22. «Viable» si con algún f P(aprobar) ≥ 50 % en los tres y ≥ 30 % con la ventaja a la mitad, y la cuenta fondeada dura de mediana ≥ 6 meses antes de romper una regla. Si no, se apunta qué reglas lo impiden.",
+   "estado": "descartada",
+   "resultado": "01-01 (RESULTS §218): NO ES VIABLE. Aprueba como mucho el 5-18 % de las pruebas (con calma, informativo, hasta el 23 %): con compras pequeñas no llega al +10 % en 90 días y con grandes los desplomes rompen la pérdida diaria del 5 %. Cuatro preguntas: (1) otra estrategia: una que gane cada día sin días malos; la micro lo haría pero estas empresas prohíben el HFT y simulan los llenados; (2) dato: no; (3) a escala: no cambia; (4) con el tiempo: empresas sin límite de tiempo o con otras reglas, revisar si aparece alguna con API real en un exchange (no simulada) y maker permitido.",
+   "donde": "research/prop_mechas.py",
+   "siguiente": "docs/riesgo_ruina.md"
   }
  ]
 }
