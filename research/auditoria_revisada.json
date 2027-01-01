@@ -918,6 +918,180 @@
    "contiene": "Cerebro a la sombra",
    "estado": "conocido",
    "nota": "Evita 99 de 140 pérdidas grandes, pero se lleva por delante el 66 % de las ganadoras, y la v4 seguiría en negativo. Revisión del cerebro el 06-01."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "viene de duración = > 4 h",
+   "estado": "conocido",
+   "nota": "Operaciones que aguantan mucho en contra (§112). En las v14 a v23 es una sola: el corto de INIT que se cerró al retirar OKX el contrato (−0,09 $ cada una)."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "viene de motivo de cierre = taker-stop",
+   "estado": "conocido",
+   "nota": "Es la cola de siempre: el ~3 % de operaciones que acaban en stop se come la ganancia (§97, §103, §104). Lo atacan en papel de la v14 a la v24."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "viene de moneda = INIT-USDT-SWAP",
+   "estado": "conocido",
+   "nota": "Un solo corto repetido en nueve versiones: −0,09 $ en cada una, al retirar OKX el contrato. Sale «100 %» porque es casi lo único que han cerrado en pérdida."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "taker-retirado",
+   "estado": "conocido",
+   "nota": "El mismo corto de INIT. El arreglo de los contratos retirados lo cerró ayer a las 10:24 UTC y las cuentas vuelven a calcularse."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "viene de hora UTC = 07 h",
+   "estado": "conocido",
+   "nota": "El mismo corto de INIT, abierto el 30-12 a las 07:05 UTC. No dice nada de esa hora."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "viene de duración = 30 min-4 h",
+   "estado": "conocido",
+   "nota": "Las derivas lentas de §112, cerradas por stop antes de las 4 h."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "CNPY-USDT-SWAP -10.13%",
+   "estado": "conocido",
+   "nota": "Un stop de la v4 (−3,04 $). La cola de §97."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "CRML-USDT-SWAP -6.59%",
+   "estado": "conocido",
+   "nota": "La v13 agotó sus 4 horas con una compra que se fue en contra: 0,26 $. La deriva lenta de §112."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "CYPH-USDT-SWAP -10.38%",
+   "estado": "a medir",
+   "nota": "Compra de la v4 cinco minutos después de abrir la bolsa de EE. UU. (−3,11 $). El registro confirma la hora, las 14:35. Va a la revisión del 14-01 (vigilante a176)."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "HL:POPCAT -10.19%",
+   "estado": "a medir",
+   "nota": "Compra de la v13 de Hyperliquid tras el alta en Upbit (−3,36 $). El registro confirma que entró a las 04:57, tras la subida. Va a la revisión del 23-01 (vigilante a169 y a172)."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "HL:TURBO -15.97%",
+   "estado": "sin acción",
+   "nota": "Corto de s010 tras el alta en Upbit: TURBO siguió subiendo (−1,60 $). El mismo aviso traía POPCAT, que ganó un 6 %. Es un suceso; se juzga con la regla del torneo."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "INIT-USDT-SWAP -19.01%",
+   "estado": "conocido",
+   "nota": "Compras de INIT en funding extremo, s006 y s014, cerradas al precio de retirada de OKX (−0,69, −1,17 y −1,90 $). Una sola racha. Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "MINA-USDT-SWAP -10.36%",
+   "estado": "conocido",
+   "nota": "Stop de un corto de la v4 (−1,04 $) mientras MINA subía un 30 % en dos horas. El vigilante la pausó 24 h (a173)."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "SOXL-USDT-SWAP -14.71%",
+   "estado": "conocido",
+   "nota": "Compra de s006 en SOXL tras un funding muy negativo (−1,47 $). Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "v16 en Hyperliquid: 3 posición(es)",
+   "estado": "a medir",
+   "nota": "Aparcadas: INIT, POPCAT y PROVE, −4,93 $ entre las tres. POPCAT es la compra tras el alta en Upbit. Revisión el 23-01 (vigilante a169)."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "v16 en Kraken: 5 posición(es)",
+   "estado": "conocido",
+   "nota": "Es la v16 aparcando, su diseño: aguanta hasta 7 días con stop al 40 %. Revisión el 29-01."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "v16 en contado: 6 posición(es)",
+   "estado": "conocido",
+   "nota": "En el contado solo puede comprar, así que una bajada general le deja todo aparcado: seis compras y unos 86 $ de sus 100 dentro. Revisión el 29-01."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "v16 en X-Perps: 7 posición(es)",
+   "estado": "conocido",
+   "nota": "Aparcadas por diseño, pero lo ya cerrado lo compensa: la cuenta está en 99,96 $. Revisión el 30-01."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "reinicios del laboratorio",
+   "estado": "conocido",
+   "nota": "Cuadran con los despliegues de ayer. Los de las 20:04, 20:07 y 20:15 son del encendido de cazar mechas en la cuenta de prueba. No hay errores del programa."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "suceso_s005: pierde",
+   "estado": "conocido",
+   "nota": "s005 está parada por su freno desde el 22-12, así que no abre nada. Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "v10 en Kraken: lo perdido se concentra",
+   "estado": "conocido",
+   "nota": "Posiciones que se cierran al agotar el tiempo máximo: la deriva lenta de §112. Archivada el 30-12 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "contado (OKX Europe): lo perdido se concentra",
+   "estado": "conocido",
+   "nota": "Lo mismo en el contado: cierres por tiempo tras una deriva lenta (§112). Archivada el 30-12 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "v16 en Hyperliquid: lo perdido se concentra",
+   "estado": "a medir",
+   "nota": "Son los dos cortos de BANANA (−7,74 y −4,11 $). Van a la revisión del 23-01 (vigilante a166)."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "v7: lo perdido se concentra",
+   "estado": "sin acción",
+   "nota": "La v7 está parada desde el 19-12 y archivada desde el 28-12. JELLYJELLY fue el desplome de esos días."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "pierde en total pero gana con",
+   "estado": "sin acción",
+   "nota": "Grupos de una moneda, una hora o un lado: mirando tantas combinaciones siempre sale alguno bueno por casualidad. No se usa sin una regla fijada antes de mirar."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "Funding extremo: 9 posición(es)",
+   "estado": "conocido",
+   "nota": "Nueve posiciones que aguantan días por diseño. Ya no puede aprobar su revisión (vigilante a177): decide el usuario si se cierra antes."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "suceso_s006: 10 posición(es)",
+   "estado": "conocido",
+   "nota": "Casi las mismas compras que funding extremo: no son pérdidas independientes. Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "suceso_s014: 10 posición(es)",
+   "estado": "conocido",
+   "nota": "Casi las mismas compras que funding extremo y s006. Sigue en papel hasta la revisión del 17-02 (decisión del usuario)."
+  },
+  {
+   "auditoria": "2027-01-01",
+   "contiene": "Cerebro a la sombra",
+   "estado": "conocido",
+   "nota": "Evita 93 de 134 pérdidas grandes, pero se lleva por delante el 66 % de las ganadoras, y la v4 seguiría en negativo. Revisión del cerebro el 06-01."
   }
  ]
 }

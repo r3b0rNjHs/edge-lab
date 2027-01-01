@@ -130,6 +130,9 @@ deriva nocturna y hora mágica, §96).
 - **¿Sigue funding extremo hasta el 17-02? (vigilante a177, 31-12):** ya no puede aprobar esa revisión: su peor caída llegó al −25,26 % y el límite es −25 %. Lo que más pesa es BTW, comprada a 0,422 y a 0,261 a las 15:54 UTC (−38 % sin contar el funding). Decide el usuario si sigue solo para reunir datos, como dijo el 24-12, o se cierra antes. La regla no cambia.
 
 ### 1. Ahora, Claude (por este orden)
+- **`auditor-vps-0101` (usuario y Claude; investigador, 01-01-2027):** la auditoría de esta noche no salió del VPS: ni está en la copia de las 04:57 ni en el panel, que sigue con la del 31-12. El mismo programa con los datos de la copia acaba sin errores, así que el fallo es de allí y desde aquí no se ve la causa (los datos de mercado no van en la copia y la máquina iba cargada: 5,4 con 4 núcleos). En el VPS: `cd ~/edge-lab && .venv/bin/python -m edge_lab auditar | tail -5`. Si falla, pasarle el error a Claude. El aviso de Telegram de la copia solo dice «el auditor falló»: que lleve también la última línea del error.
+- **Apalancamiento de cazar mechas: veredicto rebajado (investigador, §216, 01-01-2027):** con la lista de cada momento, el 3× en calma deja sin dinero la parte que opera. Sigue en papel con sus 11 monedas fijas; no llevarlo a dinero real ni a una lista que se renueve sola sin `mechas-calma-maduras` (meses nuevos, diciembre de 2027).
+- **Dos secciones §209 en RESULTS.md (Claude, 01-01-2027, investigador):** la del investigador y la de la escalera llevan el mismo número. Renombrar la segunda a §209b y sus citas.
 - **Volumen de las monedas de la v14 en X-Perps, cada mes** (1-1-2027): AXIS, CNPY y MINA existen en X-Perps pero casi sin volumen (AXIS 0,05 M$/día). Si pasan de 0,5 M$/día, el escáner de la v16_xp las elegirá solo; mirar si pasa (`docs/palancas.md`).
 - **Lighter, comisión 0 (§213, 31-12):** (a) grabadora de libro de Lighter 7 días en la cola del VPS (spread y profundidad por minuto en
   los mercados de IBS, cazar mechas y micro); (b) con ese coste, repetir `volatilidad-contra-lighter`, `mm-lighter-cero` e `ibs-lighter`;
@@ -232,6 +235,9 @@ deriva nocturna y hora mágica, §96).
 - ~~**`calendario-resultados` (investigador, §106):** ¿pierden más las IBS de acciones sueltas (Intel) con resultados en la ventana? Regla antes.~~ *Hecho el 30-12 (§189): NO CONCLUYENTE (4 casos en Intel, 8 en Tesla); la peor operación de Intel (−26 %) fue con resultados.* Pasa al grupo 0: ¿filtro de seguro?
 
 ### 2. Esperando datos (sin fecha fija)
+- **`mechas-calma-maduras` (investigador, §216, 01-01-2027), diciembre de 2027:** el 3× en calma solo en monedas con un año o más, con meses nuevos. Regla fijada.
+- **Repetir en diciembre de 2027 sin tocar la regla (investigador, 01-01-2027):** `mechas-arriba` (§215) y `funding-hl-lighter` (§217, mirando aparte las acciones).
+- **Elegir sitio por el funding (Claude, §217, 01-01-2027):** si algún día una estrategia de varios días puede operar en Hyperliquid o en Lighter, abrir donde el funding le favorezca. Mirarlo en la revisión de Lighter del 15-04.
 
 - **`mm-v16-spread-16` (Claude, ~27-01, §185):** la v16 con spread mínimo de 16 pb, una sola vez, con el historial del 26-12 al 25-01. Regla fijada.
 - **`funding-soxl-soxs` (investigador, §154, 28-12):** SOXL y SOXS a la vez, cobrando funding; ≥ 60 sesiones desde el 29-12 (finales de marzo de 2027). Regla fijada.
