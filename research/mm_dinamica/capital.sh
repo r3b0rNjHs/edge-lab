@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # ¿Hasta qué capital escala la v16? (idea mm-regla-lote, RESULTS §188; 30-12-2026, para la cola del agente del VPS)
 #
-#   bash research/mm_dinamica/capital.sh OUT [HORAS_ESPERA=20] [CAPITALES="100 300 1000 3000"]
+#   bash research/mm_dinamica/capital.sh OUT [HORAS_ESPERA=20] [CAPITALES="100 300 1000 3000"] [A_LA_VEZ=2]
+# (1-1-2027: capital-v16-1 se cortó a los 9 s con dos simulaciones a la vez y 2,5 GB; una sola de sep ya pasa de 2,5 GB)
 # Espera hasta HORAS_ESPERA a que estén montados sep y on (los tramos en que gana la v16), y simula la v16 con impacto en los cierres a
 # mercado (MM_IMPACT=1) para cada capital en todos los tramos montados. Deja OUT/c<capital>/<tramo>_A0.pkl y OUT/resumen.txt.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-OUT="$1"; WAIT_H="${2:-20}"; CAPS="${3:-100 300 1000 3000}"
+OUT="$1"; WAIT_H="${2:-20}"; CAPS="${3:-100 300 1000 3000}"; PAR="${4:-2}"
 DATOS="${EDGE_DATOS:-$HOME/agente/datos}"
 PY="${PYTHON:-python3}"
 mkdir -p "$OUT"
@@ -25,7 +26,7 @@ for c in $CAPS; do
     ( [ -s "$OUT/c$c/${t}_A0.pkl" ] || bash "$HERE/sim_tramo.sh" "$t" A0 "$OUT/c$c" 9 9 9 MM_LATENCY=0.3 MM_MAX_HOLD=604800 MM_STOP_BP=4000 \
         MM_SIZING=cap MM_IMPACT=1 "MM_CAPITAL=$c" > /dev/null && echo "$(date -u +%FT%TZ) hecho c$c $t" ) &
     pids+=($!)
-    if [ ${#pids[@]} -ge 2 ]; then wait "${pids[0]}"; pids=("${pids[@]:1}"); fi
+    if [ ${#pids[@]} -ge "$PAR" ]; then wait "${pids[0]}"; pids=("${pids[@]:1}"); fi
   done
 done
 wait

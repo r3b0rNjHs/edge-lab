@@ -25,7 +25,9 @@ CHECK="$WORK/check"      # copia de main para probar antes de desplegar
 JOBS="$WORK/jobs"        # una carpeta por trabajo
 STATE="$APP_DIR/data/agente.json"
 MIN_GAP=$((2 * 3600))    # entre despliegues que reinician el bot (la v19 tarda 12 h en calentar su VPIN)
-MEM_MAX="${MEM_MAX:-2500M}"
+MEM_MAX="${MEM_MAX:-2500M}"  # tope de memoria de un trabajo que no dice «mem»
+MEM_JOB_MAX=8000             # MB: lo más que puede pedir un trabajo con «mem» en cola.json (1-1-2027)
+MEM_RESERVE=2048             # MB que nunca se reparten entre los trabajos: el bot (el dinero real) y el sistema (1-1-2027)
 MAX_JOBS=4  # y la CPU que piden entre todos ≤ núcleos × 100 % (31-12, decisión del usuario: antes eran 2 trabajos fijos)
 PY="$APP_DIR/.venv/bin/python"
 export XDG_RUNTIME_DIR="/run/user/$(id -u)"
@@ -116,10 +118,12 @@ for i in json.load(sys.stdin).get("parar", []): print(i)' 2>/dev/null)"
     [ -n "$tree" ] && kill -TERM $tree 2>/dev/null; sleep 5; [ -n "$tree" ] && kill -KILL $tree 2>/dev/null
     sleep 2; echo "parado $(date -u +%FT%TZ)" > "$JOBS/$id/fin"; log "parado $id"
   done <<< "$stop"
-  local cpu_used=0 c
+  local cpu_used=0 c mem_used=0
   for d in "$JOBS"/*/; do
     [ -e "$d/pid" ] && kill -0 "$(cat "$d/pid")" 2>/dev/null || continue
     running=$((running + 1))
+    c="$(cat "$d/mem" 2>/dev/null)"; [[ "$c" =~ ^[0-9]+$ ]] || c=${MEM_MAX%M}  # los de antes del 1-1 llevan el tope por defecto
+    mem_used=$((mem_used + c))
     c="$(cat "$d/cpu" 2>/dev/null)"
     [ -n "$c" ] || c="$(echo "$cola" | "$PY" -c 'import json,sys
 print(max(25, next((int(t.get("cpu", 200)) for t in json.load(sys.stdin).get("trabajos", []) if t["id"] == sys.argv[1]), 200)))' "$(basename "$d")" 2>/dev/null)"
@@ -127,6 +131,8 @@ print(max(25, next((int(t.get("cpu", 200)) for t in json.load(sys.stdin).get("tr
     cpu_used=$((cpu_used + c))
   done
   local cpu_budget=$(( $(nproc) * 100 ))  # los trabajos van con nice 19: el bot siempre pasa primero
+  # memoria (1-1-2027): cada trabajo con su tope; entre todos, nunca más que la del VPS menos MEM_RESERVE para el bot
+  local mem_budget=$(( $(awk '/^MemTotal:/ {print int($2 / 1024)}' /proc/meminfo) - MEM_RESERVE ))
   # trabajos que han terminado: subir lo que dejaron
   for d in "$JOBS"/*/; do
     [ -e "$d/pid" ] || continue
@@ -144,9 +150,9 @@ print(max(25, next((int(t.get("cpu", 200)) for t in json.load(sys.stdin).get("tr
   # trabajos nuevos
   local ids
   ids="$(echo "$cola" | "$PY" -c 'import json,sys
-for t in json.load(sys.stdin).get("trabajos", []): print(t["id"], t.get("horas", 12), int(t.get("cpu", 200)), sep="\t")' 2>/dev/null)" || return
+for t in json.load(sys.stdin).get("trabajos", []): print(t["id"], t.get("horas", 12), int(t.get("cpu", 200)), int(t.get("mem", 0)), sep="\t")' 2>/dev/null)" || return
   local cpu_max=$(( ($(nproc) - 1) * 100 )); [ "$cpu_max" -ge 200 ] || cpu_max=200
-  while IFS=$'\t' read -r id horas cpu; do
+  while IFS=$'\t' read -r id horas cpu mem; do
     [ -n "$id" ] || continue
     [[ "$id" =~ ^[A-Za-z0-9_-]+$ ]] || continue
     [ -d "$JOBS/$id" ] && continue
@@ -156,23 +162,26 @@ for t in json.load(sys.stdin).get("trabajos", []): print(t["id"], t.get("horas",
 print(next(t["orden"] for t in json.load(sys.stdin)["trabajos"] if t["id"]==sys.argv[1]))' "$id")"
     [[ "$cpu" =~ ^[0-9]+$ ]] || cpu=200; [ "$cpu" -le "$cpu_max" ] || cpu=$cpu_max; [ "$cpu" -ge 25 ] || cpu=25  # «cpu» en cola.json (29-12), con tope núcleos − 1
     [ $((cpu_used + cpu)) -le "$cpu_budget" ] || continue  # no cabe ahora: se prueba el siguiente (uno más pequeño puede caber)
+    [[ "$mem" =~ ^[0-9]+$ ]] && [ "$mem" -gt 0 ] || mem=${MEM_MAX%M}; [ "$mem" -le "$MEM_JOB_MAX" ] || mem=$MEM_JOB_MAX
+    [ $((mem_used + mem)) -le "$mem_budget" ] || continue  # tampoco si no cabe su memoria: el bot se queda siempre con su parte
     [[ "$orden" =~ ^(python|bash)\ research/ ]] || { log "orden rechazada ($id): $orden"; mkdir -p "$JOBS/$id"; echo "rechazada" > "$JOBS/$id/fin"; continue; }
     mkdir -p "$JOBS/$id/out"
     # el código de main más reciente (los scripts de research/ no esperan al despliegue)
     git clone -q "$APP_DIR" "$JOBS/$id/src" && (cd "$JOBS/$id/src" && git fetch -q "$APP_DIR" refs/remotes/origin/main && git reset -q --hard FETCH_HEAD) || continue
     orden="${orden//\{OUT\}/$JOBS/$id/out}"
     orden="${orden/#python /$PY }"  # el python del bot (código propio de research/, no archivos bajados)
-    local lim="systemd-run --user --scope --quiet -p MemoryMax=$MEM_MAX -p MemorySwapMax=0 -p CPUQuota=${cpu}%"
+    local lim="systemd-run --user --scope --quiet -p MemoryMax=${mem}M -p MemorySwapMax=0 -p CPUQuota=${cpu}%"
     $lim true 2>/dev/null || lim="prlimit --as=$((4 * 1024 * 1024 * 1024))"  # sin systemd de usuario: tope de memoria virtual
     (
       cd "$JOBS/$id/src" || exit 1
       date -u +%FT%TZ > "$JOBS/$id/inicio"
-      $lim nice -n 19 ionice -c3 timeout "${horas}h" bash -c "$orden" > "$JOBS/$id/log" 2>&1
+      $lim nice -n 19 ionice -c3 timeout "${horas}h" bash -c "echo 1000 > /proc/self/oom_score_adj 2>/dev/null; $orden" > "$JOBS/$id/log" 2>&1
+      # ↑ oom_score_adj 1000 (1-1-2027): si un día faltara memoria en el VPS, el sistema corta antes un trabajo que el bot
       echo "salida $? $(date -u +%FT%TZ)" > "$JOBS/$id/fin"
     ) < /dev/null 9>&- &  # sin el candado: el agente sigue pasando cada 10 min mientras el trabajo corre
     echo $! > "$JOBS/$id/pid"
-    echo "$cpu" > "$JOBS/$id/cpu"
-    running=$((running + 1)); cpu_used=$((cpu_used + cpu))
+    echo "$cpu" > "$JOBS/$id/cpu"; echo "$mem" > "$JOBS/$id/mem"
+    running=$((running + 1)); cpu_used=$((cpu_used + cpu)); mem_used=$((mem_used + mem))
     log "lanzado $id ($horas h, CPU $cpu %): $orden"
   done <<< "$ids"
 }

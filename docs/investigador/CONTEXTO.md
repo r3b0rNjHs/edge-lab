@@ -193,3 +193,8 @@ por Telegram; siguen en los eventos y en la web. La parada de emergencia y todo 
 
 **Funding extremo (usuario, 1-1-2027):** sigue en papel hasta su revisión del 17-02 solo para juntar datos; ya no puede aprobar (su peor caída,
 −25,3 %, pasa del −25 % fijado). No volver a preguntar si se cierra antes.
+
+**Memoria de la cola (usuario, 1-1-2027):** cada trabajo puede pedir «mem» en MB en cola.json (por defecto 2500, como mucho 8000); entre todos
+nunca pasan de la memoria del VPS menos 2 GB para el bot y el sistema (`MEM_RESERVE`), y corren con oom_score_adj 1000 (si faltara
+memoria, se corta antes un trabajo que el bot). Condición del usuario: que no afecte al dinero real. Una simulación de un tramo (sep)
+pasa de 2,5 GB: capital-v16-1 y comision-cero-1 se cortaron por eso (salida 143).
