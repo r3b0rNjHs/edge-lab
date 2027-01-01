@@ -266,3 +266,14 @@ Fuentes: [cryptoslate](https://cryptoslate.com/hyperliquid-opens-native-lending-
 | 31-12-2026 (tarde) | 4 | Recuento por API. **OKX Europe**: 273 X-Perps, 96 que son acciones (274-275 estos días). **Kraken**: 188 perpetuos negociables, como esta mañana. **Hyperliquid**: 177 cripto (66 mueven ≥ 1 M$/día y 25 ≥ 5 M$) y 153 mercados `xyz:` (72 y 42), como el 29-12. Ningún perpetuo de OKX tiene hoy puesta hora de retirada (`expTime` vacío en los 571) | Nada que cambiar. Para cazar mechas, lo que cuenta es con qué regla se eligen las monedas, no cuántos mercados hay (§209) |
 
 **Regla (petición del usuario, 29-12-2026):** antes de dar por buena una forma de hacer algo con un exchange, leer su documentación oficial y preguntarse si su API ofrece una forma mejor (otro canal, otro tipo de orden, descuentos, límites). Si algo solo se ve con la cuenta del usuario, pedírselo. Primera tarea: la documentación de OKX y OKX Europe (ROADMAP, grupo 1).
+
+## Vembit y su «AI Desk» (1-1-2027, pregunta del usuario): descartado
+
+Bróker de CFD nacido en 2026, de Deepspot Ai LLC (Wyoming, EE. UU.). **Su propia web dice que no tiene licencia de ningún regulador financiero**;
+apalancamiento hasta 1000× con margen cruzado (todo el saldo respalda cada operación). El «AI Desk» son «ocho agentes de IA» que operan la
+cuenta del cliente; no publica ningún resultado verificado (en su web: «Vembit no promete ganancias», «muchas operaciones cierran con pérdida»).
+WikiFX le da nota baja («manténgase alejado»), Gridinsoft 16/100; las reseñas favorables que aparecen son artículos patrocinados (programa de
+afiliados). No aparece (todavía) en las advertencias de la CNMV que salieron en la búsqueda.
+**Cuatro preguntas:** (1) ¿Otra estrategia? No: el problema no es la estrategia, es la contraparte (sin regulador, el bróker puede ser quien
+gana cuando pierdes, y nada garantiza poder retirar). (2) ¿Dato o señal? No. (3) ¿Poco en euros? El riesgo es perder el depósito entero.
+(4) ¿Cambia con el tiempo? Solo si obtiene una licencia de la UE (MiCA o MiFID II) y publica resultados auditados.
