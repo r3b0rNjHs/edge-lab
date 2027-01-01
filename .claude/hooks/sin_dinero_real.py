@@ -3,7 +3,7 @@
 
 Hook PreToolUse del repositorio (.claude/settings.json): lo cumplen esta sesión, el investigador y el vigilante.
 Bloquea (sale con 2 y explica por qué):
-  - Bash que ponga EDGE_EXEC_MODE / EDGE_OKX_EXEC_MODE / EDGE_MM_REAL_MODE a «real» (variable o escrito en .env).
+  - Bash que ponga EDGE_EXEC_MODE / EDGE_OKX_EXEC_MODE / EDGE_MM_REAL_MODE / EDGE_MECHAS_REAL_MODE a «real» (variable o escrito en .env).
   - Bash que entre al VPS por ssh/scp/rsync (tocar el VPS es cosa del usuario).
   - Bash o Edit/Write que quiten la cabecera de cuenta de prueba («x-simulated-trading» a 0).
   - Edit/Write que escriban esas líneas «=real» en código o configuración (no en tests/ ni en documentación .md).
@@ -13,7 +13,7 @@ import json
 import re
 import sys
 
-MODO_REAL = re.compile(r"EDGE_(?:OKX_)?(?:EXEC|MM_REAL)_MODE\s*[=:]\s*[\"']?real\b", re.I)
+MODO_REAL = re.compile(r"EDGE_(?:OKX_)?(?:EXEC|MM_REAL|MECHAS_REAL)_MODE\s*[=:]\s*[\"']?real\b", re.I)  # MECHAS: 1-1-2027
 SIN_PRUEBA = re.compile(r"x-simulated-trading[\"'\]]*\s*[:=,]\s*[\"']?0\b", re.I)
 VPS = re.compile(r"(^|[\s;&|(])(ssh|scp|rsync|sftp)\s[^\n]*(149\.202\.57\.157|ubuntu@|deploy@|yoqze)", re.I)
 SOLO_LEER = re.compile(r"^\s*(grep|rg|git\s+(log|show|diff|grep))\b")

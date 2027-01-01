@@ -391,3 +391,68 @@ def test_leverage_failure_waits_before_retrying(tmp_path):
     for _ in range(5):
         assert asyncio.run(b.ensure_lever_1(X, sp)) is False
     assert calls == ["account/set-leverage"]
+
+
+def test_share_cap_blocks_entries_beyond_its_part_of_the_account(tmp_path):
+    """1-1-2027: dos bots en la misma cuenta; cada uno usa como mucho su parte del USDC (aquí 50 % de 100 $)."""
+    _, _, s, b = setup(tmp_path)
+    b.share = 0.5
+    b.usdc = {"eq": 100.0, "avail": 100.0}
+    b.pos_usd = {"otra": 45.0}  # ya tiene 45 $ en una posición
+    s.orders[X] = {"buy": MMOrder("buy", 0.0300, 300.0, T0, 0.0)}  # ~9 $: 45 + 9 > 50
+    b.max_usd = 1000.0
+    asyncio.run(b.sync())
+    assert ops(b) == [] and b.counts.get("sin_cupo") == 1
+    b.pos_usd = {}
+    asyncio.run(b.sync())
+    assert [op for op, _ in ops(b)] == ["order"]
+
+
+def test_loss_limit_only_closes_then_stops(tmp_path):
+    _, _, s, b = setup(tmp_path)  # capital 10 $
+    b.max_loss_usd = 2.0
+    s.account.positions[X] = 100.0
+    s.account.cash = s.account.start_capital - 100.0 * 0.0300  # compró 100 a 0,03 (3 $)
+    b.marks[X] = 0.0290  # pierde 0,10 $: sigue normal
+    b.check_loss()
+    assert b.winding is None
+    b.marks[X] = 0.0005  # pierde 2,95 $: deja de abrir
+    b.check_loss()
+    assert b.winding and not b.stopped
+    s.orders[X] = {"buy": MMOrder("buy", 0.0290, 10.0, T0, 0.0), "sell": MMOrder("sell", 0.0310, 100.0, T0, 0.0)}
+    assert set(b.desired().get(X, {})) == {"sell"}  # solo la orden que cierra
+    s.account.positions.clear()
+    b.check_loss()
+    assert b.stopped and "ya sin posiciones" in b.stopped
+
+
+def test_journal_writes_sent_orders_and_fills(tmp_path):
+    _, _, s, b = setup(tmp_path)
+    s.orders[X] = {"buy": MMOrder("buy", 0.0300, 10.0, T0, 0.0)}
+    asyncio.run(b.sync())
+    b.ws = None
+    b._j("saldo", eq=100.0, avail=100.0)
+    files = list(b.journal_dir.glob("*.jsonl"))
+    assert files
+    kinds = [json.loads(l)["k"] for l in files[0].read_text().splitlines()]
+    assert "saldo" in kinds and "manda" in kinds
+
+
+def test_start_mode_sets_aside_demo_records_when_going_real(tmp_path):
+    from edge_lab.mm_real import start_mode
+    ledger = Ledger(tmp_path / "l.sqlite")
+    name = "market_maker_v16_xp_real"
+    start_mode(ledger, name, "demo", 100.0)
+    acc = ledger.account(name, 100.0)
+    acc.positions["xp:DOGE"] = 5.0
+    ledger.save_account(acc)
+    ledger.conn.execute("INSERT INTO fills (ts, strategy, inst, side, qty) VALUES (1, ?, 'x', 'buy', 1)", (name,))
+    ledger.kv_set(f"{name}.algo", 1)
+    start_mode(ledger, name, "demo", 100.0)  # mismo modo: no toca nada
+    assert ledger.conn.execute("SELECT COUNT(*) FROM fills WHERE strategy=?", (name,)).fetchone()[0] == 1
+    start_mode(ledger, name, "real", 50.0)
+    assert ledger.conn.execute("SELECT COUNT(*) FROM fills WHERE strategy=?", (name,)).fetchone()[0] == 0
+    assert ledger.conn.execute("SELECT COUNT(*) FROM fills WHERE strategy=?", (f"{name}__demo",)).fetchone()[0] == 1
+    assert ledger.kv_get(f"{name}.algo") is None
+    fresh = ledger.account(name, 50.0)
+    assert fresh.start_capital == 50.0 and not fresh.positions

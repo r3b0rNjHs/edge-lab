@@ -230,6 +230,9 @@ class OkxWickBridge(OkxMMBridge):
             inst = self.back.get(p["instId"])
             if n and inst:
                 out[inst] = n * self.inst[inst]["ct"]
+                self._note_pos(inst, p)
+        for i in [i for i in self.pos_usd if i not in out]:
+            self.pos_usd.pop(i, None)
         return out
 
     def desired(self) -> dict[str, dict[str, MMOrder]]:

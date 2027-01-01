@@ -162,11 +162,13 @@ class App:
                  (settings.okx_api_key, settings.okx_api_secret, settings.okx_api_passphrase) if mm_mode == "real" else None)
         if creds and all(creds):
             from .mm_real import MarketMakerV16XPerpReal, OkxMMBridge
+            from .mm_real import start_mode
+            start_mode(self.ledger, "market_maker_v16_xp_real", mm_mode, settings.mm_real_capital or settings.paper_capital)
             self.mm16xp_real = MarketMakerV16XPerpReal(self.ledger, self.xp_market, self.xp_scanner, settings.mm_real_capital or settings.paper_capital,
                                                        XP_MAKER, XP_TAKER, notify=self.notifier)
             self.mm_bridge = OkxMMBridge(
                 self.mm16xp_real, mm_mode, *creds, settings.data_dir, max_usd=settings.mm_real_max_usd, notify=self.notifier,
-                approved=lambda n: (self.ledger.kv_get("director.status", {}) or {}).get(n) == "aprobada")
+                approved=self._real_allowed, share=settings.mm_real_share, max_loss_usd=settings.mm_real_max_loss)
             if mm_mode == "real":  # solo con la cuenta real: la de prueba restringe monedas que la real sí deja (comprobado el 1-1-2027)
                 self.xp_scanner.excluded = self.mm_bridge.restricted  # el mismo dict: lo que se restrinja deja de elegirse
         elif mm_mode in ("demo", "real"):
@@ -302,12 +304,14 @@ class App:
                     (settings.okx_api_key, settings.okx_api_secret, settings.okx_api_passphrase) if wk_mode == "real" else None)
         if wk_creds and all(wk_creds):
             from .wick_real import OkxWickBridge, WickHunterXPerpReal
+            from .mm_real import start_mode
+            start_mode(self.ledger, "cazar_mechas_xp_real", wk_mode, settings.mechas_real_capital or settings.paper_capital)
             self.wick_real = WickHunterXPerpReal(self.ledger, self.http, settings.mechas_real_capital or settings.paper_capital,
                                                  notify=self.notifier)
             self.wick_bridge = OkxWickBridge(
                 self.wick_real, wk_mode, *wk_creds, settings.data_dir, max_usd=settings.mechas_real_max_usd, notify=self.notifier,
-                approved=lambda n: (self.ledger.kv_get("director.status", {}) or {}).get(n) == "aprobada",
-                busy=self._mm_real_ids)
+                approved=self._real_allowed, busy=self._mm_real_ids,
+                share=settings.mechas_real_share, max_loss_usd=settings.mechas_real_max_loss)
             self.wicks.append(self.wick_real)
             if self.mm_bridge:
                 self.mm_bridge.others = self._wick_real_ids
@@ -776,6 +780,16 @@ class App:
             return set()
         used = set(self.mm_bridge.live) | {i for i, q in self.mm16xp_real.account.positions.items() if q}
         return {(self.mm_bridge.inst.get(i) or {}).get("id", i) for i in used}
+
+    def _real_allowed(self, name: str) -> bool:
+        """Dinero real: la estrategia aprobada por el director o autorizada por el usuario como prueba (EDGE_REAL_PRUEBA, 1-1-2027)."""
+        if (self.ledger.kv_get("director.status", {}) or {}).get(name) == "aprobada":
+            return True
+        if name in self.s.real_prueba:
+            self.ledger.event("info", name, "dinero real por decisión del usuario (prueba de ejecución, EDGE_REAL_PRUEBA); "
+                              "no ha pasado las reglas del director", time.time())
+            return True
+        return False
 
     def _wick_real_ids(self) -> set[str]:
         """Contratos de X-Perps que usa cazar mechas de verdad: la v16 de verdad ni los cuadra ni entra en ellos (misma cuenta)."""

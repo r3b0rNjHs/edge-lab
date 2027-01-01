@@ -58,6 +58,28 @@ BLOCK_CODES = {"51155"}  # «restringido por la normativa local»: no se vuelve 
 _RESTRICTED: dict[str, dict[str, str]] = {}  # ruta del archivo → {moneda: motivo}: un solo dict por cuenta, compartido por los dos bots
 
 
+def start_mode(ledger, name: str, mode: str, capital: float) -> None:
+    """Al cambiar de modo (prueba → real o al revés), el registro del modo anterior se aparta (queda con el nombre
+    «<estrategia>__<modo anterior>», no se borra) y la estrategia empieza de cero con su capital y sin posiciones (1-1-2027: que las
+    posiciones y resultados de juguete no se mezclen con el dinero real). Llamar ANTES de crear la estrategia."""
+    key = f"modo_real.{name}"
+    old = ledger.kv_get(key)
+    if old == mode:
+        return
+    if old is None and mode != "real":
+        ledger.kv_set(key, mode)  # primera vez en prueba: se deja lo que hubiera
+        return
+    tag = f"{name}__{old or 'prueba'}"
+    with ledger.conn:
+        for t in ("fills", "round_trips", "equity", "events"):
+            ledger.conn.execute(f"UPDATE {t} SET strategy=? WHERE strategy=?", (tag, name))
+        ledger.conn.execute("DELETE FROM kv WHERE key LIKE ?", (f"{name}.%",))
+        ledger.conn.execute("DELETE FROM accounts WHERE strategy=?", (name,))
+    ledger.kv_set(key, mode)
+    ledger.event("warning", name, f"empieza en modo {mode} con {capital:g} $: el registro del modo {old or 'prueba'} queda aparte como {tag}",
+                 time.time())
+
+
 def coin_of(inst_id: str) -> str:
     return inst_id.split("-")[0]
 
@@ -221,7 +243,8 @@ class OkxMMBridge:
 
     def __init__(self, strategy: MarketMakerV16XPerpReal, mode: str, key: str, secret: str, passphrase: str,
                  data_dir: Path, max_usd: float = 50.0, notify: Callable[[str], None] | None = None,
-                 approved: Callable[[str], bool] | None = None, http: httpx.AsyncClient | None = None):
+                 approved: Callable[[str], bool] | None = None, http: httpx.AsyncClient | None = None,
+                 share: float = 1.0, max_loss_usd: float | None = None):
         self.s = strategy
         strategy.bridge = self
         self.mode = mode
@@ -256,6 +279,15 @@ class OkxMMBridge:
         self.restricted = restricted_coins(self.data_dir, mode)  # moneda → motivo, guardado en disco y compartido con el otro bot
         self.lever_wait: dict[str, float] = {}  # moneda → hasta cuándo no se reintenta el 1x (31-12: «Too Many Requests» con 10 a la vez)
         self.rejects: dict[str, str] = {}      # instId → último rechazo (para el panel)
+        # prueba con dinero real de las dos a la vez (decisión del usuario 1-1-2027): cada bot usa como mucho su parte del saldo de la
+        # cuenta («share» del USDC total, contando posiciones y entradas puestas), y con «max_loss_usd» perdidos deja de abrir
+        # (solo cierra lo que tenga) y, ya sin nada, se para. Todo lo que pasa se apunta en data/real_diario/<estrategia>/<día>.jsonl.
+        self.share = float(share)
+        self.max_loss_usd = max_loss_usd
+        self.winding: str | None = None
+        self.pos_usd: dict[str, float] = {}    # moneda de la estrategia → valor de su posición en OKX (notionalUsd)
+        self.marks: dict[str, float] = {}      # moneda de la estrategia → precio de marca de OKX (para la pérdida)
+        self.journal_dir = self.data_dir / "real_diario" / strategy.name
 
     # --- utilidades ---
     @property
@@ -265,10 +297,59 @@ class OkxMMBridge:
     def _count(self, k: str) -> None:
         self.counts[k] = self.counts.get(k, 0) + 1
 
+    def _j(self, kind: str, **data) -> None:
+        """Diario para analizar la prueba: una línea JSON por suceso (órdenes mandadas, respuestas, llenados, saldo, cuadres)."""
+        try:
+            now = time.time()
+            self.journal_dir.mkdir(parents=True, exist_ok=True)
+            f = self.journal_dir / f"{time.strftime('%Y-%m-%d', time.gmtime(now))}.jsonl"
+            with f.open("a") as fh:
+                fh.write(json.dumps({"ts": round(now, 3), "modo": self.mode, "k": kind, **data}, ensure_ascii=False, default=str) + "\n")
+        except OSError as e:
+            log.warning("diario de %s: %s", self.s.name, e)
+
+    def _note_pos(self, inst: str, p: dict) -> None:
+        try:
+            self.pos_usd[inst] = abs(float(p.get("notionalUsd") or 0))
+            if p.get("markPx"):
+                self.marks[inst] = float(p["markPx"])
+        except (TypeError, ValueError):
+            pass
+
+    def used_usd(self) -> float:
+        """Lo que usa este bot del saldo: posiciones (valor en OKX) y entradas puestas (a 1x el margen es su valor entero)."""
+        orders = sum(o["px"] * o["sz"] * ((self.inst.get(i) or {}).get("ct") or 1.0)
+                     for i, sides in self.live.items() for o in sides.values() if not o.get("reduce"))
+        return sum(self.pos_usd.values()) + orders
+
+    def loss_usd(self) -> float:
+        """Pérdida de la estrategia desde su capital inicial, con las posiciones al precio de marca de OKX."""
+        acc = self.s.account
+        prices = {i: self.marks.get(i, 0.0) for i in acc.positions}
+        if any(q and not prices.get(i) for i, q in acc.positions.items()):
+            return 0.0  # sin precio de alguna posición: no se decide nada
+        return acc.start_capital - acc.equity(prices)
+
+    def check_loss(self) -> None:
+        if self.max_loss_usd is None:
+            return
+        if self.winding is None:
+            lost = self.loss_usd()
+            if lost >= self.max_loss_usd:
+                self.winding = f"pérdida de {lost:.2f} $ (tope {self.max_loss_usd:g} $)"
+                msg = f"{self.LABEL} ({self.mode}): {self.winding}: deja de abrir y solo cierra lo que tiene"
+                log.warning(msg)
+                self.s.ledger.event("warning", self.s.name, msg, time.time())
+                self.notify(msg)
+                self._j("tope_perdida", perdida=round(lost, 4), tope=self.max_loss_usd)
+        if self.winding and not any(self.s.account.positions.values()):
+            self._stop(f"{self.winding}; ya sin posiciones")
+
     def _stop(self, why: str) -> None:
         if self.stopped is None:
             self.stopped = why
             msg = f"{self.LABEL} ({self.mode}) PARADAS: {why}"
+            self._j("parada", motivo=why)
             log.warning(msg)
             self.s.ledger.event("warning", self.s.name, msg, time.time())
             self.notify(msg)
@@ -346,11 +427,16 @@ class OkxMMBridge:
                 inst = self.back.get(p["instId"], p["instId"])
                 sp = self.inst.get(inst) or await self.spec(inst) or {"ct": 1.0}
                 out[inst] = n * sp["ct"]
+                self._note_pos(inst, p)
+        for i in [i for i in self.pos_usd if i not in out]:
+            self.pos_usd.pop(i, None)
         return out
 
     async def reconcile(self, first: bool = False) -> None:
         okx = await self.okx_positions()
         mine = {i: q for i, q in self.s.account.positions.items() if q}
+        self._j("cuadre", okx=okx, estrategia=mine, valor=self.pos_usd, usado=round(self.used_usd(), 4))
+        self.check_loss()
         for inst in set(okx) | set(mine):
             if not first and inst not in mine and inst not in self.inst:
                 continue  # una moneda que no es nuestra (p. ej. el ensayo de la mecánica): solo cuenta al arrancar
@@ -388,6 +474,7 @@ class OkxMMBridge:
         det = [x for x in (d[0].get("details") or []) if x.get("ccy") == "USDC"] if d else []
         x = det[0] if det else {}
         self.usdc = {"eq": float(x.get("eq") or 0), "avail": float(x.get("availBal") or x.get("availEq") or 0)}
+        self._j("saldo", **self.usdc)
 
     async def maintenance(self, now: float) -> None:
         """Avisos de mantenimiento de OKX (público): con uno del servicio de órdenes o del WebSocket en curso o a menos de 10 min,
@@ -452,6 +539,11 @@ class OkxMMBridge:
         for i, o in self.s.orders.items():
             if not o:
                 continue
+            if self.winding:  # tope de pérdida: solo las órdenes que cierran lo que hay
+                pos = self.s.account.positions.get(i, 0.0)
+                o = {k: v for k, v in o.items() if pos and (k == "sell") == (pos > 0)}
+                if not o:
+                    continue
             cid = (self.inst.get(i) or {}).get("id") or i
             if (cid in self.blocked or coin_of(cid) in self.restricted) and not self.s.account.positions.get(i):
                 continue
@@ -495,6 +587,10 @@ class OkxMMBridge:
                     if not reduce and self.usdc is not None and sz * sp["ct"] * px > self.usdc["avail"] * 0.98:
                         self._count("sin_saldo")  # el margen de una entrada a 1x es su valor entero: sin USDC libre, no se pide
                         continue
+                    if (not reduce and self.share < 1.0 and self.usdc is not None
+                            and self.used_usd() + sz * sp["ct"] * px > self.share * self.usdc["eq"]):
+                        self._count("sin_cupo")  # ya usa su parte del saldo de la cuenta: lo demás es del otro bot
+                        continue
                     if not await self.ensure_lever_1(inst, sp):
                         continue
                     cl = self._cl()
@@ -520,6 +616,7 @@ class OkxMMBridge:
             return
         box, self._outbox = self._outbox, []
         for op, args in box:
+            self._j("manda", op=op, **{k: v for k, v in args.items() if k not in ("instIdCode", "tag")})
             self._seq += 1
             await self.ws.send(json.dumps({"id": f"{op[:2]}{self._seq}", "op": op, "args": [args]}))
             self._count(op)
@@ -528,6 +625,8 @@ class OkxMMBridge:
     def on_message(self, m: dict) -> None:
         if m.get("op") in ("order", "amend-order", "cancel-order"):
             for row in m.get("data") or []:
+                self._j("respuesta", op=m["op"], clOrdId=row.get("clOrdId"), ordId=row.get("ordId"),
+                        sCode=row.get("sCode"), sMsg=row.get("sMsg"))
                 why = self.mkt_cl.pop(row.get("clOrdId", ""), None)
                 if why is not None and row.get("sCode") != "0":  # un cierre a mercado rechazado: que se vea (se reintenta)
                     self._count(f"rechazo_cierre.{row.get('sCode')}")
@@ -580,6 +679,10 @@ class OkxMMBridge:
     def on_order(self, d: dict) -> None:
         inst, side = self.back.get(d["instId"], d["instId"]), d["side"]
         fsz = float(d.get("fillSz") or 0)
+        if (d.get("clOrdId") or "").startswith(self.prefix):
+            self._j("orden", **{k: d.get(k) for k in ("instId", "clOrdId", "ordId", "side", "ordType", "state", "px", "sz", "fillPx",
+                                                       "fillSz", "accFillSz", "fillFee", "execType", "fillTime", "uTime", "cTime",
+                                                       "cancelSource", "reduceOnly", "fillMarkPx", "fillIdxPx")})
         if not (d.get("clOrdId") or "").startswith(self.prefix):
             # una orden que no es nuestra (un ensayo, una puesta a mano): no se apunta a la estrategia. El 30-12 la de prueba se
             # apuntó los 759 llenados de los ensayos y se paró por no cuadrar con OKX.
@@ -696,4 +799,6 @@ class OkxMMBridge:
         return {"modo": self.mode, "conectado": self.ready, "conectado_desde": self.connected_ts, "parado": self.stopped,
                 "puestas": sum(len(v) for v in self.live.values()), "ultimo_error": self.last_error,
                 "usdc": self.usdc, "mantenimiento": self.maint, "contadores": dict(self.counts),
-                "bloqueadas": dict(self.blocked), "monedas_restringidas": sorted(self.restricted), "rechazos": dict(self.rejects)}
+                "bloqueadas": dict(self.blocked), "monedas_restringidas": sorted(self.restricted), "rechazos": dict(self.rejects),
+                "cupo": self.share, "usado_usd": round(self.used_usd(), 2), "tope_perdida_usd": self.max_loss_usd,
+                "perdida_usd": round(self.loss_usd(), 2), "cerrando": self.winding}

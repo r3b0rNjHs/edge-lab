@@ -79,6 +79,14 @@ class Settings:
     mm_real_capital: float | None = None  # capital de la v16 en X-Perps (prueba); sin poner, el mismo que el papel (decisión del usuario, 30-12)
     mechas_real_mode: str = "off"  # off | demo | real: cazar mechas con órdenes de verdad en X-Perps (edge_lab/wick_real.py, 31-12)
     mechas_real_capital: float | None = None  # sin poner, el mismo que el papel
+    # prueba con dinero real de las dos a la vez (decisión del usuario 1-1-2027): parte del saldo de la cuenta que puede usar cada bot,
+    # pérdida en $ a partir de la cual deja de abrir, y estrategias que el usuario autoriza a operar en real sin estar aprobadas por el
+    # director (una prueba de ejecución; lo escribe él en el .env del VPS)
+    mm_real_share: float = 1.0
+    mechas_real_share: float = 1.0
+    mm_real_max_loss: float | None = None
+    mechas_real_max_loss: float | None = None
+    real_prueba: tuple[str, ...] = ()
     mechas_real_max_usd: float = 30.0  # tope mínimo por orden (contra un fallo); crece hasta 1,2 × el 10 % del capital
     mm_real_max_usd: float = 35.0  # tope mínimo por orden (contra un fallo); crece hasta 1,2 × el lote del papel, que crece con lo ganado
     watch_url: str | None = None  # URL para despertar a la tarea «Vigilante» de Claude Code (docs/autonomia.md §6)
@@ -151,6 +159,11 @@ class Settings:
             mechas_real_mode=env("EDGE_MECHAS_REAL_MODE", "off").strip().lower(),
             mechas_real_capital=float(env("EDGE_MECHAS_REAL_CAPITAL")) if env("EDGE_MECHAS_REAL_CAPITAL") else None,
             mechas_real_max_usd=float(env("EDGE_MECHAS_REAL_MAX_USD", "30")),
+            mm_real_share=float(env("EDGE_MM_REAL_SHARE", "1")),
+            mechas_real_share=float(env("EDGE_MECHAS_REAL_SHARE", "1")),
+            mm_real_max_loss=float(env("EDGE_MM_REAL_MAX_LOSS")) if env("EDGE_MM_REAL_MAX_LOSS") else None,
+            mechas_real_max_loss=float(env("EDGE_MECHAS_REAL_MAX_LOSS")) if env("EDGE_MECHAS_REAL_MAX_LOSS") else None,
+            real_prueba=tuple(x.strip() for x in (env("EDGE_REAL_PRUEBA") or "").split(",") if x.strip()),
             watch_url=env("EDGE_WATCH_URL") or None,
             watch_token=env("EDGE_WATCH_TOKEN") or None,
         )

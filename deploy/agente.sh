@@ -257,6 +257,26 @@ leadlag_step() {
   log "leadlag copiado: $n días"
 }
 
+# ---------------------------------------------------------------- 6) copia del diario de las órdenes de verdad (1-1-2027)
+# data/real_diario/<estrategia>/AAAA-MM-DD.jsonl (edge_lab/mm_real.py: cada orden, respuesta, llenado, saldo y cuadre de los bots de
+# verdad) → edge-lab-backup (externos/real_diario/<estrategia>/AAAA-MM-DD.jsonl.gz), cada día cerrado que falte, para analizar la prueba.
+real_diario_step() {
+  local src="$APP_DIR/data/real_diario" dst="$BK_DIR/externos/real_diario" today f d st n=0
+  [ -d "$BK_DIR/.git" ] && [ -d "$src" ] || return
+  today="$(date -u +%F)"
+  for f in $(ls "$src"/*/20??-??-??.jsonl 2>/dev/null | sort); do
+    d="$(basename "$f" .jsonl)"; st="$(basename "$(dirname "$f")")"
+    [ "$d" = "$today" ] && continue
+    [[ "$st" =~ ^[A-Za-z0-9_-]+$ ]] || continue
+    [ -s "$dst/$st/$d.jsonl.gz" ] && continue
+    mkdir -p "$dst/$st" && gzip -c "$f" > "$dst/$st/$d.jsonl.gz" && n=$((n + 1))
+  done
+  [ "$n" -gt 0 ] || return
+  (cd "$BK_DIR" && git add externos/real_diario && git -c user.name="edge-lab VPS" -c user.email="edge-lab@localhost" commit -q -m "diario real: $n días" && \
+    for i in 1 2 3; do git pull -q --rebase origin main; git push -q origin HEAD:main && break; sleep 20; done) >> "$WORK/agente.log" 2>&1
+  log "diario real copiado: $n días"
+}
+
 # ---------------------------------------------------------------- estado
 write_state() {
   "$PY" - "$WORK" "$JOBS" "$STATE" <<'EOF'
@@ -293,5 +313,6 @@ cola_step
 audit_check
 grabadora_step
 leadlag_step
+real_diario_step
 write_state
 tail -n 2000 "$WORK/agente.log" > "$WORK/agente.log.tmp" 2>/dev/null && mv "$WORK/agente.log.tmp" "$WORK/agente.log"
