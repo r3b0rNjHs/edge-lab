@@ -20,6 +20,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 | 15-01-2027 | 💥 Liquidaciones (método fijado en RESULTS) | `python -m edge_lab liquidations` |
 | 15-01-2027 | 📰 Noticias: ¿algún tipo de noticia anticipa el precio? (H1-H4 fijadas) | `python research/news_study.py` |
 | 15-01-2027 | 🧠 Pieza C: ¿hay ~2.000 operaciones para decidir el modelo de entrada? | `research/mm_features.py y research/mm_book.py` |
+| 16-01-2027 | 🛡️ Opciones de OKX Europe: horquilla real y si se llenaría una orden en medio (14 días de opciones-libro-1); si sí, put spreads maker a papel (§220) | edge-lab-backup/investigacion/opciones-libro-1 · research/opciones_put_spread.py |
 | 19-01-2027 | 🔁 Microtransacciones v12: la v10 con freno de volatilidad (30 días; regla fijada el 20-12 en ideas.json, mm-v12-freno) | `python -m edge_lab analizar market_maker_v12 · y comparar con la v10` |
 | 22-01-2027 | 🔀 Arbitraje (30 días desde el 2.º reinicio, 23-12, con el control de retraso de los datos) | `python -m edge_lab analizar arbitrage` |
 | 23-01-2027 | 🔁 Microtransacciones v13: la v10 con spread según la volatilidad (30 días; regla fijada el 24-12 en ideas.json, mm-v13-papel) | `python -m edge_lab analizar market_maker_v13 · y comparar con la v10` |

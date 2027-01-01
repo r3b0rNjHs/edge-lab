@@ -30,6 +30,9 @@ REVIEWS: list[tuple[date, str, str]] = [
     (date(2027, 1, 15), "📰 Noticias: ¿algún tipo de noticia anticipa el precio? (H1-H4 fijadas)", "python research/news_study.py"),
     (date(2027, 1, 15), "🧠 Pieza C: ¿hay ~2.000 operaciones para decidir el modelo de entrada?",
      "research/mm_features.py y research/mm_book.py"),
+    (date(2027, 1, 16), "🛡️ Opciones de OKX Europe: con los 14 días grabados (opciones-libro-1), ¿qué horquilla real hay y se llenaría "
+     "una orden puesta en medio? Si sí, put spreads con órdenes maker a papel (§220, docs/riesgo_ruina.md línea 3)",
+     "edge-lab-backup/investigacion/opciones-libro-1 · research/opciones_put_spread.py"),
     (date(2027, 1, 19), "🔁 Microtransacciones v12: la v10 con freno de volatilidad (30 días; regla fijada el 20-12 en "
      "ideas.json, mm-v12-freno)", "python -m edge_lab analizar market_maker_v12 · y comparar con la v10"),
     (date(2027, 1, 22), "🔀 Arbitraje (30 días desde el 2.º reinicio, 23-12, con el control de retraso de los datos)",
