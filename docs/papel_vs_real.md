@@ -64,6 +64,17 @@ real frente a espejo sirve para medir.
 | Monedas restringidas por OKX (error 51155) | cotiza | no cotiza. En la cuenta real, 0 de 14 restringidas (comprobado el 1-1-2027) |
 | Parado por no cuadrar con OKX | — (el espejo se para: no abre) | quita todas sus órdenes, también las de salida; solo cierra a mercado por stop o tiempo. El espejo sigue con sus salidas normales |
 
+## 3b. Las órdenes puestas apartan saldo en OKX, y en papel no (visto en real el 1-1-2027, 12:30)
+
+- **Cazar mechas** deja puesta cada minuto una compra un 3 % por debajo en cada moneda (10 % del capital cada una). En OKX, a 1×, cada orden
+  puesta aparta su valor entero del saldo: con 8 monedas, unos **72 $ apartados todo el tiempo**, aunque casi nunca se llenen. En papel
+  esas órdenes no apartan nada. Resultado: la micro real se quedó con unos 3 $ libres y la de papel con todo.
+- La micro pidió **937 órdenes en un minuto** que OKX rechazó por falta de saldo (51008): leía el saldo cada 60 s y no sabía lo que el otro
+  bot había apartado. Arreglado: tras un «sin saldo» deja de pedir y vuelve a leer el saldo a los 5 s (`NO_BALANCE_CODES`, prueba
+  `test_no_balance_rejection_stops_asking_until_balance_is_read`).
+- Mientras los dos compartan el saldo, la micro real operará menos que su papel: la diferencia se verá en «Frente al papel» y no es un
+  fallo de la estrategia. Cómo repartirlo lo decide el usuario (ROADMAP).
+
 ## 4. En la cuenta de prueba (demo) la comparación no vale (visto el 1-1-2027)
 
 La demo de OKX tiene su propio libro de órdenes, distinto del mercado de verdad, y muchos menos contratos. El espejo usa los precios

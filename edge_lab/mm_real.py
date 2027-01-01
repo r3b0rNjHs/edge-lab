@@ -107,6 +107,8 @@ def save_restricted(data_dir: Path, mode: str) -> None:
     except OSError as e:
         log.warning("no se pudo guardar %s: %s", f, e)
 BALANCE_EVERY = 60     # saldo en USDC (el margen de las X-Perps), cada minuto
+NO_BALANCE_CODES = {"51008", "51004", "51119", "51131"}  # OKX: saldo o margen insuficiente
+NO_BALANCE_RETRY = 5   # tras un «sin saldo», se vuelve a leer el saldo a los 5 s y hasta entonces no se pide nada
 MAINT_EVERY = 300      # avisos de mantenimiento de OKX (system/status), cada 5 min
 MAINT_BEFORE = 600     # se quitan las órdenes 10 min antes de un mantenimiento y no se ponen hasta 1 min después
 MAINT_AFTER = 60
@@ -270,6 +272,7 @@ class OkxMMBridge:
         self.last_error: tuple[float, str] | None = None
         self.mkt_cl: dict[str, str] = {}
         self.usdc: dict | None = None          # {"eq": saldo, "avail": libre} en USDC, de account/balance
+        self.balance_due = float("inf")        # lectura del saldo adelantada tras un «sin saldo»
         self.maint: str | None = None          # mantenimiento de OKX en curso o a punto: no se ponen órdenes  # clOrdId de los cierres a mercado → motivo (para ver sus rechazos)
         self.connected_ts: float | None = None
         # contratos de X-Perps que usa otro bot de la misma cuenta (cazar mechas de verdad, 31-12): ni se cuadran ni se opera en ellos.
@@ -676,6 +679,11 @@ class OkxMMBridge:
                     else:  # rechazada (p. ej. post_only que cruzaría): fuera; la estrategia la volverá a pedir
                         code = row.get("sCode")
                         self._count(f"rechazo.{code}")
+                        if code in NO_BALANCE_CODES and self.usdc is not None:
+                            # 1-1-2027, real: el saldo leído hace hasta 60 s no sabía lo que el otro bot había apartado, y la micro
+                            # pidió 937 órdenes en un minuto. Sin saldo hasta volver a leerlo (en NO_BALANCE_RETRY s, no en 60).
+                            self.usdc["avail"] = 0.0
+                            self.balance_due = min(self.balance_due, time.time() + NO_BALANCE_RETRY)
                         self.rejects[cur["id"]] = f"{code} {row.get('sMsg', '')}"[:120]
                         if code in BLOCK_CODES and cur["id"] not in self.blocked:
                             # 31-12: en la cuenta de prueba la v16 pidió 916 veces en 3 min una orden en un contrato restringido
@@ -793,7 +801,8 @@ class OkxMMBridge:
                 except Exception as e:  # noqa: BLE001
                     log.warning("avisos de mantenimiento: %s", e)
                 last_mnt = now
-            if now - last_bal >= BALANCE_EVERY:
+            if now - last_bal >= BALANCE_EVERY or now >= self.balance_due:
+                self.balance_due = float("inf")
                 try:
                     await self.balance()
                 except Exception as e:  # noqa: BLE001

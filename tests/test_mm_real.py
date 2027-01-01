@@ -511,3 +511,20 @@ def test_cancel_own_only_cancels_its_tagged_orders(tmp_path):
     b.rest = rest
     assert asyncio.run(b.cancel_own("al apagarse")) == 1
     assert [c[2] for c in calls if c[1] == "trade/cancel-order"] == [{"instId": "A", "ordId": "1"}]
+
+
+def test_no_balance_rejection_stops_asking_until_balance_is_read(tmp_path):
+    """1-1-2027, real: con el saldo viejo la micro pidió 937 órdenes en un minuto que OKX rechazó por falta de saldo."""
+    _, _, s, b = setup(tmp_path)
+    b.usdc = {"eq": 105.0, "avail": 105.0}  # leído antes de que el otro bot apartara su parte
+    s.orders[X] = {"buy": MMOrder("buy", 0.0300, 10.0, T0, 0.0)}
+    asyncio.run(b.sync())
+    (_, a), = ops(b)
+    b.on_message({"op": "order", "data": [{"clOrdId": a["clOrdId"], "sCode": "51008", "sMsg": "Insufficient USDC"}]})
+    assert b.usdc["avail"] == 0.0 and b.balance_due < float("inf")
+    for _ in range(5):
+        asyncio.run(b.sync())
+    assert ops(b) == [] and b.counts.get("sin_saldo", 0) >= 1  # no vuelve a pedir hasta leer el saldo
+    b.usdc = {"eq": 105.0, "avail": 60.0}  # saldo leído otra vez
+    asyncio.run(b.sync())
+    assert [o for o, _ in ops(b)] == ["order"]
