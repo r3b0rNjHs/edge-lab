@@ -2927,7 +2927,7 @@
    "resultado": "",
    "donde": "research/mm_replay/ (por montar)",
    "origen": "literatura sobre capacidad (30-12, petición del usuario)",
-   "siguiente": "Esperar a capital-v16-1."
+   "siguiente": "Esperar a capital-on-1 y capital-monedas-1 (capital-v16-1 murió por memoria el 01-01; diciembre ya hecho en capital-dic-1)."
   },
   {
    "id": "mm-cola-tamano",
@@ -2939,7 +2939,7 @@
    "resultado": "",
    "donde": "research/mm_replay/mm_replay.py (imb_lo ya existe para no cotizar; falta para el tamaño)",
    "origen": "literatura sobre capacidad (30-12, petición del usuario)",
-   "siguiente": "Esperar a capital-v16-1."
+   "siguiente": "Esperar a capital-on-1 y capital-monedas-1 (capital-v16-1 murió por memoria el 01-01; diciembre ya hecho en capital-dic-1)."
   },
   {
    "id": "calendario-resultados",
@@ -3324,7 +3324,7 @@
    "donde": "research/mm_dinamica/comision_cero.sh (cola del VPS)",
    "regla": "Cuatro configuraciones de la v16 (MM_LATENCY, MM_MAX_HOLD=604800, MM_STOP_BP=4000, MM_SIZING=cap) en los tramos montados: BASE (0,02/0,05 %, 0,3 s), CERO (0/0, 0,3 s), LIGHTER (0/0, 0,6 s = 0,3 + los 300 ms de Lighter) y LIGHTER8 (como LIGHTER con spread mínimo de 8 pb en vez de 12: sin comisiones, el hueco pedido puede ser menor). Comparaciones con research/verificar.py: CERO y LIGHTER contra BASE, y LIGHTER8 contra LIGHTER. Se cuenta su veredicto tal cual. Ojo: son libros de OKX, no de Lighter: mide el efecto de la comisión y la latencia, no lo que pasará en los libros de Lighter.",
    "resultado": "",
-   "siguiente": "Esperar al trabajo comision-cero-1 de la cola del VPS."
+   "siguiente": "Esperar a comision-on-1 en la cola del VPS (diciembre hecho el 01-01: cero gana, lighter empata, lighter8 pierde); con dic y on, verificar.py y veredicto."
   },
   {
    "id": "mechas-arriba",
