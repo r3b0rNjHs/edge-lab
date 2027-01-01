@@ -17,11 +17,15 @@ sigue sin aprobarlas.
 
 - **Saldo compartido** (decisión del usuario, 1-1-2027: «ambas usan el 100 % del capital y operan si tienen capital disponible, si no,
   no pueden y ya está; así tenemos el máximo rendimiento posible del dinero»). Sustituye al reparto 50/50 y al de 75 $ + el resto.
-  - Cada bot cree tener toda la cuenta: cazar mechas compra por el 10 % (~10,5 $; entran las 11 monedas) y la micro pone lotes de hasta
-    ~31 $ (0,9 × capital entre 3 monedas).
+  - Cada bot cree tener toda la cuenta. Cazar mechas compra por el 10 % de lo que vale (~10,5 $; entran las 11 monedas). La micro decide
+    cada lote así: el 90 % de lo que vale ahora, repartido entre todas las monedas en juego (las elegidas y las que ya tienen posición),
+    sin pasar de lo que le queda libre ni de 1/3. Con ~105 $, como mucho ~31 $ por moneda, y casi siempre bastante menos: en papel
+    (100 $, 1-1-2027) sus 20 últimas operaciones fueron de 6,4 $ de mediana y 11 $ como mucho (se llena a trozos y tenía 6 monedas en
+    juego), y de media tiene en posiciones el 49 % del capital.
   - Antes de cada orden, el puente mira el saldo libre de OKX: si no llega, no la pone (contador «sin_saldo»).
-  - **Lo que hay que vigilar:** la micro tiene órdenes puestas todo el día y OKX aparta saldo para ellas. En una caída, cuando cazar mechas
-    quiere comprar, puede no quedar saldo libre: gana quien llega primero. Si en las primeras semanas el contador «sin_saldo» de cazar
+  - **Lo que hay que vigilar:** la micro tiene órdenes puestas todo el día y OKX aparta saldo para ellas, además del que tiene en
+    posiciones (de media, la mitad). Lo normal es que a cazar mechas le quede sitio para sus compras de ~10 $, pero en una caída fuerte
+    la micro también se llena y puede no quedar saldo libre: gana quien llega primero. Si en las primeras semanas el contador «sin_saldo» de cazar
     mechas sube en los días de caída, se le da prioridad (la micro deja libre lo de un par de compras de cazar mechas).
   - Los espejos en papel tienen cada uno su propio saldo: no reproducen esa competencia. Lo que se separe por eso no es coste de operar.
   - El resultado de cada bot es el suyo; el de la cuenta es la suma de los dos sobre el saldo (~105 $).
