@@ -98,6 +98,7 @@ deriva nocturna y hora mágica, §96).
 [`docs/roadmap_archivo.md`](docs/roadmap_archivo.md) (texto completo, apartado del 29-12). Lo que queda, por grupos y en orden.
 
 ### 0. Decide el usuario
+- **29-01: ¿el seguro de la v23 al dinero real?** (surgió con el usuario el 1-1-2027): el real corre la v16 sin el seguro contra desplomes (cerrar lo comprado tras una bajada brusca, §159). Si en la revisión de la v23 aguanta en papel, proponer al usuario pasarlo al real (con su espejo y `tests/test_papel_igual_real.py`).
 - **Hermanas del mismo sector (idea del usuario, 1-1-2027, `hermanas-sector`):** ¿revierte más la parte del movimiento que es solo de la moneda, comparada con sus hermanas (IA, memes, capa 1…)? Regla fijada en ideas.json; se prueba con los sacudones de §158.
 - ~~**Cazar mechas real: LINK y AVAX no caben con 50 $**~~ Decidido (usuario, 1-1-2027): **saldo compartido**, los dos bots con todo
   el saldo y cupo 100 %; operan si hay saldo libre en OKX. Topes: 26 $ cazar mechas y 17 $ la micro (usuario, 1-1-2027).
