@@ -57,39 +57,69 @@ sigue sin aprobarlas.
 - El agente copia cada día cerrado a edge-lab-backup, en `externos/real_diario/`. Desde ahí se compara con el espejo de papel.
 - La web, pestaña **Dinero real**, lo enseña en vivo: cuenta, cupo, tope, curva real frente a papel, posiciones y llenados.
 
-## Para encenderlo (lo hace el usuario en el VPS)
+## El mando (1-1-2027, petición del usuario: «un comando con parámetros… y un panel de control en la webapp»)
+
+Todo lo que no es el permiso se maneja con el mando (`edge_lab/real_control.py`), por tres puertas con las mismas reglas:
+
+- **Web**, pestaña Dinero real, panel «Mando». Pide la clave del mando (`EDGE_MANDO_CLAVE`) además de la contraseña de la web.
+- **Comando en el VPS**: `sudo -u deploy bash -lc 'cd ~/edge-lab && .venv/bin/python -m edge_lab.real <orden>'`.
+- **Telegram**: `/estado_real`, `/pausar_real [mechas|micro]`, `/parar_real [mechas|micro]`, `/reanudar_real [mechas|micro]`.
+  Sin bot, la orden va a los dos. Por Telegram solo se puede lo que no sube el riesgo, y reanudar.
+
+| Orden | Qué hace |
+|---|---|
+| `estado` | cómo está cada bot |
+| `encender <bot> --capital 50 --cupo 50 --tope 12.5` | empieza a operar, con su capital ($), su parte de la cuenta (%) y su tope de pérdida ($). Solo la primera vez: después, reanudar, aportar o retirar |
+| `pausar <bot\|todo>` | no abre nada nuevo; sigue vigilando y cerrando lo abierto |
+| `parar <bot\|todo>` | quita sus órdenes y no hace nada más (las posiciones siguen abiertas; los stops a mercado siguen funcionando) |
+| `parar <bot\|todo> --cerrar --si` | además, vende todo a mercado |
+| `reanudar <bot\|todo>` | vuelve a operar tras una pausa o una parada (también tras una parada por no cuadrar: si sigue sin cuadrar, se vuelve a parar) |
+| `aportar <bot> <$>` / `retirar <bot> <$>` | le suma o le quita capital; el tope se cuenta desde el capital nuevo. No mueve dinero de OKX |
+| `tope <bot> <$>` / `cupo <bot> <%>` | cambia una regla |
+| `rearmar <bot>` | deja volver a abrir a un bot que tocó su tope |
+| `diario <bot> [n]` | las últimas n líneas del diario |
+
+- En real, cada bot **empieza apagado**. No opera hasta «encender», aunque el `.env` tenga el permiso.
+- El estado del mando se guarda: sigue igual tras un despliegue o un reinicio.
+- Cada orden queda en el historial del mando (se ve en la web), en el diario del bot, en el registro y en Telegram
+  («🎛️ Mando (web) · …»). Al analizar se sabe cuándo cambió cada regla.
+- **El espejo sigue al real**: opera solo cuando el real opera; al encender empieza con el mismo capital; al aportar o retirar recibe
+  lo mismo; al parar y cerrar, cierra también.
+- **Seguridad del panel:**
+  - la web sigue detrás de su contraseña;
+  - cada orden lleva además la clave del mando en una cabecera propia, y otra página no puede mandarla desde tu navegador;
+  - con 5 claves mal en 10 min, el panel se cierra 30 min y avisa por Telegram;
+  - el servidor del mando solo escucha dentro del VPS (127.0.0.1:8790); Caddy le pasa `/api/`.
+- **El permiso de dinero real no lo da el mando.** Se queda en el `.env`, y el freno de `.claude/hooks/sin_dinero_real.py` impide que
+  Claude lo ponga.
+
+## Para encenderlo (lo hace el usuario en el VPS, una sola vez)
 
 1. Saldo en la cuenta de futuros de OKX Europe: ~105 USDC (hecho el 1-1-2027: 105,27).
-2. Añadir al `.env` del VPS (`/home/deploy/edge-lab/.env`), con `nano` o el editor que uses:
+2. El permiso y la clave del mando, en el `.env` del VPS (`/home/deploy/edge-lab/.env`). Si ya había líneas `…_MODE=demo`, cámbialas
+   en vez de repetirlas:
 
    ```
    EDGE_MM_REAL_MODE=real
    EDGE_MECHAS_REAL_MODE=real
-   EDGE_MM_REAL_CAPITAL=50
-   EDGE_MECHAS_REAL_CAPITAL=50
-   EDGE_MM_REAL_SHARE=0.5
-   EDGE_MECHAS_REAL_SHARE=0.5
-   EDGE_MM_REAL_MAX_LOSS=8
-   EDGE_MECHAS_REAL_MAX_LOSS=12.5
    EDGE_REAL_PRUEBA=market_maker_v16_xp,cazar_mechas_xp
+   EDGE_MANDO_CLAVE=<una clave larga que elijas tú, de 12 caracteres o más>
    ```
 
-   Si ya había líneas `EDGE_MM_REAL_MODE=demo` o `EDGE_MECHAS_REAL_MODE=demo`, cámbialas en vez de repetirlas. La clave real
-   (`EDGE_OKX_API_KEY`, `EDGE_OKX_API_SECRET`, `EDGE_OKX_API_PASSPHRASE`) ya está: es la de la comprobación de las 14 monedas.
-3. Desplegar: `sudo -u deploy bash -lc 'cd ~/edge-lab && bash deploy/deploy.sh'`.
-4. Mirar en la web, pestaña Dinero real, que los dos digan «dinero real» y «operando».
+   La clave real de OKX (`EDGE_OKX_API_KEY`, `EDGE_OKX_API_SECRET`, `EDGE_OKX_API_PASSPHRASE`) ya está: es la de la comprobación de
+   las 14 monedas. Las líneas `EDGE_*_REAL_CAPITAL`, `_SHARE` y `_MAX_LOSS` ya no hacen falta: eso lo pone el mando.
+3. Que la web llegue al mando (como ubuntu): `bash /home/deploy/edge-lab/deploy/setup_mando.sh`.
+4. Desplegar: `sudo -u deploy bash -lc 'cd ~/edge-lab && bash deploy/deploy.sh'`.
+5. En la web, pestaña Dinero real, panel Mando: los dos bots salen «apagado». Escribe la clave y enciende cada uno con su capital,
+   cupo y tope (50 $, 50 %, 12,5 $ cazar mechas; 50 $, 50 %, 8 $ la micro). También con el comando:
+   `… -m edge_lab.real encender mechas --capital 50 --cupo 50 --tope 12.5`.
 
-Al pasar de prueba a real, el registro de la cuenta de prueba queda aparte (`<estrategia>__demo`) y los dos empiezan de cero con 50 $.
+Al pasar de prueba a real, el registro de la cuenta de prueba queda aparte (`<estrategia>__demo`).
 
 ## Rearmar un bot que llegó a su tope
 
-```
-sudo -u deploy bash -lc 'cd ~/edge-lab && .venv/bin/python -m edge_lab.mm_real rearmar cazar_mechas_xp_real'
-```
-
-Después se reinicia el bot (`pm2 restart edge-lab` como deploy, o un despliegue).
+En el panel (botón «Rearmar») o `… -m edge_lab.real rearmar mechas`; después, «reanudar» si estaba parado.
 
 ## Para apagarlo
 
-Volver a poner `EDGE_MM_REAL_MODE=demo` y `EDGE_MECHAS_REAL_MODE=demo` (u `off`) y desplegar. Las posiciones que queden abiertas
-se cierran a mano en la app de OKX.
+«Parar todo» (o «Parar y vender todo») en el panel. Para quitar el permiso, volver a poner `…_MODE=demo` en el `.env` y desplegar.

@@ -8,6 +8,11 @@ edge.yoqze.com {
 		edge __HASH__
 	}
 
+	# el mando del dinero real (deploy/setup_mando.sh): edge_lab/mando_web.py, solo en 127.0.0.1
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8790
+	}
+
 	root * /var/www/edge-lab
 	@nocache path /state.json /index.html /
 	header @nocache Cache-Control "no-store"

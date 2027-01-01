@@ -285,6 +285,7 @@ class OkxMMBridge:
         self.share = float(share)
         self.max_loss_usd = max_loss_usd
         self.winding: str | None = None
+        self.manual: str | None = None  # parado o apagado por el mando (edge_lab/real_control.py): sin órdenes, los cierres a mercado siguen
         self.pos_usd: dict[str, float] = {}    # moneda de la estrategia → valor de su posición en OKX (notionalUsd)
         self.marks: dict[str, float] = {}      # moneda de la estrategia → precio de marca de OKX (para la pérdida)
         self.journal_dir = self.data_dir / "real_diario" / strategy.name
@@ -292,7 +293,7 @@ class OkxMMBridge:
     # --- utilidades ---
     @property
     def halted(self) -> bool:
-        return self.stopped is not None or (self.data_dir / "PARAR").exists()
+        return self.stopped is not None or self.manual is not None or (self.data_dir / "PARAR").exists()
 
     def _count(self, k: str) -> None:
         self.counts[k] = self.counts.get(k, 0) + 1
@@ -835,7 +836,7 @@ class OkxMMBridge:
                 "usdc": self.usdc, "mantenimiento": self.maint, "contadores": dict(self.counts),
                 "bloqueadas": dict(self.blocked), "monedas_restringidas": sorted(self.restricted), "rechazos": dict(self.rejects),
                 "cupo": self.share, "usado_usd": round(self.used_usd(), 2), "tope_perdida_usd": self.max_loss_usd,
-                "perdida_usd": round(self.loss_usd(), 2), "cerrando": self.winding}
+                "perdida_usd": round(self.loss_usd(), 2), "cerrando": self.winding, "mando": self.manual}
 
 
 def rearmar(name: str) -> str:

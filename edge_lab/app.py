@@ -166,8 +166,10 @@ class App:
         if creds and all(creds):
             from .mm_real import MarketMakerV16XPerpReal, OkxMMBridge
             from .mm_real import start_mode
+            from .real_control import saved_capital
             start_mode(self.ledger, "market_maker_v16_xp_real", mm_mode, settings.mm_real_capital or settings.paper_capital)
-            self.mm16xp_real = MarketMakerV16XPerpReal(self.ledger, self.xp_market, self.xp_scanner, settings.mm_real_capital or settings.paper_capital,
+            mm_cap = saved_capital(self.ledger, "micro", mm_mode) or settings.mm_real_capital or settings.paper_capital
+            self.mm16xp_real = MarketMakerV16XPerpReal(self.ledger, self.xp_market, self.xp_scanner, mm_cap,
                                                        XP_MAKER, XP_TAKER, notify=self.notifier)
             self.mm_bridge = OkxMMBridge(
                 self.mm16xp_real, mm_mode, *creds, settings.data_dir, max_usd=settings.mm_real_max_usd, notify=self.notifier,
@@ -300,7 +302,8 @@ class App:
         # cazar mechas (RESULTS §205-206, decisión del usuario 31-12): la misma regla en papel en tres sitios
         self.wicks = [cls(self.ledger, self.http, settings.paper_capital, notify=self.notifier)
                       for cls in (WickHunter, WickHunterXPerp, WickHunterXPerpHalf, WickHunterXPerpBrake, WickHunterXPerpLadder, WickHunterXPerpLever, WickHunterHL, WickHunterLighter, WickHunterLighterLever)]
-        self.wicks.append(WickHunterXPerpEspejo(self.ledger, self.http, settings.mechas_real_capital or 50.0, notify=self.notifier))  # espejo del real
+        self.wick_espejo = WickHunterXPerpEspejo(self.ledger, self.http, settings.mechas_real_capital or 50.0)  # espejo del real, sin avisos
+        self.wicks.append(self.wick_espejo)
         # cazar mechas con órdenes de verdad en X-Perps (31-12, edge_lab/wick_real.py): solo si EDGE_MECHAS_REAL_MODE es demo o real
         self.wick_real, self.wick_bridge = None, None
         wk_mode = settings.mechas_real_mode
@@ -321,6 +324,14 @@ class App:
                 self.mm_bridge.others = self._wick_real_ids
         elif wk_mode in ("demo", "real"):
             log.warning("EDGE_MECHAS_REAL_MODE=%s sin su clave: cazar mechas de verdad no arranca", wk_mode)
+        # el mando del dinero real (1-1-2027, edge_lab/real_control.py): encender, pausar, parar, aportar… por comando, web y Telegram
+        from .real_control import BOTS, Bot, Mando
+        bots = {}
+        if self.mm_bridge:
+            bots["micro"] = Bot("micro", self.mm16xp_real, self.mm_bridge, self.mm16xp_espejo, BOTS["micro"][2], market=self.xp_market)
+        if self.wick_bridge:
+            bots["mechas"] = Bot("mechas", self.wick_real, self.wick_bridge, self.wick_espejo, BOTS["mechas"][2])
+        self.mando = Mando(self.ledger, bots, notify=self.notifier, data_dir=settings.data_dir) if bots else None
         self.pool = UniV3PoolReader(settings.lp_rpc_url, settings.lp_pool)
         self.lps = [
             LiquidityStrategy(self.ledger, self.market, settings.paper_capital,
@@ -465,8 +476,14 @@ class App:
         return out
 
     def watcher_command(self, text: str) -> bool:
-        """/ayuda y /deshacer <id> desde Telegram."""
+        """/ayuda y /deshacer <id> desde Telegram (y las órdenes del mando del dinero real: /pausar_real …)."""
         from . import watcher as W
+
+        if self.mando is not None:
+            r = self.mando.telegram(text)
+            if r is not None:
+                self.notifier(r)
+                return True
 
         if text.startswith(("/ayuda", "/help", "/start")):
             from .help_text import HELP
@@ -785,6 +802,15 @@ class App:
         used = set(self.mm_bridge.live) | {i for i, q in self.mm16xp_real.account.positions.items() if q}
         return {(self.mm_bridge.inst.get(i) or {}).get("id", i) for i in used}
 
+    async def mando_loop(self) -> None:
+        """Las órdenes del comando del VPS (python -m edge_lab.real …), cada segundo."""
+        while True:
+            try:
+                self.mando.poll_files()
+            except Exception:  # noqa: BLE001
+                log.exception("mando")
+            await asyncio.sleep(1.0)
+
     def _real_allowed(self, name: str) -> bool:
         """Dinero real: la estrategia aprobada por el director o autorizada por el usuario como prueba (EDGE_REAL_PRUEBA, 1-1-2027)."""
         if (self.ledger.kv_get("director.status", {}) or {}).get(name) == "aprobada":
@@ -968,6 +994,8 @@ class App:
         extra["director"] = self.director_view
         extra["execution"] = self.executor.summary()
         extra["execution_okx"] = self.executor_okx.summary()
+        if self.mando is not None:
+            extra["mando"] = {"bots": self.mando.status(), "web": bool(self.s.mando_clave)}
         return (yield from build_state_iter(self.ledger, self.market, self.recorder, self.strategies, self.s.feed_mode,
                                             self.started, extra=extra))
 
@@ -1241,6 +1269,11 @@ class App:
             tasks.append(asyncio.create_task(self.mm_bridge.run()))
         if self.wick_bridge:
             tasks.append(asyncio.create_task(self.wick_bridge.run()))
+        if self.mando is not None:
+            tasks.append(asyncio.create_task(self.mando_loop()))
+            if self.s.mando_clave:
+                from .mando_web import serve
+                tasks.append(asyncio.create_task(serve(self.mando, self.s.mando_clave, self.s.mando_puerto, self.notifier)))
         stop = asyncio.Event()
         loop = asyncio.get_running_loop()
         for sig in (signal.SIGTERM, signal.SIGINT):

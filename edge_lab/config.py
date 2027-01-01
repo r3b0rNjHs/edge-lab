@@ -87,6 +87,8 @@ class Settings:
     mm_real_max_loss: float | None = None
     mechas_real_max_loss: float | None = None
     real_prueba: tuple[str, ...] = ()
+    mando_clave: str | None = None  # clave del panel de mando de la web (EDGE_MANDO_CLAVE); sin ella, la web solo enseña
+    mando_puerto: int = 8790
     mechas_real_max_usd: float = 30.0  # tope mínimo por orden (contra un fallo); crece hasta 1,2 × el 10 % del capital
     mm_real_max_usd: float = 35.0  # tope mínimo por orden (contra un fallo); crece hasta 1,2 × el lote del papel, que crece con lo ganado
     watch_url: str | None = None  # URL para despertar a la tarea «Vigilante» de Claude Code (docs/autonomia.md §6)
@@ -163,6 +165,8 @@ class Settings:
             mechas_real_share=float(env("EDGE_MECHAS_REAL_SHARE", "1")),
             mm_real_max_loss=float(env("EDGE_MM_REAL_MAX_LOSS")) if env("EDGE_MM_REAL_MAX_LOSS") else None,
             mechas_real_max_loss=float(env("EDGE_MECHAS_REAL_MAX_LOSS")) if env("EDGE_MECHAS_REAL_MAX_LOSS") else None,
+            mando_clave=(env("EDGE_MANDO_CLAVE") or "").strip() or None,
+            mando_puerto=int(env("EDGE_MANDO_PUERTO", "8790")),
             real_prueba=tuple(x.strip() for x in (env("EDGE_REAL_PRUEBA") or "").split(",") if x.strip()),
             watch_url=env("EDGE_WATCH_URL") or None,
             watch_token=env("EDGE_WATCH_TOKEN") or None,

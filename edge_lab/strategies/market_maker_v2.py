@@ -213,6 +213,7 @@ class MarketMakerV2:
         self.halted = bool(ledger.kv_get(f"{self.name}.halted", False))
         # pausa del vigilante (docs/autonomia.md §6): no abre operaciones nuevas, pero gestiona y cierra lo abierto
         self.paused = bool(ledger.kv_get(f"{self.name}.paused", False))
+        self.hold = False  # el mando del dinero real (edge_lab/real_control.py): no abre nuevas, como la pausa, pero aparte de la del vigilante
         # última vez que el laboratorio estaba vivo y vigilando (para el reinicio: reconcile_gap)
         self.alive_ts: float | None = ledger.kv_get(f"{self.name}.alive", None)
         self.last_prices: dict[str, float] = {}
@@ -435,7 +436,7 @@ class MarketMakerV2:
 
     def _quote_flat(self, inst: str, q, orders: dict, now: float) -> None:
         tick = self._spec(inst)["tick"]
-        ok = (not self.halted and not self.paused and inst in self.scanner.selected and tick > 0
+        ok = (not self.halted and not self.paused and not self.hold and inst in self.scanner.selected and tick > 0
               and now >= self.cooldown.get(inst, 0)
               and inner_spread_bp(q.bid, q.ask, tick) >= self._min_bp(inst, now))
         if not ok:

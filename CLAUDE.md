@@ -71,6 +71,12 @@ Que algo ya funcione no quiere decir que sea la mejor forma. Antes de construir 
 `EDGE_*_MODE=real`, quita la cabecera de cuenta de prueba de OKX o entra al VPS por ssh. No se quita ni se sortea: si frena algo
 legítimo, se le dice al usuario. Los tests y la documentación (.md) quedan fuera.
 
+## Mando del dinero real (1-1-2027)
+
+`edge_lab/real_control.py`: encender, pausar, parar, aportar… los bots de dinero real, por el comando del VPS (`python -m edge_lab.real`),
+el panel de la web (`edge_lab/mando_web.py`, con la clave EDGE_MANDO_CLAVE) y Telegram (solo lo que baja el riesgo). El permiso de
+dinero real sigue en el `.env` (freno). Guía: `docs/dinero_real_prueba.md`.
+
 ## Antes de descartar algo (regla del usuario, 18-12-2026)
 
 Descartar mirando solo la estrategia de ese momento deja pasar oportunidades. Antes de dar algo por descartado (un exchange,

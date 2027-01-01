@@ -293,6 +293,22 @@
   .r-chart .empty { position: absolute; inset: 12px 16px; display: grid; place-items: center; color: var(--faint); font-size: 12px; }
   .legend .dash { width: 14px; height: 0; border-top: 2px dashed; border-radius: 0; background: none !important; vertical-align: 3px; }
   table.cmp td.n b { font-family: var(--mono); }
+  /* mando del dinero real */
+  .mando .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+  .mando .row label { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: var(--muted); }
+  .mando input { background: rgba(139,148,158,.08); border: 1px solid var(--line, #2d3540); color: inherit; border-radius: 8px; padding: 7px 9px;
+    font: 500 13px var(--mono); width: 96px; }
+  .mando input.key { width: 190px; }
+  .mando button.act { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; font: 600 13px inherit;
+    border: 1px solid var(--line, #2d3540); background: rgba(139,148,158,.1); color: inherit; cursor: pointer; min-height: 34px; }
+  .mando button.act:hover { border-color: var(--accent); }
+  .mando button.act.go { border-color: rgba(38,181,160,.5); background: var(--up-bg); }
+  .mando button.act.warn { border-color: rgba(210,153,34,.5); background: var(--warn-bg); }
+  .mando button.act.bad { border-color: rgba(240,112,60,.55); background: var(--down-bg); }
+  .mando button.act:disabled { opacity: .45; cursor: not-allowed; }
+  .mando .bot { border-top: 1px solid var(--line, #2d3540); padding-top: 12px; margin-top: 12px; }
+  .mando .msg { padding: 9px 12px; border-radius: 8px; font-size: 13px; white-space: pre-wrap; margin: 8px 0; }
+  .mando .msg.ok { background: var(--up-bg); } .mando .msg.no { background: var(--down-bg); }
   @media (max-width: 640px) { table.cmp th, table.cmp td { padding-left: 4px; padding-right: 4px; font-size: 12px; } }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
   pre.out { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: 11.5px/1.45 var(--mono);
@@ -448,7 +464,7 @@ const pill = st => { const [c, i] = STATUS[st] || ["", "clock"]; return `<span c
 const TABS = [["resumen", "Resumen", "layout-dashboard", "Resumen"], ["estrategias", "Estrategias", "chart-line", "Estrategias"],
               ["cerebro", "Cerebro", "brain", "Cerebro"], ["investigacion", "Investigación", "microscope", "Investigar"],
               ["dinero", "Dinero real", "wallet", "Dinero"], ["sistema", "Sistema", "activity", "Sistema"]];
-const ui = { filter: "todas", sort: "habitual", logLevel: "todo", inv: "auditoria", ideaState: "por hacer", findImp: "importantes", open: new Set(), ST: null };
+const ui = { keep: {}, mandoMsg: null, filter: "todas", sort: "habitual", logLevel: "todo", inv: "auditoria", ideaState: "por hacer", findImp: "importantes", open: new Set(), ST: null };
 const tab = () => { const h = location.hash.slice(1); return TABS.some(t => t[0] === h) ? h : "resumen"; };
 
 /* ---------- piezas comunes ---------- */
@@ -937,6 +953,7 @@ function realState(o) {
   if (!o) return ["", "circle-pause", "sin arrancar (falta su clave o su modo en el .env)"];
   if (o.parado) return ["bad", "octagon-x", "parado: " + o.parado];
   if (o.cerrando) return ["warn", "triangle-alert", "llegó al tope de pérdida: ya no abre, solo cierra lo que tiene (" + o.cerrando + ")"];
+  if (o.mando) return ["", "circle-pause", o.mando + ": no pone órdenes (se enciende o reanuda en el Mando)"];
   if (!o.conectado) return ["warn", "triangle-alert", "sin conexión con OKX ahora mismo (reintenta solo)"];
   if (o.mantenimiento) return ["info", "clock", "OKX en mantenimiento: órdenes quitadas hasta que acabe"];
   return ["good", "radio", "operando"];
@@ -985,6 +1002,80 @@ function realCard(real, mirror, label, ic, st) {
         <dt>Monedas que OKX no deja</dt><dd>${esc((o.monedas_restringidas || []).join(", ") || "ninguna")}</dd></dl>
       <p class="note mono" style="word-break:break-all">${esc(Object.entries(cnt).map(([k, v]) => k + " " + v).join(" · ") || "—")}</p></details></div>`;
 }
+/* El mando (edge_lab/real_control.py): las mismas órdenes que el comando del VPS, con la clave del mando */
+const MANDO_EST = { apagado: ["", "circle-pause", "apagado"], operando: ["good", "radio", "operando"], pausado: ["warn", "circle-pause", "en pausa"],
+                    parado: ["bad", "octagon-x", "parado"] };
+const mkey = () => (document.getElementById("mk") || {}).value || localStorage.getItem("mandoClave") || "";
+const mbtn = (orden, bot, txt, tone = "", extra = "", dis = false) =>
+  `<button class="act ${tone}" data-mando="${orden}" data-bot="${bot}" ${extra}${dis ? " disabled" : ""}>${txt}</button>`;
+const minput = (id, label, val, ph = "") => `<label>${esc(label)}<input data-keep id="${id}" inputmode="decimal" value="${esc(val ?? "")}" placeholder="${esc(ph)}"></label>`;
+function mandoPanel(st) {
+  const M = st.mando;
+  if (!M) return "";
+  const web = M.web, dis = !web;
+  const msg = ui.mandoMsg ? `<div class="msg ${ui.mandoMsg.ok ? "ok" : "no"}">${esc(time(ui.mandoMsg.ts))} · ${esc(ui.mandoMsg.msg)}</div>` : "";
+  const bots = Object.entries(M.bots || {}).map(([k, b]) => {
+    const [c, i, t] = MANDO_EST[b.estado] || ["", "clock", b.estado];
+    const hist = (b.historial || []).slice(0, 6).map(h => `<tr><td class="mono">${time(h.ts)}</td><td>${esc(h.origen)}</td><td>${esc(h.orden)}</td>
+      <td class="wrap ${h.ok ? "" : "down"}">${esc(h.msg)}</td></tr>`).join("");
+    const off = b.estado === "apagado";
+    return `<div class="bot"><h5 style="margin-top:0">${esc(b.nombre)} · <span class="pill ${c}">${icon(i)}${esc(t)}</span>
+        ${b.cerrando ? `<span class="pill warn">${icon("triangle-alert")}tocó su tope</span>` : ""}${b.parado_por ? `<span class="pill bad">${icon("octagon-x")}${esc(b.parado_por)}</span>` : ""}</h5>
+      ${off ? `<div class="row">${minput(`f-${k}-capital`, "Capital ($)", "", "50")}${minput(`f-${k}-cupo`, "Cupo (% de la cuenta)", b.cupo < 100 ? b.cupo : "", "50")}
+          ${minput(`f-${k}-tope`, "Tope de pérdida ($)", b.tope, "12.5")}${mbtn("encender", k, icon("shield-check") + "Encender", "go", "", dis)}</div>`
+        : `<div class="row">${mbtn("reanudar", k, icon("radio") + "Reanudar", "go", "", dis || b.estado === "operando")}
+          ${mbtn("pausar", k, icon("circle-pause") + "Pausar", "warn", "", dis || b.estado !== "operando")}
+          ${mbtn("parar", k, icon("octagon-x") + "Parar", "bad", "", dis || b.estado === "parado")}
+          ${mbtn("parar", k, icon("octagon-x") + "Parar y vender todo", "bad", 'data-cerrar="1"', dis)}
+          ${b.cerrando ? mbtn("rearmar", k, icon("history") + "Rearmar", "warn", "", dis) : ""}</div>
+        <div class="row">${minput(`f-${k}-cantidad`, "Cantidad ($)", "", "20")}${mbtn("aportar", k, "Aportar", "", "", dis)}${mbtn("retirar", k, "Retirar", "", "", dis)}
+          ${minput(`f-${k}-tope2`, "Tope ($)", b.tope)}${mbtn("tope", k, "Cambiar tope", "", "", dis)}
+          ${minput(`f-${k}-cupo2`, "Cupo (%)", b.cupo)}${mbtn("cupo", k, "Cambiar cupo", "", "", dis)}</div>`}
+      <p class="note">Capital ${fmtUsd(b.capital)} · cupo ${nf(b.cupo, 0)} % de la cuenta · tope ${b.tope != null ? fmtUsd(b.tope) : "—"}${b.desde ? " · encendido el " + esc(time(b.desde)) : ""} · ${esc(b.modo === "real" ? "dinero real" : "cuenta de prueba")}</p>
+      ${hist ? `<details data-key="mh-${k}"${ui.open.has("mh-" + k) ? " open" : ""}><summary>Últimas órdenes del mando</summary>${table(["hora", "desde", "orden", "resultado"], hist)}</details>` : ""}</div>`;
+  }).join("");
+  return `<div class="panel mando" style="margin-top:14px"><h4>${icon("gauge")}Mando</h4>
+    <div class="sub">Las mismas órdenes que el comando del VPS. Cada una queda apuntada (aquí, en el diario del bot y en Telegram).
+      Pausar: no abre nada nuevo y sigue cerrando lo abierto. Parar: quita sus órdenes y no hace nada más; las posiciones siguen abiertas.</div>
+    ${web ? `<div class="row"><label>Clave del mando<input class="key" type="password" id="mk" autocomplete="current-password" value="${esc(localStorage.getItem("mandoClave") || "")}"></label>
+        <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="mk-save" style="width:auto"${localStorage.getItem("mandoClave") ? " checked" : ""}>recordar en este navegador</label></div>`
+      : `<p class="note warn">${icon("lock")} El mando de la web está apagado: falta la clave (EDGE_MANDO_CLAVE) en el .env del VPS y el paso de Caddy (deploy/setup_mando.sh). Mientras, usa el comando del VPS o Telegram.</p>`}
+    <div class="row">${mbtn("pausar", "todo", icon("circle-pause") + "Pausar todo", "warn", "", dis)}${mbtn("parar", "todo", icon("octagon-x") + "Parar todo", "bad", "", dis)}
+      ${mbtn("reanudar", "todo", icon("radio") + "Reanudar todo", "go", "", dis)}${mbtn("parar", "todo", icon("octagon-x") + "Parar y vender todo", "bad", 'data-cerrar="1"', dis)}</div>
+    ${msg}${bots}</div>`;
+}
+const MANDO_ASK = {
+  encender: c => `¿Encender con dinero ${c.modo === "real" ? "REAL" : "de prueba"}?\n\nCapital ${c.capital} $ · cupo ${c.cupo} % de la cuenta · tope de pérdida ${c.tope} $`,
+  parar: c => c.cerrar ? `¿Parar y VENDER A MERCADO todo lo abierto de ${c.bot}? No tiene vuelta atrás.` : null,
+  aportar: c => `¿Aportar ${c.cantidad} $ a ${c.bot}?`, retirar: c => `¿Retirar ${c.cantidad} $ de ${c.bot}? (no saca dinero de OKX: solo lo deja de usar)`,
+  tope: c => `¿Cambiar el tope de pérdida de ${c.bot} a ${c.cantidad} $?`, cupo: c => `¿Cambiar el cupo de ${c.bot} a ${c.cantidad} % de la cuenta?`,
+};
+async function mandoSend(btn) {
+  const orden = btn.dataset.mando, bot = btn.dataset.bot, val = id => (document.getElementById(id) || {}).value;
+  const cmd = { orden, bot };
+  if (orden === "encender") Object.assign(cmd, { capital: val(`f-${bot}-capital`), cupo: val(`f-${bot}-cupo`), tope: val(`f-${bot}-tope`) });
+  if (orden === "aportar" || orden === "retirar") cmd.cantidad = val(`f-${bot}-cantidad`);
+  if (orden === "tope") cmd.cantidad = val(`f-${bot}-tope2`);
+  if (orden === "cupo") cmd.cantidad = val(`f-${bot}-cupo2`);
+  if (btn.dataset.cerrar) { cmd.cerrar = true; cmd.si = true; }
+  const b = ((ui.ST || {}).mando || {}).bots || {};
+  const ask = MANDO_ASK[orden] && MANDO_ASK[orden]({ ...cmd, modo: (b[bot] || Object.values(b)[0] || {}).modo });
+  if (ask && !confirm(ask)) return;
+  const key = mkey();
+  if (!key) { ui.mandoMsg = { ok: false, msg: "escribe la clave del mando", ts: Date.now() / 1000 }; render(); return; }
+  const save = document.getElementById("mk-save");
+  if (save && save.checked) localStorage.setItem("mandoClave", key); else localStorage.removeItem("mandoClave");
+  btn.disabled = true;
+  try {
+    const r = await fetch("api/mando", { method: "POST", headers: { "Content-Type": "application/json", "X-Mando-Clave": key }, body: JSON.stringify(cmd), cache: "no-store" });
+    const j = await r.json().catch(() => ({ ok: false, msg: `el bot no contesta (${r.status})` }));
+    ui.mandoMsg = { ...j, ts: Date.now() / 1000 };
+    if (j.ok) for (const el of document.querySelectorAll(`[id^="f-${bot}-"]`)) { el.value = ""; delete ui.keep[el.id]; }
+  } catch (e) { ui.mandoMsg = { ok: false, msg: "sin conexión con el bot", ts: Date.now() / 1000 }; }
+  btn.disabled = false;
+  await load();
+}
+
 function viewReal(st) {
   const S = st.strategies || {}, bots = REAL_PAIRS.map(p => S[p[0]]).filter(Boolean);
   const o = (bots.find(b => b.okx && b.okx.usdc) || {}).okx || {}, u = o.usdc || {};
@@ -1000,6 +1091,7 @@ function viewReal(st) {
       <div class="kpis">${kpi(fmtUsd(u.eq), "USDC en la cuenta")}${kpi(fmtUsd(u.avail), "USDC libres")}${kpi(sUsd(tot), "resultado de los dos", cls(tot))}
         ${kpi(bots.length ? bots.filter(b => (b.okx || {}).conectado).length + " de " + bots.length : "—", "bots conectados")}</div>
       <p class="note">Parada de emergencia: <b>/parar</b> a tu bot de Telegram. Cada bot se para solo si OKX y él no cuadran dos veces seguidas.</p></div>
+    ${mandoPanel(st)}
     <div class="grid2" style="margin-top:14px">${REAL_PAIRS.map(p => realCard(p[0], p[1], p[2], p[3], st)).join("")}</div>`;
 }
 /* Curva de los dos en % desde el inicio, en el mismo eje (una sola escala) */
@@ -1341,7 +1433,13 @@ function render() {
   else {
     const html = { resumen: viewResumen, cerebro: viewCerebro, investigacion: viewInvestigacion, dinero: viewDinero,
                    sistema: x => viewMercados(x) + viewRegistro(x) }[cur](st);
-    if (view._html !== html) { view.innerHTML = html; view._html = html; }
+    if (view._html !== html) {
+      const act = document.activeElement, fid = act && act.id, sel = act && act.selectionStart;
+      for (const el of view.querySelectorAll("[data-keep], #mk")) if (el.value !== el.defaultValue) ui.keep[el.id] = el.value;
+      view.innerHTML = html; view._html = html;
+      for (const [id, v] of Object.entries(ui.keep)) { const el = document.getElementById(id); if (el) el.value = v; }
+      if (fid) { const el = document.getElementById(fid); if (el) { el.focus(); try { el.setSelectionRange(sel, sel); } catch (e) {} } }
+    }
     if (cur === "dinero") mountRealCharts(st);
   }
   pruneCharts();
@@ -1370,6 +1468,7 @@ document.addEventListener("click", e => {
   const ig = e.target.closest("[data-inv-go]"); if (ig) { ui.inv = ig.dataset.invGo; }
   const im = e.target.closest("[data-imp]"); if (im) { ui.findImp = im.dataset.imp; render(); return; }
   const id_ = e.target.closest("[data-idea]"); if (id_) { ui.ideaState = id_.dataset.idea; render(); return; }
+  const mb = e.target.closest("[data-mando]"); if (mb) { mandoSend(mb); return; }
   const g = e.target.closest("[data-go]"); if (g) go(g.dataset.go);
 });
 document.addEventListener("keydown", e => { const g = e.target.closest && e.target.closest("[data-go]"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); go(g.dataset.go); } });

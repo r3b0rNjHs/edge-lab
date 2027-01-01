@@ -63,6 +63,9 @@ class WickHunterXPerpReal(WickHunterXPerp):
             if ts >= op["exit_ts"]:
                 return self._sell(coin, now, "60 min")
             return None
+        if self.hold:  # el mando: sin compras nuevas
+            self.orders.pop(inst, None)
+            return None
         self.st["recent"] = [x for x in self.st["recent"] if x > ts - 3600]
         if self.BRAKE and len(self.st["recent"]) >= self.BRAKE:
             self.orders.pop(inst, None)

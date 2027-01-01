@@ -55,6 +55,7 @@ class WickHunter:
         self.st.setdefault("recent", [])  # horas de las últimas compras (para el freno)
         self.st.setdefault("braked", 0)
         self.inst_ids: dict[str, str] = {}
+        self.hold = False  # el mando del dinero real (edge_lab/real_control.py): no compra nada nuevo; lo abierto se vende a su hora
 
     # --- regla pura ---
     def equity(self) -> float:
@@ -100,6 +101,8 @@ class WickHunter:
             return None
         if not prev or ts - prev[0] != 60:
             return None  # hace falta el minuto anterior seguido, como en la prueba
+        if self.hold:
+            return None
         limit = prev[1] * (1 - k)
         if low >= limit:
             return None
@@ -124,6 +127,25 @@ class WickHunter:
         self._event(f"{coin}: compra a {limit:.6g} con el {w:.0%} del capital (tramo −{k:.0%}; mínimo del minuto {low:.6g}, "
                     f"cierre anterior {prev[1]:.6g})", now)
         return "buy"
+
+    def close_all(self, now: float, why: str) -> int:
+        """Vende a mercado todo lo abierto (el mando: parar y cerrar, o encender el espejo desde cero)."""
+        n = 0
+        for key, op in list(self.st["open"].items()):
+            coin = op.get("coin", key)
+            close = self.st["last"].get(coin, op["px"])
+            px = close * (1 - SLIP)
+            fee = self.account.apply_fill("sell", self.inst(coin), op["qty"], px, self.TAKER)
+            self.ledger.record_fill(self.NAME, self.inst(coin), "sell", op["qty"], px, fee, "taker", now, note=why)
+            gross = px / op["px"] - 1
+            self.ledger.record_round_trip(
+                strategy=self.NAME, inst=coin, day=utc_day(op["ts"]), status="closed", entry_ts=op["ts"], exit_ts=now,
+                entry_px=op["px"], exit_px=px, qty=op["qty"], gross_ret=gross, net_ret=gross - self.MAKER - self.TAKER,
+                fees=(self.MAKER + self.TAKER) * op["qty"] * op["px"], ideal_ret=close / op["px"] - 1, note=f"mando: {why}")
+            del self.st["open"][key]
+            n += 1
+        self._save()
+        return n
 
     def prices(self) -> dict[str, float]:
         coins = {o.get("coin", key) for key, o in self.st["open"].items()}

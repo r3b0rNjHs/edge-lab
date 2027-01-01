@@ -46,7 +46,8 @@ cada decisión del usuario. Si ves algo desfasado, dilo en tu diario o en tu men
 en X-Perps, 50 $ cada una, sin haber pasado las reglas de éxito (lo autoriza él con `EDGE_REAL_PRUEBA`). Cada bot usa como mucho el
 50 % de la cuenta y tiene un tope de pérdida (12,5 $ y 8 $) que le hace dejar de abrir. Sus espejos en papel (`*_espejo`) tienen la
 misma regla y capital: **comparar real y espejo es la pregunta de la prueba** (¿papel = real?). Diario de órdenes en
-`externos/real_diario/` de edge-lab-backup. Todo en `docs/dinero_real_prueba.md`.
+`externos/real_diario/` de edge-lab-backup. Se maneja con el mando (web, comando del VPS y Telegram); cada orden queda en el
+diario («mando»): al comparar, partir los resultados por los cambios de regla. Todo en `docs/dinero_real_prueba.md`.
 
 ## 3. Lo que ya sabemos (no lo vuelvas a descubrir)
 
