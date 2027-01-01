@@ -3325,6 +3325,30 @@
    "regla": "Cuatro configuraciones de la v16 (MM_LATENCY, MM_MAX_HOLD=604800, MM_STOP_BP=4000, MM_SIZING=cap) en los tramos montados: BASE (0,02/0,05 %, 0,3 s), CERO (0/0, 0,3 s), LIGHTER (0/0, 0,6 s = 0,3 + los 300 ms de Lighter) y LIGHTER8 (como LIGHTER con spread mínimo de 8 pb en vez de 12: sin comisiones, el hueco pedido puede ser menor). Comparaciones con research/verificar.py: CERO y LIGHTER contra BASE, y LIGHTER8 contra LIGHTER. Se cuenta su veredicto tal cual. Ojo: son libros de OKX, no de Lighter: mide el efecto de la comisión y la latencia, no lo que pasará en los libros de Lighter.",
    "resultado": "",
    "siguiente": "Esperar al trabajo comision-cero-1 de la cola del VPS."
+  },
+  {
+   "id": "mechas-arriba",
+   "familia": "corto plazo",
+   "estado": "probando",
+   "fecha": "2027-01-01",
+   "origen": "investigador",
+   "idea": "La otra cara de cazar mechas: cuando una moneda grande sube de golpe un 3 % en un minuto, suele haber vendedores en corto liquidados que compran a la fuerza. Orden límite de venta a +3 % del cierre del minuto anterior, renovada cada minuto, y recompra a mercado 60 minutos después.",
+   "regla": "Espejo exacto de cazar mechas, sin elegir parámetros: k 3 %, 60 min, costes 0,09 % por operación. Monedas: las 20 más negociadas del mes anterior en Binance, retiradas incluidas (la lista de §209). Llenado solo si el máximo del minuto supera el límite. Corto sin apalancar: si en la hora la moneda se dobla (+90 % desde la entrada), se cuenta −100 %. PASA si: (1) neto por llenado > 0 en 2020-02→2022-12 y en las dos mitades de 2023-01→2026-11; (2) t por días ≥ 2 en 2023-2026; (3) positivo con costes ×2 y en 2025-2026 por separado; (4) la cuenta al 10 % por llenado (nocional ≤ 1×) no cae más del 30 % en 2023-2026. Informativo, no decide: monedas con ≥ 12 meses frente a nuevas, otros plazos (5 y 15 min) y lo que ganaría quien compra en ese mismo momento. El funding no se cuenta (a 60 min es casi nada).",
+   "resultado": "",
+   "donde": "research/mechas_arriba.py",
+   "siguiente": "Por hacer en esta tanda (01-01-2027, mañana)."
+  },
+  {
+   "id": "funding-hl-lighter",
+   "familia": "funding",
+   "estado": "probando",
+   "fecha": "2027-01-01",
+   "origen": "investigador",
+   "idea": "Cobrar la diferencia de funding de una misma moneda o acción entre Hyperliquid y Lighter: corto donde más se paga y largo en el otro, sin apostar a la dirección. Lo nuevo frente a §1 y §179 es que una de las dos patas ya no cuesta comisión.",
+   "regla": "Mercados que están en los dos sitios. Cada lunes a las 00:00 UTC, con los 7 días anteriores: solo los que negociaron de media ≥ 1 M$ al día en los dos; se ordenan por |funding de Hyperliquid − funding de Lighter| sumado en esos 7 días y se cogen los 10 mayores (a partes iguales; con menos de 10 disponibles, la semana no cuenta). Corto donde el funding es mayor, largo en el otro, una semana; el que sigue en la lista con el mismo signo no paga costes. Neto = funding cobrado de verdad esa semana − separación de precio entre los dos sitios (cierres diarios) − costes. Coste de entrar y salir de un par: 0,20 % de una pata (comisión de Hyperliquid 0,09 % y 0,11 % de spreads). Desde la primera semana con 10 mercados hasta el 28-12-2026. PASA si: (1) neto medio semanal > 0 en las dos mitades; (2) t ≥ 2; (3) positivo con costes ×2; (4) sobre el dinero de las DOS patas sin apalancar rinde al año más que prestar USDC (4 %) también en la 2.ª mitad; (5) ninguna semana peor que −3 %. Con menos de 30 semanas, indicio. Informativo: sin los 2 mercados que más aportan; solo acciones y solo cripto.",
+   "resultado": "",
+   "donde": "research/funding_hl_lighter.py",
+   "siguiente": "Por hacer en esta tanda (01-01-2027, mañana)."
   }
  ]
 }
