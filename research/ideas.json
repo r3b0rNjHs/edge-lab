@@ -3349,6 +3349,18 @@
    "resultado": "",
    "donde": "research/funding_hl_lighter.py",
    "siguiente": "Por hacer en esta tanda (01-01-2027, mañana)."
+  },
+  {
+   "id": "mechas-calma-lista-entonces",
+   "familia": "corto plazo",
+   "estado": "probando",
+   "fecha": "2027-01-01",
+   "origen": "investigador",
+   "idea": "§212 concluyó que cazar mechas aguanta 3× de apalancamiento si solo se apalanca en calma (0 liquidaciones en 2023-2026), pero con las 20 monedas elegidas en 2026. Repetir el filtro y las cuentas sin tocarlos con las 20 más negociadas de cada momento, retiradas incluidas (la lista de §209).",
+   "regla": "Mismo código y parámetros de research/mechas_apalancadas.py (calma: BTC no bajó más del 1 % en los 15 min previos y ninguna otra moneda de la lista se llenó en los 30 min previos; con calma a 3×, sin calma a 1×; 50 % de margen por compra y trinquete, que es la que está en papel). Periodo de control 2023-01→2026-11 y estrés 2020-02→2022-12. SE SOSTIENE si en 2023-2026: (1) se liquida ≤ 0,5 % de las compras con calma a 3×; (2) el capital final supera al de «todo el capital a 1×» con una caída máxima no peor que −50 %; (3) en las ventanas de 60 días, perder la mitad pasa ≤ 5 % de las veces. Si falla alguna, el veredicto de §212 se rebaja. La versión en papel no se toca: su lista está fijada de antemano y es una prueba limpia.",
+   "resultado": "",
+   "donde": "research/mechas_calma_lista.py",
+   "siguiente": "Por hacer en esta tanda (01-01-2027, mañana)."
   }
  ]
 }
