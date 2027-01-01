@@ -157,7 +157,7 @@ class App:
                                           XP_MAKER, XP_TAKER, notify=self.notifier)  # la v16 en X-Perps (29-12)
         from .strategies.market_maker_v2 import MarketMakerV16XPerpEspejo
         self.mm16xp_espejo = MarketMakerV16XPerpEspejo(self.ledger, self.xp_market, self.xp_scanner, settings.mm_real_capital or 50.0,
-                                                       XP_MAKER, XP_TAKER, notify=self.notifier)  # espejo del dinero real (1-1-2027)
+                                                       XP_MAKER, XP_TAKER)  # espejo del dinero real (1-1-2027), sin avisos: los da el real
         # la misma v16_xp con órdenes de verdad (30-12, edge_lab/mm_real.py): solo si EDGE_MM_REAL_MODE es demo o real
         self.mm16xp_real, self.mm_bridge = None, None
         mm_mode = settings.mm_real_mode
@@ -807,6 +807,7 @@ class App:
         while True:
             try:
                 self.mando.poll_files()
+                self.mando.follow()
             except Exception:  # noqa: BLE001
                 log.exception("mando")
             await asyncio.sleep(1.0)

@@ -76,6 +76,9 @@ legítimo, se le dice al usuario. Los tests y la documentación (.md) quedan fue
 `edge_lab/real_control.py`: encender, pausar, parar, aportar… los bots de dinero real, por el comando del VPS (`python -m edge_lab.real`),
 el panel de la web (`edge_lab/mando_web.py`, con la clave EDGE_MANDO_CLAVE) y Telegram (solo lo que baja el riesgo). El permiso de
 dinero real sigue en el `.env` (freno). Guía: `docs/dinero_real_prueba.md`.
+**Papel = real en las decisiones** (exigencia del usuario, 1-1-2027): todo cambio en un bot real o en su estrategia de papel tiene que
+seguir pasando `tests/test_papel_igual_real.py`, y toda diferencia nueva se apunta en `docs/papel_vs_real.md`. No afirmar cómo se
+comporta un bot sin haberlo leído en el código.
 
 ## Antes de descartar algo (regla del usuario, 18-12-2026)
 

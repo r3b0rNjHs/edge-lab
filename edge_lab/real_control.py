@@ -134,6 +134,15 @@ class Mando:
         if b.mirror is not None:
             b.mirror.hold = estado != "operando"
 
+    def follow(self) -> None:
+        """Cada segundo: el espejo no opera cuando el real no puede (tope tocado, parado por no cuadrar, parada general,
+        mantenimiento de OKX o no arrancó), para que sigan comparándose sobre lo mismo."""
+        for b in self.bots.values():
+            if b.mirror is None:
+                continue
+            blocked = bool(getattr(b.bridge, "winding", None)) or bool(b.bridge.halted) or bool(getattr(b.bridge, "maint", False))
+            b.mirror.hold = self.state(b)["estado"] != "operando" or blocked
+
     # --- lo que se enseña ---
     def status(self) -> dict:
         out = {}

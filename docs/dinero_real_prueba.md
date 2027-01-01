@@ -37,6 +37,8 @@ sigue sin aprobarlas.
 - Cada uno tiene su **espejo en papel** (`cazar_mechas_xp_espejo`, `market_maker_v16_xp_espejo`): misma regla y mismo capital.
   Lo que se separe el real de su espejo es lo que cuesta operar de verdad.
 
+**Papel frente a real:** qué es idéntico, qué se arregló y qué es distinto a propósito, con sus pruebas, en `docs/papel_vs_real.md`.
+
 ## Quién opera y cómo
 
 - Opera **el bot del VPS** (el proceso `edge-lab` de PM2), no una persona ni Claude. Manda las órdenes a OKX Europe con la clave real

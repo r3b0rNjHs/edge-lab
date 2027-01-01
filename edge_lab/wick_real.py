@@ -63,6 +63,11 @@ class WickHunterXPerpReal(WickHunterXPerp):
             if ts >= op["exit_ts"]:
                 return self._sell(coin, now, "60 min")
             return None
+        return self._quote_buy(coin, ts, close, now)
+
+    def _quote_buy(self, coin: str, ts: int, close: float, now: float) -> str | None:
+        """La compra a −3 % del cierre de la vela ts, puesta para el minuto siguiente (como la que el papel da por puesta)."""
+        inst = self.inst(coin)
         if self.hold:  # el mando: sin compras nuevas
             self.orders.pop(inst, None)
             return None
@@ -145,6 +150,11 @@ class WickHunterXPerpReal(WickHunterXPerp):
                         note=f"mecha −{K:.0%} · de verdad")
                     del self.st["open"][coin]
                     self._event(f"{coin}: venta DE VERDAD a {xpx:.6g} ({(op['x_val'] - cost - fees) / cost:+.2%})", ts)
+                # vendida: la compra de este minuto se pone ya, como la da por puesta el papel (1-1-2027: sin esto, el minuto
+                # siguiente a cada venta se quedaba sin compra y en las cascadas el real compraba menos que su espejo)
+                prev = self.st["prev"].get(coin)
+                if prev and ts - (prev[0] + 60) <= ORDER_TTL:
+                    self._quote_buy(coin, prev[0], prev[1], ts)
         self._save()
 
     # --- bucle ---

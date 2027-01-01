@@ -336,3 +336,28 @@ def test_stop_and_close_really_sends_a_market_sell_while_stopped(tmp_path, monke
     sent = [x["args"][0] for x in b.ws.sent if x["op"] == "order"]
     assert sent and sent[-1]["ordType"] == "market" and sent[-1]["side"] == "sell" and sent[-1]["reduceOnly"] is True
     assert not [x for x in b.ws.sent if x["op"] == "order" and x["args"][0]["ordType"] == "post_only"]  # y ninguna compra
+
+
+def test_mirror_stops_when_the_real_cannot_trade(tmp_path):
+    led, s, b, m, mando, _ = setup(tmp_path)
+    on(mando)
+    mando.follow()
+    assert m.hold is False
+    b.winding = "pérdida de 26 $"  # tocó su tope
+    mando.follow()
+    assert m.hold is True
+    b.winding = None
+    b.stopped = "la posición no cuadra"
+    mando.follow()
+    assert m.hold is True
+    b.stopped = None
+    (tmp_path / "PARAR").write_text("x")  # parada general
+    mando.follow()
+    assert m.hold is True
+    (tmp_path / "PARAR").unlink()
+    b.maint = "mantenimiento de OKX"
+    mando.follow()
+    assert m.hold is True
+    b.maint = None
+    mando.follow()
+    assert m.hold is False

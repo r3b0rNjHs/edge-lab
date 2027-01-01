@@ -48,7 +48,8 @@ en X-Perps, 50 $ cada una, sin haber pasado las reglas de éxito (lo autoriza é
 misma regla y capital: **comparar real y espejo es la pregunta de la prueba** (¿papel = real?). Diario de órdenes en
 `externos/real_diario/` de edge-lab-backup. Se maneja con el mando (web, comando del VPS y Telegram); cada orden queda en el
 diario («mando»): al comparar, partir los resultados por los cambios de regla. Saldo compartido (decisión del usuario 1-1-2027): los dos bots con todo el saldo (~105 $) y cupo 100 %; operan si hay saldo libre
-en OKX. Al analizar: el contador «sin_saldo» dice cuántas veces uno se quedó sin hueco; los espejos no reproducen esa competencia. Topes de pérdida: 26 $ cazar mechas y 17 $ la micro. Todo en `docs/dinero_real_prueba.md`.
+en OKX. Al analizar: el contador «sin_saldo» dice cuántas veces uno se quedó sin hueco; los espejos no reproducen esa competencia. Topes de pérdida: 26 $ cazar mechas y 17 $ la micro. Qué es igual y qué no entre cada real y su espejo: `docs/papel_vs_real.md` (el usuario exige que papel = real en las decisiones;
+`tests/test_papel_igual_real.py` lo comprueba). Todo en `docs/dinero_real_prueba.md`.
 
 ## 3. Lo que ya sabemos (no lo vuelvas a descubrir)
 
