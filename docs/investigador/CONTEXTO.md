@@ -190,3 +190,6 @@ falla («No such file or directory»).
 
 **Telegram (usuario, 1-1-2027):** los ensayos de órdenes de las IBS (💶/🇪🇺 «ensayo…», «BLOQUEADA» en ensayo) y funding extremo (🔥) ya no avisan
 por Telegram; siguen en los eventos y en la web. La parada de emergencia y todo lo del dinero real sí avisan.
+
+**Funding extremo (usuario, 1-1-2027):** sigue en papel hasta su revisión del 17-02 solo para juntar datos; ya no puede aprobar (su peor caída,
+−25,3 %, pasa del −25 % fijado). No volver a preguntar si se cierra antes.
