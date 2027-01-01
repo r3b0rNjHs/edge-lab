@@ -6739,7 +6739,9 @@ de semana infla el porcentaje de esa semana. (5) Qué haría falta: unas diez ve
 `hl-mejores-carteras-grande`, con 10.000 cuentas distintas y la misma regla.
 
 
-## 209. La escalera de mechas y la base en 2020-2022, años nunca mirados (`mechas-escalera`, petición del usuario; 31-12-2026) — `research/cazar_mechas.py escalera`
+## 209b. La escalera de mechas y la base en 2020-2022, años nunca mirados (`mechas-escalera`, petición del usuario; 31-12-2026) — `research/cazar_mechas.py escalera`
+*(Numerada §209b el 01-01-2027: el investigador usó §209 la misma tarde para `mechas-lista-de-entonces`.)*
+
 
 Binance 2020-01 → 2022-12 (Covid de marzo-2020, mayo-2021, LUNA, FTX), las 14 de la lista que ya cotizaban. Regla fijada antes (ideas.json).
 

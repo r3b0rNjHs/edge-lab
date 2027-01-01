@@ -105,7 +105,7 @@ CREATED: dict[str, tuple[str, str]] = {
     "rev_lt_tsla": ("2027-01-01 00:00", "gemela en Lighter (comisión 0, DEX) de rev_hl_tsla: misma regla, ejecución y funding de Lighter (RESULTS §213; petición del usuario 31-12)"),
     "cazar_mechas_lt": ("2027-01-01 00:00", "gemela en Lighter (comisión 0, DEX) de cazar_mechas: misma regla, ejecución y funding de Lighter (RESULTS §213; petición del usuario 31-12)"),
     "cazar_mechas_lt_apal": ("2027-01-01 00:00", "gemela en Lighter (comisión 0, DEX) de cazar_mechas_xp_apal: misma regla, ejecución y funding de Lighter (RESULTS §213; petición del usuario 31-12)"),
-    "cazar_mechas_xp_escalera": ("2026-12-31 23:30", "escalera de cazar_mechas_xp: 5 % a −3 %, 10 % a −5 %, 20 % a −8 % (RESULTS §209; petición del usuario 31-12)"),
+    "cazar_mechas_xp_escalera": ("2026-12-31 23:30", "escalera de cazar_mechas_xp: 5 % a −3 %, 10 % a −5 %, 20 % a −8 % (RESULTS §209b; petición del usuario 31-12)"),
     "cazar_mechas_xp_real": ("2026-12-31 23:59", "cazar_mechas_xp con órdenes de verdad en X-Perps (edge_lab/wick_real.py; apagada salvo EDGE_MECHAS_REAL_MODE=demo|real; petición del usuario 31-12)"),
 }
 

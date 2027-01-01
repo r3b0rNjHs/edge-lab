@@ -113,7 +113,8 @@ def stop_study(folder: Path, okx: bool, k=0.03, M=60, f=0.10):
     cache = {}
     for name, stop, brake in variants:
         if stop not in cache:
-            cache[stop] = sorted((a, b, r, sym) for sym, rows in by.items() for a, b, r in trades_stop(rows, k, M, stop))
+            cache[stop] = sorted(((a, b, r, sym) for sym, rows in by.items() for a, b, r in trades_stop(rows, k, M, stop)),
+                                 key=lambda x: (x[0], x[3]))  # mismo minuto: por nombre, no por resultado (01-01-2027)
         tr = cache[stop]
         mid = np.median([x[0] for x in cache[0]])
         res = []
@@ -160,7 +161,8 @@ def ladder(folder: Path, M=60):
         print(f"tramo −{k:.0%}: {len(x)} compras · ganan {np.mean(x > 0):.0%} · media {x.mean()*100:+.2f} % · peor {x.min()*100:+.1f} %")
     y = lambda ts: datetime.fromtimestamp(ts, timezone.utc).year
     for name, plan in plans.items():
-        tr = sorted((a, b, r, sym, frac) for k, frac in plan for a, b, r, sym in per_k[k])
+        tr = sorted(((a, b, r, sym, frac) for k, frac in plan for a, b, r, sym in per_k[k]),
+                    key=lambda x: (x[0], x[3], x[4]))  # mismo minuto: por nombre, no por resultado (antes entraban primero las peores)
         out = []
         for lab, part in (("2020-21", [t for t in tr if y(t[0]) <= 2021]), ("2022", [t for t in tr if y(t[0]) == 2022]), ("todo", tr)):
             eq, peak, dd, opn, day, yr = 1.0, 1.0, 0.0, [], collections.defaultdict(float), collections.defaultdict(lambda: 1.0)

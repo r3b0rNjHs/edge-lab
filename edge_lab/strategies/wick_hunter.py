@@ -37,7 +37,7 @@ class WickHunter:
     VENUE = "okx"
     MAKER, TAKER = 0.0002, 0.0005
     FRACTION = FRACTION  # parte del capital por compra
-    TIERS: tuple = ()  # escalera (§209): ((profundidad, parte del capital), ...); vacío = un solo tramo a −3 % con FRACTION
+    TIERS: tuple = ()  # escalera (§209b): ((profundidad, parte del capital), ...); vacío = un solo tramo a −3 % con FRACTION
     BRAKE = 0  # freno de mercado (§208): no abrir si ya hay BRAKE compras en los últimos 60 min (0 = sin freno)
 
     def __init__(self, ledger: Ledger, http: httpx.AsyncClient | None, capital: float, coins: list[str] | None = None,
@@ -244,7 +244,7 @@ class WickHunterXPerpBrake(WickHunterXPerp):
 
 
 class WickHunterXPerpLadder(WickHunterXPerp):
-    """X-Perps con escalera: 5 % a −3 %, 10 % a −5 %, 20 % a −8 % (§209: más aciertos y más ganancia en las mechas hondas;
+    """X-Perps con escalera: 5 % a −3 %, 10 % a −5 %, 20 % a −8 % (§209b: más aciertos y más ganancia en las mechas hondas;
     2025-26: +4/+28 %, caída −14 %, peor día −9 %). Cada tramo va por su lado y vende a los 60 min (petición del usuario 31-12)."""
 
     NAME = "cazar_mechas_xp_escalera"

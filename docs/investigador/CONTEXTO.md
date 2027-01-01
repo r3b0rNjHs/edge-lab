@@ -175,7 +175,7 @@ hallazgos se repiten, así que reutiliza la nota y actualízala.
 
 - **31-12-2026, cazar mechas (§205-206):** compras a −3 % del minuto anterior en 20 perpetuos grandes y venta a 60 min. Confirmada en 2023-2026 sin tocar la regla (+1,06 % por llenado, t 3,85). Primera ventaja con % alto que escala. En monedas pequeñas pierde. Falta: datos del sitio donde se operaría y papel.
 
-- **31-12-2026, cazar mechas en 2020-2022 (§209):** la base (10 % a −3 %) gana +51/+193/+22 % en años nunca mirados (LUNA y FTX incluidos), caída −13 %. Cuanto más honda la mecha, más gana y más veces (−8 %: 80 % de aciertos, +7,6 %). La escalera gana más pero cae más (−23 %): empate.
+- **31-12-2026, cazar mechas en 2020-2022 (§209b):** la base (10 % a −3 %) gana +51/+193/+22 % en años nunca mirados (LUNA y FTX incluidos), caída −13 %. Cuanto más honda la mecha, más gana y más veces (−8 %: 80 % de aciertos, +7,6 %). La escalera gana más pero cae más (−23 %): empate.
 - **31-12-2026:** el usuario pone en papel la escalera de mechas (`cazar_mechas_xp_escalera`). Cree que el mercado de 2025-26 (con IA) no es el de 2020-22: la referencia de cazar mechas es lo reciente (+4 a +26 % al año), no 2021.
 - **31-12-2026, cazar mechas en X-Perps (§211, `docs/mechas_real.md`):** en X-Perps hay menos mechas que en OKX global y ganan la mitad (+0,51 % por compra, 46 casos). Capital mínimo para operarla en real: ~100 $. El módulo real no existe todavía.
 - **31-12-2026, módulo real de cazar mechas:** `edge_lab/wick_real.py` (`cazar_mechas_xp_real`), apagado; usa el puente de las micro con la etiqueta «mh». Ensayo en la cuenta de prueba: `research/okx_ensayo_mechas.py`.
