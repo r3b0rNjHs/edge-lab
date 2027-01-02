@@ -60,18 +60,18 @@ no tenga techo.** Lo que buscamos son formas de operar en las que la pérdida te
    sin probar: **`hermanas-sector`**, separar el movimiento de la moneda del de su grupo (IA, memes…) y ver si la parte propia revierte
    (regla en ideas.json).
 
-## Estado de cada línea (1-1-2027, 19:30 UTC)
+## Estado de cada línea (02-01-2027, tarde)
 
 | Línea | Estado |
 |---|---|
 | 1. Techo de pérdida | Probada (§219): quita la ruina, no da velocidad. Falta repetir con la lista de monedas de cada momento (§216) |
 | 2. Barrido de beneficios | Sin empezar |
-| 3. Opciones | Put spreads no pasan (§220). Grabando libros reales hasta el 15-01. La cuenta no las tiene activadas |
+| 3. Opciones | Put spreads **no pasan tal cual** (§220): la horquilla se lleva el 85 % de la ventaja; poniendo nuestra orden en medio sí ganaría 2021-2024. Grabando libros reales hasta el 15-01 (se mira el 16-01: ¿horquilla real?, ¿se llenaría en medio?). La cuenta no las tiene activadas (opAuth 0) |
 | 4. Puntos de exchanges nuevos | Sin empezar (Lighter ya está en papel y grabándose) |
-| 5. Capacidad de la micro | En marcha en la cola: capital (dic hecho, on corriendo), comisión cero y más monedas |
+| 5. Capacidad de la micro | **§224:** más capital en las mismas 3 monedas: ×30 de capital → ×4 de lo ganado (con 300 $ se dobla lo de 100 $; ojo: más de la mitad de oct-nov es un día de AKE, y diciembre acaba en ~0). **§230:** más monedas, el simulador no lo puede responder (casi nunca pasa más de una); lo responden la xp6 (31-01) y `mm-xp-lote-volumen` (por proponer). **§229/§234:** sin comisión, +3,8 $/mes por 100 $ |
 | 6. Cartera de motores | Sin empezar (§202 ya midió micro frente a acciones: correlación −0,13) |
 | 7. La cuenta del objetivo | Sin empezar |
-| 8. Ventaja por día (dirección) | v23 en papel; `hermanas-sector` por probar |
+| 8. Ventaja por día (dirección) | v23 en papel (29-01); `hermanas-sector` por probar (falta la lista de sectores y los tramos); caídas de BTC con velas de 1 h no pasa (§235), falta mirarlo en minutos |
 
 ## La revelación de §218-§219
 

@@ -5730,7 +5730,7 @@ dic 4-6: 471 · +1.27 · 1 | 6-8: 419 · +1.45 · 1 | 8-10: 313 · +3.61 · 0 | 
 **Revelación:** el dinero de las microtransacciones está en los spreads anchos, y no hay más que exprimir por debajo con lo que se ve en el libro.
 Para ganar más, hacen falta más spreads anchos (más mercados) o información de fuera del libro (Binance, liquidaciones).
 
-## 183. ¿Dónde más hay spreads anchos? (30-12-2026, petición del usuario: «Busca más mercados») — en marcha
+## 183. ¿Dónde más hay spreads anchos? (30-12-2026, petición del usuario: «Busca más mercados») — hecho el 02-01-2027 (resultado al final)
 
 **Por qué:** la §182 dice que el dinero de las micro está en los spreads de ≥ 12 pb, y que en OKX global casi nunca hay alguna
 moneda que pase el filtro (0,31 por pasada, §168). Para ganar más hacen falta más sitios con spreads anchos.
@@ -5766,6 +5766,24 @@ Hyperliquid: 41 perpetuos · vol ≥ 5 M$ 15 · de esos con spread ≥ 12 pb 0 �
 cola del VPS (`mercados-1`, primera de la lista; con Binance y Bybit). **Regla fijada:** un exchange pasa a la lista de candidatos si de media
 pasan el filtro de la v16 (≥ 12 pb y ≥ 5 M$) **≥ 0,3 monedas por minuto**, lo que hay hoy en OKX global. Si Kraken pasa: grabarlo y una gemela
 de la v16 en papel (`v16_kr`).
+
+**Resultado de las 48 h (cola `mercados-1`, 31-12 03:50 → 02-01 03:50; el resumen se hizo el 02-01, tarde: se había quedado sin hacer).** 2.880
+minutos. Monedas que pasan el filtro de la v16 (≥ 12 pb y ≥ 5 M$) por minuto, de media:
+
+| Exchange | Por minuto | Minutos con alguna | Las que más | ¿Pasa (≥ 0,3)? |
+|---|---|---|---|---|
+| OKX Europe X-Perps | 0,86 | 58 % | BTW, HOME, TAO | sí (ya en real y papel) |
+| **Kraken** | **0,52** | 42 % | STRK, RIVER, TAO, MSTRX | **sí** |
+| OKX global (referencia) | 0,89 | 57 % | CNPY, O, POPCAT | sí (ya en papel) |
+| Hyperliquid | 0,06 | 6 % | BANANA | no |
+| Bitstamp | 0,00 | 0 % | — | no |
+| Binance (solo dato) | 4,17 | 100 % | GALA, SPELL, CETUS | no se puede operar (no da de alta a España) |
+| Bybit (solo dato) | 6,23 | 100 % | TRUMP, KORU, BANK | no se puede operar (sin licencia en España) |
+
+Kraken pasa la regla: la v16 ya está en papel allí (`v16_kr`, revisión 29-01). Operar de verdad pediría una cuenta de Kraken (cosa del usuario).
+Cuatro preguntas para Binance y Bybit: (1) otra estrategia: no, es un problema legal; (2) dato: sí, tienen 5-7 veces más monedas anchas, señal de
+que el negocio existe; (3) de verdad: mucho más sitio para la micro; (4) cambia con el tiempo: si alguno obtiene licencia MiCA + MiFID en España,
+volver a mirarlo (ROADMAP).
 
 
 ## 184. El módulo real de las micro, ensayado en la cuenta de prueba de OKX Europe (30-12-2026)
