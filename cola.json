@@ -152,6 +152,13 @@
    "mem": 800
   },
   {
+   "id": "seleccion-real-2",
+   "orden": "python research/mm_real_seleccion.py {OUT}",
+   "horas": 1,
+   "cpu": 50,
+   "mem": 800
+  },
+  {
    "id": "comision-sep-1",
    "orden": "bash research/mm_dinamica/comision_cero.sh {OUT} 0 sep",
    "horas": 24,
