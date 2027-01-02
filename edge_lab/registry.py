@@ -110,6 +110,8 @@ CREATED: dict[str, tuple[str, str]] = {
     "ibs_lt_baba": ("2027-01-01 00:00", "gemela en Lighter (comisión 0, DEX) de ibs_hl_baba: misma regla, ejecución y funding de Lighter (RESULTS §213; petición del usuario 31-12)"),
     "vix_lt_soxl": ("2027-01-01 00:00", "gemela en Lighter (comisión 0, DEX) de vix_hl_soxl: misma regla, ejecución y funding de Lighter (RESULTS §213; petición del usuario 31-12)"),
     "rev_lt_tsla": ("2027-01-01 00:00", "gemela en Lighter (comisión 0, DEX) de rev_hl_tsla: misma regla, ejecución y funding de Lighter (RESULTS §213; petición del usuario 31-12)"),
+    "btc_caida_60": ("2027-01-02 12:45", "caída de BTC (≥ 1,5 % en 15 min): comprar las 19 de cazar mechas que caen ≥ 1 % más que su beta, venta a 60 min (RESULTS §236; usuario 02-01-2027: «Ponerla en papel»)"),
+    "btc_caida_240": ("2027-01-02 12:45", "la misma compra de btc_caida_60, venta a las 4 h (RESULTS §236)"),
     "cazar_mechas_lt": ("2027-01-01 00:00", "gemela en Lighter (comisión 0, DEX) de cazar_mechas: misma regla, ejecución y funding de Lighter (RESULTS §213; petición del usuario 31-12)"),
     "cazar_mechas_lt_apal": ("2027-01-01 00:00", "gemela en Lighter (comisión 0, DEX) de cazar_mechas_xp_apal: misma regla, ejecución y funding de Lighter (RESULTS §213; petición del usuario 31-12)"),
     "cazar_mechas_xp_escalera": ("2026-12-31 23:30", "escalera de cazar_mechas_xp: 5 % a −3 %, 10 % a −5 %, 20 % a −8 % (RESULTS §209b; petición del usuario 31-12)"),

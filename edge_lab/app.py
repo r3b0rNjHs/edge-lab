@@ -46,6 +46,7 @@ from .strategies.ibs import IbsStrategy
 from .strategies.ibs_okx_spot import IbsSpSoxlStrategy
 from .strategies.ibs_kraken import IbsKrIntelStrategy, IbsKrKoreaStrategy, IbsKrQqqStrategy, IbsKrSoxlStrategy, RevKrTeslaStrategy, VixKrSoxlStrategy
 from .strategies.ibs_xperp import IbsXPerpSoxlStrategy, IbsXPerpStrategy, VixXPerpSoxlStrategy
+from .strategies.btc_drop import BtcDropHunter, BtcDropHunter240
 from .strategies.wick_hunter import WickHunter, WickHunterHL, WickHunterXPerp, WickHunterXPerpBrake, WickHunterXPerpEspejo, WickHunterXPerpHalf, WickHunterXPerpLadder, WickHunterXPerpLever, WickHunterLighter, WickHunterLighterLever
 from .strategies.ibs_lighter import LIGHTER_IBS, LIGHTER_SYMBOLS, LighterExecution
 from .lighter import LighterFeed
@@ -325,6 +326,8 @@ class App:
         # cazar mechas (RESULTS §205-206, decisión del usuario 31-12): la misma regla en papel en tres sitios
         self.wicks = [cls(self.ledger, self.http, settings.paper_capital, notify=self.notifier)
                       for cls in (WickHunter, WickHunterXPerp, WickHunterXPerpHalf, WickHunterXPerpBrake, WickHunterXPerpLadder, WickHunterXPerpLever, WickHunterHL, WickHunterLighter, WickHunterLighterLever)]
+        # caída de BTC: comprar las que caen de más (RESULTS §236, usuario 02-01-2027: «Ponerla en papel»); mismo bucle que cazar mechas
+        self.wicks += [cls(self.ledger, self.http, settings.paper_capital, notify=self.notifier) for cls in (BtcDropHunter, BtcDropHunter240)]
         self.wick_espejo = WickHunterXPerpEspejo(self.ledger, self.http, settings.mechas_real_capital or 50.0)  # espejo del real, sin avisos
         self.wicks.append(self.wick_espejo)
         # cazar mechas con órdenes de verdad en X-Perps (31-12, edge_lab/wick_real.py): solo si EDGE_MECHAS_REAL_MODE es demo o real

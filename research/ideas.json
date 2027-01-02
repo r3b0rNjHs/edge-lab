@@ -4092,15 +4092,15 @@
   },
   {
    "id": "btc-caida-minutos",
-   "estado": "probada",
+   "estado": "papel",
    "fecha": "2027-01-02",
    "origen": "usuario, 02-01-2027: «Mirarlo en minutos» (salida (a) de §235, btc-caida-oportunidades: con velas de 1 h el rebote de las que caen de más se apagó; si existe hoy, sería en minutos, como cazar mechas)",
    "familia": "direccion",
    "idea": "Cuando BTC cae de golpe (en minutos), ¿rebotan las monedas de cazar mechas que han caído más de lo que les toca por BTC? ¿Compensa comprar todas? ¿BTC sigue cayendo?",
    "regla": "Fijada antes de mirar (02-01-2027). Datos: velas de 1 min de los perpetuos USDT de Binance (data.binance.vision), BTCUSDT y las 19 monedas de cazar mechas sin BTC (COINS de wick_hunter; las 10 de X-Perps, XP_COINS, se dan aparte). Periodo 2024-01 → 2026-12 (cambio del usuario antes de mirar, 02-01-2027: «hazlo de 2024 hacia adelante»), en dos mitades: M1 2024-01 → 2025-06 y M2 2025-07 → 2026-12. Suceso: primer minuto t en que el cierre de BTCUSDT está ≥ 1,5 % por debajo del cierre 15 min antes; después, 6 h sin sucesos. Por moneda: r15 = su caída en esos 15 min; beta de 720 h con velas de 1 h (≥ 600 horas, hasta la hora anterior; datos de §235); exceso e = r15 − beta·rBTC15. Entrada: apertura del minuto t+1. Salida: cierre a los 15, 60 y 240 min; costes 0,09 % por compra. A) Las que caen de más (e ≤ −1 %) frente al resto, a 60 min, promedio por suceso y t entre sucesos: PASA si en el conjunto ≥ +0,3 % con t ≥ 2 y las dos mitades > 0. B) Comprar todas a 60 min, neto de costes: PASA si en el conjunto ≥ +0,3 % con t ≥ 2 y las dos mitades > 0. C) BTC a 60 min: PASA (vender) si en el conjunto ≤ −0,3 % con t ≤ −2 y las dos mitades < 0. 15 y 240 min solo se describen. Menos de 30 sucesos en el conjunto: se dice, y el veredicto es «pocos casos».",
    "resultado": "02-01-2027 (RESULTS §236): 227 caídas de BTC (≥ 1,5 % en 15 min) en 2024-2026. A PASA la regla: las que caen ≥ 1 % más que su beta ganan a 60 min un +0,60 % más que el resto (t 2,15; M1 +0,51, M2 +0,69). B (comprar todas) y C (vender BTC) NO PASAN. El escéptico lo rebaja a EMPATE como operación: sin los 5 mejores sucesos, A +0,19 % (t 1,3); comprar solo las que caen de más da +0,25 % neto (t 0,85; M2 +0,05 %). Con las 10 de X-Perps no pasa (t 1,1). A 240 min, más fuerte: A +0,80 % (t 2,7), comprarlas +0,77 % neto (t 1,8).",
-   "donde": "research/btc_caida_minutos.py",
-   "siguiente": "Proponer al usuario la estrategia en papel (empate → papel): tras una caída de BTC, comprar las que caen de más y vender a 60/240 min. Dato a favor de la gemela _propio de la micro (revisión 16-01 y 01-02). Repetir en 2027.",
+   "donde": "research/btc_caida_minutos.py · edge_lab/strategies/btc_drop.py",
+   "siguiente": "En papel desde el 02-01-2027 (usuario: «Ponerla en papel»): btc_caida_60 y btc_caida_240 en OKX global (19 monedas). Regla de papel fijada antes: con ≥ 30 sucesos con compra, GANA si la media neta por suceso es ≥ +0,3 % y la de la segunda mitad > 0; PIERDE si es ≤ 0; si no, EMPATE. Vistazo el 31-03-2027. También, dato a favor de la gemela _propio de la micro.",
    "datos": {
     "usa": "velas de 1 min de Binance 2024-2026: BTC y 19 monedas en los días de suceso ($S/bn1m, 1,1 GB, solo en el contenedor); velas de 1 h ($S/bn1h/npz)",
     "falta": "—"

@@ -103,6 +103,8 @@ REVIEWS: list[tuple[date, str, str]] = [
     (date(2027, 3, 15), "🌐 Radar de Hyperliquid: repetir el funding con más meses", "RESULTS §18"),
     (date(2027, 3, 16), "🔬 Investigador diario: ¿alguna versión propuesta por él gana en papel a la versión de la que "
      "salió? Si no, revisar el diseño", "docs/investigador/diario/ · python -m edge_lab ideas · comparar"),
+    (date(2027, 3, 31), "📉 Caída de BTC, comprar las que caen de más (btc_caida_60 y _240): vistazo (~15 sucesos); el veredicto, con 30 sucesos con compra (regla de btc-caida-minutos en ideas.json)",
+     "python -m edge_lab analizar btc_caida_60 / btc_caida_240 (RESULTS §236)"),
     (date(2027, 3, 31), "🕯️ Cazar mechas en papel: OKX, X-Perps y Hyperliquid (~100 llenados; §206; ¿el papel da lo de la prueba y se llena igual en los tres sitios?; y la de calma a 3× (§212): ¿liquida y gana como en la prueba?)",
      "python -m edge_lab analizar cazar_mechas / cazar_mechas_xp / cazar_mechas_hl / cazar_mechas_xp_apal"),
     (date(2027, 4, 15), "📊 IBS EE. UU., IBS Nasdaq-100 y Corea en Hyperliquid (30 operaciones; antes si llegan)",

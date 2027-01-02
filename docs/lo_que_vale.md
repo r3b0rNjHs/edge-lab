@@ -23,6 +23,7 @@ dónde quedó. Lo más viejo, cuando ya está recogido en su sitio, se quita de 
 - **02-01** · «Me da miedo perder cosas por el camino» → esta foto, el vigilante de `staleness.py` y los avisos de `.claude/hooks/memoria.py`.
 - **02-01** · «Hay decisiones y cosas que pasan que no dependerán de un commit» → esta sección: se apunta en el mismo turno.
 - **02-01** · El repositorio es público, pero «si tu rediseño va a empeorar lo que debes saber, prefiero que no tengas en cuenta que es público» → tus mensajes se guardan tal cual en `docs/diario/` (sin claves ni correos).
+- **02-01** · §236 (empate): «Ponerla en papel» → `btc_caida_60` y `btc_caida_240` en OKX global.
 - **02-01** · Caídas de BTC: «Mirarlo en minutos» → idea `btc-caida-minutos`, regla fijada antes de mirar. «Hazlo de 2024 hacia adelante» → solo 2024-2026, en dos mitades.
 - **01-01** · Más capital: «multiplicar por 4 es bastante»; y crecer con más monedas, cada una con lo que aguante → `mm-xp-lote-volumen`.
 - **01-01** · La micro en real sin freno de 5 compras por hora; cazar mechas en pausa; funding extremo en papel hasta el 17-02.
@@ -53,6 +54,7 @@ dónde quedó. Lo más viejo, cuando ya está recogido en su sitio, se quita de 
 
 | Qué | Por qué prometía | Fecha |
 |---|---|---|
+| **Caída de BTC: comprar las que caen de más** (`btc_caida_60` y `btc_caida_240`, §236; empate, en papel desde el 02-01) | Cuando BTC cae ≥ 1,5 % en 15 min, las monedas que caen ≥ 1 % más que su beta rebotan frente al resto (+0,60 % a 60 min); comprarlas da +0,25 % neto (a 4 h, +0,77 %). ~6 sucesos al mes | Vistazo **31-03**; veredicto con 30 sucesos |
 | **Aguantar el golpe en vez de cortar** (la v16, la base de la micro real; §135) | En el simulador, 98 % de días ganadores en los tres tramos; falta la prueba con datos nuevos | **27-01** |
 | **5 gemelas de las flaquezas del real**: `_lado` (tope por lado), `_btc` (pausa si BTC cae), `_propio` (aguantar solo lo propio), `_corte` (corte al minuto), `_libro` (libro en contra) | Lo visto el primer día de real (§228, §231-§233) | Vistazo el **16-01**, revisión el **01-02** |
 | **v16 con 6 monedas** (`_xp6`) | En X-Perps pasan 4 monedas de media; el real se queda sin sitio | **31-01** |
@@ -67,7 +69,6 @@ dónde quedó. Lo más viejo, cuando ya está recogido en su sitio, se quita de 
 | Qué | Para qué sirve | Cuándo |
 |---|---|---|
 | **Micro y caídas de BTC, paso 2** (`mm-exposicion-btc`) | Tope de exposición a BTC en la micro | **05-01** |
-| **Cuando BTC cae de golpe, las que caen de más rebotan frente al resto** (§236, 2024-2026, 227 caídas) | Pasa su regla (+0,60 % a 60 min, t 2,15), pero comprarlas de verdad empata (+0,25 % neto, t 0,85). A 4 h es más fuerte (+0,77 % neto). Apoya la gemela `_propio` de la micro | Decides tú si va a papel |
 | **Repetir la medida de entradas del real** (§231) | Con una semana de datos | **09-01** |
 | **Repetir el libro con las operaciones** (§233) | La grabadora guarda las operaciones de las X-Perps desde el 02-01 | **16-01** |
 | **Opciones: put spreads poniendo nuestra orden en medio** (§220; «no pasa tal cual», no descartado) | Vender seguros semanales de BTC con la pérdida acotada; la horquilla se come el 85 % si se acepta el precio, pero en medio ganaría 2021-2024 | **16-01** (¿horquilla real? ¿se llenaría?). La cuenta no tiene las opciones activadas |
@@ -94,7 +95,6 @@ dónde quedó. Lo más viejo, cuando ya está recogido en su sitio, se quita de 
 | **¿El seguro de la v23 al real?** | Según cómo vaya la v23_xp en papel | **29-01** |
 | **¿Cazar mechas a mercado, a papel?** (§221) | Sí / no | — |
 | **¿Gemela con el lote según lo que negocia cada moneda?** (`mm-xp-lote-volumen`) | Sí / no | — |
-| **¿Comprar las que caen de más cuando BTC se desploma, a papel?** (§236, empate) | Sí / no | — |
 | **Plan maestro** (`docs/plan_maestro.md`) | Adoptarlo y cuánto aportar al mes | — |
 | **Apalancar las 7 de acciones** (§201) | 1,5× al pasar a real | — |
 | **Copia de la grabadora en GitHub** (~2 GB al mes) | Qué guardar antes de marzo | En espera (decisión del usuario, 01-01) |

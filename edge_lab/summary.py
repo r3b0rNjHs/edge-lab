@@ -95,6 +95,8 @@ LABELS = {
     "cazar_mechas_xp_escalera": "🕯️ Cazar mechas en X-Perps (escalera)",
     "cazar_mechas_xp_apal": "🕯️ Cazar mechas en X-Perps (calma a 3×)",
     "cazar_mechas_xp_5": "🕯️ Cazar mechas en X-Perps (5 % por compra)",
+    "btc_caida_60": "📉 Caída de BTC: las que caen de más (60 min)",
+    "btc_caida_240": "📉 Caída de BTC: las que caen de más (4 h)",
     "cazar_mechas_xp_freno": "🕯️ Cazar mechas en X-Perps (con freno)",
     "ibs_lt_qqq": "📊 IBS Nasdaq-100 en Lighter",
     "ibs_lt_ewy": "📊 IBS Corea en Lighter",
