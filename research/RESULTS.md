@@ -7340,3 +7340,49 @@ horas desastrosas). (3) CERO cambia 114 operaciones; la ventaja de LIGHTER desca
 de OKX; en Lighter el hueco y lo que se negocia son otros, y la v16_lt lleva quieta desde las 10:31 del 01-01 por falta de monedas». Cierto:
 lo que decide es la grabación de libros de Lighter (`lighter-libro-1`, hasta el 08-01). (5) Salida: con esa grabación, contar cuántas monedas
 de Lighter cumplen 12 pb y volumen; la comisión cero vale ~3 $ al mes por cada 100 $, menos que encontrar monedas (§224). Faltan jj y sep.
+
+*Corrección (investigador, 02-01-2027):* las cifras «al mes» de arriba están altas. Los dos tramos suman 86 días (diciembre son 25 días y octubre-noviembre, 61), y quitar la comisión añade +2,35 y +4,56 $:
+son **~2,4 $ al mes** por cada 100 $, no 3-3,5. El veredicto no cambia.
+
+## 226. Cazar mechas comprando solo si el minuto cierra hundido, en 2021-2022 (`mechas-cierre-hondo`, investigador, 02-01-2027, mañana) — `research/mechas_cierre.py`
+
+**Por qué.** En §222 se vio, después del resultado, que comprando a mercado al cierre casi todo lo ganado venía de las mechas que seguían hundidas al acabar el minuto. Prueba con la regla fijada ayer, en años no mirados para esta
+pregunta. Las 60 con más volumen del mes anterior y ≥ 12 meses cotizando; el archivo empieza en 2020, así que las primeras salen en enero de 2021. Coste 0,14 %, salida a 60 min.
+
+| 2021-01 → 2022-12 | Compras · días | Neto por compra | t por días | Mitades | Costes ×2 | Cuenta al 10 % |
+|---|---|---|---|---|---|---|
+| **Cierra a −3 % o menos** | 778 · 175 | **+1,14 %** | 2,16 | +1,55 / +0,73 % | +1,00 % | +50 %/año, caída −17 % |
+| Cierra por encima de −3 % | 1.048 · 276 | +0,63 % | 1,98 | | | |
+| Todas, al cierre (§221) | 1.826 · 316 | +0,85 % | 2,87 | | | +45 %/año, caída −19 % |
+| Todas, orden puesta a −3 % | 1.826 · 316 | +0,98 % | 3,13 | | | +73 %/año, caída −20 % |
+
+**NO PASA.** Cumple (1), (2) y (4), pero falla (3): las hundidas ganan +0,51 % más que las otras con t 0,85 (pedía 2). En 2023-2026 las que ya habían rebotado no daban nada (+0,03 %); en 2021-2022 dan +0,63 %. El filtro era en buena
+parte casualidad.
+
+**Lo que sí deja.** Comprar al cierre **sin filtro** conserva el 87 % de la orden puesta en estos dos años (77 % y 83 % en §221). Es una segunda muestra a favor de `mechas-a-mercado`, aunque en la cuenta se pierde más que por compra.
+
+**Antes de contar el resultado.** (1) **Empate a favor:** gana lo mismo con menos de la mitad de las compras y una caída parecida. (2) Sentido común: sí. (3) 778 compras, pero en 175 días; los tres mejores días quitados, +0,80 % (t 1,57).
+(4) Escéptico: «un 0,02 % de deslizamiento en pleno pánico es optimista, y el 19-05-2021 costó 184 puntos en 51 compras». Cierto. (5) Qué haría falta: más años. No hace falta otro bot: si `cazar_mechas_xp_cierre`
+va a papel, que apunte dónde cierra el minuto y se comparan los dos grupos.
+**Las cuatro preguntas.** (1) ¿Otra estrategia? Como filtro cuando falta saldo: si solo cabe una compra, la que siga hundida. (2) ¿Dato? Sí, apuntar el cierre de cada mecha. (3) ¿Poco? No, pero no más que comprarlas
+todas. (4) ¿Cambia con el tiempo? Sí, ya ha cambiado entre los dos periodos: repetir en diciembre de 2027.
+
+## 227. Comprar monedas con ancla cuando alguien las tira (`ancla-despegue`, investigador, 02-01-2027, mañana) — `research/ancla_despegue.py`
+
+**Por qué.** Territorio nuevo. Lo que aguanta en cazar mechas es comprar a quien vende obligado. Un dólar digital o un bitcoin envuelto tiene además un precio al que volver. Compra puesta un 1 % por debajo de lo normal (mediana de 7
+días) y venta al volver. 15 monedas del contado de Binance, minuto a minuto, 2020-01 → 2026-11, con las retiradas y con UST. Comisión 0,10 % por lado. Regla fijada antes de bajar los datos.
+
+| Compra a −1 % | Compras · días | Neto por compra | t | Mitades | Cuenta al 20 % |
+|---|---|---|---|---|---|
+| **Todas (la regla)** | 187 · 110 | **+0,25 %** | 0,62 | **−0,18** / +0,68 % | **+1,2 %/año**, caída −15 % |
+| Informativo: sin UST | 184 · 108 | +0,66 % | 34 | +0,64 / +0,68 % | +3,6 %/año, caída −0,3 % |
+| Informativo: envueltas y de staking | 76 · 56 | +0,59 % | 13 | +0,54 / +0,64 % | +1,3 %/año, caída −0,3 % |
+| Informativo: compra a −0,5 % · a −2 %, todas | 541 · 78 | +0,04 % · +0,63 % | 0,3 · 0,6 | | +0,4 % · +1,3 %/año |
+
+**NO PASA:** falla (2), (3) y (4). Gana el 96 % de las veces y 179 de 187 vuelven, la mitad en menos de 20 minutos. Pero **una sola compra, UST el 09-05-2022, pierde un 75 %** y se come lo ganado por otras 110.
+
+**Antes de contar el resultado.** (1) Pierde frente a prestar USDC (~4 % al año), **incluso quitando UST**: 27 ocasiones al año con un +0,7 % no llegan. (2) Sentido común: sí; es vender un seguro barato. (3) 187 compras, pero la conclusión sobre
+la cola descansa en **un caso**. La de que gana poco, no. (4) Escéptico: «sin UST, t 34»: esa t no vale nada, porque casi todas las ganancias son iguales por construcción y el riesgo no está en la muestra. (5) Qué haría
+falta: muchas más ocasiones, o que el dinero que espera en la orden cobrara interés a la vez.
+**Las cuatro preguntas.** (1) ¿Otra estrategia? Solo con garantía que rinda mientras espera. (2) ¿Dato? Sí: UST cayó por debajo de −1 % antes de hundirse; un despegue que no vuelve en horas es un aviso para el vigilante (ya mira stETH). (3) ¿Poco o poco de
+verdad? Poco de verdad, en porcentaje. (4) ¿Cambia con el tiempo? No hay señal: entre 16 y 30 compras al año desde 2022.
