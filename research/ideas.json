@@ -3704,10 +3704,10 @@
    "donde": "research/mm_dinamica/comision_cero.sh (cola del VPS)",
    "regla": "Cuatro configuraciones de la v16 (MM_LATENCY, MM_MAX_HOLD=604800, MM_STOP_BP=4000, MM_SIZING=cap) en los tramos montados: BASE (0,02/0,05 %, 0,3 s), CERO (0/0, 0,3 s), LIGHTER (0/0, 0,6 s = 0,3 + los 300 ms de Lighter) y LIGHTER8 (como LIGHTER con spread mínimo de 8 pb en vez de 12: sin comisiones, el hueco pedido puede ser menor). Comparaciones con research/verificar.py: CERO y LIGHTER contra BASE, y LIGHTER8 contra LIGHTER. Se cuenta su veredicto tal cual. Ojo: son libros de OKX, no de Lighter: mide el efecto de la comisión y la latencia, no lo que pasará en los libros de Lighter.",
    "resultado": "§225 (dic + on, 01-01-2027): cero GANA (+6,92 $, 8 de 8 fases, t día a día +3,93); lighter GANA (+2,39 $) con objeción del escéptico (5 operaciones con pérdida); lighter8 EMPATA en contra de la fiabilidad (−2,15 $, caída −10,12 $).",
-   "siguiente": "Dic y on hechos (§225): cero GANA, lighter GANA con objeción (5 golpes), lighter8 EMPATA en contra. Falta jj (montar-jj-c) y sep; lo que decide es la grabación de libros de Lighter (lighter-libro-1, 08-01).",
+   "siguiente": "Dic y on hechos (§225); jj simulándose en el contenedor (02-01); sep en la cola del VPS (comision-sep-1, 5 GB: el 01-01 murió con 2,5 GB; arranca cuando termine capital-monedas-1). Lo que decide es la grabación de libros de Lighter (lighter-libro-1, 08-01).",
    "datos": {
-    "usa": "historial del simulador (VPS ~/agente/datos/historia/: sep, on y dic completos; jj a medias → montar-jj-d, ~04-01); resultados de dic y on (copia investigacion/comision-dic-1, comision-on-1)",
-    "falta": "jj completo en el VPS (montar-jj-d) y sep (montado; falta simularlo)"
+    "usa": "dic y on (copia investigacion/comision-dic-1, comision-on-1); jj en el contenedor (sims_locales/com, tramo agente_c/hist7); sep montado en el VPS",
+    "falta": "la simulación de sep (comision-sep-1 en la cola, necesita 5 GB)"
    }
   },
   {
