@@ -3547,15 +3547,15 @@
   },
   {
    "id": "mm-exposicion-btc",
-   "estado": "pendiente",
+   "estado": "probando",
    "fecha": "2027-01-02",
    "origen": "usuario («apuntalo porque parece que puede ser muy importante»), al ver las 4 posiciones del real en contra en la caída general del 01-01 por la noche",
    "idea": "La micro trata cada moneda por separado, pero varias compras de monedas que siguen a BTC son casi la misma apuesta repetida: si BTC cae, caen todas a la vez. Medido el 02-01 (velas de 1 h, 199 horas, OKX Europe): XPL sigue a BTC en un 40 % (beta 1,2), PENGU 24 % (1,05), LIT 15 % (1,03), VVV 7 % (0,6). En la noche del 01-01 BTC cayó un 4 % y las 4 posiciones abiertas del real perdían a la vez ~7 $ (−4 % a −10 %); por la beta, a XPL le tocaba ~−5 % y cayó un 10 %.",
-   "regla": "Fijada antes de mirar. (1) Medida descriptiva en los pkl de la v16 ya hechos (dic, on y, cuando estén, jj y sep): qué parte de lo perdido en operaciones con pérdida cae en horas en que BTC bajó ≥ 2 % en 1 h, y cuántas posiciones había abiertas a la vez en esos momentos. Si es ≥ 50 % de lo perdido, se pasa a (2). (2) Variante en el simulador, sin tocar su lógica salvo el tamaño: beta de cada moneda frente a BTC con las velas de 1 h de los 7 días ANTERIORES (nada del futuro); la exposición a BTC de la cartera = suma de (valor de cada posición × beta), y no se abre una compra que la lleve por encima del 100 % del capital (variante B: lote × mín(1, 1/beta)). Juez: research/verificar.py base frente a variante, con todos los tramos; se cuenta su veredicto tal cual. Antes de montarla, comprobar que los tramos traen las velas de BTC (candles_ext.pkl).",
+   "regla": "Fijada antes de mirar. (1) Medida descriptiva en los pkl de la v16 ya hechos (dic, on y, cuando estén, jj y sep): qué parte de lo perdido en operaciones con pérdida cae en horas en que BTC bajó ≥ 2 % en 1 h, y cuántas posiciones había abiertas a la vez en esos momentos. Si es ≥ 50 % de lo perdido, se pasa a (2). (2) Variante en el simulador, sin tocar su lógica salvo el tamaño: beta de cada moneda frente a BTC con las velas de 1 h de los 7 días ANTERIORES (nada del futuro); la exposición a BTC de la cartera = suma de (valor de cada posición × beta), y no se abre una compra que la lleve por encima del 100 % del capital (variante B: lote × mín(1, 1/beta)). Juez: research/verificar.py base frente a variante, con todos los tramos; se cuenta su veredicto tal cual. Antes de montarla, comprobar que los tramos traen las velas de BTC (candles_ext.pkl). Añadida el 02-01 tras el paso 1 (sugerida por los datos, así que solo cuenta en tramos no mirados, jj y sep, y en días nuevos): variante C, no abrir compras en la hora en que BTC va ≤ −2 % desde el cierre de la hora anterior.",
    "familia": "microtransacciones",
    "relacion": "seguro-caida-general (no comprar o salir cuando BTC cae con fuerza), mm-cortar-largos-sacudon (la v23), hermanas-sector",
-   "siguiente": "Hacer (1) con los pkl de dic y on, que ya están en edge-lab-backup/investigacion.",
-   "resultado": "Aún sin probar (apuntada el 02-01-2027).",
+   "siguiente": "Paso 2 en el simulador (A tope de exposición, B lote por beta, C no comprar con BTC ≤ −2 % en la hora), juzgado con verificar.py en jj y sep cuando estén montados (montar-jj-d en marcha; sep, sesión nueva). Comprobar antes que los tramos traen las velas de BTC.",
+   "resultado": "Paso 1 (§228, 02-01-2027): el 100 % de lo perdido en dic y on es de operaciones vivas en una hora de BTC ≤ −2 %, pero son 2 sucesos (CP 03-12, PURR 29-10), y los dos se compraron en la misma hora de la caída. En esas horas no había más posiciones abiertas de lo normal.",
    "donde": "research/mm_replay/mm_replay.py (solo el tamaño del lote) y los pkl de edge-lab-backup/investigacion (comision-dic-1, comision-on-1)"
   }
  ]

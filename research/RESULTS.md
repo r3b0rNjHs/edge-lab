@@ -7386,3 +7386,32 @@ la cola descansa en **un caso**. La de que gana poco, no. (4) Escéptico: «sin 
 falta: muchas más ocasiones, o que el dinero que espera en la orden cobrara interés a la vez.
 **Las cuatro preguntas.** (1) ¿Otra estrategia? Solo con garantía que rinda mientras espera. (2) ¿Dato? Sí: UST cayó por debajo de −1 % antes de hundirse; un despegue que no vuelve en horas es un aviso para el vigilante (ya mira stETH). (3) ¿Poco o poco de
 verdad? Poco de verdad, en porcentaje. (4) ¿Cambia con el tiempo? No hay señal: entre 16 y 30 compras al año desde 2022.
+
+## 228. ¿Lo que pierde la micro cae cuando cae BTC? (idea `mm-exposicion-btc`, paso 1; 02-01-2027, petición del usuario)
+
+Regla fijada antes de mirar (ideas.json): en los pkl de la v16 (base de comision-dic-1 y comision-on-1), qué parte de lo perdido en las
+operaciones con pérdida corresponde a operaciones vivas durante una hora en que BTC bajó ≥ 2 % (vela de 1 h de BTC-USDT, OKX); si es
+≥ 50 %, se pasa al paso 2. Media por fase.
+
+| Tramo | Horas con BTC ≤ −2 % | Ganado | Perdido | Perdido con una caída de BTC dentro | Posiciones abiertas a la vez: en esas horas / en cualquiera |
+|---|---|---|---|---|---|
+| diciembre | 9 de 583 (1,5 %) | +13,34 $ | −3,78 $ | **−3,78 $ (100 %)** | 1,75 / 1,81 |
+| octubre-noviembre | 7 de 1.418 (0,5 %) | +23,77 $ | −1,27 $ | **−1,27 $ (100 %)** | 1,11 / 0,73 |
+
+De todas las operaciones, solo el ~1 % estaba viva durante una de esas horas; de las que duraron ≥ 6 h y pillaron una caída, casi todas
+acabaron en pérdida (diciembre 4 de 9; octubre-noviembre 4 de 4).
+
+Las pérdidas, una a una:
+- **CP, diciembre:** compra el 03-12 a las 09:35, **en la misma hora en que BTC caía un 5,1 %**; stop el 05-12 a las 16:26, con BTC −22 % en
+  ese tiempo. Es toda la pérdida de diciembre.
+- **PURR, octubre:** compra el 29-10 a las 20:19, **en la misma hora en que BTC caía un 2,4 %**; cierre por tiempo a los 7 días (−2,38 $).
+- GRVT, octubre: venta (corto) el 26-10, perdió −0,26 $ aunque BTC bajó: cuenta para la regla, pero no es el mismo caso.
+- En el real, el 01-01: VVV (21:17) y LIT (21:37) se compraron en la hora en que BTC caía un 2,1 % (vela de las 21:00).
+
+**Antes de contar el resultado.** (1) Pasa la regla del paso 1 (100 % ≥ 50 %). (2) Sentido común: sí; comprar en plena caída de todo el
+mercado es comprar lo que sigue cayendo (docs/direccion_aparcadas.md). (3) **Casos: 2 sucesos de verdad (CP y PURR), muy lejos de ~30**; no se
+distingue del azar. (4) Escéptico: «las operaciones largas pillan más horas, así que es normal que las que pierden, que son las largas,
+coincidan con una caída; y con dos casos todo cuadra». Cierto a medias: la coincidencia no es durante la operación, sino **en la hora de la
+compra**. (5) Salida: lo que apunta no es tanto el tope de exposición (en esas horas no había más posiciones abiertas de lo normal) como **no
+comprar en la hora en que BTC va −2 %**. Se añade como variante C del paso 2, **sugerida por estos mismos datos**: se juzga solo con tramos que no
+se han mirado (jj y sep) y con los días nuevos; en dic y on no cuenta.
