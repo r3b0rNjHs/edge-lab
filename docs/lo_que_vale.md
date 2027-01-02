@@ -23,7 +23,7 @@ dónde quedó. Lo más viejo, cuando ya está recogido en su sitio, se quita de 
 - **02-01** · «Me da miedo perder cosas por el camino» → esta foto, el vigilante de `staleness.py` y los avisos de `.claude/hooks/memoria.py`.
 - **02-01** · «Hay decisiones y cosas que pasan que no dependerán de un commit» → esta sección: se apunta en el mismo turno.
 - **02-01** · El repositorio es público, pero «si tu rediseño va a empeorar lo que debes saber, prefiero que no tengas en cuenta que es público» → tus mensajes se guardan tal cual en `docs/diario/` (sin claves ni correos).
-- **02-01** · Pendiente de responder: ¿mirar las caídas de BTC en minutos con las monedas de cazar mechas?
+- **02-01** · Caídas de BTC: «Mirarlo en minutos» → idea `btc-caida-minutos`, regla fijada antes de mirar.
 - **01-01** · Más capital: «multiplicar por 4 es bastante»; y crecer con más monedas, cada una con lo que aguante → `mm-xp-lote-volumen`.
 - **01-01** · La micro en real sin freno de 5 compras por hora; cazar mechas en pausa; funding extremo en papel hasta el 17-02.
 
@@ -92,7 +92,6 @@ dónde quedó. Lo más viejo, cuando ya está recogido en su sitio, se quita de 
 | **Reparto del saldo real** entre la micro y cazar mechas | Dejarlo así · mechas con ~50 $ · órdenes condicionadas · más saldo · subcuenta | **04-01** (programado) |
 | **¿El seguro de la v23 al real?** | Según cómo vaya la v23_xp en papel | **29-01** |
 | **¿Cazar mechas a mercado, a papel?** (§221) | Sí / no | — |
-| **¿Miro las caídas de BTC en minutos, con las monedas de cazar mechas?** (§235) | Sí / más adelante | Pregunta del 02-01, sin responder |
 | **¿Gemela con el lote según lo que negocia cada moneda?** (`mm-xp-lote-volumen`) | Sí / no | — |
 | **Plan maestro** (`docs/plan_maestro.md`) | Adoptarlo y cuánto aportar al mes | — |
 | **Apalancar las 7 de acciones** (§201) | 1,5× al pasar a real | — |

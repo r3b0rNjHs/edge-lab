@@ -4089,6 +4089,22 @@
     "usa": "vivo (X-Perps, volumen de 24 h del escáner)",
     "falta": "—"
    }
+  },
+  {
+   "id": "btc-caida-minutos",
+   "estado": "probando",
+   "fecha": "2027-01-02",
+   "origen": "usuario, 02-01-2027: «Mirarlo en minutos» (salida (a) de §235, btc-caida-oportunidades: con velas de 1 h el rebote de las que caen de más se apagó; si existe hoy, sería en minutos, como cazar mechas)",
+   "familia": "direccion",
+   "idea": "Cuando BTC cae de golpe (en minutos), ¿rebotan las monedas de cazar mechas que han caído más de lo que les toca por BTC? ¿Compensa comprar todas? ¿BTC sigue cayendo?",
+   "regla": "Fijada antes de mirar (02-01-2027). Datos: velas de 1 min de los perpetuos USDT de Binance (data.binance.vision), BTCUSDT y las 19 monedas de cazar mechas sin BTC (COINS de wick_hunter; las 10 de X-Perps, XP_COINS, se dan aparte). Periodos P1 2020-2021, P2 2022-2023, P3 2024-2026. Suceso: primer minuto t en que el cierre de BTCUSDT está ≥ 1,5 % por debajo del cierre 15 min antes; después, 6 h sin sucesos. Por moneda: r15 = su caída en esos 15 min; beta de 720 h con velas de 1 h (≥ 600 horas, hasta la hora anterior; datos de §235); exceso e = r15 − beta·rBTC15. Entrada: apertura del minuto t+1. Salida: cierre a los 15, 60 y 240 min; costes 0,09 % por compra. A) Las que caen de más (e ≤ −1 %) frente al resto, a 60 min, promedio por suceso y t entre sucesos: PASA si ≥ +0,3 % con t ≥ 2 en 2 de 3 periodos y P3 > 0. B) Comprar todas a 60 min, neto de costes: PASA si ≥ +0,3 % con t ≥ 2 en 2 de 3 periodos y P3 > 0. C) BTC a 60 min: PASA (vender) si ≤ −0,3 % con t ≤ −2 en 2 de 3 periodos y P3 < 0. 15 y 240 min solo se describen. Menos de 30 sucesos en un periodo: se dice y ese periodo no cuenta.",
+   "resultado": "",
+   "donde": "research/btc_caida_minutos.py",
+   "siguiente": "Bajar las velas y medir.",
+   "datos": {
+    "usa": "velas de 1 h de Binance ($S/bn1h/npz, §235, para la beta); velas de 1 min de Binance (se bajan, públicas)",
+    "falta": "—"
+   }
   }
  ]
 }
