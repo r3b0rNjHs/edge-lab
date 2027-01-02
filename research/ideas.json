@@ -3443,7 +3443,7 @@
    "idea": "Cazar mechas sin órdenes puestas: esperar a que la caída del 3 % en un minuto haya ocurrido y comprar entonces a mercado, al cierre de ese minuto. Así no aparta ~72-104 $ de saldo en OKX para compras que casi nunca se llenan (decisión abierta: cómo repartir el saldo entre cazar mechas y la micro en real).",
    "regla": "Fijada el 01-01-2027 (tarde) antes de medir. Monedas: las 60 con más volumen del mes anterior en Binance con ≥ 12 meses completos cotizando (retiradas incluidas, sin acciones ni metales), 2023-01 → 2026-11; y aparte las 11 de X-Perps que usa el bot (BTC ETH SOL XRP DOGE SUI LINK AVAX DOT NEAR ARB). Señal de siempre: el mínimo de un minuto baja más de un 3 % del cierre anterior; salida al cierre de 60 min después. Compra al cierre del minuto de la mecha, con 0,14 % de coste (taker 0,05 % + 0,02 % de deslizamiento en cada lado), frente a la orden puesta a −3 % (0,09 %), en las MISMAS señales. PASA si, en las 60 maduras: (1) el neto medio por compra es ≥ 70 % del de la orden puesta; (2) es positivo en las dos mitades; (3) t por días ≥ 2; (4) sigue positivo con costes ×2; y en las 11 del bot cumple (1) y (2). Límite conocido: con velas de 1 min la compra llega hasta 60 s tarde; un bot que vigila el precio compraría antes, para bien o para mal.",
    "estado": "probando",
-   "resultado": "01-01-2027 (RESULTS §221): PASA su regla, con una objeción seria. 60 maduras: +0,41 % por compra (5.777 compras, 813 días, t 2,39), el 77 % de la orden puesta; mitades +0,68 y +0,14 %; con costes ×2, +0,27 %. 11 del bot: +0,98 % (726 compras, t 3,47), el 83 %; mitades +1,18 y +0,79 %. Objeción (informativo): en la cuenta al 10 % por compra, las 11 del bot bajan de +25 a +20 % al año con la misma caída, pero con las maduras la cuenta pasa de +44 % al año a cero y la caída de −25 a −40 %. Solo sirve para las 11 del bot.",
+   "resultado": "01-01-2027 (RESULTS §221): PASA su regla, con una objeción seria. 60 maduras: +0,41 % por compra (5.777 compras, 813 días, t 2,39), el 77 % de la orden puesta; mitades +0,68 y +0,14 %; con costes ×2, +0,27 %. 11 del bot: +0,98 % (726 compras, t 3,47), el 83 %; mitades +1,18 y +0,79 %. Objeción (informativo): en la cuenta al 10 % por compra, las 11 del bot bajan de +25 a +20 % al año con la misma caída, pero con las maduras la cuenta pasa de +44 % al año a cero y la caída de −25 a −40 %. Solo sirve para las 11 del bot. 02-01-2027 (§226): en 2021-2022, no mirado para esto, conserva el 87 % por compra (1.826 compras, +0,85 %, t 2,87); en la cuenta, +45 frente a +73 % al año.",
    "donde": "research/mechas_mercado.py",
    "siguiente": "Decide el usuario: versión nueva en papel cazar_mechas_xp_cierre (las 11 del bot, compra a mercado al cerrar el minuto). Claude la programa si dice que sí."
   },
@@ -3475,13 +3475,13 @@
    "id": "mechas-cierre-hondo",
    "fecha": "2027-01-01",
    "origen": "investigador",
-   "resultado": "",
+   "resultado": "02-01-2027 (RESULTS §226): NO PASA. 2021-01 → 2022-12: las que cierran a −3 % o menos dan +1,14 % (778 compras, 175 días, t 2,16; mitades +1,55 y +0,73 %; costes ×2 +1,00 %; cuenta +50 %/año, caída −17 %), pero no ganan claramente más que las otras: +0,51 %, t 0,85 (pedía 2). Empate a favor. Deja una segunda muestra buena para mechas-a-mercado: comprar al cierre sin filtro conserva el 87 % de la orden puesta. Cuatro preguntas en §226.",
    "familia": "cazar-mechas",
    "idea": "De §221-222, visto después del resultado: comprando a mercado al cierre, casi todo lo ganado viene de las mechas que siguen hundidas al acabar el minuto. Comprar solo si el minuto CIERRA un 3 % o más por debajo del anterior, y dejar pasar las que ya han rebotado.",
    "regla": "Fijada el 01-01-2027. En 2023-2026 ya está visto: no cuenta. Prueba en 2020-02 → 2022-12, que no se ha mirado para esta pregunta, con research/mechas_mercado.py (las 60 con más volumen del mes anterior y ≥ 12 meses cotizando; antes de 2021 no habrá casi ninguna). Compra al cierre del minuto, salida a 60 min, coste 0,14 %. PASA si las que cierran a −3 % o menos: (1) dan media ≥ +0,50 % y t por días ≥ 2; (2) son positivas en las dos mitades y con costes ×2; (3) ganan más que las que cierran por encima de −3 %, con t ≥ 2; (4) la cuenta al 10 % por compra cae menos del 30 %.",
-   "estado": "pendiente",
-   "donde": "research/mechas_mercado.py",
-   "siguiente": "Investigador, próxima tanda (02-01-2027): ampliar los meses del script a 2020-2022 y medir."
+   "estado": "probada",
+   "donde": "research/mechas_cierre.py",
+   "siguiente": "Si cazar_mechas_xp_cierre va a papel, que apunte dónde cierra el minuto y comparar los dos grupos. Repetir en diciembre de 2027."
   },
   {
    "id": "mm-capital-monedas",
@@ -3532,6 +3532,18 @@
    "resultado": "En papel como market_maker_v23_xp desde el 01-01-2027 (22:00 UTC, con el siguiente despliegue).",
    "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV23XPerp)",
    "siguiente": "Revisión el 29-01-2027 junto con la v23."
+  },
+  {
+   "id": "ancla-despegue",
+   "fecha": "2027-01-02",
+   "familia": "sucesos",
+   "origen": "investigador",
+   "idea": "Territorio nuevo: monedas con ancla (dólares digitales y envueltos o de staking) cuando alguien tiene que vender deprisa y las tira por debajo de su valor. La ventaja que aguanta es comprar a vendedores obligados (§206, §215); aquí el precio además tiene un sitio al que volver. Dejar una compra puesta un 1 % por debajo de lo normal y vender al volver.",
+   "regla": "Fijada el 02-01-2027 antes de bajar los datos. Contado de Binance, velas de 1 min, 2020-01 → 2026-11, retiradas incluidas y UST también: USDCUSDT FDUSDUSDT TUSDUSDT USDPUSDT PAXUSDT BUSDUSDT USTUSDT USDEUSDT USD1USDT XUSDUSDT BFUSDUSDT WBTCBTC WBETHETH BETHETH BNSOLSOL. Lo normal N = mediana de los cierres de los 7 días anteriores (sin el minuto actual; hacen falta ≥ 3 días de datos). Compra límite a N × 0,99, llena solo si el mínimo queda por debajo (estricto). Venta límite a N × 0,999 (N del momento de la compra), desde el minuto siguiente y solo si el máximo la supera; si en 7 días no llega, a mercado al cierre con 0,05 % de deslizamiento. Comisión 0,10 % por lado. Una posición por moneda; tras una salida por tiempo en pérdida, 30 días sin comprarla. Cuenta: 20 % por compra, como mucho 5 a la vez. PASA si: (1) ≥ 30 compras; (2) neto medio > 0 en las dos mitades y con costes ×2; (3) t por días ≥ 2; (4) la cuenta gana más de un 4 % al año (lo que da prestar USDC) con UST incluido y cae menos del 25 %. Informativo, no decide: bajar a −0,5 % y −2 %, estables frente a envueltas, sin UST, y cuántas quedan sin el día que más aporta.",
+   "estado": "descartada",
+   "resultado": "02-01-2027 (RESULTS §227): NO PASA. 187 compras a −1 % (110 días): +0,25 % de media, t 0,62, mitades −0,18 y +0,68 %; cuenta +1,2 % al año con caída del 15 %. Gana el 96 % de las veces, pero UST (09-05-2022) pierde un 75 %. Sin UST tampoco llega a prestar USDC: +3,6 % al año. Cuatro preguntas: (1) otra estrategia, solo si el dinero que espera cobra interés; (2) como dato, un despegue que no vuelve en horas es un aviso; (3) es poco también en porcentaje; (4) no crece con los años.",
+   "donde": "research/ancla_despegue.py",
+   "siguiente": ""
   }
  ]
 }
