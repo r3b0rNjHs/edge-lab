@@ -199,6 +199,13 @@
    "horas": 72,
    "cpu": 200,
    "mem": 1600
+  },
+  {
+   "id": "montar-jj-f",
+   "orden": "bash research/mm_replay/montar.sh jj 2026-06-10 2026-07-31 '' {OUT} 1",
+   "horas": 96,
+   "cpu": 100,
+   "mem": 3000
   }
  ],
  "parar": [
