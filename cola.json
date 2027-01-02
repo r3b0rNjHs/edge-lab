@@ -5,7 +5,7 @@
    "orden": "python research/rpi_grabar.py {OUT} 120",
    "horas": 121,
    "cpu": 50,
-   "mem": 400
+   "mem": 100
   },
   {
    "id": "rpi-grabar-2",
@@ -94,7 +94,7 @@
    "orden": "python research/lighter_grabar.py {OUT} 168",
    "horas": 170,
    "cpu": 25,
-   "mem": 400
+   "mem": 100
   },
   {
    "id": "comision-cero-1",
@@ -107,7 +107,7 @@
    "orden": "python research/grabar_opciones.py {OUT} 336",
    "horas": 338,
    "cpu": 25,
-   "mem": 300
+   "mem": 100
   },
   {
    "id": "capital-dic-1",
@@ -143,12 +143,20 @@
    "horas": 30,
    "cpu": 100,
    "mem": 4000
+  },
+  {
+   "id": "montar-jj-d",
+   "orden": "bash research/mm_replay/montar.sh jj 2026-06-10 2026-07-31 '' {OUT} 2",
+   "horas": 72,
+   "cpu": 200,
+   "mem": 800
   }
  ],
  "parar": [
   "montar-sep",
   "montar-jj-b",
   "rpi-grabar-1",
-  "rpi-grabar-2"
+  "rpi-grabar-2",
+  "montar-jj-c"
  ]
 }
