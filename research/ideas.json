@@ -3544,6 +3544,19 @@
    "resultado": "02-01-2027 (RESULTS §227): NO PASA. 187 compras a −1 % (110 días): +0,25 % de media, t 0,62, mitades −0,18 y +0,68 %; cuenta +1,2 % al año con caída del 15 %. Gana el 96 % de las veces, pero UST (09-05-2022) pierde un 75 %. Sin UST tampoco llega a prestar USDC: +3,6 % al año. Cuatro preguntas: (1) otra estrategia, solo si el dinero que espera cobra interés; (2) como dato, un despegue que no vuelve en horas es un aviso; (3) es poco también en porcentaje; (4) no crece con los años.",
    "donde": "research/ancla_despegue.py",
    "siguiente": ""
+  },
+  {
+   "id": "mm-exposicion-btc",
+   "estado": "pendiente",
+   "fecha": "2027-01-02",
+   "origen": "usuario («apuntalo porque parece que puede ser muy importante»), al ver las 4 posiciones del real en contra en la caída general del 01-01 por la noche",
+   "idea": "La micro trata cada moneda por separado, pero varias compras de monedas que siguen a BTC son casi la misma apuesta repetida: si BTC cae, caen todas a la vez. Medido el 02-01 (velas de 1 h, 199 horas, OKX Europe): XPL sigue a BTC en un 40 % (beta 1,2), PENGU 24 % (1,05), LIT 15 % (1,03), VVV 7 % (0,6). En la noche del 01-01 BTC cayó un 4 % y las 4 posiciones abiertas del real perdían a la vez ~7 $ (−4 % a −10 %); por la beta, a XPL le tocaba ~−5 % y cayó un 10 %.",
+   "regla": "Fijada antes de mirar. (1) Medida descriptiva en los pkl de la v16 ya hechos (dic, on y, cuando estén, jj y sep): qué parte de lo perdido en operaciones con pérdida cae en horas en que BTC bajó ≥ 2 % en 1 h, y cuántas posiciones había abiertas a la vez en esos momentos. Si es ≥ 50 % de lo perdido, se pasa a (2). (2) Variante en el simulador, sin tocar su lógica salvo el tamaño: beta de cada moneda frente a BTC con las velas de 1 h de los 7 días ANTERIORES (nada del futuro); la exposición a BTC de la cartera = suma de (valor de cada posición × beta), y no se abre una compra que la lleve por encima del 100 % del capital (variante B: lote × mín(1, 1/beta)). Juez: research/verificar.py base frente a variante, con todos los tramos; se cuenta su veredicto tal cual. Antes de montarla, comprobar que los tramos traen las velas de BTC (candles_ext.pkl).",
+   "familia": "microtransacciones",
+   "relacion": "seguro-caida-general (no comprar o salir cuando BTC cae con fuerza), mm-cortar-largos-sacudon (la v23), hermanas-sector",
+   "siguiente": "Hacer (1) con los pkl de dic y on, que ya están en edge-lab-backup/investigacion.",
+   "resultado": "Aún sin probar (apuntada el 02-01-2027).",
+   "donde": "research/mm_replay/mm_replay.py (solo el tamaño del lote) y los pkl de edge-lab-backup/investigacion (comision-dic-1, comision-on-1)"
   }
  ]
 }
