@@ -332,7 +332,12 @@ for line in open("/proc/meminfo"):
 out["memoria_mb"] = {"total": mi.get("MemTotal"), "disponible": mi.get("MemAvailable"), "para_el_bot": 2048}
 out["disco_gb"] = {"libre": round(st.f_bavail * st.f_frsize / 1e9, 1), "total": round(st.f_blocks * st.f_frsize / 1e9, 1),
                    "grabadora": du(f"{home}/edge-lab/data/market"), "historial": du(f"{work}/datos"), "trabajos": du(jobs)}
-for j in sorted(os.listdir(jobs))[-20:]:
+def _alive(j):
+    pid = r(f"{jobs}/{j}/pid"); return bool(pid) and os.path.exists(f"/proc/{pid}")
+# 02-01-2027: los 20 más recientes por hora de inicio y TODOS los que están en marcha (antes, los 20 últimos por orden alfabético:
+# lighter-libro-1, comision-* o capital-* no salían aunque estuvieran corriendo)
+_all = sorted(os.listdir(jobs), key=lambda j: (r(f"{jobs}/{j}/inicio"), j))
+for j in [x for x in _all if _alive(x) and x not in _all[-20:]] + _all[-20:]:
     d = f"{jobs}/{j}"
     pid = r(f"{d}/pid"); alive = bool(pid) and os.path.exists(f"/proc/{pid}")
     log = r(f"{d}/log").splitlines()
