@@ -20,7 +20,7 @@ textos, logs y documentación en español).
 
 ## Mapa
 
-- **`docs/lo_que_vale.md`: la foto corta de lo que vale la pena** (en real, confirmado, en papel con su fecha, investigándose, pendiente de decisión del usuario y lo que ya no). Leerlo primero y **ponerlo al día en el mismo commit que cada resultado o decisión** (petición del usuario, 02-01-2027: «me da miedo perder cosas por el camino»).
+- **`docs/lo_que_vale.md`: la foto corta de lo que vale la pena** (en real, confirmado, en papel con su fecha, investigándose, pendiente de decisión del usuario y lo que ya no). Leerlo primero y **ponerlo al día en el mismo commit que cada resultado o decisión** (petición del usuario, 02-01-2027: «me da miedo perder cosas por el camino»). Lo vigila `edge_lab/staleness.py`: una sección nueva en RESULTS sin subir su «Repasado hasta: §N» hace fallar los tests; sus fechas en negrita pasadas salen en la auditoría y en el panel.
 - `edge_lab/app.py` orquesta los bucles; `strategies/` contiene la lógica de cada estrategia.
 - `edge_lab/dashboard.py` define las reglas de éxito que muestra el panel. `edge_lab/lab_view.py` prepara para el panel la auditoría,
   el cerebro, el calendario, las ideas y las fechas (`web/index.html`).

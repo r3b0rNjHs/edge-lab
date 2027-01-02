@@ -4,7 +4,9 @@ Petición del usuario (02-01-2027): «necesito saber que está todo controlado y
 **solo lo que ya ha dado señales de valer**, lo que está en dinero real y lo que espera una decisión. El detalle de cada cosa está en
 RESULTS (§), en `research/ideas.json` (id) y en el ROADMAP. **Se actualiza en el mismo commit que cada resultado o decisión** (CLAUDE.md).
 
-Última actualización: 02-01-2027 (tarde), revisada punto por punto con el usuario.
+Última actualización: 02-01-2027 (tarde), revisada punto por punto con el usuario. Repasado hasta: §235 de RESULTS.
+
+**Cómo se mantiene al día:** `edge_lab/staleness.py` la vigila. Si RESULTS tiene una sección nueva sin repasar aquí, falla una prueba y no se hace commit ni se despliega. Si una fecha en negrita ya pasó, el auditor de cada noche lo apunta, el investigador lo resuelve por la mañana y el panel lo enseña.
 
 Leyenda: 💶 en dinero real · ✅ confirmado (pasó su prueba) · 🧪 en papel, esperando su fecha · 🔬 investigándose ahora · ❓ decides tú
 
