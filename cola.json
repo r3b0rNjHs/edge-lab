@@ -157,6 +157,13 @@
    "horas": 24,
    "cpu": 100,
    "mem": 5000
+  },
+  {
+   "id": "seleccion-real-1",
+   "orden": "python research/mm_real_seleccion.py {OUT}",
+   "horas": 1,
+   "cpu": 50,
+   "mem": 800
   }
  ],
  "parar": [
