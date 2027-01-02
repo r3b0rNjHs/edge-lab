@@ -4025,6 +4025,22 @@
     "usa": "ledger (papel: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia (contadores)",
     "falta": "—"
    }
+  },
+  {
+   "id": "btc-caida-oportunidades",
+   "estado": "pendiente",
+   "fecha": "2027-01-02",
+   "origen": "usuario, 02-01-2027: «las oportunidades que podríamos aprovechar cuando se produce una caída de una moneda grande que mueve mucho el mercado como BTC» (más pronto que tarde)",
+   "familia": "sucesos",
+   "idea": "Territorio nuevo: la caída de BTC como suceso que abre oportunidades, no solo como riesgo. Lo que hay suelto: tras un sacudón las monedas siguen cayendo (§158); cazar mechas compra las mechas; el seguro de la v23 vende. Lo que nadie ha mirado junto: (1) monedas que caen MÁS de lo que les toca por BTC (beta) y luego vuelven frente a él (la parte propia revierte, Baldi-Lanfranchi et al. 2026); (2) continuación: vender lo que sigue a BTC tras la caída; (3) el funding se vuelve muy negativo tras las liquidaciones (cobrar por estar comprado); (4) los spreads se abren: más margen para la micro si controla el riesgo; (5) la prima de Coinbase y el flujo de los ETF como señal de suelo.",
+   "regla": "Fijada antes de mirar (paso 1, descriptivo). Suceso: una hora con BTC ≤ −2 % (y, aparte, un día ≤ −5 %), sin solaparse (24 h entre sucesos). Para cada suceso y cada moneda con datos, su caída en esa hora frente a la que le toca por BTC (beta de los 30 días anteriores, solo datos pasados). Se mide la rentabilidad de la moneda frente a BTC a 1 h, 4 h, 24 h y 72 h en el tercio que más cayó de más y en el resto. PASA al paso 2 (una regla de operación con comisiones, en papel) si el tercio que más cayó de más le saca al resto ≥ 1 % a 24 h con t ≥ 2 en al menos 2 de 3 periodos distintos y con ≥ 30 sucesos. Lo mismo para las ideas (2)-(5) con su medida antes de mirar, cada una por separado.",
+   "resultado": "",
+   "donde": "(por hacer) research/btc_caida.py",
+   "siguiente": "Paso 1 con velas de 1 h de Binance 2020-2026 (incluye mayo-2021, LUNA, FTX, 10-10-2025): hay cientos de horas con BTC ≤ −2 %. Antes, comprobar qué tenemos (docs/datos.md).",
+   "datos": {
+    "usa": "BTC por horas de OKX 06-2026 → 01-2027 (research/datos/btc_1h_okx.txt.gz); historial del simulador (velas de 1 min de las monedas de OKX en cada tramo; jj, sep, on, dic en el VPS)",
+    "falta": "velas de 1 h de Binance de BTC y de las altcoins 2020-2026 (archivos públicos, research/externos.py; ligeras) para tener ≥ 30 sucesos; funding histórico de Binance para la idea (3) (se bajó para funding_binance.py: comprobar si sigue)"
+   }
   }
  ]
 }
