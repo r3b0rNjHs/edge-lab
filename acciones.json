@@ -1538,6 +1538,13 @@
       "accion": "apuntar",
       "objetivo": "vigilante",
       "motivo": "Fallo del aviso: si una estrategia cierra varias pérdidas grandes a la vez, watcher.throttle deja solo la primera por tipo. El 02-01 a las 03:13 UTC avisó de CNPY en s006 (-0,81 $) y calló BICO (-22,7 %, unos -2,3 $), ENJ (-18,7 %), PROVE (-14,2 %) y MINA (-7,6 %). Propuesta: un solo aviso por estrategia con el número de pérdidas, la suma en $ y la peor, y el motivo si es una retirada del torneo."
+    },
+    {
+      "id": "a182",
+      "ts": "2027-01-02T10:50:05Z",
+      "accion": "apuntar",
+      "objetivo": "market_maker_v13_hl",
+      "motivo": "AVNT en Hyperliquid, revisión del 23-01 (sigue a a172): stop de una compra de la v13 de Hyperliquid, -10,2 % (1,22 $), el 02-01 a las 10:48 UTC. Por el precio, la compra fue probablemente entre las 07:10 y las 07:12, cerca de 0,057, tras dos velas de 1 minuto de rango ≥ 3 % en la media hora anterior (06:41, 4,0 %, y 06:59, 8,6 %): con esas velas, el freno de la v12 la habría evitado, como en POPCAT (a172) y no en INIT ni BANANA (a159, a161). Comprobar la hora en el registro y contar también las ganadoras que habría quitado (por la hora de cierre, al menos la de +0,31 % de las 07:10). Es un solo caso, no una prueba."
     }
   ]
 }
