@@ -7415,3 +7415,20 @@ coincidan con una caída; y con dos casos todo cuadra». Cierto a medias: la coi
 compra**. (5) Salida: lo que apunta no es tanto el tope de exposición (en esas horas no había más posiciones abiertas de lo normal) como **no
 comprar en la hora en que BTC va −2 %**. Se añade como variante C del paso 2, **sugerida por estos mismos datos**: se juzga solo con tramos que no
 se han mirado (jj y sep) y con los días nuevos; en dic y on no cuenta.
+
+**Junio-julio (02-01-2027, la v16 de base ya simulada en el contenedor el 01-01 con el mismo código).** Con el precio de BTC por horas de OKX
+(`research/datos/btc_1h_okx.txt.gz`, ampliado hasta el 03-06-2026):
+
+| Tramo | Horas con BTC ≤ −2 % | Ganado | Perdido | Perdido con una caída de BTC dentro | Posiciones a la vez: esas horas / cualquiera |
+|---|---|---|---|---|---|
+| junio-julio | 3 de 1.229 (0,2 %) | +14,18 $ | −14,04 $ | −4,07 $ (**29 %**) | 1,33 / 1,27 |
+
+Las pérdidas grandes de junio-julio no tienen que ver con BTC: RE (corto, −13,0 $ en una fase, stop en 20 min con BTC −0,3 %), LAB (largo,
+−4 a −6 $, stop), OFC (corto). Las que sí pillan una caída (WDC y TRUTH, aguantadas 7 días con BTC −6 %) no se compraron en la hora de la caída.
+**Ninguna compra de junio-julio se hizo en una hora con BTC ≤ −2 %** (en dic, 3,5 por fase con −3,74 $; en on, 2,8 con −1,09 $).
+
+**Con los tres tramos:** −9,12 $ de −19,09 $ perdidos = **48 %**, justo por debajo del 50 % de la regla; por tramo, 2 de 3 por encima. Veredicto del
+paso 1: **empate en la raya**; la regla no decía si se juntaban los tramos, así que no se fuerza: el paso 2 sigue en el calendario (05-01), pero
+rebajado. Y la variante C **no se puede juzgar con junio-julio** (no hay ninguna compra que quitar); queda para sep y los días nuevos.
+Corrección: el 02-01 apunté en docs/datos.md que los tramos traen las velas de 1 min de BTC; **no es así** (el `candles_ext.pkl` de jj tiene
+421 monedas sin BTC; el que sí lo tenía era otro archivo más antiguo). Para esta idea basta el precio por horas.

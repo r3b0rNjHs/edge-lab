@@ -2863,8 +2863,8 @@
    "siguiente": "Decisión del usuario (29-12): la v23 se queda como está. Volver a mirarlo cuando haya ≥ 10 días nuevos de caída general (BTC −1 % en 5 min) desde el 01-12-2026 (~1 al mes → hacia la revisión de la v23 del 29-01-2027 contar cuántos hay, y repetir §167 con la misma regla cuando lleguen a 10, ~otoño de 2027). Script: research/mm_golpes/seguro_general.py.",
    "resultado": "29-12 (RESULTS §167): NO PASA la regla (t por días +1,47 < 2; 13 días con caída general en jun 2025-may 2026), pero apunta en el mismo sentido en las dos mitades y en jun-nov 2026: tras una bajada con todo el mercado cayendo, la moneda sube de media en 72 h (+43,8 % con el 10-10-2025, +1,8 % sin él, +2,3 % en 2026); tras una bajada de la moneda sola, la mediana es −5 % (el seguro acierta). Contraejemplo en el simulador: CP el 04-12-2026 cayó con BTC a −6,4 % y el seguro acertó (callarse habría costado ~0,7 $, como en §160).",
    "datos": {
-    "usa": "velas de 1 min de BTC en cada tramo del simulador (candles_ext.pkl, BTC-USDT-SWAP, comprobado en jj); BTC por horas de OKX 09-2026 → 01-2027 (research/datos/btc_1h_okx.txt.gz); resultados ya simulados de la v16 (copia investigacion/: capital-dic-1, capital-on-1, comision-dic-1, comision-on-1)",
-    "falta": "las velas de 1 min de Binance de research/sacudon_corto.py ya no están en el contenedor: se rebajan (archivos públicos) si hace falta ir más atrás del 10-06-2026"
+    "usa": "precio de BTC por horas de OKX 03-06-2026 → 02-01-2027 (research/datos/btc_1h_okx.txt.gz); resultados ya simulados de la v16",
+    "falta": "la regla usa BTC −1 % en 5 min: hace falta BTC por minutos. No está en los tramos del simulador (comprobado el 02-01 en jj); se baja de la API pública de OKX (history-candles 1m) o de los archivos públicos de Binance, y se guarda pequeño en research/datos/"
    }
   },
   {
@@ -3970,12 +3970,12 @@
    "regla": "Fijada antes de mirar. (1) Medida descriptiva en los pkl de la v16 ya hechos (dic, on y, cuando estén, jj y sep): qué parte de lo perdido en operaciones con pérdida cae en horas en que BTC bajó ≥ 2 % en 1 h, y cuántas posiciones había abiertas a la vez en esos momentos. Si es ≥ 50 % de lo perdido, se pasa a (2). (2) Variante en el simulador, sin tocar su lógica salvo el tamaño: beta de cada moneda frente a BTC con las velas de 1 h de los 7 días ANTERIORES (nada del futuro); la exposición a BTC de la cartera = suma de (valor de cada posición × beta), y no se abre una compra que la lleve por encima del 100 % del capital (variante B: lote × mín(1, 1/beta)). Juez: research/verificar.py base frente a variante, con todos los tramos; se cuenta su veredicto tal cual. Antes de montarla, comprobar que los tramos traen las velas de BTC (candles_ext.pkl). Añadida el 02-01 tras el paso 1 (sugerida por los datos, así que solo cuenta en tramos no mirados, jj y sep, y en días nuevos): variante C, no abrir compras en la hora en que BTC va ≤ −2 % desde el cierre de la hora anterior.",
    "familia": "microtransacciones",
    "relacion": "seguro-caida-general (no comprar o salir cuando BTC cae con fuerza), mm-cortar-largos-sacudon (la v23), hermanas-sector",
-   "siguiente": "Paso 2 en el simulador (A tope de exposición, B lote por beta, C no comprar con BTC ≤ −2 % en la hora), juzgado con verificar.py en jj y sep cuando estén montados (montar-jj-d en marcha; sep, sesión nueva). Comprobar antes que los tramos traen las velas de BTC.",
-   "resultado": "Paso 1 (§228, 02-01-2027): el 100 % de lo perdido en dic y on es de operaciones vivas en una hora de BTC ≤ −2 %, pero son 2 sucesos (CP 03-12, PURR 29-10), y los dos se compraron en la misma hora de la caída. En esas horas no había más posiciones abiertas de lo normal.",
+   "siguiente": "Paso 2 (05-01), rebajado por el 48 %: A y B con los 4 tramos; C solo con sep y días nuevos (jj no tiene ninguna compra en hora de caída).",
+   "resultado": "Paso 1 (§228, 02-01-2027): el 100 % de lo perdido en dic y on es de operaciones vivas en una hora de BTC ≤ −2 %, pero son 2 sucesos (CP 03-12, PURR 29-10), y los dos se compraron en la misma hora de la caída. En esas horas no había más posiciones abiertas de lo normal. Con junio-julio: 29 % (las pérdidas grandes de jj no tienen que ver con BTC); con los tres tramos, 48 %: empate en la raya del 50 %. Ninguna compra de jj se hizo en una hora de caída, así que C no se juzga con jj.",
    "donde": "research/mm_replay/mm_replay.py (solo el tamaño del lote) y los pkl de edge-lab-backup/investigacion (comision-dic-1, comision-on-1)",
    "datos": {
-    "usa": "resultados ya simulados de la v16 (copia investigacion/: capital-dic-1, capital-on-1, comision-dic-1, comision-on-1); BTC por horas de OKX (research/datos/btc_1h_okx.txt.gz); velas de 1 min de BTC en cada tramo (candles_ext.pkl)",
-    "falta": "jj completo en el VPS (montar-jj-d, ~04-01); sep montado, falta simularlo"
+    "usa": "resultados ya simulados de la v16 (dic y on en la copia, investigacion/comision-*; jj en el contenedor, sims_locales/com/base); precio de BTC por horas de OKX 03-06-2026 → 02-01-2027 (research/datos/btc_1h_okx.txt.gz)",
+    "falta": "sep sin simular; las velas de 1 min de BTC NO están en los tramos (solo hacen falta si la regla bajara a minutos)"
    }
   }
  ]

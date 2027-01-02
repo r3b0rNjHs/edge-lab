@@ -41,7 +41,7 @@ Clon en el contenedor: `/home/user/edge-lab-backup` (`git pull` antes de usarlo)
 ## 1b. research/datos/ (duradero)
 
 Datos pequeños que tardan en rehacerse, con su lista en `research/datos/LEEME.md`: compras de cazar mechas con contexto (2020-26),
-la cartera de las 7 acciones día a día, la micro v16 día a día por tramo, la DVOL horaria de BTC y el precio de BTC por horas de OKX (09-2026 → 01-2027, `btc_1h_okx.txt.gz`, 02-01-2027). Se usan pasando `research/datos` como carpeta.
+la cartera de las 7 acciones día a día, la micro v16 día a día por tramo, la DVOL horaria de BTC y el precio de BTC por horas de OKX (06-2026 → 01-2027, `btc_1h_okx.txt.gz`, 02-01-2027). Se usan pasando `research/datos` como carpeta.
 
 ## 2. VPS (duradero mientras no se borre)
 
@@ -50,7 +50,7 @@ la cartera de las 7 acciones día a día, la micro v16 día a día por tramo, la
 | `~/edge-lab/data/ledger.sqlite`, `news.sqlite`, `brain/memory.sqlite` | Lo mismo que `ledger/`, `news/` y `brain/` de la copia, pero al segundo | La copia es de cada noche |
 | `~/edge-lab/data/market/AAAA-MM-DD.sqlite` (5,3 GB) | La grabadora de hoy y de los últimos días | Guarda 120 días; los días cerrados ya están en la copia |
 | `~/edge-lab/data/leadlag/` | Binance-OKX de hoy | Igual |
-| `~/agente/datos/historia/<tramo>/` (23,6 GB) | **Historial del simulador de la micro** (`research/mm_replay/montar.sh`): operaciones y libro de OKX por moneda-día con ≥ 1 M$, velas de 1 min (`candles_ext.pkl`), tamaños de contrato | Tramos montados: `sep` (agosto-septiembre, 16.079 moneda-días, 7,2 GB), `on` (octubre-noviembre) y `dic` (diciembre 2026). **`jj` (10-06 a 31-07) está a medias** (868 de 13.300 moneda-días el 02-01 a las 05:10; lo completa `montar-jj-d`, con 2 a la vez, ~04-01; lo hecho no se repite). Ojo: una simulación con jj en el VPS antes de eso usa solo una parte. El jj completo está también en el contenedor de Claude (`agente_c/hist7/`), pero se pierde al cerrar la sesión y no se puede subir al VPS (6,8 GB): por eso el VPS lo vuelve a montar. **Los tramos traen las velas de 1 min de BTC** (`candles_ext.pkl`, `BTC-USDT-SWAP`; comprobado en jj el 02-01) |
+| `~/agente/datos/historia/<tramo>/` (23,6 GB) | **Historial del simulador de la micro** (`research/mm_replay/montar.sh`): operaciones y libro de OKX por moneda-día con ≥ 1 M$, velas de 1 min (`candles_ext.pkl`), tamaños de contrato | Tramos montados: `sep` (agosto-septiembre, 16.079 moneda-días, 7,2 GB), `on` (octubre-noviembre) y `dic` (diciembre 2026). **`jj` (10-06 a 31-07) está a medias** (868 de 13.300 moneda-días el 02-01 a las 05:10; lo completa `montar-jj-d`, con 2 a la vez, ~04-01; lo hecho no se repite). Ojo: una simulación con jj en el VPS antes de eso usa solo una parte. El jj completo está también en el contenedor de Claude (`agente_c/hist7/`), pero se pierde al cerrar la sesión y no se puede subir al VPS (6,8 GB): por eso el VPS lo vuelve a montar. **Los tramos NO traen las velas de BTC** (el `candles_ext.pkl` de jj tiene 421 monedas sin BTC: comprobado el 02-01; BTC por horas en `research/datos/btc_1h_okx.txt.gz`) |
 | `~/agente/trabajos/<id>/` (1,3 GB) | Trabajos de la cola: su salida completa | Lo < 90 MB se sube a `investigacion/<id>/` |
 
 ## 3. Grabándose ahora en la cola (se sube al acabar a `investigacion/<id>/`)
@@ -72,7 +72,7 @@ que había se borró el 01-01 al quedarse sin disco. Lo marcado con ★ ya está
 | **Tramo jj completo del simulador** (`agente_c/hist7/`, 6,8 GB, con `candles_ext.pkl`) | 10-06 a 31-07-2026 | sí | `research/mm_replay/montar.sh jj …` (el VPS lo está montando: `montar-jj-d`) |
 | Funding de Binance, 16 monedas (`data/`, 254 zip) | 01-2020 → 11-2026 | sí | `research/externos.py` |
 | Operaciones sueltas de OKX y Binance (`dl_okx/`, `dl_bn/`, `okxeur/`), milisegundos de Binance (`bn/`, `adelanto_ms/`) | diciembre 2026 | sí | los scripts de §145 y §176 |
-| ★ Precio de BTC por horas de OKX (`btc1h/`) | 09-2026 → 01-2027 | sí | API pública de OKX (`history-candles`) |
+| ★ Precio de BTC por horas de OKX (`btc1h/`) | 06-2026 → 01-2027 | sí | API pública de OKX (`history-candles`) |
 | Velas de 1 min de Binance, 20 monedas (`mechas_hist/`, `mechas_datos/`) y 14 monedas (`mechas_2020/`) | 2020 → 12-2026 | **no** | `research/cazar_mechas.py` (archivos de data.binance.vision) |
 | Velas de 1 min de OKX, 23 monedas (`mechas_okx/`) | 2023 → 12-2026 | **no** | igual (archivos públicos de OKX) |
 | ★ Compras de cazar mechas con su contexto (`lev_*_ctx.npz`) | 2020-2026 | en `research/datos/` | `research/mechas_apalancadas.py` |
@@ -109,7 +109,7 @@ para no bajar dos veces lo mismo ni dar por hecho un dato que no existe.
 |---|---|---|---|
 | 1 | **Tramo de enero del simulador** (24-12-2026 → 25-01-2027). Nadie lo tenía previsto en la cola | `mm-spread-estable`, `mm-aparcar`, `mm-liq-previa`, `mm-v16-spread-16` (pruebas de verdad de ~27-01), `mm-dias-frenesi`, el tope de aparcadas por lado, `mm-sim-calibrar` (24-12 → 05-01) | `research/mm_replay/montar.sh ene 2026-12-24 …` en la cola. Necesita dos días después del último día: una primera parte hasta el 05-01 a partir del **07-01** (calibrar) y el resto hasta el 25-01 a partir del **28-01** (lo hecho no se repite). Apuntado en el calendario |
 | 2 | Tramo jj completo en el VPS | `mm-sim-comision-cero`, `mm-exposicion-btc`, `escaner-llenables`, `escaner-volumen-reciente`, `mm-cola-tamano`, `mm-capas-tamano`, `hermanas-sector` | `montar-jj-d` en marcha (~04-01) |
-| 3 | Velas de 1 min de Binance y OKX de cazar mechas (se borraron del contenedor el 01-01) | `mechas-a-mercado`; `mechas-filtro-manias` si los npz no traen la subida de 24 h; `seguro-caida-general` antes del 10-06-2026 | archivos públicos (`research/cazar_mechas.py`, `research/mechas_mercado.py`); bajarlas solo cuando toque esa prueba, y guardar el resultado pequeño en `research/datos/` |
+| 3 | Velas de 1 min de Binance y OKX de cazar mechas (se borraron del contenedor el 01-01) | `mechas-a-mercado`; `mechas-filtro-manias` si los npz no traen la subida de 24 h; `seguro-caida-general` (BTC por minutos: no está en los tramos) | archivos públicos (`research/cazar_mechas.py`, `research/mechas_mercado.py`); bajarlas solo cuando toque esa prueba, y guardar el resultado pequeño en `research/datos/` |
 | 4 | Velas de precio de marca de OKX | `mechas-precio-marca` | API pública de OKX (`mark-price-candles`), solo los días de desplome de §212 |
 | 5 | Ratio largo/corto de OKX (rubik) en cada entrada de s010-s015 | `posicion-filtro-euforia` | hoy el bot solo lo lee cuando entra una variante con el filtro (s016, s017). Mirar en la documentación de OKX cuánto histórico diario da su API; si no llega, grabarlo cada día para todas las monedas |
 | 6 | Lista de sectores por moneda (IA, memes, capa 1…) | `hermanas-sector` | escribirla a mano antes de mirar (no se descarga) |
