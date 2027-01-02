@@ -150,6 +150,13 @@
    "horas": 72,
    "cpu": 200,
    "mem": 800
+  },
+  {
+   "id": "comision-sep-1",
+   "orden": "bash research/mm_dinamica/comision_cero.sh {OUT} 0 sep",
+   "horas": 24,
+   "cpu": 100,
+   "mem": 5000
   }
  ],
  "parar": [
