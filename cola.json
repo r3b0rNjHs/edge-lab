@@ -173,6 +173,13 @@
    "mem": 350
   },
   {
+   "id": "entrada-libro-1",
+   "orden": "python research/mm_entrada_libro.py {OUT}",
+   "horas": 2,
+   "cpu": 50,
+   "mem": 600
+  },
+  {
    "id": "comision-sep-1",
    "orden": "bash research/mm_dinamica/comision_cero.sh {OUT} 0 sep",
    "horas": 24,
