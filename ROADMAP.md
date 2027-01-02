@@ -14,7 +14,7 @@ resultado en su sección. Las fechas por número de operaciones son orientativas
 
 | Fecha | Qué | Cómo |
 |---|---|---|
-| 02-01-2027 | 🟡 ¿Sigue llegando Binance tras su cierre en España (31-12)? Avisos de altas y archivos públicos desde el VPS (palanca 1, 21-12) | `pm2 logs edge-lab (buscar «binance») · python research/externos.py` |
+| 03-01-2027 | 🟡 Anuncios de Binance: ¿los lee el bot? (revisión del 02-01: el precio en vivo y los archivos sí llegan; los anuncios, sin confirmar). Mirar «lectura» de listing_binance; si hay vacías o errores, probar la página desde el VPS | `state.json → strategies.listing_binance.lectura` (palancas.md, 02-01) |
 | 05-01-2027 | 🔁 Micro y caídas de BTC (idea mm-exposicion-btc, petición del usuario 02-01): paso 2 en el simulador con junio-julio, cuando termine montar-jj-d (~04-01) | variantes A, B y C frente a la v16 · `python research/verificar.py` · C solo cuenta en jj, sep y días nuevos (§228) |
 | 06-01-2027 | 🧠 Cerebro con la grabadora ampliada (~20 días): la prueba que cuenta de la fase 2 con libro | `python research/recorder_coverage.py · python research/brain_build.py grabadora · python research/brain_train.py --fuente grabadora · python research/mm_entry_book.py` |
 | 07-01-2027 | 📦 Montar el tramo de enero del simulador, primera parte (24-12 → 05-01), para calibrar (docs/datos.md §6, hueco 1) | cola.json: `bash research/mm_replay/montar.sh ene 2026-12-24 2027-01-05 '' {OUT} 2` |

@@ -77,7 +77,20 @@ class ListingBinanceStrategy:
                 if x["instId"].endswith("-USDT-SWAP") and x.get("last")}
 
     async def step(self, now: float) -> None:
-        arts = await self.articles()
+        try:
+            arts = await self.articles()
+        except Exception as e:  # noqa: BLE001 — se cuenta para verlo en el panel (revisión del 02-01-2027: ¿sigue llegando Binance?)
+            self.st["read_err"] = self.st.get("read_err", 0) + 1
+            self.st["last_err"] = f"{type(e).__name__}: {str(e)[:100]}"
+            raise
+        # 02-01-2027: una lista vacía no es lo mismo que «no hay anuncios nuevos» (el catálogo siempre trae los últimos 20):
+        # si Binance deja de responder desde España sin dar error, se ve aquí
+        if arts:
+            self.st["read_ok"] = self.st.get("read_ok", 0) + 1
+            self.st["last_ok"] = now
+            self.st["newest_art"] = max(t for _, t in arts)
+        else:
+            self.st["read_empty"] = self.st.get("read_empty", 0) + 1
         px = await self.okx_prices()
         self.process(arts, px, now)
 
@@ -188,6 +201,10 @@ class ListingBinanceStrategy:
                           for i, p in self.st["open"].items()],
             "shadow": self.shadow_table(),
             "skipped_late": self.st["skipped"],
+            "lectura": {"bien": self.st.get("read_ok", 0), "vacias": self.st.get("read_empty", 0),
+                        "errores": self.st.get("read_err", 0), "ultimo_error": self.st.get("last_err"),
+                        "ultima_bien": self.st.get("last_ok"), "anuncio_mas_nuevo": self.st.get("newest_art"),
+                        "vistos": len(self.st["seen"])},
             "round_trips": trips[:15],
             "criteria": [
                 {"label": f"≥ {MIN_TRADES} sucesos cerrados (~1 año)", "ok": stats["n"] >= MIN_TRADES,

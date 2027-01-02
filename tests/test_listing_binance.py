@@ -43,3 +43,29 @@ def test_late_or_missing_on_okx(tmp_path):
     s.process(OLD + [("Binance Will List Aaa (AAA)", T)], {I: 1.0}, T + 400)  # visto tarde
     s.process(OLD + [("Binance Will List Zzz (ZZZ)", T + 500)], {I: 1.0}, T + 520)  # no está en OKX
     assert s.st["open"] == {} and s.st["skipped"] == 1
+
+
+def test_counts_good_empty_and_failed_reads(tmp_path):
+    import asyncio
+
+    s = strat(tmp_path)
+    answers = [[("Binance Will List Foo (FOO)", 1000.0)], [], RuntimeError("451 geo")]
+
+    async def arts():
+        a = answers.pop(0)
+        if isinstance(a, Exception):
+            raise a
+        return a
+
+    async def px():
+        return {}
+    s.articles, s.okx_prices = arts, px
+    asyncio.run(s.step(1100.0))
+    asyncio.run(s.step(1160.0))
+    try:
+        asyncio.run(s.step(1220.0))
+    except RuntimeError:
+        pass
+    lec = s.summary(1300.0)["lectura"]
+    assert (lec["bien"], lec["vacias"], lec["errores"]) == (1, 1, 1)
+    assert lec["anuncio_mas_nuevo"] == 1000.0 and "451" in lec["ultimo_error"]
