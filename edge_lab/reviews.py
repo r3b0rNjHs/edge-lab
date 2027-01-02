@@ -15,6 +15,9 @@ from zoneinfo import ZoneInfo
 REVIEWS: list[tuple[date, str, str]] = [
     (date(2027, 1, 2), "🟡 ¿Sigue llegando Binance tras su cierre en España (31-12)? Avisos de altas y archivos públicos "
      "desde el VPS (palanca 1, 21-12)", "pm2 logs edge-lab (buscar «binance») · python research/externos.py"),
+    (date(2027, 1, 5), "🔁 Micro y caídas de BTC (idea mm-exposicion-btc, petición del usuario 02-01): paso 2 en el simulador con junio-julio, "
+     "cuando termine montar-jj-d (~04-01)", "variantes A (tope de exposición a BTC), B (lote por beta) y C (no comprar con BTC ≤ −2 % en la hora) "
+     "frente a la v16 · python research/verificar.py · C solo cuenta en jj, sep y días nuevos (RESULTS §228)"),
     (date(2027, 1, 6), "🧠 Cerebro con la grabadora ampliada (~20 días): la prueba que cuenta de la fase 2 con libro",
      "python research/recorder_coverage.py · python research/brain_build.py grabadora · "
      "python research/brain_train.py --fuente grabadora · python research/mm_entry_book.py (la que cuenta)"),
