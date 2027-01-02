@@ -22,10 +22,9 @@ Leyenda: 💶 en dinero real · ✅ confirmado (pasó su prueba) · 🧪 en pape
 | Hallazgo | Cuánto | Qué hacemos con ello |
 |---|---|---|
 | **Pagar menos comisión de creador de mercado** (§229, §234) | Con cero comisión, +15,25 $ en ~4 meses por cada 100 $ (≈ 3,8 $/mes); gana en los 4 tramos | Tarea: leer la documentación de OKX Europe (niveles de comisión, programa de creador de mercado) |
-| **Aguantar el golpe en vez de cortar** (la v16, §135) | En los tres tramos, 98 % de días ganadores | Es la base de la micro real |
 | **El libro en contra avisa de la entrada mala** (§233) | Esas entradas van −16 pb al minuto frente a −0,3 pb; en $ poco (~1 $) | Gemela `_libro` en papel (abajo) |
 | **Puerta de desplomes exigente** (v21, §151) | Gana a la puerta normal en 4 de 4 tramos (+4,14 $) | En papel; revisión el 28-01 |
-| **Cazar mechas a mercado** (§221) | Pasa su regla: +0,41 % por compra (5.777 compras) | ❓ decides tú si va a papel |
+| **Cazar mechas a mercado** (§221, §226) | Pasa su regla, **pero solo para las 11 monedas del bot**: +0,98 % por compra (726 compras). Con las 60 monedas maduras la cuenta se queda en cero | ❓ decides tú si va a papel (`cazar_mechas_xp_cierre`) |
 | **Apalancar cazar mechas a 3× solo en calma** (§212) | Sin liquidaciones en 2023-2026 | En papel (`cazar_mechas_xp_apal`) |
 | **Las 7 de acciones apalancadas a 1,5×** (§201) | +16 %/año, caída −21 %, con todos los costes | ❓ decides tú al pasarlas a real |
 
@@ -33,6 +32,7 @@ Leyenda: 💶 en dinero real · ✅ confirmado (pasó su prueba) · 🧪 en pape
 
 | Qué | Por qué prometía | Fecha |
 |---|---|---|
+| **Aguantar el golpe en vez de cortar** (la v16, la base de la micro real; §135) | En el simulador, 98 % de días ganadores en los tres tramos; falta la prueba con datos nuevos | **27-01** |
 | **5 gemelas de las flaquezas del real**: `_lado` (tope por lado), `_btc` (pausa si BTC cae), `_propio` (aguantar solo lo propio), `_corte` (corte al minuto), `_libro` (libro en contra) | Lo visto el primer día de real (§228, §231-§233) | Vistazo el **16-01**, revisión el **01-02** |
 | **v16 con 6 monedas** (`_xp6`) | En X-Perps pasan 4 monedas de media; el real se queda sin sitio | **31-01** |
 | **v23 en X-Perps** (seguro contra desplomes) | Cierra lo comprado tras una bajada brusca (§159) | **29-01** → ❓ ¿al real? |
