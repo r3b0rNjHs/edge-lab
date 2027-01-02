@@ -7432,3 +7432,99 @@ paso 1: **empate en la raya**; la regla no decía si se juntaban los tramos, as�
 rebajado. Y la variante C **no se puede juzgar con junio-julio** (no hay ninguna compra que quitar); queda para sep y los días nuevos.
 Corrección: el 02-01 apunté en docs/datos.md que los tramos traen las velas de 1 min de BTC; **no es así** (el `candles_ext.pkl` de jj tiene
 421 monedas sin BTC; el que sí lo tenía era otro archivo más antiguo). Para esta idea basta el precio por horas.
+
+## 229. Comisión cero y latencia de Lighter con tres tramos: junio-julio se suma a dic y on (idea `mm-sim-comision-cero`, 02-01-2027) — contenedor de Claude (jj) + cola del VPS (dic, on)
+
+Junio-julio simulado en el contenedor con el mismo código y las mismas cuatro configuraciones (`research/mm_dinamica/sim_tramo.sh`,
+4 fases; la base es la del 01-01). Resultados guardados en `research/datos/comision_jj/` (pkl comprimidos). Agosto-septiembre sigue
+en la cola del VPS (`comision-sep-1`, con 5 GB).
+
+| Junio-julio | Capital final | Operaciones (mes 1 / mes 2) | t |
+|---|---|---|---|
+| BASE (0,02/0,05 %, 0,3 s) | +0,14 $ | 272 / 444 | +0,04 |
+| CERO (sin comisión, 0,3 s) | +4,02 $ | 275 / 443 | +1,06 |
+| LIGHTER (sin comisión, 0,6 s) | −5,40 $ | 113 / 478 | −0,69 |
+| LIGHTER8 (como LIGHTER, spread ≥ 8 pb) | +3,82 $ | 533 / 1.052 | +0,59 |
+
+Verificador fijo con los tres tramos (jj, on, dic), tal cual:
+
+```
+=================== cero
+Verificador: cero frente a base
+1. Capital final: diferencia total +10.76 $; la variante gana en 3 de 3 tramos, y en 12 de 12 fases
+  tramo 1: base -5.92 · cero -2.08 · diferencia +3.84 (fases: +3.0 +3.2 +6.4 +2.7)
+  tramo 2: base +21.12 · cero +25.68 · diferencia +4.56 (fases: +4.3 +4.9 +4.3 +4.8)
+  tramo 3: base +0.04 · cero +2.39 · diferencia +2.35 (fases: +2.9 +2.6 +2.8 +1.1)
+2. Ruido: la diferencia cambia de un tramo a otro ±1.13 $; t de la diferencia por tramos +5.51 (con 3 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (AKE-USDT-SWAP, +1.90 $): queda +10.05 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-11-05, +1.91 $): queda +10.05 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 56 solo en base (1 con pérdida) y 71 solo en cero (0 con pérdida)
+6. Por días: t 2.26 → 2.72 · peor día -2.59 → -2.57 · caída -5.12 → -4.14
+7. Diferencia día a día: 199 días, t +4.74 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: GANA
+Escéptico: la diferencia viene de 1 operaciones con pérdida (los golpes): muy pocas para fiarse.
+=================== lighter
+Verificador: lighter frente a base
+1. Capital final: diferencia total -3.20 $; la variante gana en 1 de 3 tramos, y en 7 de 12 fases
+  tramo 1: base -5.92 · lighter -11.51 · diferencia -5.59 (fases: +1.9 -7.2 -9.4 -7.6)
+  tramo 2: base +21.12 · lighter +23.56 · diferencia +2.44 (fases: +2.1 +2.7 +2.4 +2.5)
+  tramo 3: base +0.04 · lighter -0.01 · diferencia -0.05 (fases: +3.1 -2.1 +1.1 -2.4)
+2. Ruido: la diferencia cambia de un tramo a otro ±4.11 $; t de la diferencia por tramos -0.45 (con 3 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (LAB-USDT-SWAP, -6.97 $): queda +5.69 $ en operaciones cerradas → CAMBIA DE SIGNO
+4. Sin el día que más aporta (2026-07-13, -6.95 $): queda +5.67 $ en operaciones cerradas → CAMBIA DE SIGNO
+5. Operaciones distintas: 1362 solo en base (11 con pérdida) y 975 solo en lighter (22 con pérdida)
+6. Por días: t 2.26 → 1.87 · peor día -2.59 → -6.99 · caída -5.12 → -8.63
+7. Diferencia día a día: 199 días, t -0.16 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA (en contra de la fiabilidad)
+Escéptico: la diferencia depende de una sola moneda (LAB-USDT-SWAP); la diferencia depende de un solo día (2026-07-13); la diferencia no se repite con claridad (t por tramos -0.45, día a día -0.16).
+A papel: no por sí solo (empate en contra de la fiabilidad); decirlo al usuario con las cifras.
+=================== lighter8
+Verificador: lighter8 frente a base
+1. Capital final: diferencia total +2.00 $; la variante gana en 2 de 3 tramos, y en 6 de 12 fases
+  tramo 1: base -5.92 · lighter8 -4.16 · diferencia +1.76 (fases: +11.5 -0.3 -8.0 +3.8)
+  tramo 2: base +21.12 · lighter8 +36.52 · diferencia +15.40 (fases: +17.6 +17.2 +9.3 +17.5)
+  tramo 3: base +0.04 · lighter8 -15.12 · diferencia -15.16 (fases: -19.7 -19.6 -6.1 -15.2)
+2. Ruido: la diferencia cambia de un tramo a otro ±15.31 $; t de la diferencia por tramos +0.08 (con 3 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (BREV-USDT-SWAP, +4.18 $): queda +4.71 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-06-18, +3.07 $): queda +5.82 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 3597 solo en base (17 con pérdida) y 11648 solo en lighter8 (172 con pérdida)
+6. Por días: t 2.26 → 2.09 · peor día -2.59 → -8.40 · caída -5.12 → -10.12
+7. Diferencia día a día: 199 días, t +0.63 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA
+Escéptico: la diferencia no se repite con claridad (t por tramos +0.08, día a día +0.63).
+A papel: sí (los empates van a papel, decisión del usuario, 27-12).
+Verificador: lighter8 frente a lighter
+1. Capital final: diferencia total +5.20 $; la variante gana en 2 de 3 tramos, y en 8 de 12 fases
+  tramo 1: lighter -11.51 · lighter8 -4.16 · diferencia +7.35 (fases: +9.7 +6.9 +1.4 +11.4)
+  tramo 2: lighter +23.56 · lighter8 +36.52 · diferencia +12.96 (fases: +15.5 +14.5 +6.8 +15.0)
+  tramo 3: lighter -0.01 · lighter8 -15.12 · diferencia -15.10 (fases: -22.9 -17.6 -7.2 -12.8)
+2. Ruido: la diferencia cambia de un tramo a otro ±14.85 $; t de la diferencia por tramos +0.20 (con 3 tramos, hace falta ≥ 2 para no ser empate)
+3. Sin la moneda que más aporta (LAB-USDT-SWAP, +9.70 $): queda +0.47 $ en operaciones cerradas → mismo signo
+4. Sin el día que más aporta (2026-07-13, +9.83 $): queda +0.35 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 3048 solo en lighter (43 con pérdida) y 11486 solo en lighter8 (170 con pérdida)
+6. Por días: t 1.87 → 2.09 · peor día -6.99 → -8.40 · caída -8.63 → -10.12
+7. Diferencia día a día: 199 días, t +0.62 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: EMPATA
+Escéptico: la diferencia no se repite con claridad (t por tramos +0.20, día a día +0.62).
+A papel: sí (los empates van a papel, decisión del usuario, 27-12).
+```
+
+**Las cinco preguntas.**
+1. **¿Gana, empata o pierde?** CERO **GANA** con claridad: +10,76 $ en ~4 meses y medio, los 3 tramos y las 12 fases, t por tramos
+   +5,51 y día a día +4,74. LIGHTER pasa de «gana» (§225, dos tramos) a **EMPATA en contra de la fiabilidad** (−3,20 $): en junio-julio,
+   los 0,3 s de más le cuestan LAB (−6,97 $, el 13-07). LIGHTER8 frente a LIGHTER, **EMPATA** (+5,20 $, pero −15 $ en diciembre y
+   caída −10,12 $).
+2. **¿Sentido común?** Sí: pagar menos sale mejor (CERO) y llegar más tarde sale peor (LIGHTER). Lo que vale la comisión es ~2,4 $ al mes
+   por cada 100 $, y la latencia de Lighter se puede comer todo eso en un mal día.
+3. **¿Cuántos casos?** CERO cambia poco qué se opera (56 y 71 operaciones distintas): la ganancia es la comisión ahorrada en cada
+   operación, no unos pocos golpes. La objeción del escéptico (1 operación con pérdida) aquí no aplica, porque no es de los golpes. LIGHTER
+   sí descansa en una moneda y un día.
+4. **Escéptico:** son libros y operaciones de OKX con la comisión y la latencia de Lighter, no los libros de Lighter: allí habrá otras
+   monedas, otros spreads y otra cola.
+5. **¿Qué haría falta?** Medir Lighter con sus propios libros (`lighter-libro-1`, hasta el 08-01) y su latencia real desde el VPS. Lo que
+   sí queda claro es que **bajar la comisión en OKX** (niveles VIP o descuentos de creador de mercado) valdría ~2,4 $ al mes por cada
+   100 $ sin cambiar de latencia.
