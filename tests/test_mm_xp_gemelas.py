@@ -5,8 +5,8 @@ import pytest
 
 from edge_lab.ledger import Ledger
 from edge_lab.market import MarketState, Quote
-from edge_lab.strategies.market_maker_v2 import (MMOrder, MarketMakerV16XPerp, MarketMakerV16XPerpBTC, MarketMakerV16XPerpLado,
-                                                 MarketMakerV16XPerpPropio, SpreadScanner)
+from edge_lab.strategies.market_maker_v2 import (MMOrder, MarketMakerV16XPerp, MarketMakerV16XPerpBTC, MarketMakerV16XPerpCorte,
+                                                 MarketMakerV16XPerpLado, MarketMakerV16XPerpPropio, SpreadScanner)
 
 T0 = 1_797_000_000.0
 X, Y = "A-USD_UM_XPERP-1", "B-USD_UM_XPERP-1"
@@ -46,7 +46,7 @@ def hold(m, inst, qty, px):
 
 def test_twins_are_v16_xp_and_wired():
     from edge_lab import compare, director, registry, summary
-    for cls in (MarketMakerV16XPerpLado, MarketMakerV16XPerpBTC, MarketMakerV16XPerpPropio):
+    for cls in (MarketMakerV16XPerpLado, MarketMakerV16XPerpBTC, MarketMakerV16XPerpPropio, MarketMakerV16XPerpCorte):
         assert issubclass(cls, MarketMakerV16XPerp) and cls.DEFAULT_CFG == MarketMakerV16XPerp.DEFAULT_CFG
         assert cls.name in compare.VERSIONS and cls.name in director.META and cls.name in summary.LABELS
         assert any(cls.name in v for v in vars(registry).values() if isinstance(v, dict))
@@ -135,3 +135,21 @@ def test_propio_without_entry_btc_behaves_like_v16_xp(tmp_path):
     hold(m, X, 0.3, 100.0)                                         # abierta antes de arrancar: sin «btc0»
     feed(m, market, [96.0] * 3, T0 + 1, btc, [46_000.0] * 3)
     assert m.account.positions.get(X, 0.0) > 0 and "taker.mercado" not in m.counters
+
+
+def test_corte_looks_once_at_60s(tmp_path):
+    btc = {"px": 50_000.0}
+    m, market = make(tmp_path, MarketMakerV16XPerpCorte)
+    hold(m, X, 0.3, 100.0)
+    feed(m, market, [99.8] * 59, T0 + 1, btc, [0] * 59)          # −20 pb antes del minuto: no mira todavía
+    assert m.account.positions.get(X, 0.0) > 0 and not m.inv[X].get("corte_visto")
+    feed(m, market, [99.7] * 3, T0 + 60, btc, [0] * 3)           # al minuto, cerrar daría 99,65: −35 pb → corta
+    assert not m.account.positions.get(X) and m.counters["taker.corte60"] == 1
+
+    (tmp_path / "b").mkdir()
+    m, market = make(tmp_path / "b", MarketMakerV16XPerpCorte)
+    hold(m, X, 0.3, 100.0)
+    feed(m, market, [99.9] * 62, T0 + 1, btc, [0] * 62)           # al minuto −15 pb: sigue
+    assert m.inv[X]["corte_visto"] and m.account.positions.get(X, 0.0) > 0
+    feed(m, market, [99.0] * 30, T0 + 63, btc, [0] * 30)          # luego cae más: ya no corta (solo mira una vez)
+    assert m.account.positions.get(X, 0.0) > 0 and "taker.corte60" not in m.counters

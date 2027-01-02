@@ -81,6 +81,7 @@ CREATED: dict[str, tuple[str, str]] = {
     "market_maker_v16_xp_lado": ("2027-01-02 08:00", "la v16_xp con tope por lado: nunca más de la mitad del capital en compras (o en ventas) a la vez; idea mm-xp-tope-lado, gemela de las flaquezas del real (petición del usuario)"),
     "market_maker_v16_xp_btc": ("2027-01-02 08:00", "la v16_xp con pausa si BTC cae: sin comprar mientras BTC baje ≥ 2 % en la última hora; idea mm-xp-pausa-btc, gemela de las flaquezas del real (petición del usuario)"),
     "market_maker_v16_xp_propio": ("2027-01-02 08:00", "la v16_xp que solo aguanta lo propio: cierra si la caída viene sobre todo de BTC; aguanta si es de la moneda; idea mm-xp-aguantar-propio, gemela de las flaquezas del real (petición del usuario)"),
+    "market_maker_v16_xp_corte": ("2027-01-02 11:00", "la v16_xp con corte al minuto (cierra a mercado si a los 60 s va 25 pb o más en contra); idea mm-xp-corte-minuto, petición del usuario"),
     "market_maker_v16_xp": ("2026-12-29 23:30", "la v16 en las X-Perps de OKX Europe, 0,02/0,05 %, escáner ≥ 0,5 M$/día (idea mm-v16-xperps, decisión del usuario)"),
     "market_maker_v16_hl": ("2026-12-28 16:00", "la v16 en los perpetuos de Hyperliquid, 0,015/0,045 % (idea mm-v16-hl, decisión del usuario)"),
     "market_maker_v13_hl": ("2026-12-24 13:00", "la v13 en los perpetuos de Hyperliquid, 0,015/0,045 % (ideas mm-hyperliquid, mm-v13-papel)"),

@@ -47,6 +47,7 @@ META = {
     "market_maker_v16_xp_lado": ("OKX Europe: X-Perps (MiFID II)", 100, "Experimento (la v16_xp con tope por lado: nunca más de la mitad del capital en compras (o en ventas) a la vez; idea mm-xp-tope-lado, flaquezas del real, petición del usuario 2-1-2027)"),
     "market_maker_v16_xp_btc": ("OKX Europe: X-Perps (MiFID II)", 100, "Experimento (la v16_xp con pausa si BTC cae: sin comprar mientras BTC baje ≥ 2 % en la última hora; idea mm-xp-pausa-btc, flaquezas del real, petición del usuario 2-1-2027)"),
     "market_maker_v16_xp_propio": ("OKX Europe: X-Perps (MiFID II)", 100, "Experimento (la v16_xp que solo aguanta lo propio: cierra si la caída viene sobre todo de BTC; aguanta si es de la moneda; idea mm-xp-aguantar-propio, flaquezas del real, petición del usuario 2-1-2027)"),
+    "market_maker_v16_xp_corte": ("OKX Europe: X-Perps (MiFID II)", 100, "Experimento (la v16_xp con corte al minuto: cierra si a los 60 s va 25 pb o más en contra; idea mm-xp-corte-minuto, petición del usuario 2-1-2027)"),
     "market_maker_v23_xp": ("OKX Europe: X-Perps (MiFID II)", 100, "Experimento (la v23, la v16 con seguro contra desplomes, en las X-Perps donde opera el real; idea mm-v23-xp, petición del usuario 1-1-2027)"),
     "market_maker_v16_hl": ("Hyperliquid perpetuos", 100, "Experimento (la v16 en Hyperliquid, idea mm-v16-hl)"),
     "market_maker_v16_spot": ("OKX Europe: contado (MiCA)", 100, "Experimento (la v16 en el contado de OKX Europe, solo compra para abrir; decisión del usuario 30-12)"),

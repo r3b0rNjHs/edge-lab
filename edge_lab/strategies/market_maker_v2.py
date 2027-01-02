@@ -1559,6 +1559,31 @@ class MarketMakerV16XPerpPropio(_BtcWatch, MarketMakerV16XPerp):
         super()._manage_inventory(inst, q, pos, orders, now)
 
 
+class MarketMakerV16XPerpCorte(MarketMakerV16XPerp):
+    """Corte temprano (usuario, 02-01-2027, tras §231-§232: «16 de 99 … sería calculable»). La v16_xp, pero a los CUT_SECS (60 s) de
+    entrar mira una sola vez cuánto daría cerrar a mercado (bid si está comprada, ask si está vendida): si es CUT_BP (25 pb) o peor,
+    cierra a mercado. Si no, sigue como la v16_xp. En las 112 entradas del real ese corte habría dado +2,47 $, pero en las micros de papel
+    salió mezclado (de −1,62 a +1,97 $): empate, a papel. El umbral se eligió mirando esos datos: solo cuentan los días nuevos."""
+
+    name = "market_maker_v16_xp_corte"
+    TITLE = "🔁 Microtransacciones v16 en X-Perps con corte al minuto"
+    SUBTITLE = "La v16_xp que cierra a mercado si al minuto de entrar ya va 25 pb o más en contra"
+    CUT_SECS = 60.0
+    CUT_BP = 25.0
+
+    def _manage_inventory(self, inst: str, q, pos: float, orders: dict, now: float) -> None:
+        inv = self.inv.get(inst)
+        if inv is not None and not inv.get("corte_visto") and now - inv["entry_ts"] >= self.CUT_SECS and inv.get("entry_px", 0) > 0:
+            inv["corte_visto"] = True
+            self._dirty = True
+            out_px = q.bid if pos > 0 else q.ask
+            r_bp = (1 if pos > 0 else -1) * (out_px / inv["entry_px"] - 1) * 1e4
+            if r_bp <= -self.CUT_BP:
+                self._taker_close(inst, q, now, "corte60")
+                return
+        super()._manage_inventory(inst, q, pos, orders, now)
+
+
 SPOT_CFG = XPERP_CFG
 SPOT_QUOTES = ("USDT", "USDC")
 

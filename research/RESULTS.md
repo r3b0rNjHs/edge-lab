@@ -7624,3 +7624,34 @@ Las 4 abiertas son compras: XPL (01, 13:50), PENGU (18:52), VVV (21:16) y LIT (2
 
 **Decisión:** no se quita ninguna moneda ni hora por ahora. La salida temprana por el primer minuto queda descartada con estos datos (mataría
 más ganadoras que perdedoras); se vuelve a mirar el 09-01.
+
+## 232. ¿Compensa cortar pronto las entradas que van mal? (usuario, 02-01-2027, tras §231) — cola del VPS, `seleccion-real-3` y `seleccion-papel-1`
+
+El usuario: «16 de 99 … sería calculable». Regla medida: «si a H segundos de entrar, cerrar a mercado daría THR pb o peor, cerrar a
+mercado» (con el precio de salida de verdad, bid o ask, y la comisión de mercado). Se compara con lo que pasó: las cerradas, su resultado; las
+abiertas, lo que darían cerradas ahora. Solo cuentan las que seguían abiertas a los H segundos. Neto = lo que se ahorra en las malas menos lo
+que se pierde en las ganadoras cortadas.
+
+| Neto por regla (60 s) | −15 pb | −25 pb | −40 pb | −60 pb | −80 pb |
+|---|---|---|---|---|---|
+| Real (112 entradas, desde 01-01 12:29) | +1,36 $ | **+2,47 $** | −0,62 $ | +0,40 $ | −1,53 $ |
+| Espejo (210, desde 29-12) | +0,89 $ | +1,97 $ | −1,00 $ | −0,58 $ | +0,12 $ |
+| v16_xp (263, desde 29-12) | +0,46 $ | −0,82 $ | −0,98 $ | −2,13 $ | −1,62 $ |
+| xp6 (127) | −0,58 $ | −0,02 $ | −0,59 $ | +0,00 $ | +0,31 $ |
+| v23_xp (54) | −1,56 $ | −1,62 $ | −1,04 $ | −0,71 $ | −0,71 $ |
+
+A los 10 s cortar sale peor casi siempre (muchas ganadoras van un poco en contra nada más entrar y luego vuelven). A los 300 s, mezclado.
+Con −25 pb a 60 s, en el real se cortan 21 ganadoras (−3,41 $) y 5 malas (+5,88 $).
+
+**Las cinco preguntas.**
+1. **¿Gana, empata o pierde?** **EMPATE.** En el real y el espejo sale a favor; en las otras tres micros de papel, en contra. Y el neto salta de
+   signo de un umbral al siguiente (−25 pb +2,47 $, −40 pb −0,62 $): es ruido alrededor de cero.
+2. **¿Sentido común?** Sí: la ganancia depende de 5-7 entradas malas, casi todas del mismo día de caída de BTC.
+3. **¿Cuántos casos?** 5-8 entradas malas por estrategia: pocas. Y las cinco estrategias operan las mismas monedas a la vez: no son cinco
+   pruebas independientes.
+4. **Escéptico:** «el −25 pb se eligió por ser el mejor en el real; las abiertas aún pueden volver (la v16 aguanta hasta 7 días)».
+5. **¿Qué haría falta?** Días nuevos. Por la regla de los empates, a papel: `market_maker_v16_xp_corte` (60 s, −25 pb, mirando una sola vez),
+   juzgada desde el 02-01 con las otras gemelas (vistazo el 16-01, revisión el 01-02).
+
+**Sobre la selección adversa a 10 s (−4 pb):** cortar a los 10 s no la arregla (sale negativo en casi todo). Si tiene arreglo, está en la
+entrada: mirar qué había en el libro y en las operaciones justo antes de cada llenado (ROADMAP, «Arreglar cómo entra la micro», punto b).

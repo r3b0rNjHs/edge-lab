@@ -4041,6 +4041,22 @@
     "usa": "BTC por horas de OKX 06-2026 → 01-2027 (research/datos/btc_1h_okx.txt.gz); historial del simulador (velas de 1 min de las monedas de OKX en cada tramo; jj, sep, on, dic en el VPS)",
     "falta": "velas de 1 h de Binance de BTC y de las altcoins 2020-2026 (archivos públicos, research/externos.py; ligeras) para tener ≥ 30 sucesos; funding histórico de Binance para la idea (3) (se bajó para funding_binance.py: comprobar si sigue)"
    }
+  },
+  {
+   "id": "mm-xp-corte-minuto",
+   "estado": "papel",
+   "fecha": "2027-01-02",
+   "origen": "usuario, 02-01-2027, tras §231: «16 de 99 es un porcentaje pequeño que seguramente sea mejor evitar si miramos lo que nos supondría en pérdidas con respecto a ganancia, sería calculable»",
+   "idea": "La v16_xp que, a los 60 s de entrar, mira una vez cuánto daría cerrar a mercado; si es −25 pb o peor, cierra. Calculado en $ con las entradas ya hechas (§232): real +2,47 $, espejo +1,97 $, v16_xp −0,82 $, xp6 −0,02 $, v23_xp −1,62 $. Empate: a papel.",
+   "regla": "Fijada antes de arrancar (02-01-2027). Frente a market_maker_v16_xp en los mismos días y con el mismo capital de papel: en la revisión del 01-02, GANA si su capital queda ≥ 1 punto por encima y su peor caída no es mayor; PIERDE si queda ≥ 1 punto por debajo; lo demás es EMPATE (sigue en papel). Además, el verificador de siempre (t por días, peor día, sin la moneda y el día que más aportan). Con menos de ~30 operaciones distintas de las de la v16_xp, se dice y no se concluye. El vistazo del 16-01 solo cuenta, no decide. Pasarla al real lo decide el usuario. Ojo: el umbral (60 s, −25 pb) se eligió mirando los datos de §232; solo cuentan los días desde el 02-01.",
+   "familia": "microtransacciones",
+   "resultado": "En papel como market_maker_v16_xp_corte desde el 02-01-2027 (con el siguiente despliegue).",
+   "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV16XPerpCorte); tests/test_mm_xp_gemelas.py",
+   "siguiente": "Vistazo el 16-01 (sin concluir); revisión el 01-02-2027 con las otras gemelas.",
+   "datos": {
+    "usa": "ledger (papel: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); contadores (taker.corte60)",
+    "falta": "—"
+   }
   }
  ]
 }
