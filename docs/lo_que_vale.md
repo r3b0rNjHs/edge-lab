@@ -22,6 +22,7 @@ dónde quedó. Lo más viejo, cuando ya está recogido en su sitio, se quita de 
 - **02-01** · Binance: solo como datos, no se opera ahí.
 - **02-01** · «Me da miedo perder cosas por el camino» → esta foto, el vigilante de `staleness.py` y los avisos de `.claude/hooks/memoria.py`.
 - **02-01** · «Hay decisiones y cosas que pasan que no dependerán de un commit» → esta sección: se apunta en el mismo turno.
+- **02-01** · El repositorio es público, pero «si tu rediseño va a empeorar lo que debes saber, prefiero que no tengas en cuenta que es público» → tus mensajes se guardan tal cual en `docs/diario/` (sin claves ni correos).
 - **02-01** · Pendiente de responder: ¿mirar las caídas de BTC en minutos con las monedas de cazar mechas?
 - **01-01** · Más capital: «multiplicar por 4 es bastante»; y crecer con más monedas, cada una con lo que aguante → `mm-xp-lote-volumen`.
 - **01-01** · La micro en real sin freno de 5 compras por hora; cazar mechas en pausa; funding extremo en papel hasta el 17-02.

@@ -11,13 +11,15 @@ una nota. Tres momentos (.claude/settings.json):
               arranca a ciegas.
   precompact  PreCompact: lo que imprime son instrucciones para el resumen: que copie literal lo que el usuario decide u
               opina y las preguntas abiertas, y que avise si algo aún no está apuntado.
-  prompt      UserPromptSubmit: cada mensaje del usuario se guarda tal cual en .claude/diario.local.md (fuera de git: el
-              repositorio es PÚBLICO, así que lo literal no se sube) y se le recuerda a Claude que, si el mensaje trae una
+  prompt      UserPromptSubmit: cada mensaje del usuario se guarda tal cual en docs/diario/AAAA-MM.md (en git, para que una
+              sesión nueva lo tenga; el usuario, 02-01-2027: «prefiero que no tengas en cuenta que es público»; se quitan
+              claves, tokens y correos, que nunca se suben) y se le recuerda a Claude que, si el mensaje trae una
               decisión, una opinión, una idea o una tarea, la apunte EN ESTE MISMO TURNO (docs/lo_que_vale.md §0 y, si toca,
               ROADMAP o ideas.json) y la suba antes de acabar. Lo que pasa en la conversación no espera a un resultado.
               Tras compactar, «start» enseña los últimos mensajes del diario.
-  stop        Stop: si al acabar el turno hay cambios sin commit en archivos del repositorio, no deja parar una vez (el
-              contenedor se borra y lo no subido se pierde). No vuelve a frenar si ya frenó (stop_hook_active).
+  stop        Stop: sube solo el diario (commit y push sin tests: es documentación y el agente del VPS no redespliega por ella).
+              Si además quedan otros cambios sin subir, no deja parar una vez (el contenedor se borra y lo no subido se
+              pierde). No vuelve a frenar si ya frenó (stop_hook_active).
 
 Nunca rompe la sesión: cualquier fallo sale con 0 y sin decir nada.
 """
@@ -31,8 +33,13 @@ from pathlib import Path
 
 ROOT = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().parents[2])
 FOTO = ROOT / "docs" / "lo_que_vale.md"
-DIARIO = ROOT / ".claude" / "diario.local.md"
-_SECRET = re.compile(r"(?i)(key|token|secret|pass(word|phrase)?|clave)\s*[=:]\s*\S+|\b[A-Za-z0-9_\-+/]{32,}\b")
+DIARIO_DIR = ROOT / "docs" / "diario"
+_SECRET = re.compile(r"(?i)(key|token|secret|pass(word|phrase)?|clave)\s*[=:]\s*\S+|\b[A-Za-z0-9_\-+/]{32,}\b"
+                     r"|[\w.+-]+@[\w-]+\.[\w.]+")
+
+
+def _diario() -> Path:
+    return DIARIO_DIR / f"{datetime.now(timezone.utc):%Y-%m}.md"
 MAX_LINES = 60
 
 
@@ -57,9 +64,9 @@ def _git(*args: str) -> str:
 
 
 def _entries(n: int) -> list[str]:
-    if not DIARIO.exists():
-        return []
-    parts = [x.strip() for x in DIARIO.read_text().split("\n### ") if x.strip()]
+    files = sorted(DIARIO_DIR.glob("20*.md"))[-2:] if DIARIO_DIR.exists() else []
+    text = "".join(f.read_text() for f in files)
+    parts = [x.strip() for x in text.split("\n### ")[1:] if x.strip()]
     return parts[-n:]
 
 
@@ -67,7 +74,13 @@ def prompt(payload: dict) -> str:
     msg = str(payload.get("prompt") or "").strip()
     if msg:
         msg = _SECRET.sub("[quitado]", msg)[:4000]
-        with DIARIO.open("a") as f:
+        path = _diario()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if not path.exists():
+            path.write_text(f"# Diario de la conversación, {path.stem}\n\nCada mensaje del usuario tal cual (lo escribe "
+                            "`.claude/hooks/memoria.py`). Sin claves ni correos. Lo que decide u opina va además a "
+                            "`docs/lo_que_vale.md` §0.\n")
+        with path.open("a") as f:
             f.write(f"\n### {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC\n{msg}\n")
     return ("[memoria] Si este mensaje del usuario trae una decisión, una opinión, una preferencia, una idea o una tarea, apúntala EN "
             "ESTE TURNO: una línea fechada en docs/lo_que_vale.md §0 (con sus palabras, breves) y, si toca, en el ROADMAP (lista única) "
@@ -95,7 +108,7 @@ def start(source: str = "") -> str:
     if source in ("compact", "resume"):
         last = _entries(8)
         if last:
-            lines.append("## Últimos mensajes del usuario (diario local, literal): comprobar que todo lo que pide o decide está apuntado")
+            lines.append("## Últimos mensajes del usuario (docs/diario/, literal): comprobar que todo lo que pide o decide está apuntado")
             lines += [("- " + e.replace("\n", " "))[:300] for e in last]
     log = _git("log", "--oneline", "-5")
     if log:
@@ -111,7 +124,17 @@ PRECOMPACT = """Instrucciones para el resumen (hook .claude/hooks/memoria.py, pe
 4. Los trabajos en marcha (cola del VPS, procesos en segundo plano, recordatorios programados) con su id y qué se espera de cada uno."""
 
 
+def _push_diary() -> None:
+    if not _git("status", "--porcelain", "--", "docs/diario"):
+        return
+    _git("add", "--", "docs/diario")
+    _git("commit", "-q", "-m", "diario: mensajes del usuario (hook memoria.py)", "--", "docs/diario")
+    _git("pull", "-q", "--rebase", "--autostash")
+    _git("push", "-q")
+
+
 def stop(payload: dict) -> dict | None:
+    _push_diary()
     if payload.get("stop_hook_active"):
         return None
     dirty = [x for x in _git("status", "--porcelain", "--untracked-files=no").splitlines() if x.strip()]

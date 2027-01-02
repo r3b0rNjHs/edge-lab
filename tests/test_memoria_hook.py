@@ -20,8 +20,9 @@ def _load(tmp_path, monkeypatch):
 def test_prompt_logs_locally_without_secrets_and_reminds(tmp_path, monkeypatch):
     m = _load(tmp_path, monkeypatch)
     out = m.prompt({"prompt": "déjalo así; EDGE_OKX_API_KEY=abcd1234 y ghp_" + "a" * 36})
-    text = (tmp_path / ".claude" / "diario.local.md").read_text()
-    assert "déjalo así" in text and "abcd1234" not in text and "a" * 36 not in text
+    m.prompt({"prompt": "escríbeme a alguien@ejemplo.com"})
+    text = "".join(f.read_text() for f in (tmp_path / "docs" / "diario").glob("*.md"))
+    assert "déjalo así" in text and "abcd1234" not in text and "a" * 36 not in text and "alguien@" not in text
     assert "EN ESTE TURNO" in out and "§0" in out
 
 
@@ -36,6 +37,7 @@ def test_start_shows_decisions_and_recent_messages_after_compact(tmp_path, monke
 
 def test_stop_blocks_once(tmp_path, monkeypatch):
     m = _load(tmp_path, monkeypatch)
+    monkeypatch.setattr(m, "_push_diary", lambda: None)
     monkeypatch.setattr(m, "_git", lambda *a: " M docs/lo_que_vale.md")
     assert m.stop({})["decision"] == "block" and "docs/lo_que_vale.md" in m.stop({})["reason"]
     assert m.stop({"stop_hook_active": True}) is None
@@ -43,9 +45,8 @@ def test_stop_blocks_once(tmp_path, monkeypatch):
     assert m.stop({}) is None
 
 
-def test_hooks_are_registered_and_diary_is_ignored():
+def test_hooks_are_registered():
     root = P.parents[2]
     hooks = json.loads((root / ".claude" / "settings.json").read_text())["hooks"]
     for ev in ("SessionStart", "PreCompact", "UserPromptSubmit", "Stop", "PreToolUse"):
         assert ev in hooks
-    assert ".claude/diario.local.md" in (root / ".gitignore").read_text()
