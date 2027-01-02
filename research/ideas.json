@@ -3479,9 +3479,9 @@
    "familia": "cazar-mechas",
    "idea": "De §221-222, visto después del resultado: comprando a mercado al cierre, casi todo lo ganado viene de las mechas que siguen hundidas al acabar el minuto. Comprar solo si el minuto CIERRA un 3 % o más por debajo del anterior, y dejar pasar las que ya han rebotado.",
    "regla": "Fijada el 01-01-2027. En 2023-2026 ya está visto: no cuenta. Prueba en 2020-02 → 2022-12, que no se ha mirado para esta pregunta, con research/mechas_mercado.py (las 60 con más volumen del mes anterior y ≥ 12 meses cotizando; antes de 2021 no habrá casi ninguna). Compra al cierre del minuto, salida a 60 min, coste 0,14 %. PASA si las que cierran a −3 % o menos: (1) dan media ≥ +0,50 % y t por días ≥ 2; (2) son positivas en las dos mitades y con costes ×2; (3) ganan más que las que cierran por encima de −3 %, con t ≥ 2; (4) la cuenta al 10 % por compra cae menos del 30 %.",
-   "estado": "pendiente",
+   "estado": "probando",
    "donde": "research/mechas_mercado.py",
-   "siguiente": "Investigador, próxima tanda (02-01-2027): ampliar los meses del script a 2020-2022 y medir."
+   "siguiente": "Por hacer en esta tanda (02-01-2027, mañana). La regla no cambia."
   },
   {
    "id": "mm-capital-monedas",
@@ -3532,6 +3532,18 @@
    "resultado": "En papel como market_maker_v23_xp desde el 01-01-2027 (22:00 UTC, con el siguiente despliegue).",
    "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV23XPerp)",
    "siguiente": "Revisión el 29-01-2027 junto con la v23."
+  },
+  {
+   "id": "ancla-despegue",
+   "fecha": "2027-01-02",
+   "familia": "sucesos",
+   "origen": "investigador",
+   "idea": "Territorio nuevo: monedas con ancla (dólares digitales y envueltos o de staking) cuando alguien tiene que vender deprisa y las tira por debajo de su valor. La ventaja que aguanta es comprar a vendedores obligados (§206, §215); aquí el precio además tiene un sitio al que volver. Dejar una compra puesta un 1 % por debajo de lo normal y vender al volver.",
+   "regla": "Fijada el 02-01-2027 antes de bajar los datos. Contado de Binance, velas de 1 min, 2020-01 → 2026-11, retiradas incluidas y UST también: USDCUSDT FDUSDUSDT TUSDUSDT USDPUSDT PAXUSDT BUSDUSDT USTUSDT USDEUSDT USD1USDT XUSDUSDT BFUSDUSDT WBTCBTC WBETHETH BETHETH BNSOLSOL. Lo normal N = mediana de los cierres de los 7 días anteriores (sin el minuto actual; hacen falta ≥ 3 días de datos). Compra límite a N × 0,99, llena solo si el mínimo queda por debajo (estricto). Venta límite a N × 0,999 (N del momento de la compra), desde el minuto siguiente y solo si el máximo la supera; si en 7 días no llega, a mercado al cierre con 0,05 % de deslizamiento. Comisión 0,10 % por lado. Una posición por moneda; tras una salida por tiempo en pérdida, 30 días sin comprarla. Cuenta: 20 % por compra, como mucho 5 a la vez. PASA si: (1) ≥ 30 compras; (2) neto medio > 0 en las dos mitades y con costes ×2; (3) t por días ≥ 2; (4) la cuenta gana más de un 4 % al año (lo que da prestar USDC) con UST incluido y cae menos del 25 %. Informativo, no decide: bajar a −0,5 % y −2 %, estables frente a envueltas, sin UST, y cuántas quedan sin el día que más aporta.",
+   "estado": "probando",
+   "resultado": "",
+   "donde": "research/ancla_despegue.py",
+   "siguiente": "Por hacer en esta tanda (02-01-2027, mañana)."
   }
  ]
 }
