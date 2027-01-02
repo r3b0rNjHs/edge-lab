@@ -96,7 +96,8 @@ def foto(today: date, text: str | None = None, results: str | None = None) -> li
                     "days": max(secs) - seen,
                     "fix": "Pasar a la foto corta lo que valga de las secciones nuevas (o decir que no cambian nada) y subir «Repasado hasta»."})
     past = set()
-    for d, mo in _BOLD.findall(text):
+    dated = re.sub(r"^## 0\..*?(?=^## )", "", text, flags=re.M | re.S)  # §0 es un diario de lo dicho, sus fechas no son citas
+    for d, mo in _BOLD.findall(dated):
         when = _near(today, int(d), int(mo))
         if when and when < today and when > today - timedelta(days=200):
             past.add(when)

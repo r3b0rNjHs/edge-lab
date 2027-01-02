@@ -6,11 +6,25 @@ RESULTS (§), en `research/ideas.json` (id) y en el ROADMAP. **Se actualiza en e
 
 Última actualización: 02-01-2027 (tarde), revisada punto por punto con el usuario. Repasado hasta: §235 de RESULTS.
 
-**Cómo se mantiene al día:** `edge_lab/staleness.py` la vigila. Si RESULTS tiene una sección nueva sin repasar aquí, falla una prueba y no se hace commit ni se despliega. Si una fecha en negrita ya pasó, el auditor de cada noche lo apunta, el investigador lo resuelve por la mañana y el panel lo enseña.
+**Cómo se mantiene al día:** cada mensaje tuyo hace que Claude apunte aquí (§0) en ese mismo turno lo que decides u opinas (`.claude/hooks/memoria.py`), y al acabar el turno no para si queda algo sin subir. Al empezar una sesión o tras compactar, se le enseña esta foto. Además, `edge_lab/staleness.py` la vigila. Si RESULTS tiene una sección nueva sin repasar aquí, falla una prueba y no se hace commit ni se despliega. Si una fecha en negrita ya pasó, el auditor de cada noche lo apunta, el investigador lo resuelve por la mañana y el panel lo enseña.
 
 Leyenda: 💶 en dinero real · ✅ confirmado (pasó su prueba) · 🧪 en papel, esperando su fecha · 🔬 investigándose ahora · ❓ decides tú
 
 ---
+
+## 0. 🗣️ Lo último que has dicho o decidido (se apunta en el mismo turno, no espera a un resultado)
+
+Una línea por decisión, opinión o petición, con fecha y tus palabras breves. Cuando se convierte en tarea, idea o regla, se enlaza
+dónde quedó. Lo más viejo, cuando ya está recogido en su sitio, se quita de aquí (el historial queda en git).
+
+- **02-01** · Cortar pronto (§232) y libro (§233): «aunque se gane poco, sigue siendo ganancia, y a lo mejor ayuda a no tener grandes pérdidas» → gemelas `_corte` y `_libro` en papel.
+- **02-01** · «Todo esto es para mejorar la micro en real y sacar estrategias nuevas en OKX, no tienen por qué ser de micro. Todo tiene una razón de ser.»
+- **02-01** · Binance: solo como datos, no se opera ahí.
+- **02-01** · «Me da miedo perder cosas por el camino» → esta foto, el vigilante de `staleness.py` y los avisos de `.claude/hooks/memoria.py`.
+- **02-01** · «Hay decisiones y cosas que pasan que no dependerán de un commit» → esta sección: se apunta en el mismo turno.
+- **02-01** · Pendiente de responder: ¿mirar las caídas de BTC en minutos con las monedas de cazar mechas?
+- **01-01** · Más capital: «multiplicar por 4 es bastante»; y crecer con más monedas, cada una con lo que aguante → `mm-xp-lote-volumen`.
+- **01-01** · La micro en real sin freno de 5 compras por hora; cazar mechas en pausa; funding extremo en papel hasta el 17-02.
 
 ## 1. 💶 En dinero real (OKX Europe, X-Perps, 1×)
 

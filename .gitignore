@@ -11,3 +11,6 @@ research/work/
 *.sqlite
 *.sqlite-*
 .deploy_prev
+
+# diario literal de la conversación (el repositorio es público): solo en el contenedor
+.claude/diario.local.md
