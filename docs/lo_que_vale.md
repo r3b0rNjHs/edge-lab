@@ -4,7 +4,7 @@ Petición del usuario (02-01-2027): «necesito saber que está todo controlado y
 **solo lo que ya ha dado señales de valer**, lo que está en dinero real y lo que espera una decisión. El detalle de cada cosa está en
 RESULTS (§), en `research/ideas.json` (id) y en el ROADMAP. **Se actualiza en el mismo commit que cada resultado o decisión** (CLAUDE.md).
 
-Última actualización: 02-01-2027 (tarde), revisada punto por punto con el usuario. Repasado hasta: §235 de RESULTS.
+Última actualización: 02-01-2027 (tarde), revisada punto por punto con el usuario. Repasado hasta: §236 de RESULTS.
 
 **Cómo se mantiene al día:** cada mensaje tuyo hace que Claude apunte aquí (§0) en ese mismo turno lo que decides u opinas (`.claude/hooks/memoria.py`), y al acabar el turno no para si queda algo sin subir. Al empezar una sesión o tras compactar, se le enseña esta foto. Además, `edge_lab/staleness.py` la vigila. Si RESULTS tiene una sección nueva sin repasar aquí, falla una prueba y no se hace commit ni se despliega. Si una fecha en negrita ya pasó, el auditor de cada noche lo apunta, el investigador lo resuelve por la mañana y el panel lo enseña.
 
@@ -67,6 +67,7 @@ dónde quedó. Lo más viejo, cuando ya está recogido en su sitio, se quita de 
 | Qué | Para qué sirve | Cuándo |
 |---|---|---|
 | **Micro y caídas de BTC, paso 2** (`mm-exposicion-btc`) | Tope de exposición a BTC en la micro | **05-01** |
+| **Cuando BTC cae de golpe, las que caen de más rebotan frente al resto** (§236, 2024-2026, 227 caídas) | Pasa su regla (+0,60 % a 60 min, t 2,15), pero comprarlas de verdad empata (+0,25 % neto, t 0,85). A 4 h es más fuerte (+0,77 % neto). Apoya la gemela `_propio` de la micro | Decides tú si va a papel |
 | **Repetir la medida de entradas del real** (§231) | Con una semana de datos | **09-01** |
 | **Repetir el libro con las operaciones** (§233) | La grabadora guarda las operaciones de las X-Perps desde el 02-01 | **16-01** |
 | **Opciones: put spreads poniendo nuestra orden en medio** (§220; «no pasa tal cual», no descartado) | Vender seguros semanales de BTC con la pérdida acotada; la horquilla se come el 85 % si se acepta el precio, pero en medio ganaría 2021-2024 | **16-01** (¿horquilla real? ¿se llenaría?). La cuenta no tiene las opciones activadas |
@@ -93,6 +94,7 @@ dónde quedó. Lo más viejo, cuando ya está recogido en su sitio, se quita de 
 | **¿El seguro de la v23 al real?** | Según cómo vaya la v23_xp en papel | **29-01** |
 | **¿Cazar mechas a mercado, a papel?** (§221) | Sí / no | — |
 | **¿Gemela con el lote según lo que negocia cada moneda?** (`mm-xp-lote-volumen`) | Sí / no | — |
+| **¿Comprar las que caen de más cuando BTC se desploma, a papel?** (§236, empate) | Sí / no | — |
 | **Plan maestro** (`docs/plan_maestro.md`) | Adoptarlo y cuánto aportar al mes | — |
 | **Apalancar las 7 de acciones** (§201) | 1,5× al pasar a real | — |
 | **Copia de la grabadora en GitHub** (~2 GB al mes) | Qué guardar antes de marzo | En espera (decisión del usuario, 01-01) |

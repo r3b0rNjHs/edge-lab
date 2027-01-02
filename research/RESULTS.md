@@ -7825,3 +7825,75 @@ la gemela `_btc` (ya en papel) y lo mide el paso 2 de `mm-exposicion-btc` (05-01
 3. **¿Poco en euros o de verdad?** De verdad: en 2024-2026 es cero o negativo.
 4. **¿Cambia con el tiempo?** Volvió a aparecer a 4 h en los días ≤ −5 % de 2024-2026 (+0,45 %, t +2,4; solo 27 sucesos): volver a mirarlo con
    más sucesos en 2027. Las ideas (3) funding tras liquidaciones, (4) spreads y (5) prima de Coinbase siguen sin probar (faltan datos).
+
+## 236. Caídas de BTC en minutos: ¿rebotan las que caen de más? (idea `btc-caida-minutos`, usuario 02-01-2027: «Mirarlo en minutos», «hazlo de 2024 hacia adelante») — `research/btc_caida_minutos.py`
+
+**Por qué:** §235 dijo que, con velas de 1 h, el rebote de las monedas que caen más de lo que les toca por BTC se apagó tras 2021. Si
+existe hoy, sería en minutos, que es donde trabaja cazar mechas.
+
+**Cómo (regla fijada antes de mirar, en ideas.json):** velas de 1 min de los perpetuos de Binance, 2024-01 → 2026-12 (solo como datos).
+Suceso: BTC cae ≥ 1,5 % en 15 min (primer minuto; luego 6 h sin sucesos): **227 sucesos**. Para cada una de las 19 monedas de cazar mechas:
+beta de 720 h (velas de 1 h de §235, solo horas anteriores) y exceso = su caída − beta × la de BTC. Entrada a la apertura del minuto
+siguiente; costes 0,09 %. A) las que caen de más (exceso ≤ −1 %) frente al resto; B) comprar todas; C) BTC. Veredicto a 60 min, con t ≥ 2 en
+el conjunto y las dos mitades (M1 2024-01 → 2025-06, M2 2025-07 → 2026-12) del mismo signo.
+
+```
+Sucesos de BTC (≥ 1,5 % en 15 min, 6 h entre sucesos), 2024-2026: 227; con monedas: 227; filas moneda-suceso: 4304
+
+== 19 monedas ==
+ 15 min · A (caen de más − resto): todo +0.39 % (t +2.96, 84 sucesos) · M1 +0.45 % (t +2.60, 45 sucesos) · M2 +0.31 % (t +1.56, 39 sucesos)
+ 15 min · B (comprar todas, neto):  todo -0.03 % (t -0.27, 227 sucesos) · M1 -0.05 % (t -0.27, 131 sucesos) · M2 -0.01 % (t -0.08, 96 sucesos)
+ 60 min · A (caen de más − resto): todo +0.60 % (t +2.15, 84 sucesos) · M1 +0.51 % (t +1.90, 45 sucesos) · M2 +0.69 % (t +1.35, 39 sucesos)
+ 60 min · B (comprar todas, neto):  todo -0.13 % (t -0.87, 227 sucesos) · M1 -0.01 % (t -0.06, 131 sucesos) · M2 -0.30 % (t -1.24, 96 sucesos)
+   veredicto a 60 min: A: PASA · B: NO PASA
+240 min · A (caen de más − resto): todo +0.80 % (t +2.74, 84 sucesos) · M1 +0.78 % (t +2.07, 45 sucesos) · M2 +0.83 % (t +1.79, 39 sucesos)
+240 min · B (comprar todas, neto):  todo +0.03 % (t +0.14, 227 sucesos) · M1 +0.37 % (t +1.41, 131 sucesos) · M2 -0.43 % (t -1.32, 96 sucesos)
+   filas que caen de más (e ≤ −1 %): 401 de 4304
+
+== 10 de X-Perps ==
+ 15 min · A (caen de más − resto): todo +0.27 % (t +2.22, 61 sucesos) · M1 +0.41 % (t +2.62, 34 sucesos) · M2 +0.10 % (t +0.51, 27 sucesos)
+ 15 min · B (comprar todas, neto):  todo -0.04 % (t -0.35, 227 sucesos) · M1 -0.08 % (t -0.44, 131 sucesos) · M2 +0.01 % (t +0.05, 96 sucesos)
+ 60 min · A (caen de más − resto): todo +0.41 % (t +1.13, 61 sucesos) · M1 +0.35 % (t +0.99, 34 sucesos) · M2 +0.48 % (t +0.69, 27 sucesos)
+ 60 min · B (comprar todas, neto):  todo -0.13 % (t -0.88, 227 sucesos) · M1 -0.05 % (t -0.26, 131 sucesos) · M2 -0.24 % (t -1.05, 96 sucesos)
+   veredicto a 60 min: A: NO PASA · B: NO PASA
+240 min · A (caen de más − resto): todo +0.69 % (t +1.65, 61 sucesos) · M1 +0.73 % (t +1.34, 34 sucesos) · M2 +0.64 % (t +0.97, 27 sucesos)
+240 min · B (comprar todas, neto):  todo +0.03 % (t +0.15, 227 sucesos) · M1 +0.35 % (t +1.33, 131 sucesos) · M2 -0.40 % (t -1.22, 96 sucesos)
+   filas que caen de más (e ≤ −1 %): 207 de 2270
+
+== BTC tras el suceso ==
+ 15 min · C (BTC): todo +0.05 % (t +0.76, 227 sucesos) · M1 +0.05 % (t +0.66, 131 sucesos) · M2 +0.03 % (t +0.38, 96 sucesos)
+ 60 min · C (BTC): todo -0.04 % (t -0.45, 227 sucesos) · M1 +0.06 % (t +0.47, 131 sucesos) · M2 -0.17 % (t -1.53, 96 sucesos)
+240 min · C (BTC): todo -0.04 % (t -0.32, 227 sucesos) · M1 +0.17 % (t +1.03, 131 sucesos) · M2 -0.34 % (t -1.54, 96 sucesos)
+   veredicto a 60 min: C: NO PASA
+```
+
+**Lo que dice el escéptico** (mismo guion, sobre `filas.json`):
+
+| 19 monedas | 15 min | 60 min | 240 min |
+|---|---|---|---|
+| A, sin los 5 mejores sucesos | +0,16 % (t 1,8) | **+0,19 % (t 1,3)** | +0,36 % (t 1,7) |
+| A, mediana por suceso | +0,20 % | +0,19 % | +0,43 % |
+| Comprar **solo** las que caen de más, neto de costes | +0,33 % (t 1,5) | **+0,25 % (t 0,85)**; M1 +0,42, M2 +0,05 | +0,77 % (t 1,8); M1 +1,35, M2 +0,11 |
+| Lo mismo sin los 5 mejores sucesos | +0,07 % | **−0,07 %** | +0,35 % |
+| Sucesos en que gana | 60 % | 54 % | 64 % |
+
+Con las 10 de X-Perps, A a 60 min: +0,41 % (t 1,1), y sin los 5 mejores −0,06 %. Ninguna moneda sola lo hace todo (todas menos TRX van a
+favor), pero quitando AVAX, AAVE o TRX baja de t 2. Las que caen de más cayeron de media un −5,4 % en 15 min, −3,1 % más de lo que les tocaba.
+
+**Veredicto:** A **PASA la regla** a 60 min (+0,60 %, t 2,15, las dos mitades a favor); B (comprar todas) y C (vender BTC) **NO PASAN**.
+Pero las cinco preguntas lo rebajan:
+1. **¿Gana, empata o pierde?** Como diferencia frente a las demás, gana. Como operación (comprarlas de verdad), **EMPATE**: +0,25 % neto a
+   60 min con t 0,85, y la segunda mitad casi en cero (+0,05 %).
+2. **¿Sentido común?** Sí: es lo que dice `docs/direccion_aparcadas.md`. La parte de la caída que es solo de la moneda vuelve; la que va con
+   el mercado, no. También cuadra con §235 en horas, porque aquí el rebote se ve en minutos y en 4 h.
+3. **¿Cuántos casos?** 84 sucesos con alguna moneda que cae de más (401 filas). Es suficiente para medir, pero la media depende de unos
+   pocos sucesos grandes: sin los 5 mejores, A baja a +0,19 %.
+4. **El escéptico:** «Es una diferencia relativa. Comprar solo las que caen de más no gana tras costes en 2025-2026, y en una caída fuerte
+   la horquilla de las pequeñas es mayor que el 0,09 % supuesto.»
+5. **¿Qué haría falta?** Probarlo en vivo con la horquilla real: en papel, en las monedas que tenga cada mercado. Y usarlo donde ya
+   estamos: **la micro** (la gemela `_propio`, «aguantar solo lo propio», hace justo esto con sus compras aparcadas) y **cazar mechas**
+   (cuando BTC cae, comprar antes la que cae de más).
+
+**Salidas:** (a) en papel como estrategia nueva, si el usuario quiere (los empates van a papel): tras una caída de BTC de ≥ 1,5 % en
+15 min, comprar las que caen ≥ 1 % más que su beta y vender a 60 o 240 min; (b) dato a favor de la gemela `_propio` de la micro (revisión
+con las gemelas, 16-01 y 01-02); (c) repetir en 2027 con los sucesos nuevos.

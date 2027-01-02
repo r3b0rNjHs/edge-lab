@@ -4036,7 +4036,7 @@
    "regla": "Fijada antes de mirar (paso 1, descriptivo). Suceso: una hora con BTC ≤ −2 % (y, aparte, un día ≤ −5 %), sin solaparse (24 h entre sucesos). Para cada suceso y cada moneda con datos, su caída en esa hora frente a la que le toca por BTC (beta de los 30 días anteriores, solo datos pasados). Se mide la rentabilidad de la moneda frente a BTC a 1 h, 4 h, 24 h y 72 h en el tercio que más cayó de más y en el resto. PASA al paso 2 (una regla de operación con comisiones, en papel) si el tercio que más cayó de más le saca al resto ≥ 1 % a 24 h con t ≥ 2 en al menos 2 de 3 periodos distintos y con ≥ 30 sucesos. Lo mismo para las ideas (2)-(5) con su medida antes de mirar, cada una por separado. Precisiones fijadas el 02-01-2027 antes de bajar los datos: universo = los 947 perpetuos USDT del archivo público de Binance, también los retirados (sin sesgo de supervivencia); suceso horario = vela de 1 h de BTCUSDT con cierre ≤ −2 % frente al anterior; suceso diario = día UTC ≤ −5 %; periodos P1 2020-2021, P2 2022-2023, P3 2024-2026; una moneda cuenta en un suceso si tiene ≥ 600 de las 720 horas anteriores (beta por mínimos cuadrados) y ≥ 1 M$ de volumen en las 24 h anteriores; «frente a BTC» = r_moneda − beta·r_BTC desde el cierre de la vela del suceso; t = media de (tercio − resto) entre sucesos del periodo / error típico. Idea (2), continuación: BTC sigue cayendo si su rentabilidad a 24 h es ≤ −0,5 % de media con t ≤ −2 en 2 de 3 periodos; rebota si ≥ +0,5 % con t ≥ 2. Ideas (3)-(5) (funding, spreads, prima de Coinbase): en este paso no, faltan sus datos.",
    "resultado": "§235 (02-01-2027): NO PASA el paso 1, ni (1) ni (2), en 0 de 3 periodos. Revelación: las monedas que caen de más frente a su beta volvían en 2020-2021 (+0,84 % a 24 h, t +4,7; sin los 5 mejores +0,66 %, t +4,0), pero se ha apagado (2022-2023 +0,09 %, 2024-2026 −0,09 %). BTC no sigue cayendo de media tras una hora ≤ −2 % (nada claro): pausar compras después de la caída no tiene apoyo.",
    "donde": "research/btc_caida.py (bajar y medir); tests/test_btc_caida.py",
-   "siguiente": "Salidas: (a) lo mismo con velas de 1 min en las monedas de cazar mechas (el rebote rápido); (b) los días ≤ −5 % a 4 h en 2024-2026 (+0,45 %, t +2,4, 27 sucesos), volver a mirar con más sucesos en 2027; (c) ideas (3) funding, (4) spreads y (5) prima de Coinbase, sin probar (faltan datos).",
+   "siguiente": "Salidas: (a) lo mismo con velas de 1 min en las monedas de cazar mechas (el rebote rápido); (b) los días ≤ −5 % a 4 h en 2024-2026 (+0,45 %, t +2,4, 27 sucesos), volver a mirar con más sucesos en 2027; (c) ideas (3) funding, (4) spreads y (5) prima de Coinbase, sin probar (faltan datos). Salida (a) hecha: btc-caida-minutos (§236).",
    "datos": {
     "usa": "velas de 1 h de los 947 perpetuos USDT de Binance 2020-2026 (contenedor de Claude, 193 MB; se rehacen con `python research/btc_caida.py bajar DIR`, ~30 min)",
     "falta": "velas de 1 min de las monedas de cazar mechas para la salida (a); funding histórico para (3)"
@@ -4092,17 +4092,17 @@
   },
   {
    "id": "btc-caida-minutos",
-   "estado": "probando",
+   "estado": "probada",
    "fecha": "2027-01-02",
    "origen": "usuario, 02-01-2027: «Mirarlo en minutos» (salida (a) de §235, btc-caida-oportunidades: con velas de 1 h el rebote de las que caen de más se apagó; si existe hoy, sería en minutos, como cazar mechas)",
    "familia": "direccion",
    "idea": "Cuando BTC cae de golpe (en minutos), ¿rebotan las monedas de cazar mechas que han caído más de lo que les toca por BTC? ¿Compensa comprar todas? ¿BTC sigue cayendo?",
    "regla": "Fijada antes de mirar (02-01-2027). Datos: velas de 1 min de los perpetuos USDT de Binance (data.binance.vision), BTCUSDT y las 19 monedas de cazar mechas sin BTC (COINS de wick_hunter; las 10 de X-Perps, XP_COINS, se dan aparte). Periodo 2024-01 → 2026-12 (cambio del usuario antes de mirar, 02-01-2027: «hazlo de 2024 hacia adelante»), en dos mitades: M1 2024-01 → 2025-06 y M2 2025-07 → 2026-12. Suceso: primer minuto t en que el cierre de BTCUSDT está ≥ 1,5 % por debajo del cierre 15 min antes; después, 6 h sin sucesos. Por moneda: r15 = su caída en esos 15 min; beta de 720 h con velas de 1 h (≥ 600 horas, hasta la hora anterior; datos de §235); exceso e = r15 − beta·rBTC15. Entrada: apertura del minuto t+1. Salida: cierre a los 15, 60 y 240 min; costes 0,09 % por compra. A) Las que caen de más (e ≤ −1 %) frente al resto, a 60 min, promedio por suceso y t entre sucesos: PASA si en el conjunto ≥ +0,3 % con t ≥ 2 y las dos mitades > 0. B) Comprar todas a 60 min, neto de costes: PASA si en el conjunto ≥ +0,3 % con t ≥ 2 y las dos mitades > 0. C) BTC a 60 min: PASA (vender) si en el conjunto ≤ −0,3 % con t ≤ −2 y las dos mitades < 0. 15 y 240 min solo se describen. Menos de 30 sucesos en el conjunto: se dice, y el veredicto es «pocos casos».",
-   "resultado": "",
+   "resultado": "02-01-2027 (RESULTS §236): 227 caídas de BTC (≥ 1,5 % en 15 min) en 2024-2026. A PASA la regla: las que caen ≥ 1 % más que su beta ganan a 60 min un +0,60 % más que el resto (t 2,15; M1 +0,51, M2 +0,69). B (comprar todas) y C (vender BTC) NO PASAN. El escéptico lo rebaja a EMPATE como operación: sin los 5 mejores sucesos, A +0,19 % (t 1,3); comprar solo las que caen de más da +0,25 % neto (t 0,85; M2 +0,05 %). Con las 10 de X-Perps no pasa (t 1,1). A 240 min, más fuerte: A +0,80 % (t 2,7), comprarlas +0,77 % neto (t 1,8).",
    "donde": "research/btc_caida_minutos.py",
-   "siguiente": "Bajar las velas y medir.",
+   "siguiente": "Proponer al usuario la estrategia en papel (empate → papel): tras una caída de BTC, comprar las que caen de más y vender a 60/240 min. Dato a favor de la gemela _propio de la micro (revisión 16-01 y 01-02). Repetir en 2027.",
    "datos": {
-    "usa": "velas de 1 h de Binance ($S/bn1h/npz, §235, para la beta); velas de 1 min de Binance (se bajan, públicas)",
+    "usa": "velas de 1 min de Binance 2024-2026: BTC y 19 monedas en los días de suceso ($S/bn1m, 1,1 GB, solo en el contenedor); velas de 1 h ($S/bn1h/npz)",
     "falta": "—"
    }
   }
