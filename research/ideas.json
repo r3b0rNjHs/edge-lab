@@ -3095,8 +3095,8 @@
    "origen": "petición del usuario (30-12: mejorar el cerebro)",
    "siguiente": "Paso 2 en vivo (vivo_v16, ≥ 300 entradas), cambiando el objetivo a los golpes caros cuando haya ≥ 30; probar la puntuación para el tamaño (b). Revisar hacia el 20-01.",
    "datos": {
-    "usa": "historial del simulador (VPS ~/agente/datos/historia/: sep, on y dic completos; jj a medias → montar-jj-d, ~04-01); grabadora (VPS data/market/, 120 días; copia externos/grabadora/, desde 14-12-2026); cerebro en vivo (vivo_v16, copia brain/)",
-    "falta": "el tramo jj completo en el VPS (montar-jj-d, ~04-01)"
+    "usa": "paso 1 (§181) ya hecho con los cuatro tramos del simulador; paso 2 en vivo: cerebro (vivo_v16, VPS brain/memory.sqlite y copia brain/), registro del bot y grabadora",
+    "falta": "≥ 300 entradas en vivo y ≥ 30 golpes caros (hacia el 20-01)"
    }
   },
   {
