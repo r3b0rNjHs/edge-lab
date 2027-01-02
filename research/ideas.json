@@ -3986,7 +3986,7 @@
    "idea": "Flaqueza 1 del real: todo del mismo lado. El 01-02 la micro real tenía 5 compras a la vez (~90 $ de 100) en un mercado que caía, y se quedó 317 veces sin saldo. La v16_xp sin pasar nunca de la mitad del capital en compras (o en ventas) abiertas a la vez; si la entrada no cabe entera, pone lo que cabe; si cabe menos de 1/4 del lote, no la pone.",
    "regla": "Fijada antes de arrancar (02-01-2027). Frente a market_maker_v16_xp en los mismos días y con el mismo capital de papel: en la revisión del 01-02, GANA si su capital queda ≥ 1 punto por encima y su peor caída no es mayor; PIERDE si queda ≥ 1 punto por debajo; lo demás es EMPATE (sigue en papel). Además, el verificador de siempre (t por días, peor día, sin la moneda y el día que más aportan). Con menos de ~30 operaciones distintas de las de la v16_xp, se dice y no se concluye. El vistazo del 16-01 solo cuenta, no decide. Pasarla al real lo decide el usuario.",
    "familia": "microtransacciones",
-   "resultado": "En papel como market_maker_v16_xp_lado desde el 02-01-2027 (con el siguiente despliegue).",
+   "resultado": "En papel como market_maker_v16_xp_lado desde el 02-01-2027 a las 08:44 UTC.",
    "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV16XPerpLado); tests/test_mm_xp_gemelas.py",
    "siguiente": "Vistazo el 16-01 (sin concluir); revisión el 01-02-2027.",
    "datos": {
@@ -4002,7 +4002,7 @@
    "idea": "Flaqueza 2 del real: compra en plena caída del mercado (VVV y LIT, compradas en la hora en que BTC caía un 2 %). La v16_xp sin poner compras nuevas mientras BTC vaya −2 % o peor en la última hora. Es la variante C de mm-exposicion-btc (RESULTS §228), que no se podía juzgar con junio-julio.",
    "regla": "Fijada antes de arrancar (02-01-2027). Frente a market_maker_v16_xp en los mismos días y con el mismo capital de papel: en la revisión del 01-02, GANA si su capital queda ≥ 1 punto por encima y su peor caída no es mayor; PIERDE si queda ≥ 1 punto por debajo; lo demás es EMPATE (sigue en papel). Además, el verificador de siempre (t por días, peor día, sin la moneda y el día que más aportan). Con menos de ~30 operaciones distintas de las de la v16_xp, se dice y no se concluye. El vistazo del 16-01 solo cuenta, no decide. Pasarla al real lo decide el usuario.",
    "familia": "microtransacciones",
-   "resultado": "En papel como market_maker_v16_xp_btc desde el 02-01-2027 (con el siguiente despliegue).",
+   "resultado": "En papel como market_maker_v16_xp_btc desde el 02-01-2027 a las 08:44 UTC.",
    "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV16XPerpBTC); tests/test_mm_xp_gemelas.py",
    "siguiente": "Vistazo el 16-01 (sin concluir); revisión el 01-02-2027.",
    "datos": {
@@ -4018,7 +4018,7 @@
    "idea": "Flaqueza 4 del real: aguantar sin mirar por qué cae. La v16_xp, pero si una posición va ≥ 3 % en contra, BTC se ha movido ≥ 1,5 % en el mismo sentido desde la entrada y BTC explica al menos la mitad del movimiento (beta 1), cierra a mercado; si la caída es sobre todo de la moneda, aguanta como la v16. Base: la parte que va con el mercado sigue y la propia vuelve (docs/direccion_aparcadas.md; Baldi-Lanfranchi, Collin-Dufresne y Daniel 2026). Beta 1 es una simplificación: las betas medidas con BTC van de 0,6 a 1,2.",
    "regla": "Fijada antes de arrancar (02-01-2027). Frente a market_maker_v16_xp en los mismos días y con el mismo capital de papel: en la revisión del 01-02, GANA si su capital queda ≥ 1 punto por encima y su peor caída no es mayor; PIERDE si queda ≥ 1 punto por debajo; lo demás es EMPATE (sigue en papel). Además, el verificador de siempre (t por días, peor día, sin la moneda y el día que más aportan). Con menos de ~30 operaciones distintas de las de la v16_xp, se dice y no se concluye. El vistazo del 16-01 solo cuenta, no decide. Pasarla al real lo decide el usuario.",
    "familia": "microtransacciones",
-   "resultado": "En papel como market_maker_v16_xp_propio desde el 02-01-2027 (con el siguiente despliegue).",
+   "resultado": "En papel como market_maker_v16_xp_propio desde el 02-01-2027 a las 08:44 UTC.",
    "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV16XPerpPropio); tests/test_mm_xp_gemelas.py",
    "siguiente": "Vistazo el 16-01 (sin concluir); revisión el 01-02-2027.",
    "datos": {
