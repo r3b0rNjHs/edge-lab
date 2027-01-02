@@ -21,6 +21,8 @@ REVIEWS: list[tuple[date, str, str]] = [
     (date(2027, 1, 6), "🧠 Cerebro con la grabadora ampliada (~20 días): la prueba que cuenta de la fase 2 con libro",
      "python research/recorder_coverage.py · python research/brain_build.py grabadora · "
      "python research/brain_train.py --fuente grabadora · python research/mm_entry_book.py (la que cuenta)"),
+    (date(2027, 1, 7), "📦 Montar el tramo de enero del simulador, primera parte (24-12 → 05-01) en la cola del VPS (docs/datos.md §6, hueco 1): para calibrar el simulador con el papel",
+     "cola.json: bash research/mm_replay/montar.sh ene 2026-12-24 2027-01-05 '' {OUT} 2 · luego mm-sim-calibrar"),
     (date(2027, 1, 13), "🔁 Microtransacciones v2 (30 días)", "python -m edge_lab analizar market_maker_v2"),
     (date(2027, 1, 14), "🔁 Microtransacciones v2 y v4 frente a las archivadas el 28-12 (v3, v5-v10, adaptativa: su papel sigue "
      "en el registro y en research/archivo) (expectativa fijada: v4 > v6 > v5; "
@@ -52,6 +54,8 @@ REVIEWS: list[tuple[date, str, str]] = [
     (date(2027, 1, 27), "🔁 Microtransacciones v15 y v16: la v14 con tope de 1/3 por moneda; la v16, además, aparcando el golpe hasta 7 días "
      "(30 días; reglas fijadas el 26-12 en ideas.json, mm-v15-papel y mm-v16-papel)",
      "python -m edge_lab analizar market_maker_v15 / market_maker_v16 · y comparar con la v14 (t por días, caída máxima, capital)"),
+    (date(2027, 1, 28), "📦 Montar el tramo de enero del simulador, segunda parte (hasta el 25-01) en la cola del VPS (docs/datos.md §6, hueco 1): las pruebas de verdad de mm-spread-estable, mm-aparcar, mm-liq-previa y mm-v16-spread-16",
+     "cola.json: bash research/mm_replay/montar.sh ene 2026-12-24 2027-01-25 '' {OUT} 2 (lo de la primera parte no se repite) · luego cada prueba con su regla fijada"),
     (date(2027, 1, 28), "🔁 Microtransacciones v17: la v16 con lote doble cuando Binance ya se ha ido en contra (30 días desde el despliegue; "
      "regla mm-v17-papel)", "python -m edge_lab analizar market_maker_v17 · y comparar con la v16 en los mismos días (t por días, capital, contador gap_doubled_secs)"),
     (date(2027, 1, 28), "🔁 Microtransacciones v20 y v21: las dos puertas juntas y la puerta más exigente (30 días desde el despliegue; reglas mm-puerta-y-vpin y mm-puerta-umbral-2)",

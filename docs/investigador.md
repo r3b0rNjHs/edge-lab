@@ -113,6 +113,8 @@ y por eso estas reglas son la parte más importante del diseño:
 1. **Registro de ideas con todo lo probado** (`research/ideas.json` más su versión legible): idea, fecha, regla
    fijada, datos usados, resultado y estado (pendiente, probada, en papel, descartada o reabierta). Nada se prueba
    sin apuntarlo antes. Así se sabe cuántas cosas se probaron y no se repite lo ya descartado.
+   Las ideas abiertas (pendiente, probando, reabierta) llevan `"datos": {"usa": …, "falta": …}`: qué datos ya tenemos y dónde, y cuáles no
+   hay y cómo se conseguirían, mirando `docs/datos.md` (§6, petición del usuario 2-1-2027). Sin ese campo no pasan los tests.
 2. **Corrección por número de pruebas:** cuantas más ideas se prueban, más exigente es la barra (Sharpe deflactado,
    como en `robust_paper.py`).
 3. **El papel es el examen final.** Un backtest bueno solo da derecho a una versión en papel. Lo que decide es el

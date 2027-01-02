@@ -220,3 +220,12 @@ def test_compare_lines_cached(tmp_path, monkeypatch):
     assert lab_view.compare_lines(tmp_path, NOW) == [f"r{NOW}"]
     assert lab_view.compare_lines(tmp_path, NOW + 30) == [f"r{NOW}"] and len(calls) == 1
     assert lab_view.compare_lines(tmp_path, NOW + 601) == [f"r{NOW + 601}"] and len(calls) == 2
+
+
+def test_open_idea_needs_its_data():
+    from edge_lab.ideas import validate
+    base = {"id": "x", "fecha": "2027-01-02", "familia": "f", "idea": "i", "regla": "r", "estado": "pendiente", "resultado": "—",
+            "donde": "—", "origen": "o", "siguiente": "s"}
+    assert any("datos" in e for e in validate([base]))
+    assert validate([{**base, "datos": {"usa": "ledger", "falta": "—"}}]) == []
+    assert validate([{**base, "estado": "descartada"}]) == []  # lo cerrado no lo necesita

@@ -29,6 +29,11 @@ def validate(ideas: list[dict]) -> list[str]:
         if i.get("estado") in ("pendiente", "probando", "reabierta") and not i.get("siguiente"):
             # 26-12-2026 (petición del usuario): lo abierto tiene que decir qué falta y cuándo, para que no parezca olvidado
             errs.append(f"{i.get('id')}: abierta sin «siguiente» (qué falta y cuándo)")
+        if i.get("estado") in ("pendiente", "probando", "reabierta"):
+            # 02-01-2027 (petición del usuario): qué datos usa y cuáles le faltan (docs/datos.md §6), para no bajar dos veces lo mismo
+            dat = i.get("datos")
+            if not isinstance(dat, dict) or not dat.get("usa") or not dat.get("falta"):
+                errs.append(f"{i.get('id')}: abierta sin «datos» {{usa, falta}} (docs/datos.md §6; «—» si no usa o no le falta nada)")
         if i.get("id") in seen:
             errs.append(f"{i.get('id')}: repetida")
         seen.add(i.get("id"))

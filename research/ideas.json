@@ -197,7 +197,11 @@
    "estado": "papel",
    "resultado": "Pendiente de su revisión (python -m edge_lab calendario)",
    "donde": "edge_lab/strategies · RESULTS §12",
-   "origen": "conversación"
+   "origen": "conversación",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "world-asia-overnight",
@@ -208,7 +212,11 @@
    "estado": "papel",
    "resultado": "Pendiente de su revisión (python -m edge_lab calendario)",
    "donde": "RESULTS §20-21",
-   "origen": "conversación"
+   "origen": "conversación",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "ibs-us",
@@ -219,7 +227,11 @@
    "estado": "papel",
    "resultado": "Pendiente de su revisión (python -m edge_lab calendario)",
    "donde": "RESULTS §20-21",
-   "origen": "conversación"
+   "origen": "conversación",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "ibs-hl",
@@ -230,7 +242,11 @@
    "estado": "papel",
    "resultado": "Pendiente de su revisión (python -m edge_lab calendario)",
    "donde": "RESULTS §22-25",
-   "origen": "conversación"
+   "origen": "conversación",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "rev-tsla",
@@ -241,7 +257,11 @@
    "estado": "papel",
    "resultado": "Pendiente de su revisión (python -m edge_lab calendario)",
    "donde": "RESULTS §24-25",
-   "origen": "conversación"
+   "origen": "conversación",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "rsi2",
@@ -252,7 +272,11 @@
    "estado": "papel",
    "resultado": "Pendiente de su revisión (python -m edge_lab calendario)",
    "donde": "RESULTS §20-21",
-   "origen": "conversación"
+   "origen": "conversación",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "trend",
@@ -263,7 +287,11 @@
    "estado": "papel",
    "resultado": "Pendiente de su revisión (python -m edge_lab calendario)",
    "donde": "RESULTS §3",
-   "origen": "conversación"
+   "origen": "conversación",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "night-hour",
@@ -274,7 +302,11 @@
    "estado": "papel",
    "resultado": "Pendiente de su revisión (python -m edge_lab calendario)",
    "donde": "RESULTS §4",
-   "origen": "conversación"
+   "origen": "conversación",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "breakout",
@@ -285,7 +317,11 @@
    "estado": "papel",
    "resultado": "Pendiente de su revisión (python -m edge_lab calendario)",
    "donde": "RESULTS §5",
-   "origen": "conversación"
+   "origen": "conversación",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "grid-lp",
@@ -296,7 +332,11 @@
    "estado": "papel",
    "resultado": "Pendiente de su revisión (python -m edge_lab calendario)",
    "donde": "RESULTS §7, §13",
-   "origen": "conversación"
+   "origen": "conversación",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "arbitrage",
@@ -307,7 +347,11 @@
    "estado": "papel",
    "resultado": "Pendiente de su revisión (python -m edge_lab calendario)",
    "donde": "RESULTS §8",
-   "origen": "conversación"
+   "origen": "conversación",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-v2-v10",
@@ -318,7 +362,11 @@
    "estado": "papel",
    "resultado": "28-12-2026: archivadas la v3, v5-v10 y la adaptativa (todas saltaron su freno del −20 % entre el 14 y el 24-12; la adaptativa se pausó el 16-12 con 8 operaciones). Fotos finales en research/archivo/. La v2 y la v4 siguen; revisión de la comparación el 14-01 (python -m edge_lab comparar: el papel de las archivadas sigue en el registro).",
    "donde": "edge_lab/strategies/market_maker_v2.py · edge_lab/compare.py",
-   "origen": "conversación"
+   "origen": "conversación",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "brain-book",
@@ -330,7 +378,11 @@
    "resultado": "§67 (22-12): con una semana de libro, ningún modelo anuncia las entradas tóxicas (AUC ≈ 0,5). La prueba que cuenta es la del 06-01, con la grabadora ampliada (~20 días); desde el 26-12 también con el libro en 5 niveles (§104).",
    "donde": "research/brain_build.py grabadora · research/brain_train.py --fuente grabadora",
    "origen": "conversación",
-   "siguiente": "Medidor en marcha; revisión del cerebro el 06-01-2027."
+   "siguiente": "Medidor en marcha; revisión del cerebro el 06-01-2027.",
+   "datos": {
+    "usa": "grabadora (VPS data/market/, 120 días; copia externos/grabadora/, desde 14-12-2026): book5_1s desde el 26-12 (X-Perps y contado desde el 30-12); cerebro (copia brain/)",
+    "falta": "—"
+   }
   },
   {
    "id": "brain-shadow",
@@ -342,7 +394,11 @@
    "resultado": "Revisión el 14-01-2027",
    "donde": "python -m edge_lab cerebro sombra",
    "origen": "conversación",
-   "siguiente": "Medidor en marcha; revisión del cerebro a la sombra el 14-01-2027."
+   "siguiente": "Medidor en marcha; revisión del cerebro a la sombra el 14-01-2027.",
+   "datos": {
+    "usa": "cerebro a la sombra (VPS brain/memory.sqlite; copia brain/)",
+    "falta": "—"
+   }
   },
   {
    "id": "news",
@@ -354,7 +410,11 @@
    "resultado": "Revisión el 15-01-2027",
    "donde": "research/news_study.py",
    "origen": "conversación",
-   "siguiente": "Medidor en marcha (H1-H4 fijadas); revisar cuando haya ≥ 30 sucesos por hipótesis."
+   "siguiente": "Medidor en marcha (H1-H4 fijadas); revisar cuando haya ≥ 30 sucesos por hipótesis.",
+   "datos": {
+    "usa": "noticias (VPS news.sqlite; copia news/, desde 14-12-2026) y precios de la grabadora",
+    "falta": "—"
+   }
   },
   {
    "id": "liquidations",
@@ -366,7 +426,11 @@
    "resultado": "Revisión el 15-01-2027",
    "donde": "python -m edge_lab liquidations",
    "origen": "conversación",
-   "siguiente": "Grabando liquidaciones desde el 14-12; se usa en §100 (ventas forzadas)."
+   "siguiente": "Grabando liquidaciones desde el 14-12; se usa en §100 (ventas forzadas).",
+   "datos": {
+    "usa": "grabadora (VPS data/market/, 120 días; copia externos/grabadora/, desde 14-12-2026): tabla liquidations desde el 14-12",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-v11-v12",
@@ -377,7 +441,11 @@
    "estado": "papel",
    "resultado": "Al final se lanzaron: v11 (spread ≥ 0,10 %) el 18-12 y v12 (freno de volatilidad) el 20-12. Revisiones el 18-01 y el 19-01.",
    "donde": "",
-   "origen": "usuario"
+   "origen": "usuario",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-toxic-flow",
@@ -411,7 +479,11 @@
    "resultado": "Repasado el 22-12: de 140 mercados xyz, los de ≥ 1 M$/día que no están en el escáner son (a) equivalentes ya cubiertos (XYZ100, SP500, oro, plata, petróleo, gas, cobre, JPY, EUR, JP225), (b) empresas con < 3 años de bolsa o que no cotizan (CRWV, CRCL, SNDK, KIOXIA, NBIS, SPCX, ANT, ZHIPU, UNITREE, CXMT, MINIMAX…) o (c) solo dos con historia larga (TWST, GigaDevice 603986.SS). No compensa una ronda para dos. Repetir el 01-03-2027 junto con la ronda 6, o antes si hay ≥ 5 mercados nuevos con ≥ 5 años de historia.",
    "donde": "research/scanner/",
    "origen": "conversación",
-   "siguiente": "Esperando: repetir el repaso de mercados de Hyperliquid el 01-03-2027 (ronda 6)."
+   "siguiente": "Esperando: repetir el repaso de mercados de Hyperliquid el 01-03-2027 (ronda 6).",
+   "datos": {
+    "usa": "se baja en el momento: mercados y velas de Hyperliquid (API pública; research/scanner/)",
+    "falta": "—"
+   }
   },
   {
    "id": "hl-funding-carry",
@@ -434,7 +506,11 @@
    "resultado": "Parte del investigador (docs/investigador.md)",
    "donde": "docs/investigador.md",
    "origen": "conversación",
-   "siguiente": "Sin fecha: el investigador no etiqueta titulares todavía; se retoma si las noticias (idea news, en prueba) dan señal."
+   "siguiente": "Sin fecha: el investigador no etiqueta titulares todavía; se retoma si las noticias (idea news, en prueba) dan señal.",
+   "datos": {
+    "usa": "noticias (copia news/)",
+    "falta": "etiquetas de titulares: no existen, las haría el investigador"
+   }
   },
   {
    "id": "mm-v4-stop-intermedio",
@@ -502,7 +578,11 @@
    "estado": "papel",
    "resultado": "No pasa (17-12, 117 perpetuos de OKX, 15-09 → 17-12-2026, corte 15-11). La misma configuración sale elegida en las dos mitades: funding ≥ 0,2 % por 8 h → corto 72 h. En prueba: +3,66 % por suceso (n 77, 26 días) y +3,13 % (n 65, 32 días) con ×1; +3,46 % y +2,93 % con ×2; mitad funding cobrado (+1,7-2,0 %) y mitad precio (+1,6-1,8 %). Falla por pocos datos y mucha dispersión: t diario 0,54 y 1,92 (pide 2), < 100 sucesos, solo 5 de 10 monedas positivas; la mayor moneda aporta 19-22 %. Con funding más bajo o menos horas no hay nada. Indicio fuerte: se confirma sin tocar en otro mercado y otro periodo (idea funding-extremo-hl).",
    "donde": "research/funding_extreme.py · research/RESULTS.md §32 · edge_lab/strategies/funding_extreme.py (papel desde el 17-12; revisión 17-02-2027)",
-   "origen": "conversación"
+   "origen": "conversación",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "funding-extremo-hl",
@@ -535,7 +615,11 @@
    "estado": "papel",
    "resultado": "",
    "donde": "edge_lab/strategies/listing_binance.py",
-   "origen": "revelación §33"
+   "origen": "revelación §33",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "desbloqueos",
@@ -557,7 +641,11 @@
    "estado": "papel",
    "resultado": "",
    "donde": "edge_lab/strategies/token_unlocks.py",
-   "origen": "§34"
+   "origen": "§34",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "desbloqueos-tipo",
@@ -612,7 +700,11 @@
    "estado": "papel",
    "resultado": "24-12 (revisión fijada; grabadora 17-22/12, 6 días completos, 80 monedas): PASA. Sirven 14 (≥ 9 pb en ≥ 30 % de las fotos y ≥ 1 M$/día): EIGEN, NOT, GALA, MEME, XTEN, GRIFFAIN, PURR, MNT, RESOLV, CASHCAT, CHIP, FOGO, KAS, STBL. Ojo: varias tienen pocas fotos (GRIFFAIN 30, MEME 65, CHIP 54, KAS 16 de 757): solo pasan el filtro de volumen a ratos; con todas las fotos sirven al menos 8 (EIGEN 663, CASHCAT 540, XTEN 476, PURR 403, RESOLV 275, MNT 273, GALA 204, NOT 160). Siguiente: microtransacciones en papel en Hyperliquid (maker 0,015 %), con la regla de la v13. Comprobado después con el salto de precio de Hyperliquid (5 cifras significativas y 6 − szDecimals decimales): en EIGEN, GALA, NOT y otras el spread es un solo salto y no se puede cotizar por dentro. Con ≥ 12 pb dejando un salto a cada lado: XTEN 62 %, PURR 62 %, RESOLV 51 %, MNT 30 %, CASHCAT 20 %, INIT 15 % del tiempo. En papel como market_maker_v13_hl desde el 24-12 (misma regla de revisión que mm-v13-papel, 23-01-2027). 26-12 (decisión del usuario): la versión no simula el funding de Hyperliquid y no se toca; en la revisión del 23-01 se corrige con `python research/mm_hl_funding.py COPIA.sqlite` (funding horario real). Primera medida, copia del 26-12: 87 operaciones, −0,31 $ sin funding y −1,08 $ con él (INIT −0,78 $, en corto con la tasa a −0,5 %/h).",
    "donde": null,
-   "origen": null
+   "origen": null,
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "listados-ampliado",
@@ -645,7 +737,11 @@
    "idea": "Prueba hacia delante de §39 donde se podría operar: largo 1 h en Hyperliquid cuando Binance anuncia un alta de contado (s001) o Upbit da de alta una moneda (s002). Solo cuentan avisos publicados después de admitir la variante.",
    "regla": "Las reglas fijas del torneo para la familia sucesos (docs/autonomia.md §4, edge_lab/tournament.py judge_event): mínimo 14 días y 20 sucesos; se retira con media ≤ 0 en todo o en una mitad, con el freno o a los 120 días; gana con ≥ 40 sucesos, mediana > 0 y t por días ≥ 2 + 0,5·log2(N). Costes: comisión taker de Hyperliquid + 5 pb de deslizamiento por lado. Si la moneda no está en Hyperliquid, el suceso cuenta como perdido.",
    "estado": "papel",
-   "resultado": null
+   "resultado": null,
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "ibs-smh-hl",
@@ -656,7 +752,11 @@
    "idea": "El IBS < 0,3 de SMH (semiconductores) fue el 2.º más robusto del escáner (§24: Sharpe de validación 1,33 frente a 0,93 de mantener, t de momento 2,84, costes ×3 1,23), pero no tenía perpetuo. Hyperliquid ya lista xyz:SMH (4,6 M$/día el 17-12-2026). Comprobar si se puede operar con 100 € como el del Nasdaq-100 (§22) y el de Corea (§23).",
    "regla": "research/hl_ibs.py con el caso SMH, mismo método que §22-23. Señal con SMH de Yahoo; ejecución en xyz:SMH al cierre de Nueva York (vela horaria de las 16:00), funding horario real; solo cierres de días de bolsa. Pasa a papel si: (a) réplica: correlación diaria ≥ 0,99, diferencia media en ±2 pb/día; (b) validación histórica (40 % final, como el escáner) con los costes del perpetuo (comisión de xyz con el modo de comisiones de SMH en la API + medio diferencial medido + funding medio − deriva media): Sharpe > el de mantener SMH y > 0; (c) con la comisión SIN modo crecimiento (0,09 %/lado) el Sharpe sigue > 0 (por si lo quitan). Si pasa: estrategia en papel como IBS Corea e Intel (strategies/ibs_hl.py).",
    "estado": "papel",
-   "resultado": "PASA (§40): réplica 0,999; Sharpe de validación 1,17 con costes del perpetuo frente a 0,97 manteniendo; sin modo crecimiento 0,77. En papel como ibs_hl_smh; revisión el 17-06-2027."
+   "resultado": "PASA (§40): réplica 0,999; Sharpe de validación 1,17 con costes del perpetuo frente a 0,97 manteniendo; sin modo crecimiento 0,77. En papel como ibs_hl_smh; revisión el 17-06-2027.",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "escaner-ronda4-xyz",
@@ -667,7 +767,11 @@
    "idea": "Ronda 4 del escáner universal con los subyacentes de los mercados xyz de Hyperliquid con ≥ 1 M$/día que el escáner aún no tenía: MRNA, PANW, BE, WDC, BABA, BB, LITE, LLY, AAOI, NFLX, CRWD, GME, IBM, COST, IREN, RKLB, HIMS, ARM, SK Hynix (000660.KS), Samsung (005930.KS), Hyundai (005380.KS), SoftBank (9984.T), SOXL, SOXS, TQQQ, KORU. Las materias primas, XLE, TLT y EWZ ya pasaron por la ronda 2 y no fueron robustas; las divisas siguen excluidas (Yahoo desfasado).",
    "regla": "Mismo protocolo que §24 sin tocar nada: todas las familias, 60 % diseño / 40 % validación, coste «accion» 0,04 %/lado (todas tienen modo crecimiento el 17-12), Benjamini-Hochberg al 10 % sobre TODOS los pares confirmatorios de las rondas 1-4 juntas (más exigente), aprobado = FDR + diseño > 0 + validación > mantener; después robust.py (t de momento > 2, costes ×3 > mantener y > 0, Sharpe > 0 en los tres tercios). Pares con < 3 años de validación: solo exploratorios, no pasan. Un robusto de la ronda 4 pasa a papel solo si además: perpetuo xyz ≥ 1 M$/día, y réplica como §40 (correlación diaria ≥ 0,99 —0,98 para acciones de Asia por el desfase horario—, diferencia media en ±2 pb/día, ≥ 60 días de bolsa) y validación con los costes reales del perpetuo con Sharpe > mantener y > 0. Sesgo de supervivencia: son las acciones que hoy cotizan; por eso cuenta la prueba de momento.",
    "estado": "papel",
-   "resultado": "§41: 16 aprobados, 4 robustos; los 4 pasan réplica y costes del perpetuo → papel: ibs_hl_soxl, vix_hl_soxl, vix_hl_lite, ibs_hl_baba. SOXL repite la idea de SMH con ×3; las dos de VIX comparten señal."
+   "resultado": "§41: 16 aprobados, 4 robustos; los 4 pasan réplica y costes del perpetuo → papel: ibs_hl_soxl, vix_hl_soxl, vix_hl_lite, ibs_hl_baba. SOXL repite la idea de SMH con ×3; las dos de VIX comparten señal.",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "deriva-nocturna-asia-hl",
@@ -712,7 +816,11 @@
    "regla": "Pendiente de fijar cuando haya cuenta de papel de Interactive Brokers (ROADMAP: pendiente de construir n.º 3).",
    "estado": "pendiente",
    "resultado": null,
-   "siguiente": "Esperando: hace falta una cuenta de papel de Interactive Brokers para cubrir el cambio."
+   "siguiente": "Esperando: hace falta una cuenta de papel de Interactive Brokers para cubrir el cambio.",
+   "datos": {
+    "usa": "divisas de Dukascopy (copia externos/fx/)",
+    "falta": "una cuenta de papel de Interactive Brokers (no es un dato: hace falta abrirla)"
+   }
   },
   {
    "id": "mm-xperps",
@@ -734,7 +842,11 @@
    "estado": "papel",
    "resultado": null,
    "donde": "edge_lab/strategies/ibs_xperp.py",
-   "origen": "palanca 1d (18-12)"
+   "origen": "palanca 1d (18-12)",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "escaner-ronda6-xperps",
@@ -745,7 +857,11 @@
    "idea": "Ronda 6 del escáner universal: todas las familias en cada subyacente de las X-Perps de OKX Europe de acciones, ETF y materias primas (instCategory 3 y 4 de la API: 96 + 7) que tenga historia en Yahoo, con los costes de la X-Perp. Muchos subyacentes ya pasaron por las rondas 2-4 con costes de Hyperliquid o del CME; aquí se repiten como pares nuevos (XP_<moneda>) porque el coste y el instrumento son otros, y cuentan en la corrección (más exigente).",
    "regla": "Mismo protocolo que §24 y §41 sin tocar nada: 60 % diseño / 40 % validación, Benjamini-Hochberg al 10 % sobre TODOS los pares confirmatorios de las rondas 1-6 juntas, aprobado = FDR + diseño > 0 + validación > mantener; después robust.py (t de momento > 2, costes ×3 > mantener y > 0, Sharpe > 0 en los tres tercios). Pares con < 3 años de validación: solo exploratorios. Coste por lado = comisión taker 0,05 % + medio diferencial de la foto de la API del 18-12 a las 02:23 UTC, con la bolsa de EE. UU. cerrada (más ancho que a las 15:58 de Nueva York: prudente). Mapeo a Yahoo: el mismo ticker salvo BRKB→BRK-B, SAMSUNG→005930.KS, SKHYNIX/SKHY→000660.KS, SOFTBANK→9984.T, XIAOMI→1810.HK, US100→^NDX, US500→^GSPC, materias a sus futuros (XAU→GC=F, XAG→SI=F, CL→CL=F, BZ→BZ=F, XCU→HG=F, XPD→PA=F, XPT→PL=F); sin historia en Yahoo (empresas privadas) se quedan fuera. Un robusto de la ronda 6 pasa a papel solo si además (research/xperp_check.py): réplica de la X-Perp frente al subyacente con velas diarias de OKX desde su lanzamiento (correlación diaria ≥ 0,95, ≥ 60 días) y la rentabilidad anual de validación menos exposición × funding anual medio de la X-Perp (últimos 100 periodos) sigue > 0. Si alguno no pasa solo por el coste, se puede repetir como ronda 6b con el diferencial medido en sesión por la grabadora (xperp_spread), contando también en la corrección. Sesgo de supervivencia: por eso cuenta la prueba de momento.",
    "estado": "papel",
-   "resultado": "§45: 1.461 pares, 38 aprobados, 5 robustos (SOXL IBS y VIX, TTWO Bollinger y RSI(2), NOW VIX). SOXL pasa réplica (0,998) y funding → papel vix_xp_soxl (el IBS ya estaba como ibs_xp_soxl). TTWO y NOW: < 60 días de X-Perp, se repite el 01-03-2027. Aviso: el IBS de QQQ en X-Perp no es robusto (costes ×3 → −0,12)."
+   "resultado": "§45: 1.461 pares, 38 aprobados, 5 robustos (SOXL IBS y VIX, TTWO Bollinger y RSI(2), NOW VIX). SOXL pasa réplica (0,998) y funding → papel vix_xp_soxl (el IBS ya estaba como ibs_xp_soxl). TTWO y NOW: < 60 días de X-Perp, se repite el 01-03-2027. Aviso: el IBS de QQQ en X-Perp no es robusto (costes ×3 → −0,12).",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "estacionalidad-intradia-cripto",
@@ -778,7 +894,11 @@
    "idea": "El flujo de las últimas horas no da dinero por sí solo (§37), pero puede servir para no entrar en un suceso cuando la moneda viene fuerte en contra. Encaja sobre todo en los desbloqueos (§34: la mitad reciente la hunden unas pocas subidas fuertes de monedas que se cortaban) y en el funding extremo (§32: no ponerse en contra de una subida que sigue). Se prueba solo hacia delante, en parejas: la misma variante sin filtro (control) y con filtro.",
    "regla": "Cuatro variantes del genoma desde el despliegue, sin tocar después: s003 desbloqueo corto (umbral 1 %, D−7 → D+2, cubierto con BTC, OKX) sin filtro; s004 = s003 con flujo_h 72 y flujo_contra_max 0,10 (no corta si la moneda subió ≥ 10 % en 72 h); s005 funding «contra» (umbral 0,2 % por 8 h, 72 h, OKX) sin filtro; s006 = s005 con flujo_h 24 y flujo_contra_max 0,10. Cada variante se juzga con las reglas fijas del torneo para sucesos. Además, el filtro VALE (se puede añadir a las estrategias de sucesos) solo si, cuando su control tenga ≥ 40 sucesos cerrados: (a) la media neta por suceso con filtro > la del control, y (b) los sucesos que el filtro apartó tienen en el control una media neta < 0 con ≥ 5 casos. Si no, se descarta y se apunta en el MAPA. Fijada el 18-12-2026 antes de ver ningún suceso con filtro. Anotado el 22-12 (sin cambiar la regla): s005 se paró por su freno del −20 % (22-12 12:55), en gran parte por un fallo de la plantilla que apilaba posiciones en la misma moneda (arreglado ese día). Su papel de control de s006 lo hereda s014 (mismos parámetros, nacida el 22-12). El control del filtro se cuenta desde el nacimiento de s014; s006 se compara solo con sus sucesos desde esa fecha.",
    "estado": "papel",
-   "resultado": null
+   "resultado": null,
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "fomc-deriva",
@@ -878,7 +998,11 @@
    "regla": "Sucesos: primer aviso de alta de contado de cada moneda en Upbit y en Binance (los cargadores de research/listing_spot.py; Upbit con todo lo que tenga la copia). Solo cuenta si el par <MONEDA>-USDT ya cotizaba en el contado de OKX 10 min antes del aviso y existe hoy en OKX Europe. Entrada a la apertura del primer minuto tras aviso + 120 s; salida al cierre del minuto de entrada + 1 h. H = 1 h fijada de antemano (la de §39), sin elegir otra. Coste 0,70 % ida y vuelta (taker los dos lados: 0,35 % × 2), además de los precios de vela. Pasa si: media neta > 0 en las dos mitades (por fecha, corte en la mediana), mediana neta del total > 0 y t diario del total ≥ 2 (research/funding_extreme.daily_t). Informativo: cobertura (cuántos sucesos tienen par en OKX), Upbit frente a Binance, coste con maker al entrar (0,55 %).",
    "donde": "research/listing_spot_eea.py · edge_lab/events.py (exchange okx_eea_contado) · research/genoma.json (rama genoma): s007 y s008",
    "estado": "papel",
-   "resultado": "RESULTS §50: PASA la regla con precios en USDT (132 sucesos, +3,00 % neto, mediana +0,47 %, t 2,81; mitades +4,83 % y +1,12 %). Se debilita desde 2025 (mediana ≈ 0). Pero USDT no se puede operar en OKX Europe: los pares en USDC tienen spread mediano de 44 pb (≈ +0,4 % de coste más). Siguiente: papel hacia delante con el libro real del par en USDC. Papel hacia delante (fijado el 19-12 antes de ver ningún suceso): s007 (alta de contado en Binance) y s008 (alta en Upbit), largo 1 h en el par en USDC del contado de OKX Europe (exchange okx_eea_contado: compra al ask y vende al bid del momento, comisión taker 0,35 % + 5 pb por lado). Reglas fijas del torneo para sucesos, las mismas que s001/s002 (≥ 40 sucesos, mediana > 0, t por días ≥ 2 + 0,5·log2(N); retirada con media ≤ 0 o freno). Informativo: frente a s001/s002 (Hyperliquid) en los mismos sucesos, y cuántos sucesos no tienen par en USDC."
+   "resultado": "RESULTS §50: PASA la regla con precios en USDT (132 sucesos, +3,00 % neto, mediana +0,47 %, t 2,81; mitades +4,83 % y +1,12 %). Se debilita desde 2025 (mediana ≈ 0). Pero USDT no se puede operar en OKX Europe: los pares en USDC tienen spread mediano de 44 pb (≈ +0,4 % de coste más). Siguiente: papel hacia delante con el libro real del par en USDC. Papel hacia delante (fijado el 19-12 antes de ver ningún suceso): s007 (alta de contado en Binance) y s008 (alta en Upbit), largo 1 h en el par en USDC del contado de OKX Europe (exchange okx_eea_contado: compra al ask y vende al bid del momento, comisión taker 0,35 % + 5 pb por lado). Reglas fijas del torneo para sucesos, las mismas que s001/s002 (≥ 40 sucesos, mediana > 0, t por días ≥ 2 + 0,5·log2(N); retirada con media ≤ 0 o freno). Informativo: frente a s001/s002 (Hyperliquid) en los mismos sucesos, y cuántos sucesos no tienen par en USDC.",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-v10-kraken",
@@ -933,7 +1057,11 @@
    "regla": "Hacia delante, reglas del torneo de sucesos (docs/autonomia.md §4). Expectativa fijada hoy: media neta > 0 tras 20 sucesos; si en 120 días la media es ≤ 0, se retira y la mitad 2 de §53 queda como casualidad.",
    "estado": "papel",
    "resultado": null,
-   "donde": "genoma s009 (rama genoma) · edge_lab/events.py (tipo_upbit=riesgo)"
+   "donde": "genoma s009 (rama genoma) · edge_lab/events.py (tipo_upbit=riesgo)",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "bithumb-altas",
@@ -944,7 +1072,11 @@
    "regla": "Fijada el 21-12-2026 antes de ver ningún suceso en vivo. Fuente `bithumb` de events.py: mercado KRW-XXX nuevo en api.bithumb.com/v1/market/all que Upbit no tiene (como en §64), sin estables; la primera lectura solo apunta. Variante s011 del genoma: corto entrando a la hora 1 y saliendo a la 24 (plazo_h 23), Hyperliquid, stop de catástrofe 30 %, máx. 5 abiertas; reglas fijas del torneo para sucesos. El largo 1 h de la idea original no se prueba: §64 lo midió en 195 altas de Bithumb (−0,52 % neto, t −1,62).",
    "estado": "papel",
    "resultado": null,
-   "donde": "edge_lab/events.py (fuente bithumb) · genoma s011"
+   "donde": "edge_lab/events.py (fuente bithumb) · genoma s011",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "regimen-volatilidad-b",
@@ -978,7 +1110,11 @@
    "regla": "Sin parámetros nuevos (fijada el 20-12, antes de operar): la regla de cada versión de Hyperliquid (ibs_hl, ibs_hl_ewy, ibs_hl_intc, ibs_hl_soxl, vix_hl_soxl, rev_hl_tsla), con ejecución taker a las 15:58:30 de Nueva York contra el libro real del perpetuo de Kraken (PF_QQQXUSD, PF_EWYUSD, PF_INTCUSD, PF_SOXLUSD, PF_TSLAXUSD), comisión taker 0,05 % por lado (Kraken Pro/API, nivel base), funding real de Kraken (horario) cobrado al cerrar y cantidades a la precisión real del contrato. No opera si el precio medio se separa > 1 % del índice de Kraken. Solo papel. Mismos criterios de éxito y fechas que su versión de Hyperliquid; el gemelo vale si su media por operación es > 0 y no queda por debajo de la de Hyperliquid en más de 0,1 % por operación (como ibs-xperps). Sin SMH: Kraken no lo tiene. Foto del 20-12 (domingo): spreads 4-7 pb salvo EWY (~100 pb).",
    "donde": "edge_lab/strategies/ibs_kraken.py · edge_lab/kraken.py (KrakenPerpClient)",
    "estado": "papel",
-   "resultado": "Pendiente de código (PR): precios y velas de Kraken Futures (API pública /derivatives/api/v3, llega desde el contenedor), sus comisiones (0,02 % / 0,05 %) y funding horario. Los perpetuos de acciones de Kraken solo existen desde 09-2026 (xStocks desde 12-2025): el historial es corto; la regla debe juzgarse frente a la IBS de Hyperliquid en los mismos días."
+   "resultado": "Pendiente de código (PR): precios y velas de Kraken Futures (API pública /derivatives/api/v3, llega desde el contenedor), sus comisiones (0,02 % / 0,05 %) y funding horario. Los perpetuos de acciones de Kraken solo existen desde 09-2026 (xStocks desde 12-2025): el historial es corto; la regla debe juzgarse frente a la IBS de Hyperliquid en los mismos días.",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "upbit-retiradas-corto",
@@ -1012,7 +1148,11 @@
    "donde": "genoma s013",
    "estado": "probando",
    "resultado": "En papel hacia delante desde el 22-12 (s013).",
-   "siguiente": "En papel (s013); revisión con los avisos de Corea el 13-01-2027."
+   "siguiente": "En papel (s013); revisión con los avisos de Corea el 13-01-2027.",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/) (variante s013) y avisos de Upbit (copia externos/upbit_avisos.jsonl)",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-v10-tope",
@@ -1045,7 +1185,11 @@
    "regla": "Misma lógica y parámetros que la v10 salvo el freno (3 % · 30 min, velas de 1 min de OKX bajadas cada minuto para las monedas elegidas; sin velas recientes no abre). Se juzga con las reglas del README de las microtransacciones (≥ 30 días, ≥ 200 operaciones completas, gana tras comisiones). Expectativa fijada (de §55): menos operaciones que la v10 (≈ 40 % menos) y menos días con pérdidas grandes (peor día de la v12 mejor que el de la v10 en los mismos días); en ganancia total, que §55 no le daba ventaja en la v10, sin expectativa. Informativo: frente a la v10 y la v4 en los mismos días, y cuántos segundos frena por moneda agitada.",
    "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV12) · edge_lab/app.py (brake_bars)",
    "estado": "papel",
-   "resultado": null
+   "resultado": null,
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "upbit-avisos-segundos",
@@ -1057,7 +1201,11 @@
    "donde": "edge_lab/upbit_watch.py (kv upbit.latency)",
    "estado": "probando",
    "resultado": "Medidor de latencia en marcha desde el 21-12 (kv upbit.latency). Revisión el 15-02 con la regla fijada.",
-   "siguiente": "Medidor en marcha; revisión de la latencia el 15-02-2027."
+   "siguiente": "Medidor en marcha; revisión de la latencia el 15-02-2027.",
+   "datos": {
+    "usa": "kv upbit.latency en el ledger (desde 21-12)",
+    "falta": "—"
+   }
   },
   {
    "id": "funding-extremo-stop",
@@ -1090,7 +1238,11 @@
    "regla": "Sin parámetros nuevos: las 6 reglas en marcha (IBS QQQ < 0,3; EWY < 0,3; INTC < 0,1; SOXL < 0,1; reversión TSLA z < −1,5; VIX/media 10 d > 1,1 → SOXL), velas diarias de Yahoo 2016-2026, comprado de cierre a cierre, sin funding (contado). Coste por lado: 0,01 % (ETF, referencia), 0,05 % (Kraken taker, sin su funding), 0,10 % (maker de contado) y 0,20 % (taker de contado). PASA para cada estrategia si con 0,20 % conserva ≥ 2/3 del rendimiento anual con 0,01 % y Sharpe ≥ 0,7 (y por separado en 2016-2020 y 2021-2026). Informativo: con 0,10 %, operaciones al año y diferencial actual del token. Si pasa alguna: gemelo en papel en el contado de OKX Europe. Si no: se apunta el umbral de comisión con el que pasaría (¿cambia con el tiempo?).",
    "donde": "research/contado_ibs.py · RESULTS §59",
    "estado": "papel",
-   "resultado": "Solo la IBS de SOXL pasa con 0,20 % (+41 % anual, S 1,00, las dos mitades) → gemelo ibs_sp_soxl. QQQ y EWY necesitan ≤ 0,07 %/lado; INTC 0,09 %; TSLA y VIX no pasan por Sharpe (§59)."
+   "resultado": "Solo la IBS de SOXL pasa con 0,20 % (+41 % anual, S 1,00, las dos mitades) → gemelo ibs_sp_soxl. QQQ y EWY necesitan ≤ 0,07 %/lado; INTC 0,09 %; TSLA y VIX no pasan por Sharpe (§59).",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-filtro-upbit",
@@ -1145,7 +1297,11 @@
    "regla": "Probar SOLO en datos no usados en §63: (a) primeras altas de cada moneda en Bithumb que no estuvieran ya en Upbit antes, con el mismo precio de perpetuo; (b) altas de Upbit desde el 21-12-2026 hacia delante (papel). Corto entrando a la hora 1 tras el aviso y saliendo a la 24, coste 0,20 % + funding real si se dispone. PASA si media neta ×1 > 0 y ×2 > 0, mediana > 0, t diario ≥ 2 y ≥ 30 casos; y el peor caso no supera −60 % (riesgo de corto en monedas pequeñas). Si pasa (a), variante en papel en el genoma. · PRECISIÓN (21-12, antes de mirar ningún dato de Bithumb): la API de avisos de Bithumb (feed-api.bithumb.com/v1/notices) solo da los 5 últimos, así que en (a) el momento del suceso es el primer minuto con operaciones del mercado KRW-XXX en Bithumb (velas de 1 min de api.bithumb.com), no el aviso. Una moneda cuenta solo si Upbit no la había dado de alta antes (upbit_avisos.jsonl, primer aviso) y si su primer minuto en Bithumb es posterior al 01-01-2022 (para que haya perpetuo de Binance con historial de minutos). Monedas ya retiradas de Bithumb no aparecen (sesgo contra el corto: es conservador). Se mide igual que §63 (research/listing_spot.measure, entrada a los 2 min) y el corto es de la hora 1 a la 24: −((1+r24)/(1+r1) − 1). Informativo: con el suceso desplazado ±1 h.",
    "donde": "research/bithumb_altas.py · RESULTS §64",
    "estado": "papel",
-   "resultado": "Parte (a) Bithumb NO PASA (§64): 195 casos, media neta +1,56 %, mediana +1,98 %, t 1,57 (< 2), peor −106,5 % (> −60 %). La dirección se repite en datos no usados (positiva en las dos mitades y en 4 de 5 años). Parte (b): s010 en papel (Upbit, corto h1→h24, Hyperliquid, stop 30 % por riesgo). Repetir (a) con altas grabadas hacia delante (korea.new_markets) hacia marzo de 2027."
+   "resultado": "Parte (a) Bithumb NO PASA (§64): 195 casos, media neta +1,56 %, mediana +1,98 %, t 1,57 (< 2), peor −106,5 % (> −60 %). La dirección se repite en datos no usados (positiva en las dos mitades y en 4 de 5 años). Parte (b): s010 en papel (Upbit, corto h1→h24, Hyperliquid, stop 30 % por riesgo). Repetir (a) con altas grabadas hacia delante (korea.new_markets) hacia marzo de 2027.",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "tokens-finde-cripto",
@@ -1201,7 +1357,11 @@
    "estado": "probando",
    "resultado": "En papel hacia delante desde el 22-12 (s012). Revisión con ≥ 30 sucesos.",
    "donde": "edge_lab/korea.py (refresh_prima) · edge_lab/events.py (fuente prima) · genoma s012",
-   "siguiente": "En papel (s012); revisión con ≥ 30 sucesos."
+   "siguiente": "En papel (s012); revisión con ≥ 30 sucesos.",
+   "datos": {
+    "usa": "kv korea.prima en el ledger (desde 22-12) y el papel de s012",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-filtro-corea",
@@ -1235,7 +1395,11 @@
    "estado": "probando",
    "resultado": "En papel hacia delante desde el 23-12 (s015). Revisión con ≥ 30 sucesos contados por días.",
    "donde": "edge_lab/korea.py (coinbase.prima) · edge_lab/events.py (plaza coinbase) · genoma s015",
-   "siguiente": "En papel (s015 y s017); revisión con ≥ 30 sucesos."
+   "siguiente": "En papel (s015 y s017); revisión con ≥ 30 sucesos.",
+   "datos": {
+    "usa": "kv coinbase.prima en el ledger (desde 23-12) y el papel de s015 y s017",
+    "falta": "—"
+   }
   },
   {
    "id": "prima-turquia-subidon",
@@ -1346,7 +1510,11 @@
    "estado": "pendiente",
    "resultado": "",
    "donde": "",
-   "siguiente": "Esperando datos: cuando s010, s011, s012 y s015 sumen ≥ 60 sucesos (regla ya fijada)."
+   "siguiente": "Esperando datos: cuando s010, s011, s012 y s015 sumen ≥ 60 sucesos (regla ya fijada).",
+   "datos": {
+    "usa": "papel de s010, s011, s012 y s015 (ledger); fecha de estreno de cada perpetuo (API pública de instrumentos de OKX, listTime: se lee en el momento)",
+    "falta": "—"
+   }
   },
   {
    "id": "funding-extremo-binance",
@@ -1413,7 +1581,11 @@
    "donde": "—",
    "estado": "pendiente",
    "resultado": null,
-   "siguiente": "Esperando datos: a la vez que edad-filtro-cortos (≥ 60 sucesos); las gemelas s016 y s017 ya están en papel."
+   "siguiente": "Esperando datos: a la vez que edad-filtro-cortos (≥ 60 sucesos); las gemelas s016 y s017 ya están en papel.",
+   "datos": {
+    "usa": "papel de s010, s011, s012 y s015 (ledger)",
+    "falta": "el ratio largo/corto de OKX (rubik) del día antes de cada entrada: el bot solo lo lee cuando entra una variante con el filtro (s016, s017), no en las demás. Comprobar si la API de OKX guarda el histórico diario suficiente; si no, grabarlo cada día para todas las monedas"
+   }
   },
   {
    "id": "lp-dolares",
@@ -1523,7 +1695,11 @@
    "regla": "Fijada el 24-12 antes de desplegar. 30 días desde el despliegue (revisión 23-01-2027). PASA si: neto medio por operación > 0; t ≥ 2 de la media por día (días con operaciones); ≥ 150 operaciones; mejor que la v10 en el mismo periodo; y sin AKE sigue > 0. Si pasa, candidata a la escalera de dinero real según el README; si no, se apunta la revelación y se sigue con el simulador (más monedas, Kraken, X-Perps).",
    "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV13) · RESULTS §99",
    "estado": "papel",
-   "resultado": null
+   "resultado": null,
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-v13-ampliar",
@@ -1568,7 +1744,11 @@
    "resultado": null,
    "donde": null,
    "origen": "investigador",
-   "siguiente": "Esperando datos: solo vale con sucesos desde el 01-12-2026 (regla ya fijada); mirar cuando haya ≥ 30."
+   "siguiente": "Esperando datos: solo vale con sucesos desde el 01-12-2026 (regla ya fijada); mirar cuando haya ≥ 30.",
+   "datos": {
+    "usa": "grabadora (VPS data/market/, 120 días; copia externos/grabadora/, desde 14-12-2026): interés abierto (oi_5m) y liquidaciones, desde el 14-12; velas de OKX (se bajan en el momento)",
+    "falta": "—"
+   }
   },
   {
    "id": "cesta-baja-volatilidad",
@@ -1700,7 +1880,11 @@
    "resultado": "Medida rápida (26-12, research/mm_stops_recuperan.py, 61 sucesos de OKX con pérdida > 4 %): con el stop real la media fue −8,5 %; esperando a empatar o salir a los 7 días, −4,8 %. 41 de 61 vuelven al precio de entrada en 7 días. Pero por el camino la peor caída llega a −107 % (cortos en JELLYJELLY) y −88 % (O): sin stop de catástrofe ni tamaño pequeño, liquidación. Velas de 1 h: no se sabe el orden exacto. Falta probarlo en el simulador con segundos, con el capital bloqueado contado y un stop de catástrofe fijado antes. §115 (26-12): en el simulador, máximo de 24 h en vez de 4 h: +5,27 $ frente a −5,06 $ (mejor en los dos meses; septiembre −1,65 $). Pendiente la prueba única en octubre-noviembre. §116 (26-12): 24 h con stop al 20 % → +25,20 $ en agosto-septiembre (ago +14,33, sep +10,87, t 3,06, las 4 fases en positivo, ningún stop; peor operación −14,6 %). Elegida entre 12 salidas: falta la prueba única en octubre-noviembre (S20 y H24) y la de diciembre con la grabadora. §117 (26-12): diciembre con la grabadora pasa la prueba de riesgo: S20 −2,07 $ frente a −10,99 $ de A0; peor operación −20,4 % (stop); caída máxima 11 % frente a 16 %. §121 (26-12): fuera de muestra (octubre-noviembre) S20 no pasa por un criterio: +3,45 $ en octubre frente a +5,48 $ de A0 (criterio 5); los otros cuatro con holgura (t 5,13; total +28,05 frente a +23,57 $). H24 no pasa. Gana a A0 en 4 de 5 tramos (ago, sep, nov, dic).",
    "familia": "microtransacciones",
    "donde": "docs/cerebro.md",
-   "origen": "usuario (26-12)"
+   "origen": "usuario (26-12)",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-moneda-propia",
@@ -1799,7 +1983,11 @@
    "idea": "La v14 en papel: la v13 aguantando hasta 24 h con stop de seguridad al 20 % (salida S20 del simulador).",
    "estado": "papel",
    "regla": "Fijada el 26-12 antes de arrancar. Revisión el 26-01-2027 con 30 días en vivo, contra la v13 en los mismos días: la v14 pasa a «aprobada para seguir» si (1) gana más $ que la v13 en las dos quincenas, (2) su media por operación es > 0 con comisiones ×1,5, (3) ninguna operación pasa de −21 % y (4) tiene ≥ 150 operaciones. Si falla, se mira por qué (operaciones abiertas a la vez, capital bloqueado, stops) antes de tocar nada. Dinero real, nunca sin el director.",
-   "resultado": "En papel desde el despliegue del 26-12."
+   "resultado": "En papel desde el despliegue del 26-12.",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-v14-dinamica",
@@ -1822,7 +2010,11 @@
    "estado": "pendiente",
    "regla": "Por fijar cuando haya ≥ 3 semanas grabadas (mediados de enero).",
    "resultado": "",
-   "siguiente": "Esperando datos: ≥ 3 semanas de libro en 5 niveles (grabado desde el 25-12) → mediados de enero."
+   "siguiente": "Esperando datos: ≥ 3 semanas de libro en 5 niveles (grabado desde el 25-12) → mediados de enero.",
+   "datos": {
+    "usa": "grabadora (VPS data/market/, 120 días; copia externos/grabadora/, desde 14-12-2026): book5_1s desde el 26-12 (3 semanas hacia el 16-01)",
+    "falta": "—"
+   }
   },
   {
    "id": "reversion-caidas-vuelta",
@@ -1856,7 +2048,11 @@
    "estado": "pendiente",
    "regla": "Fijada el 27-12 (después de mirar 75 operaciones de la v10_xp, §142; solo cuenta la prueba nueva). Con las operaciones de la v10_xp desde el despliegue del cambio de la grabadora hasta el 17-01 y el precio global del mismo segundo: «separada» = el precio de entrada está más de 20 pb mejor que el global (compramos > 20 pb por debajo o vendemos > 20 pb por encima). Pasa si hay ≥ 30 operaciones separadas, su neto medio es < 0 y el de las demás es > 0, y quitar las separadas mejora el resultado total. Si pasa: versión nueva de las X-Perps con esa puerta (y se prueba la misma puerta frente a Binance en los perpetuos globales).",
    "resultado": "",
-   "siguiente": "Esperando datos (Claude, revisión de la v10_xp el 17-01): necesita el despliegue del cambio de la grabadora (27-12)."
+   "siguiente": "Esperando datos (Claude, revisión de la v10_xp el 17-01): necesita el despliegue del cambio de la grabadora (27-12).",
+   "datos": {
+    "usa": "grabadora (VPS data/market/, 120 días; copia externos/grabadora/, desde 14-12-2026): bbo_1s del perpetuo global junto a cada X-Perp, desde el 27-12 14:00; papel de la v10_xp (ledger; archivada el 29-12)",
+    "falta": "la v10_xp se archivó el 29-12: quedan pocas operaciones con el dato; decidir si se mide con la v16_xp"
+   }
   },
   {
    "id": "hlp-deposito",
@@ -1945,7 +2141,11 @@
    "estado": "probando",
    "regla": "Fijada el 31-12 antes de mirar (versión exploratoria con los 4 tramos del simulador de la v16): señal de frenesí en una moneda-día = sus primeras 20 operaciones cerradas del día tienen espera mediana ≤ 15 s y neto medio ≥ +0,15 %. Diseño jun-jul + ago-sep, prueba oct-nov + dic. Pasa si en la prueba las operaciones del resto de ese día (después de la 20.ª) ganan de media ≥ 2 veces lo que ganan las del resto de días, con media positiva en diseño y en prueba, y hay ≥ 10 días con señal en total. Si pasa: concentrar capital ahí (probar el lote en el simulador).",
    "siguiente": "Esperar dic-ene del historial (mediados de febrero) para tener ≥ 10 días; repetir la misma regla sin tocarla.",
-   "resultado": "31-12 (exploratorio, 4 tramos de la v16): NO PASA la regla. 6 moneda-días con señal (pedía ≥ 10): LAB 13-07, UP 23-08, APR 19-10, AKE 05-11, CP 23-11, UP 25-12. Diseño: resto del día con señal +0,095 % por operación frente a +0,132 % (cociente 0,7). Prueba: +0,284 % frente a −0,003 % (12,38 de los 22,50 $ de oct-nov y 1,63 de 9,55 $ en dic). LAB 13-07 dio señal y fue el día del golpe que aparcó la v16. Indicio en la prueba, no prueba."
+   "resultado": "31-12 (exploratorio, 4 tramos de la v16): NO PASA la regla. 6 moneda-días con señal (pedía ≥ 10): LAB 13-07, UP 23-08, APR 19-10, AKE 05-11, CP 23-11, UP 25-12. Diseño: resto del día con señal +0,095 % por operación frente a +0,132 % (cociente 0,7). Prueba: +0,284 % frente a −0,003 % (12,38 de los 22,50 $ de oct-nov y 1,63 de 9,55 $ en dic). LAB 13-07 dio señal y fue el día del golpe que aparcó la v16. Indicio en la prueba, no prueba.",
+   "datos": {
+    "usa": "historial del simulador (VPS ~/agente/datos/historia/: sep, on y dic completos; jj a medias → montar-jj-d, ~04-01); resultados ya simulados de la v16 (copia investigacion/: capital-dic-1, capital-on-1, comision-dic-1, comision-on-1)",
+    "falta": "FALTA el tramo diciembre-enero: el de enero de enero del simulador (26-12-2026 → 25-01-2027): nadie lo tiene en la cola. Se monta con research/mm_replay/montar.sh ene 2026-12-26 2027-01-25 a partir del 28-01 (necesita dos días después del último), ~1-2 días en el VPS"
+   }
   },
   {
    "id": "mm-v14-diciembre",
@@ -1968,7 +2168,11 @@
    "estado": "probando",
    "regla": "Por fijar: con ≥ 10 días que coincidan (bajar el historial de OKX de esos días cuando esté publicado, ~1 día después). Comparar el total y por moneda.",
    "siguiente": "Esperando datos (Claude, ~10-01): repetir con dos semanas de papel de la v13-v16 y todas las fases.",
-   "resultado": "§137 corregido en §139 (27-12): en la misma ventana y con la grabadora, el libro coincide con el historial y los golpes llegan igual; lo que cambia es el tamaño con el que pilla cada golpe (según la fase del escáner va de −2,14 $ a +7,57 $ frente a −7,99 $ real). No hay sesgo claro hacia ganar; en días sueltos manda la suerte de un golpe. Quedan 1,6 veces más operaciones en el simulador."
+   "resultado": "§137 corregido en §139 (27-12): en la misma ventana y con la grabadora, el libro coincide con el historial y los golpes llegan igual; lo que cambia es el tamaño con el que pilla cada golpe (según la fase del escáner va de −2,14 $ a +7,57 $ frente a −7,99 $ real). No hay sesgo claro hacia ganar; en días sueltos manda la suerte de un golpe. Quedan 1,6 veces más operaciones en el simulador.",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/) (operaciones reales de la v13-v16 en papel); historial del simulador (VPS ~/agente/datos/historia/: sep, on y dic completos; jj a medias → montar-jj-d, ~04-01)",
+    "falta": "FALTA el tramo de enero del simulador (26-12-2026 → 25-01-2027): nadie lo tiene en la cola. Se monta con research/mm_replay/montar.sh ene 2026-12-26 2027-01-25 a partir del 28-01 (necesita dos días después del último), ~1-2 días en el VPS"
+   }
   },
   {
    "id": "mm-no-perseguir",
@@ -2002,7 +2206,11 @@
    "estado": "probando",
    "regla": "Fijada el 26-12. Los tres tramos y el papel ya se han mirado: la simulación en ellos solo comprueba que la puerta funciona (no es prueba). Variantes SE (S20 + MM_SPREAD_ESTABLE=0.8,3600) y SE+cap (además MM_SIZING=cap). PRUEBA DE VERDAD, sin tocar nada: historial de OKX del 26-12-2026 al 25-01-2027 (bajarlo ~27-01). Pasa si (1) gana dinero, (2) t por días ≥ 2 y (3) golpes (< −2 %) por operación < la mitad que S20 en el mismo mes. Mientras tanto, si la simulación de los tres tramos sale bien, se propone al usuario una versión nueva en papel (v15) con la misma puerta, que da la segunda prueba en vivo.",
    "siguiente": "Esperando datos (Claude, ~27-01): la prueba de verdad fijada, con el historial del 26-12 al 25-01.",
-   "resultado": "Control de los tres tramos (§141, 27-12): opera ~10 veces menos y sin días perdedores en agosto-noviembre, pero en diciembre pierde como la v14 (−6,89 $; con tope −3,72 $) y no baja la tasa de golpes. La v16 es mejor en los tres tramos. No se prepara versión en papel."
+   "resultado": "Control de los tres tramos (§141, 27-12): opera ~10 veces menos y sin días perdedores en agosto-noviembre, pero en diciembre pierde como la v14 (−6,89 $; con tope −3,72 $) y no baja la tasa de golpes. La v16 es mejor en los tres tramos. No se prepara versión en papel.",
+   "datos": {
+    "usa": "historial del simulador (VPS ~/agente/datos/historia/: sep, on y dic completos; jj a medias → montar-jj-d, ~04-01)",
+    "falta": "FALTA el tramo de enero del simulador (26-12-2026 → 25-01-2027): nadie lo tiene en la cola. Se monta con research/mm_replay/montar.sh ene 2026-12-26 2027-01-25 a partir del 28-01 (necesita dos días después del último), ~1-2 días en el VPS"
+   }
   },
   {
    "id": "mm-aparcar",
@@ -2014,7 +2222,11 @@
    "estado": "probando",
    "regla": "Fijada el 26-12. La idea sale de los tres tramos: simularla en ellos solo comprueba el mecanismo. Compara con S20 y con S20+cap. En los tres tramos pasa (para proponer una versión en papel) si (1) la t por días de los tres juntos es mayor que la de S20 (+1,92), (2) gana dinero en los tres y (3) la caída máxima no es peor que la de S20 en ninguno. Prueba de verdad: historial de OKX del 26-12-2026 al 25-01-2027, con los mismos criterios frente a S20 en ese mes.",
    "siguiente": "Esperando datos: v16 en papel (revisión 27-01) y prueba de verdad con el historial del 26-12 al 25-01 (~27-01, Claude).",
-   "resultado": "PASA el control del mecanismo (§135, 26-12): con los tres tramos, t por días 3,95 (S20 1,92), 98 % de días ganadores, peor día y caída máxima −2,54 $, capital final +18,26 · +17,70 · +4,25 $ (gana en los tres, diciembre incluido). Falta la prueba de verdad (26-12 a 25-01) y el papel."
+   "resultado": "PASA el control del mecanismo (§135, 26-12): con los tres tramos, t por días 3,95 (S20 1,92), 98 % de días ganadores, peor día y caída máxima −2,54 $, capital final +18,26 · +17,70 · +4,25 $ (gana en los tres, diciembre incluido). Falta la prueba de verdad (26-12 a 25-01) y el papel.",
+   "datos": {
+    "usa": "historial del simulador (VPS ~/agente/datos/historia/: sep, on y dic completos; jj a medias → montar-jj-d, ~04-01); papel de la v16 (ledger)",
+    "falta": "FALTA el tramo de enero del simulador (26-12-2026 → 25-01-2027): nadie lo tiene en la cola. Se monta con research/mm_replay/montar.sh ene 2026-12-26 2027-01-25 a partir del 28-01 (necesita dos días después del último), ~1-2 días en el VPS"
+   }
   },
   {
    "id": "mm-v15-papel",
@@ -2026,7 +2238,11 @@
    "estado": "probando",
    "regla": "Fijada el 26-12 antes de empezar. Revisión el 27-01-2027 (30 días), frente a la v14 en las mismas fechas: pasa si (1) gana dinero, (2) su t por días es mayor o igual que la de la v14 y (3) su caída máxima es menor.",
    "siguiente": "Esperando datos (revisión el 27-01-2027).",
-   "resultado": ""
+   "resultado": "",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/)",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-v16-papel",
@@ -2038,7 +2254,11 @@
    "estado": "probando",
    "regla": "Fijada el 26-12 antes de empezar. Revisión el 27-01-2027 (30 días), frente a la v14 y la v15 en las mismas fechas, con el capital de la cuenta (cuenta las posiciones abiertas): pasa si (1) el capital sube, (2) su t por días es mayor o igual que la de la v14 y (3) su caída máxima del capital es menor que la de la v14. El funding pagado o cobrado entra en la cuenta. Si pasa, es la candidata de las microtransacciones para la escalera de dinero real (decide el usuario).",
    "siguiente": "Esperando datos (revisión el 27-01-2027).",
-   "resultado": ""
+   "resultado": "",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/)",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-cerebro-aparcado",
@@ -2050,7 +2270,11 @@
    "estado": "reabierta",
    "regla": "Fijada el 27-12 (01:40 UTC) con los episodios hechos y ANTES de mirar sus resultados (research/mm_golpes/episodios.py: 1,27 M episodios, entradas hipotéticas cada 60 min en monedas ≥ 5 M$, decisión al perder 3, 6 y 10 %). Modelo: LightGBM de regresión sobre y = aguantar − salir ya (%), con las 12 variables del script, 300 árboles, 31 hojas, aprendizaje 0,05, mínimo 200 por hoja (sin ajustar). Entrena con las entradas del 01-08 al 31-10. Decisión: salir si la y prevista < 0 (sin ajustar el umbral). PRUEBA ÚNICA con las entradas del 01-11 al 19-12. Paso 1 (episodios): la ganancia por episodio de seguir al modelo frente a aguantar siempre (v16) es > 0 con t ≥ 2 agrupando por día de decisión, y > 0 en noviembre y en diciembre por separado. Paso 2, si pasa: dentro del simulador, v16 + salida del modelo en noviembre-diciembre frente a la v16; pasa si el capital final es mejor en los dos meses y la caída máxima no es peor. Si pasa, se propone al usuario la v17 en papel.",
    "siguiente": "Esperando datos (Claude, ~febrero): reintentar con las posiciones aparcadas reales de la v16 (≥ 100) y las variables de la grabadora (libro de 5 niveles, flujo, liquidaciones, funding).",
-   "resultado": "Paso 1 NO PASA (§136, 27-12): con solo las velas, el modelo sale donde aguantar habría sido mejor (−0,188 % por episodio frente a aguantar siempre, t −1,10). En general, aguantar o salir da casi lo mismo (±0,5 %), así que la ventaja de la v16 no viene de una ley general."
+   "resultado": "Paso 1 NO PASA (§136, 27-12): con solo las velas, el modelo sale donde aguantar habría sido mejor (−0,188 % por episodio frente a aguantar siempre, t −1,10). En general, aguantar o salir da casi lo mismo (±0,5 %), así que la ventaja de la v16 no viene de una ley general.",
+   "datos": {
+    "usa": "episodios de research/mm_golpes/episodios.py (se rehacen del historial del simulador); grabadora (VPS data/market/, 120 días; copia externos/grabadora/, desde 14-12-2026): book5_1s, flujo; posiciones aparcadas de la v16 en papel (ledger)",
+    "falta": "≥ 100 posiciones aparcadas reales de la v16 (hacia febrero)"
+   }
   },
   {
    "id": "etf-apalancados-cierre",
@@ -2106,7 +2330,11 @@
    "estado": "pendiente",
    "idea": "No abrir en una moneda si en los 5 minutos anteriores ha habido una liquidación forzada del mismo lado en que entraríamos (liquidan largos y nosotros compraríamos, o al revés). Es una señal de segundos-minutos, como pidió el usuario, y solo existe en la grabadora.",
    "regla": "Fijada el 27-12. En la exploración (v13 simulada, 14-25 dic, 2.366 operaciones): 74 operaciones con liquidación del mismo lado en 5 min, 6,8 % de golpes (< −2 %) frente al 2,1 % sin ella. Es poco (5 golpes) y se miró antes de fijar la regla, así que solo cuenta la prueba nueva: simulador v13 (A0) del 26-12 al 25-01, con las liquidaciones de la grabadora. Pasa si los golpes con liquidación previa del mismo lado son ≥ 2 veces más que sin ella con ≥ 8 golpes en el grupo con liquidación, y si quitar esas entradas mejora el capital final en las 4 fases. Si pasa: puerta en la v15/v16 (versión nueva).",
-   "siguiente": "Esperando datos (Claude, ~27-01): historial de OKX y grabadora del 26-12 al 25-01."
+   "siguiente": "Esperando datos (Claude, ~27-01): historial de OKX y grabadora del 26-12 al 25-01.",
+   "datos": {
+    "usa": "historial del simulador (VPS ~/agente/datos/historia/: sep, on y dic completos; jj a medias → montar-jj-d, ~04-01); grabadora (VPS data/market/, 120 días; copia externos/grabadora/, desde 14-12-2026): liquidaciones",
+    "falta": "FALTA el tramo de enero del simulador (26-12-2026 → 25-01-2027): nadie lo tiene en la cola. Se monta con research/mm_replay/montar.sh ene 2026-12-26 2027-01-25 a partir del 28-01 (necesita dos días después del último), ~1-2 días en el VPS"
+   }
   },
   {
    "id": "mm-junio-julio",
@@ -2213,7 +2441,11 @@
    "idea": "v17 = v16 con lote doble en el lado con gap de Binance a 10 s ≥ 10 pb (precio de Binance de la grabadora leadlag).",
    "regla": "Fijada el 27-12. A los 30 días desde el despliegue, comparada con la v16 en los mismos días: la v17 sigue si su capital final no es peor que el de la v16 en más de 1 $ y el peor día no es peor en más de 0,5 $; si además gana más con t por días ≥ la de la v16, se propone en lugar de la v16. Se mira también cuántos segundos dobló (contador gap_doubled_secs): si casi nunca dobla, es la v16 y se dice así.",
    "resultado": null,
-   "siguiente": "Revisión el 28-01 (Claude)."
+   "siguiente": "Revisión el 28-01 (Claude).",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-v18-puerta-desplomes",
@@ -2225,7 +2457,11 @@
    "idea": "v18 = v16 que no cotiza el lado en peligro cuando el modelo de desplomes avisa (0,5 % de los segundos). Necesita las variables de desplomes.py en vivo (en brain/features.py, el único sitio de variables) y el modelo entrenado con los cinco tramos.",
    "regla": "Fijada el 28-12. A los 30 días desde el despliegue, frente a la v16 en los mismos días: sigue si la t por días no es menor que la de la v16 y el capital final no es peor en más de 2 $; si además la caída máxima es menor, se propone en lugar de la v16. Se mira también cuántos segundos bloqueó (crash_block_secs) y si algún golpe de la v16 coincidió con un bloqueo.",
    "resultado": null,
-   "siguiente": "Revisión el 28-01 (Claude)."
+   "siguiente": "Revisión el 28-01 (Claude).",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-desplomes-datos-nuevos",
@@ -2237,7 +2473,11 @@
    "idea": "Volver a entrenar el aviso con los datos que solo tiene la grabadora: liquidaciones, 5 niveles del libro y Binance en vivo (leadlag). Objetivo: subir la precisión lo bastante como para que salir al avisar compense.",
    "regla": "Por fijar cuando haya ≥ 30 días de grabadora con todo (hacia finales de enero).",
    "resultado": null,
-   "siguiente": "Finales de enero (Claude)."
+   "siguiente": "Finales de enero (Claude).",
+   "datos": {
+    "usa": "grabadora (VPS data/market/, 120 días; copia externos/grabadora/, desde 14-12-2026) (≥ 30 días con todo, hacia finales de enero); leadlag Binance-OKX (copia externos/leadlag/, desde 27-12)",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-vpin",
@@ -2261,7 +2501,11 @@
    "idea": "La v16 con el VPIN rápido de §150, en papel",
    "regla": "Fijada el 28-12. A los 30 días desde el despliegue, frente a la v16 en los mismos días: sigue si la t por días no es menor y el capital final no es peor en más de 2 $; se mira cuántos golpes de la v16 coinciden con un bloqueo (vpin_block_secs). Si la diferencia la explica un solo golpe, se dice.",
    "resultado": null,
-   "siguiente": "Revisión el 28-01 (Claude)."
+   "siguiente": "Revisión el 28-01 (Claude).",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-puerta-y-vpin",
@@ -2273,7 +2517,11 @@
    "idea": "Juntar la puerta de desplomes (v18) y el VPIN rápido (v19): no poner un lado si cualquiera de los dos avisa",
    "regla": "Fijada el 28-12 antes de simular. v16 con 0,3 s + puerta de desplomes (los mismos modelos fuera de muestra de §149) + VPIN rápido (§150), en los cuatro tramos. Veredicto con research/verificar.py frente a la v16 y frente a la puerta sola: va a papel si frente a la v16 GANA o EMPATA a favor de la fiabilidad.",
    "resultado": "§151 (28-12): EMPATA con la v16 a favor de la fiabilidad: −0,45 $ en cuatro tramos, t por días 3,36 → 4,08 (la más alta vista), caída −5,12 → −4,99; frente a la puerta sola +6,38 $. Descansa en 12 operaciones con pérdida.",
-   "siguiente": "En papel como v20 al desplegar; revisión 28-01."
+   "siguiente": "En papel como v20 al desplegar; revisión 28-01.",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-puerta-umbral-2",
@@ -2285,7 +2533,11 @@
    "idea": "La puerta de desplomes con el umbral el doble de alto (bloquea menos segundos): ¿se queda la fiabilidad y se recupera el dinero?",
    "regla": "Fijada el 28-12 antes de simular. Como la puerta de §149 pero bloquea con peligro ≥ 2 (en vez de ≥ 1). Cuatro tramos. Veredicto con research/verificar.py frente a la v16 y frente a la puerta de umbral 1. Si mejora a la de umbral 1 sin perder fiabilidad, se propone cambiar la v18 por una v20 (no se toca la v18 en marcha).",
    "resultado": "§151 (28-12): GANA a la puerta de umbral 1 en los 4 tramos y las 16 fases (+4,14 $), con la misma fiabilidad (t 3,75 → 3,69, caída −4,87 → −4,66). Frente a la v16 empata a favor de la fiabilidad (−2,68 $, t 3,69).",
-   "siguiente": "En papel como v21 al desplegar; revisión 28-01."
+   "siguiente": "En papel como v21 al desplegar; revisión 28-01.",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-puertas-comision",
@@ -2330,7 +2582,11 @@
    "origen": "investigador (§146)",
    "donde": "research/retiradas_binance.py",
    "siguiente": "Esperando datos: ≥ 30 monedas con avisos desde el 28-12-2026 (a este ritmo, más de un año); mirar el recuento en 06-2027.",
-   "resultado": null
+   "resultado": null,
+   "datos": {
+    "usa": "avisos de Binance, Bybit y Upbit (copia externos/bybit_anuncios.jsonl, upbit_avisos.jsonl; noticias); velas del contado (se bajan en el momento)",
+    "falta": "—"
+   }
   },
   {
    "id": "stablecoins-dinero-nuevo",
@@ -2364,7 +2620,11 @@
    "resultado": null,
    "origen": "investigador (§153)",
    "donde": "research/dinero_nuevo.py",
-   "siguiente": "Esperando datos: 52 semanas desde el 04-01-2027; repetir en enero de 2028."
+   "siguiente": "Esperando datos: 52 semanas desde el 04-01-2027; repetir en enero de 2028.",
+   "datos": {
+    "usa": "las mismas señales de research/dinero_nuevo.py (se bajan en el momento, semanas desde el 04-01-2027)",
+    "falta": "—"
+   }
   },
   {
    "id": "launchpool-bnb",
@@ -2387,7 +2647,11 @@
    "resultado": null,
    "origen": "investigador (28-12)",
    "donde": "edge_lab/strategies/market_maker_v2.py",
-   "siguiente": "Revisión el 28-01-2027 (Claude), 30 días desde el despliegue."
+   "siguiente": "Revisión el 28-01-2027 (Claude), 30 días desde el despliegue.",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-v16-spread-10",
@@ -2399,7 +2663,11 @@
    "estado": "papel",
    "resultado": "28-12: EMPATA en el verificador (RESULTS §155): gana en sep y on (+5,72 y +6,55 $) y pierde en dic (−5,05 $); la diferencia descansa en 24 golpes. A papel como v22.",
    "donde": "research/mm_dinamica/fase_b.py (MM_MIN_INNER_BP) · research/verificar.py",
-   "siguiente": "Revisión el 28-01-2027 (Claude), frente a la v16."
+   "siguiente": "Revisión el 28-01-2027 (Claude), frente a la v16.",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-tope-aparcado",
@@ -2447,7 +2715,11 @@
    "estado": "papel",
    "resultado": "28-12 (RESULTS §159): EMPATA en contra de la fiabilidad. +21,02 $ en total, casi todo de LAB el 13-07 (junio-julio pasa de −5,92 $ a +15,88 $); cuesta −0,6 y −1,1 $ en ago-sep y oct-nov; t por días 3,36 → 2,72. Es un seguro: paga mucho en la catástrofe y cuesta poco el resto del tiempo.",
    "donde": "research/mm_replay/mm_replay.py (shock_cut_long) · research/mm_dinamica/fase_b.py (MM_SHOCK_CUT_LONG)",
-   "siguiente": "En papel como v23 desde el 29-12 (revisión 29-01-2027). Sensibilidad hecha (§164): sólido con 4-7 % y 60-900 s. Regla fijada para el tramo de enero: 7 % frente a 5 %; si el 7 % no pierde, la v23 pasa al 7 % (cuesta menos)."
+   "siguiente": "En papel como v23 desde el 29-12 (revisión 29-01-2027). Sensibilidad hecha (§164): sólido con 4-7 % y 60-900 s. Regla fijada para el tramo de enero: 7 % frente a 5 %; si el 7 % no pierde, la v23 pasa al 7 % (cuesta menos).",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-cortar-largos-modelo",
@@ -2529,7 +2801,11 @@
    "regla": "Fijada el 28-12-2026 (tarde). Solo sesiones desde el 29-12-2026. En cada cierre de Nueva York, 1 $ en xyz:SOXL y 1 $ en xyz:SOXS del mismo lado, rehechos cada sesión: comprados si en los 7 días anteriores tener los dos cobró funding, vendidos si lo pagó. Costes y cuentas como en funding-etf-apalancados. Una sola prueba con ≥ 60 sesiones. Pasa si: neto > 0 a ×1 y ×2 en las dos mitades, t ≥ 2 y neto > 0 sin el 2 % mejor. Si pasa, papel.",
    "estado": "pendiente",
    "donde": "RESULTS §154, research/funding_etf_apalancados.py",
-   "siguiente": "Esperando datos: ≥ 60 sesiones desde el 29-12-2026 (finales de marzo de 2027). El historial se baja de la API en el momento."
+   "siguiente": "Esperando datos: ≥ 60 sesiones desde el 29-12-2026 (finales de marzo de 2027). El historial se baja de la API en el momento.",
+   "datos": {
+    "usa": "funding de Hyperliquid (xyz:SOXL y xyz:SOXS; su API da todo el historial en el momento)",
+    "falta": "—"
+   }
   },
   {
    "id": "dividendo-perpetuo",
@@ -2585,7 +2861,11 @@
    "estado": "pendiente",
    "donde": "research/mm_dinamica/fase_b.py",
    "siguiente": "Decisión del usuario (29-12): la v23 se queda como está. Volver a mirarlo cuando haya ≥ 10 días nuevos de caída general (BTC −1 % en 5 min) desde el 01-12-2026 (~1 al mes → hacia la revisión de la v23 del 29-01-2027 contar cuántos hay, y repetir §167 con la misma regla cuando lleguen a 10, ~otoño de 2027). Script: research/mm_golpes/seguro_general.py.",
-   "resultado": "29-12 (RESULTS §167): NO PASA la regla (t por días +1,47 < 2; 13 días con caída general en jun 2025-may 2026), pero apunta en el mismo sentido en las dos mitades y en jun-nov 2026: tras una bajada con todo el mercado cayendo, la moneda sube de media en 72 h (+43,8 % con el 10-10-2025, +1,8 % sin él, +2,3 % en 2026); tras una bajada de la moneda sola, la mediana es −5 % (el seguro acierta). Contraejemplo en el simulador: CP el 04-12-2026 cayó con BTC a −6,4 % y el seguro acertó (callarse habría costado ~0,7 $, como en §160)."
+   "resultado": "29-12 (RESULTS §167): NO PASA la regla (t por días +1,47 < 2; 13 días con caída general en jun 2025-may 2026), pero apunta en el mismo sentido en las dos mitades y en jun-nov 2026: tras una bajada con todo el mercado cayendo, la moneda sube de media en 72 h (+43,8 % con el 10-10-2025, +1,8 % sin él, +2,3 % en 2026); tras una bajada de la moneda sola, la mediana es −5 % (el seguro acierta). Contraejemplo en el simulador: CP el 04-12-2026 cayó con BTC a −6,4 % y el seguro acertó (callarse habría costado ~0,7 $, como en §160).",
+   "datos": {
+    "usa": "velas de 1 min de BTC en cada tramo del simulador (candles_ext.pkl, BTC-USDT-SWAP, comprobado en jj); BTC por horas de OKX 09-2026 → 01-2027 (research/datos/btc_1h_okx.txt.gz); resultados ya simulados de la v16 (copia investigacion/: capital-dic-1, capital-on-1, comision-dic-1, comision-on-1)",
+    "falta": "las velas de 1 min de Binance de research/sacudon_corto.py ya no están en el contenedor: se rebajan (archivos públicos) si hace falta ir más atrás del 10-06-2026"
+   }
   },
   {
    "id": "mm-escaner-mejor",
@@ -2609,7 +2889,11 @@
    "estado": "papel",
    "resultado": "29-12 (RESULTS §169): F1 empata (−0,84 $, depende de una moneda y un día). F2 empata a favor de la fiabilidad: +3,26 $, 11 de 16 fases, t por días 3,36 → 3,58, caída −5,12 → −2,75 $ (diciembre −1,78 $). En papel como market_maker_v24 desde el 29-12.",
    "siguiente": "Revisión el 29-01-2027 (Claude): comparar la v24 con la v16 y la v22 en los mismos días.",
-   "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV24, CoinScanner) · research/mm_replay/mm_replay.py (coin_bp)"
+   "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV24, CoinScanner) · research/mm_replay/mm_replay.py (coin_bp)",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-avellaneda",
@@ -2726,7 +3010,11 @@
    "resultado": null,
    "origen": "usuario (29-12)",
    "donde": "edge_lab/strategies/market_maker_v2.py",
-   "siguiente": "Revisión el 30-01-2027 (Claude), 30 días desde el despliegue."
+   "siguiente": "Revisión el 30-01-2027 (Claude), 30 días desde el despliegue.",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-apalancamiento",
@@ -2750,7 +3038,11 @@
    "familia": "microtransacciones",
    "idea": "Las órdenes RPI ocultas en las X-Perps: ¿se quedan las ejecuciones que el papel se apunta?",
    "resultado": "",
-   "donde": "RESULTS §178"
+   "donde": "RESULTS §178",
+   "datos": {
+    "usa": "órdenes RPI de las X-Perps: rpi-grabar-1 y -2 (copia investigacion/, 30-12) y rpi-grabar-3 (grabando hasta el 04-01); papel de la v16_xp (ledger)",
+    "falta": "—"
+   }
   },
   {
    "id": "funding-acciones-misma-kraken",
@@ -2773,7 +3065,11 @@
    "origen": "investigador",
    "resultado": "Sin probar.",
    "donde": "research/funding_acciones_misma.py desde 2027-01-05",
-   "siguiente": "Esperando datos: 26 semanas desde el 05-01-2027 (julio de 2027). No hace falta grabar el funding: los dos sitios dan todo su historial."
+   "siguiente": "Esperando datos: 26 semanas desde el 05-01-2027 (julio de 2027). No hace falta grabar el funding: los dos sitios dan todo su historial.",
+   "datos": {
+    "usa": "funding de Kraken y Hyperliquid (sus APIs dan todo el historial en el momento); spread del día de la prueba (se mide ese día)",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-tras-stop-40",
@@ -2797,7 +3093,11 @@
    "resultado": "Paso 1 (historial, §181): NO PASA (AUC 0,53/0,74/0,60; saltarse entradas no mejora el capital en ningún tramo). Las aparcadas acaban casi todas en empate y no cuestan; lo caro son 2-3 stops por tramo (6 en total).",
    "donde": "edge_lab/brain/engine.py (vivo_v16); research/ (script por escribir)",
    "origen": "petición del usuario (30-12: mejorar el cerebro)",
-   "siguiente": "Paso 2 en vivo (vivo_v16, ≥ 300 entradas), cambiando el objetivo a los golpes caros cuando haya ≥ 30; probar la puntuación para el tamaño (b). Revisar hacia el 20-01."
+   "siguiente": "Paso 2 en vivo (vivo_v16, ≥ 300 entradas), cambiando el objetivo a los golpes caros cuando haya ≥ 30; probar la puntuación para el tamaño (b). Revisar hacia el 20-01.",
+   "datos": {
+    "usa": "historial del simulador (VPS ~/agente/datos/historia/: sep, on y dic completos; jj a medias → montar-jj-d, ~04-01); grabadora (VPS data/market/, 120 días; copia externos/grabadora/, desde 14-12-2026); cerebro en vivo (vivo_v16, copia brain/)",
+    "falta": "el tramo jj completo en el VPS (montar-jj-d, ~04-01)"
+   }
   },
   {
    "id": "cerebro-escaner",
@@ -2821,7 +3121,11 @@
    "resultado": "",
    "donde": "research/mercados_spread.py; RESULTS §183",
    "origen": "petición del usuario (30-12: «Busca más mercados»)",
-   "siguiente": "resumen de las 48 h (~01-01 en el contenedor; el VPS cuando se libere un hueco)"
+   "siguiente": "resumen de las 48 h (~01-01 en el contenedor; el VPS cuando se libere un hueco)",
+   "datos": {
+    "usa": "mercados-1 (cola, 48 h desde el 31-12; al terminar, copia investigacion/mercados-1/)",
+    "falta": "—"
+   }
   },
   {
    "fecha": "2026-12-30",
@@ -2833,7 +3137,11 @@
    "id": "mm-v16-kraken",
    "idea": "La v16 en los perpetuos de Kraken (segunda vía regulada desde España, mismas comisiones que X-Perps).",
    "regla": "Sí del usuario el 30-12. Fijada antes de ver nada: 30 días en papel (market_maker_v16_kr), misma regla que la v16 sin tocar; escáner de Kraken (≥ 0,5 M$/día) y comisiones 0,02/0,05 %. Se compara con la v16 en X-Perps y la de OKX en los mismos días: t por días, % de días ganadores, peor día, caída máxima, capital final y operaciones por día. Sirve como vía para el dinero real si el capital final es > 0 y la t por días ≥ 2. Con < 30 operaciones no se concluye nada: se alarga.",
-   "siguiente": "Revisión el 29-01-2027."
+   "siguiente": "Revisión el 29-01-2027.",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "fecha": "2026-12-30",
@@ -2845,7 +3153,11 @@
    "id": "mm-v16-spot",
    "idea": "La v16 en el contado de OKX Europe: solo compra para abrir, comisiones de contado 0,08/0,10 %.",
    "regla": "Sí del usuario el 30-12. Fijada antes de ver nada: 30 días en papel (market_maker_v16_spot), misma regla que la v16 con lo que impone el contado (solo compra para abrir; objetivo de venta el de la v16, nunca menos que 2,5 veces la comisión maker); escáner de contado (≥ 0,5 M$/día) y comisiones reales de la cuenta (0,08/0,10 %). Se compara con la v16 en X-Perps en los mismos días (las mismas medidas) y se mira cuánto se va en comisiones. Sirve si el capital final es > 0 y la t por días ≥ 2. Con < 30 operaciones no se concluye nada: se alarga.",
-   "siguiente": "Revisión el 29-01-2027."
+   "siguiente": "Revisión el 29-01-2027.",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "hueco-noche-devuelve",
@@ -2879,7 +3191,11 @@
    "origen": "investigador",
    "donde": "",
    "resultado": "",
-   "siguiente": "Esperando datos (Claude, ~27-01): historial de OKX del 26-12 al 25-01, junto con las demás pruebas de enero."
+   "siguiente": "Esperando datos (Claude, ~27-01): historial de OKX del 26-12 al 25-01, junto con las demás pruebas de enero.",
+   "datos": {
+    "usa": "historial del simulador (VPS ~/agente/datos/historia/: sep, on y dic completos; jj a medias → montar-jj-d, ~04-01)",
+    "falta": "FALTA el tramo de enero del simulador (26-12-2026 → 25-01-2027): nadie lo tiene en la cola. Se monta con research/mm_replay/montar.sh ene 2026-12-26 2027-01-25 a partir del 28-01 (necesita dos días después del último), ~1-2 días en el VPS"
+   }
   },
   {
    "id": "cerebro-peligro",
@@ -2927,7 +3243,11 @@
    "resultado": "",
    "donde": "research/mm_replay/ (por montar)",
    "origen": "literatura sobre capacidad (30-12, petición del usuario)",
-   "siguiente": "Esperar a capital-on-1 y capital-monedas-1 (capital-v16-1 murió por memoria el 01-01; diciembre ya hecho en capital-dic-1)."
+   "siguiente": "Esperar a capital-on-1 y capital-monedas-1 (capital-v16-1 murió por memoria el 01-01; diciembre ya hecho en capital-dic-1).",
+   "datos": {
+    "usa": "historial del simulador (VPS ~/agente/datos/historia/: sep, on y dic completos; jj a medias → montar-jj-d, ~04-01); resultados ya simulados de la v16 (copia investigacion/: capital-dic-1, capital-on-1, comision-dic-1, comision-on-1); capital-monedas-1 cuando termine",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-cola-tamano",
@@ -2939,7 +3259,11 @@
    "resultado": "",
    "donde": "research/mm_replay/mm_replay.py (imb_lo ya existe para no cotizar; falta para el tamaño)",
    "origen": "literatura sobre capacidad (30-12, petición del usuario)",
-   "siguiente": "Esperar a capital-on-1 y capital-monedas-1 (capital-v16-1 murió por memoria el 01-01; diciembre ya hecho en capital-dic-1)."
+   "siguiente": "Esperar a capital-on-1 y capital-monedas-1 (capital-v16-1 murió por memoria el 01-01; diciembre ya hecho en capital-dic-1).",
+   "datos": {
+    "usa": "historial del simulador (VPS ~/agente/datos/historia/: sep, on y dic completos; jj a medias → montar-jj-d, ~04-01) (jj para fijar el umbral); resultados ya simulados de la v16 (copia investigacion/: capital-dic-1, capital-on-1, comision-dic-1, comision-on-1)",
+    "falta": "el tramo jj completo en el VPS (montar-jj-d, ~04-01)"
+   }
   },
   {
    "id": "calendario-resultados",
@@ -2951,7 +3275,11 @@
    "resultado": "§189: NO CONCLUYENTE (Intel 4 operaciones con resultados de 617, Tesla 8 de 225). Medias peores con resultados (−5,07 % frente a +0,45 % en Intel) pero t −0,68 y −0,10. La peor operación de Intel (−26,2 %, 01-08-2024) fue con resultados.",
    "donde": "research/ibs_resultados.py",
    "origen": "investigador (§106) y lista única",
-   "siguiente": "Filtro en papel desde el 30-12 (decisión del usuario): Intel y Tesla en Hyperliquid y Kraken. Se revisa con las suyas (septiembre de 2027 Intel); contar las compras saltadas (estado earnings_skips)."
+   "siguiente": "Filtro en papel desde el 30-12 (decisión del usuario): Intel y Tesla en Hyperliquid y Kraken. Se revisa con las suyas (septiembre de 2027 Intel); contar las compras saltadas (estado earnings_skips).",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "idx-impulso-ultima-media-hora",
@@ -3023,7 +3351,11 @@
    "resultado": "",
    "donde": "research/cerebro_peligro.py (se amplía al revisarlo)",
    "origen": "Usuario, 30-12 (cerebro replanteado); Claude fija la regla",
-   "siguiente": "Esperar datos: a 30-12 hay 82 moneda-horas en vivo y 1 mala (BANANA en Hyperliquid, −7,74 $). Revisión el 25-01-2027."
+   "siguiente": "Esperar datos: a 30-12 hay 82 moneda-horas en vivo y 1 mala (BANANA en Hyperliquid, −7,74 $). Revisión el 25-01-2027.",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/) (v16 en papel de todos los sitios, desde el 28-12); grabadora (VPS data/market/, 120 días; copia externos/grabadora/, desde 14-12-2026)",
+    "falta": "—"
+   }
   },
   {
    "id": "vix-curva-invertida",
@@ -3095,7 +3427,11 @@
    "resultado": "§200 (31-12): empate, no pasa la regla. Cartera a 10 pb: Sharpe 1,04 → 1,09, caída −16,5 % → −12,7 %, −1 punto al año; a 20 pb pasa todo lo de la cartera (0,77 → 0,92, caída −21,5 → −15,3 %). Valor a valor solo mejora en las dos mitades en EWY y Tesla (2 de 7).",
    "idea": "Las 7 de acciones solo entran cuando el mercado está nervioso: su ganancia por operación crece con la volatilidad previa (§199).",
    "donde": "research/contra_mantener.py (subcomando nuevo), datos diarios de Yahoo 2011-2026",
-   "siguiente": "En papel desde el 31-12 (decisión del usuario): las 7 gemelas _vol en Hyperliquid; revisión el 31-12-2027 frente a las originales."
+   "siguiente": "En papel desde el 31-12 (decisión del usuario): las 7 gemelas _vol en Hyperliquid; revisión el 31-12-2027 frente a las originales.",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "acciones-apalancamiento",
@@ -3119,7 +3455,11 @@
    "donde": "research/cazar_mechas.py, velas de 1 minuto de los perpetuos de Binance (data.binance.vision; solo como datos)",
    "regla": "Fijada el 31-12 antes de mirar. 20 perpetuos con más volumen, jul-dic 2026 (diseño jul-sep, prueba oct-dic). Llenado si el mínimo del minuto ≤ precio límite (límite = cierre anterior × (1 − k)); salida al cierre del minuto +M. Costes 0,02 % entrada + 0,05 % salida (+ 0,02 % de deslizamiento). k ∈ {2, 3, 5, 8 %}, M ∈ {5, 15, 60}; se elige en diseño la mejor por neto medio con ≥ 30 llenados y se aplica sin tocar en prueba. Pasa si en prueba: neto medio > 0 con t ≥ 2 por días, ≥ 30 llenados, positiva en las dos mitades de la prueba y sin que la mejor moneda dé > 50 %.",
    "resultado": "31-12 (RESULTS §205): NO PASA por la t, buen indicio. 20 perpetuos grandes de Binance, jul-dic 2026: las 24 combinaciones (k × M, diseño y prueba) dan neto medio positivo. Elegida en diseño k 3 %, M 60 min: prueba (oct-dic) 80 llenados en 14 días, +0,82 % por llenado, mediana +1,15 %, ganan el 79 %, t por días 1,85 (pedía 2); mitades +1,55 % y +0,19 %; la mejor moneda (PEPE) da el 20 %. Control en 421 monedas de OKX (jun-jul): PIERDE (k 3 % M 60: −0,87 %, t −2,95; peores −90/−95 %): en monedas pequeñas la caída a menudo es un desplome que no vuelve. CONFIRMADA (§206, 31-12) en datos no mirados 2023-01 → 2026-06 con la elegida sin tocar: 1.398 llenados en 309 días, +1,06 % por llenado, mediana +1,56 %, ganan el 71 %, t por días 3,85; mitades t 4,67 y 2,13; los 4 años positivos (2025 el flojo, +0,34 %); sin el mejor día casi igual. Cuenta con el 10 % por llenado y nocional ≤ 1×: +32 %/año, caída −16 %; con el 20 %: +43 %/año, caída −17 %. Volumen mediano del minuto del llenado 10 M$. OKX 2023-2026 (§207): +0,99 % por llenado, 1.392 llenados, t 3,74; los 4 años positivos (2025 +0,18 %). 2020-2022 nunca mirado (§209): +51 %, +193 %, +22 % al año con el 10 % por compra, caída −13 %.",
-   "siguiente": "En papel desde el 31-12 en OKX, X-Perps y Hyperliquid; revisión el 31-03-2027. Pendiente: medir un stop para el peor caso."
+   "siguiente": "En papel desde el 31-12 en OKX, X-Perps y Hyperliquid; revisión el 31-03-2027. Pendiente: medir un stop para el peor caso.",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "cazar-mechas-stop",
@@ -3179,7 +3519,11 @@
    "donde": "gemela en papel de edge_lab/strategies/wick_hunter.py (por programar)",
    "regla": "Fijada el 31-12. Solo hacia delante, en papel, junto a la de lista fija y en el mismo sitio. Con ≥ 100 llenados en las dos: se queda la que tenga t por días más alta, si además su caída máxima no es peor; si no coinciden las dos cosas, empate y sigue la fija. La gemela se retira si su cuenta cae un 30 %. En el historial (ya visto, no cuenta como prueba): +0,66 % por llenado y caída −22 %.",
    "resultado": null,
-   "siguiente": "Decidir si se programa la gemela (Claude, con el sí del usuario); antes, mirar en el papel actual cuánto cuesta la venta a los 60 minutos."
+   "siguiente": "Decidir si se programa la gemela (Claude, con el sí del usuario); antes, mirar en el papel actual cuánto cuesta la venta a los 60 minutos.",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/) (papel de cazar mechas: cuánto cuesta la venta a los 60 min)",
+    "falta": "la gemela en papel no existe todavía (la decide el usuario)"
+   }
   },
   {
    "id": "hl-mejores-carteras-grande",
@@ -3191,7 +3535,11 @@
    "donde": "research/hl_carteras.py en la cola del VPS: python research/hl_carteras.py bajar {OUT} 10000 32 3",
    "regla": "Fijada el 31-12, después de ver la primera muestra y antes de bajar esta. Las mismas cuatro condiciones de hl-mejores-carteras, sin tocar nada (26 semanas para elegir, 13 para seguir, el 10 % mejor, ≥ 100 cuentas por fecha), con 10.000 cuentas nuevas (semilla 32). Además, ≥ 6 fechas; con menos, sin decidir. Si pasa, la segunda puerta (copiar sus operaciones con retraso y comisiones) lleva su propia regla.",
    "resultado": null,
-   "siguiente": "Claude: ponerla en la cola del VPS (unas 9 h, casi sin CPU; una petición cada 3 s para no quitarle sitio al laboratorio)."
+   "siguiente": "Claude: ponerla en la cola del VPS (unas 9 h, casi sin CPU; una petición cada 3 s para no quitarle sitio al laboratorio).",
+   "datos": {
+    "usa": "se baja en el momento: cuentas de Hyperliquid (API pública; trabajo de ~9 h para la cola)",
+    "falta": "no está en la cola todavía"
+   }
   },
   {
    "id": "mechas-escalera",
@@ -3203,7 +3551,11 @@
    "donde": "research/cazar_mechas.py escalera, Binance 2020-01 → 2022-12 (nunca mirado: Covid, mayo-2021, LUNA, FTX)",
    "regla": "Fijada el 31-12 antes de mirar 2020-2022 (los números por profundidad de 2023-2026 ya se habían visto: por eso se prueba en otros años). Monedas: las de la lista de 20 que ya cotizaban (sin SUI, APT, ARB, OP, WIF, PEPE). Base: 10 % del capital a −3 %. Escalera: 5 % a −3 %, 10 % a −5 %, 20 % a −8 %, cada tramo independiente (se llena si el mínimo del minuto queda por debajo de su límite), todos venden al cierre del minuto 60 después; nocional abierto ≤ 1× el capital. Costes 0,09 % por operación. PASA si en 2020-21 y en 2022 por separado la escalera acaba con más capital que la base y su caída máxima no es peor que la de la base en más de 5 puntos. Se informa además del % de victorias de cada tramo y del peor día.",
    "resultado": "31-12 (§209b), Binance 2020-2022 nunca mirado: NO PASA por la caída de 2020-21 (−23,4 % frente a −13,0 % de la base; la regla permitía 5 puntos), pero gana más capital en los dos periodos (× 4,64 y × 1,41 frente a × 4,42 y × 1,22). Por tramos: −3 % gana el 67 % (+1,54 %), −5 % el 76 % (+4,17 %), −8 % el 80 % (+7,59 %). La BASE se confirma en 2020-2022: +51 %, +193 %, +22 %, caída −13 %.",
-   "siguiente": "En papel desde el 31-12 (decisión del usuario) como cazar_mechas_xp_escalera; se compara con las otras tres de X-Perps en la revisión del 31-03-2027."
+   "siguiente": "En papel desde el 31-12 (decisión del usuario) como cazar_mechas_xp_escalera; se compara con las otras tres de X-Perps en la revisión del 31-03-2027.",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "mechas-xperps-real",
@@ -3227,7 +3579,11 @@
    "origen": "Petición del usuario 31-12-2026: «un plan para usar apalancamiento con multiplicador… gran capital en corto plazo».",
    "regla": "Compras de cazar mechas tal cual (k 3 %, venta a 60 min, costes 0,09 %), OKX 20 monedas 2023-01 → 2026-12. Cada compra: margen aislado = f × capital (f 5/10/20/33/50/100 %), nocional = L × margen (L 1/2/3/5/10/20); suma de márgenes ≤ capital. Liquidación si el mínimo desde el llenado hasta la venta baja de entrada × (1 − 1/L + 0,5 %): se pierde el margen entero. Medidas: todas las ventanas de 60 días (una por día de inicio): mediana, p10, P(×2), P(×5), P(×10), P(perder ≥ 50 %); periodo entero: capital final, caída máx., t por días. Se elige el (f, L) con más P(×2 en 60 días) que cumpla P(perder ≥ 50 % en 60 días) ≤ 5 % y caída máx. ≤ 50 %; debe aguantar (1) 2025-26 solo, (2) la ventaja a la mitad (a cada compra se le resta la mitad de la media) y (3) la prueba de estrés de 2020-22 (Binance). Variantes medidas con la misma regla: apalancamiento por profundidad (k 5 % y 8 % con más L) y el trinquete (sacar la mitad de lo ganado cada vez que la cuenta se duplica). AÑADIDO antes de medirlo (31-12, tras ver que las liquidaciones caen en ~34 días de caída de todo el mercado, p. ej. 10-10-2025): «filtro de calma»: el apalancamiento alto solo si, con velas ya cerradas, BTC no bajó más de un 1 % en los 15 min anteriores y ninguna otra moneda se llenó en los 30 min anteriores; si no, la compra va a 1×. Umbrales fijos (−1 %, 30 min); −0,5 % y −2 % solo como vecinos para ver si es frágil. AÑADIDO antes de medirlo (31-12): «pirámide tras rebotar»: la compra base va como siempre; si a los 5 min el cierre está por encima del precio de compra (+0 %), se añade una segunda compra a mercado (taker 0,05 % + 0,05 %) de L veces el margen, que se vende con la base a los 60 min; su liquidación se mide desde el minuto 6. Medido igual (ventanas de 60/365 días, 2025-26, ventaja a la mitad, 2020-22). AÑADIDO antes de medirlo (31-12, tras ver que la pirámide da +0,16 % y que casi todo el rebote pasa en 5 min): «venta temprana»: la misma compra vendida a los 5 o a los 15 min (en vez de 60), misma liquidación medida solo en ese tiempo, mismos costes; misma rejilla f × L con y sin calma y las mismas pruebas.",
    "resultado": "§212. Sin filtro, L ≥ 2 acaba en ruina (desplomes de todo el mercado, p. ej. 10-10-2025). Con el filtro de calma, 3× sin liquidaciones en 2023-26 (OKX y Binance): «calma 50 % a 3× + trinquete» OKX 2025-26 ×4,22 (−24 %) frente a ×1,29 en papel hoy; 365 d mediana ×1,87; ventaja a la mitad ×1,61. En 2020-22, 2 liquidaciones (manías DOGE/XRP). 5× con todo el capital: P(×2 en 60 d) 26-40 % pero ruina en Binance. Pirámide tras rebotar y venta temprana: pierden. Gana a lo de hoy; frente a «todo el capital a 1×», empata con la ventaja a la mitad.",
-   "siguiente": "Papel en X-Perps «calma 50 % a 3× + trinquete» (cazar_mechas_xp_apal) y filtro de manías (no apalancar si la moneda subió mucho en 24 h), con su regla antes de medirlo."
+   "siguiente": "Papel en X-Perps «calma 50 % a 3× + trinquete» (cazar_mechas_xp_apal) y filtro de manías (no apalancar si la moneda subió mucho en 24 h), con su regla antes de medirlo.",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "mechas-filtro-manias",
@@ -3239,7 +3595,11 @@
    "origen": "§212 (apalancamiento, petición del usuario 31-12)",
    "regla": "Pendiente de fijar antes de medir: umbral de subida en 24 h (p. ej. +30 %) con vecinos; mismas pruebas que §212.",
    "resultado": "",
-   "siguiente": "Fijar el umbral en la regla y medirlo con research/mechas_apalancadas.py (Claude, enero 2027)."
+   "siguiente": "Fijar el umbral en la regla y medirlo con research/mechas_apalancadas.py (Claude, enero 2027).",
+   "datos": {
+    "usa": "compras de cazar mechas con contexto, 2020-2026 (research/datos/lev_*_ctx.npz)",
+    "falta": "si el contexto de los npz no trae la subida de 24 h, rehacerlos con research/mechas_apalancadas.py fabricar (velas de 1 min de Binance y OKX: ya no están en el contenedor, se rebajan de los archivos públicos)"
+   }
   },
   {
    "id": "mechas-precio-marca",
@@ -3251,7 +3611,11 @@
    "origen": "§212 (apalancamiento, petición del usuario 31-12)",
    "regla": "Bajar las velas de precio de marca de OKX de los días de desplome de §212 y repetir el cálculo de liquidación.",
    "resultado": "",
-   "siguiente": "Bajar velas de precio de marca de OKX de los días de desplome de §212 (Claude, enero 2027)."
+   "siguiente": "Bajar velas de precio de marca de OKX de los días de desplome de §212 (Claude, enero 2027).",
+   "datos": {
+    "usa": "días de desplome de §212 (RESULTS)",
+    "falta": "velas de precio de marca de OKX de esos días: no las tenemos; se bajan de la API pública de OKX (mark-price-candles)"
+   }
   },
   {
    "id": "lighter-coste-cero",
@@ -3263,7 +3627,11 @@
    "siguiente": "Revisión del 15-04-2027 (frente a Hyperliquid y OKX); antes, con la grabadora, repetir las ideas que murieron por costes.",
    "familia": "palancas",
    "fecha": "2026-12-31",
-   "origen": "Investigación «cómo crecer a tope» (petición del usuario 31-12), RESULTS §213"
+   "origen": "Investigación «cómo crecer a tope» (petición del usuario 31-12), RESULTS §213",
+   "datos": {
+    "usa": "lighter-libro-1 (cola, hasta el 08-01; al terminar, copia investigacion/lighter-libro-1/)",
+    "falta": "—"
+   }
   },
   {
    "id": "volatilidad-contra-lighter",
@@ -3288,7 +3656,11 @@
    "siguiente": "Revisión del 15-04-2027 frente a la v16 de OKX (t por días, peor día, caída); el simulador con comisión 0 sigue pendiente.",
    "familia": "palancas",
    "fecha": "2026-12-31",
-   "origen": "Investigación «cómo crecer a tope» (petición del usuario 31-12), RESULTS §213"
+   "origen": "Investigación «cómo crecer a tope» (petición del usuario 31-12), RESULTS §213",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "ibs-lighter",
@@ -3300,7 +3672,11 @@
    "siguiente": "Revisión del 15-04-2027 con 30 operaciones, frente a su versión de Hyperliquid.",
    "familia": "palancas",
    "fecha": "2026-12-31",
-   "origen": "Investigación «cómo crecer a tope» (petición del usuario 31-12), RESULTS §213"
+   "origen": "Investigación «cómo crecer a tope» (petición del usuario 31-12), RESULTS §213",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "puntos-dex",
@@ -3312,7 +3688,11 @@
    "siguiente": "Revisar si abren temporada nueva cuando haya algo en papel en Lighter.",
    "familia": "palancas",
    "fecha": "2026-12-31",
-   "origen": "Investigación «cómo crecer a tope» (petición del usuario 31-12), RESULTS §213"
+   "origen": "Investigación «cómo crecer a tope» (petición del usuario 31-12), RESULTS §213",
+   "datos": {
+    "usa": "—",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-sim-comision-cero",
@@ -3324,7 +3704,11 @@
    "donde": "research/mm_dinamica/comision_cero.sh (cola del VPS)",
    "regla": "Cuatro configuraciones de la v16 (MM_LATENCY, MM_MAX_HOLD=604800, MM_STOP_BP=4000, MM_SIZING=cap) en los tramos montados: BASE (0,02/0,05 %, 0,3 s), CERO (0/0, 0,3 s), LIGHTER (0/0, 0,6 s = 0,3 + los 300 ms de Lighter) y LIGHTER8 (como LIGHTER con spread mínimo de 8 pb en vez de 12: sin comisiones, el hueco pedido puede ser menor). Comparaciones con research/verificar.py: CERO y LIGHTER contra BASE, y LIGHTER8 contra LIGHTER. Se cuenta su veredicto tal cual. Ojo: son libros de OKX, no de Lighter: mide el efecto de la comisión y la latencia, no lo que pasará en los libros de Lighter.",
    "resultado": "§225 (dic + on, 01-01-2027): cero GANA (+6,92 $, 8 de 8 fases, t día a día +3,93); lighter GANA (+2,39 $) con objeción del escéptico (5 operaciones con pérdida); lighter8 EMPATA en contra de la fiabilidad (−2,15 $, caída −10,12 $).",
-   "siguiente": "Dic y on hechos (§225): cero GANA, lighter GANA con objeción (5 golpes), lighter8 EMPATA en contra. Falta jj (montar-jj-c) y sep; lo que decide es la grabación de libros de Lighter (lighter-libro-1, 08-01)."
+   "siguiente": "Dic y on hechos (§225): cero GANA, lighter GANA con objeción (5 golpes), lighter8 EMPATA en contra. Falta jj (montar-jj-c) y sep; lo que decide es la grabación de libros de Lighter (lighter-libro-1, 08-01).",
+   "datos": {
+    "usa": "historial del simulador (VPS ~/agente/datos/historia/: sep, on y dic completos; jj a medias → montar-jj-d, ~04-01); resultados de dic y on (copia investigacion/comision-dic-1, comision-on-1)",
+    "falta": "jj completo en el VPS (montar-jj-d) y sep (montado; falta simularlo)"
+   }
   },
   {
    "id": "mechas-arriba",
@@ -3372,7 +3756,11 @@
    "regla": "Solo compras desde el 01-01-2027, con la lista de las 20 más negociadas del mes anterior y ≥ 12 meses completos cotizando (Binance), código de research/mechas_calma_lista.py sin tocar. PASA con ≥ 300 compras con calma si: (1) se liquida a 3× ≤ 0,3 % de ellas; (2) neto por compra con calma > 0 con costes ×2; (3) la cuenta «calma 33 % a 3×» acaba por encima de la de «10 % a 1×» y no cae más del 35 %.",
    "resultado": "",
    "donde": "research/mechas_calma_lista.py",
-   "siguiente": "Esperando datos: a unas 330 compras con calma al año en monedas maduras, mirar en diciembre de 2027."
+   "siguiente": "Esperando datos: a unas 330 compras con calma al año en monedas maduras, mirar en diciembre de 2027.",
+   "datos": {
+    "usa": "compras desde el 01-01-2027 (se bajan en diciembre de 2027 de los archivos públicos de Binance)",
+    "falta": "—"
+   }
   },
   {
    "id": "mm-xp-6-monedas",
@@ -3384,7 +3772,11 @@
    "estado": "papel",
    "resultado": "",
    "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV16XPerp6, ScannerTopN)",
-   "siguiente": "Revisión el 31-01-2027"
+   "siguiente": "Revisión el 31-01-2027",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "prop-cazar-mechas",
@@ -3433,7 +3825,11 @@
    "familia": "microtransacciones",
    "resultado": "",
    "donde": "research/mm_golpes/rebote.py (por hacer: variables de sector)",
-   "siguiente": "Escribir la lista de sectores por moneda antes de mirar y añadir mov_sector y propio a rebote.py; probar con los sacudones de §158 cuando vuelvan a estar los tramos (jj, sep y on se borraron del contenedor)."
+   "siguiente": "Escribir la lista de sectores por moneda antes de mirar y añadir mov_sector y propio a rebote.py; probar con los sacudones de §158 cuando vuelvan a estar los tramos (jj, sep y on se borraron del contenedor).",
+   "datos": {
+    "usa": "los 4.607 sacudones de §158 (research/mm_golpes/rebote.py, que los saca del historial del simulador (VPS ~/agente/datos/historia/: sep, on y dic completos; jj a medias → montar-jj-d, ~04-01))",
+    "falta": "la lista de sectores por moneda (IA, memes, capa 1…): hay que escribirla antes de mirar"
+   }
   },
   {
    "id": "mechas-a-mercado",
@@ -3445,7 +3841,11 @@
    "estado": "probando",
    "resultado": "01-01-2027 (RESULTS §221): PASA su regla, con una objeción seria. 60 maduras: +0,41 % por compra (5.777 compras, 813 días, t 2,39), el 77 % de la orden puesta; mitades +0,68 y +0,14 %; con costes ×2, +0,27 %. 11 del bot: +0,98 % (726 compras, t 3,47), el 83 %; mitades +1,18 y +0,79 %. Objeción (informativo): en la cuenta al 10 % por compra, las 11 del bot bajan de +25 a +20 % al año con la misma caída, pero con las maduras la cuenta pasa de +44 % al año a cero y la caída de −25 a −40 %. Solo sirve para las 11 del bot. 02-01-2027 (§226): en 2021-2022, no mirado para esto, conserva el 87 % por compra (1.826 compras, +0,85 %, t 2,87); en la cuenta, +45 frente a +73 % al año.",
    "donde": "research/mechas_mercado.py",
-   "siguiente": "Decide el usuario: versión nueva en papel cazar_mechas_xp_cierre (las 11 del bot, compra a mercado al cerrar el minuto). Claude la programa si dice que sí."
+   "siguiente": "Decide el usuario: versión nueva en papel cazar_mechas_xp_cierre (las 11 del bot, compra a mercado al cerrar el minuto). Claude la programa si dice que sí.",
+   "datos": {
+    "usa": "—",
+    "falta": "velas de 1 min de Binance de las 60 monedas, 2023-01 → 2026-11: estaban en el contenedor y ya no (se rebajan con research/mechas_mercado.py de los archivos públicos)"
+   }
   },
   {
    "id": "mechas-descuento-indice",
@@ -3493,7 +3893,11 @@
    "regla": "Fijada antes de mirar. Simulador fijo (fase_b A0, v16 con MM_IMPACT=1), tramos dic y on. Base: capital-dic-1 y capital-on-1 con 100 $. Para cada capital C (300, 1.000, 3.000) y variante (M, MV): ESCALA si en los dos tramos lo ganado en cerradas en $ es al menos 0,5·C/100 veces el de la base con 100 $ y lo perdido en cerradas no crece más deprisa que lo ganado. Se dice además con cuántas monedas escala (el mayor C que cumple). Juez: research/verificar.py para M y MV frente a la misma C con 3 monedas (capital-*-1).",
    "resultado": "",
    "donde": "research/mm_dinamica/capital_monedas.sh (cola: capital-monedas-1)",
-   "siguiente": "Esperar capital-monedas-1 (detrás de comision-on-1, ~22:30 UTC del 01-01; unas 14 h). Base ya lista: capital-dic-1 y capital-on-1 (§224)."
+   "siguiente": "Esperar capital-monedas-1 (detrás de comision-on-1, ~22:30 UTC del 01-01; unas 14 h). Base ya lista: capital-dic-1 y capital-on-1 (§224).",
+   "datos": {
+    "usa": "historial del simulador (VPS ~/agente/datos/historia/: sep, on y dic completos; jj a medias → montar-jj-d, ~04-01) (dic y on); base: capital-dic-1 y capital-on-1 (copia investigacion/)",
+    "falta": "capital-monedas-1 (en la cola, arranca ~02-01)"
+   }
   },
   {
    "id": "escaner-llenables",
@@ -3506,7 +3910,11 @@
    "familia": "microtransacciones",
    "resultado": "",
    "donde": "research/mm_replay (por hacer)",
-   "siguiente": "Mirar cómo elige monedas el simulador en la repetición y fijar la regla; después de capital-monedas-1 en la cola (la misma pregunta de fondo: cuánto se llena por moneda)."
+   "siguiente": "Mirar cómo elige monedas el simulador en la repetición y fijar la regla; después de capital-monedas-1 en la cola (la misma pregunta de fondo: cuánto se llena por moneda).",
+   "datos": {
+    "usa": "historial del simulador (VPS ~/agente/datos/historia/: sep, on y dic completos; jj a medias → montar-jj-d, ~04-01) (los 4 tramos); grabadora (VPS data/market/, 120 días; copia externos/grabadora/, desde 14-12-2026) para el volumen llenable en vivo",
+    "falta": "jj completo en el VPS (montar-jj-d, ~04-01)"
+   }
   },
   {
    "id": "escaner-volumen-reciente",
@@ -3519,7 +3927,11 @@
    "familia": "microtransacciones",
    "resultado": "",
    "donde": "research/mm_replay (por hacer)",
-   "siguiente": "Junto con escaner-llenables."
+   "siguiente": "Junto con escaner-llenables.",
+   "datos": {
+    "usa": "historial del simulador (VPS ~/agente/datos/historia/: sep, on y dic completos; jj a medias → montar-jj-d, ~04-01) (los 4 tramos)",
+    "falta": "jj completo en el VPS (montar-jj-d, ~04-01)"
+   }
   },
   {
    "id": "mm-v23-xp",
@@ -3531,7 +3943,11 @@
    "familia": "microtransacciones",
    "resultado": "En papel como market_maker_v23_xp desde el 01-01-2027 (22:00 UTC, con el siguiente despliegue).",
    "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV23XPerp)",
-   "siguiente": "Revisión el 29-01-2027 junto con la v23."
+   "siguiente": "Revisión el 29-01-2027 junto con la v23.",
+   "datos": {
+    "usa": "ledger (papel/real: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia",
+    "falta": "—"
+   }
   },
   {
    "id": "ancla-despegue",
@@ -3556,7 +3972,11 @@
    "relacion": "seguro-caida-general (no comprar o salir cuando BTC cae con fuerza), mm-cortar-largos-sacudon (la v23), hermanas-sector",
    "siguiente": "Paso 2 en el simulador (A tope de exposición, B lote por beta, C no comprar con BTC ≤ −2 % en la hora), juzgado con verificar.py en jj y sep cuando estén montados (montar-jj-d en marcha; sep, sesión nueva). Comprobar antes que los tramos traen las velas de BTC.",
    "resultado": "Paso 1 (§228, 02-01-2027): el 100 % de lo perdido en dic y on es de operaciones vivas en una hora de BTC ≤ −2 %, pero son 2 sucesos (CP 03-12, PURR 29-10), y los dos se compraron en la misma hora de la caída. En esas horas no había más posiciones abiertas de lo normal.",
-   "donde": "research/mm_replay/mm_replay.py (solo el tamaño del lote) y los pkl de edge-lab-backup/investigacion (comision-dic-1, comision-on-1)"
+   "donde": "research/mm_replay/mm_replay.py (solo el tamaño del lote) y los pkl de edge-lab-backup/investigacion (comision-dic-1, comision-on-1)",
+   "datos": {
+    "usa": "resultados ya simulados de la v16 (copia investigacion/: capital-dic-1, capital-on-1, comision-dic-1, comision-on-1); BTC por horas de OKX (research/datos/btc_1h_okx.txt.gz); velas de 1 min de BTC en cada tramo (candles_ext.pkl)",
+    "falta": "jj completo en el VPS (montar-jj-d, ~04-01); sep montado, falta simularlo"
+   }
   }
  ]
 }

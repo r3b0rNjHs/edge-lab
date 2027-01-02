@@ -35,7 +35,7 @@ def test_version_that_beats_base_in_both_halves_wins(tmp_path):
     trips(led, "peor", start, 40)
     curve(led, "nueva", NOW - 3 * DAY, 3, 0.01)
     ideas = [idea("a", version="mejor", base="base"), idea("b", version="peor", base="base"),
-             idea("c", version="nueva", base="base"), idea("d", estado="probando", siguiente="esperando datos"),
+             idea("c", version="nueva", base="base"), idea("d", estado="probando", siguiente="esperando datos", datos={"usa": "ledger", "falta": "—"}),
              idea("e", estado="descartada", version="x", base="base"), idea("f", origen="conversación")]
     assert validate(ideas) == []
     sb = build(ideas, tmp_path / "ledger.sqlite", NOW)

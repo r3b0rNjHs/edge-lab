@@ -41,7 +41,7 @@ Clon en el contenedor: `/home/user/edge-lab-backup` (`git pull` antes de usarlo)
 ## 1b. research/datos/ (duradero)
 
 Datos pequeños que tardan en rehacerse, con su lista en `research/datos/LEEME.md`: compras de cazar mechas con contexto (2020-26),
-la cartera de las 7 acciones día a día, la micro v16 día a día por tramo y la DVOL horaria de BTC. Se usan pasando `research/datos` como carpeta.
+la cartera de las 7 acciones día a día, la micro v16 día a día por tramo, la DVOL horaria de BTC y el precio de BTC por horas de OKX (09-2026 → 01-2027, `btc_1h_okx.txt.gz`, 02-01-2027). Se usan pasando `research/datos` como carpeta.
 
 ## 2. VPS (duradero mientras no se borre)
 
@@ -50,7 +50,7 @@ la cartera de las 7 acciones día a día, la micro v16 día a día por tramo y l
 | `~/edge-lab/data/ledger.sqlite`, `news.sqlite`, `brain/memory.sqlite` | Lo mismo que `ledger/`, `news/` y `brain/` de la copia, pero al segundo | La copia es de cada noche |
 | `~/edge-lab/data/market/AAAA-MM-DD.sqlite` (5,3 GB) | La grabadora de hoy y de los últimos días | Guarda 120 días; los días cerrados ya están en la copia |
 | `~/edge-lab/data/leadlag/` | Binance-OKX de hoy | Igual |
-| `~/agente/datos/historia/<tramo>/` (23,6 GB) | **Historial del simulador de la micro** (`research/mm_replay/montar.sh`): operaciones y libro de OKX por moneda-día con ≥ 1 M$, velas de 1 min (`candles_ext.pkl`), tamaños de contrato | Tramos montados: `sep` (agosto-septiembre, 16.079 moneda-días, 7,2 GB), `on` (octubre-noviembre) y `dic` (diciembre 2026). **`jj` (10-06 a 31-07) está a medias: 448 de 13.300 moneda-días** (`montar-jj-b` se paró el 30-12; lo completa `montar-jj-c`, en la cola). Ojo: una simulación con jj en el VPS usa solo ese 3 %. El jj completo solo estuvo en el contenedor de Claude (`agente_c/`) |
+| `~/agente/datos/historia/<tramo>/` (23,6 GB) | **Historial del simulador de la micro** (`research/mm_replay/montar.sh`): operaciones y libro de OKX por moneda-día con ≥ 1 M$, velas de 1 min (`candles_ext.pkl`), tamaños de contrato | Tramos montados: `sep` (agosto-septiembre, 16.079 moneda-días, 7,2 GB), `on` (octubre-noviembre) y `dic` (diciembre 2026). **`jj` (10-06 a 31-07) está a medias** (868 de 13.300 moneda-días el 02-01 a las 05:10; lo completa `montar-jj-d`, con 2 a la vez, ~04-01; lo hecho no se repite). Ojo: una simulación con jj en el VPS antes de eso usa solo una parte. El jj completo está también en el contenedor de Claude (`agente_c/hist7/`), pero se pierde al cerrar la sesión y no se puede subir al VPS (6,8 GB): por eso el VPS lo vuelve a montar. **Los tramos traen las velas de 1 min de BTC** (`candles_ext.pkl`, `BTC-USDT-SWAP`; comprobado en jj el 02-01) |
 | `~/agente/trabajos/<id>/` (1,3 GB) | Trabajos de la cola: su salida completa | Lo < 90 MB se sube a `investigacion/<id>/` |
 
 ## 3. Grabándose ahora en la cola (se sube al acabar a `investigacion/<id>/`)
@@ -64,30 +64,78 @@ la cartera de las 7 acciones día a día, la micro v16 día a día por tramo y l
 
 ## 4. Contenedor de Claude (SE PIERDE al cerrar la sesión)
 
-Carpeta de trabajo de esta sesión: `/tmp/claude-0/s/497661298088/scratchpad` y la caché `/tmp/externos`. **Nada de esto es duradero.**
-Todo es público y se vuelve a bajar con el script de la última columna; lo marcado con ★ ya está guardado en `research/datos/` (1-1-2027).
+Carpeta de trabajo de esta sesión: `/tmp/claude-0/s/497661298088/scratchpad`. **Nada de esto es duradero.** Repasado el 02-01-2027: mucho de lo
+que había se borró el 01-01 al quedarse sin disco. Lo marcado con ★ ya está guardado en `research/datos/`.
 
-| Datos | Fechas | Rehacer con |
-|---|---|---|
-| Velas de 1 min de Binance, 20 monedas (`mechas_hist/`, `mechas_datos/`) | 01-2023 → 12-2026 | `research/cazar_mechas.py` (archivos de data.binance.vision) |
-| Velas de 1 min de Binance, 14 monedas (`mechas_2020/`) | 01-2020 → 12-2022 | igual |
-| Velas de 1 min de OKX, 23 monedas (`mechas_okx/`) | 01-01-2023 → 30-12-2026 | igual (archivos públicos de OKX) |
-| ★ Compras de cazar mechas con su contexto (`lev_okx_ctx.npz`, `lev_bnhist_ctx.npz`, `lev_bn2020_ctx.npz`) | 2020-2026 | `research/mechas_apalancadas.py` |
-| Funding de Binance, 16 monedas (`data/`) | 01-2020 → 11-2026 | `research/externos.py` |
-| Velas de 1 h y 1 d de Binance, todas (`/tmp/externos`, 2 GB) | varias | `research/externos.py` (su caché) |
-| Índices de bolsa de Dukascopy (`hdidx/`, `hdidx2/`): Nasdaq 100, S&P 500, DAX, Eurostoxx, FTSE, Nikkei | 2010 → 11-2026 | `research/indices_intradia.py` |
-| ★ Rentabilidad diaria de las 7 acciones (`acc15.csv`) | 2011 → 30-12-2026 | `research/contra_mantener.py` |
-| ★ Resultado diario de la v16 por tramo (`v16_daily.json`) | jj, sep, on, dic de 2026 | el simulador (`research/mm_dinamica/`) |
-| ★ DVOL y precio horario de BTC de Deribit (`deribit_dl/btc_dvol_1h.json`) | 04-2021 → 01-2027 | `research/opciones_put_spread.py bajar` |
-| **Tramo jj completo del simulador** (`agente_c/hist7/`, 6,8 GB; enlazado en `datos_sim/historia/jj`) | 10-06 a 31-07-2026 | `research/mm_replay/montar.sh jj …` |
-| Tramos dic, on y sep del simulador (`datos_sim/historia/<tramo>`), montándose desde el 01-01-2027 para las pruebas de capital y comisión cero (decisión del usuario); tras simular cada uno se borran sus datos en bruto | 2026 | `sims_locales/todo.sh` |
-| Resultados de esas pruebas (`sims_locales/cap/`, `sims_locales/com/`: operaciones simuladas) | 2026 | los mismos |
-| Dos días de la grabadora (`grab/`), operaciones sueltas de OKX y Binance (`dl_okx/`, `dl_bn/`, `okxeur/`), milisegundos de Binance (`bn/`, `adelanto_ms/`), interés abierto de Binance (`bnoi/`), desbloqueos de tokens (`unlocks/`, `unl/`) | diciembre 2026 | los scripts de §145, §176 y §95 |
+| Datos | Fechas | ¿Sigue ahí? | Rehacer con |
+|---|---|---|---|
+| **Tramo jj completo del simulador** (`agente_c/hist7/`, 6,8 GB, con `candles_ext.pkl`) | 10-06 a 31-07-2026 | sí | `research/mm_replay/montar.sh jj …` (el VPS lo está montando: `montar-jj-d`) |
+| Funding de Binance, 16 monedas (`data/`, 254 zip) | 01-2020 → 11-2026 | sí | `research/externos.py` |
+| Operaciones sueltas de OKX y Binance (`dl_okx/`, `dl_bn/`, `okxeur/`), milisegundos de Binance (`bn/`, `adelanto_ms/`) | diciembre 2026 | sí | los scripts de §145 y §176 |
+| ★ Precio de BTC por horas de OKX (`btc1h/`) | 09-2026 → 01-2027 | sí | API pública de OKX (`history-candles`) |
+| Velas de 1 min de Binance, 20 monedas (`mechas_hist/`, `mechas_datos/`) y 14 monedas (`mechas_2020/`) | 2020 → 12-2026 | **no** | `research/cazar_mechas.py` (archivos de data.binance.vision) |
+| Velas de 1 min de OKX, 23 monedas (`mechas_okx/`) | 2023 → 12-2026 | **no** | igual (archivos públicos de OKX) |
+| ★ Compras de cazar mechas con su contexto (`lev_*_ctx.npz`) | 2020-2026 | en `research/datos/` | `research/mechas_apalancadas.py` |
+| Velas de 1 h y 1 d de Binance (`/tmp/externos`) | varias | **no** | `research/externos.py` |
+| Índices de bolsa de Dukascopy (`hdidx/`, `hdidx2/`) | 2010 → 11-2026 | **no** | `research/indices_intradia.py` |
+| Dos días de la grabadora (`grab/`), interés abierto de Binance (`bnoi/`), desbloqueos (`unlocks/`, `unl/`) | diciembre 2026 | **no** | los días de la grabadora están en la copia; el resto, los scripts de §95 |
+| Contado de Binance de 15 monedas con ancla, velas de 1 min (investigador, 02-01-2027) | 01-2020 → 11-2026 | **no** (contenedor del investigador) | `research/ancla_despegue.py bajar` (~30 s) |
+| Señales de mecha de las 60 maduras (investigador, 02-01-2027) | 01-2021 → 12-2022 | **no** (contenedor del investigador) | `research/mechas_cierre.py bajar` (~2 min) |
 
 ## 5. Lo que NO tenemos (por si hace falta)
 
-- El tramo `jj` completo en el VPS (hasta que acabe `montar-jj-c`).
-
-- Precios reales de opciones de OKX del pasado: solo desde que corra `opciones-libro-1`. Del pasado solo la DVOL de Deribit (arriba).
+- El tramo `jj` completo en el VPS (hasta que acabe `montar-jj-d`, ~04-01).
+- **El tramo de enero del simulador** (véase §6, hueco 1).
+- Precios reales de opciones de OKX del pasado: solo desde `opciones-libro-1` (01-01 → 15-01). Del pasado, solo la DVOL de Deribit.
 - La grabadora del bot no se guardaba antes del 14-12-2026.
 - Lighter: solo desde `lighter-libro-1` (01-01-2027).
+- Precio de las X-Perps por debajo del segundo: la grabadora guarda cada segundo (`bbo_1s`); el cuarto de segundo (`leadlag`) es Binance frente a OKX global.
+- Velas de precio de marca de OKX.
+- La lista diaria de instrumentos de Kraken y del contado de OKX Europe (para ver qué se retira y cuándo).
+
+## 6. Qué datos necesita cada tarea e idea pendiente (02-01-2027, petición del usuario)
+
+Petición del usuario (02-01-2027): «que asignes los datos que ya tenemos descargados… y también lo que no tienen, para tenerlo en cuenta»,
+para no bajar dos veces lo mismo ni dar por hecho un dato que no existe.
+
+- **Cada idea abierta de `research/ideas.json` lleva un campo `datos`** con `usa` (lo que ya tenemos y dónde) y `falta` (lo que no hay y cómo
+  se consigue). Es obligatorio en las ideas pendientes, en prueba o reabiertas (`edge_lab/ideas.py`; sin él no pasan los tests). Al apuntar
+  una idea, rellenarlo mirando este archivo. Las que están en papel usan el registro del bot (`ledger`).
+- Las tareas del ROADMAP que no son una idea van en la tabla de abajo.
+
+### Huecos: lo que falta y de qué depende
+
+| # | Falta | Lo necesitan | Cómo y cuándo |
+|---|---|---|---|
+| 1 | **Tramo de enero del simulador** (24-12-2026 → 25-01-2027). Nadie lo tenía previsto en la cola | `mm-spread-estable`, `mm-aparcar`, `mm-liq-previa`, `mm-v16-spread-16` (pruebas de verdad de ~27-01), `mm-dias-frenesi`, el tope de aparcadas por lado, `mm-sim-calibrar` (24-12 → 05-01) | `research/mm_replay/montar.sh ene 2026-12-24 …` en la cola. Necesita dos días después del último día: una primera parte hasta el 05-01 a partir del **07-01** (calibrar) y el resto hasta el 25-01 a partir del **28-01** (lo hecho no se repite). Apuntado en el calendario |
+| 2 | Tramo jj completo en el VPS | `mm-sim-comision-cero`, `mm-exposicion-btc`, `escaner-llenables`, `escaner-volumen-reciente`, `mm-cola-tamano`, `cerebro-v16-aparcadas` | `montar-jj-d` en marcha (~04-01) |
+| 3 | Velas de 1 min de Binance y OKX de cazar mechas (se borraron del contenedor el 01-01) | `mechas-a-mercado`; `mechas-filtro-manias` si los npz no traen la subida de 24 h; `seguro-caida-general` antes del 10-06-2026 | archivos públicos (`research/cazar_mechas.py`, `research/mechas_mercado.py`); bajarlas solo cuando toque esa prueba, y guardar el resultado pequeño en `research/datos/` |
+| 4 | Velas de precio de marca de OKX | `mechas-precio-marca` | API pública de OKX (`mark-price-candles`), solo los días de desplome de §212 |
+| 5 | Ratio largo/corto de OKX (rubik) en cada entrada de s010-s015 | `posicion-filtro-euforia` | hoy el bot solo lo lee cuando entra una variante con el filtro (s016, s017). Mirar en la documentación de OKX cuánto histórico diario da su API; si no llega, grabarlo cada día para todas las monedas |
+| 6 | Lista de sectores por moneda (IA, memes, capa 1…) | `hermanas-sector` | escribirla a mano antes de mirar (no se descarga) |
+| 7 | Precio de las X-Perps a los 0,3, 1 y 3 s de cada mecha | la tarea de §223 | que el papel de cazar mechas lo apunte al llenarse (el WebSocket ya lo da); la grabadora va por segundos |
+| 8 | Lista diaria de instrumentos de Kraken y del contado de OKX Europe | «Retirados en Kraken y en el contado» | grabarla cada día (API pública de instrumentos); sin ella solo se ve lo que hay hoy |
+| 9 | Cuenta de papel de Interactive Brokers | `funding-fx-cubierto` | no es un dato: hace falta abrirla |
+| 10 | Datos que aún se están grabando | `lighter-coste-cero` (08-01), opciones (15-01), `mm-rpi-oculto` (04-01), `mm-mas-mercados` (terminado, a la copia) | la cola; al acabar, en `investigacion/<id>/` |
+
+### Tareas del ROADMAP que no son una idea
+
+| Tarea | Usa (ya lo tenemos) | Falta |
+|---|---|---|
+| s006 y s014: ¿torneo o 17-02? · funding extremo (17-02) · s007 y s008 · Corea (15-03) | registro del bot (`ledger`): papel de cada variante; kv de Corea | — |
+| Sequía de monedas en OKX global · Volumen de la v14 en X-Perps | grabadora (`scanner_1m`, `xperp_spread`, copia) | — |
+| Vigilar si cazar mechas se queda sin saldo · ¿Cómo repartir el saldo? · ¿Hace falta más saldo? · `real-aparcadas-diario` | registro del bot: real y espejo (contador `sin_saldo`), diario del módulo real, `state.json` | unos días más de real |
+| ¿Cazar mechas sin órdenes puestas? (§221-§223) | compras de cazar mechas (`research/datos/lev_*_ctx.npz`) | hueco 7 |
+| 29-01: ¿el seguro de la v23 al real? | registro del bot: v23, v23_xp, v16_xp | — |
+| Plan maestro · Apalancar las 7 de acciones · Bajar la probabilidad de perderlo todo | `research/datos/` (acc15, v16_daily, lev_*_ctx, DVOL) | — |
+| Opciones en OKX Europe | `opciones-libro-1` (cola, hasta el 15-01) | — |
+| Vigilar la selección adversa | auditoría (copia `audit/`), grabadora | — |
+| Lighter, comisión 0 | `lighter-libro-1` (cola, hasta el 08-01) | — |
+| Retirados en Kraken y en el contado | — | hueco 8 |
+| Días de frenesí · Tope de aparcadas por lado · Calibrar el simulador | historial del simulador (VPS) | hueco 1 |
+| Aviso de desplomes con los datos nuevos (finales de enero) | grabadora (liquidaciones, `book5_1s`, desde 26-12) y `leadlag` (desde 27-12) | — |
+| Latencia con OKX en un momento movido · Spread de las acciones con la bolsa abierta | se mide en el momento (`research/okx_latencia.py`, `research/spread_acciones.py`) | — |
+| Horas de datos de EE. UU. · Volatilidad como filtro · Avisos de Upbit como filtro | registro del bot (meses de operaciones), `externos/bls_fechas.csv`, avisos de Upbit (copia) | meses de 2027 |
+| Revisiones del 13-01 al 26-01 (CNPY, POPCAT, INIT, BANANA, v12, v13, v14…) | registro del bot y grabadora de esos días (copia) | — |
+| Repeticiones de 12-2027 y 12-2028 (`mechas-arriba`, `funding-hl-lighter`, `vix-curva-invertida`, …) | — | se bajan entonces: meses nuevos de los archivos públicos o de las APIs |
+| 06-2027, HLP (`research/fondos_hl.py`) | — | API de Hyperliquid en el momento |

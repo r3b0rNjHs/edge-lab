@@ -25,7 +25,7 @@ textos, logs y documentación en español).
   el cerebro, el calendario, las ideas y las fechas (`web/index.html`).
 - `edge_lab/brain/`: el cerebro (`docs/cerebro.md`; replanteado el 30-12 en `docs/cerebro_replanteo.md`). `features.py` es el ÚNICO código de variables para vivo,
   grabadora e historial: no calcular variables en otro sitio.
-- `docs/datos.md`: **qué datos tenemos y dónde** (copia, VPS, cola, contenedor). Mirarlo antes de descargar nada y apuntar ahí lo nuevo (petición del usuario, 1-1-2027).
+- `docs/datos.md`: **qué datos tenemos y dónde** (copia, VPS, cola, contenedor). Mirarlo antes de descargar nada y apuntar ahí lo nuevo (petición del usuario, 1-1-2027). Cada idea abierta lleva su campo `datos` (`usa` y `falta`) y las tareas del ROADMAP van en su §6 (petición del usuario, 2-1-2027).
 - `research/` contiene los backtests que justifican cada estrategia (`RESULTS.md`). Antes de numerar una sección nueva,
   `python research/siguiente_seccion.py`: mira main **y** las ramas sin fusionar del investigador (el 23-12 chocaron cuatro PR).
 - `research/ideas.json`: registro de TODO lo probado y pendiente (`docs/investigador.md`). Apuntar cada idea con su regla
