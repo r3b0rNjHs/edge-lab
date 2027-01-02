@@ -1,5 +1,7 @@
 # Hoja de ruta
 
+> **La foto corta de lo que vale la pena está en [`docs/lo_que_vale.md`](docs/lo_que_vale.md)** (en real, confirmado, en papel, investigándose y lo que decides tú). Se actualiza con cada resultado o decisión.
+
 Lista única de lo hecho, lo pendiente y las fechas de revisión, para no perder nada por el camino.
 Se actualiza en cada cambio. Las fechas están juntas en «Calendario de revisiones». Las reglas de éxito de cada estrategia están en el README (fijadas de antemano).
 

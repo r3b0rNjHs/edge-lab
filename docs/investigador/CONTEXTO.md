@@ -1,5 +1,7 @@
 # Contexto para el investigador y el vigilante
 
+> Primero, la foto corta: [`docs/lo_que_vale.md`](../lo_que_vale.md). Al cambiar algo de lo que dice, actualizarla en el mismo commit.
+
 Léelo **antes que nada**, en cada sesión. Es la foto de lo que hay que saber para trabajar bien: qué buscamos, qué hemos
 aprendido, qué está decidido y cómo leer lo que ves. Lo mantiene Claude: se actualiza con cada cambio importante y con
 cada decisión del usuario. Si ves algo desfasado, dilo en tu diario o en tu mensaje final; no lo cambies tú.
