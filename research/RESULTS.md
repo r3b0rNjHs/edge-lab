@@ -7589,3 +7589,38 @@ Escéptico: solo cambian 2 operaciones: con menos de 30 no se distingue del azar
 5. **¿Qué haría falta?** Donde sí hay monedas que pasan es en las X-Perps (4,1 de media con ≥ 0,5 M$/día): allí corre en vivo la gemela
    con 6 monedas (`market_maker_v16_xp6`, revisión el 31-01). En el simulador haría falta rebajar el filtro de volumen al de las X-Perps, o
    tener historia de las X-Perps, para que la pregunta tenga sentido.
+
+## 231. ¿Qué monedas y horas nos la cuelan en la micro real? (propuesta 4 de las flaquezas, 02-01-2027) — cola del VPS, `seleccion-real-2`
+
+`research/mm_real_seleccion.py`: para cada entrada de la micro real desde el encendido (01-01, 12:29 UTC), cuánto se movió el precio medio
+10 s, 1 min, 5 min y 30 min después, con signo (> 0 a favor). Con el registro del bot y la grabadora del VPS, solo leyendo. La primera
+versión (`seleccion-real-1`) solo veía las operaciones cerradas y se dejaba fuera las 4 compras abiertas que pierden; la segunda las incluye.
+(El espejo salió mal, con solo 34 entradas, por los restos decimales de sus llenados parciales; arreglado para la próxima vez.)
+
+**Real, 108 entradas (104 cerradas, 4 abiertas):**
+
+| Grupo | Entradas | a 10 s | a 1 min | a 5 min | a 30 min | En contra a 1 min |
+|---|---|---|---|---|---|---|
+| Todas | 108 | −4,0 pb (t −1,9) | −4,4 (t −1,1) | −5,2 (t −0,7) | −19,4 (t −0,9) | 56 % |
+| Ganaron | 96 | −4,1 (t −1,8) | −3,5 (t −0,8) | −4,9 | −17,5 | 56 % |
+| **Abiertas (pierden)** | 4 | −11,5 | **−25,9 (t −1,9)** | **−48,4** | **−97,1 (t −3,5)** | 75 % |
+| BICO | 60 | −7,5 (t −2,5) | −6,2 | −12,0 | −15,4 | 60 % (y +1,57 $) |
+| Ventas | 41 | −2,9 | +5,3 | +17,2 | +13,0 | 43 % |
+
+Las 4 abiertas son compras: XPL (01, 13:50), PENGU (18:52), VVV (21:16) y LIT (21:37). VVV y LIT ya iban −48 pb al minuto.
+
+**¿Se podían cortar en el primer minuto?** No con lo que hay: de las 99 que acabaron ganando, 16 también iban −40 pb o peor al minuto
+(21 a −25 pb). Cortar a −40 pb al minuto habría salvado 2 de las 4 abiertas y matado 16 ganadoras.
+
+**Las cinco preguntas.**
+1. **¿Gana, empata o pierde?** No es una comparación, es una medida. Hay una selección adversa pequeña nada más entrar (−4 pb a 10 s,
+   t −1,9, casi en la raya) y ninguna moneda ni hora se distingue con claridad, salvo BICO (−7,5 pb, t −2,5), que aun así gana (+1,57 $).
+2. **¿Sentido común?** Sí: el daño no viene de que nos la cuelen al entrar, sino de lo que hace el mercado después (compras en un día de
+   caída de BTC). Va en la línea de las gemelas 1-3 (tope por lado, pausa con BTC cayendo, aguantar solo lo propio).
+3. **¿Cuántos casos?** 4 abiertas, muy pocas. Por hora, de 3 a 17 entradas: nada concluyente.
+4. **Escéptico:** «un día de datos, y un día de caída».
+5. **Qué falta:** repetir la medida con una semana de real (09-01, en el calendario) y con el espejo bien contado, para comparar si el real
+   llena peor que el papel.
+
+**Decisión:** no se quita ninguna moneda ni hora por ahora. La salida temprana por el primer minuto queda descartada con estos datos (mataría
+más ganadoras que perdedoras); se vuelve a mirar el 09-01.

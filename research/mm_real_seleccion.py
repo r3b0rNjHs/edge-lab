@@ -43,7 +43,7 @@ def entries(ledger: Path, strats: list[str], t0: float) -> list[dict]:
         pos: dict[str, float] = defaultdict(float)
         for f in c.execute("SELECT * FROM fills WHERE strategy=? AND ts>=? ORDER BY ts, id", (s, t0)):
             q = f["qty"] if f["side"] == "buy" else -f["qty"]
-            if abs(pos[f["inst"]]) < 1e-12:
+            if abs(pos[f["inst"]]) * f["px"] < 0.01:  # plana (los llenados parciales del papel dejan restos decimales)
                 usd = closed.get((f["inst"], round(f["ts"], 1)))
                 out.append({"strategy": s, "inst": f["inst"], "side": f["side"], "ts": f["ts"], "px": f["px"],
                             "status": "closed" if usd is not None else "open", "usd": usd, "note": f["liquidity"] or ""})

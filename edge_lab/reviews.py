@@ -23,6 +23,8 @@ REVIEWS: list[tuple[date, str, str]] = [
      "python research/brain_train.py --fuente grabadora · python research/mm_entry_book.py (la que cuenta)"),
     (date(2027, 1, 7), "📦 Montar el tramo de enero del simulador, primera parte (24-12 → 05-01) en la cola del VPS (docs/datos.md §6, hueco 1): para calibrar el simulador con el papel",
      "cola.json: bash research/mm_replay/montar.sh ene 2026-12-24 2027-01-05 '' {OUT} 2 · luego mm-sim-calibrar"),
+    (date(2027, 1, 9), "🔁 Micro real: repetir la medida de selección adversa con una semana de dinero real (RESULTS §231)",
+     "cola: python research/mm_real_seleccion.py {OUT} (con un id nuevo) · comparar real y espejo por moneda y lado · ¿alguna moneda u hora se distingue ya?"),
     (date(2027, 1, 13), "🔁 Microtransacciones v2 (30 días)", "python -m edge_lab analizar market_maker_v2"),
     (date(2027, 1, 14), "🔁 Microtransacciones v2 y v4 frente a las archivadas el 28-12 (v3, v5-v10, adaptativa: su papel sigue "
      "en el registro y en research/archivo) (expectativa fijada: v4 > v6 > v5; "
