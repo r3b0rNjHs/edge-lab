@@ -212,3 +212,7 @@ pasa de 2,5 GB: capital-v16-1 y comision-cero-1 se cortaron por eso (salida 143)
   la v16_xp con UN cambio cada una: `market_maker_v16_xp_lado` (≤ 50 % del capital por lado), `_btc` (sin compras si BTC va ≤ −2 % en la
   hora) y `_propio` (cierra si la caída viene sobre todo de BTC). Reglas fijadas en sus ideas; vistazo 16-01 (sin concluir), revisión
   01-02. La medida de selección adversa por moneda y hora está en la cola (`seleccion-real-1`). El real no se toca hasta que decida el usuario.
+- **02-01-2027 · Cómo entra la micro (petición del usuario, §231-§233):** cortar al minuto EMPATA (§232, gemela `_corte`). El
+  desequilibrio del primer nivel del libro SÍ avisa de la entrada mala (§233: con nuestro lado casi vacío, −16 pb a 60 s frente a −0,3 pb),
+  pero en $ es poco (~1 $); gemela `_libro`. Las pérdidas grandes vienen de lo que hace el mercado después (BTC), no de cómo se entra.
+  La grabadora no guardaba las operaciones de las X-Perps: arreglado el 02-01. Idea nueva del usuario: `btc-caida-oportunidades`.
