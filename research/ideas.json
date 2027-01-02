@@ -3891,12 +3891,12 @@
    "origen": "usuario, 1-1-2027: «con más capital, movernos en muchas más monedas y que cada moneda decida cuánto puede ordenar»",
    "idea": "§188 (jun-jul) y el avance de diciembre del 1-1: más capital en las mismas 3 monedas no escala (30× capital → 3× ganancia en cerradas). Probar la otra vía: monedas a la vez proporcionales al capital (3·C/100) y, en una segunda variante, el lote de cada moneda ≤ 0,02 % de su volumen de 24 h.",
    "regla": "Fijada antes de mirar. Simulador fijo (fase_b A0, v16 con MM_IMPACT=1), tramos dic y on. Base: capital-dic-1 y capital-on-1 con 100 $. Para cada capital C (300, 1.000, 3.000) y variante (M, MV): ESCALA si en los dos tramos lo ganado en cerradas en $ es al menos 0,5·C/100 veces el de la base con 100 $ y lo perdido en cerradas no crece más deprisa que lo ganado. Se dice además con cuántas monedas escala (el mayor C que cumple). Juez: research/verificar.py para M y MV frente a la misma C con 3 monedas (capital-*-1).",
-   "resultado": "",
+   "resultado": "§230 (02-01-2027): SIN EFECTO en el simulador. M y MV dan lo mismo que 3 monedas (2 operaciones distintas): en el mercado del simulador casi nunca pasa más de una moneda el filtro (0,31 de media, §168). Escala hasta 300 $, no a 1.000 ni 3.000. La pregunta no se pudo hacer de verdad.",
    "donde": "research/mm_dinamica/capital_monedas.sh (cola: capital-monedas-1)",
-   "siguiente": "Esperar capital-monedas-1 (detrás de comision-on-1, ~22:30 UTC del 01-01; unas 14 h). Base ya lista: capital-dic-1 y capital-on-1 (§224).",
+   "siguiente": "La prueba de verdad es la gemela con 6 monedas en X-Perps (market_maker_v16_xp6, revisión el 31-01). En el simulador, solo con el filtro de volumen de las X-Perps (≥ 0,5 M$/día) o con historia de las X-Perps.",
    "datos": {
-    "usa": "historial del simulador (VPS ~/agente/datos/historia/: sep, on y dic completos; jj a medias → montar-jj-d, ~04-01) (dic y on); base: capital-dic-1 y capital-on-1 (copia investigacion/)",
-    "falta": "capital-monedas-1 (en la cola, arranca ~02-01)"
+    "usa": "capital-monedas-1, capital-dic-1 y capital-on-1 (copia investigacion/)",
+    "falta": "historia de las X-Perps (no la tenemos) o un tramo montado con filtro de volumen ≥ 0,5 M$/día"
    }
   },
   {

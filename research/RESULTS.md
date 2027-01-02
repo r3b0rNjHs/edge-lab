@@ -7528,3 +7528,64 @@ A papel: sí (los empates van a papel, decisión del usuario, 27-12).
 5. **¿Qué haría falta?** Medir Lighter con sus propios libros (`lighter-libro-1`, hasta el 08-01) y su latencia real desde el VPS. Lo que
    sí queda claro es que **bajar la comisión en OKX** (niveles VIP o descuentos de creador de mercado) valdría ~2,4 $ al mes por cada
    100 $ sin cambiar de latencia.
+
+## 230. Más capital en más monedas: en el simulador no cambia nada (idea `mm-capital-monedas`, 02-01-2027) — cola del VPS, `capital-monedas-1`
+
+Dos variantes de la v16 con impacto en los cierres a mercado (`research/mm_dinamica/capital_monedas.sh`, dic y on): **M**, con monedas a la
+vez proporcionales al capital (3·C/100: 9, 30 y 90), y **MV**, como M con el lote ≤ 0,02 % del volumen de 24 h de cada moneda. Terminó el
+02-01 a las 00:04 (lectura.json no la enseñaba).
+
+| Tramo | Capital | Ganado (cerradas) | Perdido | Final | ¿ESCALA? (ganado ≥ 0,5·C/100 × el de 100 $) |
+|---|---|---|---|---|---|
+| dic | 100 (base, 3 monedas) | 13,34 $ | −3,79 $ | +0,04 $ | — |
+| dic | 300 | 23,78 $ | −3,79 $ | −2,63 $ | sí (≥ 20,0) |
+| dic | 1.000 | 30,31 $ | −3,79 $ | −5,41 $ | no (≥ 66,7) |
+| dic | 3.000 | 34,28 $ | −3,79 $ | −1,44 $ | no (≥ 200) |
+| on | 100 (base, 3 monedas) | 23,77 $ | −1,27 $ | +21,12 $ | — |
+| on | 300 | 45,57 $ | −1,27 $ | +40,37 $ | sí (≥ 35,7) |
+| on | 1.000 | 66,18 $ | −1,27 $ | +58,23 $ | no (≥ 118,9) |
+| on | 3.000 | 92,37 $ | −1,27 $ | +84,43 $ | no (≥ 356,6) |
+
+**MV da exactamente lo mismo que M** (los archivos son idénticos byte a byte): con tantas monedas permitidas el lote es pequeño y el tope
+del 0,02 % del volumen nunca llega a actuar. Y M casi no se distingue de la misma prueba con 3 monedas (§224): el verificador fijo, M frente a
+3 monedas con el mismo capital,
+
+```
+=========== M c300 frente a 3 monedas c300
+1. Capital final: diferencia total +0.02 $; la variante gana en 2 de 2 tramos, y en 2 de 8 fases
+4. Sin el día que más aporta (2026-12-04, +0.02 $): queda +0.01 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 0 solo en tres (0 con pérdida) y 2 solo en M (0 con pérdida)
+6. Por días: t 2.42 → 2.42 · peor día -1.72 → -1.72 · caída -1.72 → -1.72
+7. Diferencia día a día: 85 días, t +1.02 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: SIN EFECTO (casi no cambia ninguna operación)
+Escéptico: solo cambian 2 operaciones: con menos de 30 no se distingue del azar.
+=========== M c1000 frente a 3 monedas c1000
+1. Capital final: diferencia total +0.01 $; la variante gana en 1 de 2 tramos, y en 2 de 8 fases
+4. Sin el día que más aporta (2026-12-04, +0.02 $): queda -0.01 $ en operaciones cerradas → CAMBIA DE SIGNO
+5. Operaciones distintas: 0 solo en tres (0 con pérdida) y 2 solo en M (0 con pérdida)
+6. Por días: t 2.39 → 2.39 · peor día -1.10 → -1.10 · caída -1.10 → -1.10
+7. Diferencia día a día: 85 días, t +0.16 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: SIN EFECTO (casi no cambia ninguna operación)
+Escéptico: la diferencia depende de una sola moneda (DELL-USDT-SWAP); la diferencia depende de un solo día (2026-12-04); solo cambian 2 operaciones: con menos de 30 no se distingue del azar.
+=========== M c3000 frente a 3 monedas c3000
+1. Capital final: diferencia total +0.04 $; la variante gana en 2 de 2 tramos, y en 3 de 8 fases
+4. Sin el día que más aporta (2026-12-04, +0.02 $): queda +0.02 $ en operaciones cerradas → mismo signo
+5. Operaciones distintas: 0 solo en tres (0 con pérdida) y 2 solo en M (0 con pérdida)
+6. Por días: t 2.17 → 2.17 · peor día -1.10 → -1.10 · caída -1.10 → -1.10
+7. Diferencia día a día: 85 días, t +1.66 (hace falta |t| ≥ 3 y el mismo sentido en casi todos los tramos)
+
+VEREDICTO: SIN EFECTO (casi no cambia ninguna operación)
+Escéptico: solo cambian 2 operaciones: con menos de 30 no se distingue del azar.
+```
+
+**Las cinco preguntas.**
+1. **¿Gana, empata o pierde?** **SIN EFECTO**: solo cambian 2 operaciones. Escala hasta 300 $, como con 3 monedas; a partir de 1.000 $, no.
+2. **¿Sentido común?** Sí, y explica por qué: en el mercado del simulador (OKX global, spread ≥ 12 pb y ≥ 5 M$/día) pasan el filtro
+   0,31 monedas de media por pasada (§168). Dejar que opere en 90 monedas no sirve si casi nunca hay más de una que cumpla la regla.
+3. **¿Cuántos casos?** 2 operaciones distintas: no se puede concluir nada sobre más monedas. La pregunta no se ha podido hacer de verdad.
+4. **Escéptico:** «no se ha probado la idea, se ha probado un filtro que casi nunca deja pasar monedas».
+5. **¿Qué haría falta?** Donde sí hay monedas que pasan es en las X-Perps (4,1 de media con ≥ 0,5 M$/día): allí corre en vivo la gemela
+   con 6 monedas (`market_maker_v16_xp6`, revisión el 31-01). En el simulador haría falta rebajar el filtro de volumen al de las X-Perps, o
+   tener historia de las X-Perps, para que la pregunta tenga sentido.
