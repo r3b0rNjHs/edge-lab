@@ -1524,6 +1524,20 @@
       "accion": "apuntar",
       "objetivo": "market_maker_v4",
       "motivo": "Revisiones del 14-01 (v4) y 19-01 (v12), con a138 y a172: CNPY, 01-01, stop de la v4 a -11,4 % (3,41 $) a las 18:57 UTC. Por el precio, la compra fue a ≥ 0,068, entre las 17:47 y las 18:09 (comprobar en el registro), con velas de 1 min de rango ≥ 3 % en la media hora anterior (17:46): el freno de la v12 la habría evitado. Contar también las ganadoras que quitaría. Además, el stop del 10 % salió a -11,4 %: medir cuánto se pasa en caídas de un minuto. Un caso."
+    },
+    {
+      "id": "a180",
+      "ts": "2027-01-02T03:15:26Z",
+      "accion": "apuntar",
+      "objetivo": "suceso_s006",
+      "motivo": "El torneo retiró s006 el 02-01 a las 03:13 UTC por su regla fija (media ≤ 0) y cerró 7 compras antes de sus 72 h («halt», unos -6 $). Consta «s006 y s014 siguen hasta el 17-02» (usuario, 24-12), pero el torneo juzga a los 14 días: s014, propuesta el 22-12 y en -7,3 %, puede caer hacia el 05-01 (comprobar su alta). Aclarar con el usuario si vale el torneo o el 17-02, sin cambiar la regla, y poner al día CONTEXTO y flujo-filtro-sucesos. En la revisión, contar aparte esos 7 cierres."
+    },
+    {
+      "id": "a181",
+      "ts": "2027-01-02T03:15:26Z",
+      "accion": "apuntar",
+      "objetivo": "vigilante",
+      "motivo": "Fallo del aviso: si una estrategia cierra varias pérdidas grandes a la vez, watcher.throttle deja solo la primera por tipo. El 02-01 a las 03:13 UTC avisó de CNPY en s006 (-0,81 $) y calló BICO (-22,7 %, unos -2,3 $), ENJ (-18,7 %), PROVE (-14,2 %) y MINA (-7,6 %). Propuesta: un solo aviso por estrategia con el número de pérdidas, la suma en $ y la peor, y el motivo si es una retirada del torneo."
     }
   ]
 }
