@@ -45,7 +45,6 @@ Leyenda: 💶 en dinero real · ✅ confirmado (pasó su prueba) · 🧪 en pape
 
 | Qué | Para qué sirve | Cuándo |
 |---|---|---|
-| **Oportunidades cuando cae BTC** (`btc-caida-oportunidades`) | Micro (cuándo pausar) y quizá una estrategia nueva en OKX (comprar lo que cae de más) | Hoy, 02-01 |
 | **Micro y caídas de BTC, paso 2** (`mm-exposicion-btc`) | Tope de exposición a BTC en la micro | **05-01** |
 | **Repetir la medida de entradas del real** (§231) | Con una semana de datos | **09-01** |
 | **Repetir el libro con las operaciones** (§233) | La grabadora guarda las operaciones de las X-Perps desde el 02-01 | **16-01** |
@@ -72,3 +71,4 @@ Leyenda: 💶 en dinero real · ✅ confirmado (pasó su prueba) · 🧪 en pape
 - **La v10 en X-Perps**: −20 % en 8 días (archivada el 28-12).
 - **Cortar las micro al minuto**: no está claro (§232, empate); solo sigue como gemela.
 - **Seguro ante caída general** (§167): no pasa su regla.
+- **Comprar lo que cae de más cuando cae BTC, con velas de 1 h** (§235): funcionaba en 2020-2021 y ya no. Sigue abierta la versión rápida, en minutos (que es lo que hace cazar mechas). Y tras una hora de BTC ≤ −2 %, BTC no sigue cayendo de media.

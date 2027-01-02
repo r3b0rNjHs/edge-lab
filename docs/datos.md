@@ -77,6 +77,7 @@ que había se borró el 01-01 al quedarse sin disco. Lo marcado con ★ ya está
 | Velas de 1 min de OKX, 23 monedas (`mechas_okx/`) | 2023 → 12-2026 | **no** | igual (archivos públicos de OKX) |
 | ★ Compras de cazar mechas con su contexto (`lev_*_ctx.npz`) | 2020-2026 | en `research/datos/` | `research/mechas_apalancadas.py` |
 | Velas de 1 h y 1 d de Binance (`/tmp/externos`) | varias | **no** | `research/externos.py` |
+| Velas de 1 h de los 947 perpetuos USDT de Binance, también retirados (cierre y volumen, un npz por moneda, 193 MB, `scratchpad/bn1h/npz`) | 01-2020 → 12-2026 | **no** (contenedor de Claude, 02-01-2027) | `python research/btc_caida.py bajar DIR` (~30 min) |
 | Índices de bolsa de Dukascopy (`hdidx/`, `hdidx2/`) | 2010 → 11-2026 | **no** | `research/indices_intradia.py` |
 | Dos días de la grabadora (`grab/`), interés abierto de Binance (`bnoi/`), desbloqueos (`unlocks/`, `unl/`) | diciembre 2026 | **no** | los días de la grabadora están en la copia; el resto, los scripts de §95 |
 | Contado de Binance de 15 monedas con ancla, velas de 1 min (investigador, 02-01-2027) | 01-2020 → 11-2026 | **no** (contenedor del investigador) | `research/ancla_despegue.py bajar` (~30 s) |

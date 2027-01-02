@@ -7728,3 +7728,82 @@ lighter → lighter8: +19.61 $; 3 de 4 tramos, 12 de 16 fases; t por tramos +0.7
    100 $ con los cuatro tramos, +15,25 $ en ~4 meses). Sirve para decidir cuánto esfuerzo merece conseguir una comisión más baja.
 5. **¿Qué haría falta?** La tarea ya apuntada: leer en la documentación de OKX Europe los niveles de comisión y el programa de creador de mercado
    (ROADMAP, «Bajar la comisión de creador de mercado en OKX»). Lighter no vale por sí solo (más caídas); lighter8 sigue solo como dato.
+
+## 235. Oportunidades cuando cae BTC, paso 1 (usuario, 02-01-2027: «mirar más pronto que tarde») — `research/btc_caida.py`
+
+Regla y precisiones fijadas antes de bajar los datos (idea `btc-caida-oportunidades`). Datos: velas de 1 h de los **947 perpetuos USDT de
+Binance, también los retirados** (archivos públicos, 2020 → 2026; 934 con historia suficiente). Sucesos: 307 horas de BTC ≤ −2 % (caída
+media −2,87 %) y 109 días ≤ −5 %, con 24 h entre sucesos. Una moneda cuenta si tiene beta de 720 h y ≥ 1 M$ de volumen en las 24 h previas.
+
+Monedas con historia: 934 (de los perpetuos USDT de Binance, también retirados). Velas de 1 h, 2020 → 2026.
+
+
+## Sucesos: hora de BTC ≤ −2 % (307 con monedas suficientes)
+
+### Idea (1): ¿el tercio que más cayó de más vuelve frente a BTC? (tercio − resto, %; t entre sucesos)
+
+| Periodo | Sucesos | Monedas por suceso | a 1 h | a 4 h | a 24 h | a 72 h | ¿Pasa a 24 h? |
+|---|---|---|---|---|---|---|---|
+| P1 2020-2021 | 140 | 79 | +0.29 (t +5.9, n 140) | +0.41 (t +5.0, n 140) | +0.84 (t +4.7, n 140) | +0.80 (t +2.9, n 140) | no |
+| P2 2022-2023 | 84 | 140 | +0.08 (t +3.0, n 84) | +0.10 (t +1.8, n 84) | +0.09 (t +0.7, n 84) | +0.12 (t +0.6, n 84) | no |
+| P3 2024-2026 | 83 | 344 | -0.04 (t -0.6, n 83) | -0.10 (t -1.1, n 83) | -0.09 (t -0.7, n 82) | +0.00 (t +0.0, n 82) | no |
+
+**Idea (1), hora de BTC ≤ −2 %: no pasa** (0 de 3 periodos).
+
+### Idea (2): ¿BTC sigue cayendo o rebota? (rentabilidad de BTC desde el cierre del suceso, %)
+
+| Periodo | Sucesos | a 1 h | a 4 h | a 24 h | a 72 h | A 24 h |
+|---|---|---|---|---|---|---|
+| P1 2020-2021 | 140 | +0.19 (t +1.3) | +0.25 (t +1.1) | +0.12 (t +0.2) | +0.80 (t +1.1) | nada claro |
+| P2 2022-2023 | 84 | -0.07 (t -0.6) | -0.29 (t -1.5) | +0.07 (t +0.2) | -0.49 (t -0.7) | nada claro |
+| P3 2024-2026 | 83 | -0.03 (t -0.2) | -0.42 (t -2.0) | -0.08 (t -0.2) | +0.12 (t +0.2) | nada claro |
+
+**Idea (2), hora de BTC ≤ −2 %: nada claro** (sigue en 0, rebota en 0 de 3 periodos).
+
+
+## Sucesos: día de BTC ≤ −5 % (109 con monedas suficientes)
+
+### Idea (1): ¿el tercio que más cayó de más vuelve frente a BTC? (tercio − resto, %; t entre sucesos)
+
+| Periodo | Sucesos | Monedas por suceso | a 1 h | a 4 h | a 24 h | a 72 h | ¿Pasa a 24 h? |
+|---|---|---|---|---|---|---|---|
+| P1 2020-2021 | 52 | 96 | -0.09 (t -1.4, n 52) | +0.00 (t +0.0, n 52) | -0.54 (t -1.9, n 52) | -0.69 (t -1.7, n 52) | no |
+| P2 2022-2023 | 30 | 138 | +0.08 (t +0.9, n 30) | -0.23 (t -1.4, n 30) | -0.14 (t -0.4, n 30) | +0.14 (t +0.3, n 30) | no |
+| P3 2024-2026 | 27 | 356 | +0.12 (t +1.6, n 27) | +0.45 (t +2.4, n 27) | +0.21 (t +0.6, n 27) | +0.82 (t +1.4, n 27) | no |
+
+**Idea (1), día de BTC ≤ −5 %: no pasa** (0 de 3 periodos).
+
+### Idea (2): ¿BTC sigue cayendo o rebota? (rentabilidad de BTC desde el cierre del suceso, %)
+
+| Periodo | Sucesos | a 1 h | a 4 h | a 24 h | a 72 h | A 24 h |
+|---|---|---|---|---|---|---|
+| P1 2020-2021 | 52 | +0.18 (t +0.9) | +0.84 (t +2.6) | +1.44 (t +2.1) | +2.29 (t +2.3) | rebota |
+| P2 2022-2023 | 30 | +0.03 (t +0.1) | -0.29 (t -1.1) | -0.03 (t -0.0) | +0.06 (t +0.1) | nada claro |
+| P3 2024-2026 | 27 | +0.18 (t +0.8) | -0.05 (t -0.2) | +0.29 (t +0.3) | +0.31 (t +0.2) | nada claro |
+
+**Idea (2), día de BTC ≤ −5 %: nada claro** (sigue en 0, rebota en 1 de 3 periodos).
+
+
+**Comprobación:** en 2020-2021 aguanta sin los 5 mejores sucesos (+0,66 %, t +4,0; mediana +0,73 %, gana en el 63 % de los sucesos). En
+2022-2023 y 2024-2026, sin los 5 mejores, −0,04 % y −0,22 %. A 1 h: +0,29 % (gana el 73 %), +0,08 % (72 %) y −0,04 % (54 %).
+
+**Las cinco preguntas.**
+1. **¿Gana, empata o pierde?** **No pasa** ninguna de las dos ideas (0 de 3 periodos). Revelación: el rebote de las que caen de más **existió en
+   2020-2021 y se ha apagado** (+0,84 → +0,09 → −0,09 % a 24 h), con tres o cuatro veces más monedas por suceso cada periodo.
+2. **¿Sentido común?** Sí: es lo que hace un mercado que madura; con más bots de arbitraje, el exceso de caída se corrige antes de una hora.
+   Cazar mechas es la versión rápida de esto (compra en el minuto de la mecha) y sí gana en papel.
+3. **¿Cuántos casos?** 307 y 109 sucesos, 82-140 por periodo: suficientes.
+4. **Escéptico:** «son velas de 1 h: lo que se corrige en minutos no se ve». Cierto, y es la salida de abajo.
+5. **¿Qué haría falta?** Ver lo mismo en minutos (1 min), que es el terreno de cazar mechas.
+
+**Para la micro real:** tras una hora de BTC ≤ −2 %, **BTC no sigue cayendo de media** (24 h: +0,12, +0,07 y −0,08 %, nada claro). Pausar las
+compras *después* de la caída no tiene apoyo aquí; el daño del 01-01 vino de tener compras abiertas *antes* de la caída (§228). Lo prueba igual
+la gemela `_btc` (ya en papel) y lo mide el paso 2 de `mm-exposicion-btc` (05-01).
+
+**Antes de descartar (las cuatro preguntas de CLAUDE.md).**
+1. **¿Otra estrategia?** Sí: el rebote rápido (minutos) es cazar mechas, que sigue en papel y en real; y «comprar lo que cae de más» con velas de
+   1 min en las 24 monedas de cazar mechas (tarea nueva).
+2. **¿Dato o señal?** La caída de BTC sirve como aviso para la micro (exposición, §228), no como señal de dirección.
+3. **¿Poco en euros o de verdad?** De verdad: en 2024-2026 es cero o negativo.
+4. **¿Cambia con el tiempo?** Volvió a aparecer a 4 h en los días ≤ −5 % de 2024-2026 (+0,45 %, t +2,4; solo 27 sucesos): volver a mirarlo con
+   más sucesos en 2027. Las ideas (3) funding tras liquidaciones, (4) spreads y (5) prima de Coinbase siguen sin probar (faltan datos).
