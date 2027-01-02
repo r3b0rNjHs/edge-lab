@@ -13,9 +13,6 @@ from zoneinfo import ZoneInfo
 
 # (fecha, qué, cómo). Las fechas con «~» en el ROADMAP son aproximadas: aquí se fija un día concreto.
 REVIEWS: list[tuple[date, str, str]] = [
-    (date(2027, 1, 3), "🟡 Anuncios de Binance: ¿los lee el bot? (revisión del 02-01: el precio en vivo y los archivos sí llegan; los anuncios, "
-     "sin confirmar). Mirar «lectura» de listing_binance en state.json: si hay vacías o errores, probar la página desde el VPS (palancas.md, 02-01)",
-     "state.json → strategies.listing_binance.lectura"),
     (date(2027, 1, 5), "🔁 Micro y caídas de BTC (idea mm-exposicion-btc, petición del usuario 02-01): paso 2 en el simulador con junio-julio, "
      "cuando termine montar-jj-d (~04-01)", "variantes A (tope de exposición a BTC), B (lote por beta) y C (no comprar con BTC ≤ −2 % en la hora) "
      "frente a la v16 · python research/verificar.py · C solo cuenta en jj, sep y días nuevos (RESULTS §228)"),
