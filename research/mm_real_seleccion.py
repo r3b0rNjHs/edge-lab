@@ -13,6 +13,7 @@ import argparse
 import json
 import sqlite3
 import sys
+import time
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -38,14 +39,15 @@ def entries(ledger: Path, strats: list[str], t0: float) -> list[dict]:
     c.row_factory = sqlite3.Row
     out = []
     for s in strats:
-        closed = {(r["inst"], round(r["entry_ts"], 1)): (r["net_ret"] or 0.0) * r["qty"] * r["entry_px"]
+        closed = {(r["inst"], round(r["entry_ts"], 1)): ((r["net_ret"] or 0.0) * r["qty"] * r["entry_px"], r["exit_ts"])
                   for r in c.execute("SELECT * FROM round_trips WHERE strategy=? AND entry_ts>=? AND status='closed'", (s, t0))}
         pos: dict[str, float] = defaultdict(float)
         for f in c.execute("SELECT * FROM fills WHERE strategy=? AND ts>=? ORDER BY ts, id", (s, t0)):
             q = f["qty"] if f["side"] == "buy" else -f["qty"]
             if abs(pos[f["inst"]]) * f["px"] < 0.01:  # plana (los llenados parciales del papel dejan restos decimales)
-                usd = closed.get((f["inst"], round(f["ts"], 1)))
+                usd, exit_ts = closed.get((f["inst"], round(f["ts"], 1)), (None, None))
                 out.append({"strategy": s, "inst": f["inst"], "side": f["side"], "ts": f["ts"], "px": f["px"],
+                            "notional": f["notional"] or f["qty"] * f["px"], "exit_ts": exit_ts,
                             "status": "closed" if usd is not None else "open", "usd": usd, "note": f["liquidity"] or ""})
             pos[f["inst"]] += q
     return out
@@ -57,6 +59,8 @@ def moves(market: Path, es: list[dict]) -> None:
         by[e["inst"]].append(e)
     for inst, xs in by.items():
         t0, t1 = min(e["ts"] for e in xs) - 5, max(e["ts"] for e in xs) + max(HORIZ) + 10
+        if any(e["status"] == "open" for e in xs):
+            t1 = time.time()  # las abiertas: hasta el último precio grabado
         try:
             m = load_micro(market, inst, t0, t1)
         except sqlite3.Error:
@@ -70,6 +74,47 @@ def moves(market: Path, es: list[dict]) -> None:
                 k = np.searchsorted(m.b_ts, e["ts"] + h)
                 if k < len(m.b_ts) and m.b_ts[k] - (e["ts"] + h) <= 5 and e["px"] > 0:
                     e[f"m{h}"] = sign * (mid[k] / e["px"] - 1) * 1e4
+                    out_px = m.bid[k] if sign > 0 else m.ask[k]  # lo que se cobraría cerrando a mercado en ese momento
+                    e[f"x{h}"] = sign * (out_px / e["px"] - 1) * 1e4
+            if e["status"] == "open" and e["px"] > 0:
+                out_px = m.bid[-1] if sign > 0 else m.ask[-1]
+                e["x_now"] = sign * (out_px / e["px"] - 1) * 1e4
+                e["now_ts"] = float(m.b_ts[-1])
+
+
+FEES = 0.0002 + 0.0005  # entrada maker + salida a mercado (X-Perps)
+
+
+def cut_table(rows: list[dict]) -> list[str]:
+    """¿Compensa cortar pronto? Regla «si a H segundos va THR pb o peor (cerrando a mercado), cerrar a mercado». Se compara con lo que
+    pasó de verdad: cerradas, su resultado; abiertas, lo que darían cerradas a mercado con el último precio grabado. Solo cuentan las que
+    seguían abiertas a los H segundos."""
+    out = ["\n### ¿Compensa cortar pronto? (cerrar a mercado si a H s va THR pb o peor)\n",
+           "| H | THR | Ganadoras cortadas | Lo que perderíamos en ellas | Malas o abiertas cortadas | Lo que ahorraríamos en ellas | Neto |",
+           "|---|---|---|---|---|---|---|"]
+    for h in (10, 60, 300):
+        for thr in (-15, -25, -40, -60, -80):
+            lost = saved = 0.0
+            nw = nb = 0
+            for e in rows:
+                x = e.get(f"x{h}")
+                if x is None or x > thr or (e["exit_ts"] is not None and e["exit_ts"] <= e["ts"] + h):
+                    continue
+                cut = e["notional"] * (x / 1e4 - FEES)
+                if e["usd"] is not None:
+                    real = e["usd"]
+                elif "x_now" in e:
+                    real = e["notional"] * (e["x_now"] / 1e4 - FEES)
+                else:
+                    continue
+                if real > 0:
+                    nw += 1
+                    lost += real - cut
+                else:
+                    nb += 1
+                    saved += cut - real
+            out.append(f"| {h} s | {thr} | {nw} | −{lost:.2f} $ | {nb} | +{saved:.2f} $ | {saved - lost:+.2f} $ |")
+    return out
 
 
 def table(rows: list[dict], key, title: str, min_n: int = 1) -> list[str]:
@@ -117,6 +162,7 @@ def main() -> None:
         L += table(xs, lambda e: "todas", "En total")
         L += table(xs, lambda e: "abierta" if e["usd"] is None else ("ganó" if e["usd"] > 0 else "perdió"),
                    "¿Se ven venir las malas? (por cómo acabó)")
+        L += cut_table(xs)
         L += table(xs, lambda e: e["inst"].split("-")[0], "Por moneda (de peor a mejor en $)")
         L += table(xs, lambda e: f"{datetime.fromtimestamp(e['ts'], timezone.utc):%H}h", "Por hora UTC", min_n=3)
         L += table(xs, lambda e: "compra" if e["side"] == "buy" else "venta", "Por lado")
