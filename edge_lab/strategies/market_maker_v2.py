@@ -1426,6 +1426,139 @@ class MarketMakerV23XPerp(MarketMakerV23):
     DEFAULT_CFG = MarketMakerV16XPerp.DEFAULT_CFG
 
 
+# --- Gemelas de las flaquezas vistas en el real (02-01-2027, petición del usuario: «Medida y tres gemelas») -----------------
+# En ~19 h de dinero real: 103 operaciones, 92 % ganadas, +2,50 $ cerrados, pero 5 compras abiertas a la vez (~90 $ de 100) con
+# −7,38 $ en un mercado que caía y 317 órdenes sin saldo. Cada gemela es la v16_xp (mismo escáner, capital de papel y reglas) con
+# UN solo cambio, fijado antes de arrancar (ROADMAP, «Flaquezas de la micro vistas en el real»; ideas mm-xp-tope-lado,
+# mm-xp-pausa-btc y mm-xp-aguantar-propio). El real no se toca: sigue con la v16 hasta que el usuario decida.
+
+BTC_INST = "BTC-USDT-SWAP"  # precio de BTC: el perpetuo de OKX global, siempre suscrito por el bot (las X-Perps no tienen BTC)
+
+
+class _BtcWatch:
+    """Precio de BTC para las gemelas. `btc_source()` da el precio medio de BTC ahora (o None). Se guarda el primer precio visto
+    en cada minuto de la última hora y poco más; tras un reinicio, hasta que pase una hora no hay «BTC en la última hora»."""
+
+    def __init__(self, *a, btc_source=None, **kw):
+        super().__init__(*a, **kw)
+        self.btc_source = btc_source or (lambda: None)
+        self.btc_hist: dict[int, float] = {}
+        self.btc_now: float | None = None
+
+    def _btc_note(self, now: float) -> None:
+        try:
+            px = self.btc_source()
+        except Exception:  # noqa: BLE001 — sin precio de BTC la gemela se porta como la v16_xp
+            px = None
+        self.btc_now = px if px and px > 0 else None
+        if self.btc_now is None:
+            return
+        m = int(now // 60)
+        self.btc_hist.setdefault(m, self.btc_now)
+        for k in [k for k in self.btc_hist if k < m - 70]:
+            del self.btc_hist[k]
+
+    def btc_ret_1h(self, now: float) -> float | None:
+        """Cambio de BTC en la última hora (ahora frente al minuto de hace 60, ±2 min); None si no se sabe."""
+        if self.btc_now is None:
+            return None
+        m = int(now // 60) - 60
+        p0 = next((self.btc_hist[k] for k in (m, m - 1, m + 1, m - 2, m + 2) if k in self.btc_hist), None)
+        return self.btc_now / p0 - 1 if p0 else None
+
+    def tick(self, now: float) -> None:
+        self._btc_note(now)
+        super().tick(now)
+
+
+class MarketMakerV16XPerpLado(MarketMakerV16XPerp):
+    """Flaqueza 1: todo del mismo lado. La v16_xp, pero nunca más de SIDE_CAP (la mitad) del capital en compras abiertas a la vez,
+    ni en ventas. Si la entrada nueva no cabe entera, se pone lo que cabe; si cabe menos de un cuarto del lote, esa orden no se pone.
+    Cuenta las posiciones abiertas, como el lote de la v16 (dos entradas pendientes del mismo lado podrían llenarse a la vez)."""
+
+    name = "market_maker_v16_xp_lado"
+    TITLE = "🔁 Microtransacciones v16 en X-Perps con tope por lado"
+    SUBTITLE = "La v16_xp sin pasar nunca de la mitad del capital en compras (o en ventas) abiertas a la vez"
+    SIDE_CAP = 0.5
+    MIN_PART = 0.25
+
+    def _side_room_usd(self, side: str) -> float:
+        prices = self.prices()
+        if not all(i in prices for i in self.account.positions):
+            return 0.0  # sin precio de lo abierto no se sabe cuánto hay: no abre más de ningún lado
+        base = max(self.account.equity(prices), 0.0) * self.cfg.lot_fraction
+        sign = 1 if side == "buy" else -1
+        used = sum(abs(q) * prices[i] for i, q in self.account.positions.items() if q * sign > 0)
+        return base * self.SIDE_CAP - used
+
+    def _quote_flat(self, inst: str, q, orders: dict, now: float) -> None:
+        super()._quote_flat(inst, q, orders, now)
+        for side in ("buy", "sell"):
+            o = orders.get(side)
+            if o is None or q.mid <= 0:
+                continue
+            fit = max(self._side_room_usd(side), 0.0) / q.mid
+            if fit < self.MIN_PART * o.qty:
+                orders.pop(side)
+                self._count(f"lado.sin_sitio_secs.{side}")
+            elif fit < o.qty:
+                o.qty = fit
+                self._count(f"lado.recortada_secs.{side}")
+
+
+class MarketMakerV16XPerpBTC(_BtcWatch, MarketMakerV16XPerp):
+    """Flaqueza 2: compra en plena caída del mercado. La v16_xp, pero sin poner compras nuevas mientras BTC vaya BTC_DROP (−2 %) o
+    peor en la última hora (la variante C de mm-exposicion-btc, RESULTS §228). Las ventas y lo ya abierto, igual que la v16_xp.
+    Sin precio de BTC de hace una hora (p. ej. tras un reinicio), se porta como la v16_xp y lo cuenta."""
+
+    name = "market_maker_v16_xp_btc"
+    TITLE = "🔁 Microtransacciones v16 en X-Perps con pausa si BTC cae"
+    SUBTITLE = "La v16_xp sin comprar mientras BTC baje un 2 % o más en la última hora"
+    BTC_DROP = -0.02
+
+    def _quote_flat(self, inst: str, q, orders: dict, now: float) -> None:
+        super()._quote_flat(inst, q, orders, now)
+        if "buy" not in orders:
+            return
+        r = self.btc_ret_1h(now)
+        if r is None:
+            self._count("btc.sin_datos_secs")
+        elif r <= self.BTC_DROP:
+            orders.pop("buy")
+            self._count("btc.pausa_compra_secs")
+
+
+class MarketMakerV16XPerpPropio(_BtcWatch, MarketMakerV16XPerp):
+    """Flaqueza 4: aguantar sin mirar por qué cae. La v16_xp, pero si una posición va OWN_MIN (3 %) o más en contra desde la entrada,
+    BTC se ha movido BTC_MIN (1,5 %) o más en el mismo sentido desde la entrada y BTC explica al menos MKT_SHARE (la mitad) del
+    movimiento (con beta 1), se cierra a mercado: la parte que va con todo el mercado suele seguir, la propia de la moneda suele
+    volver (docs/direccion_aparcadas.md; Baldi-Lanfranchi, Collin-Dufresne y Daniel 2026). Si es sobre todo propia, se aguanta como
+    la v16_xp. Vale para compras y ventas. Las posiciones abiertas antes de arrancar (sin precio de BTC de entrada), como la v16_xp."""
+
+    name = "market_maker_v16_xp_propio"
+    TITLE = "🔁 Microtransacciones v16 en X-Perps que solo aguanta lo propio"
+    SUBTITLE = "La v16_xp que cierra si la caída viene sobre todo de BTC y aguanta si es de la propia moneda"
+    OWN_MIN = 0.03
+    BTC_MIN = 0.015
+    MKT_SHARE = 0.5
+
+    def on_entry(self, inst: str, sign: int, ts: float) -> None:
+        inv = self.inv.get(inst)
+        if inv is not None and self.btc_now:
+            inv["btc0"] = self.btc_now
+
+    def _manage_inventory(self, inst: str, q, pos: float, orders: dict, now: float) -> None:
+        inv = self.inv.get(inst)
+        if inv is not None and inv.get("btc0") and self.btc_now and inv.get("entry_px", 0) > 0:
+            s = 1 if pos > 0 else -1
+            rc = s * (q.mid / inv["entry_px"] - 1)    # < 0: la moneda va en contra
+            rb = s * (self.btc_now / inv["btc0"] - 1)  # < 0: BTC va en contra de nuestra posición
+            if rc <= -self.OWN_MIN and rb <= -self.BTC_MIN and rb / rc >= self.MKT_SHARE:
+                self._taker_close(inst, q, now, "mercado")
+                return
+        super()._manage_inventory(inst, q, pos, orders, now)
+
+
 SPOT_CFG = XPERP_CFG
 SPOT_QUOTES = ("USDT", "USDC")
 

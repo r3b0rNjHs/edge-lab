@@ -130,6 +130,8 @@ para no bajar dos veces lo mismo ni dar por hecho un dato que no existe.
 | Plan maestro · Apalancar las 7 de acciones · Bajar la probabilidad de perderlo todo | `research/datos/` (acc15, v16_daily, lev_*_ctx, DVOL) | — |
 | Opciones en OKX Europe | `opciones-libro-1` (cola, hasta el 15-01) | — |
 | Vigilar la selección adversa | auditoría (copia `audit/`), grabadora | — |
+| Flaquezas del real: medida (4) | registro del bot (real, espejo y v16_xp desde el 01-01 12:29) y grabadora del VPS (precio segundo a segundo de las X-Perps); `seleccion-real-1` deja su resultado en la copia, `investigacion/seleccion-real-1/` | — |
+| Flaquezas del real: lote más pequeño (5) e interés abierto (6) | registro del bot: real, espejo y xp6 (contador `sin_saldo`) | (6): el interés abierto de las X-Perps no se graba; habría que añadirlo a la grabadora |
 | Lighter, comisión 0 | `lighter-libro-1` (cola, hasta el 08-01) | — |
 | Retirados en Kraken y en el contado | — | hueco 8 |
 | Días de frenesí · Tope de aparcadas por lado · Calibrar el simulador | historial del simulador (VPS) | hueco 1 |

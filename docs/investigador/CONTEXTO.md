@@ -206,3 +206,9 @@ pasa de 2,5 GB: capital-v16-1 y comision-cero-1 se cortaron por eso (salida 143)
 
 - **01-01-2027, inventario de datos (petición del usuario):** `docs/datos.md` dice qué datos hay y dónde; mirarlo antes de descargar nada y apuntar ahí lo nuevo.
 - **01-01-2027, tarde (usuario: «que no se pierda»):** las líneas para no perderlo todo siguen vivas, con su estado en la tabla de `docs/riesgo_ruina.md`. Nuevas hoy: más capital en más monedas con lote según el volumen de cada una (`mm-capital-monedas`, en la cola) y `hermanas-sector`. Las opciones: la cuenta real no las tiene activadas; se están grabando los libros hasta el 15-01. Las simulaciones de la micro corren en la cola del VPS de una en una (4 GB cada una); el contenedor de Claude no sirve para ellas.
+
+- **02-01-2027 · Flaquezas de la micro vistas en el real y tres gemelas en papel (decisión del usuario):** en ~19 h de dinero real, 92 % de
+  operaciones ganadas (+2,50 $ cerrados), pero 5 compras abiertas a la vez (~90 $ de 100, −7,38 $) y 317 órdenes sin saldo. Tres gemelas de
+  la v16_xp con UN cambio cada una: `market_maker_v16_xp_lado` (≤ 50 % del capital por lado), `_btc` (sin compras si BTC va ≤ −2 % en la
+  hora) y `_propio` (cierra si la caída viene sobre todo de BTC). Reglas fijadas en sus ideas; vistazo 16-01 (sin concluir), revisión
+  01-02. La medida de selección adversa por moneda y hora está en la cola (`seleccion-real-1`). El real no se toca hasta que decida el usuario.

@@ -3970,12 +3970,60 @@
    "regla": "Fijada antes de mirar. (1) Medida descriptiva en los pkl de la v16 ya hechos (dic, on y, cuando estén, jj y sep): qué parte de lo perdido en operaciones con pérdida cae en horas en que BTC bajó ≥ 2 % en 1 h, y cuántas posiciones había abiertas a la vez en esos momentos. Si es ≥ 50 % de lo perdido, se pasa a (2). (2) Variante en el simulador, sin tocar su lógica salvo el tamaño: beta de cada moneda frente a BTC con las velas de 1 h de los 7 días ANTERIORES (nada del futuro); la exposición a BTC de la cartera = suma de (valor de cada posición × beta), y no se abre una compra que la lleve por encima del 100 % del capital (variante B: lote × mín(1, 1/beta)). Juez: research/verificar.py base frente a variante, con todos los tramos; se cuenta su veredicto tal cual. Antes de montarla, comprobar que los tramos traen las velas de BTC (candles_ext.pkl). Añadida el 02-01 tras el paso 1 (sugerida por los datos, así que solo cuenta en tramos no mirados, jj y sep, y en días nuevos): variante C, no abrir compras en la hora en que BTC va ≤ −2 % desde el cierre de la hora anterior.",
    "familia": "microtransacciones",
    "relacion": "seguro-caida-general (no comprar o salir cuando BTC cae con fuerza), mm-cortar-largos-sacudon (la v23), hermanas-sector",
-   "siguiente": "Paso 2 (05-01), rebajado por el 48 %: A y B con los 4 tramos; C solo con sep y días nuevos (jj no tiene ninguna compra en hora de caída).",
+   "siguiente": "Paso 2 (05-01), rebajado por el 48 %: A y B con los 4 tramos; C solo con sep y días nuevos (jj no tiene ninguna compra en hora de caída). La variante C corre además en vivo desde el 02-01 como market_maker_v16_xp_btc (idea mm-xp-pausa-btc).",
    "resultado": "Paso 1 (§228, 02-01-2027): el 100 % de lo perdido en dic y on es de operaciones vivas en una hora de BTC ≤ −2 %, pero son 2 sucesos (CP 03-12, PURR 29-10), y los dos se compraron en la misma hora de la caída. En esas horas no había más posiciones abiertas de lo normal. Con junio-julio: 29 % (las pérdidas grandes de jj no tienen que ver con BTC); con los tres tramos, 48 %: empate en la raya del 50 %. Ninguna compra de jj se hizo en una hora de caída, así que C no se juzga con jj.",
    "donde": "research/mm_replay/mm_replay.py (solo el tamaño del lote) y los pkl de edge-lab-backup/investigacion (comision-dic-1, comision-on-1)",
    "datos": {
     "usa": "resultados ya simulados de la v16 (dic y on en la copia, investigacion/comision-*; jj en el contenedor, sims_locales/com/base); precio de BTC por horas de OKX 03-06-2026 → 02-01-2027 (research/datos/btc_1h_okx.txt.gz)",
     "falta": "sep sin simular; las velas de 1 min de BTC NO están en los tramos (solo hacen falta si la regla bajara a minutos)"
+   }
+  },
+  {
+   "id": "mm-xp-tope-lado",
+   "estado": "papel",
+   "fecha": "2027-01-02",
+   "origen": "usuario («Medida y tres gemelas»), tras ver las flaquezas de la micro en su primer día de dinero real",
+   "idea": "Flaqueza 1 del real: todo del mismo lado. El 01-02 la micro real tenía 5 compras a la vez (~90 $ de 100) en un mercado que caía, y se quedó 317 veces sin saldo. La v16_xp sin pasar nunca de la mitad del capital en compras (o en ventas) abiertas a la vez; si la entrada no cabe entera, pone lo que cabe; si cabe menos de 1/4 del lote, no la pone.",
+   "regla": "Fijada antes de arrancar (02-01-2027). Frente a market_maker_v16_xp en los mismos días y con el mismo capital de papel: en la revisión del 01-02, GANA si su capital queda ≥ 1 punto por encima y su peor caída no es mayor; PIERDE si queda ≥ 1 punto por debajo; lo demás es EMPATE (sigue en papel). Además, el verificador de siempre (t por días, peor día, sin la moneda y el día que más aportan). Con menos de ~30 operaciones distintas de las de la v16_xp, se dice y no se concluye. El vistazo del 16-01 solo cuenta, no decide. Pasarla al real lo decide el usuario.",
+   "familia": "microtransacciones",
+   "resultado": "En papel como market_maker_v16_xp_lado desde el 02-01-2027 (con el siguiente despliegue).",
+   "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV16XPerpLado); tests/test_mm_xp_gemelas.py",
+   "siguiente": "Vistazo el 16-01 (sin concluir); revisión el 01-02-2027.",
+   "datos": {
+    "usa": "ledger (papel: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia (contadores)",
+    "falta": "—"
+   }
+  },
+  {
+   "id": "mm-xp-pausa-btc",
+   "estado": "papel",
+   "fecha": "2027-01-02",
+   "origen": "usuario («Medida y tres gemelas»), tras ver las flaquezas de la micro en su primer día de dinero real",
+   "idea": "Flaqueza 2 del real: compra en plena caída del mercado (VVV y LIT, compradas en la hora en que BTC caía un 2 %). La v16_xp sin poner compras nuevas mientras BTC vaya −2 % o peor en la última hora. Es la variante C de mm-exposicion-btc (RESULTS §228), que no se podía juzgar con junio-julio.",
+   "regla": "Fijada antes de arrancar (02-01-2027). Frente a market_maker_v16_xp en los mismos días y con el mismo capital de papel: en la revisión del 01-02, GANA si su capital queda ≥ 1 punto por encima y su peor caída no es mayor; PIERDE si queda ≥ 1 punto por debajo; lo demás es EMPATE (sigue en papel). Además, el verificador de siempre (t por días, peor día, sin la moneda y el día que más aportan). Con menos de ~30 operaciones distintas de las de la v16_xp, se dice y no se concluye. El vistazo del 16-01 solo cuenta, no decide. Pasarla al real lo decide el usuario.",
+   "familia": "microtransacciones",
+   "resultado": "En papel como market_maker_v16_xp_btc desde el 02-01-2027 (con el siguiente despliegue).",
+   "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV16XPerpBTC); tests/test_mm_xp_gemelas.py",
+   "siguiente": "Vistazo el 16-01 (sin concluir); revisión el 01-02-2027.",
+   "datos": {
+    "usa": "ledger (papel: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia (contadores)",
+    "falta": "—"
+   }
+  },
+  {
+   "id": "mm-xp-aguantar-propio",
+   "estado": "papel",
+   "fecha": "2027-01-02",
+   "origen": "usuario («Medida y tres gemelas»), tras ver las flaquezas de la micro en su primer día de dinero real",
+   "idea": "Flaqueza 4 del real: aguantar sin mirar por qué cae. La v16_xp, pero si una posición va ≥ 3 % en contra, BTC se ha movido ≥ 1,5 % en el mismo sentido desde la entrada y BTC explica al menos la mitad del movimiento (beta 1), cierra a mercado; si la caída es sobre todo de la moneda, aguanta como la v16. Base: la parte que va con el mercado sigue y la propia vuelve (docs/direccion_aparcadas.md; Baldi-Lanfranchi, Collin-Dufresne y Daniel 2026). Beta 1 es una simplificación: las betas medidas con BTC van de 0,6 a 1,2.",
+   "regla": "Fijada antes de arrancar (02-01-2027). Frente a market_maker_v16_xp en los mismos días y con el mismo capital de papel: en la revisión del 01-02, GANA si su capital queda ≥ 1 punto por encima y su peor caída no es mayor; PIERDE si queda ≥ 1 punto por debajo; lo demás es EMPATE (sigue en papel). Además, el verificador de siempre (t por días, peor día, sin la moneda y el día que más aportan). Con menos de ~30 operaciones distintas de las de la v16_xp, se dice y no se concluye. El vistazo del 16-01 solo cuenta, no decide. Pasarla al real lo decide el usuario.",
+   "familia": "microtransacciones",
+   "resultado": "En papel como market_maker_v16_xp_propio desde el 02-01-2027 (con el siguiente despliegue).",
+   "donde": "edge_lab/strategies/market_maker_v2.py (MarketMakerV16XPerpPropio); tests/test_mm_xp_gemelas.py",
+   "siguiente": "Vistazo el 16-01 (sin concluir); revisión el 01-02-2027.",
+   "datos": {
+    "usa": "ledger (papel: VPS ~/edge-lab/data/ledger.sqlite; copia edge-lab-backup/ledger/); lo que graba la propia estrategia (contadores)",
+    "falta": "—"
    }
   }
  ]
