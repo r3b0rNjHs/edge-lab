@@ -32,15 +32,22 @@ def _t(x) -> float:
 
 
 def entries(ledger: Path, strats: list[str], t0: float) -> list[dict]:
+    """Cada entrada = el llenado que abre posición desde cero (de la tabla de llenados, así entran también las abiertas: el ledger
+    apunta la operación en round_trips solo al cerrarla). Lo ganado o perdido, de su operación cerrada; si sigue abierta, «abierta»."""
     c = sqlite3.connect(f"file:{ledger}?mode=ro", uri=True)
     c.row_factory = sqlite3.Row
     out = []
     for s in strats:
-        for r in c.execute("SELECT * FROM round_trips WHERE strategy=? AND entry_ts>=?", (s, t0)):
-            side = "buy" if "long" in (r["note"] or "") else "sell"
-            usd = (r["net_ret"] or 0.0) * r["qty"] * r["entry_px"] if r["status"] == "closed" else None
-            out.append({"strategy": s, "inst": r["inst"], "side": side, "ts": r["entry_ts"], "px": r["entry_px"],
-                        "status": r["status"], "usd": usd, "note": r["note"] or ""})
+        closed = {(r["inst"], round(r["entry_ts"], 1)): (r["net_ret"] or 0.0) * r["qty"] * r["entry_px"]
+                  for r in c.execute("SELECT * FROM round_trips WHERE strategy=? AND entry_ts>=? AND status='closed'", (s, t0))}
+        pos: dict[str, float] = defaultdict(float)
+        for f in c.execute("SELECT * FROM fills WHERE strategy=? AND ts>=? ORDER BY ts, id", (s, t0)):
+            q = f["qty"] if f["side"] == "buy" else -f["qty"]
+            if abs(pos[f["inst"]]) < 1e-12:
+                usd = closed.get((f["inst"], round(f["ts"], 1)))
+                out.append({"strategy": s, "inst": f["inst"], "side": f["side"], "ts": f["ts"], "px": f["px"],
+                            "status": "closed" if usd is not None else "open", "usd": usd, "note": f["liquidity"] or ""})
+            pos[f["inst"]] += q
     return out
 
 
@@ -108,7 +115,7 @@ def main() -> None:
             continue
         L.append(f"\n## {s}: {len(xs)} entradas ({sum(1 for e in xs if 'm60' in e)} con precio grabado a 60 s)")
         L += table(xs, lambda e: "todas", "En total")
-        L += table(xs, lambda e: "ganó" if (e["usd"] or 0) > 0 else ("perdió" if e["usd"] is not None else "abierta"),
+        L += table(xs, lambda e: "abierta" if e["usd"] is None else ("ganó" if e["usd"] > 0 else "perdió"),
                    "¿Se ven venir las malas? (por cómo acabó)")
         L += table(xs, lambda e: e["inst"].split("-")[0], "Por moneda (de peor a mejor en $)")
         L += table(xs, lambda e: f"{datetime.fromtimestamp(e['ts'], timezone.utc):%H}h", "Por hora UTC", min_n=3)
