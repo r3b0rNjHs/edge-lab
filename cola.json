@@ -159,6 +159,20 @@
    "mem": 800
   },
   {
+   "id": "seleccion-real-3",
+   "orden": "python research/mm_real_seleccion.py {OUT}",
+   "horas": 1,
+   "cpu": 50,
+   "mem": 800
+  },
+  {
+   "id": "seleccion-papel-1",
+   "orden": "python research/mm_real_seleccion.py --desde 2026-12-29T00:00 --estrategias market_maker_v16_xp,market_maker_v16_xp6,market_maker_v23_xp,market_maker_v16_xp_espejo {OUT}",
+   "horas": 2,
+   "cpu": 50,
+   "mem": 1200
+  },
+  {
    "id": "comision-sep-1",
    "orden": "bash research/mm_dinamica/comision_cero.sh {OUT} 0 sep",
    "horas": 24,
