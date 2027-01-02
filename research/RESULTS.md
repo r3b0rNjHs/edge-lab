@@ -7695,3 +7695,36 @@ operaciones. Arreglado (`MarketRecorder.add_extra`, registry 02-01-2027 10:45); 
 5. **¿Qué haría falta?** Días nuevos con la gemela `market_maker_v16_xp_libro` (no pone la compra si imb_l1 ≤ −0,945 ni la venta si ≥ +0,945);
    vistazo el 16-01 (con las variables de flujo, grabadas desde hoy) y revisión el 01-02. Diferencia papel/real: el real quita la orden con ~0,1 s
    de retraso (apuntado en `docs/papel_vs_real.md`).
+
+## 234. Comisión cero con los cuatro tramos (jj, sep, on, dic) — cola `comision-sep-1` (02-01-2027) y §229
+
+Completa §229 con agosto-septiembre (`comision-sep-1`, terminó el 02-01 a las 09:19). Mismo simulador y reglas que §229.
+Tramos en orden: 1 = junio-julio (contenedor, `research/datos/comision_jj`), 2 = agosto-septiembre, 3 = octubre-noviembre, 4 = diciembre.
+
+| | Tramo 1 jj | Tramo 2 sep | Tramo 3 on | Tramo 4 dic | Total | Veredicto |
+|---|---|---|---|---|---|---|
+| Base (0,02/0,05 %) | −5,92 | +16,45 | +21,12 | +0,04 | +31,69 $ | — |
+| **Cero** frente a base | +3,84 | +4,50 | +4,56 | +2,35 | **+15,25 $** | **GANA** (4 de 4 tramos, 16 de 16 fases; t por tramos +7,43; día a día +6,30) |
+| Lighter frente a base | −5,59 | +4,70 | +2,44 | −0,05 | +1,50 $ | EMPATA en contra de la fiabilidad (peor día −6,99 frente a −2,59; caída −8,63 frente a −5,12) |
+| Lighter8 frente a lighter | +7,35 | +14,41 | +12,96 | −15,10 | +19,61 $ | EMPATA (t por tramos +0,72; diciembre pierde −15,10) |
+
+Salida del verificador (`research/verificar.py`, cuatro tramos):
+```
+base → cero: 1. +15.25 $; gana en 4 de 4 tramos y 16 de 16 fases · 2. ±1.03 $, t por tramos +7.43 · 3. sin UP +13.80 $ · 4. sin el 05-11
+  +14.54 $ · 5. 67 solo en BASE (1 con pérdida), 140 solo en VARIANTE (0 con pérdida) · 6. t 3.30 → 3.89, caída −5.12 → −4.14 ·
+  7. 199 días, t +6.30 → VEREDICTO: GANA · Escéptico: la diferencia viene de 1 operación con pérdida (los golpes): muy pocas para fiarse.
+base → lighter: +1.50 $; 2 de 4 tramos, 11 de 16 fases; t por tramos +0.17; día a día +0.45; peor día −2.59 → −6.99; caída −5.12 → −8.63
+  → VEREDICTO: EMPATA (en contra de la fiabilidad) · A papel: no por sí solo.
+lighter → lighter8: +19.61 $; 3 de 4 tramos, 12 de 16 fases; t por tramos +0.72; día a día +1.48; caída −8.63 → −10.12 → EMPATA.
+```
+
+**Las cinco preguntas.**
+1. **¿Gana, empata o pierde?** Cero **gana** en los cuatro tramos, con más diferencia que el ruido entre tramos (±1,03 $). Lighter, empate en contra
+   de la fiabilidad; lighter8, empate.
+2. **¿Sentido común?** Sí: pagar menos comisión sale mejor y opera más (140 operaciones nuevas, ninguna con pérdida). El escéptico del verificador
+   («viene de 1 operación con pérdida») no aplica aquí: la ventaja no viene de evitar golpes, viene de cobrar 0,02 % menos en cada operación.
+3. **¿Cuántos casos?** 199 días y miles de operaciones: de sobra.
+4. **Escéptico:** «nadie te da cero comisión». Cierto: es el techo de lo que vale bajar la comisión de creador de mercado (~3,8 $ al mes por cada
+   100 $ con los cuatro tramos, +15,25 $ en ~4 meses). Sirve para decidir cuánto esfuerzo merece conseguir una comisión más baja.
+5. **¿Qué haría falta?** La tarea ya apuntada: leer en la documentación de OKX Europe los niveles de comisión y el programa de creador de mercado
+   (ROADMAP, «Bajar la comisión de creador de mercado en OKX»). Lighter no vale por sí solo (más caídas); lighter8 sigue solo como dato.
