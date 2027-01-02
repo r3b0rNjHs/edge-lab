@@ -82,6 +82,7 @@ CREATED: dict[str, tuple[str, str]] = {
     "market_maker_v16_xp_btc": ("2027-01-02 08:45", "la v16_xp con pausa si BTC cae: sin comprar mientras BTC baje ≥ 2 % en la última hora; idea mm-xp-pausa-btc, gemela de las flaquezas del real (petición del usuario)"),
     "market_maker_v16_xp_propio": ("2027-01-02 08:45", "la v16_xp que solo aguanta lo propio: cierra si la caída viene sobre todo de BTC; aguanta si es de la moneda; idea mm-xp-aguantar-propio, gemela de las flaquezas del real (petición del usuario)"),
     "market_maker_v16_xp_corte": ("2027-01-02 10:45", "la v16_xp con corte al minuto (cierra a mercado si a los 60 s va 25 pb o más en contra); idea mm-xp-corte-minuto, petición del usuario"),
+    "market_maker_v16_xp_libro": ("2027-01-02 10:45", "la v16_xp sin orden de compra (venta) si el primer nivel del libro tiene un desequilibrio ≤ −0,945 (≥ +0,945); idea mm-entrada-libro, RESULTS §233"),
     "market_maker_v16_xp": ("2026-12-29 23:30", "la v16 en las X-Perps de OKX Europe, 0,02/0,05 %, escáner ≥ 0,5 M$/día (idea mm-v16-xperps, decisión del usuario)"),
     "market_maker_v16_hl": ("2026-12-28 16:00", "la v16 en los perpetuos de Hyperliquid, 0,015/0,045 % (idea mm-v16-hl, decisión del usuario)"),
     "market_maker_v13_hl": ("2026-12-24 13:00", "la v13 en los perpetuos de Hyperliquid, 0,015/0,045 % (ideas mm-hyperliquid, mm-v13-papel)"),
@@ -188,6 +189,7 @@ DATA: list[tuple[str, str]] = [
     ("2026-12-27 14:00", "grabadora: el perpetuo global (USDT-SWAP) de cada X-Perp que mira la v10_xp, cada segundo en bbo_1s, para comparar el precio de OKX Europe con el global (mm-precio-separado, §142); empieza al desplegar"),
     ("2026-12-27 18:00", "grabadora Binance-OKX al cuarto de segundo (edge_lab/leadlag.py, data/leadlag/AAAA-MM-DD.csv.gz): estaba escrita desde el 22-12 pero nunca se había conectado; ahora graba las monedas fijas y además las del escáner de las micro que tienen perpetuo en Binance (mm-ms-adelanto, §145); empieza al desplegar"),
     ("2026-12-30 19:00", "grabadora: mejor precio (bbo_1s) y libro de 5 niveles (book5_1s) también de las X-Perps y del contado de OKX Europe que miran las micro de allí (antes solo se grababan los de OKX global), para medir la profundidad de las X-Perps (§186); empieza al desplegar"),
+    ("2027-01-02 10:45", "grabadora: operaciones (trades_1s) también de las X-Perps que miran las micro de allí; antes solo su libro, y §233 quedó sin las variables de flujo (flow, rush, vsurge); empieza al desplegar"),
 ]
 
 

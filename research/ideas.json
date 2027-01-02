@@ -4060,18 +4060,18 @@
   },
   {
    "id": "mm-entrada-libro",
-   "estado": "probando",
+   "estado": "papel",
    "fecha": "2027-01-02",
    "origen": "usuario, 02-01-2027, tras §231-§232: «si nos la cuelan un poco al principio ya es algo malo, hay que mirar de arreglar eso» → «Mirar el libro antes»",
    "familia": "microtransacciones",
    "idea": "¿Se ve venir la mala entrada ANTES de entrar? Para cada entrada de las micros de X-Perps (real y papel desde el 29-12), las variables del libro y de las operaciones del segundo anterior (edge_lab/brain/features.py: micro_features, con el signo de la posición) y si separan las entradas que van en contra a los 60 s de las que no.",
    "regla": "Fijada antes de mirar. Entradas únicas (misma moneda, lado y ventana de 10 s = una). Objetivo: m60, movimiento del precio medio a 60 s con signo (pb). Variables (16): spread_bp, imb_l1, imb_l5, imb_l5_60, ofi_10, ofi_60, flow_10, flow_60, ret_60, ret_300, vol_60, vol_300, jump_300, rush_10, vsurge_60, liq_against_300. Para cada una, correlación de rangos (Spearman) con m60 y su t. Una variable PASA si: (1) |t| ≥ 3 con todas (16 pruebas: corrige por pruebas múltiples); (2) mismo signo y |t| ≥ 1,5 en cada mitad en el tiempo; (3) el quinto peor de la variable tiene un m60 medio ≥ 10 pb peor que el resto; (4) ≥ 100 entradas únicas con la variable. Si alguna pasa, una gemela en papel que no pone la orden de ese lado cuando la variable está en su quinto peor (umbral fijado con estos datos; se juzga solo con días nuevos, con la regla de las gemelas). Si ninguna pasa: no se ve venir con el libro de 1 s y se apunta como revelación.",
-   "resultado": "",
-   "donde": "research/mm_entrada_libro.py",
-   "siguiente": "Correrlo en la cola (usa la grabadora del VPS).",
+   "resultado": "§233 (cola entrada-libro-1, 418 entradas únicas del 29-12 al 02-01): PASAN imb_l1 (ρ +0,18, t +3,70; mitades +3,15 y +2,16) e imb_l5 (t +3,71). Las entradas con el primer nivel casi vacío de nuestro lado (imb_l1 con signo ≤ −0,945, el quinto peor) iban −16,3 pb a 60 s frente a −0,3 pb el resto; se ve todos los días y dentro de BICO, TRIA, LIT y ACU. En $ es poco: quitarlas habría ahorrado ~1 $ (cerradas +0,49 $, abiertas −1,48 $); las pérdidas grandes de lo abierto (−14 $) están en el resto. Flujo, prisas y liquidaciones salieron vacías: la grabadora no guardaba las operaciones de las X-Perps (arreglado el 02-01). En papel como market_maker_v16_xp_libro.",
+   "donde": "research/mm_entrada_libro.py; edge_lab/strategies/market_maker_v2.py (MarketMakerV16XPerpLibro); tests/test_mm_xp_gemelas.py",
+   "siguiente": "Vistazo el 16-01 con las otras gemelas y repetir el análisis con las variables de flujo (operaciones de las X-Perps grabadas desde el 02-01); revisión el 01-02 con la regla de las gemelas.",
    "datos": {
     "usa": "ledger del VPS (~/edge-lab/data/ledger.sqlite) y grabadora (~/edge-lab/data/market: bbo_1s, trades_1s, book5_1s y liquidaciones de las X-Perps)",
-    "falta": "—"
+    "falta": "operaciones de las X-Perps antes del 02-01-2027 (no se grababan)"
    }
   }
  ]

@@ -131,6 +131,7 @@ para no bajar dos veces lo mismo ni dar por hecho un dato que no existe.
 | Opciones en OKX Europe | `opciones-libro-1` (cola, hasta el 15-01) | — |
 | Vigilar la selección adversa | auditoría (copia `audit/`), grabadora | — |
 | Flaquezas del real: medida (4) | registro del bot (real, espejo y v16_xp desde el 01-01 12:29) y grabadora del VPS (precio segundo a segundo de las X-Perps); `seleccion-real-1` deja su resultado en la copia, `investigacion/seleccion-real-1/` | — |
+| Entrada con el libro en contra (`mm-entrada-libro`, §233) | registro del bot y grabadora del VPS (`bbo_1s` y `book5_1s` de las X-Perps); resultado en la copia, `investigacion/entrada-libro-1/` | operaciones de las X-Perps (`trades_1s`): se graban desde el 02-01-2027 (antes no), para repetirla con las variables de flujo el 16-01 |
 | Flaquezas del real: lote más pequeño (5) e interés abierto (6) | registro del bot: real, espejo y xp6 (contador `sin_saldo`) | (6): el interés abierto de las X-Perps no se graba; habría que añadirlo a la grabadora |
 | Lighter, comisión 0 | `lighter-libro-1` (cola, hasta el 08-01) | — |
 | Retirados en Kraken y en el contado | — | hueco 8 |

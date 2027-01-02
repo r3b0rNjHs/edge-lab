@@ -1559,6 +1559,30 @@ class MarketMakerV16XPerpPropio(_BtcWatch, MarketMakerV16XPerp):
         super()._manage_inventory(inst, q, pos, orders, now)
 
 
+class MarketMakerV16XPerpLibro(MarketMakerV16XPerp):
+    """Entrada con el libro en contra (idea mm-entrada-libro, RESULTS §233; usuario 02-01-2027: «si nos la cuelan un poco al principio
+    ya es algo malo»). La v16_xp, pero sin orden de compra mientras el primer nivel del libro esté casi vacío de compradores frente a
+    vendedores ((bid_sz − ask_sz)/(bid_sz + ask_sz) ≤ −IMB_MIN), ni de venta en el caso contrario. En 418 entradas, las que entraron
+    así iban −31,8 pb a los 60 s cerrando a mercado, frente a −13,2 pb el resto. El umbral (el quinto peor) salió de esos datos: solo
+    cuentan los días nuevos. Lo ya abierto, igual que la v16_xp."""
+
+    name = "market_maker_v16_xp_libro"
+    TITLE = "🔁 Microtransacciones v16 en X-Perps sin entrar con el libro en contra"
+    SUBTITLE = "La v16_xp que no compra si casi no hay compradores en el primer nivel del libro (ni vende en el caso contrario)"
+    IMB_MIN = 0.945
+
+    def _quote_flat(self, inst: str, q, orders: dict, now: float) -> None:
+        super()._quote_flat(inst, q, orders, now)
+        tot = (q.bid_sz or 0.0) + (q.ask_sz or 0.0)
+        if tot <= 0:
+            self._count("libro.sin_tamano_secs")
+            return
+        imb = (q.bid_sz - q.ask_sz) / tot
+        for side, bad in (("buy", imb <= -self.IMB_MIN), ("sell", imb >= self.IMB_MIN)):
+            if bad and orders.pop(side, None) is not None:
+                self._count(f"libro.quitada_secs.{side}")
+
+
 class MarketMakerV16XPerpCorte(MarketMakerV16XPerp):
     """Corte temprano (usuario, 02-01-2027, tras §231-§232: «16 de 99 … sería calculable»). La v16_xp, pero a los CUT_SECS (60 s) de
     entrar mira una sola vez cuánto daría cerrar a mercado (bid si está comprada, ask si está vendida): si es CUT_BP (25 pb) o peor,

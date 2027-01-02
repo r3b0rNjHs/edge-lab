@@ -45,6 +45,7 @@ LABELS = {
     "market_maker_v16_xp_btc": "🔁 Microtransacciones v16 en X-Perps con pausa si BTC cae",
     "market_maker_v16_xp_propio": "🔁 Microtransacciones v16 en X-Perps que solo aguanta lo propio",
     "market_maker_v16_xp_corte": "🔁 Microtransacciones v16 en X-Perps con corte al minuto",
+    "market_maker_v16_xp_libro": "🔁 Microtransacciones v16 en X-Perps sin entrar con el libro en contra",
     "market_maker_v23_xp": "🔁 Microtransacciones v23 en X-Perps",
     "market_maker_v16_xp_real": "🔁 Microtransacciones v16 en X-Perps (prueba)",
     "market_maker_v16_kr": "🔁 Microtransacciones v16 en Kraken",

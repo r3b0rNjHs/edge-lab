@@ -6,7 +6,7 @@ import pytest
 from edge_lab.ledger import Ledger
 from edge_lab.market import MarketState, Quote
 from edge_lab.strategies.market_maker_v2 import (MMOrder, MarketMakerV16XPerp, MarketMakerV16XPerpBTC, MarketMakerV16XPerpCorte,
-                                                 MarketMakerV16XPerpLado, MarketMakerV16XPerpPropio, SpreadScanner)
+                                                 MarketMakerV16XPerpLado, MarketMakerV16XPerpLibro, MarketMakerV16XPerpPropio, SpreadScanner)
 
 T0 = 1_797_000_000.0
 X, Y = "A-USD_UM_XPERP-1", "B-USD_UM_XPERP-1"
@@ -46,7 +46,8 @@ def hold(m, inst, qty, px):
 
 def test_twins_are_v16_xp_and_wired():
     from edge_lab import compare, director, registry, summary
-    for cls in (MarketMakerV16XPerpLado, MarketMakerV16XPerpBTC, MarketMakerV16XPerpPropio, MarketMakerV16XPerpCorte):
+    for cls in (MarketMakerV16XPerpLado, MarketMakerV16XPerpBTC, MarketMakerV16XPerpPropio, MarketMakerV16XPerpCorte,
+                MarketMakerV16XPerpLibro):
         assert issubclass(cls, MarketMakerV16XPerp) and cls.DEFAULT_CFG == MarketMakerV16XPerp.DEFAULT_CFG
         assert cls.name in compare.VERSIONS and cls.name in director.META and cls.name in summary.LABELS
         assert any(cls.name in v for v in vars(registry).values() if isinstance(v, dict))
@@ -153,3 +154,15 @@ def test_corte_looks_once_at_60s(tmp_path):
     assert m.inv[X]["corte_visto"] and m.account.positions.get(X, 0.0) > 0
     feed(m, market, [99.0] * 30, T0 + 63, btc, [0] * 30)          # luego cae más: ya no corta (solo mira una vez)
     assert m.account.positions.get(X, 0.0) > 0 and "taker.corte60" not in m.counters
+
+
+def test_libro_drops_the_side_with_the_book_against(tmp_path, both_sides):
+    m, _ = make(tmp_path, MarketMakerV16XPerpLibro)
+    assert MarketMakerV16XPerpLibro.IMB_MIN == 0.945  # fijado antes de arrancar
+    for bsz, asz, left in ((1.0, 1.0, {"buy", "sell"}), (1.0, 99.0, {"sell"}), (99.0, 1.0, {"buy"}), (1.0, 30.0, {"buy", "sell"})):
+        o = {}
+        m._quote_flat(X, Quote(X, 100.0, 100.2, bsz, asz, T0), o, T0)
+        assert set(o) == left, (bsz, asz)
+    o = {}
+    m._quote_flat(X, Quote(X, 100.0, 100.2, 0.0, 0.0, T0), o, T0)  # sin tamaños: como la v16_xp
+    assert set(o) == {"buy", "sell"} and m.counters["libro.sin_tamano_secs"] == 1

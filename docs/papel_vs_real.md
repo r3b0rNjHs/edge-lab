@@ -89,6 +89,12 @@ real frente a espejo sirve para medir.
   real u otros ajustes. Se mide con «sin_saldo» y «rechazo.51008» del real y con el «Frente al papel» de la web.
 - Sin confirmar en la documentación de OKX: si la compra y la venta de una misma moneda apartan saldo las dos o solo la mayor.
 
+### 3d. Gemela «libro en contra» (02-01-2027, §233)
+
+`market_maker_v16_xp_libro` quita en el mismo tick la orden del lado con el primer nivel casi vacío. En el real, cancelar en OKX tarda ~0,1 s
+y se puede llenar mientras tanto; y en el real nuestra orden está en el libro (cambia el desequilibrio que se ve), en papel no. Si pasa al real,
+medir cuántas órdenes se llenan después de pedir la cancelación.
+
 ## 4. En la cuenta de prueba (demo) la comparación no vale (visto el 1-1-2027)
 
 La demo de OKX tiene su propio libro de órdenes, distinto del mercado de verdad, y muchos menos contratos. El espejo usa los precios

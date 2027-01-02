@@ -46,3 +46,19 @@ def test_recorder_writes_other_markets_too(tmp_path):
     c = sqlite3.connect(next(tmp_path.glob("*.sqlite")))
     assert c.execute("SELECT inst, bid5_sz, ask5_sz FROM book5_1s").fetchall() == [(X, 30.0, 40.0)]
     assert c.execute("SELECT inst, bid, ask FROM bbo_1s").fetchall() == [(X, 2.0, 2.1)]
+
+
+def test_recorder_writes_other_markets_trades(tmp_path):
+    from edge_lab.market import Trade
+    st, xp = MarketState(), MarketState()
+    now = float(int(time.time()))
+    X, Y = "LIT-USD_UM_XPERP-310704", "OTRA-USD_UM_XPERP-1"
+    rec = MarketRecorder(st, tmp_path, ())
+    rec.add_extra(xp, lambda: {X})
+    xp.on_trade(Trade(X, 2.0, 5.0, "buy", now - 2))
+    xp.on_trade(Trade(X, 2.2, 1.0, "sell", now - 2))
+    xp.on_trade(Trade(Y, 9.0, 1.0, "buy", now - 2))  # no pedida: no se graba
+    rec.close_seconds(now)
+    rec.flush(now)
+    c = sqlite3.connect(next(tmp_path.glob("*.sqlite")))
+    assert c.execute("SELECT inst, buy_vol, sell_vol, n FROM trades_1s").fetchall() == [(X, 5.0, 1.0, 2)]

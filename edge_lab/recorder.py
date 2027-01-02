@@ -91,6 +91,16 @@ class MarketRecorder:
         state.subscribe_liquidations(self.on_liquidation)
         state.subscribe_funding(self.on_funding)
 
+    def add_extra(self, st: MarketState, want: Callable[[], set[str]]) -> None:
+        """Otro mercado (las X-Perps): su mejor precio, su libro de 5 niveles y, desde el 02-01-2027, sus operaciones (antes no se
+        grababan: §233 quedó sin las variables de flujo de features.py)."""
+        self.extra_states.append((st, want))
+
+        def on_extra_trade(t: Trade, want=want) -> None:
+            if t.inst in want():
+                self._buckets[(int(t.ts), t.inst)].add(t)
+        st.subscribe_trades(on_extra_trade)
+
     # --- eventos -----------------------------------------------------------
     def on_trade(self, t: Trade) -> None:
         if t.inst in self.instruments or t.inst in self.extra():

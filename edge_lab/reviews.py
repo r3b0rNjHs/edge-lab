@@ -38,7 +38,7 @@ REVIEWS: list[tuple[date, str, str]] = [
     (date(2027, 1, 15), "🧠 Pieza C: ¿hay ~2.000 operaciones para decidir el modelo de entrada?",
      "research/mm_features.py y research/mm_book.py"),
     (date(2027, 1, 16), "🔁 Micro, gemelas de las flaquezas del real: vistazo a las dos semanas, SIN concluir (la revisión es el 01-02)",
-     "python -m edge_lab analizar market_maker_v16_xp_lado, market_maker_v16_xp_btc, market_maker_v16_xp_propio y market_maker_v16_xp_corte · comparar cada una con market_maker_v16_xp en los mismos días (capital, peor caída, operaciones, t por días) · cuántas veces actuó su cambio (contadores lado.*, btc.*, taker.mercado)"),
+     "python -m edge_lab analizar market_maker_v16_xp_lado, market_maker_v16_xp_btc, market_maker_v16_xp_propio, market_maker_v16_xp_corte y market_maker_v16_xp_libro · comparar cada una con market_maker_v16_xp en los mismos días (capital, peor caída, operaciones, t por días) · cuántas veces actuó su cambio (contadores lado.*, btc.*, taker.mercado)"),
     (date(2027, 1, 16), "🛡️ Opciones de OKX Europe: con los 14 días grabados (opciones-libro-1), ¿qué horquilla real hay y se llenaría "
      "una orden puesta en medio? Si sí, put spreads con órdenes maker a papel (§220, docs/riesgo_ruina.md línea 3)",
      "edge-lab-backup/investigacion/opciones-libro-1 · research/opciones_put_spread.py"),
@@ -82,8 +82,8 @@ REVIEWS: list[tuple[date, str, str]] = [
      "python -m edge_lab analizar market_maker_v16_xp · y comparar con la v16 de OKX en los mismos días (t por días, peor día, caída, capital, operaciones por día) · diferencia de precio con el perpetuo global (mm-precio-separado)"),
     (date(2027, 1, 31), "🔁 Microtransacciones v16 en X-Perps con 6 monedas (30 días; regla mm-xp-6-monedas, petición del usuario 1-1-2027)",
      "python -m edge_lab analizar market_maker_v16_xp6 · comparar con market_maker_v16_xp en los mismos días (t por días, peor día, caída, capital, operaciones por día) · cuántas monedas tuvo activas de media y cuánto apartaría en OKX con sus órdenes puestas"),
-    (date(2027, 2, 1), "🔁 Micro, gemelas de las flaquezas del real: tope por lado, pausa si BTC cae, aguantar solo lo propio y corte al minuto (30 días; reglas mm-xp-tope-lado, mm-xp-pausa-btc, mm-xp-aguantar-propio y mm-xp-corte-minuto, petición del usuario 2-1-2027)",
-     "python -m edge_lab analizar market_maker_v16_xp_lado, market_maker_v16_xp_btc, market_maker_v16_xp_propio y market_maker_v16_xp_corte · comparar cada una con market_maker_v16_xp en los mismos días (capital, peor caída, operaciones, t por días) · cuántas veces actuó su cambio (contadores lado.*, btc.*, taker.mercado)"),
+    (date(2027, 2, 1), "🔁 Micro, gemelas de las flaquezas del real: tope por lado, pausa si BTC cae, aguantar solo lo propio, corte al minuto y libro en contra (30 días; reglas mm-xp-tope-lado, mm-xp-pausa-btc, mm-xp-aguantar-propio, mm-xp-corte-minuto y mm-entrada-libro, petición del usuario 2-1-2027)",
+     "python -m edge_lab analizar market_maker_v16_xp_lado, market_maker_v16_xp_btc, market_maker_v16_xp_propio, market_maker_v16_xp_corte y market_maker_v16_xp_libro · comparar cada una con market_maker_v16_xp en los mismos días (capital, peor caída, operaciones, t por días) · cuántas veces actuó su cambio (contadores lado.*, btc.*, taker.mercado)"),
     (date(2027, 2, 12), "⚡ Ruptura, 💧 liquidez ±20 % y cubierta, 📊 rejilla (60 días)",
      "python -m edge_lab analizar breakout / lp_wide / lp_hedged / grid"),
     (date(2027, 2, 15), "⏱️ Latencia de los avisos de Upbit: ¿≥ 30 avisos medidos? ¿Mediana ≤ 60 s y 70 % ≤ 90 s con "

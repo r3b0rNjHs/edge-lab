@@ -7655,3 +7655,43 @@ Con −25 pb a 60 s, en el real se cortan 21 ganadoras (−3,41 $) y 5 malas (+5
 
 **Sobre la selección adversa a 10 s (−4 pb):** cortar a los 10 s no la arregla (sale negativo en casi todo). Si tiene arreglo, está en la
 entrada: mirar qué había en el libro y en las operaciones justo antes de cada llenado (ROADMAP, «Arreglar cómo entra la micro», punto b).
+
+## 233. ¿Se ve venir la mala entrada de la micro antes de entrar? (usuario, 02-01-2027: «Mirar el libro antes») — cola `entrada-libro-1`
+
+Regla fijada antes de mirar (idea `mm-entrada-libro`): 16 variables del libro y de las operaciones de antes de cada entrada, calculadas con
+`features.py` (el único código de variables) y con el signo de la posición, frente a m60 (movimiento del precio medio a 60 s, pb). Pasa una
+variable si |t| ≥ 3 con todas, mismo signo y |t| ≥ 1,5 en cada mitad en el tiempo, el quinto peor ≥ 10 pb peor que el resto y ≥ 100 entradas.
+Entradas de las 9 micros de X-Perps (real y papel) del 29-12 al 02-01: 783, **418 únicas** (misma moneda, lado y 10 s = una).
+
+| Variable | ρ con m60 | t | t 1.ª mitad | t 2.ª mitad | m60 quinto peor | m60 resto | ¿Pasa? |
+|---|---|---|---|---|---|---|---|
+| imb_l1 (desequilibrio del 1.er nivel) | +0,179 | +3,70 | +3,15 | +2,16 | −16,3 | −0,3 | **SÍ** |
+| imb_l5 (5 niveles) | +0,179 | +3,71 | +2,61 | +2,67 | −12,4 | −1,3 | **SÍ** |
+| imb_l5_60 | +0,126 | +2,60 | +3,05 | +0,59 | −7,7 | −2,5 | no |
+| ofi_10 | +0,090 | +1,85 | +2,87 | −0,39 | −13,9 | −0,9 | no |
+| spread, ret_60, ret_300, vol_60, vol_300, jump_300, ofi_60 | \|t\| < 1,3 | | | | | | no |
+| flow_10, flow_60, rush_10, vsurge_60, liq_against_300 | **vacías** | | | | | | — |
+
+**Qué quiere decir:** el quinto peor es imb_l1 ≤ −0,945, el primer nivel de nuestro lado casi vacío (al comprar, casi nadie más compra a ese
+precio y hay mucha venta enfrente). Entonces nos llenan justo antes de que el precio pase a través: es la selección adversa de libro
+(Cont, Kukanov y Stoikov 2014; Gould y Bonart 2016, «queue imbalance»). Se ve todos los días (30-12, 31-12, 01-01 y 02-01) y dentro de cada
+moneda (BICO −9,8 frente a −1,5 pb; TRIA −38,2 frente a +3,5; LIT −20,1 frente a +3,1; ACU −19,0 frente a −7,5); no en VVV ni en XPL.
+
+**En dinero, poco:** en ese quinto (84 entradas) las cerradas ganaron +0,49 $ (78 de 80 ganadoras: la micro sale después con su orden) y las 4
+abiertas valen −1,48 $: quitarlas habría ahorrado ~1 $ entre todas las micros. **Las pérdidas grandes no están ahí:** las 17 abiertas del resto
+valen −14,00 $. Esas vienen de lo que hace el mercado después (BTC), no de cómo se entra: es lo que prueban `_btc` y `_propio`.
+
+**Fallo de datos encontrado:** flujo, prisas y liquidaciones salieron vacías porque la grabadora guardaba el libro de las X-Perps, pero no sus
+operaciones. Arreglado (`MarketRecorder.add_extra`, registry 02-01-2027 10:45); se repite con ellas el 16-01.
+
+**Las cinco preguntas.**
+1. **¿Gana, empata o pierde?** Pasa la regla como señal (ver venir la entrada mala a 60 s). En dinero, **empate** pequeño a favor (~1 $).
+2. **¿Sentido común?** Sí, y es de lo más sabido del creador de mercado: si tu lado del libro está vacío, te llenan los que saben.
+3. **¿Cuántos casos?** 418 entradas únicas y 84 en el quinto peor; pero las 9 estrategias operan las mismas 7 monedas en los mismos 4 días,
+   y los sucesos no son del todo independientes.
+4. **Escéptico:** «el umbral −0,945 sale de estos datos; y en papel el libro no tiene nuestra orden, y en el real sí (mediana del real 0,0,
+   papel −0,28): quitar la orden puede ser también quitar lo que llena el nivel». Respuesta: solo cuentan los días nuevos; real y papel tienen
+   casi la misma fracción en el quinto peor (18 % y 21 %).
+5. **¿Qué haría falta?** Días nuevos con la gemela `market_maker_v16_xp_libro` (no pone la compra si imb_l1 ≤ −0,945 ni la venta si ≥ +0,945);
+   vistazo el 16-01 (con las variables de flujo, grabadas desde hoy) y revisión el 01-02. Diferencia papel/real: el real quita la orden con ~0,1 s
+   de retraso (apuntado en `docs/papel_vs_real.md`).
